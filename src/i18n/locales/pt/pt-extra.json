@@ -16,5 +16,12 @@
   "Zuschauer": "Público",
   "Vor deinem Spielstart: nur das Endspiel ist bekannt.": "Antes do início do seu jogo: só a final é conhecida.",
   "Aus einem älteren Spielstand: nur das Ergebnis ist gespeichert.": "De um jogo salvo mais antigo: só o resultado foi guardado.",
-  "Keine Gespräche möglich.": "Nenhuma conversa possível."
+  "Keine Gespräche möglich.": "Nenhuma conversa possível.",
+  "Tsd.@money": "mil",
+  "Mio.@money": "milhões|milhão|mi",
+  "Mrd.@money": "bilhões|bilhão|bi",
+  "Bio.@money": "trilhões|trilhão|tri",
+  "DM@money": "DM|marcos",
+  "Euro@money": "euros|euro|€|EUR",
+  "von@money": "de"
 }
