@@ -1040,7 +1040,7 @@
  "Diese Person ist nicht mehr verfügbar.": "Cette personne n'est plus disponible.",
  "{0} / Jahr": "{0} / an",
  "{0} lehnt ab – der Gegenvorschlag steht in der Spalte „Forderung“.": "{0} refuse – la contre-proposition figure dans la colonne « Exigence ».",
- "– das Jahresgehalt für diese Stelle. Seine Forderung richtet sich nach der Eignung für die Stelle; wer anderswo unter Vertrag steht, verlangt mehr.": "– le salaire annuel pour ce poste. Son exigence dépend de son aptitude pour le poste ; qui est sous contrat ailleurs demande davantage.",
+ "– das Gehalt für diese Stelle. Seine Forderung richtet sich nach der Eignung für die Stelle; wer anderswo unter Vertrag steht, verlangt mehr.": "– le salaire pour ce poste. Son exigence dépend de son aptitude pour le poste ; qui est sous contrat ailleurs demande davantage.",
  "– Wunsch:": "– Souhait :",
  "{0}–{1} Jahre": "{0}–{1} ans",
  ". Ältere suchen Sicherheit, begehrte junge Trainer binden sich ungern lange. Eine lange Laufzeit macht eine Entlassung teurer.": ". Les plus âgés cherchent la sécurité, les jeunes entraîneurs convoités s'engagent difficilement sur la durée. Une longue durée rend un licenciement plus coûteux.",
@@ -1604,5 +1604,16 @@
  "Muss sich erst beweisen": "Doit d'abord faire ses preuves",
  "Keine Punkte, 25 % mehr Erfahrung": "Pas de points, 25 % d'expérience en plus",
  "Abzug von den Startpunkten": "Déduction des points de départ",
- "Werdegang {0}: {1} Punkte Abzug von den Startpunkten.": "Parcours {0} : {1} points déduits des points de départ."
+ "Werdegang {0}: {1} Punkte Abzug von den Startpunkten.": "Parcours {0} : {1} points déduits des points de départ.",
+ "Pro Monat": "Par mois",
+ "Gehalt/Mon.": "Salaire/mois",
+ "Geh./Mon.": "Sal./mois",
+ "Gehalt/Wo.": "Salaire/sem.",
+ "Geh./Wo.": "Sal./sem.",
+ "/ Jahr": "/ an",
+ "/ Woche": "/ semaine",
+ "{0} / Woche": "{0} / semaine",
+ "{0} / J.": "{0} / an",
+ "{0} / Mon.": "{0} / mois",
+ "{0} / Wo.": "{0} / sem."
 }

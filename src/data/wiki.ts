@@ -2643,7 +2643,7 @@ bis **2030 ≈ 130×**. Die Erlösarten wachsen unterschiedlich schnell (siehe *
 - **Kontostand:** wird real fortgeschrieben (rot bei Minus, türkis bei Plus).
 - **Transferbudget:** verfügbares Geld für Spielerkäufe.
 - **Gehaltsbudget:** Sollwert für die Spielergehälter; ein Balken zeigt die aktuelle Auslastung (Summe der Kadergehälter ÷ Gehaltsbudget), farbcodiert.
-- **Gehälter pro Jahr oder pro Woche:** Alle Gehälter (Kader, Verträge, Verhandlungen, Mitarbeiter) stehen standardmäßig **pro Jahr** und auf die Mark bzw. den Euro genau da, z. B. „312.457 DM / Jahr“. In den **Einstellungen › Spielablauf › Gehälter anzeigen** kannst du auf **pro Woche** umstellen – Anzeige und Eingabe in Verhandlungen folgen der Einstellung, gerechnet wird intern unverändert (Jahr = 52 Wochen).
+- **Gehälter pro Jahr, Monat oder Woche:** Alle Gehälter (Kader, Verträge, Verhandlungen, Mitarbeiter) stehen standardmäßig **pro Jahr** und auf die Mark bzw. den Euro genau da, z. B. „312.457 DM / Jahr“. In den **Einstellungen › Spielablauf › Gehälter anzeigen** kannst du auf **pro Monat** oder **pro Woche** umstellen – Anzeige und Eingabe in Verhandlungen folgen der Einstellung, gerechnet wird intern unverändert (Jahr = 12 Monate = 52 Wochen).
 
 ## Saldo
 - **Saldo Saison:** Gesamteinnahmen − Gesamtausgaben seit Saisonbeginn.
