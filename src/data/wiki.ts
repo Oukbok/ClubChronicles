@@ -2218,6 +2218,9 @@ Bei jedem Kauf muss der Spieler **selbst wollen** (Vereinsgröße, Liga, Aussich
 
 Die Wechsel stehen in der Nachricht zum Fensterschluss.
 
+### Aufsteiger
+Ein Aufsteiger in deine Liga rüstet in seiner ersten Saison kräftig auf, vor allem im Sommer: Er rechnet schon mit dem höheren Fernsehgeld der neuen Liga (ein Fünftel des erwarteten Umsatzes zusätzlich im Transferbudget), misst seinen Bedarf am Mittelfeld der neuen Liga statt am eigenen Kader, holt bis zu vier Spieler mehr als üblich (im Winter einen mehr) und lockt mit der neuen Liga auch Spieler, die sonst nicht zu ihm kämen. So steigen Aufsteiger nicht mehr fast immer sofort wieder ab, bleiben aber meist im unteren Tabellendrittel.
+
 ### Kadergröße je Epoche und Verein
 Wie groß ein Profikader ist, hängt von der Zeit ab. In den 70ern reichten 20 bis 22 Spieler (1979/80 in der 1. Liga meist 20 bis 25), Ende der 80er waren es um 25, um 2000 schon bis über 30, heute stehen in den großen Ligen meist 25 bis 30 Spieler im Kader. Jeder KI-Verein hält eine **Zielgröße**, die das Spiel aus der Epoche rechnet (Mittelwert 1975 etwa 21–22, 1985 23–24, 1995 25, ab 2005 27–28) und nach dem Verein abwandelt. Zwischen dem kleinsten und dem größten Kader einer Liga liegen so meist 4 bis 7 Spieler; in den 1. Ligen ab 2010 haben alle Vereine **25 bis 30** Spieler:
 - **Liga:** Zweitligisten haben einen Spieler weniger, Vereine darunter zwei.
@@ -3863,6 +3866,7 @@ Liga (1. und 2. Ebene), Landespokal, Europapokal und Nachholspiele werden nie in
 
 ## WM und EM
 Gastgeber, Termine und Teilnehmerzahl wie historisch: EM 1976 mit 4 Teams, 1980–1992 mit 8, 1996–2012 mit 16, ab 2016 mit 24; WM 1978 mit 16, 1982–1994 mit 24, 1998–2022 mit 32, ab 2026 mit 48. Der **Modus** folgt der Geschichte: WM 1978 mit einer Zwischenrunde in zwei Vierergruppen (Sieger ins Finale, Zweite um Platz 3), WM 1982 mit vier Dreiergruppen und Halbfinale, ab 1986 K.-o. ab dem Achtelfinale (mit den besten Dritten). Die K.-o.-Runden folgen dem festen **Turnierbaum** der Verbände (1A gegen 2B, die besten Dritten nach den damaligen Tabellen), gelost wird mit **Töpfen** (Gastgeber und Gesetzte in Topf 1, bei der WM höchstens ein Team je Kontinent in einer Gruppe, aus Europa zwei). Ein **Spiel um Platz 3** gibt es bei jeder WM und bei der EM bis 1980. Bei Gleichstand nach 90 Minuten: Verlängerung und Elfmeterschießen, bei EM 1996/2000 und WM 1998/2002 mit **Golden Goal** (das erste Tor entscheidet), bei der EM 2004 mit **Silver Goal**. Ab 1994 zählt ein Sieg drei Punkte. Die Teilnehmer kommen aus der Qualifikation (siehe unten), bei der WM mit den historischen Plätzen je Kontinent; der Weltmeister ist bis 2002 ohne Qualifikation dabei. Kader: 22 Spieler bis 2000, 23 bis 2020, 26 ab 2021. Die WM 2022 in Katar läuft im Winter – die Liga pausiert dafür.
+**Wer gewinnt?** Die Stärke der Mannschaften zählt bei Turnieren deutlich: Die vier stärksten Nationen holen etwa die Hälfte der Titel, Außenseiter kommen manchmal weit, gewinnen aber selten. Der Gastgeber hat Heimvorteil, alle anderen spielen auf neutralem Platz. Jeder Spielstand hat seinen eigenen Turnierverlauf: Dieselbe WM kann in zwei Spielständen verschiedene Sieger haben.
 **25 Tage vor dem Anpfiff** stehen die Aufgebote fest; eine Woche vorher reisen die Spieler ins Quartier und bleiben weg, bis ihre Mannschaft ausscheidet. Danach kommen sie weniger frisch zur Vorbereitung.
 
 ## Kontinentalturniere
