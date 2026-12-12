@@ -268,7 +268,7 @@ function currencyChanges(y: number, first: boolean): GameChange[] {
       out.push({
         kind: 'geld', icon: 'finances', source: 'Währung', major: true, title: e.code === 'EUR' ? 'Der Euro kommt' : tt('Neue Währung: {0}', plain(e.name)),
         text: tt(cc === 'ger' ? 'Zum {0} stellt das Spiel auf {1} um{2}. Kontostand und Preise werden umgerechnet.' : 'Zum {0} stellt dein Land auf {1} um{2}. Kontostand und Preise werden umgerechnet.',
-          isGerman() ? fmtD(e.from) : new Date(`${e.from}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
+          isGerman() ? fmtD(e.from) : new Date(`${e.from}T00:00:00Z`).toLocaleDateString(numLocale(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
           plain(e.name), e.note ? ` (${L(e.note)})` : ''),
       });
     }

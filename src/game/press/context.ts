@@ -9,19 +9,19 @@ import { playerLevel, type Game } from '../state';
 import { divisionTitle } from '../../engine/leagues';
 import type { Match, Player } from '../../types';
 import type { PressStory } from './types';
-import { getLang } from '../../i18n';
+import { exactText, getLang, tx } from '../../i18n';
 
-/** Englische Nomen zu den deutschen Singularformen in count()/plural(). */
-const EN_NOUN: Record<string, [string, string]> = {
-  Spiel: ['game', 'games'], Partie: ['match', 'matches'], Punkt: ['point', 'points'], Zähler: ['point', 'points'],
-  Einsatz: ['appearance', 'appearances'], Tor: ['goal', 'goals'], Jahr: ['year', 'years'], Heimsieg: ['home win', 'home wins'],
-  Auswärtssieg: ['away win', 'away wins'], Unentschieden: ['draw', 'draws'], Sieg: ['win', 'wins'], Niederlage: ['defeat', 'defeats'],
-};
+/** Andere Sprachen: Zahl + Nomen aus dem Wörterbuch (code-terms.json): „Spiel@n1“ = Einzahl,
+ *  „Spiel@n2“ = Mehrzahl, „Spiel@n0“ = „keine Spiele“. Fehlt die Einzahl, bleibt es beim Deutschen. */
 const enCount = (n: number, sing: string): string | null => {
-  const f = EN_NOUN[sing];
-  if (!f || getLang() === 'de') return null;
-  return n === 0 ? `no ${f[1]}` : `${n} ${n === 1 ? f[0] : f[1]}`;
+  if (getLang() === 'de') return null;
+  const one = exactText(`${sing}@n1`);
+  if (one == null) return null;
+  if (n === 0) return exactText(`${sing}@n0`) ?? `0 ${exactText(`${sing}@n2`) ?? one}`;
+  return `${n} ${n === 1 ? one : exactText(`${sing}@n2`) ?? one}`;
 };
+/** Zahlwort 2–9 („zwei@num“), sonst die Ziffer. */
+const numWord = (k: number) => exactText(`${k}@num`) ?? String(k);
 
 export interface PressCtx {
   g: Game;
@@ -95,11 +95,11 @@ export const posName = (p: Player, year = 2000) => (p.naturalPosition === 'DM' &
 /** Tage → „drei Wochen“, „zwei Monate“ … (Akkusativ; `dat` = Dativ: „mit zwölf Tagen“, „mit einem Monat“). */
 export function durationText(days: number, dat = false): string {
   if (getLang() !== 'de') {
-    const w = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
-    if (days < 14) return days === 1 ? 'one day' : `${days} days`;
-    if (days < 60) { const k = Math.round(days / 7); return `${w[k] ?? k} weeks`; }
+    const L = (de: string, v: string | number = '') => tx(de, 'dur').replace('{0}', String(v));
+    if (days < 14) return days === 1 ? L('einen Tag') : L('{0} Tage', days);
+    if (days < 60) return L('{0} Wochen', numWord(Math.round(days / 7)));
     const mo = Math.round(days / 30);
-    return mo === 1 ? 'one month' : `${w[mo] ?? mo} months`;
+    return mo === 1 ? L('einen Monat') : L('{0} Monate', numWord(mo));
   }
   const words = ['', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun'];
   if (days < 14) return days === 1 ? (dat ? 'einem Tag' : 'einen Tag') : `${days} Tage${dat ? 'n' : ''}`;

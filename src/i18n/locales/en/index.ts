@@ -1,6 +1,7 @@
 // Wörterbuch en (Deutsch → en), aufgeteilt nach Bereichen. Erzeugt von scripts/i18n/index-gen.mjs.
 import type { Dict } from '../../engine';
 import _briefings from './briefings.json';
+import _code_terms from './code-terms.json';
 import _common from './common.json';
 import _components from './components.json';
 import _data_grounds from './data-grounds.json';
@@ -41,5 +42,5 @@ import _views_training from './views-training.json';
 import _views_transfers from './views-transfers.json';
 import _views_youth from './views-youth.json';
 import _wiki from './wiki.json';
-const dicts: Dict[] = [_briefings, _common, _components, _data_grounds, _data_info, _data_players, _data_private, _data_staff, _data_texts, _editor, _game_briefing, _game_club, _game_engine, _game_media, _game_misc, _game_national, _game_private, _game_squad, _game_transfers, _game_visible, _game_world, _game_youth, _mgr_skills, _press, _screens, _shell, _ticker, _ui_extra, _ui, _views_club, _views_finance, _views_misc, _views_office, _views_private, _views_squad, _views_staff, _views_stats, _views_training, _views_transfers, _views_youth, _wiki];
+const dicts: Dict[] = [_briefings, _code_terms, _common, _components, _data_grounds, _data_info, _data_players, _data_private, _data_staff, _data_texts, _editor, _game_briefing, _game_club, _game_engine, _game_media, _game_misc, _game_national, _game_private, _game_squad, _game_transfers, _game_visible, _game_world, _game_youth, _mgr_skills, _press, _screens, _shell, _ticker, _ui_extra, _ui, _views_club, _views_finance, _views_misc, _views_office, _views_private, _views_squad, _views_staff, _views_stats, _views_training, _views_transfers, _views_youth, _wiki];
 export default dicts;
