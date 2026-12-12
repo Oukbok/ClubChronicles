@@ -4,7 +4,7 @@
 "{0} Mrd. {1}": "{0}bn {1}",
 "{0} Bio. {1}": "{0}tn {1}",
 "Sprache": "Language",
-"Sprache aller Texte im Spiel. Wechselt sofort.": "Language of all text in the game. Changes immediately.",
+"Sprache aller Texte im Spiel. Gilt, sobald du „Speichern“ klickst.": "Language of all text in the game. Applies once you click “Save”.",
 "Du kannst den Tab jetzt schließen. Dein Fortschritt ist gespeichert, sofern du gespeichert hast.": "You can close the tab now. Your progress is safe as long as you saved.",
 "{0}. Januar {1}": "{0} January {1}",
 "{0}. Januar": "{0} January",

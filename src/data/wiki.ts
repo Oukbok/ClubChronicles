@@ -1040,7 +1040,7 @@ Was du hier abschaltest, geht nicht verloren: Eine Nachricht kommt immer, und Sp
 - **Ton:** Klickgeräusch bei Knöpfen und Reitern mit Lautstärke und Probeklick.
 
 ## Sprache
-Unter **Anzeige & Ton › Sprache** wählst du die Sprache aller Texte im Spiel. Der Wechsel gilt **sofort**, auch mitten in einer Partie – ein Neustart oder Neuladen ist nicht nötig. Die Sprachen stehen in ihrem eigenen Namen in der Liste (**Deutsch**, **English**, **Español**, **Français**, **Português (Brasil)**).
+Unter **Anzeige & Ton › Sprache** wählst du die Sprache aller Texte im Spiel. Der Wechsel gilt, sobald du **Speichern** klickst, auch mitten in einer Partie – ein Neustart oder Neuladen ist nicht nötig. Die Sprachen stehen in ihrem eigenen Namen in der Liste (**Deutsch**, **English**, **Español**, **Français**, **Português (Brasil)**).
 - **Übersetzt wird alles, was du liest:** Seiten, Fenster, Nachrichten, Spielticker, Pressekonferenzen, Saison-Briefings, Auslosung, Hallenturniere, dieses Handbuch und der Datensatz-Editor.
 - **Namen bleiben:** Spieler, Vereine, Städte und Stadien heißen in jeder Sprache gleich. Vereinsnamen sind schon in der Sprache ihres Landes erfunden („Milano Rossa“).
 - **Datensätze** können eigene Texte je Sprache mitbringen (Chronik, Ligen, Einrichtungen, Pressefragen). Fehlt eine Fassung, gilt die eingebaute Übersetzung.
