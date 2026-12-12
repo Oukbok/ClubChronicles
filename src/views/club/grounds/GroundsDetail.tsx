@@ -25,14 +25,15 @@ import { InfoTip } from '../../../ui/InfoTip';
 import { LevelBoxes } from '../../../ui/StepBoxes';
 import { personOf } from '../../../game/person';
 
-const pct = (v: number) => `${v > 0 ? '+' : ''}${(v * 100).toFixed(1).replace('.', ',').replace(',0', '')} %`;
+import { decSep } from '../../../i18n';
+const pct = (v: number) => `${v > 0 ? '+' : ''}${(v * 100).toFixed(1).replace('.', decSep()).replace(',0', '')} %`;
 const num = (v: number) => Math.round(v).toLocaleString('de-DE');
 
 /** Geld kompakt; Kleinbeträge (Parkgebühr) mit Cent. */
 export function money(v: number, year: number): string {
   if (Math.abs(v) >= 100) return formatMoney(v, year, true);
   const c = currencyAt(year);
-  return `${(v * c.perDM).toFixed(2).replace('.', ',')} ${c.unit}`;
+  return `${(v * c.perDM).toFixed(2).replace('.', decSep())} ${c.unit}`;
 }
 
 /** Wirkungen einer Stufe als kurze Zeilen (Geld nominal im aktuellen Jahr). */
@@ -45,7 +46,7 @@ export function effectLines(key: GroundsModuleKey, d: GroundsLevelDef, club: Clu
   if (d.vipMult) out.push(`Business-Seats und Logen im Stadion: +${Math.round(d.vipMult * 100)} % Nachfrage, +${Math.round(d.vipMult * 50)} % Preisbereitschaft`);
   if (d.lux) out.push(`${num(d.lux)} Lux`);
   if (d.att) out.push(`Auslastung ${pct(d.att)}`);
-  if (d.mood) out.push(`Fan-Stimmung ${d.mood > 0 ? '+' : ''}${d.mood.toString().replace('.', ',')}`);
+  if (d.mood) out.push(`Fan-Stimmung ${d.mood > 0 ? '+' : ''}${d.mood.toString().replace('.', decSep())}`);
   if (d.risk) out.push(`Ausschreitungen −${Math.round(d.risk * 100)} %`);
   if (d.perHead) out.push(`${d.perHead > 0 ? 'Erlös' : 'Kosten'} ${money(Math.abs(d.perHead) * md * 10000, year)} je 10.000 Zuschauer`);
   if (d.perMatch) out.push(`${d.perMatch > 0 ? 'Erlös' : 'Kosten'} ${money(Math.abs(d.perMatch) * md, year)} je Heimspiel`);

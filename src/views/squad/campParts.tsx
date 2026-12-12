@@ -6,6 +6,7 @@ import { CAMP_DESTINATIONS, CAMP_TRANSPORT_LABEL, CampDestination } from '../../
 import { campWeather } from '../../engine/trainingCamp';
 import { LevelBoxes } from '../../ui/StepBoxes';
 
+import { decSep } from '../../i18n';
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const pct = (v: number) => `${Math.round(v * 100)} %`;
 /** Quellenmarken [C1] aus Anzeigetexten entfernen (Quellen stehen in den Datendateien). */
@@ -20,7 +21,7 @@ export function Pips({ value, max = 4, warn = false, title }: { value: number; m
 }
 
 export function travelText(d: CampDestination): string {
-  const h = String(d.travelH).replace('.', ',');
+  const h = String(d.travelH).replace('.', decSep());
   return `${CAMP_TRANSPORT_LABEL[d.transport]} ${h} h${d.tz ? `, ${d.tz > 0 ? '+' : '−'}${Math.abs(d.tz)} h` : ''}`;
 }
 

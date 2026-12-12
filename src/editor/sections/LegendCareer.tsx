@@ -10,6 +10,7 @@ import ClubCrest from '../../components/ClubCrest';
 import { starClubIds } from '../starIo';
 import { legendFlag } from './legendBits';
 
+import { decSep } from '../../i18n';
 // =============================================================================
 // Laufbahn eines Starspielers als senkrechte Zeitleiste (Wunsch Pascal 12/2026, Mockup 6;
 // Daten data/legends/career.ts): je Station Verein (Auswahl mit Wappen), Datum, Vertrag bis,
@@ -23,7 +24,7 @@ const col = (key: string, label: string, extra: Partial<Col> = {}): Col => ({ ke
 type Kind = 'move' | 'loan' | 'back';
 
 export function fmtFee(fee: number): string {
-  if (fee >= 1e6) return `${String(Math.round(fee / 1e5) / 10).replace('.', ',')} Mio. €`;
+  if (fee >= 1e6) return `${String(Math.round(fee / 1e5) / 10).replace('.', decSep())} Mio. €`;
   if (fee >= 1e3) return `${Math.round(fee / 1e3)} Tsd. €`;
   return `${fee} €`;
 }

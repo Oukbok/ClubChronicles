@@ -34,6 +34,7 @@ import { fmtDateFull } from '../../../ui/format';
 import { EventFeed, GoalCards, scorerText } from './reportCards';
 import { ClubFlag, LineupSplit, StatTable, WEATHER } from './reportParts';
 
+import { decSep } from '../../../i18n';
 type RTab = 'stats' | 'lineups';
 
 function marksOf(m: Match): Mark[] {
@@ -166,7 +167,7 @@ export function StadiumReport({ g, match: m, label, ticker: t, onClose, onContin
                 <div className="mrs-potm-t">
                   <span className="mrs-potm-k">Spieler des Spiels</span>
                   <PlayerLink id={motm.id} className="mrs-potm-n" mark={false}>{motm.firstName} {motm.lastName}<LeaderMark p={motm} /></PlayerLink>
-                  <span className="mrs-potm-s">{motmClub?.name}{motmEntry ? <> · Note <b>{motmEntry.grade.toFixed(1).replace('.', ',')}</b></> : null}</span>
+                  <span className="mrs-potm-s">{motmClub?.name}{motmEntry ? <> · Note <b>{motmEntry.grade.toFixed(1).replace('.', decSep())}</b></> : null}</span>
                 </div>
               </div>
             )}

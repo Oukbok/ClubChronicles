@@ -8,6 +8,7 @@ import { stageColors } from './board/teamColors';
 import type { TeamState } from '../../engine/match/state';
 import { MENTALITY_LABEL, type Mentality, type Side } from '../../engine/match/types';
 
+import { decSep } from '../../i18n';
 // -----------------------------------------------------------------------------
 // Statistik (nur, was es in der jeweiligen Zeit schon gab)
 // -----------------------------------------------------------------------------
@@ -42,7 +43,7 @@ export function StatsPanel({ sim, seq }: { sim: MatchSim; seq?: number }) {
   const add = (label: string, h: number, a: number, fmt: (v: number) => string = (v) => String(Math.round(v))) =>
     rows.push([label, fmt(h), fmt(a), h, a]);
   add('Tore', goals[0], goals[1]);
-  if (av.xg) add('xGoals', H.xg, A.xg, (v) => v.toFixed(2).replace('.', ','));
+  if (av.xg) add('xGoals', H.xg, A.xg, (v) => v.toFixed(2).replace('.', decSep()));
   if (av.possession) add('Ballbesitz', pct(H.possession, possT), pct(A.possession, possT), (v) => `${v} %`);
   add('Torschüsse', H.shots, A.shots);
   if (av.shotsOnTarget) add('Aufs Tor', H.shotsOnTarget, A.shotsOnTarget);
@@ -54,7 +55,7 @@ export function StatsPanel({ sim, seq }: { sim: MatchSim; seq?: number }) {
   if (av.duels) add('Zweikämpfe gewonnen', pct(H.duelsWon, H.duels), pct(A.duelsWon, A.duels), (v) => `${v} %`);
   if (av.duels) add('Luftduelle gewonnen', pct(H.aerialsWon ?? 0, H.aerials ?? 0), pct(A.aerialsWon ?? 0, A.aerials ?? 0), (v) => `${v} %`);
   if (av.passes) add('Flanken', H.crosses ?? 0, A.crosses ?? 0);
-  if (av.distance) add('Laufleistung', liveKm(sim, sim.home), liveKm(sim, sim.away), (v) => `${v.toFixed(1).replace('.', ',')} km`);
+  if (av.distance) add('Laufleistung', liveKm(sim, sim.home), liveKm(sim, sim.away), (v) => `${v.toFixed(1).replace('.', decSep())} km`);
   add('Ecken', H.corners, A.corners);
   add('Fouls', H.fouls, A.fouls);
   add('Abseits', H.offsides, A.offsides);

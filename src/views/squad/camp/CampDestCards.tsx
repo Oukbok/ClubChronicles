@@ -14,8 +14,9 @@ import type { CampSeason } from '../../../game/winterShared';
 import { fmtDM } from '../../../ui/format';
 import { CampScenery } from './CampScenery';
 
+import { decSep } from '../../../i18n';
 const TRANSPORT: Record<CampDestination['transport'], string> = { bus: 'Bus', bahn: 'Bahn', flug: 'Flug' };
-const hours = (h: number) => `${String(h).replace('.', ',')} h`;
+const hours = (h: number) => `${String(h).replace('.', decSep())} h`;
 
 /** Untergrenze der Kosten (günstigste Unterkunft) für ein übliches Lager (Standard-Unterkunft, 9 Tage Sommer / 7 Tage Winter), nominal. */
 export function campCardCost(d: CampDestination, season: CampSeason, year: number, rep: number): number {

@@ -12,7 +12,8 @@ import { useId, type ReactNode } from 'react';
 import { BOOST_DE, BOOST_PCT, TEAM_BOOST_CAP, type TeamBoost } from '../../engine/teamBoost';
 import { useFloatTip } from '../status/StatusTip';
 
-const pct = (v: number) => `${String(Math.round(v * 1000) / 10).replace('.', ',')} %`;
+import { decSep } from '../../i18n';
+const pct = (v: number) => `${String(Math.round(v * 1000) / 10).replace('.', decSep())} %`;
 
 /** Erklärsatz zum Zeichen (Tooltip, Wiki-Abgleich). */
 export function leaderText(t: TeamBoost): string {

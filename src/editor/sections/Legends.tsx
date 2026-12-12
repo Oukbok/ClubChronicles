@@ -11,6 +11,7 @@ import { LegendCard, type CardTab } from './LegendCard';
 import { BackstoryBar, StarFileBar } from './LegendFiles';
 import { EMPTY_FILTER, KIND_NOUN, LegendList, type LegendKind, type ListFilter } from './LegendList';
 
+import { decSep } from '../../i18n';
 // =============================================================================
 // STARSPIELER der Fußballgeschichte (Datensatz-Feld `legendsV2`, früher „Ausnahmetalente“).
 // Umbau 12/2026 (Mockup 2): links die Liste (nur lesen, feste Filter), rechts die Karteikarte
@@ -21,7 +22,7 @@ import { EMPTY_FILTER, KIND_NOUN, LegendList, type LegendKind, type ListFilter }
 type P = { ds: Dataset; onChange: () => void; rev: number; kind: LegendKind };
 
 const START_YEARS = [1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025];
-const starLabel = (x: number) => String(x).replace('.', ',');
+const starLabel = (x: number) => String(x).replace('.', decSep());
 /** Spannen der Sterne für die Erklärung (aus `STAR_POT`, nie doppelt gepflegt). */
 const STAR_TEXT = [1, 2, 3, 3.5, 4, 4.5, 5].map((x) => { const [lo, hi] = starPotRange(x); return `${starLabel(x)} ★ = ${lo}–${hi}`; }).join(', ');
 

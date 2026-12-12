@@ -15,7 +15,8 @@ import { fmtCompactDM, fmtFullDM } from '../../../ui/format';
 import Seg from '../../../ui/Seg';
 import { RepayPlan } from './RepayPlan';
 
-const pct = (r: number) => `${(r * 100).toFixed(2).replace('.', ',')} %`;
+import { decSep } from '../../../i18n';
+const pct = (r: number) => `${(r * 100).toFixed(2).replace('.', decSep())} %`;
 const QUICK = [25, 50, 75, 100];
 const jahre = (n: number) => `${n} ${n === 1 ? 'Jahr' : 'Jahre'}`;
 

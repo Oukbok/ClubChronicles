@@ -16,7 +16,8 @@ import { DashBox, DashPage, KV } from '../../ui/DashPage';
 import { fmtDM } from '../../ui/format';
 import { personOf } from '../../game/person';
 
-const pct = (f: number) => `${f >= 0 ? '+' : '−'}${Math.abs(f * 100).toFixed(1).replace('.', ',')} %`;
+import { decSep } from '../../i18n';
+const pct = (f: number) => `${f >= 0 ? '+' : '−'}${Math.abs(f * 100).toFixed(1).replace('.', decSep())} %`;
 
 /** Nur aufrufen, wenn das Privatleben an ist (`privOn`). */
 export function LifeTab({ g }: { g: Game }) {

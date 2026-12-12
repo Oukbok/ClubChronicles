@@ -10,6 +10,7 @@ import type { Game } from '../../game/state';
 import { shortNamer } from './names';
 import { gradeTone } from '../../engine/gradeScale';
 
+import { decSep } from '../../i18n';
 /** Ergebnis aus Sicht des eigenen Teams (Text + Ton). */
 export function verdictOf(sim: MatchSim, side: Side, outcome: MatchOutcome | null): { text: string; tone: 'good' | 'bad' | '' } {
   const [h, a] = sim.score();
@@ -43,7 +44,7 @@ export function EndTab({ g, sim, side, outcome }: { g: Game; sim: MatchSim; side
               <span className="ms-pos">{e.pos}</span>
               <span className="ms-name"><LeaderName p={p}>{nm(p)}</LeaderName>{e.goals ? ` · ${e.goals} Tor${e.goals > 1 ? 'e' : ''}` : ''}{e.assists ? ` · ${e.assists} Vorl.` : ''}</span>
               <span className="ms-dim">{e.started ? '' : `ab ${e.in}'`}{e.out != null ? ` bis ${e.out}'` : ''}</span>
-              <span className={`ms-grade ${gradeTone(e.grade)}`}>{e.grade.toFixed(1).replace('.', ',')}</span>
+              <span className={`ms-grade ${gradeTone(e.grade)}`}>{e.grade.toFixed(1).replace('.', decSep())}</span>
             </div>
           );
         })}
