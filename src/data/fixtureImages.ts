@@ -1,32 +1,20 @@
 // =============================================================================
 // Bild-Slot „Fans“ oben links in Aufstellung › Spielplan (Wunsch Pascal)
 // -----------------------------------------------------------------------------
-// Schwarz-Weiß-Fotos von Fans, je Jahrzehnt eigene Motive (Kleidung, Fahnen,
-// Schals, Pyro, Handys … ändern sich über die Zeit). Keine Farben im Bild, damit
-// es zu jedem Verein passt – die Seite legt die Vereinsfarbe ganz leicht darüber.
-// Je Jahrzehnt eine Liste von Bildpfaden (unter images/ = assets/); die Seite
-// wechselt fest je Spiel. Fehlt ein Jahrzehnt, nimmt sie das nächstfrühere, sonst
-// das nächstspätere, sonst die gezeichnete Kurve. Nur eingetragene Dateien werden
-// geladen (keine 404-Anfragen).
-// Eigene Motive: `images/fixtures/fans-<jahrzehnt>.webp` (1200 × 450) oder die
-// Pressefotos „fans“ der Epoche (1200 × 600). Prompts: docs/images/IMAGES.md,
-// Abschnitt „Spielplan – Fanbild“.
+// Fanfoto der laufenden Epoche (Pressefotos „fans“, 1975 … 2020, je 11 Fassungen):
+// Kleidung, Fahnen, Schals, Pyro, Handys … ändern sich über die Zeit. Bis 1979
+// schwarz-weiß, danach farbig wie die Pressefotos der Epoche (Fix Pascal 12.12.2026:
+// im Stand 2030 stand noch das 70er-Foto). Fehlt eine Epoche, nimmt `pickPhoto`
+// die jüngste vorhandene davor (2030 → 2020), sonst zeichnet die Seite die Kurve.
+// Nur Dateien aus dem Verzeichnis `photoIndex.ts` werden geladen (keine 404-Anfragen).
 // =============================================================================
 
-const press1975 = ['fans', ...Array.from({ length: 10 }, (_, i) => `fans_${String(i + 1).padStart(2, '0')}`)].map((n) => `assets/press/1975/${n}.webp`);
-
-export const FAN_PHOTOS: Record<number, string[]> = {
-  1970: press1975,
-};
-
-const hash = (s: string) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
+import { pickPhoto } from './pressPhotos';
 
 /** Fanbild für ein Jahr; `key` (z. B. Datum + Gegner) wählt fest unter den Fassungen. */
 export function fanPhoto(year: number, key = ''): string | null {
-  const decades = Object.keys(FAN_PHOTOS).map(Number).sort((a, b) => a - b);
-  if (!decades.length) return null;
-  const dec = Math.floor(year / 10) * 10;
-  const pick = [...decades].reverse().find((d) => d <= dec) ?? decades[0];
-  const list = FAN_PHOTOS[pick];
-  return list[hash(key) % list.length];
+  return pickPhoto('press', 'press', Math.max(year, 1975), ['fans'], `fans|${key}`);
 }
+
+/** Schwarz-Weiß nur für frühe Jahre (die 70er-Fotos sind es schon im Bild). */
+export const fanPhotoMono = (year: number) => year < 1980;
