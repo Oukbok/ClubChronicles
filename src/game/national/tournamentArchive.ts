@@ -7,6 +7,7 @@
 // Ausgaben vor dem Spielstart kommen aus data/nationalHistory.ts (nur Endspiel),
 // ältere Spielstände ohne `past` zeigen ihre Turniere aus `archive` (nur Ergebnis).
 // =============================================================================
+import { t as tt, tr } from '../../i18n';
 import type { Game } from '../state';
 import { HISTORIC_TOURNAMENTS } from '../../data/nationalHistory';
 import { HISTORIC_CUPS } from '../../data/continentalHistory';
@@ -132,20 +133,23 @@ export function titleCounts(eds: Edition[]): { nat: string; titles: number; fina
 export function modeText(e: Edition): string {
   const t = e.t;
   const n = t ? t.teams.length : e.teamCount;
-  if (!t) return n ? `${n} Mannschaften` : '';
+  if (!t) return n ? tt('{0} Mannschaften', n) : '';
   const ko = t.matches.filter((m) => !isGroupStage(m.stage));
   const first = ko.find((m) => m.stage !== 'P3')?.stage;
   const firstName: Record<string, string> = { R32: 'Sechzehntelfinale', R16: 'Achtelfinale', QF: 'Viertelfinale', SF: 'Halbfinale', F: 'Finale' };
   const rule = koRuleOf({ kind: e.kind, year: e.year, teams: n }, 'SF');
-  const twice = (t.spread ? ', Hin- und Rückspiele' : '') + (ko.length ? (rule === 'gG' ? ', Golden Goal' : rule === 'sG' ? ', Silver Goal' : rule === 'iE' ? ', bei Gleichstand direkt Elfmeterschießen' : '') : '');
-  const p3 = t.matches.some((m) => m.stage === 'P3') ? ', Spiel um Platz 3' : '';
-  if (!t.groups.length) return `${n} Mannschaften, K.-o. ab dem ${firstName[first] ?? 'Halbfinale'}${p3}${twice}`;
+  const extra = [t.spread ? tr('Hin- und Rückspiele') : '', ko.length ? (rule === 'gG' ? tr('Golden Goal') : rule === 'sG' ? tr('Silver Goal') : rule === 'iE' ? tr('bei Gleichstand direkt Elfmeterschießen') : '') : ''];
+  const p3 = t.matches.some((m) => m.stage === 'P3') ? tr('Spiel um Platz 3') : '';
+  const teams = tt('{0} Mannschaften', n);
+  const join = (...xs: string[]) => xs.filter(Boolean).join(', ');
+  if (!t.groups.length) return join(teams, tt('K.-o. ab dem {0}', tr(firstName[first ?? ''] ?? 'Halbfinale')), p3, ...extra);
   const pre = t.groups.filter((gr) => !isLaterGroup(gr.name));
   const zr = t.groups.filter((gr) => isSecondGroup(gr.name));
-  if (pre.length === 1 && !ko.length) return `${n} Mannschaften, jeder gegen jeden${twice}`;
-  const sizes = [...new Set(pre.map((gr) => gr.teams.length))].sort((a, b) => a - b).join(' bzw. ');
+  if (pre.length === 1 && !ko.length) return join(teams, tr('jeder gegen jeden'), ...extra);
+  const sizes = [...new Set(pre.map((gr) => gr.teams.length))].sort((a, b) => a - b).join(` ${tr('bzw.')} `);
   const byes = n - pre.reduce((a, gr) => a + gr.teams.length, 0);
-  const later = zr.length ? `Zwischenrunde in ${zr.length} Gruppen à ${zr[0].teams.length}, dann ` : '';
-  const then = later + (t.groups.some((gr) => gr.name === FINAL_GROUP) ? 'Finalrunde jeder gegen jeden' : first ? (firstName[first] ?? first) : 'K.-o.');
-  return `${n} Mannschaften, ${pre.length} Gruppen à ${sizes}${byes ? ` (${byes === 1 ? 'Titelverteidiger' : `${byes} Mannschaften`} gesetzt)` : ''}, dann ${then}${p3}${twice}`;
+  const stage = t.groups.some((gr) => gr.name === FINAL_GROUP) ? tr('Finalrunde jeder gegen jeden') : first ? tr(firstName[first] ?? first) : tr('K.-o.');
+  const then = zr.length ? tt('Zwischenrunde in {0} Gruppen à {1}, dann {2}', zr.length, zr[0].teams.length, stage) : stage;
+  const seeded = byes ? ' ' + tt('({0} gesetzt)', byes === 1 ? tr('Titelverteidiger') : tt('{0} Mannschaften', byes)) : '';
+  return join(teams, tt('{0} Gruppen à {1}', pre.length, sizes) + seeded, tt('dann {0}', then), p3, ...extra);
 }
