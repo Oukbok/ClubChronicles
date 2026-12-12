@@ -83,7 +83,7 @@ export function MarketTable({ g, rows, role, selId, onSelect, onTalk, employed }
   if (!rows.length) return <div className="sf-table-wrap"><Empty icon="staff">Niemand passt zu diesen Vorgaben. Lockere den Filter oder such auch bei anderen Vereinen.</Empty></div>;
   return (
     <div className="sf-table-wrap">
-      <table className="sf-table fit-cols">
+      <table className="sf-table fit-cols lock-cols">
         <thead>
           <tr>
             <th>Name</th><th className="c" data-pri={2}>Alter</th>{role === 'all' && <th>Beste Stelle</th>}

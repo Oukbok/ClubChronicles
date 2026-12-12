@@ -48,7 +48,7 @@ const COL_STATE: Col = {
   cell: (r) => <span className="sqv-state"><PlayerFreshness p={r.p} size={15} /><PlayerFitness p={r.p} size={15} /><PlayerMorale p={r.p} size={15} /></span>,
   sort: (r) => -(r.p.frische ?? 100),
 };
-const COL_NOTE: Col = { k: 'note', label: 'Note', title: 'Durchschnittsnote der Saison', w: 'pl-w-note', cls: 'ctr', cell: (r) => <span className="mk-num">{grade(S(r.p)) ?? dash}</span>, sort: (r) => byGrade(S(r.p)) };
+const COL_NOTE: Col = { k: 'note', label: 'Note', title: 'Durchschnittsnote der Saison', w: 'sqv-w-note', cls: 'ctr', cell: (r) => <span className="mk-num">{grade(S(r.p)) ?? dash}</span>, sort: (r) => byGrade(S(r.p)) };
 const COL_POT: Col = { k: 'pot', label: 'Pot.', title: 'Potenzial (Sterne)', w: 'sqv-w-pot', cls: 'ctr', cell: (r) => <span className="sqv-pot"><ScoutStarBar p={r.p} /></span>, sort: (r) => -r.p.potentialStars };
 
 // ---- Leistung (Saison, alle Wettbewerbe) ----

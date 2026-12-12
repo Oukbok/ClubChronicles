@@ -5,18 +5,24 @@
 .sqv-wrap { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .sqv-wrap > .lu-pl { flex: 1 1 auto; min-height: 0; height: auto; }
 
-/* Spaltenbreiten (Maße wie 28-playerlist.css, × --s) */
-.mk .pl-table th.sqv-w-pot { width: calc(116px * var(--s)) !important; }
+/* Spaltenbreiten (Maße wie 28-playerlist.css, × --s). Wunsch Pascal 12.12.2026: beim Wechsel der
+   Ansicht bleiben Pos. und Spieler stehen – jede Ansicht füllt rechts dieselbe Breite (580 px):
+   Übersicht 84 + 150 + 100 + 106,67 + 139,33 · Leistung 104 + 150 + 96 + 123,33 + 106,67 ·
+   Karriere 84 + 88 + 76 + 76 + 176 + 80. Alter steht in Übersicht und Karriere an derselben Stelle. */
 .mk .pl-table th.sqv-w-age { width: calc(84px * var(--s)) !important; }
-.mk .pl-table th.sqv-w-state { width: calc(120px * var(--s)) !important; }
-.mk .pl-table th.sqv-w-n { width: calc(76px * var(--s)) !important; }
-.mk .pl-table th.sqv-w-min { width: calc(88px * var(--s)) !important; }
-.mk .pl-table th.sqv-w-grade { width: calc(80px * var(--s)) !important; }
-.mk .pl-table th.sqv-w-apps2 { width: calc(96px * var(--s)) !important; }
-.mk .pl-table th.sqv-w-share { width: calc(140px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-state { width: calc(150px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-note { width: calc(100px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-pot { width: calc(139.33px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-apps2 { width: calc(104px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-share { width: calc(150px * var(--s)) !important; }
 .mk .pl-table th.sqv-w-scorer { width: calc(96px * var(--s)) !important; }
-.mk .pl-table th.sqv-w-gradebar { width: calc(124px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-gradebar { width: calc(123.33px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-min { width: calc(88px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-n { width: calc(76px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-grade { width: calc(80px * var(--s)) !important; }
 .mk .pl-table th.sqv-w-intl { width: calc(176px * var(--s)) !important; }
+/* Stärke in der Kaderliste immer 106,67 px, auch bei angehobener Schrift (sonst % wie im Transfermarkt) */
+.mk.lu-pl .pl-table th.pl-w-ov, [data-ui] .mk.lu-pl .pl-table th.pl-w-ov { width: calc(106.67px * var(--s)) !important; }
 
 /* Zellen */
 .lu-pl .sqv-dim { color: var(--text-4); }
@@ -43,4 +49,4 @@
 .sqv-seg { display: inline-flex; gap: 6px; flex: 1 1 auto; }
 .sqv-seg .dchip { flex: 1 1 0; justify-content: center; }
 .sqv-seg .dchip.on, .sqv-seg .dchip.on:hover:not(:disabled) { background: var(--navy-on); border-color: var(--navy-on); color: var(--navy-ink); }
-.sqv-count { margin-left: auto; color: var(--text-3); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.sqv-count { margin-left: auto; width: 120px; flex: none; text-align: right; color: var(--text-3); font-size: 14px; font-weight: 600; white-space: nowrap; } /* feste Breite: Reiter bleiben stehen */

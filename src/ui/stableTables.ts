@@ -19,7 +19,8 @@
 //    automatischen Layout gemessen; die Breiten der Kopfzellen werden danach festgeschrieben
 //    (`table-layout: fixed`, Markierung `data-fixed`). Solange React dieselbe Tabelle
 //    weiterverwendet, bleiben die Spalten stehen. Tabellen ohne Kopfzeile werden über die
-//    erste Zeile gemessen. CSS in 28-rows.css.
+//    erste Zeile gemessen. CSS in 28-rows.css. Eigene Tabellen ohne `dtable` bekommen das
+//    mit der Klasse `lock-cols` (z. B. Mitarbeiter-Markt: Filter „Ex-Profis“ verschob die Spalten).
 // 3) Führungsspieler-Zeichen hinter Namen (components/player/LeaderMark.tsx) zählen beim
 //    Messen nicht mit (`data-measure` blendet `.ldm` kurz aus, styles/28-leadermark.css):
 //    das Zeichen verbreitert nie eine Spalte – ist kein Platz, wird der Name gekürzt.
@@ -149,8 +150,8 @@ function fitOnly(t: HTMLTableElement): void {
 function scan(root: ParentNode): void {
   root.querySelectorAll?.('table[data-cols]').forEach((t) => stale(t as HTMLTableElement));
   root.querySelectorAll?.('table[data-drop]').forEach((t) => spans(t as HTMLTableElement));
-  root.querySelectorAll?.('table.dtable:not([data-fixed])').forEach((t) => lock(t as HTMLTableElement));
-  root.querySelectorAll?.('table.fit-cols:not(.dtable):not([data-fit-done])').forEach((t) => fitOnly(t as HTMLTableElement));
+  root.querySelectorAll?.('table.dtable:not([data-fixed]), table.lock-cols:not([data-fixed])').forEach((t) => lock(t as HTMLTableElement));
+  root.querySelectorAll?.('table.fit-cols:not(.dtable):not(.lock-cols):not([data-fit-done])').forEach((t) => fitOnly(t as HTMLTableElement));
 }
 
 export function installStableTables(): void {

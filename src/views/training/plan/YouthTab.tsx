@@ -88,14 +88,15 @@ export function YouthTab({ g, refresh }: { g: Game; refresh: () => void }) {
           <Kpi value={trainees.length ? pct(avgBonus) : '–'} label="Lernreiz Ø" sub="Jugendentwicklung" />
           <Kpi value={malus ? pct(-malus) : '±0 %'} label="Profitraining" color={malus ? 'var(--neg)' : undefined} sub="Lernfaktor" />
         </div>
+        {/* Feste Erklärung zuerst, wechselnder Abzug-Satz zuletzt: Mittrainieren schiebt nichts. */}
+        <div className="tr3-hallnote">
+          <b>Lernreiz:</b> am größten, wenn die Profis etwas besser sind (Kader Ø {Math.round(level)}); weit schwächere und sehr junge
+          Spieler lernen kaum mit. Die altersgemäße Reife-Grenze bleibt. Mittrainierende spielen weiter in ihrer Jugendmannschaft.
+        </div>
         <div className="tr3-hallnote">
           {malus
             ? <><b>Abzug {pct(-malus)}:</b> {total} Jugendspieler binden die Trainer – bis {PRO_TRAINING_FREE} ohne Folgen, je weiterem −{Math.round(PRO_TRAINING_STEP * 100)} %, höchstens −{Math.round(PRO_TRAINING_CAP * 100)} %.</>
             : <><b>Kein Abzug:</b> bis {PRO_TRAINING_FREE} Jugendspieler (mittrainierende und verfügbar gemachte zusammen) trainieren ohne Folgen mit.{nextMalus > malus && total < PRO_TRAINING_MAX ? ` Der nächste kostet die Profis −${Math.round(nextMalus * 100)} %.` : ''}</>}
-        </div>
-        <div className="tr3-hallnote">
-          <b>Lernreiz:</b> am größten, wenn die Profis etwas besser sind (Kader Ø {Math.round(level)}); weit schwächere und sehr junge
-          Spieler lernen kaum mit. Die altersgemäße Reife-Grenze bleibt. Mittrainierende spielen weiter in ihrer Jugendmannschaft.
         </div>
       </DashBox>
 
