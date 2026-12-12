@@ -6,6 +6,7 @@
 import type { Dataset } from '../data/dataset/schema';
 import { diffDataset } from './diff';
 
+import { decSep } from '../i18n';
 export interface DatasetStats { bytes: number; changes: number; moreChanges: boolean; images: number; portraits: number }
 
 /** Bilder im Datensatz: Wappen, spätere Wappen, Spielerfotos, Spielerbilder. */
@@ -27,7 +28,7 @@ export function datasetStats(d: Dataset, std: Dataset): DatasetStats {
 
 export function fmtBytes(n: number): string {
   if (n < 1024 * 1024) return `${Math.max(1, Math.round(n / 1024))} KB`;
-  return `${(n / 1048576).toFixed(n < 10 * 1048576 ? 1 : 0).replace('.', ',')} MB`;
+  return `${(n / 1048576).toFixed(n < 10 * 1048576 ? 1 : 0).replace('.', decSep())} MB`;
 }
 
 /** „17.11.2026, 14:05“ bzw. nur Datum, wenn keine Uhrzeit gespeichert ist. */

@@ -7,7 +7,7 @@
 // Termine/Regeln: data/drawHistory.ts, Ziehung: engine/cupDrawRules.ts.
 // =============================================================================
 import { EuroCompId } from '../data/europe';
-import { drawDateFor, drawRulesFor, drawVenue, roundArticle, seasonStartYearOf } from '../data/drawHistory';
+import { drawDateFor, drawRulesFor, drawVenue, roundArticleDe, seasonStartYearOf } from '../data/drawHistory';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 import { runDraw } from '../engine/cupDrawRules';
@@ -55,7 +55,7 @@ export function scheduleDraws(cup: CupState, comp: DrawComp, calendar: GameCalen
     calendar.events.push({
       id: `drawev_${comp}_${i}`, date: d, type: 'cup_draw',
       title: `Auslosung ${drawCompName(comp)}: ${round.name}`,
-      description: `${drawVenue(comp, i, startYear).venue}: Auslosung ${roundArticle(round.name, 'gen')}.`,
+      description: `${drawVenue(comp, i, startYear).venue}: Auslosung ${roundArticleDe(round.name, 'gen')}.`,
       cupRoundIndex: i, euroComp: comp === 'cup' ? undefined : comp,
       processed: false, requiresAction: false,
     });
@@ -147,7 +147,7 @@ export function drawMessage(g: Game, comp: DrawComp, cup: CupState, rec: DrawRec
     date: rec.date, category: 'cup', from: comp === 'cup' ? 'Landespokal-Kommission' : 'Europapokal-Kommission',
     subject: `Auslosung ${round.name} — ${compName} ${cup.season}`,
     shortText: my ? `Dein Los: ${opp} (${heim ? 'Heimspiel' : 'Auswärtsspiel'})` : `${round.name} ausgelost.`,
-    bodyText: `${cap(roundArticle(round.name))} im ${compName} ${cup.season} ist ausgelost (${rec.venue}).\n\n`
+    bodyText: `${cap(roundArticleDe(round.name))} im ${compName} ${cup.season} ist ausgelost (${rec.venue}).\n\n`
       + (my ? `Deine Begegnung: ${heim ? 'Heimspiel gegen' : 'Auswärts bei'} ${opp} (${CalendarEngine.formatDate(round.date)}).\n\n`
         : comp === 'cup' ? 'Dein Verein ist nicht mehr im Wettbewerb.\n\n' : '')
       + `Alle Paarungen:\n${list}\n\nDie Ziehung kannst du unter Wettbewerbe jederzeit noch einmal ansehen.`,

@@ -14,6 +14,7 @@ import { ScoutStarBar } from '../../views/shared';
 import { PlayerFitness, PlayerFreshness, PlayerMorale } from '../status';
 import type { ListRow } from './SquadList';
 
+import { decSep } from '../../i18n';
 /** Ansicht der Kaderliste (Reiter). */
 export type SquadView = 'over' | 'perf' | 'career';
 export const VIEW_TABS: { k: SquadView; label: string }[] = [
@@ -31,7 +32,7 @@ const S = (p: Player): PlayerStats => p.seasonStats;
 const C = (p: Player): PlayerStats => p.careerStats ?? p.seasonStats;
 const dash = <span className="sqv-dim">–</span>;
 const num = (n: number) => (n ? n.toLocaleString('de-DE') : dash);
-const grade = (st: PlayerStats) => (st?.ratedMatches ? st.averageRating.toFixed(1).replace('.', ',') : null);
+const grade = (st: PlayerStats) => (st?.ratedMatches ? st.averageRating.toFixed(1).replace('.', decSep()) : null);
 const isGk = (p: Player) => p.naturalPosition === 'TW';
 const apps = (st: PlayerStats) => st?.appearances ?? 0;
 const byGrade = (st: PlayerStats) => (st?.ratedMatches ? -st.averageRating : 1);

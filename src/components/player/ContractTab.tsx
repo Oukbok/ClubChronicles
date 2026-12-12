@@ -14,7 +14,7 @@ export interface Negotiation {
   offer: (p: Player, wage: number, years: number) => { ok: boolean; text: string };
 }
 
-const MOOD_COLOR: Record<string, string> = { gern: 'var(--green)', offen: 'var(--accent)', 'zögerlich': 'var(--orange)', ablehnend: 'var(--red)' };
+const MOOD_COLOR: Record<string, string> = { gern: 'var(--green)', offen: 'var(--accent-fg)', 'zögerlich': 'var(--orange)', ablehnend: 'var(--red)' };
 
 /** Vertragsgespräch: Einschätzung + Knopf zum Verhandlungstisch (screens/contract/). */
 function TalkBox({ p, neg }: { p: Player; neg: Negotiation }) {

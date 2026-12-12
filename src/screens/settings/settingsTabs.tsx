@@ -6,7 +6,7 @@ import { DESK_DEFAULT, DESK_WOODS, deskThumb } from '../../ui/desk';
 import { THEME_DEFAULT, type Theme } from '../../ui/theme';
 import { pressFreqOf } from '../../game/pressConf/freq';
 import { SetGroup, SetRow, Seg, Slider, Switch } from './settingsParts';
-import { LANGUAGES, resolveLang, setLanguage, type Lang } from '../../i18n';
+import { LANGUAGES, resolveLang, type Lang } from '../../i18n';
 
 // =============================================================================
 // EINSTELLUNGEN – Inhalt der vier Reiter
@@ -20,16 +20,16 @@ export const SETTINGS_TABS: { id: SettingsTab; label: string }[] = [
   { id: 'anzeige', label: 'Anzeige & Ton' },
 ];
 
-type P = { s: AppSettings; set: (patch: Partial<AppSettings>) => void; inGame?: boolean; applyLanguage?: (l: Lang) => void };
+type P = { s: AppSettings; set: (patch: Partial<AppSettings>) => void; inGame?: boolean };
 
 const SPEED3 = [['langsam', 'Langsam'], ['normal', 'Normal'], ['schnell', 'Schnell']] as const;
 const secs = (ms: number) => `${(ms / 1000).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`;
 
-export function SettingsTabBody({ tab, s, set, inGame, applyLanguage }: P & { tab: SettingsTab }) {
+export function SettingsTabBody({ tab, s, set, inGame }: P & { tab: SettingsTab }) {
   if (tab === 'spiel') return <GameTab s={s} set={set} />;
   if (tab === 'fenster') return <ShowsTab s={s} set={set} inGame={inGame} />;
   if (tab === 'text') return <TextTab s={s} set={set} />;
-  return <DisplayTab s={s} set={set} applyLanguage={applyLanguage} />;
+  return <DisplayTab s={s} set={set} />;
 }
 
 function GameTab({ s, set }: P) {
@@ -47,8 +47,8 @@ function GameTab({ s, set }: P) {
         <SetRow title="Zufallsereignisse" note="Heimweh, Disziplinfälle, Mäzen, Fanprotest, Grippewelle …">
           <Seg value={s.eventFrequency ?? 'normal'} options={[['wenige', 'Wenige'], ['normal', 'Normal'], ['viele', 'Viele']]} onChange={(v) => set({ eventFrequency: v })} />
         </SetRow>
-        <SetRow title="Gehälter anzeigen" note="Anzeige und Eingabe in Verhandlungen. Gerechnet wird intern unverändert.">
-          <Seg value={s.wagePeriod ?? 'jahr'} options={[['jahr', 'Pro Jahr'], ['woche', 'Pro Woche']]} onChange={(v) => set({ wagePeriod: v })} />
+        <SetRow title="Gehälter anzeigen" note="Landesüblich: je Sprache wie üblich (Deutsch und Spanisch pro Jahr, Englisch pro Woche, Französisch und Portugiesisch pro Monat). Gilt auch für Eingaben in Verhandlungen.">
+          <Seg value={s.wagePeriod ?? 'auto'} options={[['auto', 'Landesüblich'], ['jahr', 'Pro Jahr'], ['monat', 'Pro Monat'], ['woche', 'Pro Woche']]} onChange={(v) => set({ wagePeriod: v })} />
         </SetRow>
         <SetRow title="Qualifikation Hallenfinale" note="1988–2001: Schnitt (Ø Punkte je Spiel, wie damals) oder Platzierungspunkte je Turnier (Sieger 10, Zweiter 7, Dritter 5 …).">
           <Seg value={s.indoorScoring ?? 'schnitt'} options={[['schnitt', 'Schnitt'], ['platz', 'Platzierung']]} onChange={(v) => set({ indoorScoring: v })} />
@@ -159,7 +159,7 @@ function TextTab({ s, set }: P) {
   );
 }
 
-function DisplayTab({ s, set, applyLanguage }: P) {
+function DisplayTab({ s, set }: P) {
   const vol = s.clickVolume ?? 60;
   return (
     <>
@@ -203,12 +203,12 @@ function DisplayTab({ s, set, applyLanguage }: P) {
         </SetRow>
       </SetGroup>
       <SetGroup title="Sprache">
-        <SetRow title="Sprache" note="Sprache aller Texte im Spiel. Wechselt sofort.">
+        <SetRow title="Sprache" note="Sprache aller Texte im Spiel. Gilt, sobald du „Speichern“ klickst.">
           {/* Auswahl per Liste (Wunsch Pascal 12.12.2026), damit weitere Sprachen Platz haben.
               Sprachnamen immer in der eigenen Sprache („Deutsch“, „English“), nie übersetzen. */}
           <Select value={resolveLang(s.language)} className="stw-select"
             options={LANGUAGES.map((l) => ({ value: l.id, label: <span translate="no">{l.label}</span>, text: l.label }))}
-            onChange={(v) => { if (applyLanguage) applyLanguage(v as Lang); else set({ language: v as Lang }); void setLanguage(v as Lang); }} />
+            onChange={(v) => set({ language: v as Lang })} />
         </SetRow>
       </SetGroup>
       <SetGroup title="Ton">

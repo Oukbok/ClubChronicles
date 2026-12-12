@@ -1,0 +1,285 @@
+[
+ {
+  "id": "pm_comeback_drei",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 2.6,
+  "when": {"result":["w"],"has":["comeback"]},
+  "ask": ["Ihre Mannschaft lag hinten und hat das Spiel noch gedreht. Woher kam die Kraft?","Erst zurück, dann vorn: Was haben Sie in der Kabine gesagt?","Wie erklären Sie diese Wende gegen {gegner}?"],
+  "answers": [
+   {"tone":"lob","say":["Diese Mannschaft gibt nie auf. Das hat sie heute bewiesen.","Jeder hat an die Wende geglaubt. Das ist Charakter."],"fx":{"team":3}},
+   {"tone":"stolz","say":["So eine Wende schafft nur eine Mannschaft mit Herz. Wir haben es.","Wir haben gezeigt, wer hier der Herr im Haus ist."],"fx":{"team":2,"fans":2},"head":["{verein} dreht das Spiel – {trainer}: „Diese Mannschaft gibt nie auf“"]},
+   {"tone":"ruhig","say":["Wir haben ruhig weitergespielt. Die Tore kamen dann von allein.","Ich habe nur zwei Dinge umgestellt. Der Rest war Wille."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Wir hätten gar nicht erst hinten liegen dürfen. Darüber reden wir noch.","Die erste halbe Stunde war nicht gut. Das wird nicht jedes Mal gutgehen."],"fx":{"team":1,"media":-2}}
+  ]
+ },
+ {
+  "id": "pm_fuehrung_weg",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 2.4,
+  "when": {"result":["d"],"has":["leadLost"]},
+  "ask": ["Sie haben eine Führung aus der Hand gegeben. Was ist passiert?","Die Führung war da – warum hat sie nicht gereicht?","Woran lag es, dass Sie den Vorsprung nicht ins Ziel gebracht haben?"],
+  "answers": [
+   {"tone":"mahnung","say":["Wir haben aufgehört, nach vorne zu spielen. Das rächt sich immer.","Wir waren zu passiv. Das spreche ich deutlich an."],"fx":{"team":1}},
+   {"tone":"ruhig","say":["{gegner} hat stark reagiert. Am Ende ist der Punkt gerecht.","Ein Punkt ist ein Punkt. Wir nehmen ihn mit."],"fx":{"board":1}},
+   {"tone":"druck","say":["Wer so eine Führung abgibt, hat den Ernst der Lage nicht verstanden.","Einige haben sich zu früh zurückgelehnt. Das hat Folgen."],"fx":{"team":-1,"media":2}},
+   {"tone":"demut","say":["Ich hätte früher wechseln müssen. Das nehme ich auf meine Kappe.","Die Verantwortung liegt bei mir. Meine Umstellung hat nicht gegriffen."],"fx":{"board":1,"media":-2}}
+  ]
+ },
+ {
+  "id": "pm_spaeter_ausgleich",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 2.4,
+  "when": {"result":["d"],"has":["lateEqualizer"]},
+  "ask": ["Der Ausgleich fiel ganz spät. Gewonnener oder verlorener Punkt?","In letzter Minute noch der Ausgleich: Wie fühlt sich das an?","Was bedeutet Ihnen der Punkt nach diesem späten Tor?"],
+  "answers": [
+   {"tone":"stolz","say":["Wir spielen bis zum Schluss. Das ist unsere Stärke.","Diese Mannschaft gibt sich nie geschlagen. Das ist mir viel wert."],"fx":{"team":2,"fans":1}},
+   {"tone":"ruhig","say":["Ein Punkt, den wir gerne mitnehmen. Mehr war heute nicht drin.","Wir nehmen ihn mit und arbeiten weiter."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Wir haben neunzig Minuten gebraucht, um aufzuwachen. Das ist zu lang.","Der späte Treffer überdeckt viele Probleme. Die gehen wir an."],"fx":{"team":1}},
+   {"tone":"witz","say":["Meine Nerven sind jetzt bei der Reinigung.","Ich habe in der Nachspielzeit drei Jahre an Lebenszeit verloren."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "pm_spaet_kassiert",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 2.4,
+  "when": {"result":["l","d"],"has":["lateConceded"]},
+  "ask": ["Das Gegentor fiel kurz vor Schluss. Wie bitter ist das?","So spät noch ein Gegentreffer: Was fehlt Ihrer Mannschaft in der Schlussphase?","Wieso bekommt Ihre Mannschaft am Ende noch ein Tor?"],
+  "answers": [
+   {"tone":"mahnung","say":["Konzentration bis zum Schluss. Das predige ich jede Woche.","In den letzten Minuten entscheidet der Kopf. Heute war er nicht da."],"fx":{"team":1}},
+   {"tone":"demut","say":["Das tut weh. Da gibt es nichts schönzureden.","Wir haben es heute nicht verdient. So ehrlich muss man sein."],"fx":{"board":1,"media":-2}},
+   {"tone":"ruhig","say":["So ist Fußball manchmal. Wir stehen wieder auf.","Die Mannschaft hat lange gut gearbeitet. Das nehme ich mit."],"fx":{"board":1}},
+   {"tone":"druck","say":["Das war naiv. So etwas passiert einer Spitzenmannschaft nicht.","Einige waren mit dem Kopf schon unter der Dusche."],"fx":{"team":-1,"media":2}}
+  ]
+ },
+ {
+  "id": "pm_elfer_gewonnen",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 2.6,
+  "when": {"result":["w"],"has":["pensWon"]},
+  "ask": ["Weiter nach Elfmeterschießen. Haben Sie hingeschaut?","Das Elfmeterschießen entscheidet für Sie. Nerven oder Training?","Wie haben Sie die Schützen ausgewählt?"],
+  "answers": [
+   {"tone":"lob","say":["Jeder Schütze hat Mut gezeigt. Und der Torwart war großartig.","Elfmeter schießen ist Kopfsache. Meine Jungs waren eiskalt."],"fx":{"team":3}},
+   {"tone":"stolz","say":["Wir haben das wochenlang geübt. Nichts davon war Glück.","Wenn es darauf ankommt, sind wir da. Das ist {verein}."],"fx":{"team":2,"fans":2}},
+   {"tone":"witz","say":["Ich habe nicht hingeschaut. Der Co-Trainer hat mir alles erzählt.","Ich habe mir die Augen zugehalten. Es hat geholfen."],"fx":{"fans":2,"media":-3}},
+   {"tone":"demut","say":["Im Elfmeterschießen gibt es keinen Verlierer, der es verdient hätte.","Das war auch Glück. {gegner} hat ein großes Spiel gemacht."],"fx":{"board":1,"media":-2}}
+  ]
+ },
+ {
+  "id": "pm_elfer_verloren",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 2.6,
+  "when": {"result":["l"],"has":["pensLost"]},
+  "ask": ["Ausgeschieden im Elfmeterschießen. Wie tröstet man die Schützen?","Elfmeterschießen – und am Ende fehlt ein Treffer. Was sagen Sie Ihrer Mannschaft?","Ist ein Elfmeterschießen für Sie Lotterie?"],
+  "answers": [
+   {"tone":"lob","say":["Wer zum Punkt geht, zeigt Mut. Ich mache niemandem einen Vorwurf.","Die Mannschaft hat alles gegeben. Mehr kann ich nicht verlangen."],"fx":{"team":3,"player":1}},
+   {"tone":"ruhig","say":["Das gehört zum Fußball. Wir trainieren es weiter.","Wir hatten vorher genug Chancen. Dort hätten wir es entscheiden müssen."],"fx":{"board":1}},
+   {"tone":"demut","say":["Der Gegner hat besser geschossen. So einfach ist das.","Gratulation an {gegner}. Sie hatten die stärkeren Nerven."],"fx":{"fans":1,"media":-2}},
+   {"tone":"stolz","say":["Wir scheiden erhobenen Hauptes aus. Dieses Spiel hat gezeigt, was in uns steckt.","Niemand hat uns heute besiegt. Ein Elfmeterschießen ist kein Fußballspiel."],"fx":{"team":2,"fans":1}}
+  ]
+ },
+ {
+  "id": "pm_joker",
+  "topic": "spieler",
+  "phase": "post",
+  "weight": 2.2,
+  "when": {"result":["w","d"],"has":["subScored"]},
+  "ask": ["Ihr Einwechselspieler hat getroffen. Ein glückliches Händchen?","Der Joker sticht: Hatten Sie das so geplant?","Wie wichtig war heute die Bank?"],
+  "answers": [
+   {"tone":"stolz","say":["Ich kenne meine Spieler. Ich wusste, dass er etwas bewegen kann.","Der Wechsel war genau so geplant. Manchmal geht ein Plan auf."],"fx":{"team":2,"board":1}},
+   {"tone":"lob","say":["Die Bank ist genauso wichtig wie die erste Elf. Heute hat man es gesehen.","Jeder, der reinkommt, ist bereit. Das zeichnet diese Mannschaft aus."],"fx":{"team":3}},
+   {"tone":"witz","say":["Ich hatte eine Eingebung. Oder es war das Mittagessen.","Ich wechsle immer gut. Fragen Sie nicht nach den anderen Wochen."],"fx":{"fans":2,"media":-3}},
+   {"tone":"ruhig","say":["Wir brauchten frische Beine. Dass er trifft, freut mich für ihn.","Das war ein normaler Wechsel. Der Rest war seine Qualität."],"fx":{"board":1}}
+  ]
+ },
+ {
+  "id": "pm_verlaengerung_weiter",
+  "topic": "wettbewerb",
+  "phase": "post",
+  "weight": 2.4,
+  "when": {"result":["w"],"has":["extraTime"],"not":["pensWon"]},
+  "ask": ["Nach Verlängerung weiter. Wie viel Kraft hat das gekostet?","Hundertzwanzig Minuten: Woher nahm Ihre Mannschaft noch die Luft?","Wie schnell ist die Mannschaft nach dieser Verlängerung wieder frisch?"],
+  "answers": [
+   {"tone":"lob","say":["Diese Mannschaft ist körperlich und mental unglaublich stark.","Jeder ist über seine Grenzen gegangen. Riesenkompliment."],"fx":{"team":3}},
+   {"tone":"ruhig","say":["Jetzt heißt es regenerieren. Die nächsten Tage trainieren wir leicht.","Wir haben es geschafft. Alles andere ist jetzt zweitrangig."],"fx":{"board":1}},
+   {"tone":"stolz","say":["In der Verlängerung zeigt sich, wer fit ist. Wir sind es.","Wer uns in der Verlängerung schlagen will, muss sehr lange laufen."],"fx":{"team":2,"fans":2}},
+   {"tone":"mahnung","say":["Das hätten wir uns nach neunzig Minuten ersparen müssen.","Die Kraft fehlt uns jetzt im nächsten Spiel. Das ist der Preis."],"fx":{"team":1}}
+  ]
+ },
+ {
+  "id": "pm_ausgeschieden",
+  "topic": "wettbewerb",
+  "phase": "post",
+  "weight": 2.2,
+  "when": {"result":["l"],"has":["out"],"not":["pensLost"]},
+  "ask": ["Ausgeschieden. Wie groß ist die Enttäuschung?","Der Wettbewerb ist für Sie vorbei. Was bleibt?","Wie schnell muss die Mannschaft dieses Aus verarbeiten?"],
+  "answers": [
+   {"tone":"demut","say":["Wir waren nicht gut genug. Das muss man anerkennen.","{gegner} war heute besser. Wir lernen daraus."],"fx":{"board":1,"media":-2}},
+   {"tone":"ruhig","say":["Jetzt konzentrieren wir uns auf die Liga. Dort zählt jeder Punkt.","Es tut weh, aber das Leben geht weiter. Am Samstag spielen wir wieder."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Wir haben die Chancen nicht genutzt. Das wird bestraft.","In solchen Spielen entscheiden Kleinigkeiten. Die haben wir heute falsch gemacht."],"fx":{"team":1}},
+   {"tone":"kampf","say":["Wir kommen zurück. Und zwar schon im nächsten Spiel.","Die Wut nehmen wir mit. Der nächste Gegner wird sie spüren."],"fx":{"team":2,"fans":1,"claim":"win"}}
+  ]
+ },
+ {
+  "id": "pm_null_null",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 2,
+  "when": {"result":["d"],"gfMax":0,"gaMax":0},
+  "ask": ["Ein torloses Remis. Wie haben Sie das Spiel gesehen?","Null zu null: War das Absicht oder Unvermögen?","Was fehlte heute zum Tor?"],
+  "answers": [
+   {"tone":"ruhig","say":["Zwei Abwehrreihen, die gut standen. So etwas gibt es.","Ein Punkt, eine Null. Das ist nicht nichts."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Vorne fehlte die letzte Idee. Daran arbeiten wir.","Wer kein Tor schießt, kann nicht gewinnen. So einfach ist das."],"fx":{"team":1}},
+   {"tone":"witz","say":["Für Freunde des Verteidigens war es ein Fest. Die anderen entschuldige ich.","Ich habe in der Halbzeit einen Kaffee geholt. Ich habe nichts verpasst."],"fx":{"fans":2,"media":-3}},
+   {"tone":"stolz","say":["Wieder kein Gegentor. Die Abwehr ist unser Fundament.","Gegen uns ist es schwer, ein Tor zu schießen. Das hat man gesehen."],"fx":{"team":2}}
+  ]
+ },
+ {
+  "id": "pm_kantersieg",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 2.2,
+  "when": {"result":["w"],"marginMin":4},
+  "ask": ["{ergebnis} – ein Schützenfest. Gibt es dafür ein Sonderlob?","So viele Tore: Lief einfach alles?","Wann haben Sie Ihre Mannschaft zuletzt so treffsicher gesehen?"],
+  "answers": [
+   {"tone":"lob","say":["Das war ein Fußballfest. Die Mannschaft hat es sich verdient.","Jeder Spieler hat heute geglänzt. Ich hebe niemanden heraus."],"fx":{"team":3}},
+   {"tone":"demut","say":["Es lief alles für uns. Das ist nicht jede Woche so.","Wir sollten das Ergebnis nicht überbewerten. {gegner} hatte einen schlechten Tag."],"fx":{"board":1,"media":-2}},
+   {"tone":"stolz","say":["So spielt {verein}, wenn alles passt. Gewöhnt euch daran.","Die Liga hat heute gesehen, was in uns steckt."],"fx":{"team":2,"fans":2}},
+   {"tone":"witz","say":["Ich habe irgendwann aufgehört mitzuzählen. Der Stadionsprecher nicht.","Mein Co-Trainer wollte noch mehr. Ich habe ihn beruhigt."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "pm_klatsche",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 2.2,
+  "when": {"result":["l"],"marginMax":-4},
+  "ask": ["{ergebnis} – eine Klatsche. Wie erklären Sie das?","Eine so deutliche Niederlage: Was ging schief?","Wie geht es nach so einer Niederlage weiter?"],
+  "answers": [
+   {"tone":"demut","say":["Dafür gibt es keine Ausrede. Ich entschuldige mich bei den Fans.","Wir waren heute in allen Bereichen unterlegen. So ehrlich müssen wir sein."],"fx":{"board":1,"media":-2}},
+   {"tone":"druck","say":["Einige haben heute nicht das Trikot verdient. Das werden sie merken.","Das war ein Offenbarungseid. Es wird Konsequenzen geben."],"fx":{"team":-1,"media":2}},
+   {"tone":"ruhig","say":["Wir analysieren das in Ruhe. Panik hilft niemandem.","Ein schlechter Tag macht keine schlechte Mannschaft."],"fx":{"board":1}},
+   {"tone":"kampf","say":["Das passiert uns nicht noch einmal. Das verspreche ich.","Im nächsten Spiel sehen Sie ein anderes Gesicht."],"fx":{"team":2,"fans":1,"claim":"notlose"}}
+  ]
+ },
+ {
+  "id": "pm_verletzung_spiel",
+  "topic": "verletzung",
+  "phase": "post",
+  "weight": 2,
+  "when": {"result":["w","d","l"],"has":["injuredInMatch"]},
+  "about": "injuredNow",
+  "ask": ["{spieler} musste verletzt raus. Wie schlimm ist es?","Was wissen Sie schon über die Verletzung von {spieler}?","Wie lange fällt {spieler} aus?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir warten die Untersuchung ab. Vorher sage ich nichts.","Der Arzt schaut es sich morgen genau an. Dann wissen wir mehr."],"fx":{"board":1}},
+   {"tone":"lob","say":["{spieler} ist ein Kämpfer. Er kommt stärker zurück.","Wir alle drücken {spieler} die Daumen. Er ist enorm wichtig für uns."],"fx":{"team":1,"player":2}},
+   {"tone":"mahnung","say":["Wir müssen das auffangen. Der Kader ist breit genug.","Verletzungen gehören dazu. Jetzt sind die anderen gefragt."],"fx":{"team":1}},
+   {"tone":"druck","say":["So ein Einsteigen gehört bestraft. Das war zu viel.","Ich hätte mir mehr Schutz durch den Schiedsrichter gewünscht."],"fx":{"media":2,"team":1}}
+  ]
+ },
+ {
+  "id": "pm_torjaeger_trifft",
+  "topic": "spieler",
+  "phase": "post",
+  "weight": 1.8,
+  "when": {"result":["w","d"],"has":["scorerScored"]},
+  "about": "scorer",
+  "n": "goals",
+  "ask": ["{spieler} hat wieder getroffen, jetzt {n} Saisontore. Wo ist seine Grenze?","{n} Tore für {spieler}: Ist er der beste Stürmer der Liga?","Wie wichtig sind die Tore von {spieler} für die Mannschaft?"],
+  "answers": [
+   {"tone":"lob","say":["{spieler} ist in Topform. Er riecht die Tore.","Was {spieler} gerade macht, ist außergewöhnlich."],"fx":{"team":1,"player":3}},
+   {"tone":"ruhig","say":["Die Tore gehören der ganzen Mannschaft. Er vollendet nur.","Ich zähle nicht mit. Er hoffentlich auch nicht."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Er darf jetzt nicht abheben. Das sage ich ihm jeden Tag.","Ein Stürmer ist nur so gut wie sein nächstes Tor."],"fx":{"player":-1,"team":1}},
+   {"tone":"stolz","say":["Gebt ihm den Ball, und er trifft. So einfach ist das bei uns.","Keine Abwehr der Liga hat eine Antwort auf {spieler}."],"fx":{"team":1,"fans":2,"player":2}}
+  ]
+ },
+ {
+  "id": "pm_regenschlacht",
+  "topic": "wetter",
+  "phase": "post",
+  "weight": 1.6,
+  "when": {"result":["w","d","l"],"weather":["regen","schnee"]},
+  "ask": ["Auf diesem Boden war kaum Fußball möglich. Wie haben Sie das Spiel erlebt?","Ein Kampfspiel bei diesem Wetter: Wer kam besser damit zurecht?","Hätte man heute überhaupt spielen sollen?"],
+  "answers": [
+   {"tone":"ruhig","say":["Die Bedingungen waren für beide gleich. Da gibt es keine Ausrede.","So ist Fußball im Winter. Wir kennen das."],"fx":{"board":1}},
+   {"tone":"lob","say":["Die Mannschaft hat sich in den Dreck geworfen. Das gefällt mir.","Kompliment an den Platzwart und an meine Spieler. Beide haben gekämpft."],"fx":{"team":3}},
+   {"tone":"witz","say":["Unsere Trikots sind morgen noch in der Waschmaschine.","Ich habe ein Boot bestellt. Für das Rückspiel."],"fx":{"fans":2,"media":-3}},
+   {"tone":"mahnung","say":["Bei so einem Boden steigt die Verletzungsgefahr. Das muss man sehen.","Fußball sollte auf Rasen gespielt werden, nicht im Schlamm."],"fx":{"team":1}}
+  ]
+ },
+ {
+  "id": "pm_ueberraschung",
+  "topic": "gegner",
+  "phase": "post",
+  "weight": 2.4,
+  "when": {"result":["w"],"has":["upset"]},
+  "ask": ["Niemand hatte mit Ihnen gerechnet. Wie fühlt sich diese Überraschung an?","Als Außenseiter gegen {gegner} – was war der Schlüssel?","Haben Sie selbst an diesen Erfolg geglaubt?"],
+  "answers": [
+   {"tone":"stolz","say":["Wir haben an uns geglaubt. Die anderen werden jetzt umdenken müssen.","Von wegen Außenseiter. Heute hat {verein} Fußball gespielt."],"fx":{"team":2,"fans":2}},
+   {"tone":"lob","say":["Die Mannschaft hat den Plan perfekt umgesetzt. Ich bin stolz auf jeden.","Mutig, diszipliniert, laufstark. Mehr kann ich nicht verlangen."],"fx":{"team":3}},
+   {"tone":"demut","say":["Wir hatten auch Glück. {gegner} bleibt eine Spitzenmannschaft.","Ein Spiel ändert nichts an der Tabelle. Wir bleiben bescheiden."],"fx":{"board":1,"media":-2}},
+   {"tone":"witz","say":["Ich habe es selbst erst geglaubt, als der Schiedsrichter abgepfiffen hat.","Die Wettbüros werden heute einiges auszahlen müssen."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "pm_patzer_favorit",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 2.2,
+  "when": {"result":["d","l"],"has":["slip"]},
+  "ask": ["Sie waren klarer Favorit, und es hat nicht gereicht. Ein Ausrutscher?","Gegen {gegner} war mehr erwartet worden. Was fehlte?","Hat Ihre Mannschaft {gegner} unterschätzt?"],
+  "answers": [
+   {"tone":"mahnung","say":["Wer glaubt, die Spiele gewinnen sich von allein, wird bestraft.","Wir waren nicht bereit. Das darf nicht passieren."],"fx":{"team":1}},
+   {"tone":"demut","say":["{gegner} hat es gut gemacht. Das muss man anerkennen.","Es gibt keine leichten Spiele. Heute haben wir das gelernt."],"fx":{"board":1,"media":-2}},
+   {"tone":"druck","say":["Einige sind mit dem falschen Kopf in dieses Spiel gegangen.","Das war Arroganz. Und Arroganz wird bestraft."],"fx":{"team":-1,"media":2}},
+   {"tone":"ruhig","say":["Solche Tage gibt es. Wichtig ist, wie wir reagieren.","Wir haken das ab und schauen nach vorn."],"fx":{"board":1}}
+  ]
+ },
+ {
+  "id": "pm_auswaerts_punkt",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 1.6,
+  "when": {"result":["d"],"home":false,"gfMin":1},
+  "ask": ["Ein Punkt in der Fremde. Zufrieden?","Auswärts ein Unentschieden: Wie bewerten Sie den Punkt in {gstadt}?","War in {gstadt} heute mehr drin?"],
+  "answers": [
+   {"tone":"ruhig","say":["Auswärts ist ein Punkt nie schlecht. Wir nehmen ihn gern mit.","Wir fahren mit einem guten Gefühl nach Hause."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Da war mehr drin. Wir müssen mutiger werden.","Ein Punkt ist zu wenig, wenn man so viele Chancen hat."],"fx":{"team":1}},
+   {"tone":"stolz","say":["In {gstadt} holen nicht viele etwas. Wir schon.","Wir haben hier das Spiel bestimmt. Das zeigt unsere Stärke."],"fx":{"team":2,"fans":1}},
+   {"tone":"lob","say":["Danke an die Fans, die die weite Reise gemacht haben.","Unsere Anhänger haben uns heute getragen. Der Punkt gehört auch ihnen."],"fx":{"fans":2,"team":1}}
+  ]
+ },
+ {
+  "id": "pm_heimremis",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 1.4,
+  "when": {"result":["d"],"home":true},
+  "ask": ["Zu Hause nur ein Remis. Zu wenig?","Vor eigenem Publikum hat es nicht zum Sieg gereicht. Was fehlte?","Wie bewerten Sie den Punkt im eigenen Stadion?"],
+  "answers": [
+   {"tone":"mahnung","say":["Zu Hause müssen wir mehr Druck machen. Das war zu zaghaft.","Wir haben den Fans heute zu wenig gegeben."],"fx":{"team":1}},
+   {"tone":"ruhig","say":["Der Gegner hat gut verteidigt. Manchmal muss man das akzeptieren.","Ein Punkt ist besser als keiner. Wir arbeiten weiter."],"fx":{"board":1}},
+   {"tone":"demut","say":["Ich verstehe, wenn die Leute mehr erwartet haben. Ich auch.","Das war nicht unser bester Tag. Das wissen wir."],"fx":{"media":-2,"fans":1}},
+   {"tone":"kampf","say":["Das nächste Heimspiel gewinnen wir. Darauf können sich die Fans verlassen.","Unser Stadion wird wieder eine Festung. Ab dem nächsten Spiel."],"fx":{"team":2,"fans":2,"claim":"win"}}
+  ]
+ },
+ {
+  "id": "pm_aufholjagd_niederlage",
+  "topic": "ergebnis",
+  "phase": "post",
+  "weight": 1.8,
+  "when": {"result":["l"],"has":["fightback"]},
+  "ask": ["Ihre Mannschaft hat sich zurückgekämpft, aber es reichte nicht. Was bleibt?","Die Aufholjagd kam zu spät. Was nehmen Sie trotzdem mit?","Warum hat die Mannschaft erst so spät aufgedreht?"],
+  "answers": [
+   {"tone":"lob","say":["Die Moral stimmt. Darauf lässt sich aufbauen.","Die Mannschaft hat sich gewehrt. Das ist mir wichtig."],"fx":{"team":3}},
+   {"tone":"mahnung","say":["Wir haben die erste Halbzeit verschlafen. Das kostet am Ende.","Warum nicht gleich so? Diese Frage stelle ich der Mannschaft."],"fx":{"team":1}},
+   {"tone":"demut","say":["Am Ende war {gegner} cleverer. Gratulation.","Es hat nicht gereicht. Das müssen wir akzeptieren."],"fx":{"board":1,"media":-2}},
+   {"tone":"ruhig","say":["Wir gehen mit erhobenem Kopf vom Platz. Das ist auch etwas wert.","Die zweite Halbzeit macht Mut für die nächsten Wochen."],"fx":{"board":1}}
+  ]
+ }
+]

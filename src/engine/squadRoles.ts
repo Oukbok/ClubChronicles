@@ -29,6 +29,7 @@
 import type { Player, Position } from '../types';
 import { GROUP_OF, type PosGroup } from './aiManager';
 
+import { decSep } from '../i18n';
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 export type RoleKey = 'star' | 'key' | 'rotation' | 'sub' | 'prospect' | 'backup';
@@ -213,7 +214,7 @@ export interface RoleDemand {
 }
 
 const names = (xs: { name: string }[]) => (xs.length === 1 ? xs[0].name : xs.length === 2 ? `${xs[0].name} und ${xs[1].name}` : `${xs[0].name}, ${xs[1].name} und weitere`);
-const grade = (x: number) => x.toFixed(1).replace('.', ',');
+const grade = (x: number) => x.toFixed(1).replace('.', decSep());
 
 export function roleDemand(x: RoleDemandIn): RoleDemand {
   const s = x.spot;

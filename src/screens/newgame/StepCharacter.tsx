@@ -23,14 +23,18 @@ const BG_PERKS: Record<ManagerBackground, string[]> = {
   legend: ['Medien lieben dich', 'Großes Netzwerk'],
   ex_pro: ['Draht zur Mannschaft', 'Kennt die Kabine'],
   tactician: ['Taktik-Wissen', 'Gut vorbereitet'],
+  youth_coach: ['Auge für Talente', 'Geduld mit Jungen'],
   rookie: ['Niemand erwartet etwas', 'Viel Luft nach oben'],
+  outsider: ['Frischer Blick', 'Muss sich erst beweisen'],
 };
 /** Wo die Werdegang-Punkte gelten (feste Sätze für die Übersetzung; Werte in BG_POINTS). */
 const BG_WHERE: Record<ManagerBackground, string> = {
   legend: 'Frei verteilbar',
   ex_pro: 'Frei verteilbar',
   tactician: 'Frei verteilbar',
-  rookie: 'Frei verteilbar, 25 % mehr Erfahrung',
+  youth_coach: 'Frei verteilbar',
+  rookie: 'Keine Punkte, 25 % mehr Erfahrung',
+  outsider: 'Abzug von den Startpunkten',
 };
 
 const ClubSel = ({ value, onChange, exclude, label, year }: { value: string; onChange: (v: string) => void; exclude?: string; label: string; year: number }) => {
@@ -175,7 +179,7 @@ export function StepCharacter({ d, set }: { d: NewGameDraft; set: (p: Partial<Ne
         <div className="ng-bgcards">
           {(Object.keys(BG_DE) as ManagerBackground[]).map((b) => (
             <button key={b} type="button" data-bg={b} className={`ng-bgcard ${d.background === b ? 'on' : ''}`} onClick={() => set({ background: b })}>
-              <span className="ng-bgcard-rep">+{bgPointsOf(b).n}<small>Punkte</small></span>
+              <span className="ng-bgcard-rep">{bgPointsOf(b).n > 0 ? `+${bgPointsOf(b).n}` : bgPointsOf(b).n < 0 ? `−${-bgPointsOf(b).n}` : '±0'}<small>Punkte</small></span>
               <span className="ng-bgcard-txt"><b>{BG_DE[b].label}</b><small>{BG_DE[b].desc}</small>
                 <em className="ng-bgcard-where">{BG_WHERE[b]}</em>
                 <em>{BG_PERKS[b].join(' · ')}</em></span>

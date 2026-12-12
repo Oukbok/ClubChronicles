@@ -14,6 +14,7 @@ import { homeCountryKey, type Game } from '../../../game/state';
 import { shortNamer } from '../../../screens/match/names';
 import { gradeTone } from '../../../engine/gradeScale';
 
+import { decSep } from '../../../i18n';
 export const WEATHER: Record<string, string> = {
   sonnig: 'Sonnig', bewoelkt: 'Bewölkt', regen: 'Regen', schnee: 'Schnee', hitze: 'Hitze', wind: 'Windig', nebel: 'Nebel',
 };
@@ -36,7 +37,7 @@ export function StatTable({ r, hs, as, av, colors }: { r: MatchResultExt; hs?: T
   const rows: [string, string, string, number, number][] = [];
   const add = (l: string, h: number, a: number, f: (v: number) => string = (v) => String(v)) => rows.push([l, f(h), f(a), h, a]);
   const pct = (x: number, y: number) => (y > 0 ? Math.round((x / y) * 100) : 0);
-  if (hs && as && av.xg) add('xGoals', hs.xg, as.xg, (v) => v.toFixed(2).replace('.', ','));
+  if (hs && as && av.xg) add('xGoals', hs.xg, as.xg, (v) => v.toFixed(2).replace('.', decSep()));
   if (av.possession) add('Ballbesitz', r.homePossession, 100 - r.homePossession, (v) => `${v} %`);
   add('Torschüsse', r.homeShots, r.awayShots);
   if (av.shotsOnTarget) add('Aufs Tor', r.homeShotsOnTarget, r.awayShotsOnTarget);
@@ -46,7 +47,7 @@ export function StatTable({ r, hs, as, av, colors }: { r: MatchResultExt; hs?: T
   if (hs && as && av.duels && hs.aerials != null && as.aerials != null) add('Luftduelle gewonnen', pct(hs.aerialsWon ?? 0, hs.aerials), pct(as.aerialsWon ?? 0, as.aerials), (v) => `${v} %`);
   if (hs && as && av.passes && hs.crosses != null && as.crosses != null) add('Flanken', hs.crosses, as.crosses);
   if (hs && as && av.passes && hs.dribbles != null && as.dribbles != null) add('Dribblings', hs.dribbles, as.dribbles);
-  if (hs && as && av.distance) add('Laufleistung', hs.distance, as.distance, (v) => `${v.toFixed(1).replace('.', ',')} km`);
+  if (hs && as && av.distance) add('Laufleistung', hs.distance, as.distance, (v) => `${v.toFixed(1).replace('.', decSep())} km`);
   add('Ecken', r.homeCorners, r.awayCorners);
   add('Fouls', r.homeFouls, r.awayFouls);
   if (hs && as) add('Abseits', hs.offsides, as.offsides);
@@ -98,7 +99,7 @@ export function LineupSplit({ g, home, away, detail, av, subSlots }: {
             {e.card && <span className={`mr-card ${e.card === 'Gelb' ? 'y' : 'r'}`} />}
             {!e.started && <span className="mr-in">{e.in}'</span>}
           </span>
-          <span className={`mr-grade ${gradeTone(e.grade)}`}>{e.grade.toFixed(1).replace('.', ',')}</span>
+          <span className={`mr-grade ${gradeTone(e.grade)}`}>{e.grade.toFixed(1).replace('.', decSep())}</span>
         </div>
         {detail && e.st && <PlayerLine st={e.st} keeper={e.pos === 'TW'} av={av} />}
       </div>

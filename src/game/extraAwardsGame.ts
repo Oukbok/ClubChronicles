@@ -29,6 +29,7 @@ import { WP_FIELD as W } from './worldPool';
 import { leanLines } from './worldScorers';
 import { personOf } from './person';
 
+import { decSep } from '../i18n';
 /** Goldener Schuh: ein Platz (k = Länderschlüssel, h = Heimatliga). */
 export interface GSEntry { p: string; n: string; c: string; cn: string; k: string; h?: 1; pos: string; ap: number; gl: number; f: number; pts: number }
 export interface GSSeason { s: string; top: GSEntry[] }
@@ -203,9 +204,9 @@ function awardShoe(g: Game, season: string, divs: Record<string, (LeanDiv | null
     subject: `Torjägerstern ${season}: ${w.n}`,
     shortText: `Europas bester Torjäger: ${w.n} (${w.cn}) mit ${w.gl} Toren.`,
     bodyText: [
-      `Der Torjägerstern ${season} für den besten Torjäger Europas geht an ${w.n} (${w.cn}, ${land(w)}) – ${w.gl} Ligatore${w.f !== 1 ? `, Faktor ${String(w.f).replace('.', ',')} = ${String(w.pts).replace('.', ',')} Punkte` : ''}.`,
+      `Der Torjägerstern ${season} für den besten Torjäger Europas geht an ${w.n} (${w.cn}, ${land(w)}) – ${w.gl} Ligatore${w.f !== 1 ? `, Faktor ${String(w.f).replace('.', decSep())} = ${String(w.pts).replace('.', decSep())} Punkte` : ''}.`,
       '',
-      ...res.top.slice(0, 5).map((e, i) => `${i + 1}. ${e.n} (${e.cn}, ${land(e)}) – ${e.gl} Tore${e.f !== 1 ? ` × ${String(e.f).replace('.', ',')}` : ''}`),
+      ...res.top.slice(0, 5).map((e, i) => `${i + 1}. ${e.n} (${e.cn}, ${land(e)}) – ${e.gl} Tore${e.f !== 1 ? ` × ${String(e.f).replace('.', decSep())}` : ''}`),
       ...(mine.length ? ['', `Aus deinem Kader in den Top 10: ${mine.map((e) => e.n).join(', ')}.`] : []),
       '', endYear >= SHOE_WEIGHTED_FROM ? 'Gewertet werden die Ligatore, gewichtet nach der Stärke der Liga (Fünfjahreswertung).' : 'Gewertet werden die Ligatore aller 1. Ligen Europas.',
     ].join('\n'),

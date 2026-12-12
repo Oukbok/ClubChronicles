@@ -17,6 +17,7 @@ import { seasonStartYear } from '../data/timeline';
 import { coefSum, countryRanking, germanRank } from '../engine/world';
 import { homeCountryOf, type Game } from './state';
 
+import { decSep } from '../i18n';
 export type CoefComp = 'ec' | 'cwc' | 'uefa';
 
 export interface CoefRow {
@@ -86,4 +87,4 @@ export function coefRowOf(t: CoefTable | null, key: string): CoefRow | null {
 }
 
 /** Punkte für die Anzeige: „12,4“; null → „–“. */
-export const fmtCoef = (v: number | null): string => (v == null ? '–' : v.toFixed(1).replace('.', ','));
+export const fmtCoef = (v: number | null): string => (v == null ? '–' : v.toFixed(1).replace('.', decSep()));

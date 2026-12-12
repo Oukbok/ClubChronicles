@@ -39,6 +39,7 @@ import { homeCountryKey, type Game } from './state';
 import { clubMgmt } from './clubMgmt';
 import { personOf } from './person';
 
+import { decSep } from '../i18n';
 export interface YouthTrip { club: string; clubName: string; country: string; staffId: string; staffName: string; start: string; days: number; /** Preisschild */ cost: number; k: number; /** Spieler, die gesichtet werden (Prognose beim Start) */ seen: number }
 export interface YouthTripDone { club: string; clubName: string; staffName: string; end: string; k: number; n: number; top: string[] }
 
@@ -177,7 +178,7 @@ export function youthScoutDaily(g: Game, today: string): void {
     const top = rows.map((r) => ({ r, e: viewOfRow(r, knowledgeOfRow(ctx, r)) })).sort((a, b) => b.e.st - a.e.st || b.e.ov - a.e.ov).slice(0, 3);
     (s.youthLog ??= []).unshift({ club: t.club, clubName: t.clubName, staffName: t.staffName, end: today, k: t.k, n: rows.length, top: top.map((x) => x.r.id) });
     if (s.youthLog.length > LOG_KEEP) s.youthLog.length = LOG_KEEP;
-    const line = ({ r, e }: typeof top[number]) => `• ${r.name} (${r.pos}, ${r.age} Jahre) – Potenzial etwa ${String(e.st).replace('.', ',')} Sterne`;
+    const line = ({ r, e }: typeof top[number]) => `• ${r.name} (${r.pos}, ${r.age} Jahre) – Potenzial etwa ${String(e.st).replace('.', decSep())} Sterne`;
     pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'transfer', from: 'Scouting',
       subject: `Jugend-Sichtung: ${t.clubName}`,
