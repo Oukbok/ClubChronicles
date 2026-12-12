@@ -190,7 +190,7 @@ function marketRound(g: Game, today: string, winter: boolean, rng: () => number)
   const ctx: RoundCtx = {
     g, today, year, winter, rng, busy,
     leagueRef: levels[Math.floor(levels.length * 0.6)] ?? 72,
-    floor: levels[Math.floor(levels.length * 0.45)] ?? 72,
+    floor: levels[Math.floor(levels.length * 0.5)] ?? 72,
     anchor: leagueAnchor(g),
     pool: clubs.filter((c) => c.playerIds.length >= clubSquadSize(g, c, today).min).flatMap((c) => squadOf(g, c)),
   };
