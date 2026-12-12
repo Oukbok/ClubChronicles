@@ -39,20 +39,28 @@ export const fmtPriceAuto = (base: number) => (Math.abs(base * economyScale(_dis
 // -----------------------------------------------------------------------------
 // GEHÄLTER — intern immer Wochengehalt in 1975-Basis (`contract.weeklyWage`,
 // Gehaltsbudget). Angezeigt wird auf die Einserstelle, je nach Einstellung
-// „pro Jahr“ (Standard, × 52), „pro Monat“ (× 52/12) oder „pro Woche“. Die
+// „pro Jahr“ (× 52), „pro Monat“ (× 52/12) oder „pro Woche“; Standard „landesüblich“ je Sprache. Die
 // Einstellung setzt App.tsx bei jedem Render (`setWagePeriod`), wie `setDisplayYear`.
 // -----------------------------------------------------------------------------
 export type WagePeriod = 'jahr' | 'monat' | 'woche';
-let _wagePeriod: WagePeriod = 'jahr';
-export function setWagePeriod(p: WagePeriod | undefined): void { _wagePeriod = p === 'woche' || p === 'monat' ? p : 'jahr'; }
-export const wagePeriod = (): WagePeriod => _wagePeriod;
+/** „Landesüblich“ (Standard, Wunsch Pascal 13.12.2026): Zeitraum, wie Gehälter in der Sprache des Spiels
+ *  üblich genannt werden – Deutsch/Spanisch pro Jahr, Englisch (UK) pro Woche, Französisch/Portugiesisch (BR) pro Monat. */
+export type WagePeriodSetting = WagePeriod | 'auto';
+const LANG_WAGE_PERIOD: Record<string, WagePeriod> = { de: 'jahr', es: 'jahr', en: 'woche', fr: 'monat', pt: 'monat' };
+/** Landesüblicher Zeitraum einer Sprache. */
+export const wagePeriodForLang = (lang: string): WagePeriod => LANG_WAGE_PERIOD[lang] ?? 'jahr';
+let _wageSetting: WagePeriodSetting = 'auto';
+export function setWagePeriod(p: WagePeriodSetting | undefined): void { _wageSetting = p === 'woche' || p === 'monat' || p === 'jahr' ? p : 'auto'; }
+// Bei „Landesüblich“ zählt die Sprache im Moment der Anzeige (Sprachwechsel greift ohne Neustart).
+const curPeriod = (): WagePeriod => (_wageSetting === 'auto' ? wagePeriodForLang(getLang()) : _wageSetting);
+export const wagePeriod = (): WagePeriod => curPeriod();
 /** „Jahr“, „Monat“ bzw. „Woche“ – für Beschriftungen wie „Gehalt / Jahr“. */
-export const wageUnit = () => (_wagePeriod === 'woche' ? 'Woche' : _wagePeriod === 'monat' ? 'Monat' : 'Jahr');
+export const wageUnit = () => (curPeriod() === 'woche' ? 'Woche' : curPeriod() === 'monat' ? 'Monat' : 'Jahr');
 /** Kurzform des Zeitraums für Spaltenköpfe und kurze Beträge. */
-const wageAbbr = (short: boolean) => (_wagePeriod === 'woche' ? 'Wo.' : _wagePeriod === 'monat' ? 'Mon.' : short ? 'J.' : 'Jahr');
+const wageAbbr = (short: boolean) => (curPeriod() === 'woche' ? 'Wo.' : curPeriod() === 'monat' ? 'Mon.' : short ? 'J.' : 'Jahr');
 /** Kurzform für Spaltenköpfe („Gehalt/Jahr“, „Gehalt/Mon.“, „Gehalt/Wo.“). */
 export const wageHead = (label = 'Gehalt') => `${label}/${wageAbbr(false)}`;
-const periodFactor = () => (_wagePeriod === 'woche' ? 1 : _wagePeriod === 'monat' ? 52 / 12 : 52);
+const periodFactor = () => (curPeriod() === 'woche' ? 1 : curPeriod() === 'monat' ? 52 / 12 : 52);
 const currencyDiv = () => 1 / currencyAt(_displayYear).perDM;
 const unitNow = () => currencyAt(_displayYear).unit;
 /** Wochengehalt (1975-Basis) → angezeigter Betrag in der Währung der Epoche je Zeitraum (ungerundet). */
@@ -69,7 +77,7 @@ export function fmtWage(weeklyBase: number, opts: { unit?: boolean } = {}): stri
 export function fmtWageShort(weeklyBase: number): string {
   return `${formatMoneyShort(weeklyBase * economyScale(_displayYear) * periodFactor(), _displayYear)} / ${wageAbbr(true)}`;
 }
-const staffFactor = () => (_wagePeriod === 'woche' ? 12 / 52 : _wagePeriod === 'monat' ? 1 : 12);
+const staffFactor = () => (curPeriod() === 'woche' ? 12 / 52 : curPeriod() === 'monat' ? 1 : 12);
 /** Mitarbeitergehalt (nominal pro Monat, engine/staffPeople.ts) im gewählten Zeitraum, auf die Einserstelle. */
 export function fmtStaffWage(monthlyNominal: number, opts: { unit?: boolean } = {}): string {
   const v = Math.round((monthlyNominal * staffFactor()) / currencyDiv());

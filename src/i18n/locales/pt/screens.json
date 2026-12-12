@@ -1615,5 +1615,7 @@
   "{0} / Woche": "{0} / semana",
   "{0} / J.": "{0} / ano",
   "{0} / Mon.": "{0} / mês",
-  "{0} / Wo.": "{0} / sem."
+  "{0} / Wo.": "{0} / sem.",
+  "Landesüblich": "Padrão local",
+  "Landesüblich: je Sprache wie üblich (Deutsch und Spanisch pro Jahr, Englisch pro Woche, Französisch und Portugiesisch pro Monat). Gilt auch für Eingaben in Verhandlungen.": "Padrão local: como é costume em cada idioma (alemão e espanhol por ano, inglês por semana, francês e português por mês). Vale também para o que você digita nas negociações."
 }
