@@ -2097,7 +2097,7 @@ Gezählt wird jede Aktion: Schüsse und Schüsse aufs Tor, Pässe (angekommen), 
 - **Torschnitt** (echte Erstliga-Daten): 3,4 Tore pro Spiel 1975–84, 2,9 von 1985 bis 2014, 3,05 in 2015–23, heute knapp 3,2; 0:0 in 5–8 % der Spiele, gut 55 % der Tore fallen nach der Pause.
 - **Auslandsligen:** Sie rechnen schlanker nach Vereinsstärke, haben aber ihr eigenes Torniveau je Land und Jahrzehnt nach echten Zahlen: Italiens 1. Liga in den 70ern und 80ern rund 2,1 Tore pro Spiel (viele 0:0 und Remis), England und Spanien gut 2,5, die Niederlande über 3; seit den 90ern rücken die Ligen auf 2,5–3 Tore zusammen.
 - **Torarten heute:** etwa 16 % Kopfballtore, ein Viertel nach Standards (Ecken ~10 %, Freistöße ~7 %, Elfmeter ~6 %), ~13–15 % nach Kontern, ~12 % aus der Distanz. In den Siebzigern mehr Flanken, Kopfbälle, lange Bälle und Fernschüsse, weniger Pressing und Konter, weniger Pässe (gut 70 % Passquote statt heute über 80 %).
-- **Heimvorteil:** in den Siebzigern deutlich stärker (rund 57 % Heimsiege), 1985–2004 knapp 50 %, heute gut 40 %. Remis: 24 %, 1985–94 sogar 29 % (Zwei-Punkte-Regel – bei Gleichstand gehen beide in der Schlussphase weniger Risiko).
+- **Heimvorteil:** in den Siebzigern deutlich stärker (rund 57 % Heimsiege, die Gastgeber schießen 1,7-mal so viele Tore wie die Gäste), 1985–2004 knapp 50 %, 2005–2023 rund 45 %, zuletzt gut 40 %. Remis: 24 %, 1985–94 sogar 29 % (Zwei-Punkte-Regel – bei Gleichstand gehen beide in der Schlussphase weniger Risiko).
 - **Fouls:** bis etwa 2010 35–40 je Spiel (damalige Zählweise), heute rund 21; Gelb je Foul entsprechend seltener.
 - **Karten, Wechsel, Videobeweis:** Gelb-Rot ab 1991/92, Gelbsperre ab 1979/80; **Notbremse** (Foul als letzter Mann): bis 1989 keine feste Strafe, die Karte richtet sich nach der Härte, ab 1990 Rot – im Strafraum also Elfmeter **und** Rot („Doppelbestrafung“), ab 2016/17 im Strafraum meist nur noch Gelb, wenn der Verteidiger den Ball spielen wollte; 2 Wechsel bis 1994, 3 ab 1995/96, 5 ab 2020/21; Videobeweis ab 2017/18. Regeln gelten ab dem **Saisonstart (1. Juli)**.
 
@@ -5810,6 +5810,7 @@ Alle Länder Europas mit je **1. und 2. Liga** laufen mit. Jeder Auslandsverein 
 ## Spieltag für Spieltag
 - Jede Auslandsliga spielt **Hin- und Rückrunde, jeder gegen jeden**, an festen Spieltagen von Mitte August bis Ende Mai (sonntags; lange Ligen zusätzlich mittwochs).
 - Jedes Spiel wird einzeln entschieden: Tore nach **Vereinsstärke mit Heimvorteil** und Zufall. Die Tabelle zählt nach der **Punkteregel des Landes** (2 oder 3 Punkte je Sieg), dann Tordifferenz und Tore.
+- Der **Heimvorteil** folgt dem Land und dem Jahrzehnt (echte Erstligaspiele seit 1970): In Spanien und Frankreich gewannen die Gastgeber in den Siebzigern fast 60 % ihrer Spiele, heute sind es überall rund 40–45 %.
 - Vereinfacht gegenüber deiner Liga: keine Kader, keine Spielereignisse – deshalb keine Torschützen oder Karten, aber volle Tabellen (gesamt, heim, auswärts, Form), Stand nach jedem Spieltag und alle Begegnungen unter **Wettbewerbe › Liga**.
 - Die Endtabelle entscheidet über **Meister, Europapokal-Starter, Auf- und Abstieg**.
 - **Auf- und Abstieg:** 3 Vereine je Richtung (2 in kleinen Ligen).
