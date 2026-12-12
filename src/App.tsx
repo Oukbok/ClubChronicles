@@ -163,7 +163,7 @@ export default function App() {
 
   useEffect(() => { applyDesk(settings.desk); }, [settings.desk]); // Tischplatte (styles/31-desk.css)
   useEffect(() => { applyTheme(settings.colorMode); }, [settings.colorMode]); // Hell/Dunkel (styles/35-dark.css)
-  setWagePeriod(settings.wagePeriod); // Gehaltsanzeige pro Jahr/Woche (vor dem Rendern der Seiten)
+  setWagePeriod(settings.wagePeriod); // Gehaltsanzeige landesüblich/Jahr/Monat/Woche (vor dem Rendern der Seiten)
   const content = !storeReady ? <div className="menu-bg" /> : (!inGame || !gameRef.current) ? (
     <MainMenu
       settings={settings}
