@@ -52,7 +52,7 @@ import { personOf } from '../src/game/person';
 import { readFileSync } from 'node:fs';
 import { decompressFromUTF16 } from 'lz-string';
 import { prepareLoadedGame } from '../src/game/loadMigrations';
-import { auditGame, auditStats, auditSummary } from './simAudit';
+import { auditDaily, auditGame, auditStats, auditSummary } from './simAudit';
 
 const seasons = Number(process.argv[2] ?? 3);
 
@@ -525,6 +525,7 @@ for (let s = 0; s < seasons; s++) {
     if (process.env.SPEED) { const t0 = performance.now(); dayStep(g); speedNote(performance.now() - t0); }
     else dayStep(g);
     campAfter(g);
+    if (process.env.AUDIT === '2') auditDaily(g);
     if (process.env.AI && g.calendar.currentDate.endsWith('-02-01')) loanSnapshot(g);
     if (process.env.KABINE) kabineTrack(g);
     if (process.env.BAL && /-(11|03)-15$/.test(g.calendar.currentDate)) bal.injSnap.push(leaguePlayers(g).filter((p) => p.injury).length);

@@ -148,3 +148,22 @@ export function auditSummary(): void {
   console.log('AUDIT gesamt:');
   for (const [k, n] of [...totals].sort((a, b) => b[1] - a[1])) console.log(`  ${k}: ${n} (z. B. ${samples.get(k)})`);
 }
+
+const gkMissing = new Map<string, string>();
+/** AUDIT=2: täglich prüfen, ob ein Verein ohne Torwart dasteht (Tag, Verein, letzte Torwart-Abgänge). */
+export function auditDaily(g: Game): void {
+  for (const c of Object.values(g.clubs)) {
+    if (c.guest || !c.playerIds.length) continue;
+    const gk = c.playerIds.some((id) => g.players[id]?.naturalPosition === 'TW');
+    if (gk) {
+      const since = gkMissing.get(c.id);
+      if (since) { gkMissing.delete(c.id); console.log(`   AUDIT-TW ${g.calendar.currentDate} ${c.name} wieder mit Torwart (seit ${since})`); }
+      continue;
+    }
+    if (gkMissing.has(c.id)) continue;
+    gkMissing.set(c.id, g.calendar.currentDate);
+    const gone = (g.transferLog?.wins ?? []).flatMap((w) => w.e).filter((e) => e.f === c.id && e.pos === 'TW').slice(-4).map((e) => `${e.d} ${e.n} → ${e.t} (${e.k ?? 'Wechsel'})`);
+    const loans = Object.values(g.players).filter((p) => p.loan?.fromClubId === c.id && p.naturalPosition === 'TW').map((p) => `${p.fullName} verliehen an ${p.clubId}`);
+    console.log(`   AUDIT-TW ${g.calendar.currentDate} ${c.name} (${c.id}) ohne Torwart, Kader ${c.playerIds.length} | Abgänge: ${gone.join('; ') || '-'} | ${loans.join('; ')}`);
+  }
+}

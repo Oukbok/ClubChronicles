@@ -39,7 +39,7 @@ import { coachClubs, coachSeasonReview, ensureCoaches, weeklyCoachPressure } fro
 import { worldHeadsDaily, worldHeadsSeasonEnd } from './worldCoaches';
 import { transferPlayer } from './contracts';
 import { sellAbroad } from './aiOffers';
-import { fillSquad, leagueAnchor, wageRatioOf } from './squads';
+import { ensureKeeper, fillSquad, leagueAnchor, wageRatioOf } from './squads';
 import { clubSquadSize } from './squadSizeGame';
 import { Game } from './state';
 import { aiYouthInvest } from './youthInvest';
@@ -133,6 +133,8 @@ export function aiClubsDaily(g: Game, today: string, rng: () => number = Math.ra
   if (coachClubs(g).some((c) => !c.coach)) ensureCoaches(g, today, rng);
   initSeason(g, today);
   const m = market(g);
+  // Notnagel: kein KI-Verein steht ohne Torwart da (letzter verliehen/verkauft/ablösefrei weg, game/squads.ts).
+  for (const c of aiClubs(g)) { const k = ensureKeeper(g, c, today); if (k) m.news.push(`${c.name} holt Torwart ${k.fullName} (${k.age}) aus dem Unterbau`); }
   weeklyCoachPressure(g, today, () => m.sacked, () => { m.sacked++; }, rng);
   worldHeadsDaily(g, today); // Trainerkarussell der Welt im Winter (game/worldCoaches.ts)
   const md = today.slice(5);
