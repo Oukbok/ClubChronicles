@@ -11,7 +11,7 @@ import type { Grammar } from './grammar';
 export const TICKER_VARIETY: Grammar = {
   a_more: [
     "{a} behauptet den Ball mit dem Rücken zum Tor.",
-    "{b} findet {a} zwischen den Linien.",
+    "@2008- {b} findet {a} zwischen den Linien.",
     "{a} nimmt den Kopf hoch.",
     "{o} verschiebt, aber zu langsam.",
     "{a} lässt den Ball mit dem ersten Kontakt abtropfen.",
@@ -127,7 +127,7 @@ export const TICKER_VARIETY: Grammar = {
   ],
   a_konter: [
     "{b} gewinnt den Zweikampf, und {tn} ist sofort unterwegs.",
-    "Umschaltmoment! {b} treibt den Ball nach vorn.",
+    "Ballgewinn und ab nach vorn! {b} treibt den Ball.",
     "{o} hat zu viele Leute vorn, {b} nutzt das.",
     "{b} startet aus der eigenen Hälfte.",
     "Jetzt geht es ganz schnell bei {t}.",
@@ -724,7 +724,7 @@ export const TICKER_VARIETY: Grammar = {
     "@1990-1999 Die Hosen werden weiter, die Trikots länger.",
     "@1994-2004 Die Rückennummern stehen fest, mit Namen auf dem Rücken.",
     "@1996-2008 Der Spielmacher hinter den Spitzen ist das Herz des Spiels.",
-    "@1998-2010 Die Doppelsechs vor der Abwehr ist das neue Gerüst.",
+    "@2008-2018 Die Doppelsechs vor der Abwehr ist das Gerüst fast jeder Mannschaft.",
     "@2000-2012 Die Außenverteidiger stürmen mit wie kleine Flügelspieler.",
     "@2005- Bunte Fußballschuhe, wohin man schaut.",
     "@2008-2018 Ballbesitz um jeden Preis – Querpass, Rückpass, Geduld.",
