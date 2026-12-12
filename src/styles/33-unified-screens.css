@@ -60,7 +60,7 @@
 .ng-root :is(.ng-bgcard, .ng-rcard, .ng-scopebtn, .ng-ctile, .ng-row, .ng-mode, .ng-offer, .ng-diff, .ng-natonly-tile).on, .ng-root .ng-stops > button.on {
   background: var(--pick-on-bg); border-color: var(--pick-on-bg); box-shadow: none; color: var(--pick-on-ink);
   --text: var(--pick-on-ink); --text-hi: var(--pick-on-ink); --text-2: var(--pick-on-ink-2); --text-3: var(--pick-on-ink-3); --text-4: var(--pick-on-ink-3);
-  --accent: var(--pick-on-ink); --icon-base: var(--pick-on-ink); --ink-rgb: var(--navy-ink-rgb);
+  --accent: var(--pick-on-ink); --accent-fg: var(--pick-on-ink); --navy-fg: var(--pick-on-ink); --icon-base: var(--pick-on-ink); --ink-rgb: var(--navy-ink-rgb);
   --opt-text: var(--pick-on-ink-2); --opt-text-on: var(--pick-on-ink); --opt-ring: var(--pick-on-ink-3); --opt-on: var(--pick-on-ink); --opt-fill: transparent; --opt-tick: var(--navy);
 }
 .ng-face-cell.on { border: 3px solid var(--navy); }
@@ -97,14 +97,14 @@
 .dg-band { background: var(--paper-sheet); border: 1px solid var(--border); }
 .dg-band-txt { color: var(--navy-fg); }
 .dg-go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, var(--navy-ink)); }
-.dr-summary { --accent: var(--navy); --accent-ink: var(--navy-ink); }
+.dr-summary { --accent: var(--navy); --accent-fg: var(--navy-fg); --accent-ink: var(--navy-ink); }
 .dr-sum-kicker { color: var(--text-3); }
 .dr-side-name { color: var(--navy-fg); }
 .dr-wide { background: var(--paper-card); border: 1px solid var(--border); box-shadow: var(--desk-shadow); backdrop-filter: none; }
 :is(.dg-prow.mine, .dg-lrow.mine, .dg-cell.me, .dr-ov-card.mine) {
   background: var(--pick-on-bg); border-color: var(--pick-on-bg); box-shadow: none; color: var(--pick-on-ink);
   --text: var(--pick-on-ink); --text-hi: var(--pick-on-ink); --text-2: var(--pick-on-ink-2); --text-3: var(--pick-on-ink-3); --text-4: var(--pick-on-ink-3);
-  --accent: var(--pick-on-ink); --icon-base: var(--pick-on-ink); --ink-rgb: var(--navy-ink-rgb);
+  --accent: var(--pick-on-ink); --accent-fg: var(--pick-on-ink); --navy-fg: var(--pick-on-ink); --icon-base: var(--pick-on-ink); --ink-rgb: var(--navy-ink-rgb);
 }
 .dg-cell.me .dg-cell-name, .dg-side.me .dg-side-name { color: inherit; }
 .dg-prow.mine.fresh, .dg-lrow.mine.fresh { animation: none; } /* Aufblitzen würde die Navy-Fläche überdecken */
