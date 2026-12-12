@@ -24,7 +24,10 @@ import { ATTR_DUELS_MORE } from './attrDuelsMore';
 import { TACTIC_TEXT } from './tactics';
 import { STAGES } from './stages';
 import { TICKER_VARIETY } from './variety';
-import { isGerman, numLocale, t as tl, tr } from '../../i18n';
+import { isGerman, numLocale, t as tl, tr, tx } from '../../i18n';
+
+/** Wort aus dem Code in der Spielsprache: Deutsch unverändert, sonst Eintrag „Wort@ctx“ (code-terms.json). */
+const L = (de: string, ctx: string) => (isGerman() ? de : tx(de, ctx));
 
 /** Alle Textbausteine des Textmodus, Zusatz-Varianten angehängt (je Szene mindestens zehn, `tests/ticker-variants-test.ts`). */
 export function tickerGrammar() {
@@ -127,10 +130,6 @@ function colorAdjective(c: Club): string | null {
   const a = colorWord(c.colors?.primary), b = colorWord(c.colors?.secondary);
   const ok = ['Rot', 'Weiß', 'Schwarz', 'Gelb', 'Grün', 'Blau'];
   if (!ok.includes(a)) return null;
-  if (!isGerman()) {
-    const en: Record<string, string> = { Rot: 'red', Weiß: 'white', Schwarz: 'black', Gelb: 'yellow', Grün: 'green', Blau: 'blue' };
-    return a === b || !ok.includes(b) ? `${en[a]}s` : `${en[a]}-and-${en[b]}s`;
-  }
   if (a === b || !ok.includes(b)) return `${a.toLowerCase()}e`;
   return `${a.toLowerCase()}-${b.toLowerCase()}e`;
 }
@@ -191,10 +190,10 @@ export class Narrator {
     const c = this.sim.team(side).club;
     const opts = [c.name, c.name, c.name];
     const adj = colorAdjective(c);
-    const de = isGerman();
-    if (adj) opts.push(de ? `die ${adj} Elf` : `the ${adj}`);
-    opts.push(de ? (side === 'home' ? 'der Gastgeber' : 'der Gast') : (side === 'home' ? 'the hosts' : 'the visitors'));
-    if (c.city && !c.name.includes(c.city)) opts.push(de ? `die Mannschaft aus ${c.city}` : `the men from ${c.city}`);
+    // Andere Sprachen: Wörterbuch-Schlüssel „…@team“ (code-terms.json je Sprache).
+    if (adj) opts.push(L(`die ${adj} Elf`, 'team'));
+    opts.push(L(side === 'home' ? 'der Gastgeber' : 'der Gast', 'team'));
+    if (c.city && !c.name.includes(c.city)) opts.push(L('die Mannschaft aus {0}', 'team').replace('{0}', c.city));
     const i = (this.labelMem[side] + 1 + Math.floor(this.rnd() * (opts.length - 1))) % opts.length;
     this.labelMem[side] = i;
     return opts[i];
@@ -202,7 +201,7 @@ export class Narrator {
 
   private keeperName(side: Side): string {
     const k = onPitch(this.sim.team(side)).find((m) => m.group === 'GK');
-    return k ? this.name(k.id) : (isGerman() ? 'der Torwart' : 'the goalkeeper');
+    return k ? this.name(k.id) : L('der Torwart', 'team');
   }
 
   private ctx(ev: SimEvent | null, extra: Record<string, string | number | undefined> = {}, flags: string[] = []): TextCtx {
@@ -218,7 +217,7 @@ export class Narrator {
     return {
       year: sim.year, flags: f,
       slots: {
-        score: `${h}${isGerman() ? ":" : "-"}${a}`, home: sim.home.club.name, away: sim.away.club.name,
+        score: `${h}${L(":", "score")}${a}`, home: sim.home.club.name, away: sim.away.club.name,
         stadium: sim.home.club.stadium?.name ?? tr('Stadion'), crowd: sim.attendance.toLocaleString(numLocale()),
         t: side ? this.team(side) : '', o: side ? this.team(other(side)) : '', tn: side ? this.subject(side) : '',
         p: this.name(ev?.player), a: this.name(ev?.assist), d: this.name(ev?.other),
@@ -230,7 +229,7 @@ export class Narrator {
 
   private line(ev: SimEvent | null, text: string, kind: LineKind, more: Partial<Line> = {}): Line | null {
     if (!text) return null;
-    const minute = !ev ? '' : ev.kind === 'halftime' ? tr('HZ') : ev.kind === 'fulltime' && ev.detail !== 'et' ? (isGerman() ? 'Ende' : 'FT')
+    const minute = !ev ? '' : ev.kind === 'halftime' ? tr('HZ') : ev.kind === 'fulltime' && ev.detail !== 'et' ? L('Ende', 'minute')
       : ev.stoppage ? `${ev.minute}+${ev.stoppage}'` : `${ev.minute}'`;
     return { id: ++this.n, minute, text, kind, side: ev?.side, seq: ev?.seq, evk: ev?.kind, ...more };
   }
@@ -380,7 +379,7 @@ export class Narrator {
           // Ansprache an einen Mannschaftsteil (value „unit:<teil>:<art>“), sonst an alle
           const u = typeof ev.value === 'string' && ev.value.startsWith('unit:') ? ev.value.split(':') : null;
           if (u) {
-            const who = isGerman() ? (u[1] === 'def' ? 'die Abwehr' : u[1] === 'mid' ? 'das Mittelfeld' : 'den Angriff') : (u[1] === 'def' ? 'the defence' : u[1] === 'mid' ? 'the midfield' : 'the attack');
+            const who = L(u[1] === 'def' ? 'die Abwehr' : u[1] === 'mid' ? 'das Mittelfeld' : 'den Angriff', 'talk');
             const say = u[2] === 'loben' ? tl('Lob für {0}.', who) : u[2] === 'fordern' ? tl('Du nimmst dir {0} vor: Da muss mehr kommen.', who) : u[2] === 'mut' ? tl('Du machst {0} Mut.', who) : tl('Ruhige Worte an {0}.', who);
             const echo = ev.detail === 'gut' ? tl('Die Jungs nicken entschlossen.') : ev.detail === 'schlecht' ? tl('Nicht alle wirken überzeugt.') : tl('Sie hören zu.');
             out.push(this.line(ev, `${say} ${echo}`, 'you'));
@@ -516,7 +515,7 @@ export class Narrator {
       d: this.name(ev.other) || this.randomDefender(other(side)),
       a: aName,
       b: bName,
-      score: `${h}${isGerman() ? ":" : "-"}${a}`, xgp: Math.round(ch.xg * 100),
+      score: `${h}${L(":", "score")}${a}`, xgp: Math.round(ch.xg * 100),
     }, flags);
     const build = ev.build ?? 'kurzpass';
 
@@ -574,10 +573,10 @@ export class Narrator {
     else osym = `o_${ch.outcome}`;
     let otext = (ev.fin && !ch.ownGoal && ch.type !== 'penalty' && this.sp.say(`o_${ch.outcome}_${ev.fin}`, c)) || this.sp.say(osym, c);
     if (ch.outcome === 'post' && word) {
-      const [post, bar] = isGerman() ? ['Pfosten!', 'Latte!'] : ['Post!', 'Crossbar!'];
+      const [post, bar] = [L('Pfosten!', 'ticker'), L('Latte!', 'ticker')];
       otext = otext.replace(word === 'LATTE!' ? post : bar, word === 'LATTE!' ? bar : post);
     }
-    const scorer = scored ? `${this.plainName(ev.player)}${ch.type === 'penalty' ? (isGerman() ? ' (E)' : ' (pen)') : ch.ownGoal ? (isGerman() ? ' (ET)' : ' (og)') : ''}` : undefined;
+    const scorer = scored ? `${this.plainName(ev.player)}${ch.type === 'penalty' ? ` (${L('E', 'goal')})` : ch.ownGoal ? ` (${L('ET', 'goal')})` : ''}` : undefined;
     out.push(this.line(ev, otext, scored ? 'goal' : ch.outcome === 'saved' ? 'save' : ch.big ? 'chance' : 'normal', { score: scored ? [h, a] : undefined, hold: scored ? 1.4 : ch.big ? 1.1 : 1, scorer, scorerId: scored && !ch.ownGoal ? ev.player : undefined, end: true }));
 
     if (ch.disallowed) {

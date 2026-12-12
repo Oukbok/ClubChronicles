@@ -239,7 +239,7 @@ export function briefingArticles(b: SeasonBriefing): Article[] {
   const cards = cardsOf(b);
   const onPage = new Set(st.map((s) => s.title));
   const shown = new Set(cards.map((c) => c.title));
-  const dateLine = `${isGerman() ? MONTHS[6] : 'July'} ${b.startYear}`;
+  const dateLine = `${isGerman() ? MONTHS[6] : tr('Juli')} ${b.startYear}`;
   // Tipps, die schon als eigene Karte laufen, stehen nicht noch einmal in der Seitenleiste.
   const used = new Set(cards.flatMap((c) => c.src.kind === 'tip' ? [c.src.tip.title] : []));
   return [...st.map((s, i) => fromStory(b, s, i, onPage, dateLine, used)), ...cards.map((c, i) => fromCard(b, c, i, shown, dateLine, used))].map(dropRepeats);

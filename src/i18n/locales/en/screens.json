@@ -1593,5 +1593,16 @@
 "Verteile deine Fähigkeitspunkte. Wie viele du hast, hängt von Schwierigkeit und Werdegang ab.": "Distribute your skill points. How many you have depends on the difficulty and your background.",
 "Dein Werdegang gibt dir Fähigkeitspunkte zusätzlich zu den Punkten der Schwierigkeit. Du verteilst sie im nächsten Schritt auf deine Fähigkeiten wie Training, Taktik oder Verhandlung. Alle Punkte sind frei verteilbar.": "Your background gives you skill points on top of the points from the difficulty. You distribute them in the next step across your skills such as training, tactics or negotiation. All points are freely distributable.",
 "Jetzt": "Now",
-"von 10": "of 10"
+"von 10": "of 10",
+"Jugendtrainer": "Youth coach",
+"Hat sich im Nachwuchs hochgearbeitet.": "Worked their way up through the youth teams.",
+"Quereinsteiger": "Career changer",
+"Kommt von außen, ohne Trainerschein.": "Comes from outside football, without a coaching licence.",
+"Auge für Talente": "Eye for talent",
+"Geduld mit Jungen": "Patient with young players",
+"Frischer Blick": "Fresh perspective",
+"Muss sich erst beweisen": "Has to prove themselves first",
+"Keine Punkte, 25 % mehr Erfahrung": "No points, 25% more experience",
+"Abzug von den Startpunkten": "Deducted from the starting points",
+"Werdegang {0}: {1} Punkte Abzug von den Startpunkten.": "Background {0}: {1} points deducted from the starting points."
 }

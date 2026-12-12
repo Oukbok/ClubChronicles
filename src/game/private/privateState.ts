@@ -240,6 +240,8 @@ export function ensurePrivate(g: Game): PrivateState {
   if (bg === 'tactician') { st.skills.taktik = 6; st.skills.medien = 2; }
   if (bg === 'legend') { st.skills.menschen = 5; st.skills.medien = 6; st.skills.taktik = 4; st.skills.wirtschaft = 3; st.net = 55; }
   if (bg === 'rookie') { st.skills.taktik = 2; }
+  if (bg === 'youth_coach') { st.skills.menschen = 3; st.skills.taktik = 3; }
+  if (bg === 'outsider') { st.skills.wirtschaft = 4; st.skills.taktik = 1; }
   if (story) {
     for (const [k, v] of Object.entries(story.skills) as [SkillKey, number][]) st.skills[k] = Math.min(20, st.skills[k] + v);
     st.net = clamp(st.net + story.net);
