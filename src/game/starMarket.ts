@@ -20,6 +20,7 @@ import { homeCountryKey } from './state';
 import { GROUP_OF, type PosGroup } from '../engine/aiManager';
 import { isLeagueClub, marketValueFor } from '../engine/clubEconomy';
 import { economyScale } from '../engine/economy';
+import { capBase, softCap } from '../engine/transferMarket';
 import { bookTransfer } from '../engine/finances';
 import { recordTransfer } from '../engine/history';
 import { closedForForeigners, eastClosed } from '../data/starRules';
@@ -68,14 +69,17 @@ export function buyWorldPlayer(g: Game, club: Club, group: PosGroup, want: { min
   const pool = g.worldPool;
   const lower = src === 'unten';
   // Anziehungskraft: Ruf als Obergrenze; von unten kommen eher Talente knapp unter dem Ideal.
-  const top = lower ? Math.min(want.ideal + (quality ? 2 : 0), (club.reputation ?? 50) + 8)
-    : Math.min(want.ideal + (quality ? 4 : 1), (club.reputation ?? 50) + 6);
+  // Aufsteiger locken im Sommer mit der neuen Liga auch Spieler über ihrem bisherigen Ruf (game/aiClubs.ts `isPromoted`).
+  const pull = (club.reputation ?? 50) + (club.promotedSeason === g.season && today.slice(5, 7) >= '05' && today.slice(5, 7) <= '09' ? 8 : 0);
+  const top = lower ? Math.min(want.ideal + (quality ? 2 : 0), pull + 8)
+    : Math.min(want.ideal + (quality ? 4 : 1), pull + 6);
   if (!pool || top < want.min) return null;
   const year = Number(today.slice(0, 4));
   const clubs = worldClubs(g);
   const home = homeCountryKey(g);
   const land = g.ddrHome && isDdrClub(g, club.id) ? 'DDR' : home;
   const below = (g.leagues?.playerDivision?.tier ?? 1) + 1;
+  const homeCap = capBase(year, 'germany');
   const cands: { id: string; s: number; from: string; fee: number; cid: string }[] = [];
   for (const w of poolByGroup(g, today).get(group) ?? []) {
     if (w[W.ov] < want.min || w[W.ov] > top) continue;
@@ -84,7 +88,10 @@ export function buyWorldPlayer(g: Game, club: Club, group: PosGroup, want: { min
     const c = clubs.get(w[W.club]);
     if (!c) continue;
     if (lower ? !g.simClubs?.[c.id] || c.level !== below : g.simClubs?.[c.id] || c.country === home || eastClosed(c.country, land, year)) continue;
-    const fee = r5k(worldValue(w, year) * (lower ? 0.85 + rng() * 0.3 : (1.05 + rng() * 0.35) * (c.strength >= w[W.ov] - 2 ? 1.2 : 1)));
+    const raw = worldValue(w, year) * (lower ? 0.85 + rng() * 0.3 : (1.05 + rng() * 0.35) * (c.strength >= w[W.ov] - 2 ? 1.2 : 1));
+    // Weiche Obergrenze des Heimatmarkts wie bei Käufen in der Liga (Realismus-Prüfung 12/2026: Spitzenablösen
+    // deutscher Vereine lagen 2015–24 im Schnitt bei 170 % der Rekordkurve, echt ≈ 85 %).
+    const fee = r5k(lower ? raw : softCap(raw, homeCap));
     if (fee > club.finances.transferBudget) continue;
     cands.push({ id: w[W.id], s: -Math.abs(w[W.ov] - want.ideal) * 2 + (quality ? Math.max(0, w[W.ov] - want.ideal) * 1.5 : 0) + Math.max(0, 25 - age) * (lower ? 0.6 : 0.4) + rng() * 5, from: c.name, fee, cid: c.id });
   }

@@ -328,6 +328,7 @@ function startNextSeasonInner(g: Game): void {
         if (!adoptWorldSquad(g, g.clubs[id], nextStartYear)) fitStartSquads(g, [g.clubs[id]], nextStartYear); // ohne Weltkader: Ausländerquote (game/aiForeign.ts)
         adoptWorldYouth(g, g.clubs[id], nextStartYear); // Jugend bleibt (game/youthCarry.ts)
         adoptHead(g, g.clubs[id]); // Trainer bleibt (game/worldCoaches.ts)
+        g.clubs[id].promotedSeason = newSeason; // Aufstiegssommer der KI (game/aiClubs.ts)
         delete g.simClubs[id];
       }
     }

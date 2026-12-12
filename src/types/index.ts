@@ -1538,6 +1538,8 @@ export interface Club {
 
   /** Ob dies der vom Nutzer verwaltete Verein ist. */
   isPlayerControlled: boolean;
+  /** Saison, in der der Verein in die Spielerliga aufgestiegen ist (optional, game/season.ts 5a; KI-Aufstiegssommer in game/aiClubs.ts). */
+  promotedSeason?: string;
   /** KI-Stärke bei Management-Entscheidungen (0–100), nur für KI-Vereine. */
   aiManagerSkill: number;
 

@@ -51,6 +51,7 @@ import { recordTournament, recordWindowMatches } from './intlRecord';
 import { natTournamentName } from '../../data/competitions/overrides';
 import { archiveTournament, type PastTournament } from './tournamentArchive';
 import { fillById } from './fill';
+import { natSalt } from './rngSalt';
 import { campaignField, finishCampaigns, planCampaigns, playCampaignDate, type NlSeed, type QualCampaign } from './qualification';
 import { personOf } from '../person';
 
@@ -75,6 +76,8 @@ export interface NationalState {
   /** Qualifikationsgruppen und Nationenliga (optional, game/national/qualification.ts). */
   quals?: QualCampaign[];
   nlSeed?: NlSeed;
+  /** Zufall der Länderspiele je Spielstand (optional, game/national/rngSalt.ts). */
+  salt?: number;
 }
 type G = Game & { national?: NationalState };
 
@@ -146,7 +149,7 @@ function startWindow(g: Game, st: NationalState, w: IntlWindow): void {
   const year = yearOf(w.dates[0]);
   // Kopie: die eigene Nation des Nationaltrainers spielt mit deinem Aufgebot (game/national/nationalPick.ts).
   const strength = new Map(allStrengths(g, w.from));
-  const r = mulberry32(hashStr(`${g.season}|${w.dates[0]}|lsp`));
+  const r = mulberry32(hashStr(`${g.season}|${w.dates[0]}|lsp|${natSalt(st)}`));
   // Nationen bei einem laufenden Turnier (WM/EM/Kontinentalturnier, Abstellung am Stück) spielen kein Fenster.
   const atTourney = new Set<string>();
   for (const t of [st.tourn, ...(st.cups ?? [])]) {
@@ -225,7 +228,7 @@ function pickScorers(squad: Cand[], nat: string, goals: number, r: () => number)
 /** Länderspiel(e) verbuchen: Einsätze, Tore, Frische, kleine Verletzungsgefahr, Form. */
 function bookMatches(g: Game, matches: NtMatch[], squads: Record<string, string[]>, today: string): void {
   recordWindowMatches(g, matches, squads); // Pflichtländerspiele für die Arbeitserlaubnis (intlRecord.ts)
-  const r = mulberry32(hashStr(`${today}|ntbook`));
+  const r = mulberry32(hashStr(`${today}|ntbook|${natSalt(nationalState(g))}`));
   for (const m of matches) {
     for (const [nat, gf, ga] of [[m.a, m.ga, m.gb], [m.b, m.gb, m.ga]] as [string, number, number][]) {
       const ids = squads[nat] ?? [];
@@ -329,8 +332,8 @@ function setupTournament(g: Game, st: NationalState, def: TournamentDef, today: 
     const job = youth ? null : activeJob(g);
     const ownSq = job && (fixed ?? []).includes(job.nat) ? jobSquadFor(g, job.nat, `t:${tKey(def)}`, today, size) : null;
     if (ownSq && job) strength.set(job.nat, ownSq.strength);
-    const t = buildTournament(def, strength, y, place, fixed);
-    const r = mulberry32(hashStr(`${def.kind}${def.year}|sc`));
+    const t = buildTournament(def, strength, y, place, fixed, natSalt(st));
+    const r = mulberry32(hashStr(`${def.kind}${def.year}|sc|${natSalt(st)}`));
     const sq = new Map<string, Cand[]>();
     for (const n of t.teams) {
       const s = ownSq && n === job?.nat ? ownSq.squad : youth ? pickAgeSquad(g, n, today, def, available(g)) : pickSquad(g, n, today, size, available(g));

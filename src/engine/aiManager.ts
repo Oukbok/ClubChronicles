@@ -247,11 +247,12 @@ export function squadLevel11(squad: Player[]): number {
  * Bewertet den Kader je Positionsgruppe. `longInjuredDays` zählt lange
  * Verletzte nicht mit (Winterfenster).
  */
-export function assessSquad(squad: Player[], formationId: string | undefined, longInjuredDays = 9999): SquadAssessment {
+export function assessSquad(squad: Player[], formationId: string | undefined, longInjuredDays = 9999, levelFloor = 0): SquadAssessment {
   const f = getFormation(formationId);
   const starters: Record<PosGroup, number> = { TW: 1, IV: 0, RV: 0, LV: 0, ZM: 0, RF: 0, LF: 0, ST: 0 };
   for (const s of f.slots) if (s.position !== 'TW') starters[GROUP_OF[s.position]]++;
-  const level = squadLevel11(squad);
+  // `levelFloor`: Mindestniveau (Aufsteiger messen sich am unteren Drittel der neuen Liga, game/aiClubs.ts).
+  const level = Math.max(squadLevel11(squad), levelFloor);
   const groups = {} as Record<PosGroup, GroupNeed>;
   for (const g of POS_GROUPS) {
     const st = starters[g];
