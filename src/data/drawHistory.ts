@@ -128,6 +128,11 @@ export function drawDateFor(
 export function roundArticle(name: string, kasus: 'nom' | 'gen' = 'nom'): string {
   // Andere Sprachen: eigener Eintrag „Achtelfinale@round“ (Artikel je Runde), sonst Muster „{0}@round“ (code-terms.json).
   if (!isGerman()) return exactText(`${name}@round`) ?? tx('{0}', 'round').replace('{0}', tr(name));
+  return roundArticleDe(name, kasus);
+}
+
+/** Immer deutsch: für gespeicherte Texte (Meldungen, Kalender), die erst beim Anzeigen übersetzt werden. */
+export function roundArticleDe(name: string, kasus: 'nom' | 'gen' = 'nom'): string {
   const fem = /^\d|phase$|runde$|Play-offs/i.test(name);
   if (/Play-offs/i.test(name)) return kasus === 'gen' ? `der ${name}` : `die ${name}`;
   if (kasus === 'gen') return fem ? `der ${name}` : `des ${name}s`;

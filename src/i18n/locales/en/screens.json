@@ -1524,7 +1524,7 @@
 "Schrift vergrößern": "Larger text",
 "Für Laptop und Steam Deck. Spalten werden dann enger.": "For laptops and Steam Deck. Columns get narrower.",
 "Sprache": "Language",
-"Sprache aller Texte im Spiel. Wechselt sofort.": "Language of all text in the game. Changes immediately.",
+"Sprache aller Texte im Spiel. Gilt, sobald du „Speichern“ klickst.": "Language of all text in the game. Applies once you click “Save”.",
 "Ton": "Sound",
 "Klickgeräusch": "Click sound",
 "Bei jedem Klick auf Knöpfe und Reiter.": "On every click on buttons and tabs.",
@@ -1615,5 +1615,7 @@
 "{0} / Woche": "{0} / week",
 "{0} / J.": "{0} / yr",
 "{0} / Mon.": "{0} / mo",
-"{0} / Wo.": "{0} / wk"
+"{0} / Wo.": "{0} / wk",
+"Landesüblich": "Local custom",
+"Landesüblich: je Sprache wie üblich (Deutsch und Spanisch pro Jahr, Englisch pro Woche, Französisch und Portugiesisch pro Monat). Gilt auch für Eingaben in Verhandlungen.": "Local custom: as usual for each language (German and Spanish per year, English per week, French and Portuguese per month). Also applies to input in negotiations."
 }

@@ -8,6 +8,7 @@ import { POSITION_NAMES_DE } from '../../engine/positions';
 import { TIER_DE } from '../../engine/positionSkill';
 import { famSpan, spanText } from '../../game/knowledge';
 import { famStyle, famView } from './famView';
+import { tr } from '../../i18n';
 
 /** Lage auf dem Feld in % (oben = Angriff). */
 export const SPOTS: { pos: Position; x: number; y: number }[] = [
@@ -50,7 +51,7 @@ export default function PositionPitch({ p, sel, train, best, suit, approx, onSel
           <button key={s.pos} type="button"
             className={`pp2-spot psk-${f.tier}${f.unsure ? ' unsure' : ''}${label ? '' : ' faint'}${s.pos === sel ? ' on' : ''}`}
             style={{ left: `${s.x}%`, top: `${s.y}%`, ...famStyle(f) }}
-            title={f.unsure ? `Vertrautheit geschätzt: ${f.label.toLowerCase()} (${spanText(fs)})` : undefined}
+            title={f.unsure ? `Vertrautheit geschätzt: ${tr(f.label).toLowerCase()} (${spanText(fs)})` : undefined}
             aria-label={`${POSITION_NAMES_DE[s.pos]} – Vertrautheit ${f.label.toLowerCase()} (${spanText(fs)}), Eignung ${approx ? 'etwa ' : ''}${suit(s.pos)}`}
             onClick={() => onSelect(s.pos)}>
             {label

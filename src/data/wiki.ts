@@ -1040,7 +1040,7 @@ Was du hier abschaltest, geht nicht verloren: Eine Nachricht kommt immer, und Sp
 - **Ton:** Klickgeräusch bei Knöpfen und Reitern mit Lautstärke und Probeklick.
 
 ## Sprache
-Unter **Anzeige & Ton › Sprache** wählst du die Sprache aller Texte im Spiel. Der Wechsel gilt **sofort**, auch mitten in einer Partie – ein Neustart oder Neuladen ist nicht nötig. Die Sprachen stehen in ihrem eigenen Namen in der Liste (**Deutsch**, **English**, **Español**, **Français**, **Português (Brasil)**).
+Unter **Anzeige & Ton › Sprache** wählst du die Sprache aller Texte im Spiel. Der Wechsel gilt, sobald du **Speichern** klickst, auch mitten in einer Partie – ein Neustart oder Neuladen ist nicht nötig. Die Sprachen stehen in ihrem eigenen Namen in der Liste (**Deutsch**, **English**, **Español**, **Français**, **Português (Brasil)**).
 - **Übersetzt wird alles, was du liest:** Seiten, Fenster, Nachrichten, Spielticker, Pressekonferenzen, Saison-Briefings, Auslosung, Hallenturniere, dieses Handbuch und der Datensatz-Editor.
 - **Namen bleiben:** Spieler, Vereine, Städte und Stadien heißen in jeder Sprache gleich. Vereinsnamen sind schon in der Sprache ihres Landes erfunden („Milano Rossa“).
 - **Datensätze** können eigene Texte je Sprache mitbringen (Chronik, Ligen, Einrichtungen, Pressefragen). Fehlt eine Fassung, gilt die eingebaute Übersetzung.
@@ -2646,7 +2646,7 @@ bis **2030 ≈ 130×**. Die Erlösarten wachsen unterschiedlich schnell (siehe *
 - **Kontostand:** wird real fortgeschrieben (rot bei Minus, türkis bei Plus).
 - **Transferbudget:** verfügbares Geld für Spielerkäufe.
 - **Gehaltsbudget:** Sollwert für die Spielergehälter; ein Balken zeigt die aktuelle Auslastung (Summe der Kadergehälter ÷ Gehaltsbudget), farbcodiert.
-- **Gehälter pro Jahr, Monat oder Woche:** Alle Gehälter (Kader, Verträge, Verhandlungen, Mitarbeiter) stehen standardmäßig **pro Jahr** und auf die Mark bzw. den Euro genau da, z. B. „312.457 DM / Jahr“. In den **Einstellungen › Spielablauf › Gehälter anzeigen** kannst du auf **pro Monat** oder **pro Woche** umstellen – Anzeige und Eingabe in Verhandlungen folgen der Einstellung, gerechnet wird intern unverändert (Jahr = 12 Monate = 52 Wochen).
+- **Gehälter pro Jahr, Monat oder Woche:** Alle Gehälter (Kader, Verträge, Verhandlungen, Mitarbeiter) stehen auf die Mark bzw. den Euro genau da, z. B. „312.457 DM / Jahr“. Standard ist **landesüblich**: der Zeitraum richtet sich nach der Sprache des Spiels (Deutsch und Spanisch pro Jahr, Englisch pro Woche, Französisch und Portugiesisch pro Monat) und wechselt mit ihr. In den **Einstellungen › Spielablauf › Gehälter anzeigen** kannst du fest **pro Jahr**, **pro Monat** oder **pro Woche** wählen – Anzeige und Eingabe in Verhandlungen folgen der Einstellung, gerechnet wird intern unverändert (Jahr = 12 Monate = 52 Wochen).
 
 ## Saldo
 - **Saldo Saison:** Gesamteinnahmen − Gesamtausgaben seit Saisonbeginn.

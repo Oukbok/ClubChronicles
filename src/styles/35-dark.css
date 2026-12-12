@@ -40,11 +40,11 @@
   --paper-page: #15100c; --paper-sheet: #2a2c30; --paper-card: #25272b;
   --bg: #15100c; --bg-2: #2d3034;
   --panel: #25272b; --panel-2: #2d3034; --panel-hover: #34373c; --elevated: #2f3236;
-  --text: #e9edf2; --text-2: #bcc4ce; --text-3: #949daa; --text-4: #6a737f; --text-hi: #ffffff;
+  --text: #e9edf2; --text-2: #bcc4ce; --text-3: #949daa; --text-4: #7f8895; --text-hi: #ffffff;   /* --text-4 heller: Kontrast ≥ 3 auf Graphit (Klicktest 12.12.2026) */
   --border: #43474e; --border-soft: #363a40; --border-strong: #5c626b;
   --flag-edge: rgba(255, 255, 255, 0.28);
   --ink-rgb: 225, 232, 242; --shade-rgb: 0, 0, 0; --bg-rgb: 21, 16, 12; --panel-rgb: 37, 39, 43;
-  --q-1: #f3f5f8; --q-2: #c3cad4; --q-3: #8d97a4; --q-4: #626b77;
+  --q-1: #f3f5f8; --q-2: #c3cad4; --q-3: #8d97a4; --q-4: #808995;
   --bar-track: rgba(255, 255, 255, 0.09); --bar-fill: #8a94a1; --bar-fill-hi: #c9d4e6;
   --star-empty-line: #6a717c;
   --icon-base: #dfe4ea; --icon-knock: #25272b;
@@ -131,6 +131,7 @@
   --btn-bg: #fbfaf7; --btn-bg-hover: #ffffff; --btn-bg-press: #ebe8e2;
   --btn-border: #bfb9ad; --btn-border-hover: #1b2a44; --btn-text: #1f2733; --btn-text-hover: #0b1018;
   --btn-on-bg: #ffffff; --btn-on-border: #1b2a44; --btn-on-text: #1b2a44; --btn-on-shadow: inset 0 0 0 1px #1b2a44;
+  --btn-off-text: #5d6570;
   --opt-ring: rgba(27, 42, 68, 0.45); --opt-on: #1b2a44; --opt-fill: #ffffff; --opt-tick: #ffffff;
   --opt-text: #374151; --opt-text-on: #151b26;
   --seg-bg: rgba(20, 28, 40, 0.06);
@@ -142,3 +143,15 @@
 
 /* ---- Fotos nicht grell ------------------------------------------------------------- */
 :root[data-theme="dark"] :is(.pm-about img, .dz-rphoto, .bf2-photo img) { filter: brightness(0.88); }
+
+/* ---- Kontrast (Klicktest Nachtholz 12.12.2026) -------------------------------------- */
+/* Grün/Rot/Gelb/Orange sind im Dunkeln aufgehellt: Schrift darauf dunkel statt weiß. */
+:root[data-theme="dark"] :is(.lu-card-suit.f1, .lu-card-suit.f2, .lu-card-suit.f3, .lu-card-suit.f4,
+  .fxp-wdl .w, .fxp-wdl .l, .opx-h2h .w, .opx-h2h .l, .form-pill.W, .form-pill.L, .form-pill.D, .dform-W, .dform-L, .dform-D,
+  .pl8-grade.pos, .pl8-grade.neg, .vt-step.done .vt-step-n, .vt-step.fail .vt-step-n) { color: var(--on-signal); }
+/* Überschriften direkt auf dem Holz (Kalender › Planen): hell statt Papierfarbe. */
+:root[data-theme="dark"] .calx-head > span { color: var(--text); }
+/* Charakter-Marken: Orange dunkler, damit Weiß lesbar bleibt. */
+:root[data-theme="dark"] { --char-bg: #a85d18; --on-signal: #14181d; }
+/* Zähler auf Navy (Textmodus-Zeitleiste): Papierfarbe wäre hier Graphit. */
+:root[data-theme="dark"] .tm-tl-n { color: var(--navy-ink); }

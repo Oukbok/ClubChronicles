@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppSettings, DEFAULT_SETTINGS } from '../engine/save';
 import Icon from '../components/Icon';
+import { getLang, resolveLang, setLanguage } from '../i18n';
 import { SETTINGS_TABS, SettingsTab, SettingsTabBody } from './settings/settingsTabs';
 
 // -----------------------------------------------------------------------------
@@ -32,9 +33,12 @@ export function SettingsScreen({ settings, onBack, onSave, inGame }: {
   const setTab = (t: SettingsTab) => { lastTab = t; setTabRaw(t); };
   const set = (patch: Partial<AppSettings>) => setS((cur) => ({ ...cur, ...patch }));
   const dirty = JSON.stringify(s) !== JSON.stringify(settings);
-  const save = () => { onSave(s); onBack(); };
-  // Sprache wirkt und speichert sofort (Wunsch Pascal 12.12.2026), die übrigen Änderungen erst mit „Speichern“.
-  const applyLanguage = (language: AppSettings['language']) => { set({ language }); onSave({ ...settings, language }); };
+  // Auch die Sprache wechselt erst mit „Speichern“ (Wunsch Pascal 13.12.2026).
+  const save = () => {
+    const lang = resolveLang(s.language);
+    onSave(s); onBack();
+    if (lang !== getLang()) void setLanguage(lang);
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onBack(); } };
@@ -61,7 +65,7 @@ export function SettingsScreen({ settings, onBack, onSave, inGame }: {
       <div className="stw-body">
         {tabs}
         <div className="stw-page sb-out" key={tab}>
-          <SettingsTabBody tab={tab} s={s} set={set} inGame={inGame} applyLanguage={applyLanguage} />
+          <SettingsTabBody tab={tab} s={s} set={set} inGame={inGame} />
         </div>
       </div>
       <footer className="stw-foot">
