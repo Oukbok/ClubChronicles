@@ -20,7 +20,7 @@ import { homeCountryKey } from './state';
 import { GROUP_OF, type PosGroup } from '../engine/aiManager';
 import { isLeagueClub, marketValueFor } from '../engine/clubEconomy';
 import { economyScale } from '../engine/economy';
-import { capBase, softCap } from '../engine/transferMarket';
+import { capBase, frenzy, softCap } from '../engine/transferMarket';
 import { bookTransfer } from '../engine/finances';
 import { recordTransfer } from '../engine/history';
 import { closedForForeigners, eastClosed } from '../data/starRules';
@@ -139,6 +139,7 @@ export function worldBuysFromLeague(g: Game, today: string): number {
   // Nach Bosman (Wunsch Pascal 12/2026: realistische Mengen) kauft das Ausland mehr und auch gute
   // Stammspieler unterhalb der Spitze: höchstens 4 je Sommer bis 1995, dann 7, ab 2005 10; Schwelle 82 → 79.
   const maxN = year < 1995 ? 4 : year < 2005 ? 7 : 10;
+  const worldCap = capBase(year, 'world');
   const minOv = year < 1995 ? 82 : 79;
   const busy = new Set((personOf(g).transferTalks ?? []).filter((t) => t.phase !== 'done' && t.phase !== 'failed').map((t) => t.playerId));
   let n = 0;
@@ -159,7 +160,10 @@ export function worldBuysFromLeague(g: Game, today: string): number {
       const top = to.slice(0, 10), tot = top.reduce((s, x) => s + Math.pow(x.pw, 1.5), 0);
       let pick = rng() * tot, b = top[top.length - 1];
       for (const x of top) { pick -= Math.pow(x.pw, 1.5); if (pick <= 0) { b = x; break; } }
-      const fee = r5k(p.contract.transferValue * (1.2 + rng() * 0.4));
+      // Weltrekord-Kurve als weiche Obergrenze (Langlauf 12/2026: ab etwa 2028 zahlten englische Mittelklasse-Vereine
+      // bis 636 Mio. € für Spieler der Liga – Marktwert × 1,2–1,6 ohne Deckel); selten ein Bieterwettstreit darüber.
+      const raw = p.contract.transferValue * (1.2 + rng() * 0.4);
+      const fee = r5k(softCap(raw, worldCap) * frenzy(raw, worldCap, rng));
       sellAbroad(g, p, club, `${b.name}`, fee, today, b.id);
       n++;
     }
