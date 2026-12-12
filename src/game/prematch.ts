@@ -32,6 +32,7 @@ import { managerName } from './legacy/generations';
 import { homeCountryOf, playerLevel, type Game } from './state';
 import { kickoffTime, matchTimesAt } from '../data/matchTimes';
 import { COUNTRY_BY_KEY } from '../data/world/countries';
+import { exactText, isGerman, t, tr } from '../i18n';
 
 export interface PrematchSide {
   id: string;
@@ -199,6 +200,16 @@ export function cityAbout(city: string, country: string | undefined, stadium: st
   const at = venue ? ` Gespielt wird auf neutralem Platz im ${venue}.` : '';
   if (hit) return { city: key, tags: hit[0], text: hit[1] + at, generic: false, country };
   const land = country ? countryDe(country) : isGermanCity(city) ? 'Deutschland' : '';
+  if (!isGerman()) {
+    // Andere Sprachen: Präposition/Artikel je Land aus dem Wörterbuch („Frankreich@in“ = „en France“),
+    // sonst das Land in Klammern – so stimmt das Genus („au Portugal“, „na França“).
+    const name = country ? COUNTRY_BY_KEY[country]?.name ?? country : land;
+    const inLand = name ? exactText(`${name}@in`) : null;
+    const head = inLand ? t('{0} liegt {1}', key, inLand) : name ? `${key} (${tr(name)})` : key;
+    const far = dist != null && dist > 5 ? t(', rund {0} km Luftlinie von {1} entfernt', Math.round(dist / 10) * 10, ownCity) : '';
+    const rest = venue ? ' ' + t('Gespielt wird auf neutralem Platz im {0}.', venue) : stadium ? ' ' + t('Der Verein trägt seine Heimspiele im {0} aus.', stadium) : '';
+    return { city: key, tags: country ? 'dm' : 'f', text: `${head}${far}.${rest}`, generic: true, country };
+  }
   const parts = [`${key}${land ? ` liegt in ${land}` : ''}${dist != null && dist > 5 ? `, rund ${Math.round(dist / 10) * 10} km Luftlinie von ${ownCity} entfernt` : ''}.`];
   if (venue) parts.push(at.trim());
   else if (stadium) parts.push(`Der Verein trägt seine Heimspiele im ${stadium} aus.`);

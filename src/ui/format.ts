@@ -1,5 +1,5 @@
 import { currencyAt, economyScale, formatMoney, formatMoneyShort } from '../engine/economy';
-import { isGerman, tr } from '../i18n';
+import { getLang, isGerman, numLocale, tr } from '../i18n';
 
 // -----------------------------------------------------------------------------
 // Währung ära-gerecht: bis 2001 DM, ab 2002 EUR (1 EUR = 1,95583 DM). Damit die
@@ -112,7 +112,12 @@ export const WD_SHORT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 
 export function fmtDateFull(iso: string): string {
   const d = new Date(iso + 'T00:00:00Z');
-  if (!isGerman()) return `${tr(WD_FULL[d.getUTCDay()])} ${d.getUTCDate()} ${tr(MON_FULL[d.getUTCMonth()])} ${d.getUTCFullYear()}`;
+  if (!isGerman()) {
+    // Gebietsschema der Sprache („Tuesday 1 July 1975“, „martes, 1 de julio de 1975“); Französisch „1er“.
+    let s = d.toLocaleDateString(numLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    if (getLang() === 'fr' && d.getUTCDate() === 1) s = s.replace(/(^|\s)1(?=\s)/, '$11er');
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
   return `${WD_FULL[d.getUTCDay()]}, ${d.getUTCDate()}. ${MON_FULL[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
