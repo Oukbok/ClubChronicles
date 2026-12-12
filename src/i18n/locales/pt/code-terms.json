@@ -139,5 +139,19 @@
   "Latte!@ticker": "No travessão!",
   "E@goal": "pên.",
   "ET@goal": "contra",
-  "{0}@round": "{0}"
+  "{0}@round": "{0}",
+  "TW@pos": "GOL",
+  "LIB@pos": "LIB",
+  "IV@pos": "ZAG",
+  "RV@pos": "LD",
+  "LV@pos": "LE",
+  "DM@pos": "VOL",
+  "ZM@pos": "MC",
+  "RM@pos": "MD",
+  "LM@pos": "ME",
+  "OM@pos": "MEI",
+  "RA@pos": "PD",
+  "LA@pos": "PE",
+  "HS@pos": "SA",
+  "MS@pos": "CA"
 }
