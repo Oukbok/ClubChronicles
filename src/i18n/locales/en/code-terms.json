@@ -139,5 +139,19 @@
  "Latte!@ticker": "Crossbar!",
  "E@goal": "pen",
  "ET@goal": "og",
- "{0}@round": "the {0}"
+ "{0}@round": "the {0}",
+ "TW@pos": "GK",
+ "LIB@pos": "LIB",
+ "IV@pos": "CB",
+ "RV@pos": "RB",
+ "LV@pos": "LB",
+ "DM@pos": "DM",
+ "ZM@pos": "CM",
+ "RM@pos": "RM",
+ "LM@pos": "LM",
+ "OM@pos": "AM",
+ "RA@pos": "RW",
+ "LA@pos": "LW",
+ "HS@pos": "SS",
+ "MS@pos": "CF"
 }

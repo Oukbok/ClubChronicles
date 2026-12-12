@@ -42,7 +42,7 @@ if (process.env.SAVE) {
   await startNewGame(page);
   await page.waitForTimeout(800);
 }
-await page.evaluate(async () => { await window.__setLang?.('en'); });
+await page.evaluate(async (l) => { await window.__setLang?.(l); }, process.env.I18N_LANG || 'en');
 await page.waitForTimeout(500);
 
 const GERMAN = /[äöüßÄÖÜ]|\b(und|der|die|das|nicht|mit|für|ein|eine|ist|von|auf|noch|keine?|Spieler|Verein|Saison|Spiel|Tage?|Jahre?|bis|oder|zum|zur|im|dem|den|des|wird|werden|nach|über|unter|seit|Liga|Pokal)\b/;
