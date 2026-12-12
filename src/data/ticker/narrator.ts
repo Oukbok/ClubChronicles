@@ -23,6 +23,7 @@ import { SITUATIONS_MORE } from './situationsMore';
 import { ATTR_DUELS_MORE } from './attrDuelsMore';
 import { TACTIC_TEXT } from './tactics';
 import { STAGES } from './stages';
+import { TICKER_VARIETY } from './variety';
 import { isGerman, numLocale, t as tl, tr, tx } from '../../i18n';
 
 /** Wort aus dem Code in der Spielsprache: Deutsch unverändert, sonst Eintrag „Wort@ctx“ (code-terms.json). */
@@ -31,7 +32,7 @@ const L = (de: string, ctx: string) => (isGerman() ? de : tx(de, ctx));
 /** Alle Textbausteine des Textmodus, Zusatz-Varianten angehängt (je Szene mindestens zehn, `tests/ticker-variants-test.ts`). */
 export function tickerGrammar() {
   const base = { ...LEXICON, ...CHANCES, ...SITUATIONS, ...AMBIENCE, ...withMore(DUELS, DUELS_MORE), ...ATTR_DUELS, ...ROLE_TEXT, ...STAGES, ...TACTIC_TEXT };
-  return withMore(withMore(withMore(base, CHANCES_MORE), SITUATIONS_MORE), ATTR_DUELS_MORE);
+  return withMore(withMore(withMore(withMore(base, CHANCES_MORE), SITUATIONS_MORE), ATTR_DUELS_MORE), TICKER_VARIETY);
 }
 
 /** Anweisungen einer Mannschaft, die von „Normal“ abweichen – mit Ball bzw. gegen den Ball (Textbausteine `tac_*`). */
@@ -505,11 +506,15 @@ export class Narrator {
       if (m && !ch.ownGoal) { if (m.goals === 2) flags.push('doppel'); if (m.goals === 3) flags.push('dreier'); }
     }
     // Torwart aus Sicht der Angreifer; bei Eigentor ist {p} der Unglücksrabe.
+    // {a} und {b} sind zwei verschiedene Spieler („{b} spielt auf {a}“), auch ohne Vorlagengeber.
+    const aName = this.name(ev.assist) || this.randomAttacker(side, ev.player);
+    let bName = this.randomAttacker(side, ev.player, ev.assist);
+    for (let i = 0; i < 3 && bName === aName; i++) bName = this.randomAttacker(side, ev.player, ev.assist);
     const c = this.ctx(ev, {
       k: this.name(ev.keeper) || this.keeperName(other(side)),
       d: this.name(ev.other) || this.randomDefender(other(side)),
-      a: this.name(ev.assist) || this.randomAttacker(side, ev.player),
-      b: this.randomAttacker(side, ev.player, ev.assist),
+      a: aName,
+      b: bName,
       score: `${h}${L(":", "score")}${a}`, xgp: Math.round(ch.xg * 100),
     }, flags);
     const build = ev.build ?? 'kurzpass';

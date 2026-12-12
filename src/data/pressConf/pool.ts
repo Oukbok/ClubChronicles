@@ -25,13 +25,19 @@ import era1975 from './pool/era-1975.json';
 import era1990 from './pool/era-1990.json';
 import era2010 from './pool/era-2010.json';
 import dayExtra from './pool/day-extra.json';
+// Ausbau 12.12.2026 (Wunsch Pascal: „sehr ausführlich“): Epochen 1980er/2000er/ab 2027, Spielverlauf, Alltag je Medienzeit
+import era1980 from './pool/era-1980.json';
+import era2000 from './pool/era-2000.json';
+import era2030 from './pool/era-2030.json';
+import postMore from './pool/post-more.json';
+import dayMore from './pool/day-more.json';
 
 /** Eingebaute Fragen je Datei (Reihenfolge = Anzeige im Editor). */
 export const BUILTIN_PRESS_FILES: Record<string, PressQuestionDef[]> = {
   'classic-pre': classicPre, 'classic-post': classicPost, 'classic-era': classicEra,
-  'day-form': dayForm, 'day-opponent': dayOpponent, 'day-squad': daySquad, 'day-club': dayClub, 'day-table': dayTable, 'day-coach': dayCoach, 'day-extra': dayExtra,
-  'cup-europe': cupEurope, 'post-win': postWin, 'post-loss': postLoss, 'post-special': postSpecial,
-  'era-1975': era1975, 'era-1990': era1990, 'era-2010': era2010,
+  'day-form': dayForm, 'day-opponent': dayOpponent, 'day-squad': daySquad, 'day-club': dayClub, 'day-table': dayTable, 'day-coach': dayCoach, 'day-extra': dayExtra, 'day-more': dayMore,
+  'cup-europe': cupEurope, 'post-win': postWin, 'post-loss': postLoss, 'post-special': postSpecial, 'post-more': postMore,
+  'era-1975': era1975, 'era-1980': era1980, 'era-1990': era1990, 'era-2000': era2000, 'era-2010': era2010, 'era-2030': era2030,
 } as unknown as Record<string, PressQuestionDef[]>;
 
 export const BUILTIN_PRESS: PressQuestionDef[] = Object.values(BUILTIN_PRESS_FILES).flat();

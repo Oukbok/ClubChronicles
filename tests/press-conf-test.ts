@@ -17,6 +17,7 @@ import { checkQuestion } from '../src/game/pressConf/conditions';
 import { Game } from '../src/game/state';
 import { checkSituations, moodClash } from './press-conf-situations';
 import { personOf } from '../src/game/person';
+import { exactText, setLanguage } from '../src/i18n';
 
 const store = new Map<string, string>();
 (globalThis as any).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); }, key: () => null, length: 0, clear: () => store.clear() };
@@ -68,6 +69,18 @@ ok(fit === 0, `Antworten passen zu allen Fragefassungen (${fit} Fehler)`);
 
 // --- Fragen passen zur Lage (Ergebnis, Verlauf, Serie, Tabelle) – tests/press-conf-situations.ts
 checkSituations(ok);
+// Englisch (Wunsch Pascal 12/2026): jeder Text des Pools hat eine englische Fassung mit denselben Platzhaltern.
+{
+  await setLanguage('en');
+  const marks = (t: string) => [...t.matchAll(/\{([a-z]+)\}/g)].map((m) => m[1]).sort().join(',');
+  let miss = 0, n = 0;
+  for (const q of BUILTIN_PRESS) for (const t of [...q.ask, ...q.answers.flatMap((a) => [...a.say, ...(a.head ?? []), ...(a.react ?? [])])]) {
+    n++; const en = exactText(t);
+    if (!en || marks(en) !== marks(t)) { miss++; if (miss <= 10) console.log(`     ${q.id}: ${en ? 'Platzhalter' : 'fehlt'}: „${t}“`); }
+  }
+  ok(miss === 0, `Englisch: ${n - miss} von ${n} Texten übersetzt, Platzhalter gleich`);
+  await setLanguage('de');
+}
 
 function run(mode: PcMode, startYear: number) {
   seed = 1975;
