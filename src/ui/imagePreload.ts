@@ -12,6 +12,8 @@
 // Messung vorher/nachher: tests/image-load-probe.mjs, Doku docs/research/performance.md.
 // =============================================================================
 
+import { isLowMemoryDevice } from './lowMemory';
+
 /**
  * Papier-/Akten-Texturen aus `styles/31-dossier.css` (Variablen `--akte-*`, `--np-paper`, `--cal-paper`,
  * `--bnd-*`). Adressen müssen exakt den CSS-Adressen entsprechen (Prüfung: `npm run test:images`).
@@ -33,10 +35,12 @@ export const UI_TEXTURES: readonly string[] = [
   'assets/dossier/balance/polaroid.webp',
 ];
 
-/** Höchstzahl gehaltener Gesichter/Fotos in voller Größe (Profil, Newscenter, Pressefotos). */
-const LRU_MAX = 96;
+/** Höchstzahl gehaltener Gesichter/Fotos in voller Größe (Profil, Newscenter, Pressefotos); Sparmodus (ui/lowMemory.ts) 24. */
+const LRU_MAX = isLowMemoryDevice() ? 24 : 96;
 /** Höchstzahl gehaltener Gesichts-Miniaturen (128 × 150 ≈ 75 KB dekodiert statt ≈ 1,2 MB): Kader + Jugend + Listen. */
-const LRU_SMALL_MAX = 240;
+const LRU_SMALL_MAX = isLowMemoryDevice() ? 120 : 240;
+/** Sparmodus: nur die Texturen der Zentrale vorladen (Akte, Blatt, Zeitung, Kalender ≈ 25 MB statt ≈ 50 MB dekodiert). */
+const TEXTURES_LOW = 4;
 
 const keep = new Map<string, HTMLImageElement>();
 const lru = new Map<string, HTMLImageElement>();
@@ -106,7 +110,7 @@ export function preloadUiTextures(): void {
   texturesStarted = true;
   let i = 0;
   const next = () => {
-    if (i >= UI_TEXTURES.length) return;
+    if (i >= (isLowMemoryDevice() ? TEXTURES_LOW : UI_TEXTURES.length)) return;
     preloadImage(UI_TEXTURES[i++], { keep: true, low: true }).finally(() => whenIdle(next));
   };
   whenIdle(next);

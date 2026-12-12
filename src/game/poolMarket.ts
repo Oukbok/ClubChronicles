@@ -13,17 +13,18 @@
 // Ergebnisse sind identisch mit der direkten Rechnung (je Zeile unabhängig).
 // Zurückgesetzt über `clearPoolMarket` in game/resetModuleState.ts.
 // =============================================================================
-import type { MarketInfo } from './marketView';
 import { marketInfoRows } from './marketView';
 import { poolRows, type PoolRow } from './playerPool';
 import { staffEffectsOf } from './staffGame';
 import type { Game } from './state';
 import { personOf } from './person';
+import { PackedMarketInfo } from './packedMarketInfo';
 
 interface Store {
   sig: string;
   all: PoolRow[];
-  info: Map<string, MarketInfo>;
+  /** gepackt (game/packedMarketInfo.ts): ≈ 45 MB weniger als ein Objekt je Spieler */
+  info: PackedMarketInfo;
   /** Fortschritt des Vorrechnens (Index in `all`); = all.length → fertig. */
   done: number;
   sorted: Map<string, PoolRow[]>;
@@ -54,8 +55,10 @@ export function poolSig(g: Game): string {
 function fresh(g: Game): Store {
   const sig = poolSig(g);
   if (store?.sig === sig) return store;
+  store = null; // alten Stand sofort freigeben (nicht beide zugleich im Speicher)
   const { rows } = poolRows(g);
-  store = { sig, all: rows.filter((r) => r.clubId !== g.managedClubId), info: new Map(), done: 0, sorted: new Map() };
+  const all = rows.filter((r) => r.clubId !== g.managedClubId);
+  store = { sig, all, info: new PackedMarketInfo(all.length), done: 0, sorted: new Map() };
   return store;
 }
 
@@ -69,7 +72,7 @@ function step(g: Game, s: Store, n: number): boolean {
 }
 
 /** Alle Zeilen (ohne eigenen Kader) + Marktdaten; rechnet Fehlendes sofort nach. */
-export function poolMarket(g: Game): { all: PoolRow[]; info: Map<string, MarketInfo>; sig: string } {
+export function poolMarket(g: Game): { all: PoolRow[]; info: PackedMarketInfo; sig: string } {
   const s = fresh(g);
   step(g, s, Infinity);
   return { all: s.all, info: s.info, sig: s.sig };
@@ -84,7 +87,7 @@ export function poolByValue(g: Game): PoolRow[] {
   const s = store!;
   if (!s.byValue) {
     const v = new Float64Array(all.length);
-    all.forEach((r, i) => { const m = info.get(r.id)!; v[i] = m.value[0] + m.value[1]; });
+    all.forEach((r, i) => { v[i] = info.valueSum(r.id); });
     const idx = Array.from(all, (_, i) => i).sort((a, b) => v[b] - v[a] || a - b);
     s.byValue = idx.map((i) => all[i]);
   }
