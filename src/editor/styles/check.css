@@ -1,0 +1,29 @@
+/* =============================================================================
+   DATENSATZ-EDITOR › Übersicht › Prüfen (sections/Check.tsx, Wahl Pascal 13.12.2026: Mockup 08/02)
+   Drei Schritte als Karten, der aktuelle Navy gefüllt; darunter die Meldungen je Eintrag.
+   ============================================================================= */
+.ed-section.ed-check { display: flex; flex-direction: column; gap: 20px; height: 100%; min-height: 0; }
+.ed-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; flex: none; }
+.ed-step { display: flex; flex-direction: column; gap: 8px; padding: 18px 22px; min-height: 210px; background: var(--ed-paper); border: 1px solid var(--border); border-radius: var(--r-s); box-shadow: var(--ed-box-shadow); color: var(--text); }
+.ed-step-n { font: 600 40px/1 var(--font-display); color: var(--text-3); }
+.ed-step > b { font: 600 24px var(--font-display); letter-spacing: 0.5px; text-transform: uppercase; }
+.ed-step p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text-2); }
+.ed-step > .ed-btn, .ed-step-btns { margin-top: auto; align-self: flex-start; }
+.ed-step-btns { display: flex; gap: 10px; }
+.ed-step.dim { opacity: 0.6; }
+.ed-step.on { background: var(--pick-on-bg); border-color: var(--pick-on-bg); color: var(--pick-on-ink); --text: var(--pick-on-ink); --text-2: var(--pick-on-ink-2); --text-3: var(--pick-on-ink-2); }
+.ed-step.on .ed-btn:not(.on) { background: var(--pick-on-ink); border-color: var(--pick-on-ink); color: var(--navy); }
+.ed-check-box { flex: 1; min-height: 0; }
+.ed-check-box .ed-box-r { font: 600 13px var(--font-ui); padding-right: 8px; }
+.ed-check-box .ed-box-b { padding: 12px 16px; overflow-y: auto; }
+.ed-check .ed-issues { gap: 0; }
+.ed-issue-head { display: grid; grid-template-columns: 90px 200px minmax(0, 1fr) 70px; gap: 14px; padding: 4px 12px 6px; font: 700 11.5px var(--font-ui); letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
+.ed-check button.ed-issue { display: grid; grid-template-columns: 90px 200px minmax(0, 1fr) 70px; gap: 14px; align-items: center; padding: 9px 12px; border-radius: 0; border-bottom: 1px solid var(--border-soft); background: transparent; font-size: 14px; }
+.ed-check button.ed-issue:nth-child(odd) { background: rgba(var(--ink-rgb), 0.022); }
+.ed-check button.ed-issue:hover { background: var(--panel-hover); }
+.ed-check .ed-issue-lvl { width: auto; justify-self: start; padding: 2px 8px; border: 1px solid currentColor; border-radius: 3px; font-size: 11.5px; letter-spacing: 0.6px; text-transform: uppercase; }
+.ed-check .ed-issue-area { width: auto; }
+.ed-issue-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ed-issue-txt b { font-weight: 600; }
+.ed-issue-txt small { font-size: 12.5px; color: var(--text-3); }
+.ed-check .ed-issue-go { justify-self: end; }
