@@ -50,3 +50,42 @@ export function worldGoalTarget(country: string, year: number): number {
 export function worldGoalFactor(country: string, year: number): number {
   return worldGoalTarget(country, year) / WORLD_MODEL_GOALS;
 }
+
+// -----------------------------------------------------------------------------
+// Heimvorteil der Auslandsligen je Land und Jahrzehnt (12/2026, Abgleich Match Engine).
+// Verhältnis Heimtore / Auswärtstore aller Erstligaspiele (engsoccerdata wie oben, Jahrzehnt nach
+// Saisonbeginn, ohne die Geisterspiele Mai 2020 – Juni 2021). Früher war der Heimvorteil fast
+// überall deutlich größer: Spanien 1970–79 2,27 (61 % Heimsiege), Frankreich 1980–89 1,92, heute
+// in allen großen Ligen 1,15–1,30. Vorher rechnete das Modell überall fest mit 1,45 / 1,10 = 1,32.
+// Portugal, Griechenland, Türkei, Belgien, Schottland erst ab 1994 in den Daten: 1970er/1980er aus
+// dem Wert der 1990er mal dem Anstieg im Mittel der sechs großen Ligen (× 1,18 bzw. × 1,10).
+// -----------------------------------------------------------------------------
+
+/** Heimtore / Auswärtstore der 1. Liga: Jahrzehnte 1970, 1980, 1990, 2000, 2010, 2020. */
+const HOME: Record<string, number[]> = {
+  England: [1.58, 1.50, 1.40, 1.38, 1.30, 1.15],
+  Italien: [1.57, 1.64, 1.57, 1.38, 1.28, 1.16],
+  Spanien: [2.27, 1.77, 1.53, 1.37, 1.41, 1.30],
+  Frankreich: [1.89, 1.92, 1.71, 1.48, 1.36, 1.19],
+  Niederlande: [1.63, 1.48, 1.41, 1.43, 1.34, 1.26],
+  Deutschland: [1.77, 1.70, 1.45, 1.38, 1.28, 1.26],
+  Portugal: [1.88, 1.75, 1.59, 1.38, 1.28, 1.23],
+  Griechenland: [2.03, 1.89, 1.72, 1.49, 1.51, 1.20],
+  Tuerkei: [1.75, 1.63, 1.48, 1.35, 1.29, 1.28],
+  Belgien: [1.65, 1.54, 1.40, 1.38, 1.33, 1.24],
+  Schottland: [1.51, 1.41, 1.28, 1.28, 1.20, 1.31],
+};
+const HOME_OTHER = [1.79, 1.67, 1.51, 1.40, 1.33, 1.22];
+
+/** Heim-/Auswärtstore, mit denen `worldMatchGoals` ohne Angabe rechnet (1,45 / 1,10). */
+export const WORLD_MODEL_HOME = 1.45 / 1.1;
+
+/** Soll-Verhältnis Heimtore / Auswärtstore einer Auslandsliga im Jahr `year` (zwischen den Jahrzehnt-Mitten linear). */
+export function worldHomeRatio(country: string, year: number): number {
+  const row = HOME[country] ?? HOME_OTHER;
+  const x = (year - 1975) / 10;
+  if (x <= 0) return row[0];
+  if (x >= row.length - 1) return row[row.length - 1];
+  const i = Math.floor(x), f = x - i;
+  return row[i] * (1 - f) + row[i + 1] * f;
+}

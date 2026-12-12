@@ -212,7 +212,8 @@ export function card(sim: MatchSim, T: TeamState, m: MPlayer, sev: number, notbr
   const temper = (0.65 + a.aggression / 100 * 0.6 - a.composure / 100 * 0.12 - a.concentration / 100 * 0.08)
     * (heated ? 1.12 - (a.experience ?? 50) / 100 * 0.24 : 1);
   const derby = sim.derby ? 1.2 : 1;
-  const ref = T.side === 'away' ? 1 + (sim.era.homeAdvantage - 1) * 0.6 : 1;
+  // Schiedsrichter verwarnen Gäste öfter; 0,6 → 0,4 seit dem höheren Heimvorteil 12/2026 (Karten je Seite unverändert).
+  const ref = T.side === 'away' ? 1 + (sim.era.homeAdvantage - 1) * 0.4 : 1;
   const hot = hasTrait(m.p, 'hitzkopf') ? 2 : 1; // Merkmal Hitzkopf: doppelt so oft Rot
   if (notbremse === true || (notbremse !== 'yellow' && rng() < sim.era.redPerFoul * sev * temper * derby * T.mods.cards * hot)) {
     m.red++; m.impact -= 1.2;
