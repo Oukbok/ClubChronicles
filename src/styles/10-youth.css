@@ -94,9 +94,11 @@
 .ac-val { margin-left: auto; font-variant-numeric: tabular-nums; }
 .ac-next { color: var(--text-3); }
 .ac-count { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
-.ac-count b { min-width: 18px; text-align: center; }
+.ac-count b { min-width: 24px; text-align: center; }
 .ac-act { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: 0 0 auto; }
 .ac-range { width: 100%; accent-color: var(--accent); margin: 2px 0; }
 .dlist-row.ac-me { background: var(--accent-soft); }
 .ac-kv2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
 .ac-kv2 .dkv { font-size: 15px; padding: 5px 2px; }
+.ac-act .ac-ghost { visibility: hidden; } /* Platzhalter: Karten bleiben gleich hoch */
+.ac-act > .b3 { min-width: 112px; } /* Ausbauen/Zurück/Abbrechen gleich breit: Text daneben rutscht nicht */
