@@ -90,7 +90,7 @@ Transfermarkt für Verletzungshistorie und Einsatzjahre). Geburtsdaten nach Wiki
 | baresini | Franco Baresi | Fulvio Baressano | 1960-05-08 | ITA | LIB | 94 |
 | maldinetti | Paolo Maldini | Pietro Maldinetti | 1968-06-26 | ITA | LV | 95 |
 | baggiani | Roberto Baggio | Rodolfo Baggiani | 1967-02-18 | ITA | HS | 94 |
-| pierro | Alessandro Del Piero | Alessio Dal Pierotti | 1974-11-09 | ITA | HS | 91 |
+| pierro | Alessandro Del Piero | Alessio Del Piani | 1974-11-09 | ITA | HS | 91 |
 | cannavelli | Fabio Cannavaro | Flavio Cannavelli | 1973-09-13 | ITA | IV | 90 |
 | pirlotti | Andrea Pirlo | Amedeo Pirlanti | 1979-05-19 | ITA | DM | 92 |
 | buffari | Gianluigi Buffon | Gianpaolo Buffardi | 1978-01-28 | ITA | TW | 93 |
@@ -140,22 +140,22 @@ Transfermarkt für Verletzungshistorie und Einsatzjahre). Geburtsdaten nach Wiki
 | drogbeni | Didier Drogba | Désiré Drogbeni | 1978-03-11 | CIV | MS | 90 |
 | suarte | Luis Suárez | Lucio Soarelli | 1987-01-24 | URU | MS | 93 |
 | rivelao | Roberto Rivellino | Rivelão Batistela | 1946-01-01 | BRA | OM | 92 |
-| bestwood | George Best | Geordie Bestwood | 1946-05-22 | NIR | RA | 94 |
-| deynarski | Kazimierz Deyna | Kazimir Deynarski | 1947-10-23 | POL | ZM | 90 |
-| renselink | Rob Rensenbrink | Robbert Renselink | 1947-07-22 | NED | LA | 90 |
-| lattowski | Grzegorz Lato | Grzesław Latowski | 1950-04-08 | POL | RA | 89 |
+| bestwood | George Best | Geordie Besdale | 1946-05-22 | NIR | RA | 94 |
+| deynarski | Kazimierz Deyna | Kazimir Deov | 1947-10-23 | POL | ZM | 90 |
+| renselink | Rob Rensenbrink | Ruud Renselink | 1947-07-22 | NED | LA | 90 |
+| lattowski | Grzegorz Lato | Grzesław Latski | 1950-04-08 | POL | RA | 89 |
 | neeskamp | Johan Neeskens | Joop Neeskamp | 1951-09-15 | NED | ZM | 91 |
-| millard | Roger Milla | Rogatien Millavon | 1952-05-20 | CMR | MS | 88 |
+| millard | Roger Milla | Rogatien Mildou | 1952-05-20 | CMR | MS | 88 |
 | blochnenko | Oleg Blochin | Oleksij Blochnenko | 1952-11-05 | UKR | LA | 92 |
 | passarola | Daniel Passarella | Danilo Passaroni | 1953-05-25 | ARG | IV | 91 |
 | sounesby | Graeme Souness | Gregor Sounderby | 1953-05-06 | SCO | ZM | 89 |
 | falconi | Paulo Roberto Falcão | Paulinho Falconi | 1953-10-16 | BRA | ZM | 91 |
-| pfaffaert | Jean-Marie Pfaff | Jean-Luc Pfaffaert | 1953-12-04 | BEL | TW | 89 |
+| pfaffaert | Jean-Marie Pfaff | Jean-Luc Pfeau | 1953-12-04 | BEL | TW | 89 |
 | bradigan | Liam Brady | Lorcan Bradigan | 1956-02-13 | IRL | ZM | 88 |
 | robshaw | Bryan Robson | Brendan Robshaw | 1957-01-11 | ENG | ZM | 89 |
 | dasajew | Rinat Dassajew | Rustam Dastanow | 1957-06-13 | RUS | TW | 91 |
-| elkjaersen | Preben Elkjær | Palle Elkjærsen | 1957-09-11 | DEN | MS | 89 |
-| sanchiz | Hugo Sánchez | Hugolino Santchero | 1958-07-11 | MEX | MS | 91 |
+| elkjaersen | Preben Elkjær | Palle Elkheim | 1957-09-11 | DEN | MS | 89 |
+| sanchiz | Hugo Sánchez | Humberto Santchero | 1958-07-11 | MEX | MS | 91 |
 | prudhommeau | Michel Preud'homme | Mikaël Prudhommeau | 1959-01-24 | BEL | TW | 90 |
 | bilanow | Ihor Belanow | Ihnat Bilenkow | 1960-09-25 | UKR | MS | 89 |
 | valderrosa | Carlos Valderrama | Carlitos Valdecasa | 1961-09-02 | COL | ZM | 89 |
@@ -168,11 +168,11 @@ Transfermarkt für Verletzungshistorie und Einsatzjahre). Geburtsdaten nach Wiki
 | batistini | Gabriel Batistuta | Gabino Batistini | 1969-02-01 | ARG | MS | 92 |
 | laudsholm | Brian Laudrup | Bjarne Laudsholm | 1969-02-22 | DEN | LA | 89 |
 | nakaoka | Hidetoshi Nakata | Hidetaka Nakamori | 1977-01-22 | JPN | OM | 88 |
-| owensby | Michael Owen | Mitchell Owensby | 1979-12-14 | ENG | MS | 91 |
+| owensby | Michael Owen | Mitchell Oweworth | 1979-12-14 | ENG | MS | 91 |
 | seonheung | Son Heung-min | Heung-jin Seon | 1992-07-08 | KOR | LA | 91 |
 | vinicinho | Vinícius Júnior | Vinicinho Paixão | 2000-07-12 | BRA | LA | 93 |
 | figuermonte | Elías Figueroa | Eladio Figuermonte | 1946-10-25 | CHI | IV | 90 |
-| tomaszkiewicz | Jan Tomaszewski | Janusz Tomaszkiewicz | 1948-01-09 | POL | TW | 88 |
+| tomaszkiewicz | Jan Tomaszewski | Jacek Tomaszkiewicz | 1948-01-09 | POL | TW | 88 |
 | scirelli | Gaetano Scirea | Gaudenzio Scirelli | 1953-05-25 | ITA | LIB | 91 |
 | stieleck | Uli Stielike | Udo Stieleck | 1954-11-15 | GER | LIB | 89 |
 | nkondalo | Thomas N'Kono | Théophile N'Kondalo | 1955-07-20 | CMR | TW | 89 |

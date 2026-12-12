@@ -5,6 +5,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { DENY, alias, H, lev, setReal } from './names';
+import { realInFake } from '../../names/realInFake';
 
 const WORK = process.env.WORK ?? 'tm-work';
 const OUT = process.env.OUT ?? 'src/data/legends/squads';
@@ -247,7 +248,8 @@ for (const [pid, d] of order) {
   if (cc === 'GER' && [...d.seasons].some(([y, s]) => s.club.startsWith('ddr-') && y < 1990)) cc = 'DDR';
   let nf: string, nl: string, kid: string;
   const prev = prevMap.get(pid);
-  if (prev && !usedNames.has(prev.name)) {
+  const prevOk = (n: string) => { const sp = n.split(' '); return !realInFake(d.name, sp[0], sp.slice(1).join(' ')).length; }; // rule 12.12.2026
+  if (prev && !usedNames.has(prev.name) && prevOk(prev.name)) {
     const sp = prev.name.split(' ');
     [nf, nl, kid] = [sp[0], sp.slice(1).join(' '), prev.id];
     if (DENY.first.includes(nf)) { // gesperrter Vorname aus einem früheren Lauf: nur den Vornamen neu wählen
@@ -261,9 +263,12 @@ for (const [pid, d] of order) {
     for (let i = 1; i < 30 && usedNames.has(`${nf} ${nl}`); i++) [nf] = alias(first, last, cc, pid + '#' + i); // Namen im Spiel eindeutig
     for (let i = 1; i < 30 && usedNames.has(`${nf} ${nl}`); i++) nl = alias(first, last, cc, pid + '#n' + i)[1];
     if (usedNames.has(`${nf} ${nl}`)) nl += 'e';
-    const base = 'h-' + fold(nl).replace(/[^a-z]/g, '').slice(0, 14);
-    kid = base;
-    for (let i = 2; used.has(kid); i++) kid = `${base}-${i}`;
+    if (prev) kid = prev.id; // renamed by the rule: keep the id (saves, careers)
+    else {
+      const base = 'h-' + fold(nl).replace(/[^a-z]/g, '').slice(0, 14);
+      kid = base;
+      for (let i = 2; used.has(kid); i++) kid = `${base}-${i}`;
+    }
     used.add(kid);
   }
   const h = d.h ?? 0;

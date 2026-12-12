@@ -45,7 +45,7 @@ export const SQUAD_SAUDI_ARABIA: string[] = [
   "k-alani-5;Hattan;Alani;1999-03-11;KSA;ZM;;R;regisseur;2;166;;22:67;;;2022-07-01 w_ct_ksa_itt|2023-07-01 ?",
   "k-alani-6;Mohsen;Alani;1999-03-12;KSA;RV;;R;aussen;3;171;;22:76 23:71 24:71 25:69 26:69;;;2018-07-01 w_ct_ksa_itt",
   "k-alani-7;Abdulhadi;Alani;1993-04-30;KSA;LV;;L;aussen;1.5;171;;22:64;;;2016-07-01 w_ct_ksa_qad|2018-07-01 w_ct_ksa_nas|2022-07-01 w_ct_ksa_ett L|2023-07-01 ?",
-  "k-alani-8;Abdulmalik;Alani;1997-03-04;KSA;ZM;;R;antreiber;3;182;;22:75 23:75 24:68 25:66 26:65;;;2018-07-01 w_ct_ksa_fat|2020-07-01 w_ct_ksa_nas|2026-07-01 w_ct_ksa_fat",
+  "k-alani-8;Abdulsalam;Alani;1997-03-04;KSA;ZM;;R;antreiber;3;182;;22:75 23:75 24:68 25:66 26:65;;;2018-07-01 w_ct_ksa_fat|2020-07-01 w_ct_ksa_nas|2026-07-01 w_ct_ksa_fat",
   "k-alani-9;Rakan;Alani;1996-09-20;KSA;TW;;R;reflex;2;189;;22:62 23:66 24:59 25:56 26:56;;;2016-07-01 w_ct_ksa_ahl|2018-07-01 w_ct_ksa_shb|2019-07-01 w_ct_ksa_fai|2020-07-01 ?|2022-07-01 w_ct_ksa_taa|2023-07-01 w_ct_ksa_nas",
   "k-alaoui-10;Saud;Alaoui;2000-11-08;KSA;RA;LA;R;sprinter;3;171;;22:73 23:75 24:70 25:75 26:75;;;2019-07-01 w_ct_ksa_qad|2020-07-01 w_ct_ksa_nas|2022-07-01 w_ct_ksa_fat L|2023-07-01 w_ct_ksa_nas B|2024-07-01 w_ct_ksa_hil L|2025-07-01 w_ct_ksa_ett",
   "k-alaoui-11;Abdulmajid;Alaoui;1999-09-13;KSA;MS;;R;torjaeger;3;184;;22:77 23:79 24:76 25:74 26:70;;;2018-07-01 w_ct_ksa_shb|2021-07-01 w_ct_ksa_hil|2026-07-01 w_ct_ksa_nas",
