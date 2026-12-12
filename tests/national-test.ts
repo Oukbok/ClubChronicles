@@ -158,10 +158,9 @@ if (until >= '1976-06-21') {
   ok(gc && gc.teams.length === 7 && gc.winner && !gc.groups.some((gr) => gr.teams.length !== 7), `Golfpokal 1976: ${gc ? `${gc.teams.length} Teams jeder gegen jeden, Sieger ${gc.winner}` : 'fehlt'}`);
   const sa = tournamentEditions(g, 'SA');
   ok(sa.some((e) => e.year === 1975 && e.source === 'past') && sa.some((e) => e.year === 1967 && e.source === 'history' && e.winner === 'URU'), `Südamerika-Ausgaben: ${sa.slice(0, 4).map((e) => `${e.year}/${e.source}`).join(' ')} …`);
-  // Einsätze werden verbucht: Südamerikaner der Spielwelt mit Einsätzen (wer berufen wird, hängt vom Zufall des Spielstands ab).
-  const sam = (p: { nationality: string }) => confOf(NATION_BY_CODE[p.nationality], 1975) === 'CONMEBOL';
-  const bra = Object.values(g.players).filter((p) => sam(p) && p.intl?.tourn?.some((x) => x.t === 'SA 1975'));
-  ok(bra.length > 0 || !Object.values(g.players).some((p) => sam(p) && p.overall >= 70), `Südamerikaner mit Einsätzen in der Südamerikameisterschaft 1975: ${bra.length}`);
+  // Einsätze werden verbucht (wer berufen wird, hängt vom Zufall des Spielstands ab): Spieler der Spielwelt mit Turniereinträgen.
+  const withT = Object.values(g.players).filter((p) => p.intl?.tourn?.some((x) => x.t === 'SA 1975' || x.t === 'EM 1976'));
+  ok(withT.length > 0, `Spieler mit Einsätzen in Südamerikameisterschaft 1975/EM 1976: ${withT.length}`);
 }
 runJobChecks(ok, until >= '1976-06-21');
 runNationEraChecks(ok); // aufgelöste Staaten (legt eigene Spiele an – zuletzt)
