@@ -47,7 +47,16 @@ export function snapLayout(rootSel) {
     const k = sp.offsetHeight ? sp.getBoundingClientRect().height / sp.offsetHeight : 1;
     return { x: r.left + sp.scrollLeft * k, y: r.top + sp.scrollTop * k, w: r.width, h: r.height };
   }
-  window.__ls = { list, pos, rows };
+  // Spaltenköpfe nach Text: wechselt eine Ansicht die Spalten (neue Knoten), muss eine gleichnamige Spalte stehen bleiben.
+  const heads = new Map();
+  for (const t of root.querySelectorAll('table')) {
+    if (!t.getClientRects().length) continue;
+    const m = new Map();
+    for (const th of t.querySelectorAll(':scope > thead th')) { const r = th.getBoundingClientRect(); const k = th.innerText.trim(); if (k && r.width) m.set(k, { x: r.left, w: r.width }); }
+    // Schlüssel = Elternelement: Ansichtswechsel ersetzen oft die ganze Tabelle.
+    if (m.size && t.parentElement) heads.set(t.parentElement, m);
+  }
+  window.__ls = { list, pos, rows, heads };
   return list.length;
 }
 
@@ -72,9 +81,18 @@ export function diffLayout(tol = 1.5) {
     if (Math.abs(dw) > tol || Math.abs(dh) > tol) { grown.push({ e: it.e, dw, dh }); changed.add(it.e); }
     else if (Math.abs(dx) > tol || Math.abs(dy) > tol) { moved.push({ e: it.e, dx, dy }); changed.add(it.e); }
   }
+  const cols = [];
+  for (const [par, m] of snap.heads ?? []) {
+    const t = par.isConnected ? par.querySelector(':scope > table') : null;
+    if (!t || inRelisted(t)) continue;
+    for (const th of t.querySelectorAll(':scope > thead th')) {
+      const o = m.get(th.innerText.trim()); const r = th.getBoundingClientRect();
+      if (o && r.width && (Math.abs(r.left - o.x) > tol || Math.abs(r.width - o.w) > tol)) cols.push(`${th.innerText.trim().slice(0, 12)} x${Math.round(r.left - o.x)} B${Math.round(r.width - o.w)}`);
+    }
+  }
   // Nur Breite eines Inhalts geändert (Chips, Legende), ohne dass etwas rutscht: kein Sprung.
   const tall = grown.filter((g) => Math.abs(g.dh) > tol);
-  if (!moved.length && !tall.length) return null;
+  if (!moved.length && !tall.length && !cols.length) return null;
   // Auslöser = tiefste gewachsene Elemente (kein gewachsenes Kind), Folge = äußerste gewachsene.
   const deep = grown.filter((g) => !grown.some((o) => o !== g && g.e.contains(o.e)));
   const outer = grown.filter((g) => !grown.some((o) => o !== g && o.e.contains(g.e)));
@@ -82,6 +100,7 @@ export function diffLayout(tol = 1.5) {
   const parts = [];
   if (grown.length) parts.push(`${grown.length} gewachsen: ${outer.slice(0, 2).map(fmt).join('; ')}${deep[0] && !outer.includes(deep[0]) ? ` ⇐ ${fmt(deep[0])}` : ''}`);
   const mo = moved.filter((m) => !moved.some((o) => o !== m && o.e.contains(m.e)));
+  if (cols.length) parts.push(`Spalten verrutscht: ${cols.slice(0, 3).join('; ')}`);
   if (moved.length) parts.push(`${moved.length} verschoben: ${mo.slice(0, 2).map((m) => `${desc(m.e)} ${Math.round(m.dx) ? `x${m.dx > 0 ? '+' : ''}${Math.round(m.dx)}` : ''}${Math.round(m.dy) ? ` y${m.dy > 0 ? '+' : ''}${Math.round(m.dy)}` : ''}`.trim()).join('; ')}`);
   return { n: changed.size, d: parts.join(' · ') };
 }

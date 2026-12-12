@@ -98,6 +98,6 @@ export function viewCols(view: SquadView, st: Col): Col[] {
   switch (view) {
     case 'perf': return [COL_APPS, COL_SHARE, COL_SCORER, COL_GRADE_BAR, st];
     case 'career': return [COL_AGE, COL_C_APPS, COL_C_GOALS, COL_C_AST, COL_C_INTL, COL_C_GRADE];
-    default: return [COL_AGE, COL_STATE, COL_NOTE, st, COL_POT];
+    default: return [COL_AGE, COL_STATE, COL_NOTE, COL_POT, st]; // Stärke ganz rechts wie in „Leistung“: bleibt beim Wechsel stehen
   }
 }

@@ -7,8 +7,8 @@
 
 /* Spaltenbreiten (Maße wie 28-playerlist.css, × --s). Wunsch Pascal 12.12.2026: beim Wechsel der
    Ansicht bleiben Pos. und Spieler stehen – jede Ansicht füllt rechts dieselbe Breite (580 px):
-   Übersicht 84 + 150 + 100 + 106,67 + 139,33 · Leistung 104 + 150 + 96 + 123,33 + 106,67 ·
-   Karriere 84 + 88 + 76 + 76 + 176 + 80. Alter steht in Übersicht und Karriere an derselben Stelle. */
+   Übersicht 84 + 150 + 100 + 139,33 + 106,67 · Leistung 104 + 150 + 96 + 123,33 + 106,67 ·
+   Karriere 84 + 88 + 76 + 76 + 176 + 80. Alter steht in Übersicht und Karriere, Stärke (ganz rechts) in Übersicht und Leistung an derselben Stelle. */
 .mk .pl-table th.sqv-w-age { width: calc(84px * var(--s)) !important; }
 .mk .pl-table th.sqv-w-state { width: calc(150px * var(--s)) !important; }
 .mk .pl-table th.sqv-w-note { width: calc(100px * var(--s)) !important; }
