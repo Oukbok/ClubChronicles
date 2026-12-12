@@ -1040,7 +1040,7 @@
  "Diese Person ist nicht mehr verfügbar.": "Esta persona ya no está disponible.",
  "{0} / Jahr": "{0} / año",
  "{0} lehnt ab – der Gegenvorschlag steht in der Spalte „Forderung“.": "{0} rechaza: la contrapropuesta figura en la columna «Exigencia».",
- "– das Jahresgehalt für diese Stelle. Seine Forderung richtet sich nach der Eignung für die Stelle; wer anderswo unter Vertrag steht, verlangt mehr.": "– el salario anual para este puesto. Su exigencia depende de su idoneidad para el puesto; quien tiene contrato en otro sitio pide más.",
+ "– das Gehalt für diese Stelle. Seine Forderung richtet sich nach der Eignung für die Stelle; wer anderswo unter Vertrag steht, verlangt mehr.": "– el salario para este puesto. Su exigencia depende de su idoneidad para el puesto; quien tiene contrato en otro sitio pide más.",
  "– Wunsch:": "– Deseo:",
  "{0}–{1} Jahre": "{0}–{1} años",
  ". Ältere suchen Sicherheit, begehrte junge Trainer binden sich ungern lange. Eine lange Laufzeit macht eine Entlassung teurer.": ". Los mayores buscan seguridad; los entrenadores jóvenes cotizados no quieren atarse mucho tiempo. Un contrato largo encarece el despido.",
@@ -1604,5 +1604,16 @@
  "Muss sich erst beweisen": "Aún tiene que demostrar su valía",
  "Keine Punkte, 25 % mehr Erfahrung": "Sin puntos, 25 % más de experiencia",
  "Abzug von den Startpunkten": "Se descuenta de los puntos iniciales",
- "Werdegang {0}: {1} Punkte Abzug von den Startpunkten.": "Trayectoria {0}: se descuentan {1} puntos de los puntos iniciales."
+ "Werdegang {0}: {1} Punkte Abzug von den Startpunkten.": "Trayectoria {0}: se descuentan {1} puntos de los puntos iniciales.",
+ "Pro Monat": "Por mes",
+ "Gehalt/Mon.": "Salario/mes",
+ "Geh./Mon.": "Sal./mes",
+ "Gehalt/Wo.": "Salario/sem.",
+ "Geh./Wo.": "Sal./sem.",
+ "/ Jahr": "/ año",
+ "/ Woche": "/ semana",
+ "{0} / Woche": "{0} / semana",
+ "{0} / J.": "{0} / año",
+ "{0} / Mon.": "{0} / mes",
+ "{0} / Wo.": "{0} / sem."
 }

@@ -1040,7 +1040,7 @@
 "Diese Person ist nicht mehr verfügbar.": "This person is no longer available.",
 "{0} / Jahr": "{0} / year",
 "{0} lehnt ab – der Gegenvorschlag steht in der Spalte „Forderung“.": "{0} declines – the counter-proposal is in the “Demand” column.",
-"– das Jahresgehalt für diese Stelle. Seine Forderung richtet sich nach der Eignung für die Stelle; wer anderswo unter Vertrag steht, verlangt mehr.": "– the annual wage for this post. His demand depends on his suitability for the post; anyone under contract elsewhere asks for more.",
+"– das Gehalt für diese Stelle. Seine Forderung richtet sich nach der Eignung für die Stelle; wer anderswo unter Vertrag steht, verlangt mehr.": "– the wage for this post. His demand depends on his suitability for the post; anyone under contract elsewhere asks for more.",
 "– Wunsch:": "– Wish:",
 "{0}–{1} Jahre": "{0}–{1} years",
 ". Ältere suchen Sicherheit, begehrte junge Trainer binden sich ungern lange. Eine lange Laufzeit macht eine Entlassung teurer.": ". Older people look for security, sought-after young coaches are reluctant to commit for long. A long term makes dismissal more expensive.",
@@ -1604,5 +1604,16 @@
 "Muss sich erst beweisen": "Has to prove themselves first",
 "Keine Punkte, 25 % mehr Erfahrung": "No points, 25% more experience",
 "Abzug von den Startpunkten": "Deducted from the starting points",
-"Werdegang {0}: {1} Punkte Abzug von den Startpunkten.": "Background {0}: {1} points deducted from the starting points."
+"Werdegang {0}: {1} Punkte Abzug von den Startpunkten.": "Background {0}: {1} points deducted from the starting points.",
+"Pro Monat": "Per month",
+"Gehalt/Mon.": "Wages/month",
+"Geh./Mon.": "Wages/mo",
+"Gehalt/Wo.": "Wages/week",
+"Geh./Wo.": "Wages/wk",
+"/ Jahr": "/ year",
+"/ Woche": "/ week",
+"{0} / Woche": "{0} / week",
+"{0} / J.": "{0} / yr",
+"{0} / Mon.": "{0} / mo",
+"{0} / Wo.": "{0} / wk"
 }

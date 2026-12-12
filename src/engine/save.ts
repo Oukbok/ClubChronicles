@@ -397,8 +397,8 @@ export interface AppSettings {
   ratingSpeed?: 'langsam' | 'normal' | 'schnell' | 'rasant';
   /** Bewertungsrunde: nach jedem Spieler auf „Spieler vor“ warten. */
   ratingStepwise?: boolean;
-  /** Gehälter pro Jahr (Standard) oder pro Woche anzeigen und eingeben (ui/format.ts `fmtWage`). */
-  wagePeriod?: 'jahr' | 'woche';
+  /** Gehälter pro Jahr (Standard), pro Monat oder pro Woche anzeigen und eingeben (ui/format.ts `fmtWage`). */
+  wagePeriod?: 'jahr' | 'monat' | 'woche';
   /** Top-Transfers + Transferbilanz nach jedem Fensterschluss zeigen (views/transfers/window/, Standard an). */
   transferWindowShow?: boolean;
   /** Vorschau „Nächstes Spiel“ vor jedem eigenen Spiel (screens/prematch/; Standard an). */
