@@ -25,7 +25,7 @@ import { BLOCKED_NAMES } from '../namePools';
 import { ANCHORS, REVENUE_MIX, resetEconomyCache } from '../../engine/economy';
 import { HISTORY } from '../history';
 import { setHomeFeeFactors, TRANSFER_RECORD_ANCHORS } from '../transferRecords';
-import { LEGENDS, completeLegends, fitPotentialToStars, type LegendDef } from '../legends';
+import { BUILTIN_LEGENDS, LEGENDS, completeLegends, fitPotentialToStars, type LegendDef } from '../legends';
 import { applyFormationEras } from '../formations';
 import { setPressOverride } from '../pressConf/pool';
 import { setWorldOverride } from '../world/index';
@@ -97,9 +97,30 @@ function replaceRecord<T>(target: Record<string, T>, src: Record<string, T> | un
   Object.assign(target, JSON.parse(JSON.stringify(src ?? fallback)));
 }
 
+/**
+ * Eingebaute Starspieler für die aktive Liste: Einträge, an denen Ergänzen/Anpassen (unten) nichts ändert,
+ * bleiben die eingebauten Objekte selbst (nur gelesen); nur die übrigen werden wie bisher kopiert.
+ */
+let builtinSet: Set<LegendDef> | null = null;
+const BUILTIN_SET = (): Set<LegendDef> => (builtinSet ??= new Set(BUILTIN_LEGENDS));
+function builtinLegendCopies(list: LegendDef[]): LegendDef[] {
+  const b = BUILTIN_SET();
+  const probes = list.map((l) => (b.has(l) ? { ...l } : null));
+  completeLegends(probes.filter((x): x is LegendDef => x != null));
+  return list.map((l, i) => {
+    const probe = probes[i];
+    if (!probe) return l; // schon eine Kopie
+    if (Number.isFinite(probe.stars)) fitPotentialToStars(probe); else delete probe.stars;
+    const same = probe.stars === l.stars && Object.is(probe.potential, l.potential) && probe.career === l.career && ('stars' in probe) === ('stars' in l);
+    return same ? l : JSON.parse(JSON.stringify(l)) as LegendDef;
+  });
+}
+
 /** Wendet einen Datensatz an (oder den eingebauten, wenn `ds` fehlt). */
 export function applyDataset(ds: Dataset | null): void {
-  const base = builtinDataset(); // sichert zuerst den unveränderten Code-Stand
+  // Eingebauter Datensatz: Starspieler als geteilte Einträge der eingebauten Liste (Leistung 12/2026, Speicher:
+  // sonst ≈ 40 MB als zweite Kopie); `builtinLegendCopies` kopiert nur, was sich beim Anwenden ändern würde.
+  const base = builtinDataset(!ds); // sichert zuerst den unveränderten Code-Stand
   // Alte Datensätze um neue eingebaute Einträge ergänzen (upgrade.ts; bewusst gelöschte bleiben weg).
   if (ds) upgradeDataset(ds, base);
   const d = ds ?? base;
@@ -196,9 +217,11 @@ export function applyDataset(ds: Dataset | null): void {
     && typeof l.firstName === 'string' && typeof l.lastName === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(l.birth ?? '')
     && typeof l.pos === 'string' && (Number.isFinite(l.potential) || Number.isFinite(l.stars)) && l.hidden && typeof l.hidden === 'object');
   // Eingebauter Datensatz: `base` ist schon eine frische Kopie (builtinDataset) – nicht noch einmal kopieren.
-  const copies: LegendDef[] = d === base && !ds ? legends : JSON.parse(JSON.stringify(legends));
-  completeLegends(copies); // ältere Datensätze: Sterne/Laufbahnen der eingebauten Liste ergänzen
-  for (const l of copies) { if (Number.isFinite(l.stars)) fitPotentialToStars(l); else delete l.stars; }
+  const copies: LegendDef[] = d === base && !ds ? builtinLegendCopies(legends) : JSON.parse(JSON.stringify(legends));
+  // Geteilte eingebaute Einträge sind schon fertig (builtinLegendCopies) und werden nicht beschrieben.
+  const ownLegends = d === base && !ds ? copies.filter((l) => !BUILTIN_SET().has(l)) : copies;
+  completeLegends(ownLegends); // ältere Datensätze: Sterne/Laufbahnen der eingebauten Liste ergänzen
+  for (const l of ownLegends) { if (Number.isFinite(l.stars)) fitPotentialToStars(l); else delete l.stars; }
   LEGENDS.splice(0, LEGENDS.length, ...copies);
 
   // Aufstellungen je Epoche (Editor „Aufstellungen“): fehlt = eingebaut.
