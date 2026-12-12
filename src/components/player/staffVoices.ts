@@ -40,22 +40,11 @@ const NP: Partial<Record<AttrKey | 'workRate' | 'aggression' | 'leadership', str
   rushingOut: 'sein Herauslaufen', workRate: 'seine Laufbereitschaft', aggression: 'seine Zweikampfhärte',
   leadership: 'seine Ausstrahlung',
 };
-/** Dasselbe auf Englisch (ein Fall für Nominativ und Dativ). */
-const NP_EN: Partial<Record<AttrKey | 'workRate' | 'aggression' | 'leadership', string>> = {
-  crossing: 'his crossing', dribbling: 'his dribbling', firstTouch: 'his first touch', longPassing: 'his long passing',
-  passing: 'his passing', technique: 'his technique', heading: 'his heading', longShots: 'his long-range shooting',
-  shooting: 'his finishing', shotPower: 'his shot power', marking: 'his marking', positioning: 'his positioning',
-  tackling: 'his tackling', corners: 'the quality of his corners', freeKicks: 'the quality of his free kicks',
-  penalties: 'his reliability from the spot', composure: 'his composure on the ball', concentration: 'his concentration',
-  decisions: 'his decision-making', flair: 'his creativity', interceptions: 'his reading of the game',
-  offTheBall: 'his movement off the ball', teamwork: 'his teamwork', vision: 'his vision', acceleration: 'his acceleration',
-  agility: 'his agility', balance: 'his balance', jumping: 'his jumping', speed: 'his pace', stamina: 'his stamina',
-  strength: 'his strength in the challenge', aerialReach: 'his command of the box', communication: 'his organisation of the defence',
-  handling: 'his handling', kicking: 'his kicking', oneOnOnes: 'his one-on-ones', reflexes: 'his reflexes',
-  rushingOut: 'his rushing out', workRate: 'his work rate', aggression: 'his physicality in the challenge', leadership: 'his presence',
-};
 const en = () => getLang() !== 'de';
-const np = (k: AttrKey) => en() ? NP_EN[k] ?? `his ${tx(ATTR_DE[k], 'attr').toLowerCase()}` : NP[k] ?? `sein Wert „${ATTR_DE[k]}“`;
+/** Andere Sprachen: Eintrag „sein Flankenspiel@np“ (code-terms.json, ein Fall für Nominativ und Dativ). */
+const np = (k: AttrKey) => en()
+  ? (NP[k] ? exactText(`${NP[k]}@np`) : null) ?? tx('sein Wert „{0}“', 'np').replace('{0}', tx(ATTR_DE[k], 'attr').toLowerCase())
+  : NP[k] ?? `sein Wert „${ATTR_DE[k]}“`;
 /** Dativ: „an seinem Abschluss“, „bei seiner Deckung“. */
 const dat = (k: AttrKey) => en() ? np(k) : np(k).replace(/^sein /, 'seinem ').replace(/^seine /, 'seiner ').replace(/^die /, 'der ');
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

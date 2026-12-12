@@ -17,6 +17,7 @@ import { Glyph, ScenePhase, TalkScene } from './TalkScene';
 import PosBadge from '../../../components/PosBadge';
 import { NatFlag } from '../../../components/competition/CountryFlag';
 
+import { decSep } from '../../../i18n';
 export interface MoraleAnim { from: number; to: number; key: number }
 
 /** Zahl, die vom alten zum neuen Wert hochzählt. */
@@ -43,7 +44,7 @@ export function TalkLeft({ p, club, phase, anim }: { p: Player; club?: Club; pha
   const shown = Math.round(useCount(morale, anim));
   const delta = anim ? Math.round(anim.to) - Math.round(anim.from) : 0;
   const s = p.seasonStats;
-  const note = s?.ratedMatches ? s.averageRating.toFixed(2).replace('.', ',') : '–';
+  const note = s?.ratedMatches ? s.averageRating.toFixed(2).replace('.', decSep()) : '–';
   const injured = p.availability === 'injured';
   const banned = (p.suspensionMatches ?? 0) > 0;
   const fri = freshness100(p), form = form100(p), fit = fitness100(p);

@@ -1,0 +1,229 @@
+[
+ {
+  "id": "dm_zeitung_tipp",
+  "topic": "medien",
+  "phase": "pre",
+  "weight": 1,
+  "when": {"media":["print"],"has":["opp"]},
+  "ask": ["Unser Blatt tippt morgen auf {gegner}. Ärgert Sie das?","Die Zeitungen sehen {gegner} vorn. Lesen Sie so etwas?","Wie viel geben Sie auf die Tipps in der Zeitung?"],
+  "answers": [
+   {"tone":"ruhig","say":["Tipps sind Tipps. Entschieden wird auf dem Platz.","Ich lese die Zeitung am Montag. Vorher nicht."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Ihr Tipp hängt morgen in unserer Kabine. Danke dafür.","Sollen sie tippen. Wir spielen."],"fx":{"team":2,"rival":true}},
+   {"tone":"witz","say":["Ihr Tippspiel-Experte lag letzte Woche auch daneben.","Ich tippe auch. Meistens auf uns. Meistens falsch."],"fx":{"fans":2,"media":-3}},
+   {"tone":"kampf","say":["Nach dem Spiel dürfen Sie Ihren Tipp gern korrigieren.","Wir werden diesen Tipp widerlegen. Ganz einfach."],"fx":{"team":2,"fans":2,"claim":"win"}}
+  ]
+ },
+ {
+  "id": "dm_radio_frage",
+  "topic": "medien",
+  "phase": "pre",
+  "weight": 0.9,
+  "when": {"media":["print"],"years":[1975,1994]},
+  "ask": ["Die Hörer am Radio wollen wissen: Wer stürmt heute?","Für die Radiohörer: Verraten Sie uns Ihren Sturm?","Die Radioreporter fragen nach der Aufstellung. Gibt es eine Überraschung?"],
+  "answers": [
+   {"tone":"ruhig","say":["Die Aufstellung gibt es eine Stunde vor dem Anpfiff. Wie immer.","Ich will {gegner} nicht schlauer machen, als sie sind."],"fx":{"board":1}},
+   {"tone":"witz","say":["Ich sage es nur den Hörern. Alle anderen bitte weghören.","Die Aufstellung steht. Sie liegt in meiner Manteltasche."],"fx":{"fans":2,"media":-3}},
+   {"tone":"stolz","say":["Wer heute stürmt, wird {gegner} wehtun. Mehr verrate ich nicht.","Wir haben so viele gute Stürmer, ich muss erst noch würfeln."],"fx":{"team":2}},
+   {"tone":"fans","say":["Grüße an alle, die zu Hause zuhören. Wir spielen auch für euch.","Wer nicht ins Stadion kann, soll das Radio laut drehen."],"fx":{"fans":3}}
+  ]
+ },
+ {
+  "id": "dm_fernsehkamera",
+  "topic": "medien",
+  "phase": "pre",
+  "weight": 0.9,
+  "when": {"media":["tv"]},
+  "ask": ["Das Spiel läuft live im Fernsehen. Spielt Ihre Mannschaft anders vor der Kamera?","Millionen schauen zu: Macht das Ihre Spieler nervös?","Wie wichtig ist es, sich im Fernsehen gut zu präsentieren?"],
+  "answers": [
+   {"tone":"ruhig","say":["Für uns ist es ein Spiel wie jedes andere. Kamera hin oder her.","Die Spieler sind das gewohnt. Nervosität ist kein Thema."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Wir zeigen gern, was wir können. Je mehr zuschauen, desto besser.","Das ganze Land soll heute sehen, wie {verein} spielt."],"fx":{"team":2,"fans":1}},
+   {"tone":"witz","say":["Ich habe mir die Haare schneiden lassen. Sicher ist sicher.","Meine Spieler fragen schon, ob die Trikots im Fernsehen gut aussehen."],"fx":{"fans":2,"media":-3}},
+   {"tone":"mahnung","say":["Wer für die Kamera spielt, spielt nicht für die Mannschaft.","Schöne Bilder sind egal. Wir brauchen Punkte."],"fx":{"team":1}}
+  ]
+ },
+ {
+  "id": "dm_netz_geruecht",
+  "topic": "medien",
+  "phase": "pre",
+  "weight": 0.9,
+  "when": {"media":["net"]},
+  "ask": ["Im Netz kursiert schon Ihre angebliche Aufstellung. Stimmt sie?","Ein Fan will Ihre Startelf im Netz verraten haben. Haben Sie ein Leck?","Wie viel von dem, was im Netz steht, stimmt eigentlich?"],
+  "answers": [
+   {"tone":"witz","say":["Wenn das stimmt, weiß der Fan mehr als ich. Ich habe noch nicht entschieden.","Ich lese das auch. Manchmal lerne ich dabei etwas über meine Taktik."],"fx":{"fans":2,"media":-3}},
+   {"tone":"ruhig","say":["Spekulationen kommentiere ich nicht. Die Aufstellung kommt wie immer.","Im Netz steht viel. Ich halte mich an unsere Abläufe."],"fx":{"board":1}},
+   {"tone":"druck","say":["Falls jemand aus dem Verein plaudert, finde ich ihn.","Wer interne Dinge weitergibt, gehört nicht zu uns."],"fx":{"media":2,"team":1}},
+   {"tone":"stolz","say":["Selbst wenn {gegner} unsere Aufstellung kennt: Aufhalten muss man uns trotzdem.","Unsere Stärke ist kein Geheimnis. Das macht sie nicht schwächer."],"fx":{"team":2}}
+  ]
+ },
+ {
+  "id": "dm_englische_woche",
+  "topic": "belastung",
+  "phase": "pre",
+  "weight": 1.1,
+  "when": {"midweek":true},
+  "ask": ["Spiel unter der Woche, dann gleich wieder am Wochenende. Wie frisch ist die Mannschaft?","Englische Woche: Werden Sie rotieren?","Wie verteilen Sie die Kräfte in dieser Woche?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir steuern die Belastung genau. Jeder kennt seine Rolle.","Ein paar Wechsel wird es geben. Das ist normal."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Wir haben den breitesten Kader seit Jahren. Das zahlt sich jetzt aus.","Meine Spieler könnten jeden Tag spielen. Sie wollen es sogar."],"fx":{"team":2}},
+   {"tone":"mahnung","say":["Der Kalender ist zu voll. Irgendwann rächt sich das.","Wir müssen klug sein. Nicht jeder kann dreimal neunzig Minuten gehen."],"fx":{"team":1}},
+   {"tone":"kampf","say":["Müde oder nicht, heute holen wir etwas.","Erschöpfung gibt es nach dem Spiel. Vorher nicht."],"fx":{"team":2,"fans":1,"claim":"notlose"}}
+  ]
+ },
+ {
+  "id": "dm_flutlicht_abend",
+  "topic": "ort",
+  "phase": "pre",
+  "weight": 0.9,
+  "when": {"midweek":true,"home":true},
+  "ask": ["Ein Abendspiel unter Flutlicht im eigenen Stadion. Hat das eine besondere Magie?","Flutlicht, Abendstimmung, Heimspiel: Hilft das Ihrer Mannschaft?","Was macht ein Abendspiel im eigenen Stadion für Sie aus?"],
+  "answers": [
+   {"tone":"fans","say":["An solchen Abenden ist das Stadion am lautesten. Wir brauchen jeden Fan.","Die Kurve unter Flutlicht – das bekommt man nie aus dem Kopf."],"fx":{"fans":3}},
+   {"tone":"stolz","say":["Unter Flutlicht ist unser Stadion eine Festung. {gegner} weiß das.","Abends spielen wir besonders gern. Fragen Sie unsere Gegner."],"fx":{"team":2,"rival":true}},
+   {"tone":"ruhig","say":["Die Uhrzeit ändert nichts an unserem Plan.","Es ist ein Spiel wie jedes andere. Nur etwas dunkler."],"fx":{"board":1}},
+   {"tone":"witz","say":["Unter Flutlicht sehen alle Spieler schneller aus. Auch meine Verteidiger.","Ich mag Abendspiele. Danach muss ich nicht mehr Rasen mähen."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "dm_saisonstart_ziel",
+  "topic": "saison",
+  "phase": "pre",
+  "weight": 1.3,
+  "when": {"comp":["league"],"seasonPart":["early"],"has":["table"]},
+  "ask": ["Die Saison ist noch jung. Wo sehen Sie {verein} am Ende?","Nach den ersten Spielen: Welches Ziel nennen Sie heute?","Wie viel sagen die ersten Spieltage über die Saison aus?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir schauen von Spiel zu Spiel. Abgerechnet wird im Mai.","Die Tabelle ist jetzt noch nicht aussagekräftig."],"fx":{"board":2}},
+   {"tone":"stolz","say":["Ich sehe uns oben. Diese Mannschaft hat das Zeug dazu.","Unser Ziel ist höher, als viele glauben."],"fx":{"team":2,"fans":2},"head":["{trainer} peilt die Spitze an"]},
+   {"tone":"demut","say":["Wir müssen erst einmal unsere Punkte sammeln. Große Worte helfen nicht.","Bescheidenheit hat noch keinem geschadet. Wir bleiben auf dem Boden."],"fx":{"media":-2,"board":1}},
+   {"tone":"kampf","say":["Heute gegen {gegner} legen wir den Grundstein.","Jeder Punkt jetzt zählt im Mai doppelt. Heute fangen wir mit dem Sammeln an."],"fx":{"team":2,"fans":1,"claim":"win"}}
+  ]
+ },
+ {
+  "id": "dm_tabellennachbar",
+  "topic": "tabelle",
+  "phase": "pre",
+  "weight": 1.3,
+  "when": {"comp":["league"],"has":["table"],"seasonPart":["mid","late"]},
+  "ask": ["{gegner} steht auf Platz {gplatz}, Sie auf {platz}. Ein Spiel mit Signalwirkung?","Platz {platz} gegen Platz {gplatz}: Wie wichtig ist das direkte Duell?","Was bedeutet das Spiel gegen {gegner} für die Tabelle?"],
+  "answers": [
+   {"tone":"ruhig","say":["Es geht um Punkte wie in jedem anderen Spiel.","Die Tabelle lesen wir am Saisonende. Heute zählt die Leistung."],"fx":{"board":1}},
+   {"tone":"kampf","say":["Nach dem Spiel stehen wir vor {gegner}. Darauf können Sie wetten.","Das ist ein Endspiel um die Tabelle. Und Endspiele gewinnen wir."],"fx":{"team":2,"fans":2,"claim":"win","rival":true}},
+   {"tone":"mahnung","say":["Solche Spiele kann man nicht gewinnen, nur verlieren. Wir müssen konzentriert sein.","Wer jetzt rechnet, hat schon verloren. Wir spielen einfach."],"fx":{"team":1}},
+   {"tone":"stolz","say":["Wir haben die bessere Form. Das wollen wir zeigen.","Wir brauchen uns vor niemandem zu verstecken. Auch nicht vor {gegner}."],"fx":{"team":2}}
+  ]
+ },
+ {
+  "id": "dm_spieltag_n",
+  "topic": "saison",
+  "phase": "pre",
+  "weight": 0.8,
+  "when": {"comp":["league"],"has":["table"]},
+  "ask": ["Der {spieltag}. Spieltag. Spüren Sie schon die Belastung der Saison?","Spieltag {spieltag}: Wie steht es um die Frische Ihrer Mannschaft?","Wie sieht der Trainingsalltag vor diesem Spieltag aus?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir trainieren gezielt und dosiert. Die Mannschaft ist fit.","Jeder Spieltag hat seinen eigenen Rhythmus. Wir haben ihn gefunden."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Wir sind topfit. Das wird man heute sehen.","Meine Spieler laufen jeden Gegner müde."],"fx":{"team":2}},
+   {"tone":"mahnung","say":["Ein paar Spieler sind am Limit. Wir müssen aufpassen.","Jetzt trennt sich die Spreu vom Weizen. Wer nachlässt, fällt zurück."],"fx":{"team":1}},
+   {"tone":"witz","say":["Ich zähle die Spieltage nicht. Mein Rücken schon.","Die Saison ist lang. Mein Kaffeekonsum auch."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "dm_kapitaen_wort",
+  "topic": "kapitaen",
+  "phase": "pre",
+  "weight": 0.9,
+  "when": {"has":["captain"]},
+  "about": "captain",
+  "ask": ["Was erwarten Sie heute von Ihrem Kapitän {spieler}?","{spieler} trägt die Binde. Wie wichtig ist er für die Kabine?","Welche Rolle spielt {spieler} als Kapitän vor diesem Spiel?"],
+  "answers": [
+   {"tone":"lob","say":["{spieler} ist mein verlängerter Arm auf dem Platz. Ich vertraue ihm völlig.","Wenn {spieler} spricht, hören alle zu. Das ist Gold wert."],"fx":{"team":1,"player":3}},
+   {"tone":"ruhig","say":["Er macht seine Arbeit wie jede Woche. Mehr braucht es nicht.","Ein Kapitän ist einer von elf. Heute zählt die Mannschaft."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Gerade von {spieler} erwarte ich heute eine Reaktion.","Die Binde bringt Verantwortung. Die muss er heute tragen."],"fx":{"player":-1,"team":1}},
+   {"tone":"stolz","say":["Ich habe den besten Kapitän der Liga. Er wird vorangehen.","Mit {spieler} an der Spitze fürchten wir niemanden."],"fx":{"team":2,"player":2}}
+  ]
+ },
+ {
+  "id": "dm_torwart_form",
+  "topic": "torwart",
+  "phase": "pre",
+  "weight": 0.8,
+  "when": {"has":["keeper"]},
+  "about": "keeper",
+  "ask": ["Wie zufrieden sind Sie mit {spieler} im Tor?","{spieler} hütet das Tor: Ist er ein sicherer Rückhalt?","Wie wichtig ist {spieler} für Ihr Spiel?"],
+  "answers": [
+   {"tone":"lob","say":["{spieler} gibt der ganzen Abwehr Sicherheit. Er ist enorm wichtig.","Ein Torwart wie {spieler} gewinnt Punkte. Ich bin froh, dass wir ihn haben."],"fx":{"team":1,"player":3}},
+   {"tone":"ruhig","say":["Er macht seine Arbeit gut. Wie die anderen auch.","Ein Torwart lebt von seiner Abwehr. Und umgekehrt."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Er kann noch mehr. Das weiß er auch.","Ein Torwart darf sich keine Fehler leisten. Das gilt auch für {spieler}."],"fx":{"player":-1,"team":1}},
+   {"tone":"stolz","say":["Ich habe den besten Torwart der Liga. Fragen Sie die Stürmer.","Gegen {spieler} zu treffen, ist eine Kunst. {gegner} wird das merken."],"fx":{"team":2,"player":2}}
+  ]
+ },
+ {
+  "id": "dm_neuzugang_einsatz",
+  "topic": "neuzugang",
+  "phase": "pre",
+  "weight": 1,
+  "when": {"has":["newSigning"]},
+  "about": "newSigning",
+  "ask": ["Wie hat sich {spieler} eingelebt?","{spieler} ist neu im Verein. Ist er schon eine Verstärkung?","Was trauen Sie {spieler} heute zu?"],
+  "answers": [
+   {"tone":"lob","say":["{spieler} hat sich schnell eingefügt. Die Mannschaft mag ihn.","Er bringt genau das mit, was uns gefehlt hat."],"fx":{"team":1,"player":3}},
+   {"tone":"ruhig","say":["Er braucht noch etwas Zeit. Das ist normal.","Ein neuer Verein, eine neue Stadt. Wir geben ihm Ruhe."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Mit {spieler} haben wir einen echten Treffer gelandet.","Die Fans werden ihn bald lieben. Ich tue es jetzt schon."],"fx":{"team":2,"player":2,"fans":1}},
+   {"tone":"mahnung","say":["Er muss sich noch an unser Tempo gewöhnen. Das braucht Arbeit.","Vorschusslorbeeren gibt es bei mir nicht. Er muss sich beweisen."],"fx":{"player":-1,"team":1}}
+  ]
+ },
+ {
+  "id": "dm_derby_stadt",
+  "topic": "derby",
+  "phase": "pre",
+  "weight": 1.4,
+  "when": {"derby":true},
+  "ask": ["Ganz {stadt} spricht nur über dieses Spiel. Wie halten Sie die Mannschaft ruhig?","Derbystimmung in der Stadt: Spüren Ihre Spieler den Druck?","Was bedeutet Ihnen dieses Derby persönlich?"],
+  "answers": [
+   {"tone":"fans","say":["Für die Fans ist das das wichtigste Spiel des Jahres. Wir wissen das.","Wir spielen heute für jeden, der in dieser Stadt unsere Farben trägt."],"fx":{"fans":3}},
+   {"tone":"ruhig","say":["Wir bereiten uns vor wie auf jedes Spiel. Emotionen gehören dazu.","Druck ist da. Wir gehen damit professionell um."],"fx":{"board":1}},
+   {"tone":"kampf","say":["Heute gehört die Stadt uns. Ab dem Abpfiff.","{gegner} wird heute merken, wem diese Stadt gehört."],"fx":{"team":2,"fans":3,"claim":"win","rival":true},"head":["{trainer}: „Heute gehört die Stadt uns“"]},
+   {"tone":"mahnung","say":["Im Derby verliert, wer den Kopf verliert. Ruhig bleiben ist alles.","Keine dummen Karten. Das habe ich jedem einzeln gesagt."],"fx":{"team":1}}
+  ]
+ },
+ {
+  "id": "dm_gegner_trainer",
+  "topic": "gegner",
+  "phase": "pre",
+  "weight": 0.8,
+  "when": {"has":["opp"]},
+  "ask": ["Was halten Sie von Ihrem Kollegen bei {gegner}?","Sie kennen den Trainer von {gegner} gut. Wer liest den anderen besser?","Wie schätzen Sie die Arbeit des Trainers von {gegner} ein?"],
+  "answers": [
+   {"tone":"lob","say":["Er macht dort hervorragende Arbeit. Ich schätze ihn sehr.","Ein kluger Kopf. Das wird ein interessantes Duell auf der Bank."],"fx":{"media":-1,"board":1}},
+   {"tone":"ruhig","say":["Wir respektieren uns. Nach dem Spiel trinken wir einen Kaffee.","Es spielen die Mannschaften, nicht die Trainer."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Er ist gut. Aber ich kenne seine Ideen besser als er meine.","Wir haben einen Plan für alles, was er sich ausdenkt."],"fx":{"team":1,"rival":true}},
+   {"tone":"witz","say":["Wir haben denselben Friseur. Mehr Gemeinsamkeiten gibt es nicht.","Ich habe ihm eine Karte zum Geburtstag geschickt. Ohne Taktik."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "dm_wochenplan",
+  "topic": "training",
+  "phase": "pre",
+  "weight": 0.8,
+  "when": {"comp":["league"]},
+  "ask": ["Wie lief die Trainingswoche?","Was haben Sie diese Woche im Training besonders geübt?","Gab es in dieser Woche im Training Überraschungen?"],
+  "answers": [
+   {"tone":"ruhig","say":["Eine ruhige, konzentrierte Woche. So mag ich das.","Wir haben an Kleinigkeiten gearbeitet. Die entscheiden Spiele."],"fx":{"board":1}},
+   {"tone":"lob","say":["Die Spieler haben jeden Tag Vollgas gegeben. Großes Lob.","Die Intensität war hoch. Die Mannschaft brennt."],"fx":{"team":3}},
+   {"tone":"stolz","say":["Wir haben etwas Neues einstudiert. {gegner} wird staunen.","So gut wie diese Woche haben wir lange nicht trainiert."],"fx":{"team":2}},
+   {"tone":"witz","say":["Der Zeugwart war der Beste. Er hat keinen Ball verloren.","Wir haben viel gelacht. Das zählt auch als Training."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "dm_auswaerts_reise",
+  "topic": "ort",
+  "phase": "pre",
+  "weight": 0.8,
+  "when": {"home":false,"comp":["league"]},
+  "ask": ["Wie war die Anreise nach {gstadt}?","Wie bereiten Sie sich auf das Auswärtsspiel in {gstadt} vor?","Was erwartet Sie heute in {gstadt}?"],
+  "answers": [
+   {"tone":"ruhig","say":["Alles nach Plan. Die Mannschaft ist ausgeruht.","Wir kennen das Stadion. Es gibt keine Überraschungen."],"fx":{"board":1}},
+   {"tone":"stolz","say":["In {gstadt} haben wir uns immer wohlgefühlt. Das bleibt so.","Wir fahren nicht nach {gstadt}, um uns die Stadt anzusehen."],"fx":{"team":2}},
+   {"tone":"fans","say":["Viele unserer Fans kommen mit. Das gibt uns Kraft.","Ich hoffe, der Gästeblock ist heute wieder voll. Wir brauchen euch."],"fx":{"fans":3}},
+   {"tone":"witz","say":["Im Bus gab es Streit um die Musik. Ich habe verloren.","Das Hotel war gut. Mein Zimmer lag leider neben dem des Co-Trainers. Er schnarcht."],"fx":{"fans":2,"media":-3}}
+  ]
+ }
+]

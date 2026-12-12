@@ -20,6 +20,7 @@ import { isLeagueClub } from '../../engine/clubEconomy';
 import { roleLevel, roleName } from '../../engine/staffSkills';
 import { personOf } from '../../game/person';
 
+import { decSep } from '../../i18n';
 export interface ClubTabProps {
   g: Game;
   d: ClubProfileData;
@@ -52,7 +53,7 @@ const COACH_STYLE_DE: Record<string, string> = { offensiv: 'offensiv', ausgewoge
 /** Amtszeit als „seit 03.1979 · 2,4 Jahre“. */
 function tenure(since: string, today: string): string {
   const d = Math.max(0, Math.round((Date.parse(today) - Date.parse(since)) / 86400000));
-  return `seit ${since.slice(5, 7)}.${since.slice(0, 4)} · ${d >= 365 ? `${(d / 365).toFixed(1).replace('.', ',')} Jahre` : `${d} Tage`}`;
+  return `seit ${since.slice(5, 7)}.${since.slice(0, 4)} · ${d >= 365 ? `${(d / 365).toFixed(1).replace('.', decSep())} Jahre` : `${d} Tage`}`;
 }
 
 function Predecessors({ club }: { club?: Club }) {

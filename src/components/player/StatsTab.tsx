@@ -7,6 +7,7 @@ import { useClubProfile } from '../club/ClubLink';
 import RecentMatches from './MatchesTab';
 import { Section } from './shared';
 
+import { decSep } from '../../i18n';
 type Row = [string, (s: PlayerStats) => string | number];
 const avg = (s: PlayerStats) => (s.averageRating > 0 ? s.averageRating.toFixed(2) : '–');
 const pct = (a?: number, b?: number) => (b ? `${Math.round(((a ?? 0) / b) * 100)} %` : '–');
@@ -79,7 +80,7 @@ export default function StatsTab({ p }: { p: Player }) {
             <div className="pp3-serie">
               <span>Spiele in Folge</span><b>{st.row ?? '–'}</b>
               <span>{st.gk ? 'Ohne Gegentor in Folge' : 'Spiele ohne Tor in Folge'}</span><b>{st.dry ?? '–'}</b>
-              <span>Bestnote (Spielliste)</span><b>{st.best != null ? st.best.toFixed(1).replace('.', ',') : '–'}</b>
+              <span>Bestnote (Spielliste)</span><b>{st.best != null ? st.best.toFixed(1).replace('.', decSep()) : '–'}</b>
             </div>
           </div>
         </div>

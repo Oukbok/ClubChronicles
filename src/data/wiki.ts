@@ -121,9 +121,9 @@ In der ersten Saison meldet sich dein **Co-Trainer** mit kurzen Hinweisen unten 
     id: 'core-overview',
     category: 'core',
     title: 'Spielüberblick',
-    keywords: ['bundesliga', '1975', 'saison', 'punkte', 'weiter', 'epoche', 'chronik', 'menü', 'reiter', 'drittes menü'],
+    keywords: ['1975', 'startjahr', 'saison', 'punkte', 'weiter', 'epoche', 'chronik', 'menü', 'reiter', 'drittes menü'],
     body: `## Pitchside Legacy
-Deutsche Retro-Fußballmanager-Simulation. Der Spielstand startet in der **Saison 1975/76** (18 Vereine, 34 Spieltage) im Libero-Zeitalter und lässt sich über Jahrzehnte fortführen — Saison für Saison. Startdatum: **1. Juli 1975** (UTC).
+Ein Fußballmanager über Jahrzehnte: Du bist Trainer und Sportlicher Leiter in einer Person und führst deinen Verein Saison für Saison durch eine Welt, deren Regeln sich mit der Zeit ändern. Du beginnst in einem Startjahr zwischen **1975** und **2027**, immer am **1. Juli** (UTC), in einem Land deiner Wahl – 1975 etwa im Libero-Zeitalter mit 18 Vereinen und 34 Spieltagen in der 1. Liga, 2025 mit den echten Kadern der Gegenwart. Alle Länder und alle Vereine der Welt spielen mit.
 
 ## Zeitfortschritt
 - Der Kalender läuft tageweise. Mit dem **Weiter**-Button oben rechts (oder der **Leertaste**) startest/stoppst du den Auto-Advance.
@@ -969,33 +969,83 @@ Kategorien: transfer, injury, match, board, contract, training, media, general.
   {
     id: 'save-system',
     category: 'save',
-    title: 'Speichern, Laden & Startbildschirm',
-    keywords: ['speichern', 'laden', 'save', 'load', 'slot', 'startbildschirm', 'menü', 'einstellungen', 'manager', 'neues spiel', 'vereinswahl', 'liga wählen'],
+    title: 'Startbildschirm, Spielstart & Speicherstände',
+    keywords: ['speichern', 'laden', 'save', 'load', 'slot', 'startbildschirm', 'menü', 'manager', 'neues spiel', 'spielstart', 'vereinswahl', 'liga wählen', 'gesicht', 'profilbild', 'mann', 'frau', 'werdegang', 'schwierigkeit', 'datensatz', 'kombinieren', 'weiterspielen'],
     body: `## Startbildschirm
-Beim Start erscheint ein Menü mit:
-- **Neues Spiel** – Spielstart in sieben Schritten: Epoche (zuerst das Startjahr mit Regeln der Zeit – danach richten sich Geburtsjahr und Vereinsauswahl), Charakter, Realismus, Land, Verein (mit Karrieremodus, optional Nationalteam oder nur Nationaltrainer ohne Verein), Feinschliff, Anpfiff. Das Spieltempo (800 ms je Tag) stellst du im Spiel unter Einstellungen ein.
-- **Spiel laden** – vorhandene Speicherstände mit Vorschau (Verein, Manager, Datum).
-- **Einstellungen** – ein Fenster mit vier Reitern: **Spielablauf** (Spieltempo, automatisch speichern, Zufallsereignisse, Gehälter, Hallen-Qualifikation), **Fenster & Shows** (Briefing, Vorschau, Spielbericht, Auslosung, Halle, Ehrungen, Bewertungsrunde samt Tempo), **Textmodus** (Lesetempo, Spannung, automatische Wechsel, wann das Spiel anhält) und **Anzeige & Ton** (Darstellung Hell/Dunkel, Tischplatte, Auflösung, Skalierung, Schrift, Klickgeräusch). **Darstellung Dunkel** („Nachtholz“) schont abends die Augen: dieselbe Tischplatte stark abgedunkelt, Boxen in Graphit, Köpfe und markierte Zeilen in Navy; Papier-Gegenstände wie Kalender, Karriere-Mappe und Zeitungen bleiben Papier, nur gedimmt. Standard ist Hell; der Datensatz-Editor übernimmt die Wahl. „Standardwerte“ setzt alles zurück, gespeichert wird erst mit „Speichern“.
-- **Spiel verlassen** – schließt/entkoppelt die laufende Partie.
+Beim Start erscheint das Hauptmenü. Hast du schon gespielt, steht daneben die Karte **Weiterspielen** mit dem zuletzt gespeicherten Stand.
+- **Neues Spiel** – der Spielstart in acht Schritten (unten).
+- **Multiplayer** – zwei bis vier Manager an einem Rechner (Artikel *Multiplayer (Hot Seat)*).
+- **Spiel laden** – alle Spielstände mit Verein, Manager, Datum im Spiel und Zeitpunkt der Speicherung.
+- **Einstellungen** – Spielablauf, Shows, Textmodus, Anzeige, Sprache und Ton (Artikel *Einstellungen und Sprache*).
+- **Datensatz-Editor** – Ligen, Vereine, Starspieler und Chronik ändern (Artikel *Datensätze & Datensatz-Editor*).
+- **Erfolge** – alle Erfolge und dein Fortschritt.
+- **Beenden** – schließt das Spiel.
 
-## Neues Spiel in sieben Schritten
-1. **Charakter:** Vor- und Nachname, Geburtsdatum (Alter am 1. Juli des Startjahres), Herkunft (Nationalität, optional eine zweite), **Aussehen** (Gesicht würfeln, mit Pfeilen zu früheren Gesichtern zurück – ein Charakter-Editor folgt), **Werdegang** mit deinen zusätzlichen Fähigkeitspunkten (Trainer-Legende, Ex-Profi und Taktik-Fuchs je 4, Newcomer 3 und mehr Erfahrung, alle frei verteilbar; Artikel Manager-Fähigkeiten) und deine Spielidee. **Herzensverein** und **„Niemals trainieren würde ich“** sind Profilangaben; den „Niemals“-Verein bietet dir im Karrieremodus keiner an.
-2. **Realismus:** Historisch, **Lebendige Geschichte** (Standard) oder Frei – und ob nur die Ligen oder Ligen und Vereine der Geschichte folgen (Artikel „Realismus: Historisch, Lebendige Geschichte, Frei“).
-3. **Epoche:** das Startjahr (1975–2027) mit Bild und Text der Epoche, den Regeln der Saison im Heimatland (Punkte je Sieg, Auswechslungen, Ausländerregel, Vertragsende mit/ohne Ablöse, Rückpassregel, Währung, geteiltes Deutschland) und „Was dich erwartet“ aus der Chronik. Oben rechts in der Regel-Box wählst du ein anderes Land (mit Flagge), um dessen Regeln und Chronik anzusehen; das Heimatland legst du erst im Schritt Land fest. Unten wählst du den **Spielmodus**: Normal oder **Ironman** (ein Spielstand, kein Neuladen, Artikel „Ironman-Modus“).
-4. **Land:** alle spielbaren Länder des Startjahres nach Ligaruf; rechts das gewählte Land mit Ligaruf, Ligensystem, Währung und Regeln (bei mehreren Datensätzen auch die Wahl des Datensatzes). Eine Simulationstiefe gibt es nicht: Alle Länder spielen Spieltag für Spieltag, deine Liga Minute für Minute – das kostet auch auf schwachen Rechnern nur Millisekunden je Tag.
-5. **Verein:** oben **Verein wählen** (du suchst ihn selbst aus), **Karriere von unten** (drei Angebote schwächerer Vereine: einer aus dem unteren Drittel der 1. Liga und zwei Zweitligisten aus der oberen Hälfte – bis 1980 je einer aus Nord und Süd; ohne wählbare 2. Liga drei Vereine der 1. Liga) oder **Nur Nationaltrainer** (ohne Verein: du betreust nur eine Nationalmannschaft – Menü Zentrale, Nationalteam, Beobachten, Wettbewerbe, Privat; der Vereinsfußball läuft ohne dich weiter, ein Saison-Briefing gibt es dann nicht; endet deine Amtszeit, meldet sich nach zwei Wochen ein anderer Verband), daneben der Schalter **Zusätzlich Nationaltrainer**. Darunter Liga (in Deutschland je nach Epoche auch Oberliga Nordost, Regionalligen und 3. Liga, im Ausland bei den stärksten Ländern die 3. und 4. Ebene – dort bekommen beim Start alle Vereine der Liga volle Kader), Vereine der Liga (sortierbar nach Stärke, Name, Region) und die große Vorschau mit Wappen, Trikots, Stadion, Ansehen, Finanzkraft, geschätzter Kaderstärke, Ziel des Vorstands und Rivalen. Kaderstärke und Ziel sind **Einschätzungen** – die echten Kader entstehen beim Start. Mit Nationaltrainer folgt der Schritt **Nationalteam**.
-6. **Feinschliff:** Schwierigkeit (gilt nur für die Startbedingungen deines Vereins: Leicht 25 % mehr Startguthaben und +10 Vertrauen des Vorstands, Schwer 20 % weniger und −10 – auf den weiteren Spielverlauf hat sie keinen Einfluss), Starspieler (alle, die meisten, manche oder keine vorgefertigten – Fehlende ersetzt ein erfundener Star gleicher Stärke), Verletzungen, Privatleben, Saison-Briefing und Auftakt-Animation. Das **Spieltempo** ist nicht wählbar – jedes Spiel beginnt mit 800 ms je Tag, ändern kannst du es im Spiel unter Einstellungen.
-7. **Anpfiff:** Die Spielwelt wird schon erzeugt; du siehst Wappen und Trikots, Liga, Saisonziel und Stadion, Kader, Stärke der ersten Elf, den besten Spieler, Mediendruck, Vertrauen des Vorstands und Stimmung der Fans (als Nationaltrainer: Flagge, Weltrangliste, Ziel und Vertrag, deinen Kandidatenkreis und das Vertrauen des Verbands). „Karriere starten“ übernimmt genau diese Welt, danach folgt das Saison-Briefing.
+## Neues Spiel in acht Schritten
+1. **Epoche:** das Startjahr (1975–2027) mit Bild und Text der Epoche, den Regeln der Saison (Punkte je Sieg, Auswechslungen, Ausländerregel, Vertragsende mit oder ohne Ablöse, Rückpassregel, Währung, geteiltes Deutschland) und „Was dich erwartet“ aus der Chronik. Oben rechts in der Regel-Box wählst du ein anderes Land aus einer Liste mit Flaggen, um dessen Regeln anzusehen; dein Heimatland legst du erst im Schritt Land fest. Unten wählst du den **Spielmodus**: Normal oder **Ironman** (ein Spielstand, kein Neuladen, Artikel *Ironman-Modus*). Das Startjahr kommt zuerst, weil sich Geburtsjahr und Vereinsauswahl danach richten.
+2. **Charakter:** Vor- und Nachname, Geburtsdatum (Alter am 1. Juli des Startjahres), Herkunft (Nationalität, optional eine zweite), dein **Gesicht**, dein **Werdegang** und deine Spielidee. **Herzensverein** und **„Niemals trainieren würde ich“** sind Profilangaben; den „Niemals“-Verein bietet dir im Karrieremodus keiner an.
+3. **Fähigkeiten:** Hier wählst du die **Schwierigkeit** und verteilst deine Fähigkeitspunkte auf acht Karten (Leicht 26, Normal 20, Schwer 14 Punkte, dazu die Punkte aus dem Werdegang). Alle Fähigkeiten beginnen auf Stufe 1, beim Start darfst du jede bis Stufe 10 heben. Was du nicht verteilst, bleibt auf dem Konto (Artikel *Manager-Fähigkeiten*). Als reiner Nationaltrainer entfällt der Schritt.
+4. **Realismus:** Historisch, **Lebendige Geschichte** (Standard) oder Frei – und ob nur die Ligen oder Ligen und Vereine der Geschichte folgen (Artikel *Realismus: Historisch, Lebendige Geschichte, Frei*).
+5. **Land:** alle spielbaren Länder des Startjahres nach Ligaruf; rechts das gewählte Land mit Ligaruf, Ligensystem, Währung und Regeln. Gibt es mehrere Datensätze, wählst du hier den Datensatz; mit **Kombinieren …** stellst du aus Bereichen mehrerer Datensätze einen neuen zusammen. Eine Simulationstiefe gibt es nicht: Alle Länder spielen Spieltag für Spieltag, deine Liga Minute für Minute.
+6. **Verein:** oben **Verein wählen** (du suchst ihn selbst aus), **Karriere von unten** (drei Angebote schwächerer Vereine: einer aus dem unteren Drittel der 1. Liga und zwei Zweitligisten aus der oberen Hälfte – bis 1980 je einer aus Nord und Süd; ohne wählbare 2. Liga drei Vereine der 1. Liga) oder **Nur Nationaltrainer** (du betreust nur eine Nationalmannschaft; der Vereinsfußball läuft ohne dich weiter, ein Saison-Briefing gibt es dann nicht; endet deine Amtszeit, meldet sich nach zwei Wochen ein anderer Verband), daneben der Schalter **Zusätzlich Nationaltrainer**. Darunter Liga, Vereine der Liga (sortierbar nach Stärke, Name, Region) und die große Vorschau mit Wappen, Trikots, Stadion, Ansehen, Finanzkraft, geschätzter Kaderstärke, Ziel des Vorstands und Rivalen. Kaderstärke und Ziel sind **Einschätzungen** – die echten Kader entstehen beim Start. Mit Nationaltrainer folgt der Schritt **Nationalteam**.
+7. **Feinschliff:** noch einmal die Schwierigkeit (sie gilt nur für die Startbedingungen: Leicht 25 % mehr Startguthaben und mehr Vertrauen des Vorstands, Schwer 20 % weniger und ein skeptischer Vorstand, dazu die Startpunkte für Fähigkeiten – auf den weiteren Spielverlauf hat sie keinen Einfluss), Verletzungen, Privatleben, zukünftige Regeländerungen, Hallenturniere (historisch, halb historisch oder durchgängig), **Starspieler** (alle, die meisten, manche oder keine – Fehlende ersetzt ein erfundener Star gleicher Stärke) und der **Einstieg** mit Saison-Briefing, Auftakt-Animation und begleiteter erster Saison.
+8. **Anpfiff:** Die Spielwelt wird schon erzeugt; du siehst Wappen und Trikots, Liga, Saisonziel und Stadion, Kader, Stärke der ersten Elf, den besten Spieler, Mediendruck, Vertrauen des Vorstands und Stimmung der Fans (als Nationaltrainer: Flagge, Weltrangliste, Ziel und Vertrag, deinen Kandidatenkreis und das Vertrauen des Verbands). „Karriere starten“ übernimmt genau diese Welt, danach folgt das Saison-Briefing.
 
-Über die Schrittleiste oben springst du jederzeit zu einem früheren Schritt zurück. Das **Punktesystem ist historisch automatisch** (2 Punkte bis 1994/95, ab 1995/96 automatisch 3 Punkte) und nicht wählbar.
+Über die Schrittleiste oben springst du jederzeit zu einem früheren Schritt zurück. Senkst du dabei die Schwierigkeit, kürzt das Spiel deine Verteilung der Fähigkeitspunkte. Das **Spieltempo** ist beim Start nicht wählbar – jedes Spiel beginnt mit 800 ms je Tag, ändern kannst du es im Spiel unter Einstellungen. Das **Punktesystem ist historisch automatisch** (2 Punkte bis 1994/95, ab 1995/96 3 Punkte).
+
+## Dein Gesicht
+Im Schritt Charakter wählst du zuerst **Mann** oder **Frau**, darunter stehen je 20 Gesichter. **Zufall** würfelt eines. Du kannst auch ein **eigenes Bild** hochladen; es wird mittig im Kopfformat zugeschnitten.
+- **Frisur und Bart gehen mit der Zeit:** Jedes Gesicht gibt es in einer Fassung je Jahrzehnt. Bis 2029 folgt dein Bild dem laufenden Jahrzehnt, Frisur und Bart passen also immer zur Zeit.
+- **Ab 2030 wirst du älter:** Dann bleibt der Look von heute, aber das Bild folgt deinem Alter in Stufen (etwa 45, 55, 65 und 75 Jahre).
+- Ein eigenes Bild bleibt, wie es ist.
+
+## Werdegang
+Der Werdegang gibt dir **Fähigkeitspunkte** zusätzlich zur Schwierigkeit, in sechs Stufen zu je 5 Punkten: **Trainer-Legende** +20, **Ex-Profi** +15, **Taktik-Fuchs** +10, **Jugendtrainer** +5, **Newcomer** 0 (dafür 25 % mehr Erfahrung aus Spielen) und **Quereinsteiger** −5 (Abzug von den Startpunkten). Alle Punkte sind frei verteilbar. Dein Ruf hängt nicht am Werdegang: Er beginnt mit der Größe deines Vereins und entsteht danach im Spiel.
 
 ## Speicherstände
-- Gespeichert wird im **Browser (localStorage)**. Der Spielzustand ist ein reines Datenobjekt und damit direkt als JSON serialisierbar.
-- Jeder Slot führt **Metadaten** (Verein, Manager, In-Game-Datum, Zeitstempel) für die Vorschau.
-- Funktionen: \`saveGame\`, \`loadGame\`, \`listSaves\`, \`deleteSave\`, \`nextFreeSlot\` (\`engine/save.ts\`).
-- Globale Einstellungen werden getrennt vom Spielstand gespeichert.`,
+- **Spiel laden** und **Spiel speichern** sind ein und dasselbe Fenster, im Hauptmenü wie im Spiel (Zahnrad). Oben steht der aktuelle Stand, darunter **Eigene Spielstände**. Speichern legt einen **neuen Spielstand** an oder **überschreibt** einen vorhandenen (mit Rückfrage), Löschen fragt ebenfalls nach.
+- Ironman-Stände tragen das Etikett **Ironman** und lassen sich nur löschen, nicht überschreiben.
+- Der Laden-Knopf bleibt gesperrt und zeigt einen Ladekreis, bis das Spiel wirklich geladen ist.
+- **Automatisch speichern** (Einstellungen › Spielablauf) sichert am Saisonende und bei wichtigen Meilensteinen.
+- **Wo die Stände liegen:** Im Browser speichert das Spiel in der Datenbank des Browsers (auch sehr lange Karrieren passen hinein). Die Desktop-Fassung legt jeden Stand als Datei im Benutzerordner ab; **Spielstand-Ordner öffnen** im Hauptmenü zeigt ihn.
+- Spielstände älterer Versionen werden beim Laden automatisch auf den neuen Stand gebracht. Einstellungen werden getrennt vom Spielstand gespeichert und gelten für alle Partien.`,
   },
 
+  {
+    id: 'settings',
+    category: 'save',
+    title: 'Einstellungen und Sprache',
+    keywords: ['einstellungen', 'optionen', 'sprache', 'english', 'englisch', 'deutsch', 'übersetzung', 'dark mode', 'dunkel', 'nachtholz', 'hell', 'tischplatte', 'holz', 'auflösung', 'skalierung', 'schrift', 'ton', 'klick', 'spieltempo', 'autosave', 'shows'],
+    body: `## Ein Fenster, vier Reiter
+Die **Einstellungen** öffnest du im Hauptmenü oder im Spiel über das Zahnrad. Das Fenster hat vier Reiter. Gespeichert wird erst mit **Speichern**; **Standardwerte** setzt alles zurück. Die Einstellungen gelten für alle Spielstände.
+
+## Spielablauf
+- **Zeit & Speichern:** **Spieltempo** (wie lange ein Tag dauert, wenn die Zeit läuft; Start 800 ms) und **Automatisch speichern** (am Saisonende und bei wichtigen Meilensteinen).
+- **Spielwelt:** **Zufallsereignisse** (Heimweh, Disziplinfälle, Mäzen, Fanprotest, Grippewelle …), **Gehälter anzeigen** (pro Jahr oder pro Woche – nur Anzeige und Eingabe, gerechnet wird gleich) und die **Qualifikation zum Hallenfinale** (1988–2001: Schnitt der Punkte je Spiel wie damals oder Platzierungspunkte je Turnier).
+
+## Fenster & Shows
+- **Saison & Spieltag:** Saison-Briefing, Auftakt-Animation, Vorschau „Nächstes Spiel“, **Gegnerbericht** vor dem Spiel, Spielbericht nach dem Spiel, Interviews & Pressekonferenzen, **Co-Trainer-Hinweise** (begleitete erste Saison) und der Transferfenster-Rückblick.
+- **Wettbewerbe:** Pokalauslosung als Show (mit Tempo), Hallenturniere als Show oder im Hintergrund (mit Tempo) und die **Ehrungen** (Die Besten der Saison, Gala zum Kristallstern).
+- **Kader:** die **Bewertungsrunde** als Show, ihr Tempo und ob sie nach jedem Spieler wartet.
+Was du hier abschaltest, geht nicht verloren: Eine Nachricht kommt immer, und Spielbericht, Auslosung und Bewertung lassen sich später auf ihren Seiten nachlesen.
+
+## Textmodus
+- **Ablauf:** Lesetempo des Tickers, **Spannungsmoment** (bei Großchancen löst sich der Text erst spät auf) und **Automatische Wechsel** durch den Co-Trainer.
+- **Anhalten:** zur Halbzeit (mit Halbzeitansprache), wenn ein Wechsel ansteht (Verletzung, Platzverweis, Erschöpfung oder Vorschlag des Co-Trainers), zur Schlussphase (75. Minute) und bei Rückstand.
+
+## Anzeige & Ton
+- **Darstellung Hell oder Dunkel:** Hell ist Standard. **Dunkel** („Nachtholz“) schont abends die Augen: dieselbe Tischplatte stark abgedunkelt, Boxen in Graphit, Köpfe und markierte Zeilen in Navy; Papier-Gegenstände wie Kalender, Karriere-Mappe und Zeitungen bleiben Papier, nur gedimmt. Der Datensatz-Editor übernimmt die Wahl.
+- **Tischplatte:** sechs Hölzer für den Hintergrund, Standard ist Nussbaum.
+- **Bildschirm:** **Auflösung** (das Spiel ist für 4K gestaltet und wird 1:1 verkleinert), Anzeige-Modus (Fenster, Randlos oder Vollbild), **UI-Skalierung** (größere Elemente, weniger Inhalt je Seite) und **Schrift vergrößern** (für Laptop und Steam Deck; Spalten werden dann enger).
+- **Ton:** Klickgeräusch bei Knöpfen und Reitern mit Lautstärke und Probeklick.
+
+## Sprache
+Unter **Anzeige & Ton › Sprache** wählst du die Sprache aller Texte im Spiel. Der Wechsel gilt **sofort**, auch mitten in einer Partie – ein Neustart oder Neuladen ist nicht nötig. Die Sprachen stehen in ihrem eigenen Namen in der Liste (**Deutsch**, **English**, **Español**, **Français**, **Português (Brasil)**).
+- **Übersetzt wird alles, was du liest:** Seiten, Fenster, Nachrichten, Spielticker, Pressekonferenzen, Saison-Briefings, Auslosung, Hallenturniere, dieses Handbuch und der Datensatz-Editor.
+- **Namen bleiben:** Spieler, Vereine, Städte und Stadien heißen in jeder Sprache gleich. Vereinsnamen sind schon in der Sprache ihres Landes erfunden („Milano Rossa“).
+- **Datensätze** können eigene Texte je Sprache mitbringen (Chronik, Ligen, Einrichtungen, Pressefragen). Fehlt eine Fassung, gilt die eingebaute Übersetzung.
+- Der Spielstand selbst ist von der Sprache unabhängig: Du kannst eine Partie auf Deutsch beginnen und auf Englisch weiterspielen.`,
+  },
   {
     id: 'ironman',
     category: 'save',
@@ -1924,7 +1974,7 @@ Den vollen Ticker behält der Spielstand für die **letzten zehn eigenen Spiele*
 - **Kopf:** beide Wappen, Leiste „(Platz) Heim – Gast (Platz)“ mit Ergebnis und darunter dem Halbzeitstand, Trainer und **Mannschaftsstärke** beider Teams, die Spieluhr als Kreis.
 - **Chancen-Spielfeld:** Unter der Uhr zeigt ein kleines Spielfeld (schräg von der Tribüne gesehen), wer gerade angreift und wie gefährlich es wird. Die Heimmannschaft spielt nach rechts, die Gastmannschaft nach links. Jede Angriffshälfte hat drei Zonen, die sich Richtung Tor nacheinander füllen: Grün (Aufbau), Gelb (gefährlich), Rot im Strafraum (Großchance, das Tor leuchtet mit). Je weiter es zum Tor ausschlägt, desto größer die Chance. Danach leert sich das Feld wieder.
 - **Zeitleiste 0–90** (bzw. 120): Tore, Karten, Wechsel und Verletzungen beider Teams in eigenen Spuren (oben Heim, unten Gast, darunter die Minuten), Druckphasen als feine Balken und der Ball als Fortschritt. Liegen mehrere Ereignisse dicht beieinander, rücken die Symbole nebeneinander statt sich zu überdecken.
-- **Ereignisliste:** Tabelle Min. | Erg. | Symbol | Wappen | Ereignis, neueste oben. Jede Szene ist ein Block – Aufbau, Verlauf und Abschluss stehen untereinander. Spielernamen erscheinen mit Position, deine in Bernstein, die des Gegners hellblau; ein Klick öffnet das Spielerprofil. Tore stehen fett mit „1:0 Name (n. Tor in dieser Saison)“. Reiter filtern: **Alles, Highlights, Tore, Wechsel, Karten**.
+- **Ereignisliste:** Tabelle Min. | Erg. | Symbol | Wappen | Ereignis, neueste oben. Jede Szene ist ein Block – Aufbau, Verlauf und Abschluss stehen untereinander. Spielernamen erscheinen mit Position, deine in deiner Vereinsfarbe, die des Gegners hellblau; ein Klick öffnet das Spielerprofil. Tore stehen fett mit „1:0 Name (n. Tor in dieser Saison)“. Reiter filtern: **Alles, Highlights, Tore, Wechsel, Karten**.
 - **Angriffsstufen:** Jede Szene ist als kleine Leiter gegliedert – **Aufbau** (grüner Punkt), **Gefahr** (gelb) und **Chance** (rot), verbunden durch eine feine Linie. Je Stufe stehen ein bis drei kurze Zeilen, so siehst du auf einen Blick, wie weit ein Angriff gekommen ist. Dieselbe Leiter zeigt auch der Spielbericht.
 - **Bedienung unten:** links groß **Pause** und die drei Tempostufen **Normal**, **Schnell** und **Rasant** (ein, zwei oder drei Pfeile); eine Tempostufe setzt ein angehaltenes Spiel fort. Rechts daneben **Anweisungen**, **Aufstellung**, **Taktik** und **Einstellungen**. Leertaste = Pause/Weiter, **Ende**-Taste = bis zur Halbzeit bzw. zum Abpfiff vorspulen.
 - **Spannungsmoment:** Bei Großchancen, Elfmetern und direkten Freistößen flimmert im Block zuerst unleserlicher Text, der sich erst dann zu **TOR!**, **GEHALTEN!**, **DANEBEN!** oder **LATTE!** auflöst.
@@ -1940,7 +1990,7 @@ Wechsel, Umstellungen und Ansprachen laufen über einen eigenen Bildschirm. Er �
 - **Spielergespräche:** ein kurzes Wort an einzelne Spieler, einmal je Halbzeit. **Loben** stärkt Spieler, die gut spielen; **Mehr fordern** weckt schwache, kränkt aber starke; **Beruhigen** hilft Verwarnten und Nervösen; **Mut machen** hilft Verunsicherten. Die Wirkung ist klein (rund ±1–2 % Tagesleistung).
 
 ## Aufwärmen
-Ein Klick auf das Lauf-Symbol in der Bank schickt einen Ersatzspieler zum Aufwärmen („Alle Spieler aufwärmen“, „Aufwärmen abbrechen“). Nach **drei Minuten** ist er warm: Eingewechselt bringt er etwas mehr Kraft mit (+4) und kommt schneller ins Spiel (+1 % Tagesleistung). Wer länger als zehn Minuten an der Linie läuft, verliert langsam etwas Kraft.
+Ersatzspieler machen sich vor jeder Einwechslung von selbst warm; der Ticker meldet es. Mit **Automatischen Auswechslungen** schickt der Co-Trainer einen Ersatz schon ein paar Minuten vorher an die Linie. Auf Energie oder Leistung wirkt das Aufwärmen nicht.
 
 ## Optionen (Knopf „Einstellungen“)
 - **Automatische Auswechslungen:** Dein Co-Trainer wärmt bei nachlassender Energie einen Ersatz auf (unter Energie 65, ausgewechselt wird unter 55) und wechselt Erschöpfte und Verletzte selbst aus; den letzten Wechsel hebt er bis zur Schlussphase auf. Ausrichtung und Taktik bleiben deine Sache.
@@ -2047,7 +2097,7 @@ Gezählt wird jede Aktion: Schüsse und Schüsse aufs Tor, Pässe (angekommen), 
 - **Torschnitt** (echte Erstliga-Daten): 3,4 Tore pro Spiel 1975–84, 2,9 von 1985 bis 2014, 3,05 in 2015–23, heute knapp 3,2; 0:0 in 5–8 % der Spiele, gut 55 % der Tore fallen nach der Pause.
 - **Auslandsligen:** Sie rechnen schlanker nach Vereinsstärke, haben aber ihr eigenes Torniveau je Land und Jahrzehnt nach echten Zahlen: Italiens 1. Liga in den 70ern und 80ern rund 2,1 Tore pro Spiel (viele 0:0 und Remis), England und Spanien gut 2,5, die Niederlande über 3; seit den 90ern rücken die Ligen auf 2,5–3 Tore zusammen.
 - **Torarten heute:** etwa 16 % Kopfballtore, ein Viertel nach Standards (Ecken ~10 %, Freistöße ~7 %, Elfmeter ~6 %), ~13–15 % nach Kontern, ~12 % aus der Distanz. In den Siebzigern mehr Flanken, Kopfbälle, lange Bälle und Fernschüsse, weniger Pressing und Konter, weniger Pässe (gut 70 % Passquote statt heute über 80 %).
-- **Heimvorteil:** in den Siebzigern deutlich stärker (rund 57 % Heimsiege), 1985–2004 knapp 50 %, heute gut 40 %. Remis: 24 %, 1985–94 sogar 29 % (Zwei-Punkte-Regel – bei Gleichstand gehen beide in der Schlussphase weniger Risiko).
+- **Heimvorteil:** in den Siebzigern deutlich stärker (rund 57 % Heimsiege, die Gastgeber schießen 1,7-mal so viele Tore wie die Gäste), 1985–2004 knapp 50 %, 2005–2023 rund 45 %, zuletzt gut 40 %. Remis: 24 %, 1985–94 sogar 29 % (Zwei-Punkte-Regel – bei Gleichstand gehen beide in der Schlussphase weniger Risiko).
 - **Fouls:** bis etwa 2010 35–40 je Spiel (damalige Zählweise), heute rund 21; Gelb je Foul entsprechend seltener.
 - **Karten, Wechsel, Videobeweis:** Gelb-Rot ab 1991/92, Gelbsperre ab 1979/80; **Notbremse** (Foul als letzter Mann): bis 1989 keine feste Strafe, die Karte richtet sich nach der Härte, ab 1990 Rot – im Strafraum also Elfmeter **und** Rot („Doppelbestrafung“), ab 2016/17 im Strafraum meist nur noch Gelb, wenn der Verteidiger den Ball spielen wollte; 2 Wechsel bis 1994, 3 ab 1995/96, 5 ab 2020/21; Videobeweis ab 2017/18. Regeln gelten ab dem **Saisonstart (1. Juli)**.
 
@@ -4143,7 +4193,7 @@ Unzufriedene Spieler fordern mehr, verlängern ungern, sinken in der Moral und z
 Zu **Spielbeginn** und nach jedem **Saisonwechsel** öffnet sich automatisch das Saison-Briefing als großes Papierfenster: links eine dunkelblaue Leiste mit Wappen, Saison, den Reitern und der Epoche, rechts der Inhalt. Solange es offen ist, steht die Zeit. „Los geht’s“ bzw. „Saison starten“ schließt es. Abschalten kannst du das unter **Einstellungen → Saison-Briefing automatisch anzeigen**; das Briefing liegt trotzdem als Nachricht im Posteingang. Beim Laden eines Spielstands öffnet es sich nicht.
 
 ## Auftakt
-Vor dem Briefing läuft ein kurzer Auftakt (etwa 6 Sekunden): Mittelkreis und Mittellinie zeichnen sich, die Saisonzahl rollt ein, dann folgen Schlagzeile der Saison, Epoche, dein Wappen, Liga und Saisonziel. Der Bernstein-Bogen läuft dabei einmal um den Mittelkreis. Die Anmutung wechselt mit der Zeit – bis Mitte der Achtziger als Fallblatt-Anzeigetafel mit Fernsehzeilen, später Video-, Neunziger- und digitale Optik. Der Auftakt bleibt stehen, bis du unten rechts auf **Los geht’s** klickst. Abschalten: **Einstellungen → Auftakt-Animation vor dem Saison-Briefing zeigen**; bei „Bewegung reduzieren“ im Betriebssystem entfällt er automatisch.
+Vor dem Briefing läuft ein kurzer Auftakt (etwa 6 Sekunden): Mittelkreis und Mittellinie zeichnen sich, die Saisonzahl rollt ein, dann folgen Schlagzeile der Saison, Epoche, dein Wappen, Liga und Saisonziel. Ein Bogen in deiner Vereinsfarbe läuft dabei einmal um den Mittelkreis. Die Anmutung wechselt mit der Zeit – bis Mitte der Achtziger als Fallblatt-Anzeigetafel mit Fernsehzeilen, später Video-, Neunziger- und digitale Optik. Der Auftakt bleibt stehen, bis du unten rechts auf **Los geht’s** klickst. Abschalten: **Einstellungen → Auftakt-Animation vor dem Saison-Briefing zeigen**; bei „Bewegung reduzieren“ im Betriebssystem entfällt er automatisch.
 
 ## Aufbau
 - **Überblick:** oben **deine Ausgangslage** als Kennzahlen-Leiste (Saisonziel des Vorstands und Liga, Kaderstärke im Ligavergleich, Vertrauen, Transferbudget und Kontostand, bester Spieler), darunter die 3–5 wichtigsten Punkte der Saison mit Foto und rechts deine Aufgaben samt den Tipps der Epoche.
@@ -5033,7 +5083,7 @@ Unter den Werbereglern zeigt der Bereich drei zusätzliche Karten des Finanzsyst
     body: `## Kalenderstreifen während des Zeitlaufs
 Einen festen Kalenderstreifen oben auf den Seiten gibt es nicht mehr – die Seiten nutzen die volle Höhe. Sobald du
 **Weiter** drückst (oder die **Leertaste**), blendet sich in der Bildschirmmitte ein Streifen mit **11 Tagen** ein:
-**3 vergangene Tage**, **heute** im festen Bernstein-Rahmen und die **7 kommenden Tage**. Mit jedem Tageswechsel
+**3 vergangene Tage**, **heute** im festen Rahmen in deiner Vereinsfarbe und die **7 kommenden Tage**. Mit jedem Tageswechsel
 gleitet der Streifen einen Tag weiter (so schnell wie dein Spieltempo); die äußeren Tage blenden zum Rand hin aus.
 
 Je Tag siehst du das wichtigste Ereignis und bis zu zwei weitere: **eigene Spiele** mit Wappen des Gegners,
@@ -5747,6 +5797,9 @@ Jedes Europapokalspiel kostet Frische und bewegt die Form – bei dir wie bei de
 ## Nachrichten
 - **Auslosung, Hinspiel, Rückspiel, Gruppenspiel und Gruppen-Abschluss** melden sich nur, wenn dein Verein beteiligt ist; europäische Titelträger erscheinen als Chronik-Notiz.
 
+## Europapokal-Plätze in der Tabelle
+Die Tabelle der 1. Liga markiert die Plätze, die in den Europapokal führen: oben der Meister für den Landesmeister-Pokal bzw. die Meisterliga, darunter die weiteren Startplätze. Wie viele es sind, hängt von der Fünfjahreswertung deines Landes ab (siehe *Qualifikation & Startplätze*). Der **Pokalsieger-Pokal** hängt am **Landespokal**, nicht an der Ligatabelle — dafür gibt es keine eigene Tabellenzone.
+
 ## Alte Spielstände
 Ein laufender Europapokal aus einer älteren Version spielt bis Saisonende im alten Modus (ein Spiel je Runde); ab der nächsten Saison gilt das historische Format.`,
   },
@@ -5761,6 +5814,7 @@ Alle Länder Europas mit je **1. und 2. Liga** laufen mit. Jeder Auslandsverein 
 ## Spieltag für Spieltag
 - Jede Auslandsliga spielt **Hin- und Rückrunde, jeder gegen jeden**, an festen Spieltagen von Mitte August bis Ende Mai (sonntags; lange Ligen zusätzlich mittwochs).
 - Jedes Spiel wird einzeln entschieden: Tore nach **Vereinsstärke mit Heimvorteil** und Zufall. Die Tabelle zählt nach der **Punkteregel des Landes** (2 oder 3 Punkte je Sieg), dann Tordifferenz und Tore.
+- Der **Heimvorteil** folgt dem Land und dem Jahrzehnt (echte Erstligaspiele seit 1970): In Spanien und Frankreich gewannen die Gastgeber in den Siebzigern fast 60 % ihrer Spiele, heute sind es überall rund 40–45 %.
 - Vereinfacht gegenüber deiner Liga: keine Kader, keine Spielereignisse – deshalb keine Torschützen oder Karten, aber volle Tabellen (gesamt, heim, auswärts, Form), Stand nach jedem Spieltag und alle Begegnungen unter **Wettbewerbe › Liga**.
 - Die Endtabelle entscheidet über **Meister, Europapokal-Starter, Auf- und Abstieg**.
 - **Auf- und Abstieg:** 3 Vereine je Richtung (2 in kleinen Ligen).
@@ -5780,43 +5834,6 @@ Alle Länder Europas mit je **1. und 2. Liga** laufen mit. Jeder Auslandsverein 
 - **Sperre englischer Vereine** 1985/86 bis 1989/90.
 - **Staatenteilungen:** 1992 zerfallen die Sowjetunion (Russland, Ukraine) und Jugoslawien (Serbien, Kroatien), 1993 die Tschechoslowakei (Tschechien, Slowakei). Vereine wechseln anhand ihrer Stadt in die neuen Ligen, fehlende Plätze füllen neue Vereine auf.
 - Alle Vereinsnamen sind erfunden (Stadt, ggf. mit Farbe).`,
-  },
-  {
-    id: 'euro-simulation',
-    category: 'euro',
-    title: 'Europapokal — Simulation, Preisgeld & Tabellen-Markierung',
-    keywords: ['simulation', 'lazy', 'kader', 'stärke', 'preisgeld', 'prämie', 'tabelle', 'zone', 'matchengine'],
-    body: `## Wie Begegnungen simuliert werden
-- **Dein Verein beteiligt:** die Partie läuft über die **volle Match-Engine** (wie beim Landespokal, inkl. Verlängerung/Elfmeterschießen im Textticker). Ist der Gegner ein ausländischer Verein, wird **einmalig** ein voller Kader passend zur Stärke des Klubs erzeugt (**Lazy-Kader**, ohne Jugendstamm) und dem Spielstand hinzugefügt — nur beim ersten Aufeinandertreffen. So bleibt der Spielstand klein.
-- **Neutrale Begegnungen** (dein Verein nicht dabei): reine, **deterministische Stärke-Simulation** (Zufall aus einem Seed der Begegnung). Es wird kein Match-Objekt erzeugt; Ergebnis, ggf. Verlängerung/Elfmeterschießen und Sieger werden direkt gesetzt.
-- **Stärke-Basis:** ausländische Vereine nutzen ihren festen Stärkewert; deutsche Vereine den **Kader-Schnitt** (bzw. den Ruf als Rückfall).
-
-## Nachrichten
-- **Auslosungs- und Ergebnis-Nachrichten** bekommst du nur, wenn **dein Verein beteiligt** ist (wie beim Landespokal).
-- Europäische Titelträger tauchen sonst als dezente **Chronik-/Info-Notiz** auf.
-
-## Preisgeld je gewonnener Begegnung (DM)
-Das Preisgeld ist ära-gerecht gestaffelt (Landesmeister-Pokal > Pokalsieger-Pokal > Europa-Pokal) und wird **pro gewonnener Begegnung** verbucht:
-
-| Runde | Landesmeister-Pokal | Pokalsieger-Pokal | Europa-Pokal |
-|---|---|---|---|
-| 1. Runde (nur Europa-Verband) | — | — | 6.000 |
-| Achtelfinale | 15.000 | 12.000 | 12.000 |
-| Viertelfinale | 30.000 | 24.000 | 24.000 |
-| Halbfinale | 60.000 | 48.000 | 48.000 |
-| Finale | 120.000 | 96.000 | 96.000 |
-
-Werte in DM von 1975 (später × Wirtschaftsskala, ab 1992 im Landesmeister-Wettbewerb bis zum Fünffachen). Das große Geld brachten 1975 die ausverkauften Heimspiele.
-
-## Ligatabelle — Europapokal-Zonen (1. Liga)
-Die Tabellen-Markierung der 1. Liga zeigt die europäische Qualifikation:
-- **Platz 1** → **Landesmeister-Pokal** (Meister-Zone).
-- **Platz 2–4** → **Europa-Pokal**.
-- Der **Pokalsieger-Pokal** hängt am **Landespokal**, nicht an der Ligatabelle — dafür gibt es keine eigene Tabellenzone (nur ein Legenden-Hinweis).
-- Die Abstiegszone unten bleibt unverändert.
-
-## Persistenz
-- Die Europapokale sind Teil des Spielstands. **Ältere Spielstände** ohne diese Felder werden beim Laden **automatisch nachgerüstet** (Teilnehmerfeld und Runden ab dem aktuellen Datum), ohne den Spielstand zu beschädigen.`,
   },
   // ---------------------------------------------------------------------------
   // CHRONIK & EPOCHEN

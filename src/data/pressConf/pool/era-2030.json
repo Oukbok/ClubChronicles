@@ -1,0 +1,156 @@
+[
+ {
+  "id": "e30_ki_assistent",
+  "topic": "trainer",
+  "phase": "any",
+  "weight": 0.22,
+  "when": {"years":[2027,2100]},
+  "ask": ["Ein Analyseprogramm schlägt Ihnen jede Woche die Aufstellung vor. Wie oft folgen Sie ihm?","Künstliche Intelligenz plant Training und Taktik. Braucht es den Trainer noch?","Wie viel Ihrer Arbeit übernimmt inzwischen die Software?"],
+  "answers": [
+   {"tone":"ruhig","say":["Die Software liefert Vorschläge. Entscheiden tue ich.","Sie hilft bei der Vorbereitung. In der Kabine hilft sie nicht."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Kein Programm weiß, wie sich ein Spieler am Morgen fühlt. Ich schon.","Gegen {gegner} habe ich einen Plan, den kein Rechner vorschlagen würde."],"fx":{"team":2}},
+   {"tone":"mahnung","say":["Wer nur noch dem Bildschirm glaubt, verliert den Blick für den Menschen.","Alle haben dieselben Programme. Den Unterschied machen immer noch Menschen."],"fx":{"board":1,"team":1}},
+   {"tone":"witz","say":["Das Programm wollte mich letzte Woche auswechseln. Ich habe abgelehnt.","Ich frage es jeden Morgen, wer gewinnt. Es antwortet immer mit Wahrscheinlichkeiten."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e30_bodycam_schiri",
+  "topic": "schiri",
+  "phase": "any",
+  "weight": 0.2,
+  "when": {"years":[2027,2100]},
+  "ask": ["Der Schiedsrichter trägt eine Kamera und erklärt seine Entscheidungen im Stadion. Gut so?","Schiedsrichter erklären jetzt jede Entscheidung über Lautsprecher. Mehr Klarheit?","Hilft die neue Offenheit der Schiedsrichter dem Spiel?"],
+  "answers": [
+   {"tone":"ruhig","say":["Transparenz ist gut. Man versteht die Entscheidungen besser.","Das nimmt Druck aus vielen Situationen. Ich begrüße das."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Jede Unterbrechung kostet Rhythmus. Das Spiel darf nicht zerfallen.","Erklären ist gut. Richtig entscheiden ist besser."],"fx":{"board":1}},
+   {"tone":"druck","say":["Gegen uns gab es zuletzt einige Erklärungen, die ich nicht verstanden habe.","Das Mikrofon macht keinen Fehler kleiner."],"fx":{"media":2,"team":1}},
+   {"tone":"witz","say":["Ich hätte gern auch ein Mikrofon. Dann erkläre ich meine Wechsel.","Die Zuschauer klatschen jetzt für Entscheidungen. Das kannte ich vorher nicht."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e30_reisen_klima",
+  "topic": "verein",
+  "phase": "any",
+  "weight": 0.2,
+  "when": {"years":[2027,2100]},
+  "ask": ["Der Verein will seine Reisen klimafreundlicher machen. Fahren Sie bald mit dem Zug zum Auswärtsspiel?","Kurzstreckenflüge zu Auswärtsspielen stehen in der Kritik. Ihr Standpunkt?","Wie viel Rücksicht auf das Klima verträgt der Profifußball?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wo es geht, fahren wir mit dem Zug. Die Spieler haben sich daran gewöhnt.","Wir planen die Reisen anders als früher. Das ist vernünftig."],"fx":{"board":2}},
+   {"tone":"mahnung","say":["Der Fußball ist ein Vorbild. Da müssen wir mit gutem Beispiel vorangehen.","Wenn wir nichts ändern, spielen wir bald nur noch nachts. Wegen der Temperaturen."],"fx":{"board":1,"fans":1}},
+   {"tone":"stolz","say":["{verein} war einer der ersten Vereine mit eigener Klimabilanz.","Im Zug wird mehr geredet als im Flugzeug. Gut für den Teamgeist."],"fx":{"fans":2,"team":1}},
+   {"tone":"witz","say":["Wenn der Zug pünktlich ist, sind wir es auch. Meistens.","Mein Torwart hat Flugangst. Er ist der größte Klimaschützer im Kader."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e30_virtuelles_stadion",
+  "topic": "medien",
+  "phase": "any",
+  "weight": 0.18,
+  "when": {"years":[2030,2100]},
+  "ask": ["Tausende Fans verfolgen das Spiel mit Brillen im virtuellen Stadion. Spüren Sie die?","Das virtuelle Stadion ist ausverkauft. Ersetzt das irgendwann die echte Kurve?","Was halten Sie von Fans, die das Spiel nur noch virtuell besuchen?"],
+  "answers": [
+   {"tone":"fans","say":["Nichts ersetzt die Kurve. Den Lärm muss man auf der Haut spüren.","Wer kann, soll ins Stadion kommen. Die anderen grüße ich herzlich."],"fx":{"fans":3}},
+   {"tone":"ruhig","say":["Neue Zuschauer aus aller Welt sind gut für den Verein.","Das ist eine Ergänzung, kein Ersatz. So sieht es auch der Vorstand."],"fx":{"board":2}},
+   {"tone":"mahnung","say":["Ein Stadion lebt von echten Menschen. Das dürfen wir nicht vergessen.","Bilder auf einer Brille singen nicht."],"fx":{"fans":1}},
+   {"tone":"witz","say":["Ich habe es probiert. Mir wurde schwindelig, bevor angepfiffen war.","Virtuelle Fans pfeifen nicht. Das hat Vorteile."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e30_gesundheitsdaten",
+  "topic": "training",
+  "phase": "any",
+  "weight": 0.2,
+  "when": {"years":[2027,2100]},
+  "ask": ["Sensoren messen Schlaf, Puls und Belastung Ihrer Spieler rund um die Uhr. Wo ist die Grenze?","Gehören die Gesundheitsdaten dem Spieler oder dem Verein?","Wie viel wissen Sie über das Privatleben Ihrer Spieler durch die Daten?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir nutzen nur, was der Spieler freigibt. Das ist so vereinbart.","Die Daten helfen, Verletzungen zu vermeiden. Dafür sind sie da."],"fx":{"board":1,"team":1}},
+   {"tone":"mahnung","say":["Ein Spieler muss auch abschalten dürfen. Ohne Sensor am Handgelenk.","Vertrauen ist wichtiger als jede Messung."],"fx":{"team":2}},
+   {"tone":"stolz","say":["Unsere Verletzungsquote ist die niedrigste der Liga. Das hat Gründe.","Wir arbeiten so modern wie kaum ein Verein. Die Spieler wissen das."],"fx":{"team":1,"board":1}},
+   {"tone":"witz","say":["Ich weiß, wer wann schläft. Leider nicht, wer wann trainiert.","Mein Sensor sagt, ich bin gestresst. Danke, das wusste ich."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e30_spielerstreik",
+  "topic": "belastung",
+  "phase": "any",
+  "weight": 0.18,
+  "when": {"years":[2027,2100]},
+  "ask": ["Die Spielergewerkschaft droht wegen der vielen Spiele mit Streik. Verstehen Sie das?","Zu viele Spiele, zu wenig Pause: Ist die Belastung noch zu verantworten?","Wo liegt für Sie die Grenze bei der Zahl der Spiele?"],
+  "answers": [
+   {"tone":"mahnung","say":["Die Spieler haben recht. Irgendwann bricht der Körper.","Wer immer mehr Spiele will, bekommt immer schlechteren Fußball."],"fx":{"team":2}},
+   {"tone":"ruhig","say":["Wir steuern die Belastung selbst. Mit Rotation und Ruhetagen.","Darüber müssen die Verbände reden. Ich plane für {gegner}."],"fx":{"board":1}},
+   {"tone":"druck","say":["Die Verbände verdienen an jedem Spiel. Die Spieler zahlen mit ihrer Gesundheit.","Wenn sich nichts ändert, unterstütze ich die Spieler."],"fx":{"media":2,"team":1}},
+   {"tone":"witz","say":["Ich schlage vor, wir spielen nur noch gegen uns selbst. Dann gewinnen wir immer.","Mein Kalender hat keine freien Tage mehr. Selbst Weihnachten ist ein Pokalspiel."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e30_gehaltsdeckel",
+  "topic": "finanzen",
+  "phase": "any",
+  "weight": 0.18,
+  "when": {"years":[2028,2100]},
+  "ask": ["Es wird über eine Gehaltsobergrenze diskutiert. Wäre das gerecht?","Brauchen die Ligen einen Gehaltsdeckel wie in Übersee?","Sollten die Gehälter im Fußball begrenzt werden?"],
+  "answers": [
+   {"tone":"ruhig","say":["Ein Deckel könnte den Wettbewerb ausgleichen. Man sollte ihn prüfen.","Wir zahlen, was wir uns leisten können. Mit oder ohne Deckel."],"fx":{"board":2}},
+   {"tone":"mahnung","say":["Wenn nur die Reichen gewinnen, wird es langweilig.","Die Schere zwischen oben und unten ist zu groß geworden."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Bei {verein} spielt niemand nur wegen des Geldes. Ein Deckel schreckt uns nicht.","Wir gewinnen mit Ideen, nicht mit Gehältern."],"fx":{"team":2,"fans":1}},
+   {"tone":"witz","say":["Mein Gehalt ist schon gedeckelt. Vom Vorstand.","Einen Deckel? Ich hätte gern erst einmal einen Topf."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e30_ligaspiel_uebersee",
+  "topic": "wettbewerb",
+  "phase": "any",
+  "weight": 0.16,
+  "when": {"years":[2027,2100]},
+  "ask": ["Ein Ligaspiel soll künftig in Übersee ausgetragen werden. Was halten Sie davon?","Heimspiel auf einem anderen Kontinent: Kann man das den Fans zumuten?","Würden Sie ein Heimspiel in Übersee bestreiten?"],
+  "answers": [
+   {"tone":"fans","say":["Ein Heimspiel gehört nach Hause. Für unsere Fans, nicht für Werbung.","Die Dauerkarteninhaber haben ein Recht auf ihre Spiele."],"fx":{"fans":3,"board":-1}},
+   {"tone":"ruhig","say":["Das muss gut überlegt sein. Ein Spiel im Jahr wäre vielleicht denkbar.","Neue Märkte bringen Geld. Aber der Verein gehört seiner Stadt."],"fx":{"board":2}},
+   {"tone":"mahnung","say":["Wer die Liga verkauft, verliert die Menschen, die sie groß gemacht haben.","Der Jetlag kostet Punkte. Das sagt einem keiner vorher."],"fx":{"board":1}},
+   {"tone":"witz","say":["Gern, wenn {stadt} mitkommt. Alle.","Ich habe meinen Koffer noch vom letzten Trainingslager. Er ist bereit."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e30_talentdaten",
+  "topic": "jugend",
+  "phase": "any",
+  "weight": 0.2,
+  "when": {"years":[2027,2100]},
+  "ask": ["Algorithmen sollen schon bei Achtjährigen erkennen, wer Profi wird. Glauben Sie daran?","Talente werden heute früh vermessen und bewertet. Zu früh?","Wie finden Sie heute die Talente von morgen?"],
+  "answers": [
+   {"tone":"mahnung","say":["Ein Kind ist keine Datenreihe. Manche blühen erst spät auf.","Die Spätstarter fallen sonst durchs Raster. Das wäre ein großer Verlust."],"fx":{"board":1}},
+   {"tone":"ruhig","say":["Wir nutzen Daten und Augen. Beides zusammen funktioniert am besten.","Unsere Scouts gehen weiter auf die Sportplätze. Das bleibt so."],"fx":{"board":2}},
+   {"tone":"stolz","say":["Unsere Jugendabteilung findet die Besten. Wie auch immer sie das macht.","Bei {verein} hat noch jeder eine Chance bekommen, der sie verdient."],"fx":{"team":1,"fans":2}},
+   {"tone":"witz","say":["Mit acht Jahren wollte ich Feuerwehrmann werden. Kein Algorithmus hätte mich gefunden.","Das Programm hat meinen Co-Trainer bewertet. Wir reden nicht darüber."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e30_influencer",
+  "topic": "spieler",
+  "phase": "any",
+  "weight": 0.2,
+  "when": {"years":[2027,2100]},
+  "ask": ["Ihr Spieler hat mehr Follower als der Verein Mitglieder. Wer ist hier eigentlich der Star?","Spieler sind heute eigene Marken. Wie führen Sie eine Mannschaft voller Marken?","Stört Sie die Selbstvermarktung Ihrer Spieler?"],
+  "answers": [
+   {"tone":"ruhig","say":["Was sie in ihrer Freizeit machen, ist ihre Sache. Solange es im Rahmen bleibt.","Wir haben klare Regeln. Die halten alle ein."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Auf dem Platz gibt es keine Marken. Nur Mitspieler.","Wer mehr an seine Bilder denkt als an den nächsten Gegner, sitzt draußen."],"fx":{"team":2}},
+   {"tone":"stolz","say":["Der größte Star bei {verein} ist die Mannschaft. Das sehen die Spieler genauso.","Unsere Spieler werben für den Verein. Das ist gut für alle."],"fx":{"team":1,"fans":2}},
+   {"tone":"witz","say":["Ich habe zwölf Follower. Mein Co-Trainer und der Zeugwart sind dabei.","Ich habe gefragt, ob er mich auch mal erwähnt. Er denkt noch darüber nach."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e30_nettospielzeit",
+  "topic": "schiri",
+  "phase": "any",
+  "weight": 0.16,
+  "when": {"years":[2030,2100]},
+  "ask": ["Es wird über eine Nettospielzeit mit gestoppter Uhr nachgedacht. Ihre Meinung?","Soll die Uhr bei jeder Unterbrechung stehen bleiben?","Wäre gestoppte Spielzeit gerechter?"],
+  "answers": [
+   {"tone":"ruhig","say":["Das würde Zeitspiel beenden. Ich wäre offen dafür.","Man sollte es in kleinen Wettbewerben testen. Dann sehen wir weiter."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Fußball hat seinen eigenen Rhythmus. Den sollte man nicht zerstückeln.","Längere Spiele heißen mehr Belastung. Wer fragt die Spieler?"],"fx":{"team":1}},
+   {"tone":"stolz","say":["Meine Mannschaft hält ohnehin länger durch als die anderen.","Je länger der Ball rollt, desto besser für uns."],"fx":{"team":2}},
+   {"tone":"witz","say":["Dann bitte auch für meine Mittagspause.","Bei mir zu Hause läuft die Uhr auch nur, wenn der Fernseher läuft."],"fx":{"fans":2,"media":-3}}
+  ]
+ }
+]

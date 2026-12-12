@@ -11,6 +11,7 @@ import Icon, { type IconName } from '../../../components/Icon';
 import { whereLabel } from './TasksPanel';
 import type { BriefingHighlight, BriefingSituation, DifferenceGroup, SeasonBriefing } from '../../../game/seasonBriefing';
 
+import { decSep } from '../../../i18n';
 /** Foto oder ruhiger, gezeichneter Ersatz mit Themen-Symbol (Briefing-Seite und Artikel). */
 export function BriefingPhoto({ src, icon, label, className = '' }: { src: string | null; icon: string; label: string; className?: string }) {
   const [bad, setBad] = useState(false);
@@ -57,7 +58,7 @@ export function Situation({ sit, year }: { sit?: BriefingSituation; year: number
     ['Vertrauen Vorstand', `${sit.confidence} / 100`],
     ['Kontostand', formatMoneyShort(sit.balance, year)],
     ['Transferbudget', formatMoneyShort(sit.transferBudget, year)],
-    ['Kader', `${sit.squad} Spieler · Ø ${String(sit.avgAge).replace('.', ',')} Jahre`],
+    ['Kader', `${sit.squad} Spieler · Ø ${String(sit.avgAge).replace('.', decSep())} Jahre`],
     ['Ø Stärke', String(sit.avgOvr)],
   ];
   if (sit.foreigners > 0) rows.push(['Ausländer', String(sit.foreigners)]);

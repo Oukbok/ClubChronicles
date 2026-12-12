@@ -2286,7 +2286,7 @@ export interface ManagerProfile {
 }
 
 /** Trainer-Hintergrund (beeinflusst Startbedingungen leicht / rein narrativ). */
-export type ManagerBackground = 'legend' | 'ex_pro' | 'tactician' | 'rookie';
+export type ManagerBackground = 'legend' | 'ex_pro' | 'tactician' | 'youth_coach' | 'rookie' | 'outsider';
 
 /** Schwierigkeitsgrad eines neuen Spiels. */
 export type Difficulty = 'easy' | 'normal' | 'hard';

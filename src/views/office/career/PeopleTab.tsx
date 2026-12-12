@@ -14,6 +14,7 @@ import { fmtPrice, fmtStaffWage } from '../../../ui/format';
 import { ClubCell, dmy } from './parts';
 import { personOf } from '../../../game/person';
 
+import { decSep } from '../../../i18n';
 const END_DE: Record<string, string> = {
   entlassen: 'entlassen', vertragsende: 'Vertragsende', abgeworben: 'abgeworben', ruhestand: 'Ruhestand', gegangen: 'gegangen',
 };
@@ -56,7 +57,7 @@ function Coaches({ g }: { g: Game }) {
               <td className="rl-name">{e.name}</td>
               <td>{span(e.from, e.to)}</td>
               <td className="rl-num">{n ? `${e.r.w}-${e.r.d}-${e.r.l}` : '–'}{e.recFrom && <span className="car-dim"> ab {e.recFrom}</span>}</td>
-              <td className="rl-num rl-main">{n ? pointsPerGame(e.r).toFixed(2).replace('.', ',') : '–'}</td>
+              <td className="rl-num rl-main">{n ? pointsPerGame(e.r).toFixed(2).replace('.', decSep()) : '–'}</td>
               <td>{e.live ? 'im Amt' : END_DE[e.end ?? 'gegangen']}</td>
               <td className="car-dim">{[e.backed ? `${e.backed}× gestützt` : '', e.pressured ? 'auf Druck entlassen' : ''].filter(Boolean).join(' · ') || '–'}</td>
             </tr>

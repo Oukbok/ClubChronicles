@@ -14,6 +14,7 @@ import FaceThumb from '../FaceThumb';
 import { PosTag } from '../PosBadge';
 import { useFloatTip } from '../status/StatusTip';
 
+import { decSep } from '../../i18n';
 export interface Neighbour { link: LinkHarmony; p: Player; pos: Position }
 
 const BARS: [keyof LinkHarmony['parts'], string][] = [['play', 'Zusammenspiel'], ['past', 'Vergangenheit'], ['personal', 'Persönliches']];
@@ -24,7 +25,7 @@ export function boostWord(f: number): string {
   const pct = (f - 1) * 100;
   return pct >= 1.5 ? 'stärkt ihn deutlich' : pct >= 0.3 ? 'stärkt ihn leicht' : pct > -0.3 ? 'wirkt sich bei ihm kaum aus' : pct > -1.5 ? 'schwächt ihn leicht' : 'schwächt ihn deutlich';
 }
-const pctText = (f: number) => { const v = Math.round((f - 1) * 1000) / 10; return `${v > 0 ? '+' : v < 0 ? '−' : '±'}${String(Math.abs(v)).replace('.', ',')} %`; };
+const pctText = (f: number) => { const v = Math.round((f - 1) * 1000) / 10; return `${v > 0 ? '+' : v < 0 ? '−' : '±'}${String(Math.abs(v)).replace('.', decSep())} %`; };
 
 function Effect({ boost }: { boost: number }) {
   const tip = useFloatTip(() => <><b>{pctText(boost)} Stärke im Spiel</b><span>Mittel seiner Verbindungen, höchstens ±3 %.</span></>, boost, 'tax-tip');

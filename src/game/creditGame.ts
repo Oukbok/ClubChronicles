@@ -22,6 +22,7 @@ import { isHumanClub } from './humanData';
 import { clubMgmt } from './clubMgmt';
 import { personOf } from './person';
 
+import { decSep } from '../i18n';
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const mine = (g: Game) => g.clubs[g.managedClubId];
 const year = (g: Game) => yearOf(g.calendar.currentDate);
@@ -64,7 +65,7 @@ export function takeCredit(g: Game, kind: LoanKind, principal: number, years: nu
     if (p) p.chosen.transfers = Math.round(p.chosen.transfers + o.principal);
   } else if (kind === 'infra' && p) p.chosen.infra = Math.round(p.chosen.infra + o.principal);
   const f = (v: number) => formatMoney(v, y);
-  const pct = (o.annualRate * 100).toFixed(2).replace('.', ',');
+  const pct = (o.annualRate * 100).toFixed(2).replace('.', decSep());
   const text = `${info.label} über ${f(o.principal)} zu ${pct} % auf ${o.years} Jahre ${o.bullet ? '(endfällig)' : ''}`.trim();
   msg(g, 'Hausbank', `Kredit bewilligt: ${f(o.principal)}`, text,
     `${text}. Monatlich ${f(o.monthly)}${o.bullet ? ' Zinsen, die Rückzahlung folgt am Ende der Laufzeit' : ' für Zins und Tilgung'}. `
@@ -156,7 +157,7 @@ export function issueFanBond(g: Game): string {
   book(club.finances, today, -o.fee, 'other', 'Fan-Anleihe: Ausgabekosten', true);
   (club.fanAppeals ??= []).push({ season: g.season, kind: 'anleihe', ok: true, amount: o.volume });
   shiftFans(g, -1);
-  const pct = (o.rate * 100).toFixed(2).replace('.', ',');
+  const pct = (o.rate * 100).toFixed(2).replace('.', decSep());
   msg(g, 'Finanzabteilung', `Fan-Anleihe gezeichnet: ${formatMoney(o.volume, y)}`, `${pct} % Zins, ${o.years} Jahre.`,
     `Fans und Mitglieder zeichnen die Anleihe vollständig: ${formatMoney(o.volume, y)} zu ${pct} % Zins über ${o.years} Jahre. `
     + `Die Zinsen werden jährlich fällig (im Spiel monatlich gebucht), die Rückzahlung am Ende der Laufzeit. Ausgabekosten ${formatMoney(o.fee, y)}.`);

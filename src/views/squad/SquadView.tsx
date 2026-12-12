@@ -26,6 +26,7 @@ import { playablePositions } from '../../ui/positionBadges';
 import Short from '../../ui/Short';
 import { setShirtNumber } from '../../game/squads';
 import { RegistrationBox } from './RegistrationBox';
+import { decSep } from '../../i18n';
 
 // =============================================================================
 // KADER — sortierbare Kadertabelle, Kaderstruktur, Registrierung (mit Ausfällen/Frische)
@@ -120,7 +121,7 @@ export function SquadView({ g, onChange }: { g: Game; onChange?: () => void }) {
       <DashBox title="Kaderstruktur" info="kaderbedarf" icon="dashKader">
         <div className="dkpis">
           <Kpi value={Math.round(avg(all.map((x) => x.overall)))} label="Ø Stärke" />
-          <Kpi value={avg(all.map((x) => x.age)).toFixed(1)} label="Ø Alter" />
+          <Kpi value={avg(all.map((x) => x.age)).toFixed(1).replace('.', decSep())} label="Ø Alter" />
         </div>
         {GROUP_ORDER.map((k) => {
           const xs = all.filter((x) => groupOf(x) === k);

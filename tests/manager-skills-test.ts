@@ -37,14 +37,16 @@ ok(lv.angriff === RANK_CAP.start, `Start höchstens Stufe ${RANK_CAP.start} (ang
 ok(spentOf(lv) <= START_POINTS.normal, `Startpunkte eingehalten (${spentOf(lv)} von ${START_POINTS.normal})`);
 ok(spentOf(sanitizeStart({ angriff: 6, abwehr: 6, athletik: 6, taktik: 6, fuehrung: 6 }, START_POINTS.hard)) === START_POINTS.hard, `Schwer: Verteilung wird bei ${START_POINTS.hard} Punkten gekappt`);
 ok(MGR_BASE === 1 && Object.values(sanitizeStart({}, 20)).every((v) => v === 1), 'Grundstufe 1 (Wunsch Pascal 12.12.2026)');
-// Werdegang (seit 12.12.2026 alle frei): Legende/Ex-Profi/Taktik-Fuchs 4, Newcomer 3.
+// Werdegang (seit 12.12.2026 abends): sechs Stufen −5 … +20 in 5er-Schritten.
 const exb = startBonusFor('ex_pro');
-ok(exb.n === 4 && exb.area === undefined, 'Ex-Profi: 4 freie Fähigkeitspunkte');
-const b2 = startBudget({ marketing: 6 }, 2, exb);
+ok(exb.n === 15 && exb.area === undefined, 'Ex-Profi: 15 freie Fähigkeitspunkte');
+const b2 = startBudget({ marketing: 6 }, 0, { n: 6 });
 ok(b2.lv.marketing === 6 && b2.free + b2.bonus === 1, `Werdegang-Punkte frei verteilbar (${JSON.stringify(b2)})`);
-ok(startCanRaise(b2, 'abwehr', exb) && startCanRaise(b2, 'marketing', exb), 'Plus frei bis Stufe 10 (Wunsch Pascal 12.12.2026)');
+ok(startCanRaise(b2, 'abwehr', { n: 6 }) && startCanRaise(b2, 'marketing', { n: 6 }), 'Plus frei bis Stufe 10 (Wunsch Pascal 12.12.2026)');
 ok(!startCanRaise(startBudget({ marketing: 10 }, 20), 'marketing'), 'Start höchstens Stufe 10');
-ok(startBonusFor('legend').n === 4 && startBonusFor('rookie').n === 3, 'Legende 4, Newcomer 3 Punkte');
+ok(['outsider', 'rookie', 'youth_coach', 'tactician', 'ex_pro', 'legend'].map((b) => startBonusFor(b).n).join() === '-5,0,5,10,15,20', 'Werdegang −5 bis +20 in 5er-Schritten');
+const qb = startBudget({ angriff: 10, abwehr: 10 }, 20, startBonusFor('outsider'));
+ok(qb.lv.angriff + qb.lv.abwehr - 2 === 15 && qb.free === 0, `Quereinsteiger: 5 Punkte Abzug (${JSON.stringify(qb)})`);
 
 seed = 1975;
 const g: Game = createNewGame({
@@ -54,8 +56,8 @@ const g: Game = createNewGame({
 } as any);
 const st = ensureMgrSkills(g);
 ok(st.lv.angriff === 6 && st.lv.taktik === 5 && st.lv.marketing === 4 && st.lv.abwehr === 1, 'Verteilung aus dem Spielstart übernommen');
-// Ex-Profi: 4 Werdegang-Punkte + 20 freie, verteilt 5 + 4 + 3 = 12 → 12 auf dem Konto.
-ok(st.bank.length === START_POINTS.normal + 4 - 12 && st.bank.every((p) => p.rank === 'start' && !p.area), `Rest als Startpunkte auf dem Konto (${st.bank.length})`);
+// Ex-Profi: 15 Werdegang-Punkte + 20 freie, verteilt 5 + 4 + 3 = 12 → 23 auf dem Konto.
+ok(st.bank.length === START_POINTS.normal + 15 - 12 && st.bank.every((p) => p.rank === 'start' && !p.area), `Rest als Startpunkte auf dem Konto (${st.bank.length})`);
 ok(!!(g as any).humans?.h1?.skills, 'Ablage je Manager unter humans.h1.skills');
 
 // --- Wirkung je Stufe -----------------------------------------------------------------------------

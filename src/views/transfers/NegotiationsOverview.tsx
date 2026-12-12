@@ -26,6 +26,7 @@ import { incomingOffers } from '../../game/incomingOffers';
 import { loanStats } from '../../engine/loanDeal';
 import { IncomingOffersList, useOfferAnswers } from './IncomingOffers';
 
+import { decSep } from '../../i18n';
 const PHASE: Record<string, string> = { club: 'mit dem Verein', player: 'mit dem Spieler', agreed: 'Einigung' };
 
 /** Nächster Wechseltermin bzw. Ende des offenen Fensters. */
@@ -48,7 +49,7 @@ export function ClubName({ g, id }: { g: Game; id?: string }) {
   return <ClubLink id={id}>{c?.shortName ?? c?.name ?? id}</ClubLink>;
 }
 
-const note = (p: Player) => (p.seasonStats.ratedMatches ? p.seasonStats.averageRating.toFixed(2).replace('.', ',') : '–');
+const note = (p: Player) => (p.seasonStats.ratedMatches ? p.seasonStats.averageRating.toFixed(2).replace('.', decSep()) : '–');
 
 export function RunningTalksBox({ g, onOpen, onChange }: { g: Game; onOpen: (t: TransferTalk) => void; onChange: () => void }) {
   const talks = activeTalks(g).filter((t) => t.phase !== 'agreed').sort((a, b) => b.lastAction.localeCompare(a.lastAction));

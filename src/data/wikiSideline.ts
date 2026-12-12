@@ -19,7 +19,7 @@ export const SIDELINE_WIKI: WikiArticle = {
   category: 'match',
   title: 'Seitenlinie: Zurufe, Ansprache, Gespräche, Aufwärmen',
   keywords: ['zuruf', 'zurufe', 'seitenlinie', 'kontingent', 'wiederholung', 'kapitän', 'halbzeitansprache', 'kabinenansprache', 'mannschaftsteil', 'ansprache', 'kabinenpredigt', 'einzelgespräch', 'spielergespräch', 'aufwärmen', 'textmodus'],
-  body: `Alles hier gibt es nur im **Textmodus** und nur für deine Mannschaft. KI-Trainer nutzen keine Zurufe, Ansprachen oder Gespräche – simulierte Spiele rechnen ohne sie.
+  body: `**Zurufe** gibt es nur im **Textmodus** und nur für deine Mannschaft; KI-Trainer rufen nicht. Die **Halbzeitansprache** und kurze **Einzelgespräche** in der Pause hält dagegen auch jeder KI-Trainer – in jedem Spiel, auch wenn du nur simulierst (siehe unten).
 
 ## Zurufe: Kontingent und Dauer
 - Je Halbzeit hast du **${SHOUTS_PER_HALF} Zurufe** (eine Verlängerung zählt als eine Halbzeit). Nicht genutzte verfallen.

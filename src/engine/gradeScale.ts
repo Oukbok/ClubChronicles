@@ -1,3 +1,4 @@
+import { decSep } from '../i18n';
 // =============================================================================
 // Notenskala 0–10 (Wunsch Pascal 12/2026): 10 = Weltklasse-Spiel, 5 = Durchschnitt
 // (Startwert jedes Spielers), 0 = Totalausfall. Höher ist besser.
@@ -31,6 +32,6 @@ export function gradeColor(g: number): string {
 }
 
 /** Note mit einer Nachkommastelle („6,8“). */
-export const fmtGrade = (g: number): string => g.toFixed(1).replace('.', ',');
+export const fmtGrade = (g: number): string => g.toFixed(1).replace('.', decSep());
 /** Notenschnitt mit zwei Nachkommastellen („6,45“). */
-export const fmtGradeAvg = (g: number): string => g.toFixed(2).replace('.', ',');
+export const fmtGradeAvg = (g: number): string => g.toFixed(2).replace('.', decSep());

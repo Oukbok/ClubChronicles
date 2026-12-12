@@ -25,6 +25,7 @@ import { PlanFin, PlanMap, summarize } from './planModel';
 import { PlanExtras } from './PlanExtras';
 import { PlanFans } from './PlanFans';
 
+import { decSep } from '../../../i18n';
 const n0 = (v: number) => Math.round(v).toLocaleString('de-DE');
 const sign = (v: number) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(Math.round(v)).toLocaleString('de-DE');
 const cls = (v: number) => (v > 0 ? 'pos' : v < 0 ? 'neg' : '');
@@ -172,7 +173,7 @@ export function PlanPanel({ g, blocks, applied, plan, selected, extras, curExtra
         </div>
         <div className={`bc-fine ${msg || (any && s.blocker) ? 'neg' : ''}`}>{msg ?? (!any ? 'Noch ist nichts geplant.' : s.blocker
           ? `Bauen nicht möglich – siehe Prüfung: ${s.checks.find((c) => c.relevant && !c.ok)?.label ?? 'Genehmigung'}.`
-          : `Zins derzeit ${(s.rate * 100).toFixed(1).replace('.', ',')} % p. a. · Zuschauer geschätzt`)}</div>
+          : `Zins derzeit ${(s.rate * 100).toFixed(1).replace('.', decSep())} % p. a. · Zuschauer geschätzt`)}</div>
       </footer>
     </div>
   );
