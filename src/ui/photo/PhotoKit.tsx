@@ -90,7 +90,7 @@ export function EmptyStage({ src, cap, title, sub, actions = [], steps = [] }: {
     <PhotoStage src={src} cap={cap} title={title} sub={sub} className="pk-empty">
       {actions.length > 0 && (
         <div className="pk-actions">
-          {actions.map((a) => <button key={a.label} type="button" className={`b3 b3-l ${a.primary ? 'b3-primary' : 'pk-ghost'}`} onClick={a.onClick}>{a.label}</button>)}
+          {actions.map((a) => <button key={a.label} type="button" className={`b3 b3-xl ${a.primary ? 'b3-primary' : ''}`} onClick={a.onClick}>{a.label}</button>)}
         </div>
       )}
       {steps.length > 0 && (

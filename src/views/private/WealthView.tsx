@@ -40,11 +40,11 @@ export function WealthView({ g, onChange }: { g: Game; onChange: () => void }) {
         <KV k={`Sparbuch (${pctTxt(savingsRate(year))} Zins)`} v={fmtDM(st.savings)} />
         <KV k={`Aktienfonds (Vorjahr ${stockYear(year - 1) >= 0 ? '+' : ''}${pctTxt(stockYear(year - 1))})`} v={fmtDM(st.stocks)} />
         <div className="pv-toggle-row"><span>Betrag</span><Seg size="s" value={amt0} options={STEPS.map((v, i) => ({ v: i, label: fmtDM(v) }))} onChange={(v) => setAmt(Number(v))} /></div>
-        <div className="dbtnrow mt8 pv-wrap">
-          <button type="button" className="b3 b3-s" onClick={() => act(moveMoney(g, 'money', 'savings', amt))}>Aufs Sparbuch</button>
-          <button type="button" className="b3 b3-s" onClick={() => act(moveMoney(g, 'money', 'stocks', amt))}>In den Fonds</button>
-          <button type="button" className="b3 b3-s" onClick={() => act(moveMoney(g, 'savings', 'money', amt))}>Sparbuch abheben</button>
-          <button type="button" className="b3 b3-s" onClick={() => act(moveMoney(g, 'stocks', 'money', amt))}>Fonds verkaufen</button>
+        <div className="pv-money-grid">
+          <button type="button" className="b3 b3-xl" onClick={() => act(moveMoney(g, 'money', 'savings', amt))}>Aufs Sparbuch</button>
+          <button type="button" className="b3 b3-xl" onClick={() => act(moveMoney(g, 'money', 'stocks', amt))}>In den Fonds</button>
+          <button type="button" className="b3 b3-xl" onClick={() => act(moveMoney(g, 'savings', 'money', amt))}>Sparbuch abheben</button>
+          <button type="button" className="b3 b3-xl" onClick={() => act(moveMoney(g, 'stocks', 'money', amt))}>Fonds verkaufen</button>
         </div>
         <Feedback text={fb} />
         <div className="dnote">Der Fonds folgt den großen Börsen – Boom und Crash wie in der echten Zeit. Ist das Konto leer, wird erst das Sparbuch, dann der Fonds aufgelöst.</div>
@@ -64,8 +64,8 @@ export function WealthView({ g, onChange }: { g: Game; onChange: () => void }) {
 
       <DashBox title="Verein unterstützen">
         <div className="dnote">Privatgeld als Zuschuss an den Verein – keine Rückzahlung, keine Anteile. Der Vorstand rechnet es dir an (Vertrauen bis +8).</div>
-        <div className="dbtnrow mt8">
-          <button type="button" className="b3 b3-s b3-primary" disabled={st.money < amt} onClick={() => act(donateToClub(g, amt))}>{fmtDM(amt)} überweisen</button>
+        <div className="dbtnrow pv-donate">
+          <button type="button" className="b3 b3-xl b3-primary" disabled={st.money < amt} onClick={() => act(donateToClub(g, amt))}>{fmtDM(amt)} überweisen</button>
         </div>
         <KV k="Bisher gegeben" v={st.donated ? fmtDM(st.donated) : '–'} />
       </DashBox>

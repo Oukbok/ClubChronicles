@@ -84,7 +84,7 @@ export function PlotDetail({ g, club, gr, year, id, onChange, onClose, onSelect 
         <KV k="Preis" v={formatMoney(price, year, true)} strong />
         <div className="dnote">{kind.factor > 1 ? `Bebautes Land: das ${fac(kind.factor)}-Fache von Brachland gleicher Größe. ` : 'Brachland ist das günstigste Land. '}Jeder Kauf macht die übrigen Grundstücke etwas teurer.</div>
         <KV k="Fläche danach" v={`${gr.area + p.size} Parzellen (frei ${free + p.size})`} />
-        <button className="b3 b3-primary mt8" data-act="plot-buy" disabled={club.finances.balance < price} onClick={() => act(buyGroundsPlot(g, id))}>Grundstück kaufen</button>
+        <button className="b3 b3-xl b3-primary gd-act" data-act="plot-buy" disabled={club.finances.balance < price} onClick={() => act(buyGroundsPlot(g, id))}>Grundstück kaufen</button>
         {club.finances.balance < price && <div className="dnote" style={{ color: 'var(--red)' }}>Kontostand zu niedrig</div>}
         <div className="dnote">Nach dem Kauf wird das Grundstück geräumt und ist Bauland: Du kannst darauf bauen, was auf {parz(p.size)} passt.</div>
       </>}
@@ -95,7 +95,7 @@ export function PlotDetail({ g, club, gr, year, id, onChange, onClose, onSelect 
         <KV k="Fläche gesamt" v={`${areaUsed(club, gr)} / ${gr.area} belegt`} color={free <= 0 ? 'var(--orange)' : undefined} />
         {site && <>
           <KV k="Bebaut mit" v={levelOf(gr, site) ? GROUNDS_BY_KEY[site].levels[levelOf(gr, site) - 1].name : `${GROUNDS_BY_KEY[site].name} (im Bau)`} strong />
-          <button className="b3 b3-primary mt8" onClick={() => onSelect(site)}>Details öffnen</button>
+          <button className="b3 b3-xl b3-primary gd-act" onClick={() => onSelect(site)}>Details öffnen</button>
         </>}
         {!site && <>
           <div className="gp-sec">Hier kannst du bauen<InfoTip k="bauland" /></div>
