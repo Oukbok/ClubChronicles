@@ -17,7 +17,8 @@ import { CrystalStarTrophy } from '../../components/awards/CrystalStarTrophy';
 import { POS_NAME } from '../../game/press/context';
 import { juryPoints } from './galaSteps';
 
-export const fmtNote = (v: number) => v.toFixed(2).replace('.', ',');
+import { decSep } from '../../i18n';
+export const fmtNote = (v: number) => v.toFixed(2).replace('.', decSep());
 
 /** Der Kristallstern: Foto mit gezeichnetem Rückfall (components/awards/CrystalStarTrophy.tsx). */
 export function GoldenBallTrophy({ size = 180 }: { size?: number }) {

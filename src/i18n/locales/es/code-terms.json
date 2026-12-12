@@ -153,5 +153,12 @@
  "RA@pos": "ED",
  "LA@pos": "EI",
  "HS@pos": "SD",
- "MS@pos": "DC"
+ "MS@pos": "DC",
+ "Tsd.@money": "mil",
+ "Mio.@money": "millones|millón|M",
+ "Mrd.@money": "mil millones|mil M",
+ "Bio.@money": "billones|billón",
+ "DM@money": "DM|marcos",
+ "Euro@money": "euros|euro|€|EUR",
+ "von@money": "de"
 }

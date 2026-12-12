@@ -11,6 +11,7 @@ import { EXT, POSITION_GROUPS } from '../types';
 import { weightsFor } from './positions';
 import { attrCap } from './attrCaps';
 
+import { decSep } from '../i18n';
 export type EventKey =
   | 'knoten' | 'spaetzuender' | 'schub' | 'starkeSaison' | 'selbstzweifel' | 'torjaeger' | 'ladehemmung' | 'vorlagen' | 'ideenlos'
   | 'dribbler' | 'ballverluste' | 'zweikampf' | 'ueberlaufen' | 'gezuegelt' | 'luftduelle' | 'weisseWeste' | 'patzer'
@@ -91,7 +92,7 @@ export function periodOf(p: Player, club: Club | undefined, seasonY: number, rou
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const ATT = new Set(['MS', 'HS', 'LA', 'RA']);
 const WIDE_MID = new Set(['ZM', 'OM', 'LM', 'RM', 'LA', 'RA', 'HS']);
-const fmt1 = (v: number) => v.toFixed(1).replace('.', ',');
+const fmt1 = (v: number) => v.toFixed(1).replace('.', decSep());
 
 interface Cand { key: EventKey; name: string; good: boolean; chance: number; why: string; fx: (AttributeKey | [AttributeKey, number])[]; pot?: number }
 

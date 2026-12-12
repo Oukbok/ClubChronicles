@@ -15,8 +15,9 @@
 // =============================================================================
 import { roleIdx, type RoleKey, roleLabel } from './squadRoles';
 
+import { decSep } from '../i18n';
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-const grade = (x: number) => x.toFixed(1).replace('.', ',');
+const grade = (x: number) => x.toFixed(1).replace('.', decSep());
 
 export type RoleReasonKey = 'leistung' | 'konkurrenz' | 'alter' | 'entwicklung' | 'taktik' | 'neuzugang' | 'verletzung' | 'vertrauen';
 export type RoleDir = 'up' | 'down';

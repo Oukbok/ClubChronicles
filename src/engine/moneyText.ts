@@ -60,7 +60,7 @@ export interface MoneyTextOpts {
 /** Beträge in D-Mark/Euro in die Heimatwährung des genannten Jahres umrechnen (Deutschland: unverändert). */
 export function localMoneyText(text: string, year: number, opts: MoneyTextOpts = {}): string {
   if (homeCurrencyCc() === 'ger' || !/DM|D-Mark|€|Euro|EUR|euro/.test(text)) return text;
-  if (!isGerman()) return localMoneyTextEn(text, year, opts);
+  if (!isGerman()) { const spec = commaSpec(); return spec ? localMoneyTextComma(text, year, opts, spec) : localMoneyTextEn(text, year, opts); }
   const vague = (line: string) => line.replace(VAGUE, (all: string, q: string, scale: string, cur: string) => {
     const isDm = cur !== 'Euro';
     const c = currencyAt(year, `${year}-07-01`);
@@ -141,4 +141,61 @@ function localMoneyTextEn(text: string, year: number, opts: MoneyTextOpts): stri
       conv(line, at, all, a, dash, b, scale, all.startsWith('DM')))
     .replace(MONEY_EN_SUFFIX, (all: string, a: string, dash: string | undefined, b: string | undefined, scale: string | undefined, cur: string, at: number) =>
       conv(line, at, all, a, dash, b, scale, cur === 'DM' || cur === 'D-Mark' || cur.startsWith('Deutschmark')))).join('\n');
+}
+
+// -----------------------------------------------------------------------------
+// Sprachen mit Dezimalkomma (es, fr, pt …): „2,5 millones de DM“, „75 000 DM“, „4,5 M €“.
+// Wörter je Sprache aus code-terms.json: „Mio.@money“ = „millones|millón|M“ (erste Form = Ausgabe,
+// weitere werden erkannt; eine Form ohne Kleinbuchstaben gilt als Kurzform), ebenso „Tsd.@money“,
+// „Mrd.@money“, „Bio.@money“; „DM@money“, „Euro@money“ = erkannte Währungswörter; „von@money“ =
+// Bindewort zwischen Langwort ab Million und Währung („de“). Fehlt „Mio.@money“, gilt die englische Schreibweise.
+// -----------------------------------------------------------------------------
+interface CommaSpec { scale: [string, number, string[]][]; dm: string[]; eur: string[]; of: string; re: RegExp }
+let specCache: { key: string; spec: CommaSpec | null } | null = null;
+const reEsc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function commaSpec(): CommaSpec | null {
+  const mio = exactText('Mio.@money');
+  const key = `${mio}|${exactText('DM@money')}`;
+  if (specCache?.key === key) return specCache.spec;
+  let spec: CommaSpec | null = null;
+  if (mio) {
+    const forms = (k: string) => (exactText(k) ?? '').split('|').map((x) => x.trim()).filter(Boolean);
+    const scale: [string, number, string[]][] = ([['Tsd.', 1e3], ['Mio.', 1e6], ['Mrd.', 1e9], ['Bio.', 1e12]] as const)
+      .map(([k, f]) => [k, f, forms(`${k}@money`)] as [string, number, string[]]).filter((x) => x[2].length);
+    const dm = forms('DM@money').length ? forms('DM@money') : ['DM'];
+    const eur = forms('Euro@money').length ? forms('Euro@money') : ['€', 'euros', 'euro', 'EUR'];
+    const of = exactText('von@money') ?? '';
+    const num = String.raw`\d{1,3}(?:[.  \u202f]\d{3})+(?:,\d+)?|\d+(?:,\d+)?`;
+    const sc = scale.flatMap((x) => x[2]).sort((a, b) => b.length - a.length).map(reEsc).join('|');
+    const cur = [...dm, ...eur].sort((a, b) => b.length - a.length).map(reEsc).join('|');
+    const ofRe = of ? `(?:${reEsc(of)}\\s)?` : '';
+    const re = new RegExp(String.raw`(?<![\w.,])(${num})(?:(\s?[–-]\s?)(${num}))?(?:[  \u202f](${sc}))?[  \u202f]?${ofRe}(${cur})(?![\p{L}\d-])`, 'gu');
+    spec = { scale, dm, eur, of, re };
+  }
+  specCache = { key, spec };
+  return spec;
+}
+const parseComma = (s: string) => Number(s.replace(/[.  \u202f]/g, '').replace(',', '.'));
+function localMoneyTextComma(text: string, year: number, opts: MoneyTextOpts, spec: CommaSpec): string {
+  const loc = (v: number, dec: number) => v.toLocaleString('de-DE', { maximumFractionDigits: dec }); // Gebietsschema der Sprache (i18n/locale.ts)
+  return text.split('\n').map((line) => line.replace(spec.re, (all: string, a: string, dash: string | undefined, b: string | undefined, sw: string | undefined, cur: string, at: number) => {
+    const isDm = spec.dm.includes(cur);
+    let y = isDm ? opts.dmYear ?? year : year;
+    for (const m of line.slice(Math.max(0, at - 70), at).matchAll(YEAR)) y = Number(m[1]);
+    if (isDm && y > 2001) y = 2001;
+    if (!isDm && y < 1999) y = year;
+    const c = currencyAt(y, `${y}-07-01`);
+    if (c.code === (isDm ? 'DEM' : 'EUR')) return all;
+    const hit = sw ? spec.scale.find((x) => x[2].includes(sw)) : undefined;
+    const long = !!sw && /\p{Ll}/u.test(sw);
+    const f = (hit?.[1] ?? 1) * (isDm ? 1 : DM_PER_EUR) * c.perDM;
+    const lo = parseComma(a) * f, hi = b != null ? parseComma(b) * f : null;
+    const v = Math.abs(hi ?? lo);
+    const st = [...spec.scale].reverse().find((x) => v >= x[1] && (x[1] > 1e3 || hit?.[1] === 1e3));
+    const div = st?.[1] ?? 1;
+    const word = st ? (long ? st[2].find((w) => /\p{Ll}/u.test(w)) ?? st[2][0] : st[2].find((w) => !/\p{Ll}/u.test(w)) ?? st[2][0]) : '';
+    const one = (x: number) => { const y2 = sig3(x) / div; return loc(y2, div > 1 ? (Math.abs(y2) >= 100 ? 0 : Math.abs(y2) >= 10 ? 1 : 2) : Math.abs(y2) >= 100 ? 0 : 2); };
+    const joint = div >= 1e6 && /\p{Ll}/u.test(word) && spec.of ? ` ${spec.of} ` : ' ';
+    return `${one(lo)}${hi != null ? `${dash!.trim()}${one(hi)}` : ''}${word ? ` ${word}` : ''}${joint}${c.unit}`;
+  })).join('\n');
 }

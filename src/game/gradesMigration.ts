@@ -15,6 +15,7 @@ import { gradeFromSchool, gradeSumFromSchool } from '../engine/gradeScale';
 import type { PlayerStats } from '../types';
 import type { Game } from './state';
 
+import { decSep } from '../i18n';
 export const GRADE_SCALE = 10;
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -31,7 +32,7 @@ function stats(s: PlayerStats | undefined): void {
 
 /** „Notenschnitt 2,45“ in gespeicherten Begründungen umrechnen. */
 const text = (t: string | undefined): string | undefined =>
-  t?.replace(/Notenschnitt (\d+),(\d+)/g, (_, a: string, b: string) => `Notenschnitt ${gradeFromSchool(Number(`${a}.${b}`)).toFixed(2).replace('.', ',')}`);
+  t?.replace(/Notenschnitt (\d+),(\d+)/g, (_, a: string, b: string) => `Notenschnitt ${gradeFromSchool(Number(`${a}.${b}`)).toFixed(2).replace('.', decSep())}`);
 
 type Rec = Record<string, unknown>;
 

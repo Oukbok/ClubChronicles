@@ -27,6 +27,7 @@ import { fmtPrice } from '../../../ui/format';
 import { ClubCell, Face, OvEst, StarEst } from './poolParts';
 import { personOf } from '../../../game/person';
 
+import { decSep } from '../../../i18n';
 interface ClubOpt { id: string; name: string; country: string; level: number; n: number }
 
 export function YouthScoutTab({ g, onChange }: { g: Game; onChange: () => void }) {
@@ -109,7 +110,7 @@ export function YouthScoutTab({ g, onChange }: { g: Game; onChange: () => void }
             <YouthForecast t={t} />
             <div className="mt8">
               <KV k="Zurück am" v={CalendarEngine.formatDate(CalendarEngine.addDays(g.calendar.currentDate, t.days))} />
-              <KV k="Tempo" v={`ca. ${t.rate.toFixed(1).replace('.', ',')} Spieler je Woche`} info="jugendSichtung" />
+              <KV k="Tempo" v={`ca. ${t.rate.toFixed(1).replace('.', decSep())} Spieler je Woche`} info="jugendSichtung" />
             </div>
           </>
         )}

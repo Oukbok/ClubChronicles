@@ -22,6 +22,7 @@ import { SpeedButtons } from '../match/board/OptionsBox';
 import type { TextSpeed } from '../match/useTicker';
 import { attrLabel } from '../../data/attrNames';
 
+import { decSep } from '../../i18n';
 const sgn = (d: number) => (d > 0 ? `+${d}` : d < 0 ? `−${-d}` : '±0');
 const cls = (d: number) => (d > 0 ? 'up' : d < 0 ? 'down' : 'flat');
 /** Sekunden je Spieler nach Tempo. */
@@ -63,7 +64,7 @@ function Stage({ row, g }: { row: Row; g: Game }) {
   const p = row.p;
   const club = p ? g.clubs[p.clubId] : undefined;
   const s = p?.seasonStats;
-  const avg = s && s.ratedMatches ? (s.ratingSum / s.ratedMatches).toFixed(1).replace('.', ',') : null;
+  const avg = s && s.ratedMatches ? (s.ratingSum / s.ratedMatches).toFixed(1).replace('.', decSep()) : null;
   const facts = [
     `${row.r.age} Jahre`, p ? `Nr. ${p.shirtNumber}` : '',
     s ? `${s.appearances} Einsätze` : '', s ? `${s.minutesPlayed.toLocaleString('de-DE')} Minuten` : '',

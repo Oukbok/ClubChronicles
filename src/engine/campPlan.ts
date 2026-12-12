@@ -8,6 +8,7 @@ import { CampLodging, lodgingsFor } from '../data/campLodgings';
 import type { CampSeason } from '../game/winterShared';
 import { CampOutlook, campWeather, hasHall, hasTurf, lodgingAltitude } from './trainingCamp';
 
+import { decSep } from '../i18n';
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const pct = (v: number) => `${Math.round(v * 100)} %`;
@@ -61,7 +62,7 @@ export function destinationProsCons(c: ProsConsCtx): ProsCons {
   else if (w.risk >= 0.45) cons.push(`${MONTHS[month]}: ${pct(w.risk)} Ausfallrisiko${cover ? ' – Halle/Kunstrasen fangen einiges auf' : ', Plätze oft unbespielbar'}`);
   if (w.ground >= 0.8 && w.risk > 0.15) pros.push('Rasen in bestem Zustand');
   // Reise
-  const h = String(d.travelH).replace('.', ',');
+  const h = String(d.travelH).replace('.', decSep());
   if (d.transport !== 'flug' && d.travelH <= 4) pros.push(`Kurze Anreise (${CAMP_TRANSPORT_LABEL[d.transport]}, ${h} h)`);
   else if (d.transport === 'flug' && d.travelH >= 8) cons.push(`${h} h Flug${Math.abs(d.tz) >= 3 ? `, Jetlag (${d.tz > 0 ? '+' : '−'}${Math.abs(d.tz)} h)` : ''} – müde Beine bei der Rückkehr`);
   else if (Math.abs(d.tz) >= 3) cons.push(`Zeitverschiebung ${d.tz > 0 ? '+' : '−'}${Math.abs(d.tz)} h`);
@@ -134,7 +135,7 @@ export function campEffectBars(c: CampBarCtx): CampBar[] {
   const injLo = poissonQ(injN, 0.1), injHi = poissonQ(injN, 0.9);
   const net = c.income - c.cost;
   const share = c.balance > 0 ? -net / c.balance : 1;
-  const sgn = (v: number, dig = 1) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(dig).replace('.', ',')}`;
+  const sgn = (v: number, dig = 1) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(dig).replace('.', decSep())}`;
   const span = (a: string, b: string) => (a === b ? a : `${a} … ${b}`);
   const bar = (key: string, label: string, scale: (v: number) => number, v: number, vLo: number, vHi: number, text: string, hint: string, bad?: boolean): CampBar => {
     const d = scale(v), x = scale(vLo), y = scale(vHi);
@@ -152,7 +153,7 @@ export function campEffectBars(c: CampBarCtx): CampBar[] {
     bar('rest', 'Erholung', unit(1), rest, rest, rest, sgn(o.campFrische - o.travelFrische, 0),
       'Frische bei der Rückkehr (Reise, Höhe, Regeneration); steht vorher fest'),
     bar('inj', 'Verletzungsrisiko', (v) => clamp(v / 2.5, 0, 1), injN, injLo, injHi, injLo === injHi ? `${injLo}` : `${injLo} – ${injHi}`,
-      `Erwartet ${injN.toFixed(1).replace('.', ',')} Verletzte im Lager (Spanne: 8 von 10 Lagern)`, true),
+      `Erwartet ${injN.toFixed(1).replace('.', decSep())} Verletzte im Lager (Spanne: 8 von 10 Lagern)`, true),
     bar('cash', 'Kosten / Kasse', unit(0.15), share, share, share, c.balance > 0 ? (Math.abs(share) < 0.005 ? '±0 %' : `${share > 0 ? '−' : '+'}${pct(Math.abs(share))}`) : '–',
       'Saldo aus Kosten und Erlösen im Verhältnis zum Kontostand; steht vorher fest', true),
   ];

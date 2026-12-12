@@ -19,6 +19,7 @@ import { TransferBudgetWidget, WageBudgetWidget } from './BudgetWidgets';
 import { cupName } from '../../../data/competitions/overrides';
 import { recentForm } from '../../../game/clubProfile';
 
+import { decSep } from '../../../i18n';
 type Go = (s: Screen) => void;
 const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
 const COMP_LABEL = (k: 'Liga' | 'Pokal' | 'Europa') => (k === 'Pokal' ? cupName() : k === 'Liga' ? 'Liga' : 'Europapokal');
@@ -81,7 +82,7 @@ function BestWidget({ g, onGoto }: { g: Game; onGoto: Go }) {
     ? [...rated].sort((a, b) => b.seasonStats.averageRating - a.seasonStats.averageRating).slice(0, 3)
     : [...squad].sort((a, b) => b.overall - a.overall).slice(0, 3);
   const scorer = [...squad].sort((a, b) => (b.seasonStats?.goals ?? 0) - (a.seasonStats?.goals ?? 0))[0];
-  const fmtN = (v: number) => v.toFixed(2).replace('.', ',');
+  const fmtN = (v: number) => v.toFixed(2).replace('.', decSep());
   return (
     <Widget title="Unsere Besten" to="squad" onGoto={onGoto} right={byNote ? 'nach Saisonnote' : 'nach Stärke'} className="dz-best">
       {top.map((p, i) => (

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { smoothArea, smoothPath, type Pt } from '../../../ui/smoothPath';
 import RangeSeg, { effectiveRange, seasonSpan, seasonsInRange, useChartRange } from '../../../ui/RangeSeg';
 
+import { decSep } from '../../../i18n';
 /** Kopf „Historische Entwicklung“ mit Zeitraum-Wahl (Werte je Saison: ab 3 J.) und Diagramm. */
 export function RepHistory({ points, liveLast, current }: { points: { season: string; rep: number }[]; liveLast: boolean; current: string }) {
   const [range, setRange] = useChartRange('ansehen', 'max');
@@ -86,7 +87,7 @@ export function RepChart({ points, liveLast }: { points: { season: string; rep: 
       </svg>
       {hp && (
         <div className="car-tip" style={{ left: Math.min(w - 150, Math.max(0, x(hover!) - 60)), top: Math.max(0, y(hp.rep) - 52) }}>
-          <b>{hp.season}</b>{liveLast && hover === n - 1 ? ' (läuft)' : ''}<br />Ansehen {hp.rep.toFixed(1).replace('.', ',')}
+          <b>{hp.season}</b>{liveLast && hover === n - 1 ? ' (läuft)' : ''}<br />Ansehen {hp.rep.toFixed(1).replace('.', decSep())}
         </div>
       )}
     </div>

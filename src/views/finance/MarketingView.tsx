@@ -12,7 +12,7 @@ import { DashBox, DashPage, KV, Kpi } from '../../ui/DashPage';
 import { fmtDM, fmtDMfull } from '../../ui/format';
 import { SignBoxes } from '../../ui/StepBoxes';
 import { clubMgmt } from '../../game/clubMgmt';
-import { t as tt } from '../../i18n';
+import { t as tt, decSep } from '../../i18n';
 
 // =============================================================================
 // MARKETING — Werbe-Regler je Kanal, epochenabhängig (Block p11)
@@ -36,7 +36,7 @@ export function MarketingView({ g, onChange }: { g: Game; onChange: () => void }
   const mv = marketingView(g, budgets);
   const price = marketingPrice(g);
   const brandGoal = (k: MarketingGoal) => k === 'reg' || k === 'nat' || k === 'intl';
-  const fxText = (k: MarketingGoal, v: number) => (brandGoal(k) ? `+${v.toFixed(1).replace('.', ',')}` : `+${(v * 100).toFixed(1).replace('.', ',')} %`);
+  const fxText = (k: MarketingGoal, v: number) => (brandGoal(k) ? `+${v.toFixed(1).replace('.', decSep())}` : `+${(v * 100).toFixed(1).replace('.', decSep())} %`);
   const net = mv.gainYear - mv.costYear;
 
   // --- Mitgliedsbeitraege, Catering-Betriebsform, Programmhefte (Finanzsystem) ---
@@ -115,7 +115,7 @@ export function MarketingView({ g, onChange }: { g: Game; onChange: () => void }
 
       <DashBox title="Zugkraft & Empfehlung" info="werbewirkung" icon="trendUp">
         <div className="dmkt-pull" title={mv.pull.why}>
-          <span>Zugkraft des Vereins</span><b className={mv.pull.factor >= 1.07 ? 'up' : mv.pull.factor <= 0.93 ? 'down' : ''}><SignBoxes value={mv.pull.factor >= 1.2 ? 2 : mv.pull.factor >= 1.07 ? 1 : mv.pull.factor > 0.93 ? 0 : mv.pull.factor > 0.82 ? -1 : -2} title={mv.pull.word} /> {mv.pull.word} · ×{mv.pull.factor.toFixed(2).replace('.', ',')}</b>
+          <span>Zugkraft des Vereins</span><b className={mv.pull.factor >= 1.07 ? 'up' : mv.pull.factor <= 0.93 ? 'down' : ''}><SignBoxes value={mv.pull.factor >= 1.2 ? 2 : mv.pull.factor >= 1.07 ? 1 : mv.pull.factor > 0.93 ? 0 : mv.pull.factor > 0.82 ? -1 : -2} title={mv.pull.word} /> {mv.pull.word} · ×{mv.pull.factor.toFixed(2).replace('.', decSep())}</b>
           <i>{mv.pull.why}</i>
         </div>
         <div className="dnote mt8 dmkt-advice">

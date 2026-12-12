@@ -14,11 +14,12 @@ import Seg from '../../ui/Seg';
 import { fmtDM } from '../../ui/format';
 import { Feedback, useFeedback } from './parts';
 
+import { decSep } from '../../i18n';
 /** Beträge je Zeit (Verbraucherpreise), auf runde Werte. */
 const niceRound = (v: number) => { const p = Math.pow(10, Math.floor(Math.log10(v))); return Math.round(v / p) * p; };
 // Runde Beträge in der angezeigten Währung (DM bzw. Euro), intern in DM-Werten.
 const stepsFor = (year: number) => { const per = currencyAt(year).perDM; return [5000, 25000, 100000, 500000].map((v) => niceRound(v * cpi(year) * per) / per); };
-const pctTxt = (v: number) => `${(v * 100).toFixed(1).replace('.', ',')} %`;
+const pctTxt = (v: number) => `${(v * 100).toFixed(1).replace('.', decSep())} %`;
 
 export function WealthView({ g, onChange }: { g: Game; onChange: () => void }) {
   const st = ensurePrivate(g);

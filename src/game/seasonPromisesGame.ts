@@ -31,6 +31,7 @@ import type { LineupPrefs } from '../engine/lineupAI';
 import type { Game } from './state';
 import { personOf } from './person';
 
+import { decSep } from '../i18n';
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 export type SPResult = 'kept' | 'broken';
@@ -322,13 +323,13 @@ function measure(g: Game, rec: SeasonPromiseRecord, id: SeasonPromiseId): SPStat
       let ch = 0;
       for (let i = 1; i < L.ids.length; i++) ch += L.ids[i].filter((pid) => !L.ids[i - 1].includes(pid)).length;
       const avg = L.ids.length > 1 ? ch / (L.ids.length - 1) : 0;
-      return { s: L.ids.length < 4 ? 'open' : avg >= SP_LIMITS.rotation ? 'good' : 'risk', text: `Ø ${avg.toFixed(1).replace('.', ',')} Wechsel in der Startelf je Spiel.` };
+      return { s: L.ids.length < 4 ? 'open' : avg >= SP_LIMITS.rotation ? 'good' : 'risk', text: `Ø ${avg.toFixed(1).replace('.', decSep())} Wechsel in der Startelf je Spiel.` };
     }
     case 'disziplin': {
       const L = ownLeagueLineups(g, me);
       const mine = L.ids.length ? L.cards.y / L.ids.length : 0;
       const avg = L.teamMatches ? L.leagueY / L.teamMatches : 0;
-      const txt = `${L.cards.r} Platzverweise, Ø ${mine.toFixed(1).replace('.', ',')} Gelbe (Liga ${avg.toFixed(1).replace('.', ',')}).`;
+      const txt = `${L.cards.r} Platzverweise, Ø ${mine.toFixed(1).replace('.', decSep())} Gelbe (Liga ${avg.toFixed(1).replace('.', decSep())}).`;
       if (L.cards.r > SP_LIMITS.reds) return { s: 'broken', text: txt };
       return { s: L.ids.length < 4 ? 'open' : mine <= avg ? 'good' : 'risk', text: txt };
     }

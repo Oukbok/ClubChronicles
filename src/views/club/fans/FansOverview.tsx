@@ -19,6 +19,7 @@ import type { PressMotif } from '../../../data/pressPhotos';
 import { avg, ownLeagueMatches, resultFor } from '../../shared';
 import { rivalLabel } from './RivalryTab';
 
+import { decSep } from '../../../i18n';
 type FansTab = 'overview' | 'rivals' | 'scene';
 const HOME_CARDS = 6;
 const HOME_MOTIFS: PressMotif[] = ['torjubel', 'fans', 'stadion', 'zweikampf', 'torschuss', 'kopfball'];
@@ -139,7 +140,7 @@ function Members({ g, year }: { g: Game; year: number }) {
       <div className="fo2-mem">
         <div className="fo2-mem-k">
           <div><b>{env.members.toLocaleString('de-DE')}</b><span>Mitglieder</span></div>
-          <div><b className="fo2-small">{`${trend >= 0 ? '+' : ''}${trend.toFixed(1).replace('.', ',')} %`}</b><span>Trend / Jahr</span></div>
+          <div><b className="fo2-small">{`${trend >= 0 ? '+' : ''}${trend.toFixed(1).replace('.', decSep())} %`}</b><span>Trend / Jahr</span></div>
         </div>
         <div className="fo2-cols">
           {cols.map((c) => (

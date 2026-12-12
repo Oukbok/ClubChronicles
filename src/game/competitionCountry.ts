@@ -41,6 +41,7 @@ import { deepGroupsOf } from '../engine/worldDeep';
 import { DEEP_NOTE, deepHistDiv, deepOptions, deepZones } from './worldDeepView';
 import { emptyLeanStats, leanCupStats, leanStats, unpackScorers, unpackStats, type LeanStats, type PackedStats } from './worldScorers';
 
+import { decSep } from '../i18n';
 export type CountryMode = 'home' | 'div' | 'world';
 export interface StatsCountry { cc: string; name: string; flag: string; mode: CountryMode; worldKey?: string; hint: string; region?: string }
 export type CSource = Source | 'data' | 'world' | 'roster';
@@ -535,7 +536,7 @@ export function countrySnapshot(g: Game, c: StatsCountry, season: string, source
         ...(lean.md && rows[0] ? [{ k: lean.live ? 'Tabellenführer' : tier2 ? 'Erster' : 'Meister', id: rows[0].clubId }] : []),
         ...(!lean.live && !tier2 && rec?.cupWinners[wk] ? [{ k: 'Pokalsieger', id: rec.cupWinners[wk] }] : []),
         ...(lean.live && prev && !tier2 ? [{ k: `Meister ${prev.season}`, id: prev.champions[wk] }] : []),
-        ...(games ? [{ k: 'Tore gesamt · Ø pro Spiel', text: `${goals} · ${(goals / games).toFixed(2).replace('.', ',')}` }] : []),
+        ...(games ? [{ k: 'Tore gesamt · Ø pro Spiel', text: `${goals} · ${(goals / games).toFixed(2).replace('.', decSep())}` }] : []),
       ],
       // Einzelstatistik wie bei der Heimatliga (Wunsch Pascal): fest aus den Kadern des Spielerpools verteilt.
       stats: !lean.md || tierN >= 3 ? emptyLeanStats() : lean.live ? leanStats(g, lean.div, season) : archivedStats(rec, `${wk}|${idx}`, () => leanStats(g, lean.div, season)),
@@ -579,7 +580,7 @@ export function countrySnapshot(g: Game, c: StatsCountry, season: string, source
         facts: [
           { k: key === 'w2' ? 'Erster' : 'Meister', id: s.table[0].clubId },
           ...(key === 'w1' && rec?.cupWinners[wk] ? [{ k: 'Pokalsieger', id: rec.cupWinners[wk] }] : []),
-          ...(games ? [{ k: 'Tore gesamt · Ø pro Spiel', text: `${goals} · ${(goals / games).toFixed(2).replace('.', ',')}` }] : []),
+          ...(games ? [{ k: 'Tore gesamt · Ø pro Spiel', text: `${goals} · ${(goals / games).toFixed(2).replace('.', decSep())}` }] : []),
         ],
         note: 'Aus dieser Saison ist die Abschlusstabelle gespeichert; Begegnungen und Spieltage gibt es für neuere Saisons.',
       };

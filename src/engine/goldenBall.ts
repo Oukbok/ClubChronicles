@@ -28,6 +28,7 @@
 import { nOf } from './textNum';
 import type { PositionGroup } from '../types';
 
+import { decSep } from '../i18n';
 export type GBTitle = 'ec' | 'cwc' | 'uefa' | 'meister' | 'pokal';
 export const GB_TITLE_LABEL: Record<GBTitle, string> = {
   ec: 'Pokal der Landesmeister', cwc: 'Pokal der Pokalsieger', uefa: 'Europa-Pokal', meister: 'Meister', pokal: 'Pokalsieger',
@@ -100,7 +101,7 @@ export function rankGoldenBall(cands: GBCandidate[], year: number, n = 10): GBSc
     .slice(0, n);
 }
 
-const fmt = (v: number) => v.toFixed(2).replace('.', ',');
+const fmt = (v: number) => v.toFixed(2).replace('.', decSep());
 
 /** Ein Satz Begründung. */
 export function gbReason(c: GBScored): string {
