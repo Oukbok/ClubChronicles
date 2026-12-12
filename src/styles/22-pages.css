@@ -69,7 +69,7 @@
 .dtable { width: 100%; border-collapse: collapse; font-size: var(--fs-l); }
 .dtable thead th {
   position: sticky; top: 0; z-index: 1;
-  background: var(--panel);
+  background: var(--thead-bg, var(--panel));
   text-align: left; font-size: var(--fs-s); font-weight: 800; color: var(--text-3);
   text-transform: uppercase; letter-spacing: 0.6px; padding: 7px 8px; border-bottom: 1px solid var(--border);
   white-space: nowrap;
