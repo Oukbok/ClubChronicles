@@ -16,11 +16,17 @@ import { loadDicts } from './catalog';
 import { installDomTranslation, refreshDom, uninstallDomTranslation } from './dom';
 import { installLocalePatch } from './locale';
 
-export type Lang = 'de' | 'en';
+export type Lang = 'de' | 'en' | 'es' | 'fr' | 'pt';
 export const LANGUAGES: { id: Lang; label: string }[] = [
   { id: 'de', label: 'Deutsch' },
   { id: 'en', label: 'English' },
+  { id: 'es', label: 'Español' },
+  { id: 'fr', label: 'Français' },
+  { id: 'pt', label: 'Português (Brasil)' },
 ];
+/** Gebietsschema je Sprache (Zahlen, Daten). */
+const NUM_LOCALE: Record<Lang, string> = { de: 'de-DE', en: 'en-GB', es: 'es-ES', fr: 'fr-FR', pt: 'pt-BR' };
+const isLang = (x: unknown): x is Lang => typeof x === 'string' && Object.prototype.hasOwnProperty.call(NUM_LOCALE, x);
 
 let lang: Lang = 'de';
 let catalog: Catalog | null = null;
@@ -29,19 +35,20 @@ const listeners = new Set<(l: Lang) => void>();
 export const getLang = (): Lang => lang;
 export const isGerman = () => lang === 'de';
 /** Gebietsschema für Zahlen/Daten der aktuellen Sprache. */
-export const numLocale = () => (lang === 'de' ? 'de-DE' : 'en-GB');
+export const numLocale = () => NUM_LOCALE[lang];
 
-/** Systemsprache (Browser/Electron): Deutsch bei deutschem System, sonst Englisch. */
+/** Systemsprache (Browser/Electron): eine angebotene Sprache, sonst Englisch. */
 export function systemLang(): Lang {
   // Automatisierte Tests (Playwright, navigator.webdriver) starten auf Deutsch: sie suchen deutsche
   // Knopftexte. Englisch testen: Einstellung `language: 'en'` vorher in localStorage setzen.
   if (typeof navigator !== 'undefined' && navigator.webdriver) return 'de';
   const langs = typeof navigator !== 'undefined' ? (navigator.languages?.length ? navigator.languages : [navigator.language]) : [];
-  return (langs[0] ?? '').toLowerCase().startsWith('de') ? 'de' : 'en';
+  const code = (langs[0] ?? '').toLowerCase().slice(0, 2);
+  return isLang(code) ? code : 'en';
 }
 
 export function resolveLang(setting: string | undefined | null): Lang {
-  return setting === 'de' || setting === 'en' ? setting : systemLang();
+  return isLang(setting) ? setting : systemLang();
 }
 
 /** Übersetzt einen Text (ohne Treffer: Original); Werte für {0}, {1} … */

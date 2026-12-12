@@ -1,7 +1,7 @@
 // =============================================================================
 // Zahlen und Datumsangaben in der gewählten Sprache. Der Code schreibt überall
 // `toLocaleString('de-DE')`; ist eine andere Sprache aktiv, leitet dieser Aufsatz
-// 'de-DE'/'de' auf das Gebietsschema der Sprache um (Englisch: en-GB, „1,234.5“).
+// 'de-DE'/'de' auf das Gebietsschema der Sprache um (Englisch: en-GB „1,234.5“, Französisch: fr-FR …, siehe NUM_LOCALE in index.ts).
 // So bleibt der Code unverändert, und Deutsch läuft ohne den Aufsatz.
 // =============================================================================
 let current: () => string = () => 'de-DE';

@@ -4208,7 +4208,6 @@
  "**Frisur und Bart gehen mit der Zeit:** Jedes Gesicht gibt es in einer Fassung je Jahrzehnt. Bis 2029 folgt dein Bild dem laufenden Jahrzehnt, Frisur und Bart passen also immer zur Zeit.": "**Hair and beard move with the times:** every face exists in one version per decade. Up to 2029 your picture follows the current decade, so hair and beard always fit the times.",
  "**Ab 2030 wirst du älter:** Dann bleibt der Look von heute, aber das Bild folgt deinem Alter in Stufen (etwa 45, 55, 65 und 75 Jahre).": "**From 2030 you get older:** the look of today stays, but the picture follows your age in stages (around 45, 55, 65 and 75).",
  "Ein eigenes Bild bleibt, wie es ist.": "Your own picture stays as it is.",
- "Der Werdegang gibt dir **Fähigkeitspunkte** zusätzlich zur Schwierigkeit: **Trainer-Legende**, **Ex-Profi** und **Taktik-Fuchs** je 4 Punkte, **Newcomer** 3 Punkte und 25 % mehr Erfahrung. Alle Punkte sind frei verteilbar. Dein Ruf hängt nicht am Werdegang: Er beginnt mit der Größe deines Vereins und entsteht danach im Spiel.": "Your background gives you **skill points** on top of the difficulty: **Coaching legend**, **Ex-professional** and **Tactical fox** 4 points each, **Newcomer** 3 points and 25 % more experience. All points can be spent freely. Your reputation doesn't depend on your background: it starts with the size of your club and grows from there in the game.",
  "**Spiel laden** und **Spiel speichern** sind ein und dasselbe Fenster, im Hauptmenü wie im Spiel (Zahnrad). Oben steht der aktuelle Stand, darunter **Eigene Spielstände**. Speichern legt einen **neuen Spielstand** an oder **überschreibt** einen vorhandenen (mit Rückfrage), Löschen fragt ebenfalls nach.": "**Load Game** and **Save Game** are one and the same window, in the main menu as in the game (cog). The current game is at the top, below it **Your saves**. Saving creates a **new save** or **overwrites** an existing one (after asking), and deleting asks too.",
  "Ironman-Stände tragen das Etikett **Ironman** und lassen sich nur löschen, nicht überschreiben.": "Ironman saves carry the label **Ironman** and can only be deleted, not overwritten.",
  "Der Laden-Knopf bleibt gesperrt und zeigt einen Ladekreis, bis das Spiel wirklich geladen ist.": "The Load button stays locked and shows a loading ring until the game has really loaded.",
@@ -4270,5 +4269,10 @@
  "Grundlagen": "Basics",
  "Match-Engine": "Match engine",
  "Jugendsystem": "Youth system",
- "Vereinsumfeld": "Club environment"
+ "Vereinsumfeld": "Club environment",
+ "Jugendtrainer": "Youth coach",
+ "Quereinsteiger": "Career changer",
+ "Abzug von den Startpunkten": "Deducted from the starting points",
+ "dafür 25 % mehr Erfahrung aus Spielen": "but 25% more experience from matches",
+ "Der Werdegang gibt dir **Fähigkeitspunkte** zusätzlich zur Schwierigkeit, in sechs Stufen zu je 5 Punkten: **Trainer-Legende** +20, **Ex-Profi** +15, **Taktik-Fuchs** +10, **Jugendtrainer** +5, **Newcomer** 0 (dafür 25 % mehr Erfahrung aus Spielen) und **Quereinsteiger** −5 (Abzug von den Startpunkten). Alle Punkte sind frei verteilbar. Dein Ruf hängt nicht am Werdegang: Er beginnt mit der Größe deines Vereins und entsteht danach im Spiel.": "Your background gives you **skill points** on top of the difficulty, in six levels of 5 points each: **Coaching legend** +20, **Ex-professional** +15, **Tactical fox** +10, **Youth coach** +5, **Newcomer** 0 (but 25% more experience from matches) and **Career changer** −5 (deducted from the starting points). All points can be spent freely. Your reputation doesn't depend on your background: it starts with the size of your club and grows from there in the game."
 }

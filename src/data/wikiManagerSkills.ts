@@ -29,10 +29,12 @@ Beim Spielstart beginnt jede Fähigkeit auf Stufe 1. Im Schritt **Fähigkeiten**
 
 | Werdegang | Fähigkeitspunkte | Wo sie gelten |
 |---|---|---|
-| Trainer-Legende | 4 | frei |
-| Ex-Profi | 4 | frei |
-| Taktik-Fuchs | 4 | frei |
-| Newcomer | 3 | frei, dazu 25 % mehr Erfahrung aus Spielen |
+| Trainer-Legende | +20 | frei |
+| Ex-Profi | +15 | frei |
+| Taktik-Fuchs | +10 | frei |
+| Jugendtrainer | +5 | frei |
+| Newcomer | 0 | dafür 25 % mehr Erfahrung aus Spielen |
+| Quereinsteiger | −5 | Abzug von den Startpunkten |
 
 Zum Start verteilst du frei bis Stufe 10. Was du nicht verteilst, bleibt auf dem Konto. Der Werdegang ändert deinen Ruf nicht: Der Ruf entsteht im Spiel (Artikel Managerkarriere).
 

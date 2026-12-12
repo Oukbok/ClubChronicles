@@ -1000,7 +1000,7 @@ Im Schritt Charakter wählst du zuerst **Mann** oder **Frau**, darunter stehen j
 - Ein eigenes Bild bleibt, wie es ist.
 
 ## Werdegang
-Der Werdegang gibt dir **Fähigkeitspunkte** zusätzlich zur Schwierigkeit: **Trainer-Legende**, **Ex-Profi** und **Taktik-Fuchs** je 4 Punkte, **Newcomer** 3 Punkte und 25 % mehr Erfahrung. Alle Punkte sind frei verteilbar. Dein Ruf hängt nicht am Werdegang: Er beginnt mit der Größe deines Vereins und entsteht danach im Spiel.
+Der Werdegang gibt dir **Fähigkeitspunkte** zusätzlich zur Schwierigkeit, in sechs Stufen zu je 5 Punkten: **Trainer-Legende** +20, **Ex-Profi** +15, **Taktik-Fuchs** +10, **Jugendtrainer** +5, **Newcomer** 0 (dafür 25 % mehr Erfahrung aus Spielen) und **Quereinsteiger** −5 (Abzug von den Startpunkten). Alle Punkte sind frei verteilbar. Dein Ruf hängt nicht am Werdegang: Er beginnt mit der Größe deines Vereins und entsteht danach im Spiel.
 
 ## Speicherstände
 - **Spiel laden** und **Spiel speichern** sind ein und dasselbe Fenster, im Hauptmenü wie im Spiel (Zahnrad). Oben steht der aktuelle Stand, darunter **Eigene Spielstände**. Speichern legt einen **neuen Spielstand** an oder **überschreibt** einen vorhandenen (mit Rückfrage), Löschen fragt ebenfalls nach.
