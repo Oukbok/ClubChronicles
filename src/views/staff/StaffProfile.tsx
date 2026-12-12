@@ -4,6 +4,7 @@
 // ihre Eignung für die besten Stellen – mit „Anbieten“ (Arbeitsmarkt) bzw.
 // „Versetzen“ (eigene Mitarbeiter).
 // =============================================================================
+import { tr } from '../../i18n';
 import { ClubByName } from '../../ui/LinkedText';
 import { ClubLink } from '../../components/club/ClubLink';
 import { openContractScreen } from '../../screens/contract/contractOpen';
@@ -69,7 +70,7 @@ export function StaffProfile({ g, m, own, role, scope, onOffer, onAct }: {
         <Fact k="Alter">{m.age} Jahre</Fact>
         <Fact k="Herkunft">{originText(m, true)}</Fact>
         {m.exPro?.clubs.length ? <Fact k="Stationen">{m.exPro.clubs.map((c, i) => <Fragment key={i}>{i ? ', ' : ''}<ClubByName g={g} name={c} /></Fragment>)}</Fact> : null}
-        {m.coach && <Fact k="Spielidee">{COACH_STYLE_LABEL[m.coach.style]} · {COACH_PHILOSOPHY_LABEL[m.coach.philosophy]}</Fact>}
+        {m.coach && <Fact k="Spielidee">{tr(COACH_STYLE_LABEL[m.coach.style])} · {tr(COACH_PHILOSOPHY_LABEL[m.coach.philosophy])}</Fact>}
         <Fact k="Arbeitgeber">{own ? 'dein Verein' : club ? <ClubLink id={club.id}>{club.name}</ClubLink> : m.clubId ? `${anyClubName(g, m.clubId)}${isAbroad(g, m.clubId) ? ' (Ausland)' : ''}` : 'vereinslos'}</Fact>
         {(own || m.clubId) && <Fact k="Vertrag bis">{m.contractEnd?.slice(0, 4) ?? '–'}</Fact>}
         <Fact k={own ? 'Gehalt' : 'Forderung'} strong>{fmtStaffWage(memberMonthlySalary(own ? m : { ...m, roleId: view, salaryFactor: demandOf(g, m, view) }, scale))}</Fact>
