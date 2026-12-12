@@ -8,6 +8,7 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
 import { closeBriefing } from './newgame-flow.mjs';
+import { installWatch, readWatch } from './theme-watch.mjs';
 
 const outDir = process.argv[2] || 'test-output/textmode';
 const prefix = process.argv[3] || 'tm';
@@ -26,6 +27,8 @@ const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push('JS-Fehler: ' + e.message));
 await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+// WATCH=dark: Darstellung Nachtholz + Kontrast-Wächter (tests/theme-watch.mjs), Funde in kontrast.txt.
+if (process.env.WATCH === 'dark') await installWatch(page);
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
 const raw = await readFile(savePath, 'utf8');
 await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
@@ -145,5 +148,6 @@ await page.click('.tm-change-btn').catch(() => {});
 await page.waitForTimeout(500);
 await shot('11_wechsel_80min');
 console.log(errors.length ? errors.join('\n') : 'Keine JS-Fehler.');
+if (process.env.WATCH === 'dark') { const { writeFile } = await import('node:fs/promises'); await writeFile(`${outDir}/kontrast.txt`, (await readWatch(page)).sort().join('\n') + '\n'); }
 await browser.close();
 server.close();

@@ -101,7 +101,7 @@ export const CAL_MONTHS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Au
 /** Zerlegt ein ISO-Datum (UTC) in Tag/Monatskürzel/Wochentag. */
 export function calParts(iso: string): { day: number; mon: string; wd: string } {
   const d = new Date(iso + 'T00:00:00Z');
-  return { day: d.getUTCDate(), mon: CAL_MONTHS[d.getUTCMonth()], wd: CAL_DAYS[d.getUTCDay()] };
+  return { day: d.getUTCDate(), mon: tr(CAL_MONTHS[d.getUTCMonth()]), wd: tr(CAL_DAYS[d.getUTCDay()]) };
 }
 
 export const WD_FULL = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];

@@ -15,6 +15,7 @@ import { isBaseLang, langName, useContentLang } from '../contentLang';
 import { LocInput } from '../LocInput';
 import { JsonBlock } from '../JsonBlock';
 import { useNavTarget } from '../nav';
+import { tr } from '../../i18n';
 import { CardSec } from './LegendCard';
 
 type P = { ds: Dataset; onChange: () => void };
@@ -45,12 +46,13 @@ function rowsOf(ds: Dataset): Row[] {
 
 function fxText(fx: Record<string, unknown>): string {
   const parts = Object.entries(fx).flatMap(([k, v]) => {
-    if (typeof v === 'number' && FX[k]) return [`${FX[k]} ${v > 0 ? '+' : ''}${v}`];
-    if (k === 'claim') return [v === 'win' ? 'Ansage: Sieg' : 'Ansage: nicht verlieren'];
-    if (k === 'rival' && v) return ['reizt den Gegner'];
+    if (typeof v === 'number' && FX[k]) return [`${tr(FX[k])} ${v > 0 ? '+' : ''}${v}`];
+    if (k === 'claim') return [tr(v === 'win' ? 'Ansage: Sieg' : 'Ansage: nicht verlieren')];
+    if (k === 'rival' && v) return [tr('reizt den Gegner')];
     return [];
   });
-  return parts.join(' · ') || 'ohne Wirkung';
+  // Teile einzeln übersetzt: die Kette „… · …“ findet das Wörterbuch nicht als Ganzes.
+  return parts.join(' · ') || tr('ohne Wirkung');
 }
 
 function QuestionCard({ ds, r, onChange, onCopy, onSelect }: P & { r: Row; onCopy: () => void; onSelect: (id: string) => void }) {

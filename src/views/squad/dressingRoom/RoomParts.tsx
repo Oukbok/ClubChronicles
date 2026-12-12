@@ -27,6 +27,7 @@ import { LineChart } from '../../../ui/LineChart';
 import RangeSeg, { effectiveRange, inRange, spanYears, useChartRange } from '../../../ui/RangeSeg';
 import { monthLogPoints } from '../../../engine/monthLog';
 import type { DressingRoomState } from '../../../engine/dressingRoom';
+import { tr } from '../../../i18n';
 
 const sign = (v: number) => (v > 0 ? `+${v}` : `${v}`);
 
@@ -66,7 +67,7 @@ export function MoodSpark({ points, today }: { points: { date: string; mood: num
   const shown = inRange(points, (p) => p.date, today, eff);
   const use = shown.length < 2 ? points.slice(-2) : shown;
   const pts = use.map((p) => ({
-    label: MON[+p.date.slice(5, 7) - 1], tip: `${MON[+p.date.slice(5, 7) - 1]} ${p.date.slice(0, 4)}`,
+    label: tr(MON[+p.date.slice(5, 7) - 1]), tip: `${tr(MON[+p.date.slice(5, 7) - 1])} ${p.date.slice(0, 4)}`,
     value: Math.round(p.mood), t: Date.parse(p.date.slice(0, 10) + 'T00:00:00Z'),
   }));
   return (

@@ -11,6 +11,7 @@ import { mkdir, writeFile, appendFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { serveDist, loadSave, probeWindow, openWindows } from './popup-probe.mjs';
 import { startNewGame, skipIntro } from './newgame-flow.mjs';
+import { installWatch, readWatch } from './theme-watch.mjs';
 
 const outDir = process.argv[2] || 'test-output/walk';
 await mkdir(outDir, { recursive: true });
@@ -22,6 +23,8 @@ const page = await browser.newPage({ viewport: { width: W, height: H } });
 const errors = [];
 page.on('pageerror', (e) => errors.push('JS-Fehler: ' + e.message));
 await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+// WATCH=dark: Darstellung Nachtholz + Kontrast-Wächter (tests/theme-watch.mjs), Funde in kontrast.txt.
+if (process.env.WATCH === 'dark') await installWatch(page);
 // Für den Durchgang wie ein echter Spieler: Erstes Training zeigen, Weiter-Sperre bei Entscheidungen an.
 await page.addInitScript((rep) => {
   window.__FM_PROMISES__ = true;
@@ -223,6 +226,7 @@ lines.push('', 'FENSTERGRÖSSEN (erstes Auftreten):', ...sizes.map((r) => `  ${r
 lines.push('', 'JS-FEHLER:', ...(errors.length ? errors.slice(0, 10) : ['  keine']));
 const txt = lines.join('\n');
 await writeFile(`${outDir}/bericht.txt`, txt);
+if (process.env.WATCH === 'dark') await writeFile(`${outDir}/kontrast.txt`, (await readWatch(page)).sort().join('\n') + '\n');
 console.log(txt);
 await browser.close();
 server.close();
