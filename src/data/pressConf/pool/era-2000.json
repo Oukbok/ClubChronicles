@@ -1,0 +1,170 @@
+[
+ {
+  "id": "e00_stadionname",
+  "topic": "stadion",
+  "phase": "any",
+  "weight": 0.22,
+  "when": {"years":[2001,2100]},
+  "ask": ["Das Stadion trägt jetzt den Namen eines Sponsors. Wie nennen Sie es?","Ein Firmenname über dem Stadion: Verkauft der Verein seine Seele?","Die Fans nennen das Stadion weiter beim alten Namen. Sie auch?"],
+  "answers": [
+   {"tone":"fans","say":["Für mich bleibt es der alte Name. Den hat die Stadt geprägt.","Die Fans haben recht. Ein Name ist mehr als ein Schild."],"fx":{"fans":3,"board":-1}},
+   {"tone":"ruhig","say":["Das Geld fließt in die Mannschaft. Das ist mir wichtiger als ein Schild.","Das ist heute überall so. Wir müssen mithalten."],"fx":{"board":2}},
+   {"tone":"witz","say":["Ich sage einfach „unser Stadion“. Damit liege ich nie falsch.","Der Name ist so lang, bis ich ihn ausgesprochen habe, ist Halbzeit."],"fx":{"fans":2,"media":-3}},
+   {"tone":"stolz","say":["Egal wie es heißt: Hier verliert {gegner} nicht gern.","Auf dem Rasen steht {verein}. Das zählt."],"fx":{"fans":2,"team":1}}
+  ]
+ },
+ {
+  "id": "e00_wettskandal",
+  "topic": "disziplin",
+  "phase": "any",
+  "weight": 0.2,
+  "when": {"years":[2004,2100]},
+  "ask": ["Ein Schiedsrichter soll Spiele für Wettbetrüger verschoben haben. Wie groß ist der Schaden?","Sportwetten und Manipulation: Ist der Fußball noch sauber?","Wie schützen Sie Ihre Spieler vor den Angeboten von Wettbetrügern?"],
+  "answers": [
+   {"tone":"mahnung","say":["Wer ein Spiel verkauft, verrät alles, wofür dieser Sport steht.","Wir schulen unsere Spieler. Jeder weiß, wen er anrufen muss."],"fx":{"board":2}},
+   {"tone":"ruhig","say":["Das sind Einzelfälle. Die Verbände greifen durch.","Ich vertraue meinen Spielern. Und den Schiedsrichtern auch."],"fx":{"board":1}},
+   {"tone":"druck","say":["Lebenslange Sperren, ohne Ausnahme. Anders lernt das niemand.","Die Wettanbieter verdienen am Fußball. Sie sollen auch für den Schutz zahlen."],"fx":{"media":2,"board":1}},
+   {"tone":"stolz","say":["Bei {verein} wird ehrlich gespielt. Dafür lege ich meine Hand ins Feuer.","Meine Mannschaft kämpft um jeden Punkt. Das sieht jeder."],"fx":{"team":1,"fans":1}}
+  ]
+ },
+ {
+  "id": "e00_fitnesstrainer",
+  "topic": "training",
+  "phase": "any",
+  "weight": 0.2,
+  "when": {"years":[2004,2014]},
+  "ask": ["Gummibänder, Fitnesscoaches aus Übersee, neue Methoden: Was übernehmen Sie davon?","Fitnesstrainer aus dem Ausland krempeln den Fußball um. Ihr Eindruck?","Brauchen Fußballer jetzt Spezialisten für jede einzelne Muskelgruppe?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir übernehmen, was funktioniert. Den Rest lassen wir weg.","Wir haben einen Athletiktrainer geholt. Die Spieler sind zufrieden."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Unsere Mannschaft ist körperlich topfit. Das sieht man in jedem Spiel.","Wir waren da früher dran als die meisten. Jetzt zahlt es sich aus."],"fx":{"team":2}},
+   {"tone":"mahnung","say":["Fußball bleibt ein Spiel mit dem Ball. Das darf man nicht vergessen.","Nicht jede neue Methode ist besser. Manche verschwinden so schnell, wie sie kamen."],"fx":{"team":1}},
+   {"tone":"witz","say":["Ich habe es mit den Gummibändern versucht. Eines hat mich getroffen.","Meine Spieler machen jetzt Yoga. Ich mache weiter Mittagsschlaf."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e00_nachwuchsreform",
+  "topic": "jugend",
+  "phase": "any",
+  "weight": 0.22,
+  "when": {"years":[2001,2012]},
+  "ask": ["Nach dem schwachen Turnier sollen alle Vereine Nachwuchsleistungszentren bauen. Zu spät?","Die Nachwuchsarbeit wird neu geordnet. Was ändert sich bei {verein}?","Kommen bald wieder mehr eigene Talente bei den Profis an?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir investieren in Trainer und Plätze. Das dauert ein paar Jahre.","Gute Ausbildung braucht Geduld. Die haben wir."],"fx":{"board":2}},
+   {"tone":"stolz","say":["Unsere Jugend ist schon jetzt die beste weit und breit.","Bei {verein} wird seit Jahren gut ausgebildet. Die anderen ziehen nach."],"fx":{"team":1,"fans":2}},
+   {"tone":"mahnung","say":["Ein Zentrum allein bringt nichts. Es braucht Trainer, die Talente sehen.","Die Talente müssen dann auch spielen dürfen. Daran hapert es."],"fx":{"board":1}},
+   {"tone":"lob","say":["Unsere Nachwuchstrainer leisten großartige Arbeit. Ich bin ihnen dankbar.","Ich sehe jede Woche Jungs, die bald bei uns anklopfen."],"fx":{"team":1,"board":1}}
+  ]
+ },
+ {
+  "id": "e00_finanzkrise",
+  "topic": "finanzen",
+  "phase": "any",
+  "weight": 0.22,
+  "when": {"years":[2008,2011]},
+  "ask": ["Die Wirtschaftskrise trifft auch die Sponsoren. Spüren Sie das?","Banken wanken, Firmen sparen: Wird der Fußball jetzt ärmer?","Wie sicher sind die Einnahmen des Vereins in dieser Wirtschaftslage?"],
+  "answers": [
+   {"tone":"ruhig","say":["Unsere Verträge laufen. Wir planen vorsichtig.","Wir haben nie über unsere Verhältnisse gelebt. Das hilft jetzt."],"fx":{"board":2}},
+   {"tone":"mahnung","say":["Manche Vereine werden schmerzhaft merken, dass Geld nicht vom Himmel fällt.","Die Gehälter sind zu schnell gestiegen. Jetzt kommt die Rechnung."],"fx":{"board":1}},
+   {"tone":"demut","say":["Viele Menschen haben gerade echte Sorgen. Fußball ist da Nebensache.","Wer seinen Arbeitsplatz verliert, kauft keine Dauerkarte. Das verstehe ich."],"fx":{"fans":2,"media":-2}},
+   {"tone":"stolz","say":["{verein} hat schon schlimmere Zeiten überstanden.","Wir bieten den Leuten neunzig Minuten Ablenkung. Das ist viel wert."],"fx":{"team":1,"fans":1}}
+  ]
+ },
+ {
+  "id": "e00_osterweiterung",
+  "topic": "spieler",
+  "phase": "any",
+  "weight": 0.18,
+  "when": {"years":[2004,2014]},
+  "ask": ["Spieler aus den neuen Ländern der Gemeinschaft drängen auf den Markt. Interessant für Sie?","Der Markt im Osten öffnet sich. Schauen Ihre Scouts dorthin?","Gibt es im Osten noch günstige Talente?"],
+  "answers": [
+   {"tone":"ruhig","say":["Unsere Scouts schauen überall hin. Wir haben ein paar Namen.","Dort gibt es hervorragende Ausbildung. Das wissen wir zu schätzen."],"fx":{"board":2}},
+   {"tone":"stolz","say":["Wir waren schon dort, als die anderen noch nicht wussten, wo das liegt.","Unser Netzwerk ist bestens aufgestellt. Sie werden sehen."],"fx":{"team":1,"board":1}},
+   {"tone":"mahnung","say":["Günstig heißt nicht gut. Die Spieler müssen auch zu uns passen.","Wir dürfen die eigene Jugend dabei nicht vergessen."],"fx":{"team":1}},
+   {"tone":"witz","say":["Ich lerne gerade Polnisch. Die ersten drei Wörter sitzen.","Mein Scout ist so viel unterwegs, ich kenne ihn nur noch von Postkarten."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e00_phantomtor",
+  "topic": "schiri",
+  "phase": "any",
+  "weight": 0.2,
+  "when": {"years":[2000,2012]},
+  "ask": ["Wieder ein Tor, das keines war. Braucht der Fußball Technik auf der Torlinie?","Ein Chip im Ball, eine Kamera im Tor: Wäre das die Lösung?","Sollen Schiedsrichter Videobilder benutzen dürfen?"],
+  "answers": [
+   {"tone":"ruhig","say":["Ich bin offen dafür. Wenn es funktioniert, warum nicht?","Hilfe für die Schiedsrichter wäre gut. Sie haben einen schweren Job."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Fußball lebt auch von Diskussionen. Das darf man nicht ganz wegnehmen.","Technik ist teuer. Was ist mit den kleinen Ligen?"],"fx":{"board":1}},
+   {"tone":"druck","say":["Es geht um Millionen. Da kann man sich keine Fehler mehr leisten.","Jedes Wohnzimmer hat die Wiederholung, nur der Schiedsrichter nicht. Absurd."],"fx":{"media":2,"team":1}},
+   {"tone":"witz","say":["Ich schlage einen Schiedsrichter auf der Torlatte vor. Mit Fernglas.","Bei mir zu Hause entscheidet die Fernbedienung. Das klappt meistens."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e00_doppelsechs",
+  "topic": "taktik",
+  "phase": "any",
+  "weight": 0.2,
+  "when": {"years":[2008,2018]},
+  "ask": ["Doppelsechs, Raute, ein Spielmacher oder keiner: Wie stellen Sie das Mittelfeld auf?","Stirbt der klassische Spielmacher aus?","Ist die Doppelsechs vor der Abwehr für Sie Pflicht?"],
+  "answers": [
+   {"tone":"ruhig","say":["Das entscheide ich je nach Gegner. Gegen {gegner} haben wir einen Plan.","Es kommt auf die Spieler an, nicht auf das System."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Wir haben die Balance gefunden. Das sieht man an den Gegentoren.","Unser Mittelfeld ist das beste der Liga. Da kann ich mir jedes System leisten."],"fx":{"team":2}},
+   {"tone":"mahnung","say":["Wer nur absichert, gewinnt keine Spiele. Es braucht auch Kreativität.","Ein Spielmacher ohne Absicherung ist ein Luxus, den sich kaum einer leistet."],"fx":{"team":1}},
+   {"tone":"witz","say":["Ich hätte gern eine Dreifachsechs. Aber dann fehlt mir der Torwart.","Die Raute habe ich ausprobiert. Meine Spieler fanden sie zu eckig."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e00_neuer_ball",
+  "topic": "ausruestung",
+  "phase": "any",
+  "weight": 0.16,
+  "when": {"years":[2002,2014],"has":["tourneyYear"]},
+  "ask": ["Der neue Turnierball flattert, klagen die Torhüter. Spielen Sie auch damit?","Der neue Ball fliegt unberechenbar. Ein Vorteil für Ihre Schützen?","Wie kommt Ihr Torwart mit dem neuen Ball zurecht?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir trainieren jeden Tag damit. Man gewöhnt sich an alles.","Der Ball ist für alle gleich. Das ist das Wichtigste."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Meine Schützen lieben ihn. Aus zwanzig Metern wird es jetzt gefährlich.","Unser Torwart hält auch den. Machen Sie sich da keine Sorgen."],"fx":{"team":2,"player":1}},
+   {"tone":"mahnung","say":["Die Torhüter haben recht. Das ist kein faires Spielgerät.","Man sollte die Torhüter vorher fragen. Nicht erst die Werbeabteilung."],"fx":{"team":1}},
+   {"tone":"witz","say":["Ich habe ihn zu Hause probiert. Er ist durch das Wohnzimmerfenster.","Der Ball hat mehr Bewegung im Spiel als manche Stürmer."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e00_jung_profi",
+  "topic": "jugend",
+  "phase": "any",
+  "weight": 0.2,
+  "when": {"years":[2005,2100]},
+  "ask": ["Sechzehnjährige bekommen Profiverträge und Berater. Geht das zu schnell?","Talente werden immer früher gehandelt. Wie schützen Sie Ihre Jugend?","Wie jung ist zu jung für den Profifußball?"],
+  "answers": [
+   {"tone":"mahnung","say":["Ein Sechzehnjähriger braucht Schule und Ruhe, kein Rampenlicht.","Zu viel Geld zu früh hat schon viele Talente kaputtgemacht."],"fx":{"board":1}},
+   {"tone":"ruhig","say":["Wir begleiten unsere Talente eng. Mit Eltern, Schule und Trainern.","Jeder Spieler ist anders. Manche sind mit siebzehn reif, manche mit zweiundzwanzig."],"fx":{"board":2}},
+   {"tone":"stolz","say":["Bei {verein} darf jeder spielen, der gut genug ist. Auch mit siebzehn.","Unsere Jungen sind bereit. Das werden sie zeigen."],"fx":{"team":1,"fans":2}},
+   {"tone":"witz","say":["Mein jüngster Spieler fragt mich nach dem Training, ob er noch Hausaufgaben machen darf.","Mit sechzehn hatte ich einen Mofaführerschein. Mehr nicht."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e00_pyrotechnik",
+  "topic": "fans",
+  "phase": "any",
+  "weight": 0.2,
+  "when": {"years":[2005,2100]},
+  "ask": ["Pyrotechnik im Block hat dem Verein wieder eine Strafe eingebracht. Ihre Meinung?","Bengalos in der Kurve: Stimmung oder Gefahr?","Wie soll der Verein mit dem Feuerwerk in der Kurve umgehen?"],
+  "answers": [
+   {"tone":"mahnung","say":["Die Strafen zahlt der Verein. Das Geld fehlt dann woanders.","Ein Bengalo brennt über tausend Grad. Das ist kein Spaß."],"fx":{"board":2}},
+   {"tone":"fans","say":["Die Kurve macht eine großartige Stimmung. Lasst uns gemeinsam reden.","Man sollte mit den Fans eine Lösung finden, statt nur zu verbieten."],"fx":{"fans":3,"board":-1}},
+   {"tone":"ruhig","say":["Das klärt der Verein mit den Fanvertretern. Ich bin Trainer.","Wir haben ein gutes Verhältnis zur Kurve. Das wird sich lösen."],"fx":{"board":1}},
+   {"tone":"witz","say":["Mir reicht das Feuer auf dem Platz. Das ist hell genug.","Ich habe nur Wunderkerzen. Und die nur an Silvester."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e00_eventpublikum",
+  "topic": "fans",
+  "phase": "any",
+  "weight": 0.18,
+  "when": {"years":[2006,2100]},
+  "ask": ["Logen, Gourmetbuffet, Eventpublikum: Verliert der Fußball seine Wurzeln?","Gehen die Leute heute noch wegen des Fußballs ins Stadion?","Die Kurve klagt über zu viel Event im Stadion. Hat sie recht?"],
+  "answers": [
+   {"tone":"fans","say":["Die Kurve ist das Herz. Ohne sie wäre das hier ein Theater.","Die treuesten Fans stehen bei jedem Wetter da. Die vergesse ich nie."],"fx":{"fans":3}},
+   {"tone":"ruhig","say":["Die Logen finanzieren den Kader. Beide Welten haben ihren Platz.","Jeder Zuschauer ist willkommen. Ob mit Schal oder Krawatte."],"fx":{"board":2}},
+   {"tone":"mahnung","say":["Man darf die Seele nicht verkaufen. Sonst bleibt nur noch die Hülle.","Wenn die Kurve schweigt, merkt man erst, was fehlt."],"fx":{"fans":1,"board":1}},
+   {"tone":"witz","say":["In der Loge gibt es Lachs. Ich bekomme in der Kabine eine Banane.","Ich gehe auch gern ins Theater. Aber nicht am Samstag."],"fx":{"fans":2,"media":-3}}
+  ]
+ }
+]
