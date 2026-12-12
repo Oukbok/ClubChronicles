@@ -13,6 +13,7 @@ import FaceThumb from '../FaceThumb';
 import PosBadge from '../PosBadge';
 import { PlayerLink } from '../playerMenu/PlayerLink';
 
+import { decSep } from '../../i18n';
 export type CountryTabKey = 'overview' | 'matches' | 'squad' | 'leagues' | 'system';
 
 export interface CountryTabProps {
@@ -64,7 +65,7 @@ export function NatRow({ g, p, rank, caps = false, line }: { g: Game; p: NatPlay
         <span className="cnx-num">{line?.apps ?? '–'}</span>
         <span className="cnx-num">{line ? line.goals : '–'}</span>
         <span className="cnx-num">{line ? line.assists : '–'}</span>
-        <span className="cnx-num">{line?.grade != null ? line.grade.toFixed(1).replace('.', ',') : '–'}</span>
+        <span className="cnx-num">{line?.grade != null ? line.grade.toFixed(1).replace('.', decSep()) : '–'}</span>
       </>}
       <b className="cnx-ov" style={{ color: vColor(p.ov) }}>{p.ov}</b>
     </div>

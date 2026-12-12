@@ -17,8 +17,9 @@ import { KV } from '../../../ui/DashPage';
 import { InfoTip } from '../../../ui/InfoTip';
 import { PlotKey, plotKey } from './PlotLayer';
 
+import { decSep } from '../../../i18n';
 const parz = (n: number) => `${n} Parzelle${n === 1 ? '' : 'n'}`;
-const fac = (f: number) => f.toString().replace('.', ',');
+const fac = (f: number) => f.toString().replace('.', decSep());
 
 interface ListProps {
   g: Game; club: Club; gr: ClubGrounds; year: number;

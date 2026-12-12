@@ -13,6 +13,7 @@ import { DashBox, DashPage } from '../../ui/DashPage';
 import { fmtDM } from '../../ui/format';
 import { Bar, Feedback, MeterRow, Steps, useFeedback } from './parts';
 
+import { decSep } from '../../i18n';
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
 export function LeisureView({ g, onChange }: { g: Game; onChange: () => void }) {
@@ -41,7 +42,7 @@ export function LeisureView({ g, onChange }: { g: Game; onChange: () => void }) 
               <div key={p.k} className="pv-plan-row">
                 <span className="pv-plan-k"><b>{p.label}</b><span className="pv-sub">{p.text}{sideNote[p.k] ?? ''}</span></span>
                 <Steps value={st.plan[p.k]} label={p.label} onChange={(v) => { setPlan(g, p.k, v); onChange(); }} />
-                <span className="pv-units">{u.toFixed(1).replace('.', ',')}</span>
+                <span className="pv-units">{u.toFixed(1).replace('.', decSep())}</span>
               </div>
             );
           })}

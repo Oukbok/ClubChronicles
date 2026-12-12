@@ -8,6 +8,7 @@ import { playerLevel } from './state';
 import { Club, CoachRecord } from '../types';
 import { Game } from './state';
 
+import { decSep } from '../i18n';
 export const emptyRecord = (): CoachRecord => ({ w: 0, d: 0, l: 0 });
 
 /** Ligaspiele des Vereins in der laufenden Saison ab `from` (exklusive `after`). */
@@ -46,7 +47,7 @@ export function pointsPerGame(r: CoachRecord): number {
 
 export function recordText(r: CoachRecord): string {
   const n = r.w + r.d + r.l;
-  return n ? `${r.w}-${r.d}-${r.l} (${pointsPerGame(r).toFixed(2).replace('.', ',')} P./Sp.)` : 'noch kein Ligaspiel';
+  return n ? `${r.w}-${r.d}-${r.l} (${pointsPerGame(r).toFixed(2).replace('.', decSep())} P./Sp.)` : 'noch kein Ligaspiel';
 }
 
 /** Saisonwechsel (vor dem Trainerkarussell): Saison zur gespeicherten Bilanz addieren, Meistertitel zählen. */
