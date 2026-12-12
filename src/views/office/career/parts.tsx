@@ -6,9 +6,10 @@ import { games, ppg } from '../../../game/managerView';
 import type { Game } from '../../../game/state';
 import type { Club } from '../../../types';
 
+import { decSep } from '../../../i18n';
 export const COMP_DE: Record<Comp, string> = { L: 'Liga', P: 'Pokal', E: 'Europa' };
 export const dmy = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
-export const ppgText = (r: WDL) => (games(r) ? ppg(r).toFixed(2).replace('.', ',') : '–');
+export const ppgText = (r: WDL) => (games(r) ? ppg(r).toFixed(2).replace('.', decSep()) : '–');
 export const wdlText = (r: WDL) => `${r[0]}-${r[1]}-${r[2]}`;
 
 export function crestOf(g: Game, id: string): Club | null {

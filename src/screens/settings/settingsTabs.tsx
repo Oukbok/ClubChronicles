@@ -48,7 +48,7 @@ function GameTab({ s, set }: P) {
           <Seg value={s.eventFrequency ?? 'normal'} options={[['wenige', 'Wenige'], ['normal', 'Normal'], ['viele', 'Viele']]} onChange={(v) => set({ eventFrequency: v })} />
         </SetRow>
         <SetRow title="Gehälter anzeigen" note="Anzeige und Eingabe in Verhandlungen. Gerechnet wird intern unverändert.">
-          <Seg value={s.wagePeriod ?? 'jahr'} options={[['jahr', 'Pro Jahr'], ['woche', 'Pro Woche']]} onChange={(v) => set({ wagePeriod: v })} />
+          <Seg value={s.wagePeriod ?? 'jahr'} options={[['jahr', 'Pro Jahr'], ['monat', 'Pro Monat'], ['woche', 'Pro Woche']]} onChange={(v) => set({ wagePeriod: v })} />
         </SetRow>
         <SetRow title="Qualifikation Hallenfinale" note="1988–2001: Schnitt (Ø Punkte je Spiel, wie damals) oder Platzierungspunkte je Turnier (Sieger 10, Zweiter 7, Dritter 5 …).">
           <Seg value={s.indoorScoring ?? 'schnitt'} options={[['schnitt', 'Schnitt'], ['platz', 'Platzierung']]} onChange={(v) => set({ indoorScoring: v })} />

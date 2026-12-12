@@ -26,7 +26,8 @@ import { fitProps } from '../../../components/lineup/FitGlow';
 import { positionSuitability } from '../../../engine/positions';
 import { gradeTone } from '../../../engine/gradeScale';
 
-export const fmtGrade = (g: number) => g.toFixed(1).replace('.', ',');
+import { decSep } from '../../../i18n';
+export const fmtGrade = (g: number) => g.toFixed(1).replace('.', decSep());
 export const gradeCls = gradeTone;
 /** Noten erst, wenn es etwas zu bewerten gibt. */
 export const gradeEarly = (sim: MatchSim) => sim.period === 1 && sim.minute < 15;

@@ -16,7 +16,9 @@ export const BG_DE: Record<ManagerBackground, { label: string; desc: string }> =
   legend: { label: 'Trainer-Legende', desc: 'Lange im Geschäft, kann von allem etwas.' },
   ex_pro: { label: 'Ex-Profi', desc: 'Selbst gespielt – guter Draht zur Mannschaft.' },
   tactician: { label: 'Taktik-Fuchs', desc: 'Analytiker mit Sinn für Details.' },
+  youth_coach: { label: 'Jugendtrainer', desc: 'Hat sich im Nachwuchs hochgearbeitet.' },
   rookie: { label: 'Newcomer', desc: 'Unbeschriebenes Blatt, lernt schneller als alle.' },
+  outsider: { label: 'Quereinsteiger', desc: 'Kommt von außen, ohne Trainerschein.' },
 };
 
 export const DIFF_DE: [Difficulty, string, string][] = [

@@ -24,7 +24,8 @@ import type { GroundKey } from './GroundsScene';
 import { InfoTip } from '../../../ui/InfoTip';
 import { clubMgmt } from '../../../game/clubMgmt';
 
-const pctS = (v: number) => `${v > 0 ? '+' : ''}${(v * 100).toFixed(1).replace('.', ',')} %`;
+import { decSep } from '../../../i18n';
+const pctS = (v: number) => `${v > 0 ? '+' : ''}${(v * 100).toFixed(1).replace('.', decSep())} %`;
 const date = (d: string) => d.split('-').reverse().join('.');
 
 interface Props { g: Game; club: Club; gr: ClubGrounds; year: number; onSelect: (k: GroundKey) => void; onChange: () => void }
@@ -91,12 +92,12 @@ function Overview({ g, club, gr, year, onChange, onSelect }: Props) {
       <div className="dnote">Kapazität {accFull.capacity.toLocaleString('de-DE')} Personen ({accFull.spaces.toLocaleString('de-DE')} Stellplätze, Bus &amp; Bahn {accFull.transit.toLocaleString('de-DE')}, Wildparken {accFull.street.toLocaleString('de-DE')}); {Math.round(loc.walk * 100)} % kommen zu Fuß. Unter 100 % droht Anreise-Chaos.</div>
 
       <div className="gp-sec">Sicherheit<InfoTip k="sicherheit" /></div>
-      <KV k="Risiko je Heimspiel" v={`${(risk * 100).toFixed(1).replace('.', ',')} % · Derby ${(riskD * 100).toFixed(1).replace('.', ',')} %`} color={riskD > 0.15 ? 'var(--orange)' : undefined} />
+      <KV k="Risiko je Heimspiel" v={`${(risk * 100).toFixed(1).replace('.', decSep())} % · Derby ${(riskD * 100).toFixed(1).replace('.', decSep())} %`} color={riskD > 0.15 ? 'var(--orange)' : undefined} />
       <KV k="Senkung durch Maßnahmen" v={`−${Math.round(riskReduction(gr, year) * 100)} %`} />
 
       <div className="gp-sec">Wirkung</div>
       {att.length ? att.map((p) => <KV key={p.label} k={`Auslastung: ${p.label}`} v={pctS(p.value)} color={p.value < 0 ? 'var(--red)' : 'var(--green)'} />) : <div className="dnote">Keine Wirkung auf die Auslastung.</div>}
-      {moodParts.map((p) => <KV key={p.label} k={`Stimmung: ${p.label}`} v={`${p.value > 0 ? '+' : ''}${p.value.toFixed(1).replace('.', ',')}`} color={p.value < 0 ? 'var(--red)' : 'var(--green)'} />)}
+      {moodParts.map((p) => <KV key={p.label} k={`Stimmung: ${p.label}`} v={`${p.value > 0 ? '+' : ''}${p.value.toFixed(1).replace('.', decSep())}`} color={p.value < 0 ? 'var(--red)' : 'var(--green)'} />)}
 
       <div className="gp-sec">Lizenzauflagen<InfoTip k="lizenzauflagen" /></div>
       {lic.map((l) => (

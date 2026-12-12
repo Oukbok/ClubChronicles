@@ -13,7 +13,8 @@ import { BeforeAfter } from './EffectBars';
 import PosBadge from '../../../components/PosBadge';
 import { tr } from '../../../i18n';
 
-const sgn = (v: number, dig = 1) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(dig).replace('.', ',')}`;
+import { decSep } from '../../../i18n';
+const sgn = (v: number, dig = 1) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(dig).replace('.', decSep())}`;
 
 export function HistoryList({ list, sel, onSel }: { list: CampHistoryEntry[]; sel: number; onSel: (i: number) => void }) {
   if (!list.length) return <Empty icon="weather">Noch kein Trainingslager absolviert.</Empty>;

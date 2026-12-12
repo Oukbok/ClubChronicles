@@ -119,7 +119,8 @@ const plain = (g: Game) => JSON.parse(JSON.stringify(g));
  * Platzkategorien von Auslandsvereinen (nur Anzeige), Briefing-/Budget-Fenster (beim Laden bewusst aus),
  * Aufstellungs-Verweise auf Spieler außerhalb des Kaders (game/tacticsRefsMigration.ts).
  */
-const LOAD_OK = [/^\.(players|youthPlayers)\.[^.]+\.persona$/, /^\.players\.[^.]+\.shirtNumber$/, /^\.players\.[^.]+\.history\.attributeSnapshots$/, /^\.clubs\.(w_|eu_)[^.]+\.stadium\.seating$/, /^\.(briefing|budget|mgmt\.[^.]+\.budget)\.pending$/];
+const LOAD_OK = [/^\.(players|youthPlayers)\.[^.]+\.persona$/, /^\.players\.[^.]+\.shirtNumber$/, /^\.players\.[^.]+\.history\.attributeSnapshots$/, /^\.clubs\.(w_|eu_)[^.]+\.stadium\.seating$/, /^\.(briefing|budget|mgmt\.[^.]+\.budget)\.pending$/,
+  /^\.humans\.[^.]+\.manager\.faceSet$/]; // Managerbild-Satz (nur Anzeige, game/loadMigrations.ts)
 function checkLoad(g: Game, when: string): void {
   const loadedG = saveAndLoad(g);
   const ref = plain(g) as Game;

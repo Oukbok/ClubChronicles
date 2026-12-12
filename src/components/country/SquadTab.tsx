@@ -13,6 +13,7 @@ import { TeamName } from '../../views/stats/competition/parts';
 import { NatRow, type CountryTabProps } from './parts';
 import { squadSeasonLines } from '../../game/nationSquadLines';
 
+import { decSep } from '../../i18n';
 export default function SquadTab({ g, c }: CountryTabProps) {
   const squad = useMemo(() => nationSquad(g, c), [g, c]);
   const more = useMemo(() => nextCandidates(g, c, squad, 12), [g, c, squad]);
@@ -47,7 +48,7 @@ export default function SquadTab({ g, c }: CountryTabProps) {
         {squad.length ? <>
           <KV k="Stärke der Nationalmannschaft" v={nat.strength != null ? <b style={{ color: vColor(nat.strength) }}>{Math.round(nat.strength)}</b> : '–'} strong />
           <KV k="Ø Stärke beste Elf" v={Math.round(avg(top11, (p) => p.ov))} />
-          <KV k="Ø Alter" v={avg(squad, (p) => p.age).toFixed(1).replace('.', ',')} />
+          <KV k="Ø Alter" v={avg(squad, (p) => p.age).toFixed(1).replace('.', decSep())} />
           <KV k="Spielen im Ausland" v={`${abroad} von ${squad.length}`} />
           <div className="dsec">Vereine mit den meisten Nationalspielern</div>
           {clubs.map(([id, n]) => <KV key={id} k={<TeamName g={g} id={id} season={g.season} size={16} />} v={n} />)}

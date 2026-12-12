@@ -397,8 +397,8 @@ export interface AppSettings {
   ratingSpeed?: 'langsam' | 'normal' | 'schnell' | 'rasant';
   /** Bewertungsrunde: nach jedem Spieler auf „Spieler vor“ warten. */
   ratingStepwise?: boolean;
-  /** Gehälter pro Jahr (Standard) oder pro Woche anzeigen und eingeben (ui/format.ts `fmtWage`). */
-  wagePeriod?: 'jahr' | 'woche';
+  /** Gehälter pro Jahr (Standard), pro Monat oder pro Woche anzeigen und eingeben (ui/format.ts `fmtWage`). */
+  wagePeriod?: 'jahr' | 'monat' | 'woche';
   /** Top-Transfers + Transferbilanz nach jedem Fensterschluss zeigen (views/transfers/window/, Standard an). */
   transferWindowShow?: boolean;
   /** Vorschau „Nächstes Spiel“ vor jedem eigenen Spiel (screens/prematch/; Standard an). */
@@ -420,7 +420,7 @@ export interface AppSettings {
   matchReport?: 'immer' | 'pokal' | 'nie';
   /** Zuletzt gewählte Spielart (Hauptknopf der Vorschau). */
   lastMatchMode?: 'sim' | 'text';
-  /** Sprache der Oberfläche ('de' | 'en'); fehlt sie, gilt die Systemsprache (src/i18n, Wahl Pascal 11.12.2026). */
+  /** Sprache der Oberfläche ('de' | 'en' | 'es' | 'fr' | 'pt'); fehlt sie, gilt die Systemsprache (src/i18n, Wahl Pascal 11.12.2026). */
   language?: string;
   /** Früher: gewählter Style. Wird ignoriert (einziger Look „Ruhig Flutlicht“, styles/30-theme.css). */
   theme?: string;

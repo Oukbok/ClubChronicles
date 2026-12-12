@@ -22,6 +22,7 @@ import { vColor } from '../../ui/format';
 import Seg, { type SegOption } from '../../ui/Seg';
 import Select from '../../ui/Select';
 
+import { decSep } from '../../i18n';
 type F = 'all' | PosGroup | 'sel';
 const FILTERS: SegOption<F>[] = [
   { v: 'all', label: 'Alle' }, { v: 'GK', label: 'TW' }, { v: 'D', label: 'Abwehr' }, { v: 'M', label: 'Mittelfeld' }, { v: 'A', label: 'Angriff' }, { v: 'sel', label: 'Aufgebot' },
@@ -101,7 +102,7 @@ export function NtSquadTab({ g, onChange }: { g: Game; onChange: () => void }) {
       <DashBox title="Dein Aufgebot" info="ntAufgebot" right={`${p.ids.length} / ${p.size}`}>
         <KV k="Für" v={p.label} />
         <KV k="Stichtag" v={fmtDay(p.date)} />
-        <KV k="Stärke" v={<><b style={{ color: vColor(pv.strength) }}>{pv.strength.toFixed(1).replace('.', ',')}</b> <span className={diff > 0 ? 'pos' : diff < 0 ? 'neg' : 'dim'}>({diff > 0 ? '+' : ''}{String(diff).replace('.', ',')} zum Vorschlag)</span></>} strong />
+        <KV k="Stärke" v={<><b style={{ color: vColor(pv.strength) }}>{pv.strength.toFixed(1).replace('.', decSep())}</b> <span className={diff > 0 ? 'pos' : diff < 0 ? 'neg' : 'dim'}>({diff > 0 ? '+' : ''}{String(diff).replace('.', decSep())} zum Vorschlag)</span></>} strong />
         <KV k="TW · Abwehr · Mittelfeld · Angriff" v={counts.join(' · ')} />
         <KV k="Stand" v={p.confirmed ? 'gemeldet' : p.touched ? 'geändert, noch nicht gemeldet' : 'Vorschlag des Co-Trainers'} />
         <div className="ntj-actions ntj-push">

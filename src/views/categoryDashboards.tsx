@@ -12,7 +12,7 @@ import { getFormation } from '../data/formations';
 import { Game } from '../game/state';
 import { Screen } from '../shell/navigation';
 import { DashBox, DashPage, Empty, KV, Kpi, Meter } from '../ui/DashPage';
-import { fmtDM, fmtDMfull, fmtDateShort, condBar, fmtRep } from '../ui/format';
+import { fmtDMfull, fmtDateShort, condBar, fmtRep, fmtStaffWageShort } from '../ui/format';
 import {
   FormDots, MatchRow, PlayerRow, avg, ownLeagueMatches, squadOf, tableRow,
 } from './shared';
@@ -155,7 +155,7 @@ export function VereinDashboard({ g, onGoto, onChange, onOpenKits }: { g: Game; 
         {onOpenKits && <div className="vd-kits"><button type="button" className="b3 b3-xl b3-wide vd-kits-btn" onClick={onOpenKits}>Trikots & Wappen gestalten</button></div>}
       </DashBox>
 
-      <DashBox title="Mitarbeiter" info="mitarbeiter" icon="staff" onClick={() => onGoto('staff')} right={`${fmtDM(staffCost)} / Monat`}>
+      <DashBox title="Mitarbeiter" info="mitarbeiter" icon="staff" onClick={() => onGoto('staff')} right={fmtStaffWageShort(staffCost)}>
         {staff.length ? staff.slice(0, 8).map((s) => (
           <div key={s.id} className="dlist-row"><span className="grow">{s.name}</span><span className="meta">{s.effect}</span></div>
         )) : <Empty icon="staff">Noch keine Mitarbeiter angestellt.</Empty>}

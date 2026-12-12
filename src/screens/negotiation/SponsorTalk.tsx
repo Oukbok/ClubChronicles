@@ -30,6 +30,7 @@ import { PositionBar } from './PositionBar';
 import { type TermRow, TermsTable } from './TermsTable';
 import { personOf } from '../../game/person';
 
+import { decSep } from '../../i18n';
 export interface SponsorReq { kind: 'sponsor'; offerId?: string; naming?: string }
 
 const BONUS_LABEL: Record<BonusKey, string> = { title: 'Meisterprämie', cup: 'Pokalprämie', euro: 'Europapokal-Prämie', survive: 'Klassenerhalt-Prämie' };
@@ -222,7 +223,7 @@ export function SponsorTalk({ g, req, onClose, onChange }: { g: Game; req: Spons
             </div>
           </div>
           {dealOffer && <Row k="Image">{IMAGE_WORD[Math.min(3, img)]}</Row>}
-          {pull != null && slotDef && <Row k={`Reichweite (${slotDef.reach === 'regional' ? 'regional' : slotDef.reach === 'national' ? 'national' : 'weltweit'})`}>{`${pull.toFixed(2).replace('.', ',')} × Schnitt`}</Row>}
+          {pull != null && slotDef && <Row k={`Reichweite (${slotDef.reach === 'regional' ? 'regional' : slotDef.reach === 'national' ? 'national' : 'weltweit'})`}>{`${pull.toFixed(2).replace('.', decSep())} × Schnitt`}</Row>}
           {v.market != null && <Row k="Marktwert der Fläche">{`≈ ${fmtDM(v.market)} / Jahr`}</Row>}
           {naming && <Row k="Stadion">{`${(club.stadium.capacity ?? 0).toLocaleString('de-DE')} Plätze`}</Row>}
           {dealOffer && <Row k="Angebot gültig bis">{CalendarEngine.formatDate(dealOffer.until)}</Row>}

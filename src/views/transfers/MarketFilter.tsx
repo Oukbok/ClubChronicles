@@ -16,6 +16,7 @@ import { placeNear, uiScale } from '../../ui/floating';
 import Select from '../../ui/Select';
 import Seg from '../../ui/Seg';
 
+import { decSep } from '../../i18n';
 export interface MarketFilter {
   name: string;
   ageMin: number; ageMax: number;
@@ -126,7 +127,7 @@ export function FilterButton({ f, onChange, pool = false, countries = [], valueS
             <label>Stärke ab<Select size="s" width={110} value={d.ovMin} onChange={(v) => set({ ovMin: Number(v) })}
               options={[0, 50, 55, 60, 65, 70, 75, 80, 85, 90].map((x) => ({ value: x, label: x ? String(x) : 'egal' }))} /></label>
             <label>Potenzial ab<Select size="s" width={110} value={d.stMin} onChange={(v) => set({ stMin: Number(v) })}
-              options={[0, 2, 2.5, 3, 3.5, 4, 4.5].map((x) => ({ value: x, label: x ? `${String(x).replace('.', ',')} Sterne` : 'egal' }))} /></label>
+              options={[0, 2, 2.5, 3, 3.5, 4, 4.5].map((x) => ({ value: x, label: x ? `${String(x).replace('.', decSep())} Sterne` : 'egal' }))} /></label>
             {valueSteps.length > 0 && <label>Marktwert bis<Select size="s" width={170} value={d.valueMax} onChange={(v) => set({ valueMax: Number(v) })}
               options={[{ value: 0, label: 'egal' }, ...valueSteps.map((x) => ({ value: x, label: fmtPrice(x) }))]} /></label>}
             {pool

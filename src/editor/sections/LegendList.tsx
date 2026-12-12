@@ -23,6 +23,7 @@ import { clubRef } from '../clubRef';
 import { BulkBar, useMarks, type BulkField } from '../BulkBar';
 import { clubAtStart, legendCountry, LegendFace, LegendFlag, starNum } from './legendBits';
 
+import { decSep } from '../../i18n';
 /** Zeilenhöhe vor der ersten Messung (records.css `.ed-rows td` 44 px) und Puffer über/unter dem Ausschnitt. */
 const ROW_H = 44;
 const OVERSCAN = 12;
@@ -52,7 +53,7 @@ const FOOT = [{ value: 'right', label: 'rechts' }, { value: 'left', label: 'link
 /** Felder der Massenänderung (Mockup 10). Sterne ziehen das Potenzial mit (`changed` in Legends.tsx). */
 function bulkFields(countries: string[]): BulkField<LegendDef>[] {
   return [
-    { key: 'stars', label: 'Sterne', num: { min: 0.5, max: 5, step: 0.5, fmt: (v) => `${String(v).replace('.', ',')} ★` }, get: (l) => (l.stars != null ? starNum(l.stars) : undefined), set: (l, v) => { l.stars = Number(v); } },
+    { key: 'stars', label: 'Sterne', num: { min: 0.5, max: 5, step: 0.5, fmt: (v) => `${String(v).replace('.', decSep())} ★` }, get: (l) => (l.stars != null ? starNum(l.stars) : undefined), set: (l, v) => { l.stars = Number(v); } },
     { key: 'height', label: 'Größe (cm)', num: { min: 150, max: 210, step: 1 }, get: (l) => l.height, set: (l, v) => { l.height = Number(v); } },
     { key: 'spawnYear', label: 'Erscheinungsjahr', num: { min: 1900, max: 2100, step: 1 }, get: (l) => l.spawnYear, set: (l, v) => { l.spawnYear = Number(v); } },
     { key: 'country', label: 'Land', options: countries.map((c) => ({ value: c, label: legendCountry(c) })), get: (l) => l.country, set: (l, v) => { l.country = String(v); } },

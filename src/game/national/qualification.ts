@@ -23,7 +23,8 @@ import { intlWindowPlan } from '../../data/intlCalendar';
 import { NATION_BY_CODE, confOf, tournamentsOfYear, wmQuota, type Conf, type TournamentDef, type TournamentKind } from '../../data/nationalTeams';
 import { KIND_CONF, KIND_SHORT, cupsStartingIn, nationsLeagueYear } from '../../data/continentalCups';
 import { addDaysISO } from '../../engine/trainingPlan';
-import { hashStr, mulberry32, simMatchGoals } from '../../engine/leagues';
+import { hashStr, mulberry32, simNationGoals } from '../../engine/leagues';
+import { natSalt } from './rngSalt';
 import { activeNations } from './pool';
 import { qualify, type NtMatch } from './tournament';
 
@@ -55,7 +56,7 @@ export interface QualCampaign {
 }
 /** Setzliste der Nationenliga je Art (Ligen nach Auf-/Abstieg der letzten Ausgabe). */
 export type NlSeed = Partial<Record<'NL' | 'NN', string[][]>>;
-interface QualState { quals?: QualCampaign[]; nlSeed?: NlSeed }
+interface QualState { quals?: QualCampaign[]; nlSeed?: NlSeed; salt?: number }
 
 const yearOf = (iso: string) => parseInt(iso.slice(0, 4), 10);
 const iso = (y: number, m: number, d: number) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
@@ -216,10 +217,10 @@ export function planCampaigns(g: Game, st: unknown, today: string, strength: () 
       const spots = spots0 - auto.length;
       if (spots <= 0) continue;
       str ??= strength();
-      const q = newCampaign(def, conf, spots, from, until, str, auto);
+      const q = newCampaign(def, conf, spots, from, until, str, auto, natSalt(S));
       if (!q) continue;
       quals.push(q); have.add(key);
-      if (from < today) backfill(q, from, today, str);
+      if (from < today) backfill(q, from, today, str, natSalt(S));
     }
   }
   // Nationenliga: Ligaphase im Herbst (Europa 1.9.–30.11., Nord-/Mittelamerika 1.9.–30.11.).
@@ -230,7 +231,7 @@ export function planCampaigns(g: Game, st: unknown, today: string, strength: () 
     if (have.has(key) || today < iso(y, 6, 1) || today >= until) continue;
     str ??= strength();
     const q = newLeague(S, kind, y, from, until, str);
-    if (q) { quals.push(q); have.add(key); if (from < today) backfill(q, from, today, str); }
+    if (q) { quals.push(q); have.add(key); if (from < today) backfill(q, from, today, str, natSalt(S)); }
   }
 }
 
@@ -243,13 +244,13 @@ function prevEnd(def: TournamentDef, hostPick: (k: TournamentKind, y: number) =>
   return null;
 }
 
-function newCampaign(def: TournamentDef, conf: Conf, spots: number, from: string, until: string, str: Map<string, number>, auto: string[] = []): QualCampaign | null {
+function newCampaign(def: TournamentDef, conf: Conf, spots: number, from: string, until: string, str: Map<string, number>, auto: string[] = [], salt = 0): QualCampaign | null {
   const y = def.year;
   const teams = activeNations(y).filter((c) => activeNations(yearOf(from)).includes(c) && confOf(NATION_BY_CODE[c], y) === conf && (def.hostQ || !def.hosts.includes(c)) && !auto.includes(c))
     .sort((a, b) => (str.get(b) ?? 0) - (str.get(a) ?? 0));
   if (teams.length <= spots) return null; // alle dabei – keine Qualifikation
   const dates = datesBetween(from, until);
-  const r = mulberry32(hashStr(`${def.kind}${def.year}|${conf}|quali`));
+  const r = mulberry32(hashStr(`${def.kind}${def.year}|${conf}|quali|${salt}`));
   const plan = conf === 'UEFA' ? UEFA_PLAN[`${def.kind} ${y}`] : undefined;
   const G = plan && teams.length >= plan.groups * 3 ? plan.groups : groupCount(teams.length, spots, dates, conf === 'CONMEBOL' && def.kind === 'WM' && y >= 1998);
   const { groups, fx } = drawGroups(teams, G, (i) => String(i + 1), r, dates);
@@ -269,7 +270,7 @@ function newLeague(S: QualState, kind: 'NL' | 'NN', y: number, from: string, unt
   let i = 0;
   for (const n of sizes) { leagues.push(order.slice(i, i + n)); i += n; }
   leagues.push(order.slice(i));
-  const r = mulberry32(hashStr(`${kind}${y}|liga`));
+  const r = mulberry32(hashStr(`${kind}${y}|liga|${natSalt(S)}`));
   const groups: QualGroup[] = [], fx: QualFix[] = [];
   leagues.forEach((l, li) => {
     if (!l.length) return;
@@ -287,17 +288,18 @@ function newLeague(S: QualState, kind: 'NL' | 'NN', y: number, from: string, unt
 // Spielen
 // -----------------------------------------------------------------------------
 function playFix(f: QualFix, date: string, S: (c: string) => number, r: () => number): void {
-  const res = simMatchGoals(S(f.a), S(f.b), r);
+  // Wie in der Endrunde: Stärke wirkt deutlich (sonst qualifizieren sich Außenseiter zu oft), mit Heimvorteil.
+  const res = simNationGoals(S(f.a), S(f.b), false, r);
   f.d = date; f.ga = res.home; f.gb = res.away;
 }
 
 /** Bisherige Spieltage einer mitten im Lauf angelegten Kampagne (Spielstart) gleich ausspielen. */
-function backfill(q: QualCampaign, from: string, today: string, str: Map<string, number>): void {
+function backfill(q: QualCampaign, from: string, today: string, str: Map<string, number>, salt: number): void {
   const total = Math.max(1, Date.parse(q.until) - Date.parse(from));
   const share = Math.max(0, Math.min(1, (Date.parse(today) - Date.parse(from)) / total));
   const maxR = Math.max(...q.fx.map((f) => f.r)) + 1;
   const upTo = Math.floor(maxR * share);
-  const r = mulberry32(hashStr(`${q.key}|vorher`));
+  const r = mulberry32(hashStr(`${q.key}|vorher|${salt}`));
   const span = Math.max(1, Math.round((Date.parse(today) - Date.parse(from)) / 864e5) - 2);
   for (const f of q.fx) if (f.r < upTo) playFix(f, addDaysISO(from, Math.floor((f.r + 0.5) / Math.max(1, upTo) * span)), (c) => str.get(c) ?? 60, r);
 }
@@ -332,7 +334,7 @@ export function finishCampaigns(st: unknown, today: string, strength: () => Map<
     const left = q.fx.filter((f) => f.ga == null);
     if (left.length) {
       str ??= strength();
-      const r = mulberry32(hashStr(`${q.key}|nachgeholt`));
+      const r = mulberry32(hashStr(`${q.key}|nachgeholt|${natSalt(st)}`));
       for (const f of left) playFix(f, q.until, (c) => str!.get(c) ?? 60, r);
     }
     finalize(S, q, () => (str ??= strength()));
@@ -362,7 +364,7 @@ function finalize(S: QualState, q: QualCampaign, str: () => Map<string, number>)
     }
     const target = q.spots - direct.length;
     const S0 = str();
-    const r = mulberry32(hashStr(`${q.key}|po`));
+    const r = mulberry32(hashStr(`${q.key}|po|${natSalt(S)}`));
     let lvl = 0;
     while (left.length > target) {
       const pairs = Math.min(left.length - target, Math.floor(left.length / 2));

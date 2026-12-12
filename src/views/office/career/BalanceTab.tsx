@@ -24,6 +24,7 @@ import { RepHistory } from './RepChart';
 import { cupName } from '../../../data/competitions/overrides';
 import { personOf } from '../../../game/person';
 
+import { decSep } from '../../../i18n';
 type Tab = 'bilanz' | 'saisons' | 'personen';
 
 function Opp({ g, o }: { g: Game; o: OppLine }) {
@@ -52,7 +53,7 @@ export function BalanceTab({ g, d, rep, onTab }: { g: Game; d: CareerData; rep: 
   const st = currentStint(g);
   const since = st.from;
   const days = Math.max(0, Math.round((Date.parse(g.calendar.currentDate) - Date.parse(since)) / 86400000));
-  const yearsText = days >= 365 ? `${(days / 365).toFixed(1).replace('.', ',')} Jahre` : `${days} Tage`;
+  const yearsText = days >= 365 ? `${(days / 365).toFixed(1).replace('.', decSep())} Jahre` : `${days} Tage`;
   const coach = headCoachNow(g);
   const mgr = personOf(g).manager?.name || 'Der Manager';
   const best = d.records[0];

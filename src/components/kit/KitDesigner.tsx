@@ -14,6 +14,7 @@ import Seg from '../../ui/Seg';
 import Select from '../../ui/Select';
 import KitImage from './KitImage';
 
+import { decSep } from '../../i18n';
 const COLORS: { key: 'primary' | 'secondary' | 'accent' | 'collar' | 'cuff' | 'sleeve'; label: string }[] = [
   { key: 'primary', label: 'Grundfarbe' },
   { key: 'secondary', label: 'Musterfarbe' },
@@ -51,7 +52,7 @@ export function randomKit(cur: KitSpec, club?: { primary: string; secondary: str
 function fmtSlider(k: KitSlider, v: number): string {
   if (k === 'count') return String(Math.round(v));
   if (k === 'angle') return `${Math.round(v)}°`;
-  return v.toFixed(2).replace('.', ',');
+  return v.toFixed(2).replace('.', decSep());
 }
 
 function Field({ label, children, dim }: { label: string; children: ReactNode; dim?: boolean }) {

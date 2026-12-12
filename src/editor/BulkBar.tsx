@@ -9,6 +9,7 @@ import { useRef, useState } from 'react';
 import Icon from '../components/Icon';
 import Select from '../ui/Select';
 
+import { decSep } from '../i18n';
 export interface BulkField<T> {
   key: string;
   label: string;
@@ -28,7 +29,7 @@ function numOpts(n: NonNullable<BulkField<unknown>['num']>, delta: boolean) {
   const hi = delta ? n.max - n.min : n.max;
   for (let v = lo; v <= hi + 1e-9 && out.length < 200; v += n.step) {
     const x = Math.round(v * 1000) / 1000;
-    out.push({ value: String(x), label: n.fmt ? n.fmt(x) : String(x).replace('.', ',') });
+    out.push({ value: String(x), label: n.fmt ? n.fmt(x) : String(x).replace('.', decSep()) });
   }
   return out;
 }

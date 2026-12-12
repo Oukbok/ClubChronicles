@@ -12,6 +12,7 @@ import { MoraleIcon, playerMorale100 } from '../../../components/status';
 import { fmtGrade, gradeCls, gradeEarly } from '../board/LineupBoard';
 import { posGroupClass } from '../../../ui/positionBadges';
 
+import { decSep } from '../../../i18n';
 const PT: [PlayerTalk, string][] = [['loben', 'Loben'], ['fordern', 'Mehr fordern'], ['beruhigen', 'Beruhigen'], ['mut', 'Mut machen']];
 const DONE: Record<PlayerTalk, string> = { loben: 'Gelobt', fordern: 'Mehr gefordert', beruhigen: 'Beruhigt', mut: 'Mut gemacht' };
 const REACT: Record<PlayerTalk, Record<'gut' | 'neutral' | 'schlecht', string>> = {
@@ -26,7 +27,7 @@ function TalkResult({ m }: { m: MPlayer }) {
   const r = m.talkRes;
   if (!r) return <span className="tm-dim">schon gesprochen</span>;
   const cls = r.res === 'gut' ? 'pos' : r.res === 'schlecht' ? 'neg' : '';
-  const pct = `${r.pct > 0 ? '+' : r.pct < 0 ? '−' : '±'}${String(Math.abs(r.pct)).replace('.', ',')} %`;
+  const pct = `${r.pct > 0 ? '+' : r.pct < 0 ? '−' : '±'}${String(Math.abs(r.pct)).replace('.', decSep())} %`;
   return (
     <span className={`tm-pt-res ${cls}`}>
       <b>{DONE[r.kind]}:</b> {REACT[r.kind][r.res]} <span className="tm-pt-pct">Leistung {pct}</span>
