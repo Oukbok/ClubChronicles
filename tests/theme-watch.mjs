@@ -3,7 +3,9 @@
 // erfasst, die der Klicktest (tests/click-all.mjs) nicht öffnet: Vorschau, Textmodus, Spielbericht,
 // Halbzeit, Auslosung, Gala …   WATCH=dark node tests/season-walk.mjs
 /** Vor page.goto aufrufen: setzt Dunkel und startet den Wächter. */
-export async function installWatch(page) {
+export async function installWatch(page, file) {
+  // Neue Funde laufend in `file` (falls der Durchgang abbricht).
+  if (file) { const { appendFileSync } = await import('node:fs'); page.on('console', (m) => { const t = m.text(); if (t.startsWith('[lc] ')) appendFileSync(file, t.slice(5) + '\n'); }); }
   await page.addInitScript(() => {
     try { const k = 'fm1980_settings'; const st = JSON.parse(localStorage.getItem(k) || '{}'); if (st.colorMode !== 'dunkel') localStorage.setItem(k, JSON.stringify({ ...st, colorMode: 'dunkel' })); } catch { /* egal */ }
     const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
@@ -44,7 +46,7 @@ export async function installWatch(page) {
         if (ratio >= (big ? 2.25 : 3)) continue;
         const cls = String(el.className).split(' ').filter(Boolean).slice(0, 2).join('.');
         const key = `${el.tagName.toLowerCase()}.${cls} ${hex(fg)} auf ${hex(bg)}`;
-        if (!window.__lc.has(key)) window.__lc.set(key, `${ratio.toFixed(2)} ${key}: ${n.nodeValue.trim().slice(0, 50)}`);
+        if (!window.__lc.has(key)) { const v = `${ratio.toFixed(2)} ${key}: ${n.nodeValue.trim().slice(0, 50)}`; window.__lc.set(key, v); console.log('[lc] ' + v); }
       }
     };
     setInterval(() => { try { scan(); } catch { /* weiter */ } }, 1500);

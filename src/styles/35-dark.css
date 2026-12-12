@@ -131,6 +131,7 @@
   --btn-bg: #fbfaf7; --btn-bg-hover: #ffffff; --btn-bg-press: #ebe8e2;
   --btn-border: #bfb9ad; --btn-border-hover: #1b2a44; --btn-text: #1f2733; --btn-text-hover: #0b1018;
   --btn-on-bg: #ffffff; --btn-on-border: #1b2a44; --btn-on-text: #1b2a44; --btn-on-shadow: inset 0 0 0 1px #1b2a44;
+  --btn-off-text: #5d6570;
   --opt-ring: rgba(27, 42, 68, 0.45); --opt-on: #1b2a44; --opt-fill: #ffffff; --opt-tick: #ffffff;
   --opt-text: #374151; --opt-text-on: #151b26;
   --seg-bg: rgba(20, 28, 40, 0.06);
@@ -152,3 +153,5 @@
 :root[data-theme="dark"] .calx-head > span { color: var(--text); }
 /* Charakter-Marken: Orange dunkler, damit Weiß lesbar bleibt. */
 :root[data-theme="dark"] { --char-bg: #a85d18; --on-signal: #14181d; }
+/* Zähler auf Navy (Textmodus-Zeitleiste): Papierfarbe wäre hier Graphit. */
+:root[data-theme="dark"] .tm-tl-n { color: var(--navy-ink); }

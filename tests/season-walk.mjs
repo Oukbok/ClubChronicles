@@ -24,7 +24,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push('JS-Fehler: ' + e.message));
 await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
 // WATCH=dark: Darstellung Nachtholz + Kontrast-Wächter (tests/theme-watch.mjs), Funde in kontrast.txt.
-if (process.env.WATCH === 'dark') await installWatch(page);
+if (process.env.WATCH === 'dark') await installWatch(page, `${outDir}/kontrast-laufend.txt`);
 // Für den Durchgang wie ein echter Spieler: Erstes Training zeigen, Weiter-Sperre bei Entscheidungen an.
 await page.addInitScript((rep) => {
   window.__FM_PROMISES__ = true;

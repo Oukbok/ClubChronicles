@@ -28,7 +28,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push('JS-Fehler: ' + e.message));
 await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
 // WATCH=dark: Darstellung Nachtholz + Kontrast-Wächter (tests/theme-watch.mjs), Funde in kontrast.txt.
-if (process.env.WATCH === 'dark') await installWatch(page);
+if (process.env.WATCH === 'dark') await installWatch(page, `${outDir}/kontrast-laufend.txt`);
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
 const raw = await readFile(savePath, 'utf8');
 await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
