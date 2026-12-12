@@ -133,7 +133,7 @@ function ItemBox({ g, club, shop, year, sel, onChange }: Props & { sel: MerchIte
   return (
     <DashBox title={d.name} info="merchArtikel" icon="merch" right={avail ? `${n0(wk)} Stück/Woche` : 'ausgelaufen'}>
       <div className="mc-item-head">
-        <MerchImage name={d.img} alt={d.name} />
+        <MerchImage name={d.img} year={year} alt={d.name} />
         <div className="mc-item-desc">
           <div>{d.desc}</div>
           <div className="dnote">Richtpreis {unitPrice(d, d.price, year)} · Einkauf {unitPrice(d, d.cost, year)}{d.model ? ` · neues Modell ${year >= 1990 ? 'jede Saison' : 'alle zwei Jahre'}` : ''}</div>
@@ -192,7 +192,7 @@ function StoreBox({ club, shop, year }: Props) {
           <KV k="Wert des Lagers" v={fmtDMfull(storeValue(shop))} />
           <KV k="Ladenhüter" v={stale ? `${n0(stale)} Stück` : 'keine'} />
         </div>
-        <MerchImage name="lager" alt="Fanartikel-Lager" icon="facilities" className="mc-img-store" />
+        <MerchImage name="lager" year={year} alt="Fanartikel-Lager" icon="facilities" className="mc-img-store" />
       </div>
       <div className="dnote mt8">Mehr Platz bringt der Ausbau des Fanshops (Verein › Vereinsgelände) und ab 1990 ein Megastore im Umfeld.</div>
     </DashBox>
