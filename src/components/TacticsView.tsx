@@ -32,6 +32,7 @@ import { opponentSpots } from './tactics/oppSpots';
 import { focusLink } from './tactics/playerInstructions';
 import { PlayerPopup } from './tactics/PlayerPopup';
 import { ShapePitch, againstSpots, type Dot } from './tactics/ShapePitch';
+import { useDelayedPlayerCard } from './playerCard/PlayerCardFloat';
 import type { FocusView, Phase } from './tactics/TacticPitch';
 import { TacticOverview } from './tactics/TacticOverview';
 import { TacticSaveLoad } from './tactics/TacticSaveLoad';
@@ -83,16 +84,16 @@ export default function TacticsView({ g, onChange }: { g: Game; onChange: () => 
   const cohesion = useMemo(() => cohesionInfo(g, myClub)?.total ?? null, [tJson, today]); // eslint-disable-line react-hooks/exhaustive-deps
   const tired = facts.firstTired ? g.players[facts.firstTired.playerId] : undefined;
 
-  // Feld links: Punkte mit Namen, gegen den Ball die Form gegen den Ball mit dünnen Linien von der Lage mit Ball
+  // Feld links: Punkte mit Namen; gegen den Ball dieselben Marker und Namen an den Plätzen der Form gegen den Ball,
+  // ohne Linien zur Lage mit Ball (Wunsch Pascal 13.12.2026). Hover zeigt die Spieler-Infokarte.
   const name = (id: string) => g.players[map[id] ?? '']?.lastName;
   const extra = (id: string) => { const p = g.players[map[id] ?? '']; return p ? { cap: t.captainId === p.id, inj: !!p.injury } : {}; };
   const dots: Dot[] = useMemo(() => {
-    if (phase === 'ball') return formation.slots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'with', pos: s.position, name: name(s.id), ...extra(s.id) }));
-    return againstSpots(t, year, formation.slots).map((s) => {
-      const o = formation.slots.find((x) => x.id === s.id)!;
-      return { id: s.id, x: s.x, y: s.y, kind: 'against', pos: s.position, from: { x: o.x, y: o.y }, ...extra(s.id) };
-    });
+    const spots = phase === 'ball' ? formation.slots : againstSpots(t, year, formation.slots);
+    return spots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'with', pos: s.position, name: name(s.id), ...extra(s.id) }));
   }, [phase, formation, tJson]); // eslint-disable-line react-hooks/exhaustive-deps
+  const hoverCard = useDelayedPlayerCard(false);
+  const hoverDot = (id: string) => hoverCard.bind(g.players[map[id] ?? '']);
   const def = defFormationOf(t);
 
   return (
@@ -123,7 +124,8 @@ export default function TacticsView({ g, onChange }: { g: Game; onChange: () => 
                 </button>))}
             </div>
           </div>
-          <ShapePitch big dots={dots} sel={player} onPick={setPlayer} className="tsp-pitch" />
+          <ShapePitch big dots={dots} sel={player} onPick={setPlayer} hover={hoverDot} className="tsp-pitch" />
+          {hoverCard.card}
           <div className="tsp-hint">Spieler anklicken: Rolle, Einzelanweisungen, Harmonie</div>
         </section>
         <InstrTiles t={t} year={year} base={base} onOpen={setInstr} set={set} />
