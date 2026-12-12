@@ -40,7 +40,7 @@
 .fxp-fsep { width: 1px; height: 26px; margin: 0 14px; background: var(--border); transform: skewX(-18deg); }
 .fxp-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 12px; }
 .fxp-table { width: 100%; }
-.fxp-table thead th { position: sticky; top: 0; z-index: 1; background: var(--panel); }
+.fxp-table thead th { position: sticky; top: 0; z-index: 1; background: var(--thead-bg, var(--panel)); }
 .fxp-table tbody td { height: 36px; padding-top: 0; padding-bottom: 0; font-size: var(--fs-l); }
 .fxp-table tr.fxp-month td { height: 30px; padding: 0 12px; background: rgba(var(--ink-rgb), .07); font-size: var(--fs-s); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-2); }
 .fxp-table tr.fxp-month td svg { vertical-align: -3px; margin-right: 12px; }
