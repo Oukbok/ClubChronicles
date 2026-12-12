@@ -69,8 +69,8 @@ export function buyWorldPlayer(g: Game, club: Club, group: PosGroup, want: { min
   const pool = g.worldPool;
   const lower = src === 'unten';
   // Anziehungskraft: Ruf als Obergrenze; von unten kommen eher Talente knapp unter dem Ideal.
-  // Aufsteiger locken im Sommer mit der neuen Liga auch Spieler über ihrem bisherigen Ruf (game/aiClubs.ts `isPromoted`).
-  const pull = (club.reputation ?? 50) + (club.promotedSeason === g.season && today.slice(5, 7) >= '05' && today.slice(5, 7) <= '09' ? 8 : 0);
+  // Aufsteiger locken in der ersten Saison mit der neuen Liga auch Spieler über ihrem bisherigen Ruf (game/aiClubs.ts `isPromoted`).
+  const pull = (club.reputation ?? 50) + (club.promotedSeason === g.season ? 8 : 0);
   const top = lower ? Math.min(want.ideal + (quality ? 2 : 0), pull + 8)
     : Math.min(want.ideal + (quality ? 4 : 1), pull + 6);
   if (!pool || top < want.min) return null;

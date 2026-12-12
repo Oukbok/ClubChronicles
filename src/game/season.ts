@@ -320,6 +320,10 @@ function startNextSeasonInner(g: Game): void {
   dropGuestClubs(g); // Gastvereine eigener Pflichtspiele (game/worldSquad.ts) – ihre Weltspieler bleiben im Pool
   // 5a) Sim → Voll für Vereine, die in die Spielerliga aufsteigen/einziehen. Der Kader entsteht aus den
   //     Weltspielern des Vereins (gleiche Namen/Jahrgänge/Stärken wie im Spielerpool), nicht neu gewürfelt.
+  // Ruf der Liga (ohne Neue): Aufsteiger ziehen mit der neuen Liga mehr an, ihr Ruf steigt mindestens bis knapp
+  // unter den der Schwächsten (sonst lockte ein Aufsteiger mit Ruf 53 keinen Erstliga-Spieler an).
+  const leagueReps = playerIds.map((id) => g.clubs[id]?.reputation).filter((r): r is number => r != null).sort((a, b) => a - b);
+  const promoRep = leagueReps.length ? leagueReps[Math.floor(leagueReps.length * 0.15)] - 4 : 0;
   for (const id of playerIds) {
     if (!g.clubs[id]) {
       const sc = g.simClubs[id];
@@ -329,6 +333,7 @@ function startNextSeasonInner(g: Game): void {
         adoptWorldYouth(g, g.clubs[id], nextStartYear); // Jugend bleibt (game/youthCarry.ts)
         adoptHead(g, g.clubs[id]); // Trainer bleibt (game/worldCoaches.ts)
         g.clubs[id].promotedSeason = newSeason; // Aufstiegssommer der KI (game/aiClubs.ts)
+        if (g.clubs[id].reputation < promoRep) g.clubs[id].reputation = promoRep;
         delete g.simClubs[id];
       }
     }
