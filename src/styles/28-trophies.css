@@ -108,3 +108,4 @@
 .tro-cab-page .tro-cats-sum { display: none; }
 .tro-cab-page .tro-listbox { grid-column: 1; grid-row: 2; }
 .tro-cab-page .tro-stage { grid-column: 2; grid-row: 1 / -1; }
+.tro-cat.active .tro-cat-n { color: inherit; border-color: currentColor; }

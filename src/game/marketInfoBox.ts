@@ -33,7 +33,7 @@ import { listOf } from './watchlist';
 import { ATTR_DE, strengthsWeaknesses } from '../components/player/shared';
 import { MON_FULL } from '../ui/format';
 import { attrLabel } from '../data/attrNames';
-import { t as tt, tx } from '../i18n';
+import { t as tt, tr, tx } from '../i18n';
 
 export type Tone = 'good' | 'mid' | 'bad' | 'unknown';
 export interface InfoTile { key: string; label: string; word: string; tone: Tone; info: string;
@@ -96,7 +96,7 @@ const MENTAL = ['leadership', 'workRate', 'aggression'] as const;
 /** Ein Attribut in Stufen – gleiche Genauigkeit wie die Charakterwerte (grob = zwei Nachbarstufen). */
 function attrTile(p: Player, key: typeof MENTAL[number], acc: CharacterAccuracy): InfoTile {
   const inf = ATTR_INFO[key];
-  const info = `${inf.text} Wirkt auf: ${inf.uses.join('; ')}.`;
+  const info = tt('{0} Wirkt auf: {1}.', tr(inf.text), inf.uses.map(tr).join('; '));
   const label = attrLabel(key);
   if (acc === 'unbekannt') return { key, label, word: 'unbekannt', tone: 'unknown', info };
   const lv = levelOf(p.attributes[key] ?? 50);
