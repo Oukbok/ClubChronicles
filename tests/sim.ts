@@ -49,6 +49,10 @@ import { MANAGER_UI, managerMatchDay } from './simManagerMatch';
 import { goalsSummary, goalsTrack } from './simGoals';
 import { campAfter, campBefore, campInit, campModeFromEnv, campSeasonReport, campSeasonStart, campSummary } from './simCamp';
 import { personOf } from '../src/game/person';
+import { readFileSync } from 'node:fs';
+import { decompressFromUTF16 } from 'lz-string';
+import { prepareLoadedGame } from '../src/game/loadMigrations';
+import { auditGame, auditStats, auditSummary } from './simAudit';
 
 const seasons = Number(process.argv[2] ?? 3);
 
@@ -62,7 +66,16 @@ const MANAGER_PROFILE = {
   style: 'balanced', background: 'tactician', avatarSeed: 'pascal-franke', faceKey: 'manager/01', startMode: 'manager', sex: 'm',
   skills: { angriff: 3, abwehr: 4, athletik: 4, taktik: 5, fuehrung: 4, jugend: 5, verhandlung: 4, marketing: 3 },
 };
-const g: Game = createNewGame({
+// LOAD=public/saves/test-2000.txt: Spielstand laden und von dort weiterspielen (Test-Vorlagen 10 Jahre weiter, 12/2026).
+function loadSaveFile(file: string): Game {
+  const raw = readFileSync(file, 'utf8');
+  const data = JSON.parse(raw.startsWith('LZ1:') ? decompressFromUTF16(raw.slice(4))! : raw);
+  const game = data.game as Game;
+  prepareLoadedGame(game);
+  console.log(`Geladen: ${file} (${game.season}, ${game.calendar.currentDate}, ${game.clubs[game.managedClubId]?.name})`);
+  return game;
+}
+const g: Game = process.env.LOAD ? loadSaveFile(process.env.LOAD) : createNewGame({
   managedClubId: process.env.CLUB ?? 'mgl',
   manager: (process.env.MANAGER ? MANAGER_PROFILE : { name: 'Sim', nationality: 'GER', birthYear: 1940, style: 'balanced', background: 'newcomer' }) as any,
   difficulty: 'normal' as any, realisticSquads: true, injuriesEnabled: true, speedMs: 300,
@@ -518,6 +531,7 @@ for (let s = 0; s < seasons; s++) {
     if (++guard > 1000) throw new Error('Saison endet nicht');
   }
   report(g);
+  if (process.env.AUDIT) { const a = auditGame(g); console.log(`   AUDIT ${auditStats(g)}`); for (const x of a) console.log(`   AUDIT-FUND ${x}`); }
   if (managerMode) console.log(managerReport(g));
   if (process.env.AI) aiReport(g);
   if (process.env.KABINE) kabineReport(g);
@@ -668,6 +682,7 @@ if (process.env.EXP) expSummary(g);
 if (process.env.DEV) devSummary();
 if (process.env.AWARDS) gbSummary();
 if (process.env.SPEED) speedSummary();
+if (process.env.AUDIT) auditSummary();
 console.log(structErrors ? `STRUKTUR: ${structErrors} Fehler` : 'STRUKTUR: alle Saisons korrekt besetzt');
 console.log(`fertig in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 // Diagnose: Wer ist ≥ 85?
