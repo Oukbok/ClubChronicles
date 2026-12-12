@@ -108,7 +108,8 @@ export function buildCatalog(dicts: Dict[]): Catalog {
 // Namensteile, die klein geschrieben sein dürfen (von Beethoven, van der Berg …).
 const PARTICLE = new Set(['von', 'van', 'der', 'den', 'des', 'del', 'della', 'dos', 'das', 'ter', 'ten', 'zu', 'bin', 'ibn', 'le', 'la', 'de', 'da', 'di', 'du', 'al', 'el']);
 // Buchstaben aller Schriften zählen als Wortanfang (Šenk, Łukasz, Çelik sind Namen, kein Fließtext).
-const LOWER_WORD = /(^|[^\p{L}])([a-zäöüß][a-zäöüßà-ÿ]{2,})/gu;
+// Nach Apostroph oder Bindestrich beginnt kein neues Wort (Del'rath, Sung-hyun sind Namen).
+const LOWER_WORD = /(^|[^\p{L}'’-])([a-zäöüß][a-zäöüßà-ÿ]{2,})/gu;
 
 /** Unübersetzter eingesetzter Teil, der nach deutschem Fließtext aussieht (klein geschriebene Wörter)? */
 // Englische Füllwörter in schon übersetzten Teilen (z. B. „Finishing and Vision“) sind kein Deutsch.

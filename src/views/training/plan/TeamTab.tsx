@@ -13,6 +13,7 @@ import { BLOCKS_BY_ID, TRAINING_BLOCKS, blockAvailable } from '../../../engine/w
 import {
   DAY_SHORT, EFFECT_GROUPS, PLAN_TEMPLATES, SLOT_KEYS, SlotKey, addDaysISO, applyTemplate, mondayOf, weekEffect,
 } from '../../../engine/trainingPlan';
+import { tr } from '../../../i18n';
 import { yearOf } from '../../../engine/economy';
 import { Game } from '../../../game/state';
 import { effectiveWeek } from '../../../game/trainingWeek';
@@ -86,7 +87,7 @@ export function TeamTab({ g, refresh, onTab }: { g: Game; refresh: () => void; o
           <span className="tr3-lbl">Trainingswoche laden</span>
           <Select className="tt-select" value="" onChange={(v) => { if (v) { applyTemplate(plan, v, year); refresh(); } }}>
             <option value="">Vorlage wählen …</option>
-            {PLAN_TEMPLATES.map((t) => <option key={t.id} value={t.id}>{t.name} – {t.desc}</option>)}
+            {PLAN_TEMPLATES.map((t) => <option key={t.id} value={t.id}>{tr(t.name)} – {tr(t.desc)}</option>)}
           </Select>
         </span>}>
         <div className="tr3-top">

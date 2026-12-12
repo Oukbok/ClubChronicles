@@ -36,7 +36,7 @@ export function PhilosophyBox({ g, onChange, hideFoerder = false }: { g: Game; o
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 12px' }}>
         {PHASES.map((ph) => (
           <label key={ph} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span style={{ fontSize: 13, fontWeight: ph === now ? 900 : 600, color: ph === now ? 'var(--accent)' : 'var(--text-2)' }}>{PHASE_LABEL[ph]}</span>
+            <span style={{ fontSize: 13, fontWeight: ph === now ? 900 : 600, color: ph === now ? 'var(--accent-fg)' : 'var(--text-2)' }}>{PHASE_LABEL[ph]}</span>
             <Select className="pd-select" value={focus[ph] ?? 'balance'} onChange={(v) => setFocus(ph, v as TrainingFocus)}>
               {FOCI.map((f) => <option key={f} value={f}>{FOCUS_LABEL[f]}</option>)}
             </Select>

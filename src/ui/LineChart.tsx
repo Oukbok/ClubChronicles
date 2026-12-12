@@ -6,6 +6,7 @@
 // =============================================================================
 import { useEffect, useRef, useState } from 'react';
 import { smoothArea, smoothPath, type Pt } from './smoothPath';
+import { tr } from '../i18n';
 
 export interface LinePoint {
   /** Beschriftung unter der X-Achse (kurz, z. B. „Jan“ oder „78/79“). */
@@ -36,7 +37,7 @@ function timeTicks(t0: number, t1: number, room: number): { t: number; label: st
     const step = [1, 2, 3, 6].find((k) => Math.ceil(all.length / k) <= room) ?? 12;
     all.forEach((a, i) => {
       if (i % step) return;
-      out.push({ t: a.t, label: a.m === 0 || out.length === 0 ? `${MON[a.m]} ${String(a.y).slice(2)}` : MON[a.m] });
+      out.push({ t: a.t, label: a.m === 0 || out.length === 0 ? `${tr(MON[a.m])} ${String(a.y).slice(2)}` : tr(MON[a.m]) });
     });
     return out;
   }

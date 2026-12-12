@@ -33,7 +33,7 @@
   padding: 1px 7px;
   border-radius: var(--r-l);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-fg);
   font-weight: 700;
 }
 .msg-date { margin-left: auto; font-size: var(--fs-xs); color: var(--text-3); }

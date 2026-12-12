@@ -9,6 +9,7 @@ import { DashBox, Empty, KV, Meter } from '../../ui/DashPage';
 import { ClubLink } from './ClubLink';
 import { NatFlag } from '../competition/CountryFlag';
 import { coachRecordOf, recordText } from '../../game/coachRecord';
+import { t, tr } from '../../i18n';
 import { currentStint, ensureCareer, stintRecord } from '../../game/careerState';
 import { headCoachRows } from '../../game/headCoaches';
 import { smoothPath, type Pt } from '../../ui/smoothPath';
@@ -99,7 +100,7 @@ export function CoachBox({ g, d, rows }: { g: Game; d: ClubProfileData; rows?: 1
       {c ? <>
         <div className="cmx-coach-name">{c.name}</div>
         <KV k="Alter · Nationalität" v={<span className="kv-flag">{c.age} · <NatFlag nat={c.nationality} height={14} /></span>} />
-        <KV k="Stil · Philosophie" v={`${COACH_STYLE_DE[c.style] ?? c.style} · ${PHIL_DE[c.philosophy] ?? c.philosophy}`} />
+        <KV k="Stil · Philosophie" v={`${tr(COACH_STYLE_DE[c.style] ?? c.style)} · ${tr(PHIL_DE[c.philosophy] ?? c.philosophy)}`} />
         {c.preferredFormation && <KV k="Lieblingssystem" v={getFormation(c.preferredFormation).label} />}
         <KV k="Amtszeit" v={tenure(c.since, today)} />
         {league && <KV k={!c.rec && c.since < `${g.season.slice(0, 4)}-07-01` ? `Ligabilanz ${g.season}` : 'Ligabilanz'} v={rec ? recordText(rec) : '–'} strong />}
@@ -148,9 +149,10 @@ export function verdict(d: ClubProfileData): string {
   const lead = total >= 4 ? 'Klar stärker besetzt als dein Team.' : total >= 1.5 ? 'Etwas stärker besetzt als dein Team.'
     : total <= -4 ? 'Klar schwächer besetzt als dein Team.' : total <= -1.5 ? 'Etwas schwächer besetzt als dein Team.' : 'Auf Augenhöhe mit deinem Team.';
   const best = diff[0], worst = diff[diff.length - 1];
-  const parts = [lead];
-  if (best.x >= 3) parts.push(`Vorsicht im Bereich ${best.u.label} (+${best.x}).`);
-  if (worst.x <= -3) parts.push(`Angreifbar: ${worst.u.label} (${worst.x}).`);
+  // Jeder Satz einzeln übersetzt (zusammengesetzt findet das Wörterbuch ihn nicht).
+  const parts = [t(lead)];
+  if (best.x >= 3) parts.push(t('Vorsicht im Bereich {0} (+{1}).', tr(best.u.label), best.x));
+  if (worst.x <= -3) parts.push(t('Angreifbar: {0} ({1}).', tr(worst.u.label), worst.x));
   return parts.join(' ');
 }
 

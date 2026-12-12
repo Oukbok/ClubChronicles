@@ -222,3 +222,4 @@
 .ycall-tag.ptrain svg { color: var(--text-2); }
 .tr3-youth .rl-name { max-width: 0; width: 22%; }
 .tr3-youth .rl-name .tr3-namebtn { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.tr3-wrow.sel .tr3-task { color: inherit; }

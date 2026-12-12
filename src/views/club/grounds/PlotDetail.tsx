@@ -115,7 +115,7 @@ export function PlotDetail({ g, club, gr, year, id, onChange, onClose, onSelect 
           <div className="dnote">Gebaut wird auf dem üblichen Weg (Kosten, Genehmigung, Bauzeit). Das Gebäude steht danach hier statt an seinem festen Platz. Es zählt weiter nur die Gesamtfläche.</div>
         </>}
       </>}
-      {note && <div className="dnote mt8" style={{ color: 'var(--accent)', fontWeight: 700 }}>{note}</div>}
+      {note && <div className="dnote mt8" style={{ color: 'var(--accent-fg)', fontWeight: 700 }}>{note}</div>}
     </div>
   );
 }

@@ -6,6 +6,7 @@
 import { CalendarEvent, GameCalendar, Match } from '../types';
 import { findWinterBreak } from './winterBreak';
 import { seqId } from './idSeq';
+import { isGerman, numLocale } from '../i18n';
 
 /** Termin-ID: laufende Nummer des Spielstands (engine/idSeq.ts). */
 function eid(): string { return seqId('ev_'); }
@@ -160,6 +161,11 @@ export class CalendarEngine {
   /** Formatiert ein ISO-Datum als "Sa, 15. Aug 1980" (zeitzonen-unabhängig, UTC). */
   static formatDate(dateISO: string): string {
     const d = new Date(dateISO + 'T00:00:00Z');
+    if (!isGerman()) {
+      // Andere Sprachen: britische Schreibweise Gebietsschema der Sprache, z. B. „Sat 15 Aug 1980“ (zusammengesetzt findet das Wörterbuch es nicht).
+      const en = d.toLocaleDateString(numLocale(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+      return en.replace(/,/g, '').replace(/\bSept\b/, 'Sep');
+    }
     const days = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
     const months = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
     return `${days[d.getUTCDay()]}, ${d.getUTCDate()}. ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;

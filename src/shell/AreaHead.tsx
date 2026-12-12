@@ -20,6 +20,7 @@ import { areaFacts } from './areaFacts';
 import { HeaderSearch } from './search/HeaderSearch';
 import { MENU_STRUCTURE, type MainCat, type Screen } from './navigation';
 import { PROFILE_LABEL, backTopProfile, useProfileStack } from '../ui/profilePage';
+import { tr } from '../i18n';
 
 export function AreaHead({ g, screen, setScreen, dateLabel, onBack, onForward, menu = MENU_STRUCTURE }: {
   g: Game; screen: Screen; setScreen: (s: Screen) => void; dateLabel?: string;
@@ -32,7 +33,7 @@ export function AreaHead({ g, screen, setScreen, dateLabel, onBack, onForward, m
   const profiles = useProfileStack();
   const top = profiles[profiles.length - 1];
   const sub = cat.subs.find((s) => s.screen === screen);
-  const here = sub && sub.label !== cat.label ? `${cat.label} › ${sub.label}` : cat.label;
+  const here = sub && sub.label !== cat.label ? `${tr(cat.label)} › ${tr(sub.label)}` : tr(cat.label);
   const from = !top ? '' : profiles.length > 1 ? profiles[profiles.length - 2].name : top.mode === 'talk' ? 'Verhandlungstisch' : here;
 
   // Einpassen (nur `.ah-left`, Suche + Datum stehen fest): `n` = gezeigte Kennzahlen, −1 = keine und Reiter enger. Neu gemessen, sobald sich

@@ -189,7 +189,7 @@ export function CorporateBox({ g, onChange }: { g: Game; onChange: () => void })
           ? 'Bringt einmalig Kapital und öffnet den Weg für Investor und Sponsoren als Anteilseigner. Die Saisonziele werden ehrgeiziger, traditionsbewusste Fans murren.'
           : out.reason ?? `Ab ${rule.companyFrom} möglich.`}</div>
       </>}
-      {msg && <div className="dnote mt8" style={{ color: 'var(--accent)', fontSize: 15 }}>{msg}</div>}
+      {msg && <div className="dnote mt8" style={{ color: 'var(--accent-fg)', fontSize: 15 }}>{msg}</div>}
     </DashBox>
   );
 }
