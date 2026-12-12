@@ -108,3 +108,6 @@
 .kb-incident { padding: 8px 0 10px; border-bottom: 1px solid var(--border-soft); }
 .kb-inc-subj { font-weight: 700; color: var(--text); margin-bottom: 4px; }
 .kb-wrap { white-space: normal !important; }
+/* Große Aktionsknöpfe der Kabine (Runde 3, Wunsch Pascal 12.12.2026) */
+.kb-actrow { gap: 16px; margin: 6px 0 4px; flex-wrap: nowrap; }
+.kb-actrow .kb-act { min-width: 300px; }

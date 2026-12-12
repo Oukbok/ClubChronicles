@@ -121,8 +121,8 @@ export function PlayerFocus({ g, a, pid, onChange }: { g: Game; a: DRAnalysis; p
         </div>
       </div>
       <div className="dsec">Einzelgespräch<InfoTip k="gespraeche" /></div>
-      <div className="dbtnrow">
-        <button className="b3 b3-s kb-talk-open" onClick={() => setTalk(true)}><Icon name="talk" size={18} /> Gespräch führen</button>
+      <div className="dbtnrow kb-actrow">
+        <button className="b3 b3-xl kb-act kb-talk-open" onClick={() => setTalk(true)}><Icon name="talk" size={18} /> Gespräch führen</button>
         <span className="dnote">{ts.nextOn ? `Wieder ab ${fmtDay(ts.nextOn)}. ` : ''}Diese Woche noch {wk.left} von {wk.limit} Treffen.</span>
       </div>
       <div className="dnote">
@@ -195,8 +195,8 @@ export function TeamActions({ g, onChange }: { g: Game; onChange: () => void }) 
   return (
     <div>
       <div className="dsec">Mannschaftsversammlung</div>
-      <div className="dbtnrow">
-        <button className="b3 b3-s" onClick={() => setMeeting(true)}>Versammlung einberufen</button>
+      <div className="dbtnrow kb-actrow">
+        <button className="b3 b3-xl kb-act" onClick={() => setMeeting(true)}>Versammlung einberufen</button>
         <span className="muted mv-occ-mini">{occ.kind === 'ruhe' ? 'Zurzeit ohne Anlass' : occ.title}</span>
       </div>
       <div className="dnote">{ms.nextOn ? `Wieder möglich ab ${fmtDay(ms.nextOn)}. ` : ''}{ms.wear < 1 ? `Wirkung zurzeit ${Math.round(ms.wear * 100)} % – zu viele Versammlungen nutzen sich ab.` : 'Am stärksten nach einer Krise oder vor einem großen Spiel.'}</div>

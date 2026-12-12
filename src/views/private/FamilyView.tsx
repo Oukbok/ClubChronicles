@@ -53,12 +53,12 @@ export function FamilyView({ g, onChange }: { g: Game; onChange: () => void }) {
               <Seg size="s" value={st.wish ? 1 : 0} options={[{ v: 0, label: 'nein' }, { v: 1, label: 'ja' }]} onChange={(v) => { setWish(g, v === 1); onChange(); }} />
             </div>
             {st.expecting && <div className="dnote">Nachwuchs kommt ab {CalendarEngine.formatDate(st.expecting)}.</div>}
-            <div className="dbtnrow mt8">
-              <button type="button" className="b3 b3-s" onClick={() => act(gift(g, partner.id))}>Geschenk</button>
-              {canPropose(st) && <button type="button" className="b3 b3-s b3-primary" onClick={() => act(propose(g))}>Heiratsantrag</button>}
+            <div className="pv-partner-row">
+              <button type="button" className="b3 b3-xl" onClick={() => act(gift(g, partner.id))}>Geschenk</button>
+              {canPropose(st) && <button type="button" className="b3 b3-xl b3-primary" onClick={() => act(propose(g))}>Heiratsantrag</button>}
               {confirm === 'sep'
-                ? <button type="button" className="b3 b3-s" onClick={() => { setConfirm(''); act(endRelationship(g)); }}>Wirklich trennen</button>
-                : <button type="button" className="b3 b3-s" onClick={() => setConfirm('sep')}>Trennen</button>}
+                ? <button type="button" className="b3 b3-xl" onClick={() => { setConfirm(''); act(endRelationship(g)); }}>Wirklich trennen</button>
+                : <button type="button" className="b3 b3-xl" onClick={() => setConfirm('sep')}>Trennen</button>}
             </div>
             <div className="dnote">Beziehung wächst mit Zeit für den Partner (Freizeit) und Urlauben, sie sinkt, wenn nur der Verein zählt. {!st.married && st.rel < 65 ? 'Ab 65 kannst du einen Antrag machen.' : ''}</div>
           </>

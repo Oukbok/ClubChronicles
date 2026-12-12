@@ -109,7 +109,7 @@ export function ModuleDetail({ g, club, gr, year, onChange, onClose, onPlot, k }
           {chk.areaNeed > 0 && <KV k="Fläche" v={`+${chk.areaNeed} Parzelle(n)`} />}
           <KV k="Dauer" v={negotiate ? 'Verhandlung 6–10 Wochen' : `${next.permit ? `Genehmigung ~${Math.round(permitMonths(year))} Mon. + ` : ''}Bau ~${Math.max(1, Math.round(next.days / 30))} Mon.`} />
           {next.permit && !negotiate && <div className="dnote">Anwohner können protestieren: Verzögerung, Auflagen (+12 %) oder Ablehnung (90 % zurück).<InfoTip k="anwohner" /></div>}
-          <button className="b3 b3-primary mt8" disabled={!chk.ok} onClick={() => act(startGroundsBuild(g, k))}>
+          <button className="b3 b3-xl b3-primary gd-act" disabled={!chk.ok} onClick={() => act(startGroundsBuild(g, k))}>
             {negotiate ? 'Mit der Stadt verhandeln' : lv ? 'Ausbauen' : 'Bauen'}
           </button>
           {!chk.ok && <div className="dnote" style={{ color: 'var(--red)' }}>{chk.reason}</div>}
@@ -179,7 +179,7 @@ export function FacilityDetail({ g, club, gr, year, onChange, onClose, onPlot, k
       <KV k="Fixkosten" v={upkeep > 0 ? `${money(upkeep, year)} / Monat` : k === 'stadium' ? 'im Stadionunterhalt' : viaAcademy ? 'über die Akademie' : 'keine'} />
       {viaAcademy && <>
         <div className="dnote mt8">Ausbau, Jugendtrainer, Internat und Etat steuerst du auf der Akademie-Seite. Die Stufe hier zeigt den Stand der Nachwuchsarbeit.</div>
-        <button className="b3 b3-primary mt8" onClick={() => onGoto?.('akademie')}>Zur Akademie</button>
+        <button className="b3 b3-xl b3-primary gd-act" onClick={() => onGoto?.('akademie')}>Zur Akademie</button>
       </>}
       {level < MAX_LEVEL && k !== 'stadium' && !obsolete && !viaAcademy && (
         <div className="gd-next">
@@ -187,12 +187,12 @@ export function FacilityDetail({ g, club, gr, year, onChange, onClose, onPlot, k
           <div className="gd-eff acc">{def.effectAt(level + 1)}</div>
           <KV k="Kosten" v={money(check.cost, year)} />
           {areaNeed > 0 && <KV k="Fläche" v={`+${areaNeed} Parzelle(n)`} />}
-          <button className="b3 b3-primary mt8" disabled={!check.ok || areaBlocked} onClick={doUpgrade}>{plot ? 'Bauen' : 'Ausbauen'}</button>
+          <button className="b3 b3-xl b3-primary gd-act" disabled={!check.ok || areaBlocked} onClick={doUpgrade}>{plot ? 'Bauen' : 'Ausbauen'}</button>
           {(!check.ok || areaBlocked) && <div className="dnote" style={{ color: 'var(--red)' }}>{areaBlocked ? 'Keine Fläche frei – Grundstück kaufen oder etwas abreißen' : check.reason}</div>}
           {areaBlocked && <PlotList g={g} club={club} gr={gr} year={year} hint limit={3} onSelect={onPlot} onDone={(t, ok) => { setNote(t); if (ok) onChange(); }} />}
         </div>
       )}
-      {k === 'stadium' && <button className="b3 b3-primary mt8" onClick={() => onGoto?.('stadium')}>Zum Stadion</button>}
+      {k === 'stadium' && <button className="b3 b3-xl b3-primary gd-act" onClick={() => onGoto?.('stadium')}>Zum Stadion</button>}
       {obsolete && <div className="dnote mt8">Diese Einrichtung ist veraltet und wird nicht mehr ausgebaut.</div>}
       {level >= MAX_LEVEL && <div className="dnote mt8" style={{ color: 'var(--green)' }}>Höchste Ausbaustufe erreicht.</div>}
       {k === 'catering' && <div className="dnote mt8">Die Betriebsform (Eigenbetrieb, Umsatzbeteiligung, Pacht) stellst du unter „Marketing“ ein. <button className="b3 b3-s" onClick={() => onGoto?.('marketing')}>Zum Marketing</button></div>}
