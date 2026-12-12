@@ -829,7 +829,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 button.active {
   background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .btn-continue {
@@ -972,7 +972,7 @@ button.active {
 }
 .nav-item .nav-ico { font-size: 19px; line-height: 1; }
 .nav-item:hover { background: var(--panel-2); color: var(--text-2); }
-.nav-item.active { color: var(--accent); background: var(--accent-soft); }
+.nav-item.active { color: var(--accent-fg); background: var(--accent-soft); }
 .nav-item.active::after {
   content: '';
   position: absolute;
@@ -1018,7 +1018,7 @@ tr.me:hover { background: rgba(var(--accent-rgb), 0.16); }
   background: var(--panel-2);
 }
 .zone-cl { background: rgba(var(--green-rgb), 0.18); color: var(--green); }
-.zone-eu { background: rgba(var(--accent-rgb), 0.16); color: var(--accent); }
+.zone-eu { background: rgba(var(--accent-rgb), 0.16); color: var(--accent-fg); }
 .zone-rel { background: rgba(var(--red-rgb), 0.16); color: var(--red); }
 /* Relegationsplatz (Entscheidungsspiele zwischen zwei Ligen, game/relegationView.ts) */
 .zone-rg { background: rgba(var(--yellow-rgb), 0.18); color: var(--yellow); }

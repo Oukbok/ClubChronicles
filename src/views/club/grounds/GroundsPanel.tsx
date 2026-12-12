@@ -70,7 +70,7 @@ function Overview({ g, club, gr, year, onChange, onSelect }: Props) {
       <div className="gp-sec">Lage: {loc.name}</div>
       <div className="dnote">{loc.desc}</div>
       <Meter label="Fläche belegt" info="flaeche" value={used} max={gr.area} color={used >= gr.area ? 'var(--orange)' : undefined} text={`${used} / ${gr.area}`} />
-      {note && <div className="dnote" style={{ color: 'var(--accent)', fontWeight: 700 }}>{note}</div>}
+      {note && <div className="dnote" style={{ color: 'var(--accent-fg)', fontWeight: 700 }}>{note}</div>}
 
       {own.length > 0 && <div className="gp-sec">Eigene Grundstücke</div>}
       {own.map((p) => {
@@ -126,8 +126,8 @@ function Overview({ g, club, gr, year, onChange, onSelect }: Props) {
 function BuildList({ club, gr, year, onSelect }: Props) {
   const status = (k: GroundsModuleKey): { text: string; tone?: string } => {
     const p = gr.projects.find((x) => x.module === k);
-    if (p) return { text: p.phase === 'permit' ? 'Genehmigung' : 'im Bau', tone: 'var(--accent)' };
-    if (k === 'transit' && gr.talk) return { text: 'Verhandlung', tone: 'var(--accent)' };
+    if (p) return { text: p.phase === 'permit' ? 'Genehmigung' : 'im Bau', tone: 'var(--accent-fg)' };
+    if (k === 'transit' && gr.talk) return { text: 'Verhandlung', tone: 'var(--accent-fg)' };
     const c = checkNext(club, gr, k, year);
     if (!c.def) return { text: 'max.', tone: 'var(--green)' };
     if (year < c.def.unlock) return { text: `ab ${c.def.unlock}`, tone: 'var(--text-3)' };

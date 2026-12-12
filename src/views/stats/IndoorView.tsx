@@ -50,7 +50,7 @@ export function IndoorView({ g, onChange }: { g: Game; onChange: () => void }) {
 
   const ownLabel = (t: IndoorTournament) => {
     if (t.own === undefined) return null;
-    if (t.own === null) return <span style={{ color: 'var(--accent)' }}>Einladung offen</span>;
+    if (t.own === null) return <span style={{ color: 'var(--accent-fg)' }}>Einladung offen</span>;
     if (t.own === 'decline') return <span className="muted">abgesagt</span>;
     return <span style={{ color: 'var(--green)' }}>Zusage</span>;
   };
@@ -98,7 +98,7 @@ export function IndoorView({ g, onChange }: { g: Game; onChange: () => void }) {
             </div>
           );
         })}
-        {note && <div className="dnote mt8" style={{ color: 'var(--accent)' }}>{note}</div>}
+        {note && <div className="dnote mt8" style={{ color: 'var(--accent-fg)' }}>{note}</div>}
       </DashBox>
 
       <DashBox title="Hallenfußball" info="halle" icon="trophy" right={phase === 'masters' ? `Endrunde ${wy}` : undefined}>

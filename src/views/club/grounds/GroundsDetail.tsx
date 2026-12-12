@@ -122,7 +122,7 @@ export function ModuleDetail({ g, club, gr, year, onChange, onClose, onPlot, k }
           ? <button className="b3 b3-s b3-danger" onClick={() => act(demolishGrounds(g, k))}>Wirklich abreißen?</button>
           : <button className="b3 b3-s" onClick={() => setConfirm(true)}>Abreißen</button>)}
       </div>
-      {note && <div className="dnote mt8" style={{ color: 'var(--accent)', fontWeight: 700 }}>{note}</div>}
+      {note && <div className="dnote mt8" style={{ color: 'var(--accent-fg)', fontWeight: 700 }}>{note}</div>}
       {m.source && <div className="gd-src">Quelle: {m.source}</div>}
     </div>
   );
@@ -195,7 +195,7 @@ export function FacilityDetail({ g, club, gr, year, onChange, onClose, onPlot, k
       {obsolete && <div className="dnote mt8">Diese Einrichtung ist veraltet und wird nicht mehr ausgebaut.</div>}
       {level >= MAX_LEVEL && <div className="dnote mt8" style={{ color: 'var(--green)' }}>Höchste Ausbaustufe erreicht.</div>}
       {k === 'catering' && <div className="dnote mt8">Die Betriebsform (Eigenbetrieb, Umsatzbeteiligung, Pacht) stellst du unter „Marketing“ ein. <button className="b3 b3-s" onClick={() => onGoto?.('marketing')}>Zum Marketing</button></div>}
-      {note && <div className="dnote mt8" style={{ color: 'var(--accent)', fontWeight: 700 }}>{note}</div>}
+      {note && <div className="dnote mt8" style={{ color: 'var(--accent-fg)', fontWeight: 700 }}>{note}</div>}
     </div>
   );
 }
