@@ -53,6 +53,8 @@
 .tov-kpis b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 30px; color: var(--text); white-space: nowrap; }
 .tov-kv { font-size: 17px; }
 .tov .twz-ul li { font-size: 17px; }
+/* Je Drittel höchstens 3 Sätze (thirdsOf): Platz für alle 3 vorhalten, sonst rutscht beim Umstellen alles darunter. */
+.tov-third .twz-ul { min-height: calc(3 * 1.35 * 17.6px + 4px); }
 .tov .twz-note { font-size: 16px; }
 .tov-focus { display: flex; flex-direction: column; gap: 4px; }
 

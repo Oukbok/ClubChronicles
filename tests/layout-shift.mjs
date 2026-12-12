@@ -1,0 +1,87 @@
+// Layout-Sprünge beim Anklicken (Wunsch Pascal 12/2026): Nach einem Klick dürfen Boxen, Karten,
+// Spalten und Zeilen weder wachsen noch rutschen (Beispiel: Erstes Training – Spielerkarten
+// wurden nach dem ersten Versprechen höher und schoben die untere Reihe nach unten).
+// Wird von tests/click-all.mjs mit SHIFT=1 benutzt: vor dem Klick `snapLayout`, danach `diffLayout`.
+// Beide Funktionen laufen im Browser (page.evaluate) und dürfen nichts von außen benutzen.
+
+/** Merkt sich Lage und Größe aller „kastenartigen“ Elemente im obersten sichtbaren `rootSel`. */
+export function snapLayout(rootSel) {
+  const roots = [...document.querySelectorAll(rootSel)].filter((r) => r.getClientRects().length);
+  const root = roots[roots.length - 1];
+  window.__ls = null;
+  if (!root) return 0;
+  const scroller = (e) => {
+    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+      const st = getComputedStyle(p);
+      if (/(auto|scroll)/.test(st.overflowY + st.overflowX) && (p.scrollHeight > p.clientHeight + 1 || p.scrollWidth > p.clientWidth + 1)) return p;
+    }
+    return null;
+  };
+  const boxy = (e, st) => {
+    if (/^(TH|TD|TR|LI|BUTTON|TABLE|SECTION|ARTICLE)$/.test(e.tagName)) return true;
+    if (parseFloat(st.borderTopWidth) > 0 || parseFloat(st.borderLeftWidth) > 0 || parseFloat(st.borderBottomWidth) > 0) return true;
+    const bg = st.backgroundColor;
+    if (bg && bg !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(bg)) return true;
+    return st.display === 'grid' || (st.display === 'flex' && e.children.length > 1);
+  };
+  const list = [];
+  const all = root.querySelectorAll('*');
+  for (let i = 0; i < all.length && list.length < 4000; i++) {
+    const e = all[i];
+    if (e.closest('svg') && e.tagName !== 'svg') continue;
+    const r = e.getBoundingClientRect();
+    if (r.width < 24 || r.height < 12) continue;
+    const st = getComputedStyle(e);
+    if (st.position === 'fixed' || st.visibility === 'hidden') continue;
+    if (!boxy(e, st)) continue;
+    const sp = scroller(e);
+    list.push({ e, sp, ...pos(e, sp) });
+  }
+  // Tabellen/Listen mit ihrer Zeilenzahl: Filter, Suche oder Verschieben ändert die Zeilen – das ist kein Sprung.
+  const rows = new Map();
+  for (const t of root.querySelectorAll('tbody, ul, ol')) rows.set(t, t.children.length);
+  function pos(e, sp) {
+    const r = e.getBoundingClientRect();
+    if (!sp) return { x: r.left, y: r.top, w: r.width, h: r.height };
+    // Das Spiel wird per transform skaliert (ui/DisplayFrame): scrollTop zählt unskaliert.
+    const k = sp.offsetHeight ? sp.getBoundingClientRect().height / sp.offsetHeight : 1;
+    return { x: r.left + sp.scrollLeft * k, y: r.top + sp.scrollTop * k, w: r.width, h: r.height };
+  }
+  window.__ls = { list, pos, rows };
+  return list.length;
+}
+
+/** Vergleicht mit `snapLayout`; liefert null (nichts verschoben) oder eine kurze Beschreibung. */
+export function diffLayout(tol = 1.5) {
+  const snap = window.__ls;
+  if (!snap) return null;
+  const desc = (e) => {
+    const cls = (typeof e.className === 'string' ? e.className : '').split(' ').filter(Boolean).slice(0, 2).join('.');
+    const t = (e.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 24);
+    return `${e.tagName.toLowerCase()}${cls ? '.' + cls : ''}${t ? ` „${t}“` : ''}`;
+  };
+  const grown = []; const moved = [];
+  const changed = new Set();
+  const relisted = [...snap.rows].filter(([t, n]) => t.isConnected && t.children.length !== n).map(([t]) => t.closest('table') || t);
+  const inRelisted = (e) => relisted.some((t) => t === e || t.contains(e));
+  for (const it of snap.list) {
+    if (inRelisted(it.e)) continue;
+    if (!it.e.isConnected || !it.e.getClientRects().length) continue;
+    const n = snap.pos(it.e, it.sp);
+    const dw = n.w - it.w, dh = n.h - it.h, dx = n.x - it.x, dy = n.y - it.y;
+    if (Math.abs(dw) > tol || Math.abs(dh) > tol) { grown.push({ e: it.e, dw, dh }); changed.add(it.e); }
+    else if (Math.abs(dx) > tol || Math.abs(dy) > tol) { moved.push({ e: it.e, dx, dy }); changed.add(it.e); }
+  }
+  // Nur Breite eines Inhalts geändert (Chips, Legende), ohne dass etwas rutscht: kein Sprung.
+  const tall = grown.filter((g) => Math.abs(g.dh) > tol);
+  if (!moved.length && !tall.length) return null;
+  // Auslöser = tiefste gewachsene Elemente (kein gewachsenes Kind), Folge = äußerste gewachsene.
+  const deep = grown.filter((g) => !grown.some((o) => o !== g && g.e.contains(o.e)));
+  const outer = grown.filter((g) => !grown.some((o) => o !== g && o.e.contains(g.e)));
+  const fmt = (g) => `${desc(g.e)} ${g.dw ? `B${g.dw > 0 ? '+' : ''}${Math.round(g.dw)}` : ''}${g.dh ? ` H${g.dh > 0 ? '+' : ''}${Math.round(g.dh)}` : ''}`.trim();
+  const parts = [];
+  if (grown.length) parts.push(`${grown.length} gewachsen: ${outer.slice(0, 2).map(fmt).join('; ')}${deep[0] && !outer.includes(deep[0]) ? ` ⇐ ${fmt(deep[0])}` : ''}`);
+  const mo = moved.filter((m) => !moved.some((o) => o !== m && o.e.contains(m.e)));
+  if (moved.length) parts.push(`${moved.length} verschoben: ${mo.slice(0, 2).map((m) => `${desc(m.e)} ${Math.round(m.dx) ? `x${m.dx > 0 ? '+' : ''}${Math.round(m.dx)}` : ''}${Math.round(m.dy) ? ` y${m.dy > 0 ? '+' : ''}${Math.round(m.dy)}` : ''}`.trim()).join('; ')}`);
+  return { n: changed.size, d: parts.join(' · ') };
+}

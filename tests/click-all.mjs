@@ -17,6 +17,7 @@ import { appendFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { serveDist, closeAll as closeWindows } from './popup-probe.mjs';
 import { startNewGame } from './newgame-flow.mjs';
+import { snapLayout, diffLayout } from './layout-shift.mjs';
 
 const OUT = process.env.OUT || 'test-output/click-all';
 const SAVES = (process.env.SAVES || 'neu,test-1990,test-2000,test-2020').split(',').filter(Boolean);
@@ -34,6 +35,8 @@ const SKIP_SEL = '.hd-continue, .hd-weiter, [data-noclick], input[type=file]';
 
 const BAD_TEXT = /\bundefined\b|\bNaN\b|\[object Object\]|Invalid Date|\bInfinity\b/;
 const DEBUG = process.env.DEBUG === '1';
+// SHIFT=1: zusätzlich Layout-Sprünge melden (Boxen/Zeilen/Spalten wachsen oder rutschen nach einem Klick, tests/layout-shift.mjs).
+const SHIFT = process.env.SHIFT === '1';
 
 const { server, url } = serveDist();
 const browser = await chromium.launch();
@@ -190,6 +193,8 @@ async function clickAll(s, rootSel, { max, perGroup = 3, restore, depth = 0, kno
     here.where = where0;
     here.action = `${depth ? '  ↳ ' : ''}„${it.text || it.grp}“`;
     const beforeOverlay = await page.locator('.modal-overlay, .vt-root, .pcm-layer, .tw-panel').count();
+    const loc0 = SHIFT ? await page.evaluate(() => location.hash + '|' + (document.querySelector('.hd-nav-item.active')?.textContent ?? '') + '|' + (document.querySelector('.tn-sub-item.active')?.textContent ?? '')).catch(() => '') : '';
+    if (SHIFT) await page.evaluate(snapLayout, rootSel).catch(() => 0);
     const ok = await page.locator(`[data-ca="${hit.k}"]`).first().click({ timeout: 1500 }).then(() => true).catch(() => false);
     if (!ok) continue;
     stats.clicks++;
@@ -197,6 +202,13 @@ async function clickAll(s, rootSel, { max, perGroup = 3, restore, depth = 0, kno
     if ((await checkAfter(s, knownBad)) === 'crash') { await restore(true); continue; }
     // Neues Fenster? Eine Ebene tief mitklicken.
     const afterOverlay = await page.locator('.modal-overlay, .vt-root, .pcm-layer, .tw-panel').count();
+    if (SHIFT && afterOverlay === beforeOverlay) {
+      await page.waitForTimeout(350); // Übergänge auslaufen lassen
+      const loc1 = await page.evaluate(() => location.hash + '|' + (document.querySelector('.hd-nav-item.active')?.textContent ?? '') + '|' + (document.querySelector('.tn-sub-item.active')?.textContent ?? '')).catch(() => '');
+      // Blättern zum nächsten/vorigen Spieler wechselt den ganzen Inhalt: kein Sprung im Sinne des Tests.
+      const sh = loc1 === loc0 && !/vorherige|nächste|previous|next/i.test(it.text) ? await page.evaluate(diffLayout).catch(() => null) : null;
+      if (sh) s.add('shift', `${sh.d}`);
+    }
     if (depth === 0 && afterOverlay > beforeOverlay) {
       stats.popups++;
       const top = '.modal-overlay, .vt-root, .pcm-layer, .tw-panel';
@@ -471,7 +483,7 @@ server.close();
 
 const secs = Math.round((Date.now() - t0) / 1000);
 await writeFile(`${OUT}/findings.json`, JSON.stringify({ stats, findings, secs }, null, 1));
-const KIND = { crash: 'Absturz', js: 'JS-Fehler', net: 'Datei fehlt', text: 'Kaputter Text', stuck: 'Hängt/nicht erreichbar' };
+const KIND = { crash: 'Absturz', js: 'JS-Fehler', net: 'Datei fehlt', text: 'Kaputter Text', stuck: 'Hängt/nicht erreichbar', shift: 'Layout-Sprung nach Klick' };
 const lines = [`# Großer Fehlertest (${new Date().toISOString().slice(0, 16)} UTC)`, '', `Seiten ${stats.pages}, Klicks ${stats.clicks}, Fenster ${stats.popups}, Wiederherstellungen ${stats.recoveries}, Dauer ${Math.round(secs / 60)} min`, ''];
 for (const k of Object.keys(KIND)) {
   const fs = findings.filter((f) => f.k === k);
