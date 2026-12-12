@@ -127,6 +127,11 @@ export function drawDateFor(
 /** Rundenname mit Artikel: „die 1. Hauptrunde“ / „das Achtelfinale“ (gen: „der …“ / „des Achtelfinales“). */
 export function roundArticle(name: string, kasus: 'nom' | 'gen' = 'nom'): string {
   if (!isGerman()) return `the ${tr(name)}`;
+  return roundArticleDe(name, kasus);
+}
+
+/** Immer deutsch: für gespeicherte Texte (Meldungen, Kalender), die erst beim Anzeigen übersetzt werden. */
+export function roundArticleDe(name: string, kasus: 'nom' | 'gen' = 'nom'): string {
   const fem = /^\d|phase$|runde$|Play-offs/i.test(name);
   if (/Play-offs/i.test(name)) return kasus === 'gen' ? `der ${name}` : `die ${name}`;
   if (kasus === 'gen') return fem ? `der ${name}` : `des ${name}s`;

@@ -52,7 +52,7 @@
 .ng-wh-bg { background: var(--paper-card); }
 .ng-wh-bg::after { display: none; }
 .ng-rule { border-left: 0; background: var(--panel-2); border-radius: var(--ng-r); }
-.ng-coming b { color: var(--navy); }
+.ng-coming b { color: var(--navy-fg); }
 .ng-input, .ng-root .ng-sel.sel3 { background: var(--elevated); color: var(--text); border-color: var(--border); }
 .ng-toggle { background: var(--panel-2); border-color: var(--border-soft); }
 .ng-root :is(.ng-bgcard, .ng-rcard, .ng-scopebtn, .ng-ctile, .ng-row, .ng-mode, .ng-offer, .ng-diff) { background: var(--panel-2); border-color: var(--border-soft); }
@@ -72,7 +72,7 @@
 /* ---- Saisonauftakt: Navy-Bühne -------------------------------------------- */
 .si-stage { background: radial-gradient(ellipse at 50% -10%, var(--navy-stage-hi) 0%, var(--navy) 50%, var(--navy-stage-lo) 100%); }
 .si-year.flap .si-digit {
-  background: linear-gradient(180deg, var(--paper-sheet) 0 50%, var(--paper-card) 50% 100%); color: var(--navy);
+  background: linear-gradient(180deg, var(--paper-sheet) 0 50%, var(--paper-card) 50% 100%); color: var(--navy-fg);
   box-shadow: inset 0 0 0 1px var(--border), var(--desk-shadow);
 }
 .si-year.flap .si-digit::after { background: var(--navy-line-2); }
@@ -95,11 +95,11 @@
 .dg-head .dr-comp { color: var(--navy-ink); font-size: 38px; }
 .dg-pool, .dg-lower { background: var(--panel-2); border-color: var(--border-soft); box-shadow: none; }
 .dg-band { background: var(--paper-sheet); border: 1px solid var(--border); }
-.dg-band-txt { color: var(--navy); }
+.dg-band-txt { color: var(--navy-fg); }
 .dg-go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, var(--navy-ink)); }
 .dr-summary { --accent: var(--navy); --accent-ink: var(--navy-ink); }
 .dr-sum-kicker { color: var(--text-3); }
-.dr-side-name { color: var(--navy); }
+.dr-side-name { color: var(--navy-fg); }
 .dr-wide { background: var(--paper-card); border: 1px solid var(--border); box-shadow: var(--desk-shadow); backdrop-filter: none; }
 :is(.dg-prow.mine, .dg-lrow.mine, .dg-cell.me, .dr-ov-card.mine) {
   background: var(--pick-on-bg); border-color: var(--pick-on-bg); box-shadow: none; color: var(--pick-on-ink);

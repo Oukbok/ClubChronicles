@@ -32,14 +32,14 @@
   --bnd-ink: var(--pick-on-ink); --bnd-ink-2: var(--pick-on-ink-2); --bnd-ink-3: var(--pick-on-ink-3); --bnd-rule: var(--navy-line);
   --text: var(--pick-on-ink); --text-2: var(--pick-on-ink-2); --text-3: var(--pick-on-ink-3); --accent: var(--pick-on-ink);
 }
-.gl-win:not(.era-heft) .gl-pod.mine .gl-pod-nm { color: var(--navy); }
+.gl-win:not(.era-heft) .gl-pod.mine .gl-pod-nm { color: var(--navy-fg); }
 .gl-win:not(.era-heft) .gl-row.mine {
   background: var(--pick-on-bg); color: var(--pick-on-ink);
   --bnd-ink: var(--pick-on-ink); --bnd-ink-2: var(--pick-on-ink-2); --bnd-ink-3: var(--pick-on-ink-3);
   --text: var(--pick-on-ink); --text-2: var(--pick-on-ink-2); --accent: var(--pick-on-ink);
 }
 .gl-win:not(.era-heft) .gl-step { color: var(--pick-on-ink-3); box-shadow: none; }
-.gl-win:not(.era-heft) .gl-slot-num, .gl-win:not(.era-heft) .gl-placetag { color: var(--navy); text-shadow: none; }
+.gl-win:not(.era-heft) .gl-slot-num, .gl-win:not(.era-heft) .gl-placetag { color: var(--navy-fg); text-shadow: none; }
 .gl-win:not(.era-heft) .gl-env-seal { color: var(--pick-on-ink); }
 .gl-win:not(.era-heft) .gl-honor.own { color: var(--pick-on-ink); }
 
@@ -47,7 +47,7 @@
 .gl-win:not(.era-heft) :is(.gl-ncard-ph, .gl-pod-ph) .gl-face { margin-bottom: 0; --face-shift: 0%; }
 
 /* Fuß: Knöpfe auf Papier */
-.gl-win:not(.era-heft) .gl-foot .b3:not(.b3-primary) { background: var(--paper-sheet); color: var(--navy); border-color: var(--navy); }
+.gl-win:not(.era-heft) .gl-foot .b3:not(.b3-primary) { background: var(--paper-sheet); color: var(--navy-fg); border-color: var(--navy); }
 
 /* Der Satz vor dem Umschlag rückt unter das Band */
 
