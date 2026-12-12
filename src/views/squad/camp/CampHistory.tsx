@@ -11,6 +11,7 @@ import { Empty, KV } from '../../../ui/DashPage';
 import { fmtDM, fmtDay } from '../../../ui/format';
 import { BeforeAfter } from './EffectBars';
 import PosBadge from '../../../components/PosBadge';
+import { tr } from '../../../i18n';
 
 const sgn = (v: number, dig = 1) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(dig).replace('.', ',')}`;
 
@@ -78,7 +79,7 @@ export function HistoryDetail({ h }: { h?: CampHistoryEntry }) {
           <KV k="Wetter" v={r.luck >= 1.05 ? 'bestes Wetter' : r.luck <= 0.92 ? 'Ausfälle durchs Wetter' : 'normal'} />
           <KV k="Kosten" v={fmtDM(r.cost)} color="var(--red)" />
           <KV k="Erlöse (Tests · Sponsor)" v={`${fmtDM(r.income)} · ${fmtDM(r.sponsor)}`} />
-          {r.drills?.length ? <KV k="Taktik-Inhalte (Spieler +1)" v={r.drills.map((x) => `${x.label} ${x.up}`).join(' · ')} /> : null}
+          {r.drills?.length ? <KV k="Taktik-Inhalte (Spieler +1)" v={r.drills.map((x) => `${tr(x.label)} ${x.up}`).join(' · ')} /> : null}
           {r.fans ? <KV k="Fan-Stimmung" v={sgn(r.fans)} color={r.fans < 0 ? 'var(--red)' : undefined} /> : null}
         </div>
       </div>
