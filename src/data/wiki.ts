@@ -4287,9 +4287,12 @@ Unter **Verein → Erfolge → Ruhmeshalle** siehst du die größten Karrieren, 
     id: 'club-trophies',
     category: 'chronicle',
     title: 'Erfolge & Vereinspokale',
-    keywords: ['erfolge', 'vereinspokale', 'trophäen', 'titel', 'meisterschale', 'pokal', 'vitrine', 'aufstieg', 'staffelsieg'],
+    keywords: ['erfolge', 'vereinspokale', 'trophäen', 'titel', 'meisterschale', 'pokal', 'vitrine', 'aufstieg', 'staffelsieg', '3d', 'museum'],
     body: `## Die Vitrine
 Unter **Verein → Erfolge → Vereinspokale** steht jeder Titel deines Vereins als Trophäe. Oben wählst du die Kategorie, links die Saison, rechts erscheint die Trophäe groß mit den Eckdaten der Saison.
+
+## Pokale in 3D
+Jede Trophäe steht als **3D-Modell** in der Vitrine und dreht sich langsam. Mit gedrückter Maustaste drehst du sie selbst. Die Modelle sehen genauso aus wie die Pokalbilder im übrigen Spiel. Auch die **Nachbildungen im Museum** zeigen den Pokal; ein Klick auf das Bild lässt ihn drehen. Bei der **Kristallstern-Gala** dreht sich der Kristallstern auf der Bühne. Ohne Grafikkarte (WebGL) siehst du stattdessen das Foto.
 
 ## Kategorien
 - **Liga** – Deutsche Meisterschaft (Meisterschale), DDR-Meisterschaft (Deckelpokal) und Staffelsiege in der 2. Liga, Regionalliga, Oberliga oder DDR-Liga (Silberteller).
