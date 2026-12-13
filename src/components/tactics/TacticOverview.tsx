@@ -96,6 +96,8 @@ export function TacticOverview({ t, year, players, facts, cohesion, tiredName, o
                 <b>{e.label}</b><span>{e.why.map(tr).join(', ')}</span><SignBoxes value={e.v} size="s" />
               </div>
             )) : <p className="twz-note tov-none">Alles ausgewogen, keine besondere Wirkung.</p>}
+            {/* Platz für immer drei Zeilen halten: sonst springen die Drittel darunter beim Umstellen der Taktik. */}
+            {Array.from({ length: 3 - Math.max(1, fx[z].length) }, (_, i) => <div key={'pad' + i} className="tov-fx tov-pad" aria-hidden="true"><b>&nbsp;</b><span /></div>)}
           </div>
         ))}
         <div className="tov-kpis">

@@ -184,3 +184,7 @@
 .tsp-cov .sw.g { background: var(--cover-held); margin-left: 10px; }
 .tsp-cov .sw.b { background: var(--cover-press); margin-left: 10px; }
 .tsp-cov b { font-weight: 600; color: var(--text-2); }
+/* Leerzeilen halten die Höhe der Drittel fest (Klicktest SHIFT=1). */
+.tov-fx.tov-pad { visibility: hidden; border-bottom-color: transparent; }
+.tov-third .tov-fx, .tov-third .tov-none { box-sizing: border-box; height: 29px; }
+.tov-third .tov-none { margin: 0; padding: 0; display: flex; align-items: center; border-bottom: 1px solid var(--border-soft); }
