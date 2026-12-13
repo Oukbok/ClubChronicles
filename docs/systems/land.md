@@ -66,3 +66,10 @@ Test: `npm run test:land` (`tests/land-test.ts`).
 - **Verkehr in einer Richtung** (Wunsch Pascal): `Actor.oneWay` (+ `stop`, `pause`) fährt von a nach b und beginnt wieder bei a (`actors.ts` `oneWay`). `transit.ts`: Rechtsverkehr, Busspur an der Haltebucht −u mit Halt, Gegenspur +u; je Gleis eine Richtung für Straßenbahn und Zug; `stopPhase` stellt haltende Wagen zur Zeit 0 an ihren Halt.
 - **Bälle nur zwischen zwei Spielern**: `campus.ts` `drill` stellt je Ball ein Paar auf, das sich anschaut (zwei flache Pässe, ein hoher Ball).
 - **Hier könnte stehen** (`PlotPanel.tsx`): je Einrichtung aus `INFRA_AREA` die höchste Stufe, die auf die freien Parzellen des Grundstücks passt; Erklärung `gelaendeMoeglich`.
+
+## Etappe 6: ein Reiter „Stadion & Gelände“ (13.12.2026, Wunsch Pascal)
+- Der Reiter **Vereinsgelände** ist entfallen (`shell/navigation.tsx`); der Bildschirm `facilities` zeigt dieselbe Seite wie `stadium` mit offener Gelände-Übersicht (`ScreenRouter`, `StadiumView startGrounds`). Links von anderen Seiten: `ui/groundsRequest.ts` (`requestGrounds()`, dann `onGoto('stadium')`).
+- Knopf **Gelände** in der Leiste der Stadionseite öffnet `views/club/stadium/GroundsOverview.tsx`: Lage & Wirkung und Bauliste (`GroundsPanel`), von dort jede Einrichtung, jedes Umfeld-Modul und die alten Nachbargrundstücke (`PlotDetail`).
+- Entfernt: `views/club/FacilitiesView.tsx`, `tests/grounds-shots.mjs`. Die gezeichnete Anlage (`grounds/GroundsScene.tsx`, `isoKit.tsx`, `SurroundLayer.tsx`, `CampusLots.tsx`, `PlotBuildings.tsx`, Zeichenteil von `PlotLayer.tsx`) wird nicht mehr angezeigt und kann in einem Aufräum-Schritt gelöscht werden (`GroundKey`, `isPlotKey` vorher umziehen).
+- Offen: die zwölf alten inneren Grundstücke (`engine/groundsPlots.ts`) in die Karte mit 28 Grundstücken überführen (braucht eine Spielstand-Migration).
+- Test: `node tests/land-click.mjs` (Knopf Gelände, Bauliste, Modul, zurück, Reiter fehlt).

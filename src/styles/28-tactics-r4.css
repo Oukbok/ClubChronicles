@@ -63,7 +63,9 @@
 .tov-fx > span:not(.stepbox) { font-size: 12px; color: var(--text-3); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tov-fx .stepbox { --sb-size: 11px; gap: 2px; }
 .tov-fx .stepbox i { border-radius: 2px; }
-.tov-none { padding: 6px 0; }
+.tov-fx-empty b { font-weight: 500; color: var(--text-4); }
+/* Platzhalter: Platz und Höhe bleiben, nichts sichtbar (Wunsch Pascal 13.12.2026: feste Plätze). */
+.tov-ghost { visibility: hidden; }
 .tov-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px 0 0; text-align: center; }
 .tov-kpis > div { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .tov-kpis > div > span:first-child { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
@@ -73,7 +75,7 @@
 .tov-kpis .stepbox i { border-radius: 2px; }
 .tov-kpis .stepbox.sb-xs { --sb-size: 8px; }
 .tov-kpis .tov-eb { --sb-size: 10px; }
-.tov-ec { flex: none; }
+.tov-ec { flex: none; height: 110px; }
 .tov-ec svg { display: block; }
 .tov-ec .grid { stroke: var(--border-soft); stroke-width: 1; }
 .tov-ec .ax { font: 500 10.5px var(--font-ui); fill: var(--text-3); }
@@ -87,9 +89,13 @@
 .tov-ec .p { fill: none; stroke: var(--text-3); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .tov-ec .p-neg { stroke: var(--neg); stroke-dasharray: none; stroke-width: 2; }
 .tov-ec .mark { fill: var(--neg); }
-.tov-opp { display: flex; align-items: center; gap: 8px; }
+.tov-opp { display: flex; align-items: center; gap: 8px; min-height: 34px; }
+.tov-opp > div { min-width: 0; }
+.tov-opp-crest { flex: none; width: 30px; display: flex; justify-content: center; }
+.tov-opp b, .tov-opp span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tov-kv > b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tov-opp b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 17px; line-height: 1.1; text-transform: uppercase; letter-spacing: .02em; color: var(--text); }
-.tov-opp span { font-size: 12px; color: var(--text-3); }
+.tov-opp span { display: block; font-size: 12px; color: var(--text-3); }
 .tov-takers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; text-align: center; }
 .tov-takers > div { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
 .tov-takers b { font-size: 14.5px; color: var(--text); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

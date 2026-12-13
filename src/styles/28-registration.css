@@ -3,8 +3,13 @@
    Feste Größen, Tokens statt fester Farben, kleine Radien.
    ============================================================================= */
 .rgb-box .dbox-body { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-.rgb-rows { display: flex; flex-direction: column; gap: 6px; }
-.rgb-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 88px auto; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid var(--border-soft); border-radius: var(--r-m); background: var(--bg-2); }
+.rgb-rows { display: flex; flex-direction: column; border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); }
+/* Zeilen im Stil „Glatt weiß“ (Wunsch Pascal 13.12.2026: keine grauen Zeilenkarten): feine Linie + Zebra mit Navy-Hauch */
+.rgb-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 88px auto; align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 1px solid var(--border-soft); background: transparent; }
+.rgb-row:last-child { border-bottom: none; }
+.rgb-row:nth-child(even) { background: var(--row-zebra); }
+.rgb-row .b3:not(.b3-primary) { background: var(--panel); border-color: var(--navy-fg); color: var(--navy-fg); }
+.rgb-row .b3:not(.b3-primary):hover:not(:disabled) { background: var(--panel-hover); border-color: var(--navy-fg); color: var(--navy-fg); }
 .rgb-main { display: flex; flex-direction: column; min-width: 0; }
 .rgb-name { font-weight: 800; font-size: 15px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rgb-sub { font-size: var(--fs-s); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

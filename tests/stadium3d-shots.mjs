@@ -55,6 +55,15 @@ for (const line of 'ABCDE') for (let ep = 0; ep < 5; ep++) {
   const png = await page.screenshot({ path: `${outDir}/style_${key}.png` });
   if (png.length < 40000) errors.push(`Stil ${key}: Bild wirkt leer`);
 }
+// Von innen: weit hineingezoomt, Blick vom Rasen auf die Tribünen (leer und am Spieltag)
+if (!only || only === 'innen') {
+  await page.evaluate(() => window.show('arena', 0.4, 0.12, 0.2));
+  await page.screenshot({ path: `${outDir}/innen_leer.png` });
+  await page.evaluate(() => window.showCrowd(0.9, false, 'boxes', 2.2, 0.08, 0.12));
+  const png = await page.screenshot({ path: `${outDir}/innen_spieltag.png` });
+  if (png.length < 40000) errors.push('Innenansicht: Bild wirkt leer');
+  await page.evaluate(() => window.dayAgain());
+}
 // Neubau aus einem Guss: rundum dieselben Ränge
 for (const [cap, standing] of [[49500, 2], [30000, 0]]) {
   if (only && only !== 'neubau') continue;
@@ -138,6 +147,19 @@ for (const [tag, p] of [['a', 0.1], ['b', 0.5], ['c', 0.9]]) {
   if (!frames) errors.push('Baustelle: kein Bild gezeichnet');
   await page.screenshot({ path: `${outDir}/site_${tag}.png` });
 }
+// Wetter und Tageszeit (src/weather3d): je ein Spieltag, Tribüne und Feld nah genug für Regen/Schnee
+for (const [tag, wx, date, time, az, el, zoom] of [['sonne_mittag', 'sonnig', '1990-08-18', '15:30', 0.6, 0.5, 2.2], ['sonne_abend', 'sonnig', '1990-08-18', '19:30', 0.6, 0.45, 2.2],
+  ['bewoelkt', 'bewoelkt', '1990-10-20', '15:30', 0.6, 0.5, 2.2], ['regen_tag', 'regen', '1990-10-20', '15:30', 0.6, 0.35, 1.3], ['regen_abend', 'regen', '1990-11-24', '20:30', 0.6, 0.35, 1.3],
+  ['schnee', 'schnee', '1991-01-26', '15:30', 0.6, 0.45, 1.6], ['schnee_abend', 'schnee', '1991-02-02', '20:00', 0.6, 0.4, 1.4], ['nebel', 'nebel', '1990-11-24', '15:30', 0.6, 0.45, 2.0],
+  ['nebel_abend', 'nebel', '1990-12-08', '19:30', 0.6, 0.4, 2.0], ['wind', 'wind', '1990-03-31', '15:30', 0.6, 0.5, 2.2], ['flutlicht', 'bewoelkt', '1990-12-08', '20:30', 0.6, 0.45, 2.2],
+  ['himmel_abend', 'sonnig', '1990-08-18', '20:15', 2.6, 0.12, 1.6], ['himmel_wolken', 'wind', '1990-03-31', '15:30', 0.6, 0.12, 1.6], ['himmel_nacht', 'bewoelkt', '1990-12-08', '20:30', 2.6, 0.12, 1.6]]) {
+  if (only && only !== 'weather' && only !== tag) continue;
+  const r = await page.evaluate(([w, d, t, a, e, z]) => window.showWeather(w, d, t, 'boxes', a, e, z, 12.5), [wx, date, time, az, el, zoom]).catch((e) => { errors.push(`Wetter ${tag}: ${e.message}`); return null; });
+  if (!r?.frames) errors.push(`Wetter ${tag}: kein Bild gezeichnet`);
+  await page.screenshot({ path: `${outDir}/weather_${tag}.png` });
+  if (r) console.log(`weather_${tag}.png  ${r.weather}  Sonne ${r.c.sunElevation.toFixed(1)}°  ${r.c.temp} °C${r.c.floodOn ? '  Flutlicht' : ''}`);
+}
+await page.evaluate(() => window.dayAgain());
 // Anklicken: Jeder Block und jeder Platz hat einen sichtbaren Punkt, an dem er getroffen wird (auch leere Bauplätze)
 if (!only) {
   await page.evaluate(() => window.show('boxes', 0.5, 0.75, 2.6));

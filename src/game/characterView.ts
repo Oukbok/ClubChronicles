@@ -21,6 +21,7 @@
 //   characterOf(g, playerId)        → CharacterEntry[] (fünf Einträge, feste Reihenfolge)
 //   characterViewOf(g, player)      → { entries, accuracy, source, knowledge }
 // =============================================================================
+import { isGerman, t, tr } from '../i18n';
 import type { Player } from '../types';
 import type { Game } from './state';
 import { hash01 } from '../engine/transferMarket';
@@ -100,7 +101,7 @@ export function characterEntry(p: Player, key: CharacterKey, accuracy: Character
   const up = lv === 1 || (lv < 5 && hash01(`${p.id}|char|${key}`) < 0.5);
   const lo = (up ? lv : lv - 1) as CharacterLevel;
   const hi = (lo + 1) as CharacterLevel;
-  return { ...base, level: lo, levelHi: hi, word: `${LEVEL_WORDS[lo - 1]} bis ${LEVEL_WORDS[hi - 1]}` };
+  return { ...base, level: lo, levelHi: hi, word: isGerman() ? `${LEVEL_WORDS[lo - 1]} bis ${LEVEL_WORDS[hi - 1]}` : t('{0} bis {1}', tr(LEVEL_WORDS[lo - 1]), tr(LEVEL_WORDS[hi - 1]).toLowerCase()) };
 }
 
 /** Alle fünf Werte eines Spielers aus Sicht deines Vereins (ohne Spielstand: unbekannt). */

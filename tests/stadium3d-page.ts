@@ -3,6 +3,7 @@ import type { BlockId, RoofType, SeatType, StadiumBlock } from '../src/types';
 import { loadModels } from '../src/stadium3d/props';
 import { rebuildBlocks } from '../src/engine/stadiumStandard';
 import { StadiumViewer, stadiumStill } from '../src/stadium3d/viewer';
+import { sceneConditions, type WeatherKind } from '../src/weather3d/conditions';
 import { buyPlot, emptyLand, grantLand, landMapOf, orderClearing } from '../src/engine/landMap';
 import { INFRA_AREA } from '../src/data/groundsCatalog';
 import { plotViews } from '../src/views/club/stadium/plotViews';
@@ -182,7 +183,23 @@ w.showTransit = (lv: number, az = 0.35, el = 0.42, zoom = 1.3, px = 0, pz = 520)
 };
 // Animationen: Darsteller auf eine feste Zeit stellen; gibt ihre Zahl zurück
 w.pose = (t: number) => { const cv = document.getElementById('cv') as HTMLCanvasElement; viewer?.poseAt(t); viewer?.still(); return Number(cv.dataset.actors); };
-w.dayAgain = () => { viewer?.setNight(false); if (viewer) { viewer.px = 0; viewer.pz = 0; } };
+// Wetter und Tageszeit (src/weather3d): Spieltag mit Zuschauern, Wetter, Datum und Anstoßzeit (Frankfurt)
+w.showWeather = (weather: WeatherKind, date: string, time: string, sample = 'boxes', az = 0.6, el = 0.5, zoom = 2.2, t = 0) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom;
+  viewer.resize();
+  const base = SAMPLES[sample];
+  const c = sceneConditions({ weather, date, time, lat: 50.11, lon: 8.68, seed: 'test' });
+  viewer.setConditions(c);
+  viewer.set({ blocks: base.blocks, primary: base.primary, styles: Object.fromEntries(base.blocks.map((b) => [b.id, 'C2'])), equipment: { ads: 'prisma', floodlight: 3, board: 'elektro', spots: ['north'] },
+    crowd: { rate: 0.85, home: base.primary, alt: '#f1f1ec', fanBlocks: ['north_w', 'north_e'], awayBlocks: ['curve_se'], away: '#2f6fb5' } });
+  viewer.setMarks({});
+  if (t) (performance as unknown as { now: () => number }).now = () => t * 1000;
+  viewer.still();
+  return { frames: Number(cv.dataset.frames), weather: cv.dataset.weather, c };
+};
+w.dayAgain = () => { viewer?.setConditions(null); if (viewer) { viewer.px = 0; viewer.pz = 0; } };
 // Baustellen: Gerüst an der Gegengerade, Nordseite abgeräumt und im Rohbau (Fortschritt 0–1)
 w.showSite = (progress: number, az = 2.3, el = 0.55, zoom = 2.4) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;

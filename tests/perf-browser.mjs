@@ -6,7 +6,7 @@
 //   npm run build && node tests/perf-browser.mjs [läufe=1]
 //   SAVES=public/saves/test-2000.txt,public/saves/test-2020.txt (Standard) · DIST=ordner · THROTTLE=4
 //   PAGES=0 ohne Seitenwechsel · OUT=datei.json · RUN=ms Zeit laufen lassen (danach runHeapMB;
-//   HEAPPROF=pfad Heap-Stichproben bis Ende RUN, HEAPSNAP=pfad Heap-Schnappschuss nach RUN,
+//   HEAPPROF=pfad Heap-Stichproben bis Ende RUN, HEAPSNAP=pfad Heap-Schnappschuss nach RUN, MENUSNAP=pfad im Hauptmenü,
 //   PAGEFILTER=regex nur passende Unterseiten (PASSES=n Durchgänge) · LOWMEM=1|0 Sparmodus erzwingen (ui/lowMemory.ts) · MEMDUMP=1 Speicher je Bereich nach dem Laden (memory-infra), HEAPEVERY=ms Heap/RSS zwischendurch, wenn die Zeit steht)
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -110,6 +110,7 @@ for (const file of SAVES) {
     r.menuJsKiB = Math.round(await page.evaluate(() => performance.getEntriesByType('resource').filter((e) => e.name.endsWith('.js')).reduce((a, e) => a + (e.decodedBodySize || 0), 0)) / 1024);
     await page.waitForTimeout(1500);
     r.menuHeapMB = await heap();
+    if (process.env.MENUSNAP) await takeSnap(cdp, `${process.env.MENUSNAP}-menu.heapsnapshot`); // Heap-Schnappschuss im Hauptmenü
     r.menuRssMB = Math.round(rendererRss());
     await page.click('text=Spiel laden');
     const row = page.locator('.svb-row', { hasText: 'Probe' }).locator('button:has-text("Laden")').first();
@@ -185,14 +186,7 @@ for (const file of SAVES) {
         await cdp.send('HeapProfiler.stopSampling');
         await writeFile(`${process.env.HEAPPROF}-${run}-${file.split('/').pop()}.heapprofile`, JSON.stringify(profile));
       }
-      if (process.env.HEAPSNAP) {
-        const fd = openSync(`${process.env.HEAPSNAP}-${run}-${file.split('/').pop()}.heapsnapshot`, 'w');
-        const on = (e) => writeSync(fd, e.chunk);
-        cdp.on('HeapProfiler.addHeapSnapshotChunk', on);
-        await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false });
-        cdp.off('HeapProfiler.addHeapSnapshotChunk', on);
-        closeSync(fd);
-      }
+      if (process.env.HEAPSNAP) await takeSnap(cdp, `${process.env.HEAPSNAP}-${run}-${file.split('/').pop()}.heapsnapshot`);
       if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT.replace('.png', '-end.png') });
       if (process.env.DEBUGRUN) console.log(await page.evaluate(() => ({ running: document.querySelectorAll('.hd-continue.running').length, btns: [...document.querySelectorAll('button')].filter((b) => /Weiter/.test(b.textContent)).map((b) => b.outerHTML.slice(0, 160)) })));
       if (process.env.RUNPROF) { const { profile } = await cdp.send('Profiler.stop'); await writeFile(process.env.RUNPROF, JSON.stringify(profile)); }
@@ -246,3 +240,13 @@ for (const file of SAVES) {
 await browser.close();
 server.close();
 if (process.env.OUT) await writeFile(process.env.OUT, JSON.stringify(all, null, 1));
+
+/** Heap-Schnappschuss gestreamt in eine Datei (auswerten mit tests/heapsnap-report.mjs). */
+async function takeSnap(cdp, path) {
+  const fd = openSync(path, 'w');
+  const on = (e) => writeSync(fd, e.chunk);
+  cdp.on('HeapProfiler.addHeapSnapshotChunk', on);
+  await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false });
+  cdp.off('HeapProfiler.addHeapSnapshotChunk', on);
+  closeSync(fd);
+}

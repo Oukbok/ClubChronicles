@@ -1,6 +1,6 @@
 // =============================================================================
 // STADION IN 3D – GRUNDSTÜCK. Die Grundstücksgrenze ist ein Zaun am Rand des
-// Vorplatzes. Jedes zugekaufte Nachbargrundstück (Verein › Vereinsgelände,
+// Vorplatzes. Jedes zugekaufte Nachbargrundstück (Verein › Stadion & Gelände,
 // engine/groundsPlots.ts) liegt als eingezäunte, befestigte Fläche außerhalb
 // der Baumreihe – zwölf feste Lagen rund um das Stadion, in fester Reihenfolge.
 // =============================================================================

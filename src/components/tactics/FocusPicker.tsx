@@ -23,12 +23,14 @@ const Line = ({ c }: { c: FocusCand }) => (
   </span>
 );
 
-export function FocusPicker({ focus, cands, onChange, empty }: {
+export function FocusPicker({ focus, cands, onChange, empty, keepShape }: {
   /** Gültiger Fokus (Spieler steht in `cands`) oder nichts. */
   focus: OppFocus | undefined; cands: readonly FocusCand[];
   onChange: (f: OppFocus | undefined) => void;
   /** Text, wenn es keinen Gegner gibt. */
   empty?: string;
+  /** Ohne Gegner dieselbe Form behalten (Feld + gesperrte Knöpfe), damit nichts darunter verrutscht (Taktik-Übersicht). */
+  keepShape?: boolean;
 }) {
   const cur = focus && cands.some((c) => c.p.id === focus.playerId) ? focus : undefined;
   const mode = cur ? Math.max(0, OPP_FOCUS.modes.findIndex((m) => m.mode === cur.mode)) : -1;
@@ -48,6 +50,12 @@ export function FocusPicker({ focus, cands, onChange, empty }: {
           <Select className="tax-focus-sel" value={cur?.playerId ?? ''} onChange={pick} options={options} aria-label={OPP_FOCUS.label} popWidth={420} listHeight={420} />
           <OptRow id="focus-mode" opts={OPP_FOCUS.modes.map((m) => ({ label: m.label, text: m.text, lock: cur ? null : 'Erst einen Gegenspieler wählen.' }))}
             value={mode} onPick={(i) => { if (cur) onChange(OPP_FOCUS.set(cur.playerId, i).oppFocus); }} />
+        </>
+      ) : keepShape ? (
+        <>
+          <div className="tax-focus-none tax-focus-ph">{empty ?? 'Kein Gegner angesetzt.'}</div>
+          <OptRow id="focus-mode" opts={OPP_FOCUS.modes.map((m) => ({ label: m.label, text: m.text, lock: empty ?? 'Kein Gegner angesetzt.' }))}
+            value={-1} onPick={() => {}} />
         </>
       ) : <div className="tax-focus-none">{empty ?? 'Kein Gegner angesetzt.'}</div>}
     </div>

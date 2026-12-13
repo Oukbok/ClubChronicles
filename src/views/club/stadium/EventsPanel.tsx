@@ -2,7 +2,7 @@
 // VERANSTALTUNGEN & GRUNDSTÜCK (Popover der Stadionseite, Stadion in 3D Etappe 8):
 // Schalter für Leichtathletik-Sportfest und Konzerte mit Miete, Kosten und
 // Wirkung; darunter das Grundstück mit den zugekauften Nachbargrundstücken und
-// dem Weg zum Zukauf (Verein › Vereinsgelände).
+// dem Weg zum Zukauf (Verein › Stadion & Gelände).
 // Regeln: engine/stadiumEvents.ts, Ablauf: game/stadiumEvents.ts.
 // =============================================================================
 import { economyScale, yearOf } from '../../../engine/economy';

@@ -5,7 +5,7 @@ export type Screen = 'dashboard' | 'table' | 'fixtures' | 'squad' | 'lineup' | '
   // (Kader/Transfers/Wettbewerbe/Jugend/Privat ohne eigene Übersicht, Wunsch Pascal: Klick öffnet direkt die erste Unterseite)
   | 'cat-spieltag' | 'cat-verein'
   // Neue Einzelseiten
-  | 'tactics' | 'stadium' | 'vertraege' | 'meldung' | 'reserve' | 'beobachtung' | 'spielerpool' | 'scouting' | 'verhandlungen' | 'leihen' | 'sponsoring' | 'fans' | 'international' | 'nationalteams' | 'weltmeisterschaft' | 'europameisterschaft' | 'kontinentalturniere' | 'weitereturniere' | 'supercup' | 'vorstand' | 'ruhmeshalle' | 'akademie'
+  | 'tactics' | 'stadium' | 'vertraege' | 'meldung' | 'reserve' | 'beobachtung' | 'spielerpool' | 'scouting' | 'verhandlungen' | 'leihen' | 'sponsoring' | 'fans' | 'trikots' | 'international' | 'nationalteams' | 'weltmeisterschaft' | 'europameisterschaft' | 'kontinentalturniere' | 'weitereturniere' | 'supercup' | 'vorstand' | 'ruhmeshalle' | 'akademie'
   // Winter: Hallenfußball + Trainingslager
   | 'halle' | 'trainingslager'
   // Saison-Briefing (Archiv)
@@ -104,10 +104,11 @@ export const MENU_STRUCTURE: MainCat[] = [
   { key: 'verein', label: 'Verein', icon: 'stadium', dash: 'cat-verein', subs: [
     { screen: 'cat-verein', label: 'Verein', icon: 'stadium' },
     { screen: 'staff', label: 'Mitarbeiter', icon: 'staff' },
-    { screen: 'facilities', label: 'Vereinsgelände', icon: 'facilities' },
-    { screen: 'stadium', label: 'Stadion', icon: 'stadium' },
+    // Stadion und Vereinsgelände sind eine Seite (Wunsch Pascal 13.12.2026); der Bildschirm 'facilities' leitet dorthin (ScreenRouter)
+    { screen: 'stadium', label: 'Stadion & Gelände', icon: 'stadium' },
     { screen: 'kartenverkauf', label: 'Kartenverkauf', icon: 'ticket' },
     { screen: 'fans', label: 'Fans', icon: 'fans' },
+    { screen: 'trikots', label: 'Trikots', icon: 'shirt' },
     { screen: 'ruhmeshalle', label: 'Erfolge', icon: 'trophy' },
   ] },
   // Wettbewerbe (Wunsch Pascal 12/2026, früher „Statistiken“; Schlüssel bleibt 'statistiken').

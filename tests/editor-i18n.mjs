@@ -1,6 +1,6 @@
 // Editor international (Wunsch Pascal 12.12.2026): Inhalte des Datensatzes in jeder Sprache zeigen und
 // bearbeiten. Prüft die Sprache der Inhalte (Seitenleiste), Felder je Sprache (`.ed-loc`), eine Sprache,
-// die das Spiel nicht anbietet (fr), das Sichern der Fassungen und die Anzeige in der Liste.
+// die das Spiel nicht anbietet (sv; Französisch ist seit 12/2026 Spielsprache), das Sichern der Fassungen und die Anzeige in der Liste.
 //   node tests/editor-i18n.mjs      Voraussetzung: `npm run build` (dist/) und Playwright.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -50,21 +50,24 @@ ok((await title().inputValue()) === de, 'Grundtext wurde durch die englische Fas
 
 // Sprache, die das Spiel nicht hat: per Kürzel hinzufügen.
 await lang('+');
-await page.locator('[data-act=clang-code]').fill('fr');
+await page.locator('[data-act=clang-code]').fill('sv');
 await page.locator('[data-act=clang-add]').click();
 await page.waitForTimeout(200);
-ok((await title().inputValue()) === '', 'Französisch: Feld sollte leer sein');
-await title().fill('Mon titre français');
+ok((await title().inputValue()) === '', 'Schwedisch: Feld sollte leer sein');
+await title().fill('Min svenska rubrik');
 const long = page.locator('.ed-rpcard .ed-loc textarea').first();
 await long.fill('وصف عربي للاختبار');
 ok((await long.getAttribute('dir')) === 'auto', 'Schreibrichtung nicht automatisch');
 await long.blur();
-await page.waitForTimeout(1200); // Arbeitskopie sichert verzögert
+// Arbeitskopie sichert verzögert (600 ms nach der letzten Änderung, das Schreiben dauert mit den
+// echten Kadern über eine Sekunde): auf „Arbeitskopie gesichert“ warten statt fester Zeit.
+await page.waitForTimeout(700);
+await page.waitForSelector('.ed-tools-st .ed-dot.ok', { timeout: 20000 }).catch(() => {});
 
 // Neu laden: Sprache und Fassungen bleiben.
 await open();
-ok((await page.locator('.ed-clang .sel3').getAttribute('data-value')) === 'fr', 'Sprache der Inhalte nicht gemerkt');
-ok((await title().inputValue()) === 'Mon titre français', 'französische Fassung nicht gesichert');
+ok((await page.locator('.ed-clang .sel3').getAttribute('data-value')) === 'sv', 'Sprache der Inhalte nicht gemerkt');
+ok((await title().inputValue()) === 'Min svenska rubrik', 'schwedische Fassung nicht gesichert');
 await lang('en');
 await page.waitForTimeout(300);
 ok((await title().inputValue()) === 'My English headline', 'englische Fassung nicht gesichert');

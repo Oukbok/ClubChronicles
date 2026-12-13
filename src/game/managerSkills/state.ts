@@ -11,7 +11,7 @@
 import { humanData, humanDataPeek, HUMAN_ID } from '../humanData';
 import type { Game } from '../state';
 import {
-  AREA_OF, bgPointsOf, MGR_BASE, MGR_MAX, MGR_SKILLS, RANK_CAP, START_POINTS,
+  AREA_OF, bgPointsOf, levelCost, MGR_BASE, MGR_MAX, MGR_SKILLS, RANK_CAP, START_POINTS,
   type MgrArea, type MgrSkill, type PointRank,
 } from './skills';
 import { personOf } from '../person';
@@ -56,6 +56,8 @@ export interface MgrSkillState {
   cap0?: { club: string; cap: number };
   /** Spielzeiten mit Europapokal bzw. Transferplus (Meilensteine über mehrere Jahre). */
   track?: { euro?: string[]; tplus?: string[] };
+  /** Einsätze (game/managerSkills/uses.ts): Einsatz-ID → Saison des letzten Einsatzes. */
+  uses?: Record<string, string>;
   /** Neue Punkte, die noch im Fenster „Neuer Fähigkeitspunkt“ gezeigt werden (shell/usePopupQueue.ts). */
   news?: MgrPointNews[];
   /** Protokoll (neueste zuerst, höchstens 40). */
@@ -166,37 +168,59 @@ export function pointFits(p: MgrPoint, k: MgrSkill, level: number): boolean {
 }
 
 const RANK_ORDER: PointRank[] = ['start', 'xp', 'bronze', 'silver', 'gold', 'platinum'];
+const rankIx = (p: MgrPoint) => RANK_ORDER.indexOf(p.rank);
 
 /**
- * Bester Punkt für eine Fähigkeit: der mit der niedrigsten Grenze, die noch reicht,
- * bereichsgebundene vor freien – so bleiben die wertvollen Punkte übrig.
+ * Punkte für die nächste Stufe einer Fähigkeit (Indizes ins Konto) oder null.
+ * Kosten nach `levelCost`; ein Schlüsselpunkt mit passendem Rang (der niedrigste, der reicht),
+ * dazu die niedrigsten übrigen Punkte – so bleiben die wertvollen Punkte übrig.
  */
-export function pickPoint(st: MgrSkillState, k: MgrSkill): number {
-  const lvl = st.lv[k];
-  let best = -1;
-  let bestKey = Infinity;
-  st.bank.forEach((p, i) => {
-    if (!pointFits(p, k, lvl)) return;
-    const key = RANK_ORDER.indexOf(p.rank) * 2 + (p.area ? 0 : 1);
-    if (key < bestKey) { bestKey = key; best = i; }
-  });
-  return best;
+export function planRaise(bank: readonly MgrPoint[], level: number): number[] | null {
+  const to = level + 1;
+  if (to > MGR_MAX) return null;
+  const order = bank.map((p, i) => i).sort((a, b) => rankIx(bank[a]) - rankIx(bank[b]));
+  const key = order.find((i) => pointFits(bank[i], 'angriff', level));
+  if (key == null) return null;
+  const rest = order.filter((i) => i !== key).slice(0, levelCost(to) - 1);
+  if (rest.length < levelCost(to) - 1) return null;
+  return [key, ...rest];
 }
 
-/** Einen Punkt auf eine Fähigkeit setzen (true = gesetzt). Vergebene Punkte bleiben (kein Umverteilen). */
-export function spendPoint(g: Game, k: MgrSkill, index?: number): boolean {
+/** Bester Schlüsselpunkt für eine Fähigkeit (Index) oder −1 (ältere Aufrufer). */
+export function pickPoint(st: MgrSkillState, k: MgrSkill): number {
+  return planRaise(st.bank, st.lv[k])?.[0] ?? -1;
+}
+
+/** Eine Stufe auf eine Fähigkeit setzen (true = gesetzt). Vergebene Punkte bleiben (kein Umverteilen). */
+export function spendPoint(g: Game, k: MgrSkill): boolean {
   const st = ensureMgrSkills(g);
-  const i = index ?? pickPoint(st, k);
-  const p = st.bank[i];
-  if (!p || !pointFits(p, k, st.lv[k])) return false;
-  st.bank.splice(i, 1);
+  const plan = planRaise(st.bank, st.lv[k]);
+  if (!plan) return false;
+  for (const i of [...plan].sort((a, b) => b - a)) st.bank.splice(i, 1);
   st.lv[k] += 1;
   return true;
 }
 
-/** Punkte, die gerade auf eine Fähigkeit passen. */
+/** Kann die Fähigkeit mit dem Konto gerade eine Stufe steigen? (Früher: Zahl passender Punkte.) */
 export function fittingPoints(st: MgrSkillState, k: MgrSkill): number {
-  return st.bank.filter((p) => pointFits(p, k, st.lv[k])).length;
+  return planRaise(st.bank, st.lv[k]) ? 1 : 0;
+}
+
+/** Höchste Stufe, die mit dem ganzen Konto für diese Fähigkeit allein erreichbar wäre (gestrichelte Kästchen). */
+export function reachLevel(st: MgrSkillState, k: MgrSkill): number {
+  const bank = [...st.bank];
+  let lv = st.lv[k];
+  for (;;) {
+    const plan = planRaise(bank, lv);
+    if (!plan) return lv;
+    for (const i of [...plan].sort((a, b) => b - a)) bank.splice(i, 1);
+    lv++;
+  }
+}
+
+/** Punkte, die die nächste Stufe kostet (0 = höchste Stufe). */
+export function nextCost(st: MgrSkillState, k: MgrSkill): number {
+  return st.lv[k] >= MGR_MAX ? 0 : levelCost(st.lv[k] + 1);
 }
 
 /** Stufe einer Fähigkeit des Menschen (ohne Zustand: neutral). */

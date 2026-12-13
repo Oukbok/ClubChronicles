@@ -120,5 +120,19 @@ export function tidy(s: string): string {
   t = t.replace(/(^|(?:(?<!\d)\.|[!?])\s+)(\p{Ll})/gu, (_m, a: string, b: string) => a + b.toUpperCase());
   // Französisch: schmales geschütztes Leerzeichen vor ; ! ?, geschütztes vor : (nicht in Uhrzeit/Spielstand).
   if (getLang() === 'fr') t = t.replace(/([^\s;!?:(«])([;!?]+)/g, '$1\u202f$2').replace(/([^\s;!?:\d(«])(:)(?!\d)/g, '$1\u00a0$2');
+  if (getLang() === 'it') t = italianArticles(t);
   return t;
+}
+
+/** Italienisch: Präposition + Artikel zusammenziehen, wo eine Bezeichnung mit Artikel („la squadra ospite“) in eine
+ *  Lücke nach „di/a/da/in/su“ fällt („di la squadra ospite“ → „della squadra ospite“). */
+const IT_PREP: Record<string, string> = { di: 'de', a: 'a', da: 'da', in: 'ne', su: 'su' };
+const IT_ART: Record<string, string> = { il: 'l', lo: 'llo', la: 'lla', i: 'i', gli: 'gli', le: 'lle', "l'": "ll'" };
+export function italianArticles(t: string): string {
+  return t.replace(/(?<![\p{L}'])([Dd]i|[Aa]|[Dd]a|[Ii]n|[Ss]u) (?:(il|lo|la|i|gli|le)(?= )|(l')(?=\p{L}))/gu, (m, p: string, a1: string | undefined, a2: string | undefined) => {
+    const a = a1 ?? a2 ?? '';
+    const pre = IT_PREP[p.toLowerCase()]; const art = a.toLowerCase();
+    const w = art === 'il' ? (pre === 'de' ? 'del' : pre === 'ne' ? 'nel' : `${pre}l`) : art === 'i' ? `${pre === 'a' ? 'a' : pre}i` : `${pre}${IT_ART[art]}`;
+    return p[0] === p[0].toUpperCase() ? w[0].toUpperCase() + w.slice(1) : w;
+  });
 }

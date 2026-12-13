@@ -658,5 +658,16 @@
 "den Stadionneubau": "the new stadium",
 "den Stadionumbau": "the stadium redevelopment",
 "Das {0} reicht nicht: frei sind noch {1}, nötig wären {2}.": "The {0} isn't enough: {1} is still free, {2} would be needed.",
-"Tor!": "Goal!"
+"Tor!": "Goal!",
+"Stadion am Spieltag zeigen: Zuschauer nach der Auslastung der letzten Heimspiele, Wetter und Tageszeit des nächsten Heimspiels": "Show the stadium on match day: crowd as full as your recent home games, weather and time of day of your next home game",
+"Wetter der Spieltagsansicht: wie beim nächsten Heimspiel oder zum Ansehen frei gewählt": "Match-day weather: as forecast for your next home game, or pick any to have a look",
+"Uhrzeit: Anstoßzeit des nächsten Heimspiels oder frei gewählt": "Time: kick-off of your next home game, or pick any",
+"Wie Heimspiel": "As home game",
+"Anstoßzeit": "Kick-off",
+"13:30 Uhr": "13:30",
+"15:30 Uhr": "15:30",
+"18:30 Uhr": "18:30",
+"20:45 Uhr": "20:45",
+"Nächstes Heimspiel": "Next home game",
+"Kein Heimspiel mehr angesetzt: heutiges Datum": "No home game scheduled: today's date"
 }

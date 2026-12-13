@@ -14,7 +14,8 @@ void main() {
   gl_Position = vec4(a_pos, 0.0, 1.0);
 }`;
 
-export const KIT_FRAG = `
+/** Muster-Funktion `pattern_color` mit allen Uniforms, auch für die flache 3D-Trikotfläche (kit3d/kitTexture.ts). */
+export const KIT_PATTERN_GLSL = `
 precision highp float;
 varying vec2 v_uv;
 uniform sampler2D shade_tex;
@@ -223,7 +224,9 @@ vec3 pattern_color(vec2 uv, bool mirror) {
   return a;
 }
 
+`;
 
+export const KIT_FRAG = KIT_PATTERN_GLSL + `
 void main() {
   vec2 uv = v_uv;
   vec4 m = texture2D(mask_tex, uv);

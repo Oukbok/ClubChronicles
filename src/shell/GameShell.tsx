@@ -282,7 +282,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
   const mustRead = !running && !seasonOver && !automatedRun() && pendingDecisions(personOf(g).messages ?? []).length > 0;
 
   // Szenen-Seiten (gezeichnetes Bild füllt alles unter der Menüleiste): ohne Footer und Hintergrundfoto.
-  const isScene = screen === 'stadium';
+  const isScene = screen === 'stadium' || screen === 'facilities';
   // Kalender-Overlay (CalendarOverlay.tsx): nur solange die Zeit läuft und kein Popup offen ist.
   const calLive = running && !q.textMatch && !q.liveMatchId && !q.ratingCeremony && !q.popupHold && !q.devReveal
     && q.drawQueue.length === 0 && !showSettings && !saveLoadMode && !clubEditorOpen && !q.indoorDue && !contractReq;

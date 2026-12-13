@@ -633,5 +633,16 @@
 "den Stadionneubau": "el nuevo estadio",
 "den Stadionumbau": "la reforma del estadio",
 "Das {0} reicht nicht: frei sind noch {1}, nötig wären {2}.": "El {0} no alcanza: quedan libres {1}, harían falta {2}.",
-"Tor!": "¡Gol!"
+"Tor!": "¡Gol!",
+"Stadion am Spieltag zeigen: Zuschauer nach der Auslastung der letzten Heimspiele, Wetter und Tageszeit des nächsten Heimspiels": "Mostrar el estadio en día de partido: público según la asistencia de los últimos partidos en casa, tiempo y hora del próximo partido en casa",
+"Wetter der Spieltagsansicht: wie beim nächsten Heimspiel oder zum Ansehen frei gewählt": "Tiempo en la vista de día de partido: el del próximo partido en casa o elegido libremente para verlo",
+"Uhrzeit: Anstoßzeit des nächsten Heimspiels oder frei gewählt": "Hora: la del saque inicial del próximo partido en casa o elegida libremente",
+"Wie Heimspiel": "Como el partido",
+"Anstoßzeit": "Hora del partido",
+"13:30 Uhr": "13:30",
+"15:30 Uhr": "15:30",
+"18:30 Uhr": "18:30",
+"20:45 Uhr": "20:45",
+"Nächstes Heimspiel": "Próximo partido en casa",
+"Kein Heimspiel mehr angesetzt: heutiges Datum": "No hay partido en casa programado: fecha de hoy"
 }

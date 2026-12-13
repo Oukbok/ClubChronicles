@@ -36,6 +36,7 @@ import { managerInboxDaily, managerInboxReport } from './simManagerInbox';
 import { managerMatchReport } from './simManagerMatch';
 import { managerPlansDaily, managerPlansReport } from './simManagerPlans';
 import { ensureMgrSkills, fittingPoints, spendPoint } from '../src/game/managerSkills/state';
+import { MGR_USES, spendUse, USE_COST } from '../src/game/managerSkills/uses';
 import { MGR_MAX, type MgrSkill } from '../src/game/managerSkills/skills';
 
 type G = Game & { simAutoManage?: boolean; simOwnStaff?: boolean; simCareer?: boolean; simManualBuild?: boolean; simHuman?: boolean };
@@ -174,7 +175,11 @@ function spendSkills(g: Game): void {
     const k = order.find((x) => st.lv[x] < MGR_MAX && fittingPoints(st, x) > 0);
     if (!k || !spendPoint(g, k)) break;
   }
+  // Übrige Punkte (nichts passt mehr) wie ein Mensch einsetzen, Reserve 2 für die nächste Stufe.
+  if (MGR_SKILLS_ALL.some((k) => st.lv[k] < MGR_MAX && fittingPoints(st, k) > 0)) return;
+  for (const u of MGR_USES) if (st.bank.length >= USE_COST + 2) spendUse(g, u);
 }
+const MGR_SKILLS_ALL = SKILL_PREF;
 
 /** Bericht je Saison (eine Zeile). */
 export function managerReport(g: Game): string {
@@ -184,5 +189,7 @@ export function managerReport(g: Game): string {
   const team = ownCoaching(g);
   const r = `   MANAGER Stab ${staff.length} (Ziel ${aiStaffTarget(g.clubs[g.managedClubId], year).toFixed(1)}) | Chef ${head ? `${head.name} ${head.age} J. Eignung ${fitOf(head).toFixed(1)}` : '—'} | Co ${team.assistants.length}/${team.need} Niveau ${team.level.toFixed(0)} | neu ${managerStats.hires} verlängert ${managerStats.extended} ersetzt ${managerStats.replaced} Ruhestand ${managerStats.letGo}`;
   managerStats.hires = managerStats.extended = managerStats.letGo = managerStats.replaced = 0;
-  return [r, managerBoardReport(), managerBuildReport(g), managerInboxReport(), managerMatchReport(), managerPlansReport()].join(String.fromCharCode(10));
+  const sk = ensureMgrSkills(g);
+  const skills = `   FÄHIGKEITEN ${SKILL_PREF.map((k) => `${k.slice(0, 4)} ${sk.lv[k]}`).join(' · ')} | Konto ${sk.bank.length} | Erfahrungspunkte ${sk.xpPts} | Meilensteine ${Object.keys(sk.ms).length} | Einsätze ${Object.keys(sk.uses ?? {}).length}`;
+  return [r, skills, managerBoardReport(), managerBuildReport(g), managerInboxReport(), managerMatchReport(), managerPlansReport()].join(String.fromCharCode(10));
 }

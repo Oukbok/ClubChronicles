@@ -624,7 +624,12 @@ export const INFO_TEXTS = {
   },
   mgrPoints: {
     title: 'Punkte und Erfahrung',
-    text: 'Siege bringen Erfahrung, je nach Wettbewerb: in der 1. Liga mehr als weiter unten, im Europapokal am meisten, gegen klar stärkere Gegner das Doppelte. Ist der Balken voll, gibt es einen freien Punkt bis Stufe 6. Meilensteine geben Punkte mit Rang: Bronze bis Stufe 6, Silber bis 7, Gold bis 9, Platin bis 10.',
+    text: 'Siege bringen Erfahrung, je nach Wettbewerb: in der 1. Liga mehr als weiter unten, im Europapokal am meisten, gegen klar stärkere Gegner das Doppelte. Ist der Balken voll, gibt es einen freien Punkt bis Stufe 6. Meilensteine geben Punkte mit Rang: Bronze bis Stufe 6, Silber bis 7, Gold bis 9, Platin bis 10. Ab Stufe 7 kostet jede Stufe zwei Punkte; einer davon muss so weit reichen, der andere darf jeden Rang haben.',
+    wiki: 'manager-skills',
+  },
+  mgrUses: {
+    title: 'Punkte einsetzen',
+    text: 'Punkte, die du nicht in eine Fähigkeit steckst, setzt du hier für einen einmaligen kleinen Vorteil ein: Moral der Mannschaft, Vertrauen des Vorstands, Stimmung der Fans oder eine Einnahme. Jeder Einsatz kostet zwei Punkte und geht einmal je Saison.',
     wiki: 'manager-skills',
   },
   mgrMilestones: {
@@ -1073,7 +1078,7 @@ export const INFO_TEXTS = {
   },
   stadionKomfortInnen: {
     title: 'Stadion-Komfort',
-    text: 'Nur das Stadion selbst: Sitzqualität, Dach, Anzeigetafel, Nähe zum Feld (ohne Laufbahn) und Zustand – begrenzt durch das Baujahr. Dazu kommt das Umfeld (Verpflegung und Anreise); den Gesamtkomfort gegen den Anspruch der Fans siehst du unter Verein › Vereinsgelände.',
+    text: 'Nur das Stadion selbst: Sitzqualität, Dach, Anzeigetafel, Nähe zum Feld (ohne Laufbahn) und Zustand – begrenzt durch das Baujahr. Dazu kommt das Umfeld (Verpflegung und Anreise); den Gesamtkomfort gegen den Anspruch der Fans siehst du unter Verein › Stadion & Gelände.',
     wiki: 'stadium-blocks',
   },
   stadionAusstattung: {

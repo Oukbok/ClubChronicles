@@ -388,7 +388,9 @@ export function runAiEconomy(ctx: AiEconomyContext): string[] {
   const medRev = Math.max(1, revs[revs.length >> 1] ?? 1);
   for (const c of league) {
     if (!isAi(c)) continue;
-    const rev = lastRevenue(c, ctx.year, ctx.tier);
+    // Aufsteiger planen mit dem Umsatz der neuen Liga (mind. 80 % des Medians): vorher blieb ihr Gehaltsrahmen auf
+    // Zweitliga-Niveau, und fast jeder bessere Zugang scheiterte am Gehalt (Realismus 12/2026).
+    const rev = c.promotedSeason && c.promotedSeason === ctx.season ? Math.max(lastRevenue(c, ctx.year, ctx.tier), 0.8 * medRev) : lastRevenue(c, ctx.year, ctx.tier);
     const rich = Math.max(0, (c.finances.balance - AI_RESERVE * rev) / Math.max(1, rev));
     const rel = rev / medRev;
     // Gehälter aus dem Umsatz nach Betriebs- und Vermarktungskosten (Wareneinsatz, Sponsorenbetreuung,
