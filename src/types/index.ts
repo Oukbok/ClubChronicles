@@ -545,6 +545,8 @@ export interface PlayerDevelopment {
   tS?: Partial<Record<AttributeKey, number>>;
   tB?: Partial<Record<AttributeKey, number>>;
   tLog?: import('../engine/attrTraining').AttrChange[];
+  /** Schwerpunkt im Training (nur eigener Kader, Training › Individuelle Spieler): dieser Wert steigt schneller, die übrigen zusammen um so viel langsamer. */
+  tF?: AttributeKey;
   /** Zählerstand bei der letzten Bewertungsrunde (Ereignisse zählen nur seither, engine/ratingEvents.ts). */
   evSnap?: Record<string, number>;
   /** Saison, in der `tS` zuletzt zurückgesetzt wurde (Startjahr). */

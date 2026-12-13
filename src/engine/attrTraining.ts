@@ -37,6 +37,8 @@ export const COMEBACK_SHARE = 0.8;
 export const COMEBACK_STEP = 0.35;
 /** Einheiten am Tag nach dem Spiel für Spieler unter 30 Minuten. */
 export const FOLGETAG: string[] = ['spielform', 'kondition'];
+/** Schwerpunkt: Anteil des Trainingszuwachses der übrigen Werte, der dem gewählten Wert zugutekommt. */
+export const FOCUS_SHARE = 0.3;
 /** Fremde Werte wachsen höchstens bis Stärke + 5 (Paradewerte ausgenommen). */
 export const FOREIGN_ROOM = 5;
 
@@ -188,6 +190,8 @@ export function trainWeek(p: Player, w: WeekInput): AttrChange[] {
   const back = d.tB ?? {};
   const mins = w.minutes + w.reserve * 0.7;
   const changes: AttrChange[] = [];
+  // Erster Durchgang: Beiträge je Wert und Ursache.
+  const rows: { k: AttributeKey; v: number; cap: number; room: number; c: Record<TCause, number> }[] = [];
   for (const k of Object.keys(p.attributes) as AttributeKey[]) {
     if (SKIP.has(k) || (!gk && GK_KEYS.has(k))) continue;
     const grp = groupOf(k);
@@ -224,6 +228,24 @@ export function trainWeek(p: Player, w: WeekInput): AttrChange[] {
         }
       }
     }
+    rows.push({ k, v, cap, room: room * sat, c: { tr, sp, al, ma, vl, cb, ev: 0, ex: 0 } });
+  }
+  // Schwerpunkt (Wunsch Pascal 13.12.2026): ein gewählter Wert bekommt einen Teil des Trainingszuwachses
+  // der übrigen Werte – er steigt um so viel schneller, wie die anderen zusammen langsamer steigen.
+  const focus = !inj ? d.tF : undefined;
+  const fr = focus ? rows.find((x) => x.k === focus) : undefined;
+  if (fr) {
+    const others = rows.reduce((a, x) => a + (x !== fr && x.c.tr > 0 ? x.c.tr : 0), 0);
+    const extra = others * FOCUS_SHARE * fr.room;
+    if (extra > 0) {
+      const keep = 1 - extra / others;
+      for (const x of rows) if (x !== fr && x.c.tr > 0) x.c.tr *= keep;
+      fr.c.tr += extra;
+    }
+  }
+  // Zweiter Durchgang: Konten buchen, ganze Punkte auszahlen.
+  for (const { k, v, cap, c } of rows) {
+    const { tr, sp, al, ma, vl, cb } = c;
     const delta = tr + sp + al + ma + vl + cb;
     if (Math.abs(delta) < 1e-6) continue;
     if (tr + sp > 0) season[k] = r3((season[k] ?? 0) + tr + sp);
@@ -295,4 +317,13 @@ export function devProgress(p: Player): number {
   for (const v of Object.values(p.attributes)) s += typeof v === 'number' ? v : 0;
   for (const v of Object.values(p.development?.tAcc ?? {})) s += v ?? 0;
   return Math.round(s * 10) / 100;
+}
+
+/** Werte, die als Schwerpunkt im Training gewählt werden können (Schlüsselwerte zuerst). */
+export function focusKeys(p: Player): AttributeKey[] {
+  const gk = p.naturalPosition === 'TW';
+  const ord: Record<Role, number> = { key: 0, sek: 1, other: 2 };
+  return (Object.keys(p.attributes) as AttributeKey[])
+    .filter((k) => !SKIP.has(k) && (gk || !GK_KEYS.has(k)) && groupOf(k) !== 'charakter' && groupOf(k) !== 'fest')
+    .sort((a, b) => ord[roleOf(p, a)] - ord[roleOf(p, b)]);
 }
