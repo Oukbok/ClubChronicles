@@ -156,4 +156,5 @@
 .cov { pointer-events: none; }
 .cov .cov-red { fill: var(--cover-open); }
 .cov .cov-green { fill: var(--cover-held); }
+.cov .cov-press { fill: var(--cover-press); }
 .cov .cov-ring { fill: none; stroke: var(--cover-open); stroke-width: .3; stroke-dasharray: .7 .45; opacity: .9; }

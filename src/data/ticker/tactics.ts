@@ -272,6 +272,12 @@ const TACTIC_BASE: Grammar = {
     'Kein Konter für {o}: {p} grätscht dazwischen.', '{p} läuft {d} sofort an – Ballgewinn!', 'Zurückerobert! {tn} bleibt in der Hälfte von {o}.',
     '{o} will umschalten, doch {p} stört sofort.',
   ],
+  // --- Pressing vorn: Ballgewinn im Aufbau des Gegners (engine/defCover.ts pressOf) -----------------
+  press_win: [
+    '{p} läuft {d} im Aufbau an und erobert den Ball!', 'Hoch gepresst: {d} verliert den Ball an {p}.', '{tn} stellt den Aufbau von {o} zu, {p} fängt den Pass ab.',
+    '{d} findet keine Anspielstation, {p} ist schon da – Ballgewinn tief in der Hälfte von {o}.', '{p} attackiert {d} sofort nach der Ballannahme und gewinnt den Zweikampf.',
+    '{o} kommt nicht raus: {p} spitzelt {d} den Ball vom Fuß.', 'Früher Ballgewinn! {p} lauert auf den Querpass von {d}.', '{tn} presst, {d} spielt in Not – direkt in die Füße von {p}.',
+  ],
   b_gegenpressing: [
     'Ballverlust, Balleroberung – {tn} ist sofort wieder vorn, und {p} hat Platz!', '{a} holt sich den Ball zurück, {p} steht frei!', 'Gegenpressing! {a} erobert den Ball, und {p} ist durch!',
     '{o} ist noch nicht sortiert – {a} spielt sofort auf {p}.', '{d} verliert den Ball direkt wieder, {p} nutzt die Unordnung.', 'Sekunden nach dem Ballverlust ist {tn} wieder am Strafraum: {p}!',

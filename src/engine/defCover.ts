@@ -35,10 +35,11 @@ export function defQuality(p: Player | undefined): number {
   return Math.max(0.05, Math.min(1, s / 99));
 }
 
-/** Reichweite (Feld-%) und Gewicht je Position gegen den Ball. */
+/** Reichweite (Feld-%) und Gewicht je Position gegen den Ball. Außenverteidiger/-spieler reichen bis an die Grundlinie,
+ *  damit eine passende Form die Flügel zumachen kann (Pascal 13.12.2026: Rot muss sich wegspielen lassen). */
 const REACH: Record<Position, [number, number, number]> = {
-  TW: [0, 0, 0], LIB: [12, 11, 1.1], IV: [11, 11, 1.1], LV: [13, 15, 1], RV: [13, 15, 1],
-  DM: [13, 13, 0.9], ZM: [13, 13, 0.8], LM: [13, 14, 0.65], RM: [13, 14, 0.65], OM: [12, 12, 0.55],
+  TW: [0, 0, 0], LIB: [12, 11, 1.1], IV: [11, 11, 1.1], LV: [16, 18, 1], RV: [16, 18, 1],
+  DM: [13, 13, 0.9], ZM: [13, 13, 0.8], LM: [15, 14, 0.8], RM: [15, 14, 0.8], OM: [12, 12, 0.55],
   LA: [12, 13, 0.45], RA: [12, 13, 0.45], HS: [12, 12, 0.35], MS: [12, 12, 0.3],
 };
 /** Wie stark ein Gegenspieler mit Ball den Raum um sich bespielt. */
@@ -119,7 +120,9 @@ export function demandGrid(opp: Tactics | undefined, year: number, att: readonly
 }
 
 /** Rotanteil je Feld: Angriffsraum, der nicht abgedeckt ist (Anzeige und Wege). */
-export const redOf = (cover: number, demand: number) => demand * (1 - cover);
+/** Abdeckung, ab der ein Raum ganz zu ist (grün): darunter bleibt der Rest des Gegners als Übergewicht. */
+export const HOLD = 0.6;
+export const redOf = (cover: number, demand: number) => (cover >= HOLD ? 0 : demand * (1 - cover / HOLD));
 
 export type Lane = 0 | 1 | 2;
 /** Je Weg aus Sicht der Abwehr (0 = links, 1 = Mitte, 2 = rechts): Anteil der Angriffe und Rotanteil 0 … 1. */
@@ -143,10 +146,51 @@ export function lanesOf(cover: Grid, demand: Grid): Lanes {
 }
 
 /** Mittlerer Rotanteil über viele Paarungen (scripts/matchbench.mjs MODE=cover): darüber Bonus für den Angreifer. */
-export const RED_MID = 0.27;
+export const RED_MID = [0.062, 0.001, 0.062] as const;
 /** Logit je Punkt Rotanteil und Deckel. */
 export const LANE_K = 2.5, LANE_MAX = 0.4;
-export const laneAdv = (red: number) => Math.max(-LANE_MAX, Math.min(LANE_MAX, LANE_K * (red - RED_MID)));
+export const laneAdv = (red: number, lane: Lane) => Math.max(-LANE_MAX, Math.min(LANE_MAX, LANE_K * (red - RED_MID[lane])));
+
+// -----------------------------------------------------------------------------
+// Pressing (Pascal 13.12.2026): „Abwägung zwischen Freiräumen und dafür Bonus von schnellem Ballgewinn“.
+// Hohes Pressing schiebt die Form nach vorn (squeezeShape) – hinten wird es röter. Dafür enden Angriffe des
+// Gegners öfter schon in seinem Aufbau (Ballgewinn-Zone vorn), oft mit einem schnellen Gegenangriff.
+// -----------------------------------------------------------------------------
+/** Pressingstärke eines Spielers 0 … 1 (Lauffreude, Ausdauer, Aggressivität, Antritt). */
+export function pressQuality(p: Player | undefined): number {
+  if (!p) return 0.45;
+  const a = p.attributes;
+  return Math.max(0.05, Math.min(1, (0.35 * a.workRate + 0.25 * a.stamina + 0.2 * a.aggression + 0.2 * a.acceleration) / 99));
+}
+/** Anteil der gegnerischen Angriffe, die je Pressingstufe (0 … 4) vorn enden, bei durchschnittlichen Pressern. */
+export const PRESS_WIN = [0, 0.012, 0.03, 0.055, 0.085] as const;
+/** Grenze der Ballgewinn-Zone (y, eigene Sicht): wer gegen den Ball davor steht, presst. */
+export const PRESS_Y = 60;
+export interface PressMan { x: number; y: number; q: number }
+/** Ballgewinn vorn: Anteil der Angriffe (vor dem Widerstand des Gegners) und die Presser mit ihren Plätzen. */
+export function pressOf(t: Tactics | undefined, year: number, men: readonly PressMan[]): { win: number; front: PressMan[]; step: number } {
+  const step = stepOf(t ? effectiveTactics(t, year).pressing : undefined);
+  const front = men.filter((m) => m.y < PRESS_Y);
+  if (!front.length || !step) return { win: 0, front, step };
+  const q = front.reduce((a, m) => a + m.q, 0) / front.length;
+  return { win: PRESS_WIN[step] * Math.max(0.5, Math.min(1.2, front.length / 4)) * (0.55 + 0.9 * q), front, step };
+}
+/** Wie gut der Angreifer dem Pressing entgeht: lange Bälle überspielen es, sichere Ballbehandlung hilft. */
+export function pressResist(buildup: Tactics['buildup'], control: number): number {
+  const b = buildup === 'long' ? 0.5 : buildup === 'mixed' ? 0.8 : 1;
+  return b * Math.max(0.7, Math.min(1.35, 62 / Math.max(30, control)));
+}
+/** Ballgewinn-Zone für die Anzeige (je Feld 0 … 1, nur vor PRESS_Y). */
+export function pressGrid(p: ReturnType<typeof pressOf>, cols = 34, rows = 52): Grid {
+  const g: Grid = { cols, rows, v: new Float64Array(cols * rows) };
+  if (!p.win) return g;
+  bells(g, p.front.map((m) => ({ x: m.x, y: m.y, sx: 11, sy: 9, k: (p.step / 4) * (0.5 + m.q) })));
+  for (let r = 0; r < rows; r++) {
+    const y = ((r + 0.5) / rows) * 100, f = y < PRESS_Y - 6 ? 1 : y > PRESS_Y + 2 ? 0 : (PRESS_Y + 2 - y) / 8;
+    for (let c = 0; c < cols; c++) { const i = r * cols + c; g.v[i] = (1 - Math.exp(-g.v[i] / 0.8)) * f; }
+  }
+  return g;
+}
 
 type Side = { t: Tactics | undefined; slots: readonly FormationSlot[]; q: (slotId: string) => number | null };
 /** Abdeckung der Abwehr `def` (Raster cols × rows). */

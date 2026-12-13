@@ -7,7 +7,7 @@
 // =============================================================================
 import type { Tactics } from '../../types';
 import { typicalFormations } from '../../data/formations';
-import { attQuality, defQuality, lanesOf, sideCover, sideDemand, type Lanes } from '../defCover';
+import { attQuality, defQuality, defSpots, lanesOf, pressOf, pressQuality, sideCover, sideDemand, type Lanes } from '../defCover';
 import { coachRepLevel } from '../staffGen';
 import { onPitch, tacticsOf, type TeamState } from './state';
 import type { MPlayer } from './types';
@@ -46,6 +46,21 @@ export function teamLanes(T: TeamState, O: TeamState): Lanes | null {
   const lanes = lanesOf(sideCover(s.def, T.year), sideDemand(s.att, T.year));
   memo.set(T, { tp, op, tt, ot, tl: T.layout, ol: O.layout, lanes });
   return lanes;
+}
+
+const pmemo = new WeakMap<TeamState, { tp: MPlayer[]; tt?: Tactics; tl: unknown; win: number }>();
+/** Ballgewinn vorn von T (Pressing, defCover.ts `pressOf`): Presser = Spieler, die gegen den Ball vorn stehen. */
+export function teamPress(T: TeamState): number {
+  if (!T.layout) return 0;
+  const tp = onPitch(T), tt = tacticsOf(T);
+  const c = pmemo.get(T);
+  if (c && c.tp === tp && c.tt === tt && c.tl === T.layout) return c.win;
+  const bs = bySlot(T);
+  const men = [];
+  for (const s of defSpots(tt, T.year, T.layout.slots)) { const m = bs.get(s.id); if (m && s.position !== 'TW') men.push({ x: s.x, y: s.y, q: pressQuality(m.p) }); }
+  const win = pressOf(tt, T.year, men).win;
+  pmemo.set(T, { tp, tt, tl: T.layout, win });
+  return win;
 }
 
 /** Taktik-Fähigkeit eines KI-Trainers 0 … 1 (wie aiPrep.ts). */

@@ -299,7 +299,7 @@ export class Narrator {
         }
         case 'regain': {
           const c = this.ctx(ev, { p: this.name(ev.player) || this.randomAttacker(ev.side!), d: this.name(ev.other) || this.randomDefender(other(ev.side!)) });
-          out.push(this.line(ev, this.sp.say('regain', c), 'normal', { danger: 1 }));
+          out.push(this.line(ev, (ev.detail === 'press' && this.sp.say('press_win', c)) || this.sp.say('regain', c), 'normal', { danger: 1 }));
           break;
         }
         case 'offside': out.push(this.line(ev, this.sp.say('offside', this.ctx(ev)), 'normal')); break;

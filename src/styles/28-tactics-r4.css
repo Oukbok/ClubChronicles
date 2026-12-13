@@ -182,4 +182,5 @@
 .tsp-cov .sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
 .tsp-cov .sw.r { background: var(--cover-open); }
 .tsp-cov .sw.g { background: var(--cover-held); margin-left: 10px; }
+.tsp-cov .sw.b { background: var(--cover-press); margin-left: 10px; }
 .tsp-cov b { font-weight: 600; color: var(--text-2); }

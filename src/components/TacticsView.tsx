@@ -33,7 +33,7 @@ import { focusLink } from './tactics/playerInstructions';
 import { PlayerPopup } from './tactics/PlayerPopup';
 import { ShapePitch, againstSpots, type Dot } from './tactics/ShapePitch';
 import { useDelayedPlayerCard } from './playerCard/PlayerCardFloat';
-import { attQuality, defQuality, demandGrid, sideCover } from '../engine/defCover';
+import { attQuality, defQuality, defSpots, demandGrid, pressGrid, pressOf, pressQuality, sideCover } from '../engine/defCover';
 import { CoverLayer } from './tactics/CoverLayer';
 import type { FocusView, Phase } from './tactics/TacticPitch';
 import { TacticOverview } from './tactics/TacticOverview';
@@ -100,7 +100,11 @@ export default function TacticsView({ g, onChange }: { g: Game; onChange: () => 
     if (phase !== 'gegen' || !xi.length) return null;
     const cover = sideCover({ t, slots: formation.slots, q: (id) => { const p = g.players[map[id] ?? '']; return p ? defQuality(p) : null; } }, year, 34, 52);
     const demand = demandGrid(opp?.tactics, year, xi.map((s) => ({ x: 100 - s.x, y: 100 - s.y, pos: s.pos, q: attQuality(s.p) })), 34, 52);
-    return { cover, demand, rings: xi.filter((s) => s.pos !== 'TW').map((s) => ({ x: s.x, y: s.y })) };
+    // Ballgewinn-Zone: wer gegen den Ball vorn steht, presst – so gut wie Lauffreude, Ausdauer, Aggressivität, Antritt
+    const pm = [];
+    for (const s of defSpots(t, year, formation.slots)) { const p = g.players[map[s.id] ?? '']; if (p && s.position !== 'TW') pm.push({ x: s.x, y: s.y, q: pressQuality(p) }); }
+    const pr = pressOf(t, year, pm);
+    return { cover, demand, press: pr.win ? pressGrid(pr, 34, 52) : null, rings: xi.filter((s) => s.pos !== 'TW').map((s) => ({ x: s.x, y: s.y })) };
   }, [phase, tJson, spots]); // eslint-disable-line react-hooks/exhaustive-deps
   const hoverCard = useDelayedPlayerCard(false);
   const hoverDot = (id: string) => hoverCard.bind(g.players[map[id] ?? '']);
@@ -138,7 +142,7 @@ export default function TacticsView({ g, onChange }: { g: Game; onChange: () => 
             under={cov ? <CoverLayer {...cov} /> : undefined} />
           {hoverCard.card}
           {cov && opp
-            ? <div className="tsp-hint tsp-cov"><span className="sw r" /><span>Angriffsräume</span><b translate="no">{oppName(g, opp.id)}</b><span className="sw g" /><span>von dir abgedeckt</span></div>
+            ? <div className="tsp-hint tsp-cov"><span className="sw r" /><span>Angriffsräume</span><b translate="no">{oppName(g, opp.id)}</b><span className="sw g" /><span>von dir abgedeckt</span>{cov.press && <><span className="sw b" /><span>Ballgewinn vorn</span></>}</div>
             : <div className="tsp-hint">Spieler anklicken: Rolle, Einzelanweisungen, Harmonie</div>}
         </section>
         <InstrTiles t={t} year={year} base={base} onOpen={setInstr} set={set} />
