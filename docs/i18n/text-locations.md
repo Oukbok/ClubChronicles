@@ -90,7 +90,10 @@ Steam-Shopseite (Projektordner `steam-shop/`), Erfolge (`game/achievements/`, Te
      (Namen mit „den“/„van der“, gekürzte Briefing-Sätze alter Stände).
 4. `npm run i18n:check` listet Texte im Code ohne Eintrag (viele Fehlalarme: Namen, CSS, IDs).
 
-## 9. Offen für Spanisch, Französisch, Portugiesisch
+## 9. Stand Spanisch, Französisch, Portugiesisch
 
-`source-rest.json` (680 Einträge) und `terms.json` gibt es bisher nur auf Englisch. Für `es`, `fr`, `pt` dieselben
-Schlüssel übersetzen und danach Schritt 3 aus Abschnitt 8 je Sprache laufen lassen.
+`source-rest.json` und `terms.json` gibt es seit 13.12.2026 auch für `es`, `fr`, `pt` (gleiche Schlüssel wie `en`,
+ohne die, die in der Sprache schon in einer anderen Datei stehen). Der Spielstand-Abgleich (Abschnitt 8, Schritt 3)
+meldet für alle drei dieselben Reste wie für Englisch. Neue Schlüssel in `en/source-rest.json` oder `en/terms.json`
+immer in allen Sprachen nachziehen; `tests/i18n-harvest-check.ts` kennt je Sprache Wörter, die dort kein Deutsch
+sind (`OWN`, z. B. portugiesisch „das“).
