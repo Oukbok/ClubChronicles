@@ -25,6 +25,7 @@ import { CHOICE_HANDLERS } from './eventsGame';
 import { Game } from './state';
 import { simAiOnly } from './simHuman';
 import { personOf } from './person';
+import { civilFirst, civilLast } from '../engine/nickname';
 
 const TYPE = 'youth_recruit';
 const FREQ: Record<string, number> = { wenige: 0.5, normal: 1, viele: 1.8 };
@@ -59,7 +60,7 @@ export function makeRecruits(g: Game, ev: YouthRecruitEvent, today: string, r: (
       ambition: ev.ambition, professionalism: ev.professionalism,
     });
     if (ev.id === 'linksfuss') p.preferredFoot = 'left';
-    if (i === 1 && players[0]) { p.lastName = players[0].lastName; p.fullName = `${p.firstName} ${p.lastName}`; p.dateOfBirth = players[0].dateOfBirth; }
+    if (i === 1 && players[0]) { p.firstName = civilFirst(p); p.lastName = civilLast(players[0]); delete p.birthName; p.fullName = `${p.firstName} ${p.lastName}`.trim(); p.dateOfBirth = players[0].dateOfBirth; }
     p.clubId = '';
     players.push(p);
   }

@@ -2192,6 +2192,7 @@
 [data-fs] .pmk-row { font-size: 24px; }
 [data-fs] .pp2-name .pmk-row .ldm { font-size: 1em; }
 [data-fs] .pp2-club { font-size: var(--fs-xl); }
+[data-fs] .pp2-civil { font-size: var(--fs-s); }
 [data-fs] .pp2-kv > span { font-size: var(--fs-xs); }
 [data-fs] .pp2-kv > b { font-size: var(--fs-l); }
 [data-fs] .pp2-kv > b.pp2-big { font-size: 30px; }

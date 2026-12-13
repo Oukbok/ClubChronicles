@@ -195,7 +195,7 @@ export function makeOutsider(year: number, r: () => number, wantRole?: string, y
   const origin = pickOrigin(Math.max(1975, year - age + 22), r, true);
   const n = makeName(origin, r, year - age);
   const frac = young ? 0.56 + r() * 0.14 : 0.7 + r() * 0.2;
-  const m = personBase(newId(year, r), ok ? wantRole! : null, `${n.firstName} ${n.lastName}`, age, year, pot, frac, r);
+  const m = personBase(newId(year, r), ok ? wantRole! : null, `${n.firstName} ${n.lastName}`.trim(), age, year, pot, frac, r);
   m.nat = originNat(origin, year, m.id);
   m.bg = kind;
   return m;

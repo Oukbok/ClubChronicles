@@ -1988,5 +1988,6 @@
   "Energie der Elf über 90 Minuten (Durchschnitt der Feldspieler)": "Energia do time titular ao longo de 90 minutos (média dos jogadores de linha)",
   "Energie der Elf über 90 Minuten (Durchschnitt der Feldspieler). Gestrichelt: {0}, wird als Erster müde.": "Energia do time titular ao longo de 90 minutos (média dos jogadores de linha). Tracejada: {0}, o primeiro a cansar.",
   "{0}: hilft dir – durch {1}": "{0}: ajuda você – por {1}",
-  "{0}: Risiko – durch {1}": "{0}: risco – por {1}"
+  "{0}: Risiko – durch {1}": "{0}: risco – por {1}",
+  "bürgerlich": "nome de registro"
 }

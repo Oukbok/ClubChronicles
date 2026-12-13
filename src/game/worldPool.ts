@@ -38,6 +38,7 @@ import { FIXED_SHIRTS_FROM, numberSquad } from '../engine/shirtNumbers';
 import { worldSummerWindow, worldWinterWindow } from './worldTransfers';
 import { fallbackClub, isWorldYouthId, removeWorldYouth, syncWorldYouth, worldYouthClub, worldYouthEntry, worldYouthOf, worldYouthRev, worldYouthSeason, youthAsWP } from './worldYouth';
 import { isHumanClub } from './humanData';
+import { joinName } from '../engine/nickname';
 
 /** [id, Verein, Vorname, Nachname, Nation, Ethnie, Geburtsjahr, Position, Stärke, Potenzial, Fuß 0 r/1 l/2 b, Größe, Jugend 0/1, Rückennummer?] */
 export type WP = [string, string, string, string, string, string, number, Position, number, number, number, number, number, number?];
@@ -49,6 +50,14 @@ export interface WorldPool {
   year: number;
   next: number;
   p: WP[];
+  /** Bürgerliche Namen der Spieler mit Spitznamen (ID → Name; engine/nickname.ts). Fehlt = keiner. */
+  bn?: Record<string, string>;
+}
+
+/** Bürgerlichen Namen eines Weltspielers merken (nur bei Spitznamen). */
+export function setPoolBirthName(pool: WorldPool, id: string, birthName: string | undefined): void {
+  if (birthName) (pool.bn ??= {})[id] = birthName;
+  else if (pool.bn?.[id]) delete pool.bn[id];
 }
 
 const W = { id: 0, club: 1, first: 2, last: 3, nat: 4, face: 5, born: 6, pos: 7, ov: 8, pot: 9, foot: 10, height: 11, youth: 12, shirt: 13 } as const;
@@ -162,7 +171,8 @@ function makeWP(g: Game, pool: WorldPool, club: WorldClubInfo, pos: Position, ov
   const o = originFor(club, year, r);
   const born = year - age;
   const id = `wp${(pool.next++).toString(36)}`;
-  const { firstName, lastName, face } = nameAndFace(o, r, born, id); // Name passt zur Ethnie (data/ethnicity.ts)
+  const { firstName, lastName, face, birthName } = nameAndFace(o, r, born, id); // Name passt zur Ethnie (data/ethnicity.ts)
+  setPoolBirthName(pool, id, birthName); // Spitzname: bürgerlicher Name fürs Profil
   const s = Math.round(clamp(softTop(ov), 25, Math.min(POT_CAP, youngTop(age) - 2)));
   const pot = Math.round(clamp(s + headroom(age, r), s, POT_CAP));
   const foot = r() < 0.72 ? 0 : r() < 0.85 ? 1 : 2;
@@ -589,7 +599,9 @@ export function buildWorldPlayer(g: Game, w: WP): Player {
   const o = originOfNat(w[W.nat]) ?? ORIGINS.eng;
   const age = startYearOf(g) - w[W.born];
   const p = createPlayer({ id, clubId: w[W.club], pos: w[W.pos], age, strength: w[W.ov], year, date, rng: rng(hash(id)), origin: o, ...hooks?.(g, id), potential: w[W.pot] });
-  p.firstName = w[W.first]; p.lastName = w[W.last]; p.fullName = `${w[W.first]} ${w[W.last]}`;
+  p.firstName = w[W.first]; p.lastName = w[W.last]; p.fullName = joinName(w[W.first], w[W.last]);
+  const bn = g.worldPool?.bn?.[id];
+  if (bn) p.birthName = bn; else delete p.birthName;
   p.nationality = w[W.nat]; p.face = w[W.face]; p.origin = o.id;
   p.dateOfBirth = `${w[W.born]}-${String(1 + (hash(id) % 12)).padStart(2, '0')}-${String(1 + (hash(id + 'd') % 28)).padStart(2, '0')}`;
   p.preferredFoot = w[W.foot] === 1 ? 'left' : w[W.foot] === 2 ? 'both' : 'right';
@@ -700,6 +712,7 @@ export function takeWorldSquad(g: Game, clubId: string, kept: Set<string>): void
   }
   noteGone(g, gone);
   pool.p = keep;
+  if (pool.bn) for (const w of gone) delete pool.bn[w[W.id]];
 }
 
 /** Spieler, der ins Ausland verkauft wird, bleibt als Weltspieler erhalten (Rückkauf möglich). Rückgabe: neue ID. */
@@ -711,6 +724,7 @@ export function addSoldAbroad(g: Game, p: Player, clubId: string): string | null
   const pot = Math.max(p.overall, p.development ? unfoldedPotential(p) : p.overall);
   pool.p.push([id, clubId, p.firstName, p.lastName, p.nationality || 'GER', p.face ?? 'mitteleuropa', born,
     p.naturalPosition, p.overall, pot, p.preferredFoot === 'left' ? 1 : p.preferredFoot === 'both' ? 2 : 0, p.height, 0]);
+  setPoolBirthName(pool, id, p.birthName);
   numberWorldPool(pool, startYearOf(g), clubId);
   return id;
 }

@@ -66,7 +66,7 @@ export function PhotosSection({ ds, onChange }: P) {
   const [q, setQRaw] = useState(memo.q);
   const setQ = (v: string) => { memo = { q: v }; setQRaw(v); };
   const cur = rows.find((r) => r.id === selId) ?? rows[0];
-  const title = (x: PlayerPhotoSet) => { const l = legendOf(x.legendId); return l ? `${l.firstName} ${l.lastName}` : x.legendId ? `Starspieler ${x.legendId}` : x.name || 'Ohne Namen'; };
+  const title = (x: PlayerPhotoSet) => { const l = legendOf(x.legendId); return l ? l.nickname?.trim() || `${l.firstName} ${l.lastName}` : x.legendId ? `Starspieler ${x.legendId}` : x.name || 'Ohne Namen'; };
   const ql = q.trim().toLowerCase();
   const shown = rows.filter((x) => !ql || [title(x), x.id, x.name, x.legendId, x.club].some((v) => v && v.toLowerCase().includes(ql)));
 

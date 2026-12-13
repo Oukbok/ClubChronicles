@@ -43,7 +43,7 @@ function fullFromWorld(g: Game, club: Club, c: CarriedYouth, ref: number, date: 
   const age = clamp(ref - e.born, 7, 19);
   const p = generateYouthPlayer(club.id, `wy${e.n}`, date, Math.max(1, academyLevelOf(club)), age, { positions: [e.pos] });
   const o = originOfNat(w[W.nat]);
-  p.firstName = w[W.first]; p.lastName = w[W.last]; p.fullName = `${w[W.first]} ${w[W.last]}`;
+  p.firstName = w[W.first]; p.lastName = w[W.last]; p.fullName = `${w[W.first]} ${w[W.last]}`.trim(); delete p.birthName; // Name kommt aus dem Weltjugend-Eintrag
   p.nationality = w[W.nat]; p.face = w[W.face];
   if (o) p.origin = o.id;
   p.dateOfBirth = `${e.born}${p.dateOfBirth.slice(4)}`;

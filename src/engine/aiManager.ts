@@ -95,7 +95,7 @@ export function makeCoach(year: number, clubRep: number, date: string, rng: () =
   const id = `co_${year}_${Math.floor(rng() * 1e9)}`;
   return {
     id,
-    name: `${n.firstName} ${n.lastName}`, age, nationality: originNat(origin, year, id),
+    name: `${n.firstName} ${n.lastName}`.trim(), age, nationality: originNat(origin, year, id),
     style, philosophy,
     reputation: Math.round(clamp(clubRep - 10 + rng() * 16 + (age - 45) * 0.25, 15, 95)),
     since: date,

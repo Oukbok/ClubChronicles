@@ -18,7 +18,7 @@ export const STAGE_LABEL: Record<IndoorStage, string> = { A: 'Gruppe A', B: 'Gru
 /** Kurzer Name für den Ticker (Nachname, bei Dopplung mit Initiale). */
 function tickerName(p: Player, all: Player[]): string {
   const same = all.filter((x) => x.lastName === p.lastName).length > 1;
-  return same ? `${p.firstName.charAt(0)}. ${p.lastName}` : p.lastName;
+  return same && p.firstName ? `${p.firstName.charAt(0)}. ${p.lastName}` : p.lastName;
 }
 
 /** Seite für das minutengenaue Hallenspiel: Torwart + Feldspieler mit Torgefahr. */
