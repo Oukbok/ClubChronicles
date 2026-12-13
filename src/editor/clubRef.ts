@@ -11,6 +11,7 @@ import type { Dataset } from '../data/dataset/schema';
 import { builtinWorldData, realClubName, type RealClub } from '../data/world';
 import { WORLD_COUNTRIES } from '../data/world/countries';
 import { CT_COUNTRIES, ctClub } from '../data/world/continents';
+import { leagueTownClub } from '../data/world/leagues';
 
 export interface ClubRef {
   id: string;
@@ -75,7 +76,10 @@ export function clubRef(ds: Dataset, id: string | undefined): ClubRef | undefine
   const hit = clubIndex(ds).get(id);
   if (hit) return hit;
   const ct = ctClub(id);
-  return ct ? { id, name: ct.club.name, short: ct.club.short, city: ct.club.city, colors: col(ct.club), flag: ct.country.key, country: ct.country.key, league: '' } : undefined;
+  if (ct) return { id, name: ct.club.name, short: ct.club.short, city: ct.club.city, colors: col(ct.club), flag: ct.country.key, country: ct.country.key, league: '' };
+  // Städtevereine europäischer Ligen ohne Weltdaten (Laufbahnen der echten Kader 2022–2026).
+  const t = leagueTownClub(id);
+  return t ? { id, name: t.club.name, short: t.club.short, city: t.club.city, colors: col(t.club), flag: t.def.key, country: t.def.key, league: '' } : undefined;
 }
 
 /** Vorschau-Objekt für <ClubCrest> (eigenes Wappen aus dem Datensatz zuerst). */

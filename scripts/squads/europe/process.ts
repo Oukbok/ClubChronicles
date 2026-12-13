@@ -9,6 +9,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { DENY, alias, H, lev, setReal } from '../historic/names';
+import { ATHLETES, CULTURE, FOOTBALL_PEOPLE, HISTORIC, POLITICS } from '../../../tests/realPeopleList';
 
 const WORK = process.env.WORK ?? 'eu-work';
 const OUT = process.env.OUT ?? 'src/data/legends/squads';
@@ -51,6 +52,10 @@ function clubStrength(g: string, y: number, tm: number, s: number): number {
   if (!leagueMed.has(key)) leagueMed.set(key, median((LG[`${code}-${s}`]?.clubs ?? []).map(([id]) => clubstr[y]?.[tm2game[id]] ?? 0).filter((x) => x > 0)));
   return (leagueMed.get(key) || 55) - 1.5;
 }
+
+// Bekannte Personen (Liste von test:realnames): erfundener Name darf keiner sein („Steinmeier“, „Capello“).
+const FAMOUS = [...POLITICS, ...ATHLETES, ...FOOTBALL_PEOPLE, ...HISTORIC, ...CULTURE].map((x) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${x})s?(?![\\p{L}\\p{N}])`, 'u'));
+const famous = (f: string, l: string) => FAMOUS.some((r) => r.test(`${f} ${l}`));
 
 // --- Länder ------------------------------------------------------------------------------------------------
 const DE2C: Record<string, string> = Object.fromEntries(Object.entries(exp.countries).map(([k, v]) => [v, k]));
@@ -310,7 +315,7 @@ for (const [pid, d] of order) {
   const prev = prevMap.get(pid);
   const parts = d.name.split(/\s+/);
   const [first, last] = parts.length > 1 ? [parts[0], parts.slice(1).join(' ')] : ['', parts[0]];
-  const bad = (f: string, l: string) => usedNames.has(`${f} ${l}`) || DENY.first.includes(f) || realInFake(last, l) || (first.length >= 3 && realInFake(first, f));
+  const bad = (f: string, l: string) => usedNames.has(`${f} ${l}`) || DENY.first.includes(f) || realInFake(last, l) || (first.length >= 3 && realInFake(first, f)) || famous(f, l);
   if (prev && !bad(prev.name.split(' ')[0], prev.name.split(' ').slice(1).join(' '))) {
     const sp = prev.name.split(' ');
     [nf, nl, kid] = [sp[0], sp.slice(1).join(' '), prev.id];
@@ -326,7 +331,8 @@ for (const [pid, d] of order) {
       nf = alias(ch, last, cc, pid)[0];
     }
     if (realInFake(last, nl)) nl = alias('', last.split(/\s+/).pop()!.slice(0, 2) + 'x', cc, pid)[1]; // Notfall: nur Anfangslaut behalten
-    if (usedNames.has(`${nf} ${nl}`)) nl += 'e';
+    for (let i = 40; i < 80 && famous(nf, nl); i++) nl = alias(first, last, cc, `${pid}#${i}`)[1];
+    for (let i = 0; usedNames.has(`${nf} ${nl}`) && i < 30; i++) nl = i < 3 ? nl + 'e' : alias(first, last, cc, `${pid}#u${i}`)[1];
     const base = 'e-' + fold(nl).replace(/[^a-z]/g, '').slice(0, 14);
     kid = prev?.id ?? base;
     if (!prev) for (let i = 2; used.has(kid); i++) kid = `${base}-${i}`;

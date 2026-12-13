@@ -13,6 +13,7 @@ import type { Dataset, PlayerPhotoSet } from '../data/dataset/schema';
 import { BUILTIN_LEGENDS, LEGEND_COUNTRIES, fitPotentialToStars, type LegendDef } from '../data/legends';
 import { builtinWorldData } from '../data/world';
 import { CT_COUNTRIES, ctClub } from '../data/world/continents';
+import { LEAGUE_DEFS, leagueClubsOf, leagueTownClub } from '../data/world/leagues';
 import { FILE_VERSION, POS, fromFileForm, legendForm, photoForm } from '../data/dataset/english';
 
 /** Freie Foto-ID „foto<n>“ (wie sections/Photos.tsx, ohne Oberflächen-Abhängigkeit). */
@@ -108,7 +109,7 @@ export function starClubName(ds: Dataset, id: string): string {
   if (start) return start.name;
   const world = { ...builtinWorldData(), ...(ds.worldData ?? {}) } as Record<string, { clubs: { id: string; name: string }[] }>;
   for (const w of Object.values(world)) { const x = (w.clubs ?? []).find((k) => k.id === id); if (x) return x.name; }
-  return ctClub(id)?.club.name ?? ''; // Vereine außerhalb Europas (w_ct_…)
+  return ctClub(id)?.club.name ?? leagueTownClub(id)?.club.name ?? ''; // Vereine außerhalb Europas (w_ct_…), Städtevereine
 }
 
 /** Alle gültigen Vereins-IDs für das Feld „Startverein“ (Prüfung im Editor). */
@@ -118,6 +119,7 @@ export function starClubIds(ds: Dataset): Set<string> {
   const world = { ...builtinWorldData(), ...(ds.worldData ?? {}) } as Record<string, { clubs: { id: string }[] }>;
   for (const w of Object.values(world)) for (const x of w.clubs ?? []) ids.add(x.id);
   for (const c of CT_COUNTRIES) for (const x of c.clubs) ids.add(`w_ct_${c.cc}_${x.key}`); // Kontinentalvereine (Laufbahnen)
+  for (const d of LEAGUE_DEFS) for (const x of leagueClubsOf(d)) ids.add(`w_ct_${d.cc}_${x.key}`); // Städtevereine (echte Kader Europas 2022–2026)
   return ids;
 }
 

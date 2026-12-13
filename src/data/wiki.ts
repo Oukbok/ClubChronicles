@@ -1439,6 +1439,14 @@ Startest du zwischen 2022 und 2026, stehen bei den Vereinen der deutschen 1., 2.
 - **Nur beim Spielstart:** Kaderspieler erscheinen nur über ihre Laufbahn beim Spielstart. Ein Spielstand, der früher begonnen hat, holt sie später nicht nach – dort entstehen die Spieler wie gewohnt.
 - **Im Datensatz-Editor** (Starspieler) haben Kaderspieler dieselbe Karteikarte wie Starspieler: unter **Werte & Charakter** die Stärke je Saison, unter **Person** Stärken, Schwächen und das Feld „Kaderspieler“, unter **Laufbahn** die Stationen.
 
+### Echte Kader aller ersten Ligen Europas 2022–2026
+Startest du zwischen 2022 und 2026, stehen auch bei den Vereinen **aller ersten Ligen Europas** (54 Länder, bis zu den kleinsten Verbänden) die Spieler, die dort in dieser Saison wirklich im Kader standen – mit Namen, die nur an die echten erinnern.
+- **Stärke je Saison:** eigene Schätzung aus Einsatzminuten, Einsätzen, Toren, Alter und der Stärke des Vereins – keine Werte aus Spieledatenbanken.
+- **Höchstens 30 je Verein und Saison:** Stehen mehr Spieler auf der Liste, zählen die mit den meisten Einsatzminuten.
+- **Keine erfundenen Zusatzspieler:** Hat ein Verein beim Spielstart mindestens 16 echte Profis, entfernt das Spiel die erfundenen Profis (wie bei den Top-Vereinen).
+- **Lücke:** Für Malta fehlen die Kader 2022/23 und 2023/24; dort füllt das Spiel wie gewohnt mit erfundenen Spielern auf.
+- **Im Datensatz-Editor** stehen diese Spieler wie alle Kaderspieler unter Starspieler (Filter „Kaderspieler“).
+
 ### Echte Kader der Top-Vereine 1975–2021
 Auch in den früheren Startjahren stehen bei den **100 größten Vereinen der Welt** (von den Spitzenvereinen Spaniens und Englands über München Rot bis zu den großen Vereinen der DDR) die Spieler, die in dieser Saison wirklich im Kader standen – mit Namen, die nur an die echten erinnern. Startest du etwa 1975, spielt München Rot mit der echten Mannschaft dieser Saison.
 - **Keine erfundenen Zusatzspieler:** Hat ein solcher Verein beim Spielstart mindestens 16 echte Profis, entfernt das Spiel die erfundenen Profis. Nur wenn eine Position sonst unbesetzt wäre (z. B. kein zweiter Torwart), bleibt der beste erfundene Spieler dafür im Kader. Die eigene Jugend bleibt.

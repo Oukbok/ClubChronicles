@@ -119,12 +119,44 @@ export function placeYouth(g: Game, def: LegendDef, c: StarCand, date: string, s
 /** Schwächster Weltspieler derselben Positionsgruppe (Startkader: Größe bleibt), nie ein Starspieler. */
 function dropWeakestWorld(g: Game, clubId: string, pos: Position, keep: Set<string>): void {
   const pool = g.worldPool!;
+  const bulk = startBulk?.pool === pool ? startBulk : null;
+  if (bulk) {
+    // Spielstart (beginStartPlacement): nur die Liste des Vereins durchsehen, entfernen erst am Ende der Runde.
+    let worst: WP | undefined;
+    for (const w of bulk.by.get(clubId) ?? []) {
+      if (bulk.gone.has(w) || w[W.youth] || keep.has(w[W.id]) || GROUP_OF[w[W.pos]] !== GROUP_OF[pos]) continue;
+      if (!worst || w[W.ov] < worst[W.ov]) worst = w;
+    }
+    if (worst) bulk.gone.add(worst);
+    return;
+  }
   let worst = -1;
   pool.p.forEach((w, i) => {
     if (w[W.club] !== clubId || w[W.youth] || keep.has(w[W.id]) || GROUP_OF[w[W.pos]] !== GROUP_OF[pos]) return;
     if (worst < 0 || w[W.ov] < pool.p[worst][W.ov]) worst = i;
   });
   if (worst >= 0) pool.p.splice(worst, 1);
+}
+
+// Leistung 12/2026 (echte Kader aller ersten Ligen Europas, ≈ 40 000 Kaderspieler): beim Spielstart durchsuchte jeder
+// eingesetzte Weltspieler den ganzen Weltpool (schwächsten verdrängen, Rückennummern). Während der Startrunde gilt ein
+// Verzeichnis je Verein; Verdrängte und Rückennummern werden am Ende einmal erledigt (endStartPlacement).
+let startBulk: { pool: NonNullable<Game['worldPool']>; by: Map<string, WP[]>; gone: Set<WP>; year: number } | null = null;
+/** Startrunde beginnen (legendsGame.ts spawnDue beim Spielstart). */
+export function beginStartPlacement(g: Game, year: number): void {
+  const pool = g.worldPool;
+  if (!pool) { startBulk = null; return; }
+  const by = new Map<string, WP[]>();
+  for (const w of pool.p) { const l = by.get(w[W.club]); if (l) l.push(w); else by.set(w[W.club], [w]); }
+  startBulk = { pool, by, gone: new Set(), year };
+}
+/** Startrunde abschließen: Verdrängte entfernen, Rückennummern vergeben. */
+export function endStartPlacement(): void {
+  const bulk = startBulk;
+  startBulk = null;
+  if (!bulk) return;
+  if (bulk.gone.size) bulk.pool.p = bulk.pool.p.filter((w) => !bulk.gone.has(w));
+  numberWorldPool(bulk.pool, bulk.year);
 }
 
 /**
@@ -146,6 +178,7 @@ export function placePro(g: Game, def: LegendDef, c: StarCand, date: string, sal
   const w: WP = [id, c.id, legendShownName(def).first, legendShownName(def).last, natOf(def, year, def.id + salt), faceOf(def), Number(def.birth.slice(0, 4)), def.pos, ov, Math.max(ov, defPotential(def)), footOf(def), def.height ?? 180, 0];
   if (start) dropWeakestWorld(g, c.id, def.pos, stars);
   pool.p.push(w);
+  if (startBulk?.pool === pool) { const l = startBulk.by.get(c.id); if (l) l.push(w); else startBulk.by.set(c.id, [w]); return { id }; }
   numberWorldPool(pool, year, c.id);
   return { id };
 }
