@@ -22,6 +22,8 @@ interface Props {
   equipment?: EquipmentInput;
   /** Baujahr des Stadions: bestimmt den Stil von Blöcken ohne eigenes Baujahr. */
   built?: number;
+  /** Zugekaufte Nachbargrundstücke (Anzahl) – zeigt auch die Grundstücksgrenze. */
+  land?: number;
   /** Spieltagsansicht: Zuschauer nach Auslastung; `night` = Abendspiel unter Flutlicht. */
   crowd?: CrowdInput; night?: boolean;
   /** Baustellen des laufenden Umbaus (engine/stadiumSites.ts). */
@@ -43,8 +45,8 @@ export function Stadium3D(p: Props) {
   props.current = p;
   const venues = p.venues ?? [];
   // Schlüssel der sichtbaren Form: neu bauen nur, wenn sich daran etwas ändert
-  const key = JSON.stringify([p.blocks.map((b) => [b.id, b.tiers.map((t) => [t.seat, t.rows]), b.roof, b.lounges, b.vip]), p.primary, !!p.track, p.crowd ?? null, Object.entries(p.sites ?? {}).map(([id, s]) => [id, s!.kind, Math.round(s!.progress * 20)]), p.blocks.map((b) => styleKey(blockStyle(b, { built: p.built }))), venues.map((v) => [v.key, v.level]), p.equipment]);
-  const input = () => ({ blocks: props.current.blocks, primary: props.current.primary, track: props.current.track, crowd: props.current.crowd, sites: props.current.sites, styles: Object.fromEntries(props.current.blocks.map((b) => [b.id, styleKey(blockStyle(b, { built: props.current.built }))])), equipment: props.current.equipment, venues: (props.current.venues ?? []).map((v) => ({ key: v.key, level: v.level, max: v.max })) });
+  const key = JSON.stringify([p.blocks.map((b) => [b.id, b.tiers.map((t) => [t.seat, t.rows]), b.roof, b.lounges, b.vip]), p.primary, !!p.track, p.crowd ?? null, p.land ?? null, Object.entries(p.sites ?? {}).map(([id, s]) => [id, s!.kind, Math.round(s!.progress * 20)]), p.blocks.map((b) => styleKey(blockStyle(b, { built: p.built }))), venues.map((v) => [v.key, v.level]), p.equipment]);
+  const input = () => ({ blocks: props.current.blocks, primary: props.current.primary, track: props.current.track, crowd: props.current.crowd, land: props.current.land, sites: props.current.sites, styles: Object.fromEntries(props.current.blocks.map((b) => [b.id, styleKey(blockStyle(b, { built: props.current.built }))])), equipment: props.current.equipment, venues: (props.current.venues ?? []).map((v) => ({ key: v.key, level: v.level, max: v.max })) });
   const active = venues.filter((v) => (p.venueActive ? p.venueActive(v) : true)).map((v) => v.key);
   const marks: Marks = { selected: p.selected, group: p.group, ghost: p.ghost, building: p.building, venue: p.selectedVenue, blocksActive: p.blocksActive !== false, venuesActive: active };
   const marksKey = JSON.stringify(marks);

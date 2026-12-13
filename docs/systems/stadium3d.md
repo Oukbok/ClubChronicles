@@ -4,7 +4,7 @@ Plan in acht Etappen (Wunsch Pascal 13.12.2026): Die gezeichnete Stadionansicht 
 Stand: Etappe 1 (Bauregeln, `engine/stadiumRules.ts`), Etappe 2 (3D-Grundlage) und Etappe 3 (Ausbau im Modell) sind
 eingebaut. Die gezeichnete Stadionansicht ist entfernt (kein Rückfall, Entscheidung Pascal); übrig sind nur
 `views/club/stadium/tierGeometry.ts` für das kleine Stadion im Geländebild und `venues.ts` (Plätze im Umfeld als Daten).
-Etappe 4 (Ausstattung sichtbar), Etappe 5 (Stile), Etappe 6 (Baustellen, Ausweichstadion) und Etappe 7 (Spieltagsansicht) sind ebenfalls eingebaut. Noch nicht im Modell: Zuschauer (Etappe 7), zugekaufte
+Etappe 4 (Ausstattung sichtbar), Etappe 5 (Stile), Etappe 6 (Baustellen, Ausweichstadion), Etappe 7 (Spieltagsansicht) und Etappe 8 (Grundstück, Veranstaltungen) sind ebenfalls eingebaut. Damit ist der Plan umgesetzt. Noch nicht im Modell: Zuschauer (Etappe 7), zugekaufte
 Grundstücke (Etappe 8).
 
 ## Aufbau (`src/stadium3d/`)
@@ -79,6 +79,17 @@ Epochen sind nur wählbar, solange noch Teile aus dieser Zeit stehen (`epochChoi
 - Seite: Schalter „Spieltag“ (`.sv-matchday`, gemerkt in `fm_stadium_matchday`), Auslastung =
   `stadium.averageAttendanceRate`, Fankurve/Gästeblock aus `stadium.fans`; Abend nur mit Flutlicht (Modul `floodlight`).
   Aus beim Planen und im Neubau.
+
+## Grundstück und Veranstaltungen (Etappe 8)
+- `stadium3d/land.ts` `buildLand`: Zaun an der Grundstücksgrenze (64 m hinter der größtmöglichen Tribüne, Tor je Seite) und
+  je zugekauftem Nachbargrundstück (`ClubGrounds.plots`, Kauf unter Verein › Vereinsgelände) eine eingezäunte Fläche an
+  einer von zwölf festen Lagen. `StadiumInput.land` = Anzahl; fehlt es (Standbilder), wird nichts davon gebaut.
+- Veranstaltungen: Regeln `engine/stadiumEvents.ts` (Sportfest nur mit Laufbahn: 4.000 + 0,25 je Platz; Konzerte ab 1978
+  und 20.000 Plätzen: 0,60 je Platz und Abend, 1/2/3 Abende ab 1978/1990/2005, 20 % der Miete für neuen Rasen,
+  Fanstimmung −1; alles 1975-Basis). Ablauf `game/stadiumEvents.ts`: Schalter in `Stadium.events` (optional),
+  Abrechnung einmal je Jahr zwischen 10. und 31. Juli über `stadiumDaily`, nicht während eines Umbaus; Nachricht der
+  Geschäftsstelle. Fenster `views/club/stadium/EventsPanel.tsx` (Knopf „Veranstaltungen“ in der Leiste).
+- Tests: `npm run test:stadium` (Angebote je Jahr, Abrechnung genau einmal), `node tests/stadium3d-shots.mjs … land`.
 
 ## Bibliothek
 three.js 0.187.0 (MIT-Lizenz, Weitergabe mit einem verkauften Spiel erlaubt), Typen `@types/three` nur für die Prüfung.

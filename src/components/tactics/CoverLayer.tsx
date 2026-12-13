@@ -10,12 +10,10 @@ import { PITCH_BOX } from './ShapePitch';
 
 const { X, Y } = PITCH_BOX;
 
-export function CoverLayer({ cover, demand, press, rings }: {
+export function CoverLayer({ cover, demand, press }: {
   cover: Grid; demand: Grid;
   /** Ballgewinn-Zone vorn (Pressing, `pressGrid`), blau. */
   press?: Grid | null;
-  /** Gegenspieler (Lage auf unserem Feld) als feine rote Ringe. */
-  rings?: readonly { x: number; y: number }[];
 }) {
   let max = 0;
   for (const v of demand.v) if (v > max) max = v;
@@ -40,7 +38,6 @@ export function CoverLayer({ cover, demand, press, rings }: {
         {cells((d, v) => (held(v) ? d * (0.3 + (v - HOLD)) : 0), 'cov-green')}
         {press && pressCells(press)}
       </g>
-      {rings?.filter((p) => p.y > 40).map((p, i) => <circle key={`r${i}`} cx={X(p.x)} cy={Y(p.y)} r={1.6} className="cov-ring" />)}
     </g>
   );
 }

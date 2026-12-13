@@ -12,6 +12,7 @@ import { VenueInput, buildVenues } from './venues';
 import { EquipmentInput, buildEquipment } from './equipment';
 import type { BlockSite } from '../engine/stadiumSites';
 import { CrowdInput, buildCrowd } from './crowd';
+import { buildLand } from './land';
 import { buildColumns, buildCrane, buildGround, buildScaffold } from './sites';
 import { StyleSpec, buildFacade, buildRoof, framesOf, specOf } from './styleParts';
 import type { BlockId, BlockSide, StadiumBlock } from '../types';
@@ -88,6 +89,8 @@ function buildGoals(acc: Acc) {
 }
 
 export interface StadiumInput { blocks: StadiumBlock[]; track?: boolean; primary?: string; venues?: VenueInput[]; equipment?: EquipmentInput;
+  /** Zugekaufte Nachbargrundstücke (Anzahl); `undefined` = ohne Grundstücksgrenze (Standbilder, Vorschauen). */
+  land?: number;
   /** Zuschauer (Spieltagsansicht): Auslastung und Farben; fehlt = leeres Stadion. */
   crowd?: CrowdInput;
   /** Baustellen je Block (engine/stadiumSites.ts): Gerüst am Bestand oder wachsender Rohbau. */
@@ -182,6 +185,11 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   for (const g of env.groups) group.add(g);
   Object.assign(anchors, env.anchors);
   triangles += env.triangles;
+  if (input.land != null) {
+    const la = new Acc();
+    buildLand(la, dim, MAX_DEPTH + 64, input.land);
+    group.add(la.group(mats)); triangles += la.tris;
+  }
   return {
     group, dim, height, depth, triangles, plaza, anchors, mats, crowd, profiles,
     // fester Bezug für die Kamera: Feld plus mittlere Tribünen – unabhängig vom Ausbau

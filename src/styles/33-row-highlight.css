@@ -21,7 +21,7 @@
   .fx-rivals .fx-riv-row.on, .ix-pick-t tbody tr.on, .rgm-p.on, .dmsg.sel, .srch-row.on,
   .tr3-wrow.sel, .sf-table tbody tr.sel, .tro-row.sel, .aw-years tbody tr.sel
 ):not(.tm-pl *, .ms-root *) {
-  background: var(--pick-on-bg) !important;
+  background: var(--pick-hl-bg) !important;
   box-shadow: none !important;
   color: var(--pick-on-ink);
   --text: var(--pick-on-ink); --text-hi: var(--pick-on-ink);
@@ -41,7 +41,7 @@
   .camp-table tr.camp-row-sel, .pv-shop tr.pv-cur, .sp3-trow.on, .sp3-otable tr.sp3-orow2.on,
   .ix-pick-t tbody tr.on, .sf-table tbody tr.sel, .tro-row.sel, .aw-years tbody tr.sel
 ):not(.tm-pl *, .ms-root *) > td {
-  background: var(--pick-on-bg) !important;
+  background: var(--pick-hl-bg) !important;
   box-shadow: none !important;
   color: var(--text);
 }

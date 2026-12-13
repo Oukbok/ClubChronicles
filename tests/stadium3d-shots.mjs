@@ -52,6 +52,12 @@ for (const [tag, rate, night, sample] of [['tag', 0.5, false, 'boxes'], ['abend'
   await page.screenshot({ path: `${outDir}/crowd_${tag}.png` });
 }
 await page.evaluate(() => window.dayAgain());
+// Grundstück: Grenze ohne Zukauf, mit vier und mit zwölf Grundstücken
+for (const n of [0, 4, 12]) {
+  if (only && only !== 'land') continue;
+  if (!(await page.evaluate((x) => window.showLand(x), n).catch((e) => { errors.push(`Grundstück: ${e.message}`); return 0; }))) errors.push('Grundstück: kein Bild');
+  await page.screenshot({ path: `${outDir}/land_${n}.png` });
+}
 // Baustellen in drei Bauständen
 for (const [tag, p] of [['a', 0.1], ['b', 0.5], ['c', 0.9]]) {
   if (only && only !== 'sites') continue;
