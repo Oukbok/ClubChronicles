@@ -128,16 +128,42 @@ export const EFFECT_GROUPS: { key: string; label: string; attrs: AttributeKey[] 
   { key: 'ausdauer', label: 'Ausdauer', attrs: ['stamina', 'fitness', 'workRate'] },
   { key: 'tempo', label: 'Schnelligkeit', attrs: ['speed', 'acceleration', 'agility', 'balance'] },
   { key: 'kraft', label: 'Kraft', attrs: ['strength', 'jumping', 'aggression'] },
-  { key: 'technik', label: 'Technik', attrs: ['technique', 'firstTouch', 'dribbling', 'flair'] },
+  { key: 'technik', label: 'Technik', attrs: ['technique', 'firstTouch', 'ballControl', 'dribbling', 'flair'] },
   { key: 'pass', label: 'Passspiel', attrs: ['passing', 'longPassing', 'vision', 'crossing'] },
   { key: 'abschluss', label: 'Offensive', attrs: ['shooting', 'shotPower', 'longShots', 'heading', 'offTheBall'] },
-  { key: 'defensive', label: 'Defensive', attrs: ['tackling', 'marking', 'interceptions', 'positioning'] },
+  { key: 'defensive', label: 'Defensive', attrs: ['tackling', 'marking', 'interceptions', 'positioning', 'heading'] },
   { key: 'kopf', label: 'Spielverständnis', attrs: ['decisions', 'concentration', 'teamwork', 'composure', 'leadership'] },
   { key: 'standards', label: 'Standards', attrs: ['freeKicks', 'corners', 'penalties'] },
   { key: 'torwart', label: 'Torwart', attrs: ['reflexes', 'handling', 'oneOnOnes', 'aerialReach', 'kicking', 'communication', 'rushingOut'] },
 ];
-const GROUP_OF: Partial<Record<AttributeKey, string>> = {};
-for (const g of EFFECT_GROUPS) for (const a of g.attrs) GROUP_OF[a] = g.key;
+/**
+ * Anteil eines Werts an den Bereichen: ein Wert in mehreren Bereichen zählt in jedem gleich
+ * viel (Kopfball je halb Offensive und Defensive), damit die Summe dem echten Reiz entspricht.
+ */
+const AREA_SHARE: Partial<Record<AttributeKey, [string, number][]>> = {};
+for (const g of EFFECT_GROUPS) for (const a of g.attrs) (AREA_SHARE[a] ??= []).push([g.key, 0]);
+for (const list of Object.values(AREA_SHARE)) for (const e of list ?? []) e[1] = 1 / list!.length;
+
+/** Reiz eines Bausteins je Bereich (Gewichte ohne Intensität, wie in der Wochenwirkung). */
+export function blockAreaWeights(b: TrainingBlock): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [a, w] of Object.entries(b.attributes) as [AttributeKey, number][]) {
+    for (const [gk, share] of AREA_SHARE[a] ?? []) out[gk] = (out[gk] ?? 0) + w * share;
+  }
+  return out;
+}
+
+/**
+ * Bereiche, auf die ein Baustein wirkt („Wirkt auf“): der stärkste und ein zweiter, wenn er
+ * mindestens 60 % davon erreicht. Gleiche Werte in der Reihenfolge von EFFECT_GROUPS.
+ */
+export function blockAreas(b: TrainingBlock): { key: string; label: string }[] {
+  const w = blockAreaWeights(b);
+  const list = EFFECT_GROUPS.filter((g) => (w[g.key] ?? 0) > 0.001).sort((x, y) => (w[y.key] ?? 0) - (w[x.key] ?? 0));
+  if (!list.length) return [];
+  const top = w[list[0].key];
+  return list.filter((g, i) => i === 0 || (i === 1 && w[g.key] >= top * 0.6 - 1e-9)).map((g) => ({ key: g.key, label: g.label }));
+}
 
 export interface WeekEffect {
   /** Trainingsreiz je Bereich (Summe der Gewichte × Lernfaktor). */
@@ -189,7 +215,7 @@ export function weekEffect(days: DaySlots[], infos: DayInfo[], factor: (b: Train
       units++;
       const f = factor(b) * LEARN[b.intensity] * (k === 'extra' ? 1.15 : 1);
       eff += f;
-      for (const [a, w] of keys) { const gk = GROUP_OF[a]; if (gk) groups[gk] += w * f; }
+      for (const [a, w] of keys) for (const [gk, share] of AREA_SHARE[a] ?? []) groups[gk] += w * share * f;
     });
   });
   const fitnessPerDay = trainDays ? Math.round((DAILY_BASE_RECOVERY - load / trainDays) * 10) / 10 : DAILY_BASE_RECOVERY;

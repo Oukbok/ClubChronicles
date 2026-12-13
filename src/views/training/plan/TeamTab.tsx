@@ -11,7 +11,7 @@ import Icon from '../../../components/Icon';
 import ClubCrest from '../../../components/ClubCrest';
 import { BLOCKS_BY_ID, TRAINING_BLOCKS, blockAvailable } from '../../../engine/weeklyTraining';
 import {
-  DAY_SHORT, EFFECT_GROUPS, PLAN_TEMPLATES, SLOT_KEYS, SlotKey, addDaysISO, applyTemplate, mondayOf, weekEffect,
+  DAY_SHORT, EFFECT_GROUPS, PLAN_TEMPLATES, blockAreas, SLOT_KEYS, SlotKey, addDaysISO, applyTemplate, mondayOf, weekEffect,
 } from '../../../engine/trainingPlan';
 import { tr } from '../../../i18n';
 import { yearOf } from '../../../engine/economy';
@@ -46,14 +46,10 @@ function dayLoad(d: DaySlots): number {
 const loadLabel = (l: number) => (l >= 9 ? 'hoch' : l >= 5 ? 'mittel' : l > 0 ? 'gering' : 'frei');
 const loadSteps = (l: number) => (l >= 9 ? 3 : l >= 5 ? 2 : l > 0 ? 1 : 0);
 
-/** Bereich, auf den ein Baustein am stärksten wirkt (Wochenwirkung-Gruppe). */
-function mainEffect(b: TrainingBlock): string {
-  let best = '', bv = 0;
-  for (const gr of EFFECT_GROUPS) {
-    const v = gr.attrs.reduce((s, a) => s + (b.attributes[a] ?? 0), 0);
-    if (v > bv) { bv = v; best = gr.label; }
-  }
-  return best || '–';
+/** Bereiche, auf die ein Baustein wirkt (gleiche Rechnung wie die Wochenwirkung, engine/trainingPlan.ts). */
+function effectSpans(b: TrainingBlock) {
+  const a = blockAreas(b);
+  return a.length ? a.map((x, i) => <span key={x.key}>{i > 0 && ' · '}<span>{x.label}</span></span>) : '–';
 }
 
 const sgn = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
@@ -202,7 +198,7 @@ export function TeamTab({ g, refresh, onTab }: { g: Game; refresh: () => void; o
                 <button type="button" key={b.id} className={`tr4-slot tr4-tile ${selBlock?.id === b.id ? 'on' : ''}`} onPointerDown={(e) => dnd.begin(e, b.id)}
                   title={`${b.description} (Belastung ${b.load})`}>
                   <Icon name={b.icon} size={28} />
-                  <span className="tr4-slot-t"><b>{b.name}</b><span>{b.load < 0 ? 'erholend' : <><span>{`Belastung ${b.load}`}</span> · <span>{mainEffect(b)}</span></>}</span></span>
+                  <span className="tr4-slot-t"><b>{b.name}</b><span>{b.load < 0 ? 'erholend' : <><span>{`Belastung ${b.load}`}</span> · {effectSpans(b)}</>}</span></span>
                   {b.load >= 0 && <Steps n={intLevel(b)} of={3} className="tr4-k" />}
                 </button>
               ))}
@@ -227,7 +223,8 @@ export function TeamTab({ g, refresh, onTab }: { g: Game; refresh: () => void; o
               <div className="pk-figs">
                 <PhotoFigure label="Intensität" value={selBlock.load < 0 ? 'erholend' : <Steps n={intLevel(selBlock)} of={3} className="tr4-k big" />} />
                 <PhotoFigure label="Belastung" value={selBlock.load} />
-                <PhotoFigure label="Wirkt auf" value={mainEffect(selBlock)} />
+                <PhotoFigure label="Wirkt auf" value={blockAreas(selBlock)[0]?.label ?? '–'}
+                  sub={blockAreas(selBlock)[1] ? <><span>+</span> <span>{blockAreas(selBlock)[1].label}</span></> : '\u00a0'} />
               </div>
             )}
             {sel && !selLock && (
