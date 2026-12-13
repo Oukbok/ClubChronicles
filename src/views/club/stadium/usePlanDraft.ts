@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BLOCK_SIDE, vipAllowed } from '../../../engine/stadiumBlocks';
 import { loungeLimit } from '../../../engine/stadiumStandard';
+import { clipCorners, followsRules } from '../../../engine/stadiumRules';
 import { extrasOf, type StadiumExtras } from '../../../engine/stadiumExtras';
 import { yearOf } from '../../../engine/economy';
 import { sideTargets } from '../../../game/stadiumGame';
@@ -30,7 +31,10 @@ function load(g: Game, blocks: StadiumBlock[]): Stored {
     const raw = localStorage.getItem(KEY);
     if (!raw) return {};
     const d = JSON.parse(raw) as Stored;
-    return d.fp === fingerprint(g) ? { plan: d.plan ? cleanPlan(blocks, d.plan) : {}, extras: d.extras ?? null, mode: d.mode } : {};
+    if (d.fp !== fingerprint(g)) return {};
+    // Entwürfe aus der Zeit vor den Bauregeln (freie Reihen) verfallen.
+    const plan = d.plan ? cleanPlan(blocks, d.plan) : {};
+    return { plan: followsRules(applyPlan(blocks, plan)) ? plan : {}, extras: d.extras ?? null, mode: d.mode };
   } catch { return {}; }
 }
 
@@ -56,7 +60,7 @@ export function usePlanDraft(g: Game, blocks: StadiumBlock[], editable: boolean)
   const applied = applyPlan(blocks, plan);
   const cur = sel ? blocks.find((b) => b.id === sel) ?? null : null;
   const draft = sel && cur ? copy(plan[sel] ?? cur) : null;
-  const targets = draft ? (whole ? sideTargets(applied, draft, true) : [draft]) : [];
+  const targets = draft ? sideTargets(applied, draft, whole) : [];
   const siblings = (id: BlockId) => blocks.filter((b) => b.id !== id && BLOCK_SIDE[b.id] === BLOCK_SIDE[id]).map((b) => b.id);
 
   const select = (id: BlockId | null) => { setSel(id); setWholeRaw(false); };
@@ -71,14 +75,17 @@ export function usePlanDraft(g: Game, blocks: StadiumBlock[], editable: boolean)
       return { ...t, vip: vipCh ? b.vip && vipAllowed(t.id) : sib.vip, lounges: Math.max(0, Math.min(loungeLimit(t.id, club.stadium.built), sib.lounges + dL)) };
     });
   };
-  const setDraft = (b: StadiumBlock) => setPlan((p) => putInPlan(blocks, p, whole ? sideOf(p, b) : [b]));
+  /** Ecken, die nach einem Tribünen-Umbau höher wären als ihre Nachbarn, werden im Entwurf mit gekürzt. */
+  const withCorners = (p: PlanMap): PlanMap => { const cl = clipCorners(applyPlan(blocks, p)); return cl.length ? putInPlan(blocks, p, cl) : p; };
+  // Die Ränge gelten immer für die ganze Tribüne (sideTargets), Platzart/Dach/Logen nur bei „ganze Seite“.
+  const setDraft = (b: StadiumBlock) => setPlan((p) => withCorners(putInPlan(blocks, p, whole ? sideOf(p, b) : sideTargets(applyPlan(blocks, p), b, false))));
   const setWhole = (w: boolean) => {
     if (!draft || w === whole) return;
     if (w) { snap.current = plan; setPlan((p) => putInPlan(blocks, p, sideTargets(applyPlan(blocks, p), draft, true))); }
     else setPlan((p) => {
       const next = { ...p };
       for (const id of siblings(draft.id)) { if (snap.current[id]) next[id] = snap.current[id]; else delete next[id]; }
-      return next;
+      return withCorners(putInPlan(blocks, next, sideTargets(applyPlan(blocks, next), draft, false)));
     });
     setWholeRaw(w);
   };

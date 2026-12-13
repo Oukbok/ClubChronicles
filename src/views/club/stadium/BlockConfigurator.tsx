@@ -4,6 +4,8 @@
 // alle Blöcke, Logen +1 je Block), Bauweise (Anzeigetafel: Ausstattung, PlanExtras) – jede Änderung landet sofort im Entwurf, die Szene zeigt das Ergebnis.
 // Unten die Wirkung dieses Blocks (bzw. der Seite); gebaut und bezahlt wird erst
 // über die Entwurfs-Box (PlanPanel.tsx) – alle geplanten Blöcke in einem Schritt.
+// Bauregeln (engine/stadiumRules.ts): je Rang vier feste Größen, die Ränge gelten für die ganze Tribüne, ein weiterer
+// Rang erst ab Größe 3, Ecken offen/niedrig/voll, Platzangebot eng/normal/großzügig.
 // Rechnung: engine/stadiumBlocks.ts über groupPlanFor (game/stadiumGame.ts).
 // =============================================================================
 import { yearOf } from '../../../engine/economy';
@@ -12,6 +14,7 @@ import {
   seatAvailable, sideBlocks, tierCapacity, vipAllowed, vipAvailable,
 } from '../../../engine/stadiumBlocks';
 import { groupPlanFor } from '../../../game/stadiumGame';
+import { CORNER_NAME, SIZE_ROWS, SPACE_NAME, UNLOCK_ROWS, cornerBlock, cornerState, spaceOf, type CornerState, type SpaceKind } from '../../../engine/stadiumRules';
 import { LOOKS, blockLook, lookOf, lookYear, loungeLimit, stadiumLook } from '../../../engine/stadiumStandard';
 import type { Game } from '../../../game/state';
 import type { RoofType, SeatType, StadiumBlock } from '../../../types';
@@ -36,7 +39,7 @@ export function BlockConfigurator({ g, draft, setDraft, targets, whole, setWhole
   const year = yearOf(g.calendar.currentDate);
   const blocks = club.stadium.blocks!;
   const cur = blocks.find((b) => b.id === draft.id)!;
-  const { plan, cost } = groupPlanFor(g, targets);
+  const { plan, cost } = groupPlanFor(g, targets, { part: true });
   const side = BLOCK_SIDE[draft.id];
   const sideN = sideBlocks(side).length;
   const upd = (patch: Partial<StadiumBlock>) => setDraft({ ...draft, ...patch });
@@ -50,13 +53,25 @@ export function BlockConfigurator({ g, draft, setDraft, targets, whole, setWhole
   const setLook = (i: number) => upd({ look: i === lkCur ? cur.look : i === lkNow ? year : lookYear(i, st) });
   const straight = side === 'main' || side === 'opposite';
   const capNow = blockCapacity(cur);
+  const corner = side === 'curve';
+  const seatNew: SeatType = year >= 1998 ? 'schale' : draft.tiers[draft.tiers.length - 1]?.seat ?? (straight ? (seatAvailable('bank', year) ? 'bank' : 'schale') : 'steh');
+  /** Ränge setzen; ohne Rang fallen Dach, Logen und VIP-Bereich weg. */
+  const setTiers = (tiers: StadiumBlock['tiers']) => upd(tiers.length ? { tiers } : { tiers, roof: 'none', lounges: 0, vip: false, scoreboard: false });
+  const top = draft.tiers[draft.tiers.length - 1];
+  const canAdd = draft.tiers.length < 3 && (!top || top.rows >= UNLOCK_ROWS);
+  // Ecke: Zustand gegenüber den Nachbartribünen (so, wie sie nach dem Entwurf aussehen)
+  const planned = (targets.some((t) => t.id === draft.id) ? blocks.map((b) => targets.find((t) => t.id === b.id) ?? b) : blocks).map((b) => (b.id === draft.id ? draft : b));
+  const cState = corner ? cornerState(planned, draft.id) : null;
+  const setCorner = (s: CornerState) => { const t = cornerBlock(planned, draft.id, s, seatNew); setDraft(t.tiers.length ? { ...t, roof: draft.roof, look: draft.look } : t); };
+  const space: SpaceKind | 'mix' = draft.tiers.length && draft.tiers.every((t) => spaceOf(t) === spaceOf(draft.tiers[0])) ? spaceOf(draft.tiers[0]) : draft.tiers.length ? 'mix' : 'normal';
+  const setSpace = (k: SpaceKind) => upd({ tiers: draft.tiers.map((t) => { const { space: _s, ...rest } = t; return k === 'normal' ? rest : { ...rest, space: k }; }) });
 
   return (
     <div className="bc">
       <header className="bc-head">
         <div className="bc-title">
           <b>{BLOCK_NAME[draft.id]}</b>
-          <span>{capNow.toLocaleString('de-DE')} Plätze · {cur.tiers.length} {cur.tiers.length === 1 ? 'Rang' : 'Ränge'} · {ROOF_NAME[cur.roof]}</span>
+          <span>{cur.tiers.length ? `${capNow.toLocaleString('de-DE')} Plätze · ${cur.tiers.length} ${cur.tiers.length === 1 ? 'Rang' : 'Ränge'} · ${ROOF_NAME[cur.roof]}` : corner ? 'offene Ecke' : 'keine Tribüne'}</span>
         </div>
         <button className="bc-x" onClick={onClose} aria-label="Schließen">×</button>
       </header>
@@ -73,11 +88,22 @@ export function BlockConfigurator({ g, draft, setDraft, targets, whole, setWhole
         <section className="bc-sec">
           <div className="bc-sec-h">
             <span>Ränge<InfoTip k="platzarten" /></span>
-            <span className="bc-sec-acts">
-              <button className="bc-mini" disabled={draft.tiers.length <= 1} title="Obersten Rang abreißen" onClick={() => upd({ tiers: draft.tiers.slice(0, -1) })}>− Rang</button>
-              <button className="bc-mini" disabled={draft.tiers.length >= 3} title="Rang aufstocken" onClick={() => upd({ tiers: [...draft.tiers, { seat: year >= 1998 ? 'schale' : draft.tiers[draft.tiers.length - 1].seat, rows: 14 }] })}>+ Rang</button>
-            </span>
+            {!corner && <span className="bc-sec-acts">
+              <button className="bc-mini" disabled={draft.tiers.length <= (side === 'main' ? 1 : 0)} title="Obersten Rang abreißen" onClick={() => setTiers(draft.tiers.slice(0, -1))}>− Rang</button>
+              <button className="bc-mini" disabled={!canAdd} title="Rang aufstocken" onClick={() => setTiers([...draft.tiers, { seat: seatNew, rows: SIZE_ROWS[0] }])}>+ Rang</button>
+            </span>}
           </div>
+          {corner ? (
+            <div className="bc-chips bc-corner">
+              {(['open', 'low', 'full'] as CornerState[]).map((s) => (
+                <button key={s} className={cState === s ? 'on' : ''} onClick={() => setCorner(s)}>{CORNER_NAME[s]}</button>
+              ))}
+              <small>{cState === 'own' ? 'Die Ecke hat noch ihre frühere Höhe. ' : ''}Offen: keine Plätze. Niedrig: so hoch wie die niedrigere Nachbartribüne. Voll: so hoch wie die höhere.</small>
+            </div>
+          ) : (
+            <div className="bc-note bc-rule">Die Ränge gelten für die ganze {SIDE_NAME[side]} – alle Blöcke sind gleich hoch. Ein weiterer Rang ist erst ab Größe 3 möglich.</div>
+          )}
+          {!draft.tiers.length && !corner && <div className="bc-note">Hier steht keine Tribüne. Mit „+ Rang“ entsteht ein Unterrang.</div>}
           {[...draft.tiers].map((t, i) => ({ t, i })).reverse().map(({ t, i }) => (
             <div key={i} className="bc-tier">
               <div className="bc-tier-top">
@@ -89,16 +115,29 @@ export function BlockConfigurator({ g, draft, setDraft, targets, whole, setWhole
                   <button key={s} className={t.seat === s ? 'on' : ''} onClick={() => setTier(i, { seat: s })}>{SEAT_LABEL[s]}</button>
                 ))}
               </div>
-              <div className="bc-range">
-                <span>Reihen</span>
-                <input type="range" min={3} max={36} step={1} value={t.rows} onChange={(e) => setTier(i, { rows: Number(e.target.value) })} />
-                <b>{t.rows}</b>
-              </div>
+              {!corner && <div className="bc-chips bc-sizes">
+                <span>Ausbaugröße</span>
+                {SIZE_ROWS.map((r, k) => (
+                  <button key={r} className={t.rows === r ? 'on' : ''} disabled={r < UNLOCK_ROWS && i < draft.tiers.length - 1}
+                    title={`${r} Reihen${r < UNLOCK_ROWS && i < draft.tiers.length - 1 ? ' – unter einem weiteren Rang mindestens Größe 3' : ''}`} onClick={() => setTier(i, { rows: r })}>{k + 1}</button>
+                ))}
+                <b>{t.rows} Reihen</b>
+              </div>}
             </div>
           ))}
         </section>
 
-        <section className="bc-sec">
+        {draft.tiers.length > 0 && <section className="bc-sec">
+          <div className="bc-sec-h"><span>Platzangebot<InfoTip k="stadionPlatzangebot" /></span></div>
+          <div className="bc-chips bc-space">
+            {(['tight', 'normal', 'wide'] as SpaceKind[]).map((k) => (
+              <button key={k} className={space === k ? 'on' : ''} onClick={() => setSpace(k)}>{SPACE_NAME[k]}</button>
+            ))}
+            <small>{space === 'tight' ? 'Schmale Plätze, enge Reihen: 10 % mehr Plätze, weniger Komfort.' : space === 'wide' ? 'Breite Plätze, viel Beinfreiheit: 10 % weniger Plätze, mehr Komfort.' : 'Übliche Platzbreite und Reihentiefe.'}</small>
+          </div>
+        </section>}
+
+        {draft.tiers.length > 0 && <section className="bc-sec">
           <div className="bc-sec-h"><span>Dach<InfoTip k="ueberdacht" /></span></div>
           <div className="bc-roofs">
             {ROOFS.map((r) => (
@@ -112,9 +151,9 @@ export function BlockConfigurator({ g, draft, setDraft, targets, whole, setWhole
               </button>
             ))}
           </div>
-        </section>
+        </section>}
 
-        <section className="bc-sec">
+        {draft.tiers.length > 0 && <section className="bc-sec">
           <div className="bc-sec-h"><span>Ausstattung</span></div>
           {vipAllowed(draft.id) && (
             <label className={`bc-opt ${!vipAvailable(year) && !draft.vip ? 'off' : ''}`}>
@@ -130,7 +169,7 @@ export function BlockConfigurator({ g, draft, setDraft, targets, whole, setWhole
               <button disabled={!loungesAvailable(year) || draft.lounges >= maxL} onClick={() => upd({ lounges: draft.lounges + 1 })} aria-label="Mehr Logen">+</button>
             </span>
           </div>
-        </section>
+        </section>}
 
         <section className="bc-sec">
           <div className="bc-sec-h"><span>Bauweise<InfoTip k="stadionBauweise" /></span></div>
@@ -152,7 +191,7 @@ export function BlockConfigurator({ g, draft, setDraft, targets, whole, setWhole
 
       <footer className="bc-foot">
         {!plan.changed ? (
-          <div className="bc-idle">Passe Ränge, Dach oder Ausstattung an – die Szene zeigt sofort das Ergebnis. Gebaut und bezahlt wird erst mit „Bauen“ im Entwurf.</div>
+          <div className="bc-idle">Passe Ränge, Platzangebot, Dach oder Ausstattung an – die Szene zeigt sofort das Ergebnis. Gebaut und bezahlt wird erst mit „Bauen“ im Entwurf.</div>
         ) : (
           <div className="bc-cost bc-cost4">
             <div><span>{targets.length > 1 ? `${targets.length} Blöcke` : 'Kapazität'}</span><b className={plan.addCapacity > 0 ? 'pos' : plan.addCapacity < 0 ? 'neg' : ''}>{sign(plan.addCapacity)}</b></div>

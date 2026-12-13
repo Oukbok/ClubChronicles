@@ -95,6 +95,13 @@ export function mapper(b: StadiumBlock | BlockId): BlockFrame {
 /** Block zeigt der Kamera den Rücken (Außenfassade sichtbar). */
 export const isNear = (b: StadiumBlock) => { const f = mapper(b); return dot(f.vd(f.len / 2), VIEW) > 0; };
 
+/**
+ * Blöcke ohne Rang (offene Ecke, fehlende Tribüne; engine/stadiumRules.ts) zeichnet die Szene als flache Stufe,
+ * damit sie anklickbar bleiben. Übergang bis zur 3D-Ansicht.
+ */
+export const drawable = (blocks: StadiumBlock[]): StadiumBlock[] => blocks.map((b) => (b.tiers.length ? b
+  : { ...b, tiers: [{ seat: 'steh', rows: 2 }], roof: 'none', lounges: 0, vip: false, scoreboard: false }));
+
 const RAKE = 0.55, DEPTH_PER_ROW = 0.19;
 export interface TierGeo { v0: number; v1: number; zb: number; zt: number }
 /** Geometrie der Ränge: Tiefe aus den Reihen, Rang über Rang mit Umgang/Logenband. */
@@ -115,6 +122,7 @@ export function tierGeometry(b: StadiumBlock): TierGeo[] {
 export function roofGeo(b: StadiumBlock): { vS: number; vB: number; zB: number; zF: number } | null {
   if (b.roof === 'none') return null;
   const geo = tierGeometry(b), last = geo[geo.length - 1];
+  if (!last) return null;
   const vMax = last.v1;
   const zB = last.zt + 1.7;
   return { vS: b.roof === 'full' ? -0.6 : vMax * 0.45, vB: vMax + 0.25, zB, zF: zB + 0.45 };

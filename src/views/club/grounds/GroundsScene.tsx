@@ -12,6 +12,7 @@ import type { ReactNode } from 'react';
 import { BlockSide, Club, FacilityKey } from '../../../types';
 import { BLOCK_SIDE } from '../../../engine/stadiumBlocks';
 import { tierGeometry } from '../stadium/StadiumScene';
+import { drawable } from '../stadium/geo';
 import { Box, Crane, Flat, P, Pitch, Track, Tree, WindowsFront, pts, shade } from './isoKit';
 import type { ClubGrounds, GroundsModuleKey } from '../../../types/grounds';
 import { SURROUND_ZONES, drawSurroundings } from './SurroundLayer';
@@ -89,7 +90,7 @@ export function GroundsScene(props: SceneProps) {
   let mastH = 8;
   const L = lvl('stadium');
   // Eigener Verein mit Blöcken (engine/stadiumBlocks.ts): Höhe/Dach je Seite aus den Rängen.
-  const bl = club.stadium.blocks;
+  const bl = club.stadium.blocks ? drawable(club.stadium.blocks) : undefined;
   const sideOf = (side: BlockSide) => bl?.filter((b) => BLOCK_SIDE[b.id] === side) ?? [];
   const blk = (side: BlockSide) => sideOf(side).sort((a, b) => tierGeometry(b)[b.tiers.length - 1].zt - tierGeometry(a)[a.tiers.length - 1].zt)[0];
   const arena = bl ? bl.every((b) => b.roof === 'full') : (year >= 2000 && L >= 4) || (year >= 2006 && L >= 3);

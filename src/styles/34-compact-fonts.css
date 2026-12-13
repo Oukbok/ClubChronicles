@@ -800,6 +800,8 @@
 [data-fs] .bc-tier-cap { font-size: 17.6px; }
 [data-fs] .bc-tier-cap small { font-size: var(--fs-xs); }
 [data-fs] .bc-chips button { font-size: 17.6px; }
+[data-fs] .bc-sizes span { font-size: var(--fs-s); }
+[data-fs] .bc-chips small { font-size: var(--fs-s); }
 [data-fs] .bc-range { font-size: var(--fs-s); }
 [data-fs] .bc-range b { font-size: var(--fs-l); }
 [data-fs] .bc-roofs button { font-size: 17.6px; }

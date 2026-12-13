@@ -108,6 +108,13 @@
 .bc-chips button { height: 28px; padding: 0 11px; border-radius: var(--r-l); border: 1px solid var(--border); background: transparent; color: var(--text-2); font: 600 12.5px var(--font-ui); cursor: pointer; }
 .bc-chips button:hover { color: var(--text); border-color: var(--text-3); }
 .bc-chips button.on { background: var(--navy, var(--text)); border-color: var(--navy, var(--text)); color: #fff; }
+.bc-sizes { align-items: center; }
+.bc-sizes span { font-size: var(--fs-s); color: var(--text-3); margin-right: 4px; }
+.bc-sizes button { width: 34px; padding: 0; }
+.bc-sizes button:disabled { opacity: .35; cursor: default; }
+.bc-sizes b { margin-left: auto; font: 600 var(--fs-s) var(--font-ui); color: var(--text-2); }
+.bc-chips small { flex-basis: 100%; font-size: var(--fs-s); color: var(--text-3); line-height: 1.4; }
+.bc-rule { color: var(--text-3); }
 .bc-range { display: grid; grid-template-columns: auto 1fr 28px; align-items: center; gap: 10px; font-size: var(--fs-s); color: var(--text-3); }
 .bc-range input[type=range] { width: 100%; accent-color: var(--accent-fg); }
 .bc-range b { font-family: var(--font-display); font-size: var(--fs-l); color: var(--text); text-align: right; }

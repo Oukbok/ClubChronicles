@@ -21,7 +21,7 @@ import { PanZoomControls } from '../../../ui/PanZoomControls';
 import { usePanZoom } from '../../../ui/usePanZoom';
 import type { BlockId, StadiumBlock, StadiumTier } from '../../../types';
 import { shade } from '../grounds/isoKit';
-import { D, GAP, V3, W, depth, face, hash, hull, mapper, proj, pts, roofGeo, seg, shadowPt, tierGeometry } from './geo';
+import { D, GAP, V3, W, depth, drawable, face, hash, hull, mapper, proj, pts, roofGeo, seg, shadowPt, tierGeometry } from './geo';
 import { SceneColors, StadiumBlockShape, blockOutline, blockShadowPoints } from './StadiumBlockShape';
 import { PLOT, RING, VENUE_SPOTS, Venue, VenueShape, parcelRects, venueDepth, venueLabelAt } from './StadiumSurround';
 import { Tree, scenery } from './StadiumScenery';
@@ -202,7 +202,8 @@ function fixedFrame(): { x0: number; y0: number; w: number; h: number } {
 const evPt = (e: { clientX: number; clientY: number }) => ({ clientX: e.clientX, clientY: e.clientY });
 
 export function StadiumScene(p: StadiumSceneProps) {
-  const { blocks, colors, year, month, selected, hover, building, group, onSelect, onHover } = p;
+  const { colors, year, month, selected, hover, building, group, onSelect, onHover } = p;
+  const blocks = drawable(p.blocks);
   const era = year < 1990 ? 0 : year < 2010 ? 1 : 2;
   const winter = month === 12 || month <= 2;
   const grass = winter && year < 1995 ? '#8fa88a' : era === 0 ? '#4f9545' : '#4a9a43';
