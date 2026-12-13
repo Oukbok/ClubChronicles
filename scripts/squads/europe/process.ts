@@ -115,7 +115,14 @@ for (const [key, page] of Object.entries(raw)) {
   const g = tm2game[tm] ?? '?';
   const perf = new Map((page.pf ?? []).map((r) => [r[0], r]));
   const rows: [string, number, number, number][] = [];
-  for (const r of page.sq) {
+  // Kleine Ligen: TM führt alle gemeldeten Spieler der Saison (auch Abgänge, Nachwuchs) – höchstens 30 je Vereinssaison,
+  // die mit den meisten Minuten zuerst, dann nach Marktwert.
+  const pfOf = (id: string) => (page.pf ?? []).find((x) => x[0] === id);
+  const sq = page.sq.length <= 30 ? page.sq : [...page.sq].sort((a, b) => {
+    const pa = pfOf(a[0]), pb = pfOf(b[0]);
+    return num(pb?.[5]) - num(pa?.[5]) || num(pb?.[2]) - num(pa?.[2]) || money(b[9]) - money(a[9]);
+  }).slice(0, 30);
+  for (const r of sq) {
     const [pid, name, pos, birth, nats, height, foot, since, prev, mvs] = r;
     const b = dateOf(birth);
     if (!pid || !b) continue;
@@ -205,6 +212,9 @@ for (const [k, lst] of perClub) {
 }
 for (const d of P.values()) for (const [y, s] of d.seasons) {
   const vals = [s.rt!, s.rt!, ...[d.seasons.get(y - 1)?.rt, d.seasons.get(y + 1)?.rt].filter((v): v is number => v != null)];
+  // Laufende Saison (2026/27, erst halb gespielt): die Vorsaison zählt doppelt, wenige Minuten sagen noch wenig
+  const prev = d.seasons.get(y - 1)?.rt;
+  if (y === LAST && prev != null) vals.push(prev);
   s.r = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
 }
 
@@ -310,6 +320,10 @@ for (const [pid, d] of order) {
       const [a, b] = alias(first, last, cc, `${pid}#${i}`);
       if (realInFake(first, nf) || DENY.first.includes(nf) || usedNames.has(`${nf} ${nl}`)) nf = a;
       if (realInFake(last, nl) || usedNames.has(`${nf} ${nl}`)) nl = b;
+    }
+    for (const ch of 'ABDEFGHIJKLMNOPRSTVZ') { // Vorname steckt im neuen Vornamen: anderen Anfangsbuchstaben nehmen
+      if (!(first.length >= 3 && realInFake(first, nf)) && !DENY.first.includes(nf)) break;
+      nf = alias(ch, last, cc, pid)[0];
     }
     if (realInFake(last, nl)) nl = alias('', last.split(/\s+/).pop()!.slice(0, 2) + 'x', cc, pid)[1]; // Notfall: nur Anfangslaut behalten
     if (usedNames.has(`${nf} ${nl}`)) nl += 'e';
