@@ -34,9 +34,14 @@ const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY, 'i') : null;
 const THEME = process.env.THEME || 'light';
 /** Deutsch aussehende Texte (nur bei LANG_UI ≠ de gesucht). */
 const GERMAN = /[äöüßÄÖÜ]|\b(und|der|das|nicht|mit|für|ein|eine|ist|von|auf|noch|keine?|Spieler|Verein|Saison|Spiel|Tage?|Jahre?|bis|oder|zum|zur|dem|den|des|wird|werden|nach|über|unter|seit|Liga|Pokal|Woche|Heim|Gegner|Stärke|Vertrag|Gehalt|Ablöse|Trainer|Jugend|Mannschaft|Kader|Tor|Tore|Sieg|Niederlage|Unentschieden|Punkte|Spieltag)\b/;
+// Wörter, die in der Zielsprache selbst vorkommen (pt „das“, fr „des“, es/pt „Liga“ …): nicht als deutsch melden.
+const OWN_WORDS = { es: ['Liga'], fr: ['des', 'Saison'], pt: ['das', 'Liga'] };
+const GERMAN_L = new RegExp((OWN_WORDS[LANG] || []).reduce((src, w) => src.replace(`|${w}|`, '|').replace(`(${w}|`, '('), GERMAN.source));
 
 /** Knöpfe, die das Spiel verlassen, Zeit vorspulen, Dateien erzeugen oder Stände löschen. */
 const SKIP_TEXT = /^(weiter|fortsetzen|weiter ›|weiter »)$|hauptmen|beenden|spiel laden|laden$|speichern|löschen|neues spiel|karriere starten|zurücktreten|rücktritt|entlass|kündig|exportier|herunterlad|download|import|datei|vollbild|neu laden|abmelden|steam|workshop|alle simulieren|saison simulieren|bis saisonende|zum spieltag|anpfiff|spiel starten|live|textmodus|^continue$|main menu|quit|load game|^load$|save|delete|new game|start career|resign|sack|dismiss|terminat|export|download|import|^file|fullscreen|reload|simulate|kick-off|start match|text mode/i;
+// Dieselben Knöpfe auf Spanisch/Französisch/Portugiesisch (LANG_UI=es|fr|pt).
+const SKIP_TEXT_ROM = /^(continuar|continuer)( ›| »)?$|men[uú] principal|^salir$|^quitter$|^sair$|cargar|charger|carregar|guardar|sauvegard|enregistr|salvar|borrar|eliminar|supprim|exclu[ií]r|apagar|nueva partida|nouvelle partie|novo jogo|dimitir|d[ée]mission|demiss|despedir|licenci|demitir|rescin|r[ée]sili|\bexporta?r?\b|t[ée]l[ée]charg|descarg|baixar|\bimporta?r\b|\bimporter\b|archivo|fichier|arquivo|pantalla completa|plein [ée]cran|tela cheia|recargar|recharger|recarregar|simula|pitido|coup d.envoi|apito|iniciar (el )?partid|lancer le match|modo texto|mode texte|steam|workshop/i;
 const SKIP_SEL = '.hd-continue, .hd-weiter, [data-noclick], input[type=file]';
 
 const BAD_TEXT = /\bundefined\b|\bNaN\b|\[object Object\]|Invalid Date|\bInfinity\b/;
@@ -250,7 +255,7 @@ async function checkAfter(s, knownBad) {
   const bad = await page.evaluate(badTexts, BAD_TEXT.source).catch(() => []);
   for (const b of bad) if (!knownBad.has(b)) { knownBad.add(b); s.add('text', b); }
   if (LANG !== 'de') {
-    const de = await page.evaluate(germanTexts, GERMAN.source).catch(() => []);
+    const de = await page.evaluate(germanTexts, GERMAN_L.source).catch(() => []);
     for (const b of de) if (!knownBad.has('de|' + b)) { knownBad.add('de|' + b); s.add('de', b); }
   }
   if (THEME === 'dark') {
@@ -266,7 +271,7 @@ async function clickAll(s, rootSel, { max, perGroup = 3, restore, depth = 0, kno
   const list = await page.evaluate(tagClickables, { rootSel, skipSel: SKIP_SEL + (s.skipSel ? ', ' + s.skipSel : ''), max, perGroup }).catch(() => []);
   const where0 = here.where;
   for (const it of list) {
-    if (SKIP_TEXT.test(it.text) || (s.skipText && s.skipText.test(it.text))) continue;
+    if (SKIP_TEXT.test(it.text) || SKIP_TEXT_ROM.test(it.text) || (s.skipText && s.skipText.test(it.text))) continue;
     // Nach jedem Klick neu markieren und dasselbe Element (Gruppe + Text) suchen.
     const tc = Date.now();
     let hit = await page.evaluate(({ k, text }) => {
@@ -331,11 +336,17 @@ async function enterGame(s, save) {
     const idx = JSON.parse(await readFile('public/saves/index.json', 'utf8'));
     const tpl = idx.find((e) => e.file === `${save}.txt`);
     if (!tpl) throw new Error(`Vorlage ${save} fehlt in public/saves/index.json`);
+    // Laden läuft auf Deutsch (Knopfnamen), danach auf die Testsprache umschalten.
+    if (LANG !== 'de') { await page.evaluate(() => localStorage.setItem('ca_force_de', '1')); await page.reload(); await page.waitForTimeout(500); }
     await page.getByRole('button', { name: /^(Spiel laden|Load Game)$/i }).first().click();
     const rowRe = new RegExp(tpl.name.replace(/Jahre$/, '(Jahre|years)'), 'i');
     await page.locator('.svb-row').filter({ hasText: rowRe }).getByRole('button', { name: /^(Laden|Load)$/ }).first().click({ timeout: 15000 });
     await page.waitForSelector('.app-main', { timeout: 120000 });
     await page.waitForTimeout(1500);
+    if (LANG !== 'de') {
+      await page.evaluate(async (l) => { localStorage.removeItem('ca_force_de'); await window.__setLang?.(l); }, LANG);
+      await page.waitForTimeout(800);
+    }
   }
   await closeEverything(page);
 }

@@ -18,6 +18,7 @@ import { fmtDateShort } from '../../ui/format';
 import ClubCrest from '../ClubCrest';
 import FaceThumb from '../FaceThumb';
 import { instrLabel } from './instructions';
+import { t, tr } from '../../i18n';
 import { THIRD_LABEL, energyWord, thirdEffects } from './tacticInfo';
 
 export interface OppInfo { name: string; home: boolean; t: Tactics | null; club?: Club | null; date?: string; comp?: string }
@@ -91,8 +92,8 @@ export function TacticOverview({ t, year, players, facts, cohesion, tiredName, o
           <div key={z} className="tov-third" data-third={z}>
             <div className="tov-t"><ThirdMark k={THIRD_IDX[z]} />{THIRD_LABEL[z]}</div>
             {fx[z].length ? fx[z].map((e) => (
-              <div key={e.label} className="tov-fx" title={e.v > 0 ? `${e.label}: hilft dir – durch ${e.why.join(', ')}` : `${e.label}: Risiko – durch ${e.why.join(', ')}`}>
-                <b>{e.label}</b><span>{e.why.join(', ')}</span><SignBoxes value={e.v} size="s" />
+              <div key={e.label} className="tov-fx" title={t(e.v > 0 ? '{0}: hilft dir – durch {1}' : '{0}: Risiko – durch {1}', tr(e.label), e.why.map(tr).join(', '))}>
+                <b>{e.label}</b><span>{e.why.map(tr).join(', ')}</span><SignBoxes value={e.v} size="s" />
               </div>
             )) : <p className="twz-note tov-none">Alles ausgewogen, keine besondere Wirkung.</p>}
           </div>

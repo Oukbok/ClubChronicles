@@ -20,7 +20,7 @@ import { areaFacts } from './areaFacts';
 import { HeaderSearch } from './search/HeaderSearch';
 import { MENU_STRUCTURE, type MainCat, type Screen } from './navigation';
 import { PROFILE_LABEL, backTopProfile, useProfileStack } from '../ui/profilePage';
-import { tr } from '../i18n';
+import { t, tr } from '../i18n';
 
 export function AreaHead({ g, screen, setScreen, dateLabel, onBack, onForward, menu = MENU_STRUCTURE }: {
   g: Game; screen: Screen; setScreen: (s: Screen) => void; dateLabel?: string;
@@ -87,7 +87,7 @@ export function AreaHead({ g, screen, setScreen, dateLabel, onBack, onForward, m
         {/* Zurück/Vorwärts (je bis zu 20 Seiten, Alt+←/→); ausgegraut ohne Verlauf, z. B. nach Zeitlauf. */}
         {top ? (
           <span className="tn-hist">
-            <button className="tn-back" onClick={backTopProfile} title={`Zurück: ${from} (Esc)`} aria-label="Zurück">
+            <button className="tn-back" onClick={backTopProfile} title={t('Zurück: {0} (Esc)', from)} aria-label="Zurück">
               <Icon name="navPrev" size={18} />
             </button>
             <button className="tn-back tn-fwd" disabled title="Keine nächste Seite" aria-label="Vorwärts">
