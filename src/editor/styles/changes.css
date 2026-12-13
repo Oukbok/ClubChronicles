@@ -16,13 +16,13 @@
 .ed-tree-row b { font-weight: 600; }
 .ed-chg-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; min-height: 0; }
 .ed-chg-head { flex: none; }
-.ed-chg-figs { display: flex; flex-direction: row; flex: none; align-items: center; gap: 0; padding: 16px 18px; }
-.ed-chg-figs > div:not(.ed-chg-btns) { display: flex; flex-direction: column; gap: 2px; padding: 0 24px; border-left: 1px solid var(--border-soft); min-width: 0; }
+.ed-chg-figs { display: flex; flex-direction: row; flex: none; align-items: center; gap: 0; padding: 16px 18px; height: 112px; }
+.ed-chg-figs > div:not(.ed-chg-btns) { display: flex; flex-direction: column; gap: 2px; padding: 0 24px; border-left: 1px solid var(--border-soft); min-width: 0; flex: 0 1 auto; }
 .ed-chg-figs > div:first-child { padding-left: 0; border-left: 0; }
-.ed-chg-figs span { font: 700 11.5px var(--font-ui); letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
+.ed-chg-figs span { white-space: nowrap; font: 700 11.5px var(--font-ui); letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
 .ed-chg-figs b { font: 600 40px/1.05 var(--font-display); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 420px; }
 .ed-chg-figs small { font-size: 12.5px; color: var(--text-3); }
-.ed-chg-btns { display: flex; gap: 10px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+.ed-chg-btns { display: flex; gap: 10px; margin-left: auto; padding-left: 16px; flex: none; flex-wrap: nowrap; justify-content: flex-end; }
 .ed-chg-cmp { flex: 1; min-height: 0; }
 .ed-chg-cmp .ed-box-b { padding: 12px 16px; overflow-y: auto; flex: 1; min-height: 0; }
 .ed-chg .ed-changes td { padding: 9px 12px; }
@@ -31,3 +31,4 @@
 .ed-chg .ed-chg-old { color: var(--text-3); text-decoration: line-through; }
 .ed-chg .ed-chg-new { font-weight: 600; color: var(--text); }
 .ed-chg .ed-chg-act { text-align: right; }
+.ed-tree-more { padding: 10px 12px; font: 500 13.5px var(--font-ui); color: var(--text-3); }
