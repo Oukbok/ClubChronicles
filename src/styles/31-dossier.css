@@ -17,7 +17,10 @@
   --navy-hover: #263a5c;     /* Box-Kopf als Link beim Zeigen (DashBox onTitle) */
   /* Dunkelblau bzw. Vereinsfarbe als Schrift/Linie auf Papier (hell = gleich --navy/--accent; Dark Mode 35-dark.css hellt sie auf) */
   --navy-fg: var(--navy);
-  --navy-mark: var(--navy);   /* Balken, Punkte, Marken ohne Schrift */
+  /* Lila = Hervorhebung (Wahl Pascal 13.12.2026): Balken/Marken und aktive Auswahl, nie Knöpfe */
+  --hl: #6f42a8; --hl-hover: #5e3790; --hl-fg: var(--hl); --hl-ink: #ffffff;
+  --pick-hl-bg: var(--hl); --pick-hl-hover: var(--hl-hover);   /* gewählte Zeilen/Auswahl-Boxen */
+  --navy-mark: var(--hl);   /* Balken, Punkte, Marken ohne Schrift */
   --navy-on: var(--navy);     /* gewählte kleine Knöpfe/Reiter mit heller Schrift */
   /* Taktik-Symbole je Stufe (Wahl Pascal 12.12.2026, Mockup D): links Hellblau, rechts Lila, Feld grau */
   --tsym-from: oklch(0.66 0.13 232);
