@@ -49,7 +49,6 @@ export function PlayersTab({ g, refresh }: { g: Game; refresh: () => void }) {
   const year = yearOf(today);
   const all = squadOf(g);
   const foerder = clubMgmt(g).foerderSpieler ?? [];
-  const training = all.filter((p) => p.positionSkill?.train);
   const squad = all.filter((p) => flt === 'all' || (flt === 'target' ? !!p.positionSkill?.train : flt === 'foerder' ? foerder.includes(p.id) : POSITION_GROUPS[p.naturalPosition] === flt)).sort(byPosition);
 
   const setFocus = (p: Player, v: string) => { if (v) p.development.tF = v as AttributeKey; else delete p.development.tF; refresh(); };
@@ -58,8 +57,7 @@ export function PlayersTab({ g, refresh }: { g: Game; refresh: () => void }) {
     setFoerder(g, foerder.includes(id) ? foerder.filter((x) => x !== id) : [...foerder, id]);
     refresh();
   };
-  const stopAll = () => { for (const p of training) setTrainingPosition(p, null, today); refresh(); };
-  const cur = (sel ? g.players[sel] : null) ?? training[0] ?? squad[0] ?? all[0] ?? null;
+  const cur = (sel ? g.players[sel] : null) ?? all.find((p) => p.positionSkill?.train) ?? squad[0] ?? all[0] ?? null;
   const progress = (p: Player) => {
     const t = p.positionSkill?.train ?? null;
     return t ? Math.min(5, Math.floor((skillOf(p, t) / TRAIN_CAP) * 5)) : 0;
@@ -115,7 +113,7 @@ export function PlayersTab({ g, refresh }: { g: Game; refresh: () => void }) {
       </DashBox>
 
       <DashBox title="Trainingsziel" right={cur ? <span translate="no">{cur.fullName}</span> : undefined} className="tz-box">
-        {cur && <TargetBox key={cur.id} p={cur} trainingCount={training.length} onPos={(v) => setTarget(cur, v)} onFocus={(v) => setFocus(cur, v)} onStopAll={stopAll} />}
+        {cur && <TargetBox key={cur.id} p={cur} onPos={(v) => setTarget(cur, v)} onFocus={(v) => setFocus(cur, v)} />}
       </DashBox>
       {profile && g.players[profile] && <PlayerModal player={g.players[profile]} club={g.clubs[g.managedClubId]} squad={all} today={today} season={g.season} onClose={() => { setProfile(null); refresh(); }} />}
     </DashPage>
