@@ -74,10 +74,16 @@ for (const [tag, loc, own, az, el, zoom, px = 0, pz = 0] of [['innenstadt', 'inn
   await page.screenshot({ path: `${outDir}/plots_${tag}.png` });
 }
 // Einrichtungen auf dem Gelände in den Stufen 1, 3 und 5 (Westseite), dazu Medizin und Reha (Ostseite)
-for (const [tag, lv, a] of [['1', 1], ['3', 3], ['5', 5], ['ost', 5, [4.71, 0.5, 1.2, 330, 0]]]) {
+for (const [tag, lv, a] of [['1', 1], ['3', 3], ['5', 5], ['ost', 5, [4.71, 0.6, 1.6, 370, 0]]]) {
   if (only && only !== 'plots' && only !== 'campus') continue;
   if (!(await page.evaluate(([l, x]) => window.showCampus(l, ...(x ?? [])), [lv, a]).catch((e) => { errors.push(`Einrichtungen: ${e.message}`); return 0; }))) errors.push('Einrichtungen: kein Bild');
   await page.screenshot({ path: `${outDir}/campus_${tag}.png` });
+}
+// Verkehr im Süden: ohne Anbindung, Busse, Straßenbahn, Stadion-Bahnhof
+for (const lv of [0, 1, 2, 4]) {
+  if (only && only !== 'transit') continue;
+  if (!(await page.evaluate((x) => window.showTransit(x), lv).catch((e) => { errors.push(`Verkehr: ${e.message}`); return 0; }))) errors.push('Verkehr: keine Fahrzeuge');
+  await page.screenshot({ path: `${outDir}/transit_${lv}.png` });
 }
 // Animationen: Training auf Stufe 5 und eine Rodung zu zwei Zeitpunkten – die Bilder müssen sich unterscheiden
 if (!only || only === 'anim') {

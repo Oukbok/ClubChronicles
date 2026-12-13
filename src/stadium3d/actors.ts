@@ -44,8 +44,8 @@ export class Actors {
       let arm: Group | undefined;
       if (a.kind === 'truck') { // Kipper, Front in +z
         box(g, 'dark', 2.3, 0.8, 7.4, 0, 0.5, 0); box(g, 'car', 2.5, 2.1, 2.4, 0, 1.95, 2.4); box(g, 'glass', 2.3, 0.8, 0.1, 0, 2.3, 3.62); box(g, 'scaffold', 2.5, 1.4, 4.6, 0, 1.6, -1.3);
-      } else if (a.kind === 'tram' || a.kind === 'train') { // Wagen, Fahrtrichtung +z
-        const n = a.kind === 'train' ? 3 : 2, len = a.kind === 'train' ? 22 : 13, wd = a.kind === 'train' ? 2.9 : 2.4, ht = a.kind === 'train' ? 3.3 : 2.7;
+      } else if (a.kind === 'tram' || a.kind === 'train' || a.kind === 'bus') { // Wagen, Fahrtrichtung +z
+        const n = a.kind === 'train' ? 3 : a.kind === 'tram' ? 2 : 1, len = a.kind === 'train' ? 22 : a.kind === 'tram' ? 13 : 11, wd = a.kind === 'train' ? 2.9 : 2.4, ht = a.kind === 'train' ? 3.3 : 2.7;
         for (let i = 0; i < n; i++) { const z = (i - (n - 1) / 2) * (len + 0.8); box(g, 'dark', wd - 0.3, 0.6, len - 1, 0, 0.5, z); box(g, a.tint, wd, ht, len, 0, 0.8 + ht / 2, z); box(g, 'glass', wd + 0.06, ht * 0.32, len - 2.4, 0, 0.8 + ht * 0.62, z); box(g, 'roofDark', wd - 0.4, 0.25, len - 1, 0, 0.9 + ht, z); }
       } else { // Bagger: Unterwagen fest, Oberwagen mit Ausleger schwenkt
         box(g, 'dark', 3.4, 0.7, 5.2, 0, 0.35, 0);
@@ -83,9 +83,9 @@ export class Actors {
         continue;
       }
       const [u, dir] = sway((t * a.speed) / (2 * len) + a.phase, a.pause ?? 0.12);
-      g.position.set(a.a[0] + dx * u, 0, a.a[1] + dy * u);
+      g.position.set(a.a[0] + dx * u, a.lift ?? 0, a.a[1] + dy * u);
       // Bahnen fahren vor und zurück ohne zu wenden, Lastwagen wenden am Ende
-      g.rotation.y = a.kind === 'truck' ? yaw + (dir < 0 || (dir === 0 && u >= 1) ? Math.PI : 0) : yaw;
+      g.rotation.y = a.kind === 'truck' || a.kind === 'bus' ? yaw + (dir < 0 || (dir === 0 && u >= 1) ? Math.PI : 0) : yaw;
     }
   }
 

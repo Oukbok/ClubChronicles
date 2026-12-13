@@ -19,6 +19,8 @@ import type { GroundsLocation } from '../types/grounds';
 import { LAND_PARCEL, LOCATIONS } from '../data/groundsCatalog';
 import { mdScale } from './grounds';
 
+/** Tiefe einer Grundstücksreihe in Metern: ein Trainingsplatz in Stadionmaß (105 m) passt mit der langen Seite hinein. */
+export const ROW_DEPTH = 116;
 export type LandSide = 'north' | 'east' | 'south' | 'west';
 export type LandKind = 'wald' | 'brache' | 'garten' | 'haeuser' | 'gewerbe' | 'wohnblock';
 /** Das Stammgrundstück als Nachbar der ersten Reihe. */
@@ -46,7 +48,7 @@ function makePlots(): LandPlotDef[] {
     const s = side[0];
     const row = (sizes: number[], r: 1 | 2) => sizes.map((size, i) => ({
       id: `${s}${r}${'abcd'[i]}`, side, row: r, size, u0: -1 + (2 * i) / sizes.length, u1: -1 + (2 * (i + 1)) / sizes.length,
-      v0: r === 1 ? 4 : 72, v1: r === 1 ? 64 : 142, next: [] as string[],
+      v0: r === 1 ? 4 : ROW_DEPTH + 12, v1: r === 1 ? ROW_DEPTH + 4 : 2 * ROW_DEPTH + 12, next: [] as string[],
     }));
     const a = row(ROW1, 1), b = row(ROW2, 2);
     a.forEach((p, i) => { p.next.push(HOME); if (a[i - 1]) p.next.push(a[i - 1].id); if (a[i + 1]) p.next.push(a[i + 1].id); });
