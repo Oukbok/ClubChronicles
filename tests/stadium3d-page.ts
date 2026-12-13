@@ -1,6 +1,8 @@
 // Testseite für tests/stadium3d-shots.mjs: zeigt Beispielstadien in der 3D-Ansicht (ohne Spiel).
 import type { BlockId, RoofType, SeatType, StadiumBlock } from '../src/types';
 import { StadiumViewer, stadiumStill } from '../src/stadium3d/viewer';
+import { buyPlot, emptyLand, landMapOf, orderClearing } from '../src/engine/landMap';
+import { plotViews } from '../src/views/club/stadium/plotViews';
 
 type T = [SeatType, number][];
 const IDS: Record<string, BlockId[]> = {
@@ -91,7 +93,32 @@ w.showLand = (plots: number, az = 0.5, el = 0.75, zoom = 3.6) => {
   viewer.still();
   return Number(cv.dataset.frames);
 };
-w.dayAgain = () => { viewer?.setNight(false); };
+// Gelände-Karte: Nachbarschaft je Lage; `own` = einige Grundstücke gekauft (Räumung, Rodung, stehender Wald, Bauland)
+w.showPlots = (location: 'innenstadt' | 'stadtteil' | 'stadtrand', own: boolean, az = 0.5, el = 0.75, zoom = 5.2, px = 0, pz = 0, sample = 'track') => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high' });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz;
+  viewer.resize();
+  const map = landMapOf('probe', location), st = emptyLand();
+  if (own) {
+    const row1 = (side: string) => map.filter((p) => p.side === side && p.row === 1);
+    const [wa, wb, wc] = row1('west');
+    buyPlot(map, st, wa.id, '1990-01-01'); st.plots[wa.id] = { since: '1990-01-01' };
+    buyPlot(map, st, wb.id, '1990-06-10'); if (wb.kind === 'wald') orderClearing(st, wb.id, '1990-06-10');
+    buyPlot(map, st, wc.id, '1990-06-10');
+    const [sa, sb] = row1('south');
+    buyPlot(map, st, sa.id, '1990-01-01'); st.plots[sa.id] = { since: '1990-01-01' }; st.sites.parking = { [sa.id]: 2 };
+    const [na] = row1('north'); buyPlot(map, st, na.id, '1990-05-20');
+    const [ea] = row1('east'); buyPlot(map, st, ea.id, '1990-04-01');
+    void sb;
+  }
+  const base = SAMPLES[sample];
+  viewer.set({ blocks: base.blocks, primary: base.primary, track: base.track, land: 0, plots: plotViews(map, st, '1990-07-01') });
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
+w.dayAgain = () => { viewer?.setNight(false); if (viewer) { viewer.px = 0; viewer.pz = 0; } };
 // Baustellen: Gerüst an der Gegengerade, Nordseite abgeräumt und im Rohbau (Fortschritt 0–1)
 w.showSite = (progress: number, az = 2.3, el = 0.55, zoom = 2.4) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;

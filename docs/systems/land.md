@@ -17,6 +17,13 @@ Reine Regeln ohne Zugriff auf den Spielstand. Noch **nicht** im Spiel verdrahtet
 
 Test: `npm run test:land` (`tests/land-test.ts`).
 
+## Etappe 2a: Nachbarschaft im 3D-Modell
+
+- `stadium3d/neighbourhood.ts` zeichnet jedes Grundstück nach Art und Zustand (`PlotView`: fremd, Räumung mit Fortschritt, eigener Wald, Bauland, bebaut); `stadium3d/houses.ts` liefert die detaillierteren Wohnhäuser (einzelne Fenster, Tür mit Vordach, Schornstein, Gaube, Garage, Auto, Zaun), Wohnblöcke mit Balkonen, Schuppen und Lauben.
+- `StadiumInput.plots` schaltet die Karte ein (sonst die alten namenlosen Häuserreihen); `views/club/stadium/plotViews.ts` übersetzt Karte und Besitz. Im Spiel zeigt Verein › Stadion die Karte des Vereins, noch ohne Besitz.
+- Kamera: rechte Maustaste oder Umschalt + Ziehen verschiebt den Blickpunkt (`StadiumViewer.px/pz`).
+- Bilder: `node tests/stadium3d-shots.mjs test-output/stadium3d plots`.
+
 ## Folgende Etappen
 
-2 Gelände in 3D (Grundstücke, Nachbarschaft, Wald, Kauf im Modell, Spielstand und Migration) · 3 Gebäude in Ausbaustufen · 4 Verkehr (Bus, Straßenbahn, U-Bahn, Regionalbahnhof) · 5 Animationen · 6 Menü zusammenlegen, alte Ansicht entfernen.
+2b Besitz im Spielstand, Migration, Kauf und Rodung im Modell · 3 Gebäude in Ausbaustufen · 4 Verkehr (Bus, Straßenbahn, U-Bahn, Regionalbahnhof) · 5 Animationen · 6 Menü zusammenlegen, alte Ansicht entfernen.

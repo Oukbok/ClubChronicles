@@ -37,6 +37,8 @@ import { STANDS } from '../../data/seatingCatalog';
 import type { StandId } from '../../types';
 import { levelOf } from '../../engine/grounds';
 import { Stadium3D } from './stadium/Stadium3D';
+import { emptyLand, landMapOf } from '../../engine/landMap';
+import { plotViews } from './stadium/plotViews';
 import { VENUE_GROUPS, Venue, VenueGroup, venuesOf } from './stadium/venues';
 import { InfoTip } from '../../ui/InfoTip';
 
@@ -86,6 +88,8 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
   const nightOn = mdOn && levelOf(club.grounds, 'floodlight') > 0;
   const shown = planOn ? pd.design : site.blocks;
   const gr = ensureClubGrounds(club, today);
+  // Nachbarschaft aus der Gelände-Karte (engine/landMap.ts); Besitz folgt mit dem Kauf im Modell
+  const hood = plotViews(landMapOf(club.id, gr.location), emptyLand(), today);
   const venues = venuesOf(club, year);
 
   const place = (e?: { clientX: number; clientY: number }) => {
@@ -147,7 +151,7 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
     // Szenen-Seite: kein Rahmen, kein Kalender – Stadion und Umfeld füllen die Fläche (shell-scene in GameShell).
     <div className="scene-page">
         <div className="gr-wrap st-wrap sv-wrap" ref={wrap} onClick={() => close()}>
-          <Stadium3D blocks={shown} primary={primary} year={year} built={isNew ? year : club.stadium.built} sites={sitesOn ? site.sites : undefined} crowd={crowdOf()} night={nightOn} land={gr.plots?.length ?? 0} track={shownX?.track}
+          <Stadium3D blocks={shown} primary={primary} year={year} built={isNew ? year : club.stadium.built} sites={sitesOn ? site.sites : undefined} crowd={crowdOf()} night={nightOn} land={gr.plots?.length ?? 0} plots={hood} track={shownX?.track}
             equipment={{ board: shownX?.board, spots: shownX?.spots, ads: shownX?.ads ?? extrasOf(club, year).ads, floodlight: levelOf(club.grounds, 'floodlight') }}
             selected={oldSel} building={planOn ? [] : bp ? (bp.rebuild ? blocks.map((b) => b.id) : [bp.blockId, ...(bp.more ?? []).map((t) => t.id)]) : []}
             group={openIds} ghost={isNew ? [] : planOn ? pd.list.map((t) => t.id) : []}
@@ -201,7 +205,7 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
             <button className={`chk sv-matchday ${mdOn ? 'on' : ''}`} aria-pressed={mdOn} disabled={!sitesOn} onClick={toggleMatchday} title="Stadion am Spieltag zeigen: Zuschauer nach der Auslastung der letzten Heimspiele, mit Flutlicht als Abendspiel">Spieltag</button>
             <button className={`b3 b3-xl sv-big sv-events ${events ? 'on' : ''}`} onClick={() => { const o = !events; close(); exitPlan(); setEvents(o); }}>Veranstaltungen</button>
             <span className={`sv-hint ${notice ? 'acc' : ''}`}>{notice ?? (planOn ? 'Planer: Tribüne im Stadion anklicken oder links wählen – das Modell zeigt den Entwurf. Gebaut wird erst im letzten Schritt.'
-              : vdef || rebuild || events ? 'Außerhalb klicken schließt das Fenster.' : 'Ziehen dreht das Stadion, das Mausrad zoomt. Tribüne anklicken zum Planen, Gebäude anklicken zum Ausbauen – die Kassen öffnen den Kartenverkauf.')}</span>
+              : vdef || rebuild || events ? 'Außerhalb klicken schließt das Fenster.' : 'Ziehen dreht das Stadion, das Mausrad zoomt, die rechte Maustaste verschiebt den Blick über das Gelände. Tribüne anklicken zum Planen, Gebäude anklicken zum Ausbauen – die Kassen öffnen den Kartenverkauf.')}</span>
           </div>
         </div>
     </div>

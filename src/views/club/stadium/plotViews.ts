@@ -1,0 +1,12 @@
+// Gelände-Karte (engine/landMap.ts) → Grundstücke für das 3D-Modell (stadium3d/neighbourhood.ts).
+import { LandPlot, LandState, clearProgress, statusOf } from '../../../engine/landMap';
+import type { PlotView } from '../../../stadium3d/neighbourhood';
+
+const SIDE = { south: 0, north: 1, west: 2, east: 3 } as const;
+
+export function plotViews(map: LandPlot[], st: LandState, today: string): PlotView[] {
+  return map.map((p) => {
+    const state = statusOf(st, p.id, today);
+    return { id: p.id, side: SIDE[p.side], u0: p.u0, u1: p.u1, v0: p.v0, v1: p.v1, kind: p.kind, state, progress: state === 'clearing' ? clearProgress(map, st, p.id, today) : undefined };
+  });
+}

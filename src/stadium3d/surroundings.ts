@@ -10,6 +10,7 @@ import { Acc, V } from './acc';
 import type { Dim, Frame } from './layout';
 import type { Mat } from './palette';
 import { hash, tree } from './plants';
+import { buildNeighbourhood, PlotView } from './neighbourhood';
 
 /** Abstand der Ringstraße von der Grundstücksgrenze (dahinter liegen die Grundstücke bis 42 m). */
 const RING = 50, ROAD = 8;
@@ -62,7 +63,7 @@ function lot(acc: Acc, f: Frame, u: number, w: number, v: number, depth: number,
 }
 
 /** Straßen, Häuser und Bäume rund um das Grundstück. `o` = Abstand der Grundstücksgrenze vom Spielfeldrand. */
-export function buildSurroundings(acc: Acc, dim: Dim, o: number) {
+export function buildSurroundings(acc: Acc, dim: Dim, o: number, plots?: PlotView[]) {
   const hx = dim.fx + o, hy = dim.fy + o;
   const sides: [Frame, number][] = [
     [{ x: 0, y: hy, nx: 0, ny: 1 }, hx], [{ x: 0, y: -hy, nx: 0, ny: -1 }, hx],
@@ -85,6 +86,20 @@ export function buildSurroundings(acc: Acc, dim: Dim, o: number) {
       acc.box('steel', f, u - 0.08, u + 0.08, RING + ROAD - 1.4, RING + ROAD + 0.76, 6.9, 7);
       acc.box('lamp', f, u - 0.25, u + 0.25, RING + ROAD - 1.7, RING + ROAD - 1.0, 6.78, 6.9);
     }
+    if (plots) {
+      // Gelände-Karte: Wohnstraße zwischen erster und zweiter Reihe, Bäume dahinter und in den Ecken
+      const b = RING + ROAD + 1.8;
+      acc.box('road', f, -ext - 150, ext + 150, b + 65, b + 71, 0.02, 0.07);
+      for (let u = -ext - 146; u < ext + 146; u += 8) acc.box('mark', f, u, u + 3.2, b + 67.92, b + 68.08, 0.07, 0.09);
+      for (let i = 0; i < 60; i++) {
+        const k = s * 77 + i * 3.1, corner = i % 2 === 0;
+        const u = corner ? (hash(k) < 0.5 ? -1 : 1) * (ext + 6 + hash(k + 4) * 130) : (hash(k) * 2 - 1) * (ext + 130);
+        const v = corner ? b + 2 + hash(k + 1) * 60 + (hash(k + 5) < 0.5 ? 72 : 0) : b + 148 + hash(k + 1) * 110;
+        const [x, y] = world(f, u, v);
+        tree(acc, x, y, 0.8 + hash(k + 2) * 0.8);
+      }
+      return;
+    }
     // Zwei Häuserreihen mit einer Wohnstraße dazwischen
     const v1 = RING + ROAD + 2.4, depth = 24, v2 = v1 + depth + 7.6;
     acc.box('road', f, -ext - depth, ext + depth, v1 + depth + 0.8, v1 + depth + 6.8, 0.02, 0.07);
@@ -105,4 +120,5 @@ export function buildSurroundings(acc: Acc, dim: Dim, o: number) {
       tree(acc, x, y, 0.8 + hash(k + 2) * 0.8);
     }
   });
+  if (plots) buildNeighbourhood(acc, sides, RING + ROAD + 1.8, (half) => half + RING + ROAD, plots);
 }
