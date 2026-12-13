@@ -911,5 +911,7 @@
 "{0}. gegen {1}":"place {0} v {1}",
 "{0}. gegen Sieger {1}":"place {0} v winner of {1}",
 "Europa-Trophäe":"Europa Trophy",
-"Südostasienmeisterschaft":"South-East Asian Championship"
+"Südostasienmeisterschaft":"South-East Asian Championship",
+"Plätze {0} {1}":"{0} places {1}",
+"Plätze {0}–{1}":"places {0}–{1}"
 }
