@@ -149,7 +149,7 @@ export default function TacticsView({ g, onChange }: { g: Game; onChange: () => 
         <TacticOverview t={t} year={year} players={g.players} facts={facts} cohesion={cohesion} tiredName={tired?.lastName ?? null}
           opp={nx ? { name: oppName(g, nx.opp), home: nx.home, t: opp?.tactics ?? null, club: opp, date: nx.date, comp: nx.comp } : null}
           focus={<FocusPicker focus={focusOk} cands={cands} onChange={(f) => set({ oppFocus: f })}
-            empty={nx ? 'Vom kommenden Gegner liegen keine Kaderdaten vor.' : 'Kein Spiel angesetzt.'} />} />
+            empty={nx ? 'Vom kommenden Gegner liegen keine Kaderdaten vor.' : 'Kein Spiel angesetzt.'} keepShape />} />
       </div>
       {instr && <InstrPopup t={t} year={year} players={g.players} base={base} k={instr} onApply={set} onClose={() => setInstr(null)} />}
       {player && <PlayerPopup g={g} t={t} year={year} formation={formation} slot={player} phase={phase} focus={focusView} set={set} onClose={() => setPlayer(null)} />}
