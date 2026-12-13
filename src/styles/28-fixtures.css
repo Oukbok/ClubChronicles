@@ -13,7 +13,8 @@
   background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-m); overflow: hidden; }
 .fxp-photo { position: relative; flex: 0 0 260px; align-self: stretch; overflow: hidden; background: var(--navy);
   -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent); mask-image: linear-gradient(90deg, #000 62%, transparent); }
-.fxp-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; filter: grayscale(1) contrast(1.05); }
+.fxp-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; filter: saturate(.8) contrast(1.03); }
+.fxp-photo.mono img { filter: grayscale(1) contrast(1.05); }
 .fxp-tint { position: absolute; inset: 0; background: var(--club-accent, var(--accent)); mix-blend-mode: soft-light; opacity: .35; }
 .fxp-crowd { position: absolute; inset: 0; width: 100%; height: 100%; fill: rgba(var(--navy-ink-rgb), .55); stroke: rgba(var(--navy-ink-rgb), .55); }
 .fxp-when { flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -40,7 +41,7 @@
 .fxp-fsep { width: 1px; height: 26px; margin: 0 14px; background: var(--border); transform: skewX(-18deg); }
 .fxp-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 12px; }
 .fxp-table { width: 100%; }
-.fxp-table thead th { position: sticky; top: 0; z-index: 1; background: var(--panel); }
+.fxp-table thead th { position: sticky; top: 0; z-index: 1; background: var(--thead-bg, var(--panel)); }
 .fxp-table tbody td { height: 36px; padding-top: 0; padding-bottom: 0; font-size: var(--fs-l); }
 .fxp-table tr.fxp-month td { height: 30px; padding: 0 12px; background: rgba(var(--ink-rgb), .07); font-size: var(--fs-s); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-2); }
 .fxp-table tr.fxp-month td svg { vertical-align: -3px; margin-right: 12px; }

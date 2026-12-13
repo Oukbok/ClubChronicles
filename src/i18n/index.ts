@@ -11,16 +11,30 @@
 // Neue Sprache: Ordner src/i18n/locales/<code>/ + Eintrag in LANGUAGES + loader in catalog.ts.
 // Ablauf für Übersetzer: docs/systems/i18n.md.
 // =============================================================================
-import { buildCatalog, format, translateWith, type Catalog } from './engine';
+import { buildCatalog, format, formatKey, translateWith, type Catalog } from './engine';
 import { loadDicts } from './catalog';
 import { installDomTranslation, refreshDom, uninstallDomTranslation } from './dom';
 import { installLocalePatch } from './locale';
 
-export type Lang = 'de' | 'en';
+export type Lang = 'de' | 'en' | 'es' | 'fr' | 'pt';
 export const LANGUAGES: { id: Lang; label: string }[] = [
   { id: 'de', label: 'Deutsch' },
   { id: 'en', label: 'English' },
+  { id: 'es', label: 'Español' },
+  { id: 'fr', label: 'Français' },
+  { id: 'pt', label: 'Português (Brasil)' },
 ];
+/** Gebietsschema je Sprache (Zahlen, Daten). */
+const NUM_LOCALE: Record<Lang, string> = { de: 'de-DE', en: 'en-GB', es: 'es-ES', fr: 'fr-FR', pt: 'pt-BR' };
+const isLang = (x: unknown): x is Lang => typeof x === 'string' && Object.prototype.hasOwnProperty.call(NUM_LOCALE, x);
+
+/** Mehrzahl-Endung je Sprache für Wörter, an die der Code eine deutsche Endung hängt („{0} Jahr{1}“). */
+const PLURAL: Partial<Record<Lang, (w: string) => string>> = {
+  en: (w) => (/(s|x|z|ch|sh)$/i.test(w) ? 'es' : 's'),
+  es: (w) => (/[aeiouáéó]$/i.test(w) ? 's' : 'es'),
+  pt: (w) => (/[aeiouáéóãõê]$/i.test(w) ? 's' : 'es'),
+  fr: (w) => (/[sxz]$/i.test(w) ? '' : /(eau|au|eu)$/i.test(w) ? 'x' : 's'),
+};
 
 let lang: Lang = 'de';
 let catalog: Catalog | null = null;
@@ -28,27 +42,30 @@ const listeners = new Set<(l: Lang) => void>();
 
 export const getLang = (): Lang => lang;
 export const isGerman = () => lang === 'de';
+/** Dezimaltrennzeichen der Sprache: Code schreibt `x.toFixed(1).replace('.', decSep())`. */
+export const decSep = () => (lang === 'en' ? '.' : ',');
 /** Gebietsschema für Zahlen/Daten der aktuellen Sprache. */
-export const numLocale = () => (lang === 'de' ? 'de-DE' : 'en-GB');
+export const numLocale = () => NUM_LOCALE[lang];
 
-/** Systemsprache (Browser/Electron): Deutsch bei deutschem System, sonst Englisch. */
+/** Systemsprache (Browser/Electron): eine angebotene Sprache, sonst Englisch. */
 export function systemLang(): Lang {
   // Automatisierte Tests (Playwright, navigator.webdriver) starten auf Deutsch: sie suchen deutsche
   // Knopftexte. Englisch testen: Einstellung `language: 'en'` vorher in localStorage setzen.
   if (typeof navigator !== 'undefined' && navigator.webdriver) return 'de';
   const langs = typeof navigator !== 'undefined' ? (navigator.languages?.length ? navigator.languages : [navigator.language]) : [];
-  return (langs[0] ?? '').toLowerCase().startsWith('de') ? 'de' : 'en';
+  const code = (langs[0] ?? '').toLowerCase().slice(0, 2);
+  return isLang(code) ? code : 'en';
 }
 
 export function resolveLang(setting: string | undefined | null): Lang {
-  return setting === 'de' || setting === 'en' ? setting : systemLang();
+  return isLang(setting) ? setting : systemLang();
 }
 
 /** Übersetzt einen Text (ohne Treffer: Original); Werte für {0}, {1} … */
 export function t(de: string, ...args: unknown[]): string {
   if (!catalog) return format(de, args);
   const hit = translateWith(catalog, de);
-  return format(hit ?? de, args);
+  return hit == null ? format(de, args) : formatKey(catalog, de, hit, args);
 }
 
 /** Übersetzt beliebigen fertigen Text, falls bekannt (sonst unverändert). */
@@ -126,6 +143,7 @@ async function activate(l: Lang) {
     return;
   }
   catalog = buildCatalog(dicts);
+  catalog.plural = PLURAL[l];
   applyContent();
   if (l !== 'de') installLocalePatch(numLocale);
   installDomTranslation();
@@ -180,6 +198,7 @@ export function builtinText(text: string): string | null {
 export async function builtinFor(code: string): Promise<(text: string) => string | null> {
   if (!LANGUAGES.some((x) => x.id === code) || code === 'de') return () => null;
   const c = buildCatalog(await loadDicts(code as Lang));
+  c.plural = PLURAL[code as Lang];
   return (text) => translateWith(c, text);
 }
 

@@ -15,8 +15,9 @@ import { CampPlayerDelta, campState } from '../../../game/winterShared';
 import { fmtDM, fmtDay } from '../../../ui/format';
 import PosBadge from '../../../components/PosBadge';
 
+import { decSep } from '../../../i18n';
 export const RECAP_MS = 12500;
-const sgn = (v: number, dig = 1) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(dig).replace('.', ',')}`;
+const sgn = (v: number, dig = 1) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(dig).replace('.', decSep())}`;
 
 function PlayerLine({ p, k, bad }: { p: CampPlayerDelta; k: number; bad?: boolean }) {
   const parts = p.injured ? [`verletzt: ${p.injured}`] : [
@@ -91,7 +92,7 @@ export function CampRecap({ g, bookingId, onClose }: { g: Game; bookingId: strin
           {tiles.map((t, i) => (
             <div key={t.k} className="cr-tile" style={{ ['--k' as string]: i }}>
               <span className="cr-tile-k">{t.k}</span>
-              <span className="cr-tile-v">{t.a.toFixed(t.dig ?? 1).replace('.', ',')} <i>›</i> <b>{t.b.toFixed(t.dig ?? 1).replace('.', ',')}</b></span>
+              <span className="cr-tile-v">{t.a.toFixed(t.dig ?? 1).replace('.', decSep())} <i>›</i> <b>{t.b.toFixed(t.dig ?? 1).replace('.', decSep())}</b></span>
               <span className={`cr-tile-d ${t.b - t.a > 0.05 ? 'pos' : t.b - t.a < -0.05 ? 'neg' : ''}`}>{sgn(t.b - t.a, t.dig ?? 1)}{t.k === 'Fitness Ø' && t.b >= 98.5 ? ' · am Limit' : ''}</span>
             </div>
           ))}

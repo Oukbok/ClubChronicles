@@ -83,11 +83,14 @@ export const START_POINTS: Record<'easy' | 'normal' | 'hard', number> = { easy: 
  * `area` = nur in diesem Bereich einsetzbar; `xp` = Faktor auf die Erfahrung (Newcomer lernt schneller).
  */
 // Seit 12.12.2026 (Pascal: „zu Spielstart Fähigkeitspunkte frei vergeben“) ohne Bereichsbindung.
-export const BG_POINTS: Record<'legend' | 'ex_pro' | 'tactician' | 'rookie', { n: number; area?: MgrArea; xp?: number }> = {
-  legend: { n: 4 },
-  ex_pro: { n: 4 },
-  tactician: { n: 4 },
-  rookie: { n: 3, xp: 1.25 },
+// Seit 12.12.2026 abends (Pascal): sechs Werdegänge in Stufen zu je 5 Punkten, von −5 (Abzug) bis +20.
+export const BG_POINTS: Record<'legend' | 'ex_pro' | 'tactician' | 'youth_coach' | 'rookie' | 'outsider', { n: number; area?: MgrArea; xp?: number }> = {
+  legend: { n: 20 },
+  ex_pro: { n: 15 },
+  tactician: { n: 10 },
+  youth_coach: { n: 5 },
+  rookie: { n: 0, xp: 1.25 },
+  outsider: { n: -5 },
 };
 
 export function bgPointsOf(bg: string | undefined): { n: number; area?: MgrArea; xp?: number } {

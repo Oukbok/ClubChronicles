@@ -55,7 +55,7 @@
 .mrs-mid.solo { grid-template-columns: minmax(0, 1fr); }
 .mrs-potm {
   display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 12px; align-items: center; overflow: hidden;
-  padding: 0 14px 0 10px; border-radius: var(--r-m); background: var(--paper-sheet); color: var(--navy); box-shadow: var(--shadow-lg);
+  padding: 0 14px 0 10px; border-radius: var(--r-m); background: var(--paper-sheet); color: var(--navy-fg); box-shadow: var(--shadow-lg);
 }
 /* Kopf mit Vereinswappen schräg versetzt dahinter – wie im Spielerprofil (.pp2-portrait):
    Wappen oben links, Kopf unten rechts mit Schatten, unten bündig an der Karte. */
@@ -88,7 +88,7 @@
 .mrs-bt.mine .mrs-bt-n span { color: var(--accent-fg); }
 .mrs-bt-g { font-size: 13px; color: var(--navy-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mrs-bt-line { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--club, var(--navy-line)); }
-.mrs-score { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 200px; padding: 0 34px; background: var(--paper-sheet); color: var(--navy); }
+.mrs-score { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 200px; padding: 0 34px; background: var(--paper-sheet); color: var(--navy-fg); }
 .mrs-score-v { font-family: var(--font-display); font-weight: 700; font-size: 62px; line-height: 0.9; }
 .mrs-score-k { font-family: var(--font-display); font-weight: 600; font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase; opacity: 0.6; white-space: nowrap; }
 
@@ -113,7 +113,7 @@
 .mrs-gc.wide .mrs-gc-h { font-size: 12.5px; }
 .mrs-gc-ph { position: relative; background: var(--bg-2) center 32% / cover no-repeat; filter: grayscale(1) contrast(1.05); }
 .mrs-gc-ph b { position: absolute; left: 12px; bottom: 8px; font-family: var(--font-display); font-weight: 700; font-size: 32px; line-height: 1; color: var(--hover-ring-fill); text-shadow: 0 2px 10px rgba(var(--deep-rgb), 0.7); }
-.mrs-gc-ph em { position: absolute; right: 10px; bottom: 10px; padding: 1px 8px; border-radius: var(--r-s); background: var(--paper-sheet); color: var(--navy); font-style: normal; font-family: var(--font-display); font-weight: 700; font-size: 18px; }
+.mrs-gc-ph em { position: absolute; right: 10px; bottom: 10px; padding: 1px 8px; border-radius: var(--r-s); background: var(--paper-sheet); color: var(--navy-fg); font-style: normal; font-family: var(--font-display); font-weight: 700; font-size: 18px; }
 .mrs-gc-tx { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px 14px; }
 .mrs-gc-tx > div { min-width: 0; }
 .mrs-gc-w { font-weight: 600; font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

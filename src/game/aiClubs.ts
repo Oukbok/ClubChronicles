@@ -109,12 +109,23 @@ function market(g: Game): AiMarketState {
 // -----------------------------------------------------------------------------
 /** Transferbudget eines KI-Vereins (1975-Basis) aus Kontostand, Umsatz und Philosophie. */
 export function aiTransferBudget(c: Club, year: number, season: string): number {
-  if (hasTransferBan(c, season) || c.finances.balance <= 0) return 0;
+  if (hasTransferBan(c, season)) return 0;
   const rev = lastRevenue(c, year);
-  const free = Math.max(0, c.finances.balance - AI_RESERVE * rev) * 0.85;
+  // Aufsteiger: Vorgriff auf die höheren TV- und Zuschauereinnahmen der neuen Liga (ein Fünftel des
+  // erwarteten Umsatzes, auch ohne Polster) – echte Aufsteiger holen im Sommer mehrere Stammspieler.
+  const advance = isPromoted(c, season) ? 0.2 * rev : 0;
+  if (c.finances.balance <= 0 && !advance) return 0;
+  const free = Math.max(0, c.finances.balance - AI_RESERVE * rev) * 0.85 + advance;
   const phil = c.coach?.philosophy === 'einkauf' ? 1.25 : c.coach?.philosophy === 'jugend' ? 0.75 : 1;
   return r5k(free * phil / economyScale(year));
 }
+
+/**
+ * Aufsteiger der laufenden Saison (Realismus-Prüfung 12/2026: Aufsteiger landeten im Schnitt auf Platz 16,
+ * zwei Drittel stiegen sofort wieder ab; echt Platz 12–13, etwa jeder dritte). Im Sommer messen sie ihren
+ * Bedarf am unteren Drittel der neuen Liga, kaufen mehr und locken bessere Spieler (`marketRound`).
+ */
+export const isPromoted = (c: Club, season: string) => c.promotedSeason === season;
 
 function initSeason(g: Game, today: string): void {
   if (g.aiMarket?.season === g.season) return;
@@ -165,6 +176,8 @@ export interface RoundCtx {
   pool: Player[];
   /** Bezug für Auslandszugänge (keine Stärke-Inflation). */
   leagueRef: number;
+  /** Knapp unter dem Ligamittel (beste Elf): Maßstab der Aufsteiger in ihrer ersten Saison. */
+  floor: number;
   /** Liga-Anker aus game/squads.ts (negativ = Liga über dem Ziel). */
   anchor: number;
   busy: Set<string>;
@@ -179,6 +192,7 @@ function marketRound(g: Game, today: string, winter: boolean, rng: () => number)
   const ctx: RoundCtx = {
     g, today, year, winter, rng, busy,
     leagueRef: levels[Math.floor(levels.length * 0.6)] ?? 72,
+    floor: levels[Math.floor(levels.length * 0.5)] ?? 72,
     anchor: leagueAnchor(g),
     pool: clubs.filter((c) => c.playerIds.length >= clubSquadSize(g, c, today).min).flatMap((c) => squadOf(g, c)),
   };
@@ -186,7 +200,10 @@ function marketRound(g: Game, today: string, winter: boolean, rng: () => number)
   const era = aiMarketEra(year);
   for (const club of shuffle(clubs, rng)) {
     const squad = squadOf(g, club);
-    const a = assessSquad(squad, club.tactics?.formation, winter ? 60 : 9999);
+    // Aufsteiger (erste Saison, auch im Winter): Bedarf knapp unter dem Ligamittel gemessen (sonst nur am eigenen,
+    // schwächeren Kader) – geplant wird für die neue Liga, ankommen tut man im unteren Drittel.
+    const promo = isPromoted(club, g.season);
+    const a = assessSquad(squad, club.tactics?.formation, winter ? 60 : 9999, promo ? ctx.floor : 0);
     listSurplus(club, a, squad, today);
     aiForeignTrim(g, club, today); // über der Ausländerregel: einen Ausländer abgeben (game/aiForeign.ts)
     if (firstSummer) {
@@ -204,14 +221,23 @@ function marketRound(g: Game, today: string, winter: boolean, rng: () => number)
     if (!winter && club.playerIds.length > size.target && (club.playerIds.length > size.target + 1 || rng() < 0.5)) sellSurplus(g, club, a, today, 1);
     const got = m.arrivals[club.id] ?? 0;
     // Topvereine holen im Sommer gezielt Stars kleinerer Vereine (game/aiStarMarket.ts).
-    if (!winter && got < era.summer && poachStar(ctx, club, a)) { m.arrivals[club.id] = got + 1; continue; }
+    const summerMax = era.summer + (promo ? 4 : 0);
+    if (!winter && got < summerMax && poachStar(ctx, club, a)) { m.arrivals[club.id] = got + 1; continue; }
     // Zu dünner Kader: Breite hat Vorrang vor Grenzen und Zufall (sonst füllen generierte Nachrücker auf).
     const short = !winter && club.playerIds.length < size.min;
-    if (!short && (got >= era.season || (!winter && got >= era.summer) || (winter && got >= winterBase(m, club) + era.winter))) continue;
+    if (!short && (got >= era.season + (promo ? 5 : 0) || (!winter && got >= summerMax) || (winter && got >= winterBase(m, club) + era.winter + (promo ? 1 : 0)))) continue;
     const need = a.order[0];
-    if (!need || need.score < (winter ? 14 : short ? 4 : era.need)) continue;
-    if (!short && rng() > (winter ? 0.5 : era.act)) continue; // nicht jeder Verein schlägt an jedem Markttag zu
-    if (actOnNeed(ctx, club, a, need)) m.arrivals[club.id] = got + 1;
+    if (!need || need.score < (winter ? (promo ? 8 : 14) : short ? 4 : promo ? 4 : era.need)) continue;
+    if (!short && !(promo && !winter) && rng() > (winter ? 0.5 : era.act)) continue; // nicht jeder Verein schlägt an jedem Markttag zu
+    // Aufsteiger mit vollem Kader: erst einen Ergänzungsspieler abgeben, damit Platz für den Zugang ist.
+    if (promo && club.playerIds.length >= size.max) sellSurplus(g, club, a, today, 1);
+    let okBuy = actOnNeed(ctx, club, a, need);
+    if (!okBuy && promo) {
+      // Aufsteiger, der das Ligadrittel (noch) nicht erreicht: ein Schritt näher heran statt gar kein Zugang.
+      const a2 = assessSquad(squad, club.tactics?.formation, 9999, Math.min(ctx.floor, squadLevel11(squad) + 4));
+      if (a2.order[0]) okBuy = actOnNeed(ctx, club, a2, a2.order[0]);
+    }
+    if (okBuy) m.arrivals[club.id] = got + 1;
   }
 }
 
@@ -402,12 +428,14 @@ function buyExternal(ctx: RoundCtx, club: Club, need: GroupNeed, want: { min: nu
   // Unterklassige Spieler sind jünger und etwas schwächer; niemand übertrifft das Liganiveau.
   // Fertige Weltklasse kauft man nicht aus dem Nichts: unterklassig höchstens 79, Ausland höchstens 83.
   // Anziehungskraft: Kleine Vereine locken keine fertigen Leistungsträger von außen (Ruf als Obergrenze).
-  const pull = club.reputation + (lower ? 8 : 4);
+  // Aufsteiger locken mit der neuen Liga auch Spieler über ihrem bisherigen Ruf.
+  const pull = club.reputation + (lower ? 8 : 4) + (isPromoted(club, g.season) ? 8 : 0);
   const top = lower ? Math.min(want.ideal - 3, ctx.leagueRef - 4, 79, pull) : Math.min(want.ideal, ctx.leagueRef, 83, pull);
   // Liga-Anker wie bei den Nachrückern: ist die Liga zu stark, kommen etwas schwächere Spieler.
   const strength = Math.round(Math.min(want.min + rng() * Math.max(0, want.ideal - want.min), top) + Math.min(0, ctx.anchor));
   if (strength < want.min - (need.quality ? 1 : 4) + Math.min(0, ctx.anchor)) return false;
-  let origin = pickOrigin(year, rng, lower);
+  // Unterklassige Zugänge: nach Bosman auch dort viele Ausländer (3. Liga heute ≈ ein Viertel; Realismus-Prüfung 12/2026).
+  let origin = pickOrigin(year, rng, lower && !(year >= 1996 && rng() < 0.25));
   for (let i = 0; !lower && i < 6 && origin.nationality === 'GER'; i++) origin = pickOrigin(year, rng);
   if (!lower && origin.nationality === 'GER') origin = ORIGINS.aut ?? origin;
   const posList = GROUP_POS[need.group];

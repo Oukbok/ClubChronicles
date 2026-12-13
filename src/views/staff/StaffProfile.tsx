@@ -93,7 +93,7 @@ export function StaffProfile({ g, m, own, role, scope, onOffer, onAct }: {
               ? <button type="button" className="b3 b3-s sf-danger" onClick={() => act(dismiss(g, m.id), true)}>Abfindung {fmtDM(severanceOf(g, m))} zahlen</button>
               : <button type="button" className="b3 b3-s" onClick={() => setConfirm(true)}>Entlassen</button>}
           </> : (
-            <button type="button" className="b3 b3-primary" disabled={!!block} onClick={() => onOffer(view)}>Verhandeln</button>
+            <button type="button" className="b3 b3-xl b3-primary" disabled={!!block} onClick={() => onOffer(view)}>Verhandeln</button>
           )}
         </div>
         <div className="sf-prof-note">{block ?? (own && confirm ? 'Noch einmal klicken, um zu entlassen.' : '')}</div>

@@ -44,3 +44,5 @@
 .gpl-name small { color: var(--text-3); font-size: var(--fs-s); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gpl-price { flex: none; min-width: 84px; text-align: right; font-size: var(--fs-m); font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .gpl-row .b3-s { flex: none; align-self: center; }
+/* Großer Aktionsknopf im Gebäude-/Grundstücks-Detail (Runde 3, Wunsch Pascal 12.12.2026): feste Breite statt Leiste */
+.gd-act { align-self: flex-start; min-width: 280px; margin-top: 14px; }

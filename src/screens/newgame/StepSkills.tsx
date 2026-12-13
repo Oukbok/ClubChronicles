@@ -23,6 +23,7 @@ export function StepSkills({ d, set }: { d: NewGameDraft; set: (p: Partial<NewGa
   const bg = t(BG_DE[d.background].label);
   const bonusLine = areaLabel
     ? t('Werdegang {0}: {1} Punkte nur für {2}, davon noch {3} offen.', bg, bonus.n, t(areaLabel), b.bonus)
+    : bonus.n < 0 ? t('Werdegang {0}: {1} Punkte Abzug von den Startpunkten.', bg, -bonus.n)
     : t('Werdegang {0}: {1} Punkte, frei verteilbar.', bg, bonus.n);
   const change = (k: MgrSkill, by: 1 | -1) => set({ skills: startBudget({ ...lv, [k]: lv[k] + by }, total, bonus).lv });
   /** Punkte, die diese Fähigkeit noch bekommen kann (Vorschau in den Kästchen). */
@@ -30,12 +31,12 @@ export function StepSkills({ d, set }: { d: NewGameDraft; set: (p: Partial<NewGa
   return (
     <div className="ng-skillstep">
       <section className="ng-panel ng-skill-head">
-        <div className="ng-skill-left"><b>{left}</b><span>von {total + bonus.n} Fähigkeitspunkten frei</span></div>
+        <div className="ng-skill-left"><b>{left}</b><span>von {Math.max(0, total + bonus.n)} Fähigkeitspunkten frei</span></div>
         <div className="ng-skill-diff" role="radiogroup" aria-label="Schwierigkeit">
           {DIFF_DE.map(([k, l]) => (
             <button key={k} type="button" role="radio" aria-checked={d.difficulty === k} data-diff={k}
               className={`ng-diff ng-diff-s ${d.difficulty === k ? 'on' : ''}`} onClick={() => set({ difficulty: k })}>
-              <b>{l}</b><small>{START_POINTS[k]} + {bonus.n} Punkte</small>
+              <b>{l}</b><small>{START_POINTS[k]} {bonus.n < 0 ? '−' : '+'} {Math.abs(bonus.n)} Punkte</small>
             </button>
           ))}
         </div>

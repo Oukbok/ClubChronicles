@@ -30,7 +30,7 @@ export function EuropeBox({ g, germans, teamName }: { g: Game; germans: string[]
         {/* Spielstart nach 1975: noch keine abgeschlossene Saison → keine Liste aus lauter „0,0“ (test:audit) */}
         {de === 0 && rank.every((c) => coefSum(c.coef) === 0) ? <div className="dnote">Noch keine Wertung – sie zählt ab der ersten abgeschlossenen Europapokal-Saison.</div> : <>
           {rank.slice(0, 8).map((c, i) => <KV key={c.name} k={land(c.name, `${i + 1}. `)} v={fmtCoef(coefSum(c.coef))} />)}
-          <KV k={land('Deutschland', `${deRank}. `)} v={fmtCoef(de)} strong color="var(--accent)" />
+          <KV k={land('Deutschland', `${deRank}. `)} v={fmtCoef(de)} strong color="var(--accent-fg)" />
         </>}
         {last && <>
           <div className="dsec">Meister {last.season}</div>

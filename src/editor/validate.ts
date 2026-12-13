@@ -296,6 +296,11 @@ export function checkDataset(d: Dataset): Issue[] {
   ];
   for (const [area, list] of empties) if (!list.length) warn(area, 'Leere Liste – das Spiel verwendet dafür die Einträge des Standards.');
   checkCompetitions(d, err, warn);
+  // Doppelte Meldung vermeiden (Seiten-Check 12/2026): Die Spielprüfung meldet einen Verein ohne ID/Namen nur
+  // allgemein; nennt die Editorprüfung den Verein selbst, fällt die allgemeine Zeile weg.
+  if (out.some((i) => i.area === 'Vereine' && i.level === 'error' && / hat keinen Namen\.$/.test(i.text))) {
+    return out.filter((i) => !(i.area === 'Allgemein' && /^Ein Verein der .* hat keine ID oder keinen Namen\.$/.test(i.text)));
+  }
   return out;
 }
 

@@ -1,0 +1,170 @@
+[
+ {
+  "id": "e80_privatfernsehen",
+  "topic": "zeitgeist",
+  "phase": "any",
+  "weight": 0.22,
+  "when": {"years":[1984,1993]},
+  "ask": ["Private Sender bieten plötzlich viel Geld für Fußballbilder. Gut für die Vereine?","Neue Fernsehsender wollen Fußball zeigen. Was halten Sie davon?","Das Fernsehen wird bunter und reicher. Profitiert der Fußball davon?"],
+  "answers": [
+   {"tone":"ruhig","say":["Mehr Geld hilft jedem Verein. Wir müssen nur klug damit umgehen.","Wenn die Einnahmen steigen, freut sich der Kassenwart. Ich auch."],"fx":{"board":2}},
+   {"tone":"mahnung","say":["Wer zahlt, will bald auch mitbestimmen. Da müssen wir aufpassen.","Am Ende darf das Fernsehen nicht entscheiden, wann wir spielen."],"fx":{"board":1,"fans":1}},
+   {"tone":"stolz","say":["Die Leute wollen uns sehen. Das sagt doch alles über diesen Verein.","Wir spielen guten Fußball. Den darf ruhig das ganze Land sehen."],"fx":{"team":1,"fans":2}},
+   {"tone":"witz","say":["Solange die Kamera nicht in die Kabine darf, bin ich zufrieden.","Ich habe schon eine neue Krawatte gekauft. Man weiß ja nie."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e80_pulsmesser",
+  "topic": "training",
+  "phase": "any",
+  "weight": 0.2,
+  "when": {"years":[1983,1996]},
+  "ask": ["Ihr Konditionstrainer arbeitet jetzt mit Pulsmessern. Fußball nach Zahlen?","Pulsuhren, Laktattests, Laufbänder: Wird das Training zur Wissenschaft?","Wie viel Wissenschaft steckt inzwischen in Ihrem Training?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir messen, was sich messen lässt. Den Rest sieht man mit dem Auge.","Die Werte helfen uns, keinen Spieler zu überlasten."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Unsere Mannschaft ist die fitteste der Liga. Das ist kein Zufall.","Wir laufen in der letzten Viertelstunde mehr als jeder Gegner."],"fx":{"team":2}},
+   {"tone":"mahnung","say":["Fußball wird auf dem Platz entschieden, nicht im Labor.","Ein Spieler ist kein Motor. Man muss auch auf sein Gefühl hören."],"fx":{"team":1}},
+   {"tone":"witz","say":["Mein Puls ist bei jedem Heimspiel höher als der meiner Spieler.","Die Geräte piepen ständig. Ich glaube, sie mögen mich nicht."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e80_schulden_lizenz",
+  "topic": "finanzen",
+  "phase": "any",
+  "weight": 0.2,
+  "when": {"years":[1978,1999]},
+  "ask": ["Mehrere Vereine stehen kurz vor dem Lizenzentzug. Wie gesund ist {verein}?","Überall hört man von Schulden im Fußball. Wie steht {verein} da?","Die Lizenzprüfung wird strenger. Haben Sie Sorgen?"],
+  "answers": [
+   {"tone":"ruhig","say":["Wir geben nur aus, was wir haben. Das ist manchmal langweilig, aber sicher.","Der Vorstand arbeitet solide. Da mache ich mir keine Sorgen."],"fx":{"board":2}},
+   {"tone":"mahnung","say":["Manche Vereine leben über ihre Verhältnisse. Das geht nicht ewig gut.","Wer heute Stars auf Pump kauft, zahlt morgen die Zeche."],"fx":{"board":1,"fans":1}},
+   {"tone":"stolz","say":["Bei uns ist alles in Ordnung. Wir haben andere Probleme, nämlich {gegner}.","{verein} steht auf festen Beinen. Sportlich und wirtschaftlich."],"fx":{"team":1,"fans":2}},
+   {"tone":"witz","say":["Fragen Sie den Kassenwart. Der zählt gerade nach.","Ich bekomme mein Gehalt pünktlich. Das ist mein einziger Prüfstein."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e80_stars_ins_ausland",
+  "topic": "spieler",
+  "phase": "any",
+  "weight": 0.22,
+  "when": {"years":[1979,1995]},
+  "ask": ["Die besten Spieler wechseln ins Ausland, wo mehr bezahlt wird. Bluten die Vereine hier aus?","Immer mehr Stars zieht es in den Süden. Was bedeutet das für die Liga?","Können Vereine hier ihre Besten überhaupt noch halten?"],
+  "answers": [
+   {"tone":"ruhig","say":["Spieler kommen und gehen. Ein Verein muss das aushalten.","Wir bilden gute Spieler aus. Wenn sie gehen, bilden wir neue aus."],"fx":{"board":1}},
+   {"tone":"mahnung","say":["Wenn das so weitergeht, schauen wir bald nur noch zu.","Die Liga muss attraktiver werden. Sonst verlieren wir die Besten."],"fx":{"board":1,"fans":1}},
+   {"tone":"stolz","say":["Bei uns spielt man nicht nur fürs Geld. Das wissen meine Spieler.","Wer bei {verein} spielt, muss nicht weg, um etwas zu gewinnen."],"fx":{"team":2,"fans":1}},
+   {"tone":"witz","say":["Ich würde auch gern im Süden arbeiten. Wegen der Sonne.","Solange mein Torwart kein Italienisch lernt, bin ich beruhigt."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e80_zaeune",
+  "topic": "fans",
+  "phase": "any",
+  "weight": 0.2,
+  "when": {"years":[1980,1991]},
+  "ask": ["Vor den Kurven stehen jetzt hohe Zäune. Ist das der richtige Weg?","Zäune, Gitter, Hundestaffeln: Wird das Stadion zur Festung?","Wie sicher fühlen sich die Zuschauer in Ihrem Stadion?"],
+  "answers": [
+   {"tone":"ruhig","say":["Die Sicherheit geht vor. Die Polizei weiß, was sie tut.","Wir sprechen mit den Fanklubs. Das hilft mehr als jedes Gitter."],"fx":{"board":2}},
+   {"tone":"fans","say":["Unsere Fans sind keine Verbrecher. Man sollte sie nicht einsperren.","Die echten Anhänger leiden unter ein paar Chaoten. Das ist ungerecht."],"fx":{"fans":3,"board":-1}},
+   {"tone":"mahnung","say":["Ein Zaun löst kein Problem. Er verschiebt es nur.","Wenn etwas passiert, will niemand schuld gewesen sein. Das macht mir Sorgen."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Bei uns wird gesungen, nicht geprügelt. Darauf bin ich stolz.","Unsere Kurve ist die lauteste der Liga. Und die friedlichste."],"fx":{"fans":2,"team":1}}
+  ]
+ },
+ {
+  "id": "e80_computer",
+  "topic": "verein",
+  "phase": "any",
+  "weight": 0.18,
+  "when": {"years":[1984,1997]},
+  "ask": ["Der Verein hat einen Computer angeschafft. Was macht der eigentlich?","Ein Rechner in der Geschäftsstelle: Hilft das auch Ihnen als Trainer?","Planen Sie Training und Aufstellung inzwischen am Computer?"],
+  "answers": [
+   {"tone":"ruhig","say":["Die Geschäftsstelle ist begeistert. Ich arbeite weiter mit meinem Block.","Er hilft bei Verträgen und Terminen. Die Aufstellung mache ich selbst."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Wir sind ein moderner Verein. Andere sind da noch nicht so weit.","Wir haben die Daten aller Gegner gespeichert. Auch die von {gegner}."],"fx":{"team":1,"board":1}},
+   {"tone":"mahnung","say":["Ein Computer schießt keine Tore. Das muss man immer wieder sagen.","Am Ende entscheidet das Gefühl, nicht eine Tabelle auf dem Bildschirm."],"fx":{"team":1}},
+   {"tone":"witz","say":["Er rechnet schneller als mein Co-Trainer. Aber er redet weniger.","Ich habe ihn gefragt, wer heute gewinnt. Er hat abgestürzt."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e80_kopfball_lang",
+  "topic": "taktik",
+  "phase": "any",
+  "weight": 0.2,
+  "when": {"years":[1978,1992]},
+  "ask": ["Viele Mannschaften spielen lange Bälle auf den großen Mittelstürmer. Sie auch?","Ist der hohe Ball in die Spitze noch zeitgemäß?","Kurzpass oder langer Ball: Wofür steht Ihre Mannschaft?"],
+  "answers": [
+   {"tone":"stolz","say":["Wir spielen Fußball am Boden. Das ist schöner und klüger.","Wir haben die besseren Fußballer. Warum sollten wir den Ball in die Luft jagen?"],"fx":{"team":2}},
+   {"tone":"ruhig","say":["Wir machen beides. Es kommt auf den Gegner an.","Ein langer Ball zur richtigen Zeit ist auch Fußball."],"fx":{"board":1}},
+   {"tone":"kampf","say":["Gegen {gegner} werden wir lang spielen, bis sie es nicht mehr hören können.","Unser Mittelstürmer gewinnt jedes Kopfballduell. Das wird {gegner} merken."],"fx":{"team":2,"fans":1,"rival":true}},
+   {"tone":"witz","say":["Mein Stürmer hat einen harten Schädel. Das ist unsere Taktik.","Bei uns hat der Ball Höhenangst. Wir lassen ihn lieber unten."],"fx":{"fans":2,"media":-3}}
+  ]
+ },
+ {
+  "id": "e80_fanprojekt",
+  "topic": "fans",
+  "phase": "any",
+  "weight": 0.18,
+  "when": {"years":[1982,1999]},
+  "ask": ["Der Verein unterstützt ein Fanprojekt mit Sozialarbeitern. Was erhoffen Sie sich?","Fanarbeit mit Sozialarbeitern: Kommt das auch bei der Mannschaft an?","Wie wichtig ist Ihnen der Kontakt zu den jungen Anhängern?"],
+  "answers": [
+   {"tone":"fans","say":["Die Jungs in der Kurve sind das Herz dieses Vereins. Wir hören ihnen zu.","Ich gehe gern selbst zum Fanklub. Da erfährt man, was die Leute denken."],"fx":{"fans":3}},
+   {"tone":"ruhig","say":["Jeder Jugendliche, der lieber singt als prügelt, ist ein Gewinn.","Das ist eine gute Sache. Der Verein trägt Verantwortung für seine Stadt."],"fx":{"board":1,"fans":1}},
+   {"tone":"mahnung","say":["Fanarbeit ist schön. Aber wer randaliert, hat bei uns nichts zu suchen.","Das braucht Geduld. Ein Projekt allein ändert nicht alles."],"fx":{"board":1}},
+   {"tone":"stolz","say":["Unsere Anhänger sind ein Vorbild für die ganze Liga.","Bei {verein} gehört die Kurve dazu. Das wird immer so bleiben."],"fx":{"fans":2,"team":1}}
+  ]
+ },
+ {
+  "id": "e80_europa_sperre",
+  "topic": "wettbewerb",
+  "phase": "any",
+  "weight": 0.16,
+  "when": {"years":[1985,1990]},
+  "ask": ["Ein ganzes Land ist nach Ausschreitungen vom Europapokal ausgeschlossen. Richtig so?","Die Sperre gegen ein ganzes Land: Zu hart oder notwendig?","Nach den Ausschreitungen fehlen Vereine im Europapokal. Was sagen Sie dazu?"],
+  "answers": [
+   {"tone":"mahnung","say":["Es musste ein Zeichen gesetzt werden. So etwas darf sich nicht wiederholen.","Sport darf nie wichtiger sein als ein Menschenleben."],"fx":{"board":1}},
+   {"tone":"ruhig","say":["Das entscheidet der Europaverband. Ich konzentriere mich auf {gegner}.","Es ist traurig für die Spieler, die nichts dafür können."],"fx":{"board":1}},
+   {"tone":"demut","say":["Wir sollten nicht mit dem Finger zeigen. Es kann überall passieren.","Auch bei uns gibt es Probleme. Das sollte uns eine Warnung sein."],"fx":{"fans":1,"media":-2}},
+   {"tone":"stolz","say":["Unsere Fans haben gezeigt, dass es anders geht.","{verein} steht für Fairness. Auf dem Platz und auf den Rängen."],"fx":{"fans":2,"team":1}}
+  ]
+ },
+ {
+  "id": "e80_oberliga_ost",
+  "topic": "wettbewerb",
+  "phase": "any",
+  "weight": 0.25,
+  "when": {"years":[1990,1993]},
+  "ask": ["Vereine aus dem Osten spielen jetzt in der gemeinsamen Liga. Wie stark sind sie?","Die Ligen sind vereint. Wird es für die Vereine aus dem Osten schwer?","Was halten Sie vom Fußball aus dem Osten?"],
+  "answers": [
+   {"tone":"lob","say":["Die haben hervorragende Fußballer. Und eine gute Ausbildung.","Unterschätzen sollte man sie nicht. Taktisch sind sie sehr diszipliniert."],"fx":{"board":1,"media":-1}},
+   {"tone":"mahnung","say":["Das Geld fehlt. Die besten Spieler werden schnell abgeworben.","Es braucht Zeit. Man kann nicht alles in einem Jahr angleichen."],"fx":{"board":1}},
+   {"tone":"ruhig","say":["Für uns ist jeder Gegner gleich. Wir schauen auf unser Spiel.","Ein gemeinsamer Fußball ist ein schönes Zeichen. Mehr will ich dazu nicht sagen."],"fx":{"team":1}},
+   {"tone":"stolz","say":["Wer gegen {verein} bestehen will, muss sich erst einmal an uns gewöhnen.","Wir werden zeigen, wie hier Fußball gespielt wird."],"fx":{"team":2,"fans":1}}
+  ]
+ },
+ {
+  "id": "e80_handgeld",
+  "topic": "vertrag",
+  "phase": "any",
+  "weight": 0.18,
+  "when": {"years":[1975,1995]},
+  "ask": ["Man hört von Handgeldern unter dem Tisch. Wie sauber ist der Transfermarkt?","Schwarze Kassen, versteckte Prämien: Gibt es das auch bei {verein}?","Wie viel Geld fließt im Fußball am Finanzamt vorbei?"],
+  "answers": [
+   {"tone":"ruhig","say":["Bei uns läuft alles über die Bücher. Fragen Sie gern nach.","Ich kümmere mich um den Sport. Die Verträge prüfen andere."],"fx":{"board":2}},
+   {"tone":"mahnung","say":["Wer so arbeitet, schadet dem ganzen Fußball. Das gehört bestraft.","Irgendwann kommt alles heraus. Das sollten manche bedenken."],"fx":{"board":1,"media":-1}},
+   {"tone":"weg","say":["Dazu sage ich nichts. Nächste Frage.","Gerüchte kommentiere ich nicht. Heute geht es um {gegner}."],"fx":{"media":2}},
+   {"tone":"stolz","say":["Unsere Spieler kommen wegen des Vereins, nicht wegen eines Umschlags.","{verein} hat das nicht nötig. Wir überzeugen mit Sport."],"fx":{"fans":1,"team":1}}
+  ]
+ },
+ {
+  "id": "e80_pressesprecher",
+  "topic": "medien",
+  "phase": "any",
+  "weight": 0.18,
+  "when": {"years":[1982,1998]},
+  "ask": ["Der Verein hat jetzt einen Pressesprecher. Wird es schwerer, an Sie heranzukommen?","Brauchen Vereine wirklich einen eigenen Pressesprecher?","Früher konnte man Sie nach dem Training einfach ansprechen. Ist das vorbei?"],
+  "answers": [
+   {"tone":"ruhig","say":["Meine Tür steht weiter offen. Der Pressesprecher hilft nur bei den Terminen.","Es wird ordentlicher, nicht verschlossener. Das verspreche ich."],"fx":{"media":-2}},
+   {"tone":"witz","say":["Er soll aufpassen, dass ich nichts Falsches sage. Viel Glück dabei.","Er hat mir eine Liste mit verbotenen Wörtern gegeben. Ich habe sie verlegt."],"fx":{"fans":1,"media":-3}},
+   {"tone":"mahnung","say":["Die Zeiten haben sich geändert. Es wird mehr berichtet als früher.","Ein Verein muss mit einer Stimme sprechen. Dafür ist er da."],"fx":{"board":1}},
+   {"tone":"druck","say":["Manche Berichte zuletzt waren unfair. Da braucht es jemanden, der gegenhält.","Wer Unsinn schreibt, bekommt jetzt eben Post vom Verein."],"fx":{"media":3,"board":1}}
+  ]
+ }
+]

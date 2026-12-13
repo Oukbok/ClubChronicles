@@ -14,6 +14,7 @@
 // =============================================================================
 import type { PlayerPersona } from './persona';
 
+import { decSep } from '../i18n';
 export type SeasonPromiseId =
   | 'meister' | 'pokal' | 'international' | 'aufstieg' | 'klassenerhalt' | 'zielPlus' | 'ziel' | 'europaNext'
   | 'fitness' | 'leistung' | 'rotation' | 'disziplin' | 'stimmung' | 'jugend' | 'erfahrung'
@@ -69,7 +70,7 @@ export const SEASON_PROMISES: SeasonPromiseDef[] = [
   { id: 'ziel', cat: 'ziele', label: 'Wir erreichen unser Saisonziel.', check: 'Mindestens der Platz, den das Saisonziel verlangt.', public: true },
   { id: 'europaNext', cat: 'ziele', label: 'Nächstes Jahr spielen wir international!', check: 'Startplatz im Europapokal für die nächste Saison (Liga oder Pokalsieg).', public: true },
   { id: 'fitness', cat: 'team', label: 'Wer nicht fit ist, spielt nicht.', check: `Höchstens ${L.fitAllowed} Startelf-Einsätze mit Frische unter ${L.fitFresh}.` },
-  { id: 'leistung', cat: 'team', label: 'Wer schlecht spielt, ist draußen.', check: `Wer in der Liga Note ${L.badGrade.toFixed(1).replace('.', ',')} oder schlechter bekommt, sitzt im nächsten Ligaspiel draußen (${L.badAllowed} Ausnahmen).` },
+  { id: 'leistung', cat: 'team', label: 'Wer schlecht spielt, ist draußen.', check: `Wer in der Liga Note ${L.badGrade.toFixed(1).replace('.', decSep())} oder schlechter bekommt, sitzt im nächsten Ligaspiel draußen (${L.badAllowed} Ausnahmen).` },
   { id: 'rotation', cat: 'team', label: 'Wir werden viel rotieren.', check: `Im Schnitt mindestens ${L.rotation} neue Spieler in der Startelf je Ligaspiel.` },
   { id: 'disziplin', cat: 'team', label: 'Ich fordere Disziplin.', check: `Höchstens ${L.reds} Platzverweise und nicht mehr Gelbe Karten als der Ligaschnitt.` },
   { id: 'stimmung', cat: 'team', label: 'Wir werden eine tolle Stimmung haben.', check: `Teamstimmung mindestens ${L.mood} am Saisonende.` },

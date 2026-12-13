@@ -19,7 +19,8 @@ import { InfoTip } from '../../../ui/InfoTip';
 import FaceThumb from '../../../components/FaceThumb';
 import { AwardFace, AwardName, awardPerson } from './AwardParts';
 
-const dec = (v: number) => String(v).replace('.', ',');
+import { decSep } from '../../../i18n';
+const dec = (v: number) => String(v).replace('.', decSep());
 const landOf = (k: string) => COUNTRY_BY_KEY[k]?.name ?? k;
 
 function Crest({ g, id, season, size }: { g: Game; id: string; season: string; size: number }) {
@@ -93,7 +94,7 @@ export function CoachAwardTop({ g, y }: { g: Game; y: CoachSeason }) {
       <div className="aw-grid compact tdj-grid">
         {y.top.map((e, i) => (
           <article key={e.c} className={`aw-card compact ${e.me ? 'mine' : ''} ${i === 0 ? 'gbt-first' : ''}`} style={{ '--k': i } as CSSProperties}>
-            <div className="aw-cat"><span>Platz {i + 1}</span><span className="aw-tag">{e.pts.toFixed(1).replace('.', ',')} Punkte</span></div>
+            <div className="aw-cat"><span>Platz {i + 1}</span><span className="aw-tag">{e.pts.toFixed(1).replace('.', decSep())} Punkte</span></div>
             <div className="aw-hero">
               <span className="tdj-crest"><Crest g={g} id={e.c} season={y.s} size={52} /></span>
               <div className="aw-who">

@@ -18,3 +18,9 @@ Aus `CLAUDE.md` ausgelagert (12/2026), Inhalt unverändert. Inhalt: src/engine (
 - Schongang `sim.ts` `easeOff`: ab drei Toren Führung Angriffsrate −15 % je Tor über zwei, höchstens −45 %.
 - Sahnetag des Außenseiters `sim.ts` `underdogDay`/`upsetChance`: ab 15 Punkten Mannschaftsstärke Chance 21 % (fällt auf 8 % ab 37), dann schrumpft der Unterschied um 90–130 % über `MPlayer.cond` beider Teams; eigener Zufall aus dem Startwert, `MatchSim.upset` = Seite des Außenseiters.
 - Ergebnis (50-Jahre-Stand): Unterschied 20 → 83 % Siege / 6 % Niederlagen, 3,4:0,8; 35 → 98 %, 5,4:0,4 (vorher 97 %/4,7:0,5 bzw. 100 %/9,9:0,2). `MODE=fav` Bester gegen Schwächster 1985 unverändert.
+
+### Heimvorteil gegen echte Ligen (12/2026, Nachtauftrag Pascal)
+- Abgleich mit allen Erstligaspielen von elf Ländern seit 1970 (engsoccerdata), Bericht mit Tabellen `docs/research/match-stats-2026-12.md`.
+- 1. Liga: `era.ts` `homeAdvantage` je Epoche angehoben (Heimsiege waren 2–5 Punkte zu niedrig, Auswärtssiege zu hoch); Schiedsrichter-Faktor in `actions.ts` `card` und `homeCtrl` in `sim.ts` im Gegenzug gesenkt (Karten/Ballbesitz gleich). Remis 1975–84: Gleichstand ab der 60. Minute × 0,8 (Zwei-Punkte-Regel).
+- Auslandsligen: `worldMatchGoals(…, goalF, homeR)` – `homeR` = Heimtore/Auswärtstore je Land und Jahrzehnt aus `data/worldGoals.ts` `worldHomeRatio` (Spanien 1970er 2,27, heute überall ≈ 1,15–1,30), genutzt in `game/worldLeagues.ts`.
+- Messen: `node scripts/run-ts.mjs tests/leaguebench.ts [runden]` – ganze Ligasaisons mit den Kadern des neuen Spiels 1975 und der Test-Stände 1980–2030 (Tore, Heim/Remis/Auswärts, 0:0, hohe Ergebnisse, Heim-/Auswärtstore, Rot, Elfmeterquote gegen echt); ≈ 1 Minute je Runde. Gegenprobe über Jahrzehnte `GOALS=1 node scripts/sim.mjs 51`. matchbench spielt immer die Kader von 1975 – Elfmeterquote und Rot weichen dort ab, mit echten Kadern passen sie.

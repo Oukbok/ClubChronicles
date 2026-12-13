@@ -24,7 +24,8 @@ import type { GroundKey } from './GroundsScene';
 import { InfoTip } from '../../../ui/InfoTip';
 import { clubMgmt } from '../../../game/clubMgmt';
 
-const pctS = (v: number) => `${v > 0 ? '+' : ''}${(v * 100).toFixed(1).replace('.', ',')} %`;
+import { decSep } from '../../../i18n';
+const pctS = (v: number) => `${v > 0 ? '+' : ''}${(v * 100).toFixed(1).replace('.', decSep())} %`;
 const date = (d: string) => d.split('-').reverse().join('.');
 
 interface Props { g: Game; club: Club; gr: ClubGrounds; year: number; onSelect: (k: GroundKey) => void; onChange: () => void }
@@ -70,7 +71,7 @@ function Overview({ g, club, gr, year, onChange, onSelect }: Props) {
       <div className="gp-sec">Lage: {loc.name}</div>
       <div className="dnote">{loc.desc}</div>
       <Meter label="Fläche belegt" info="flaeche" value={used} max={gr.area} color={used >= gr.area ? 'var(--orange)' : undefined} text={`${used} / ${gr.area}`} />
-      {note && <div className="dnote" style={{ color: 'var(--accent)', fontWeight: 700 }}>{note}</div>}
+      {note && <div className="dnote" style={{ color: 'var(--accent-fg)', fontWeight: 700 }}>{note}</div>}
 
       {own.length > 0 && <div className="gp-sec">Eigene Grundstücke</div>}
       {own.map((p) => {
@@ -91,12 +92,12 @@ function Overview({ g, club, gr, year, onChange, onSelect }: Props) {
       <div className="dnote">Kapazität {accFull.capacity.toLocaleString('de-DE')} Personen ({accFull.spaces.toLocaleString('de-DE')} Stellplätze, Bus &amp; Bahn {accFull.transit.toLocaleString('de-DE')}, Wildparken {accFull.street.toLocaleString('de-DE')}); {Math.round(loc.walk * 100)} % kommen zu Fuß. Unter 100 % droht Anreise-Chaos.</div>
 
       <div className="gp-sec">Sicherheit<InfoTip k="sicherheit" /></div>
-      <KV k="Risiko je Heimspiel" v={`${(risk * 100).toFixed(1).replace('.', ',')} % · Derby ${(riskD * 100).toFixed(1).replace('.', ',')} %`} color={riskD > 0.15 ? 'var(--orange)' : undefined} />
+      <KV k="Risiko je Heimspiel" v={`${(risk * 100).toFixed(1).replace('.', decSep())} % · Derby ${(riskD * 100).toFixed(1).replace('.', decSep())} %`} color={riskD > 0.15 ? 'var(--orange)' : undefined} />
       <KV k="Senkung durch Maßnahmen" v={`−${Math.round(riskReduction(gr, year) * 100)} %`} />
 
       <div className="gp-sec">Wirkung</div>
       {att.length ? att.map((p) => <KV key={p.label} k={`Auslastung: ${p.label}`} v={pctS(p.value)} color={p.value < 0 ? 'var(--red)' : 'var(--green)'} />) : <div className="dnote">Keine Wirkung auf die Auslastung.</div>}
-      {moodParts.map((p) => <KV key={p.label} k={`Stimmung: ${p.label}`} v={`${p.value > 0 ? '+' : ''}${p.value.toFixed(1).replace('.', ',')}`} color={p.value < 0 ? 'var(--red)' : 'var(--green)'} />)}
+      {moodParts.map((p) => <KV key={p.label} k={`Stimmung: ${p.label}`} v={`${p.value > 0 ? '+' : ''}${p.value.toFixed(1).replace('.', decSep())}`} color={p.value < 0 ? 'var(--red)' : 'var(--green)'} />)}
 
       <div className="gp-sec">Lizenzauflagen<InfoTip k="lizenzauflagen" /></div>
       {lic.map((l) => (
@@ -126,8 +127,8 @@ function Overview({ g, club, gr, year, onChange, onSelect }: Props) {
 function BuildList({ club, gr, year, onSelect }: Props) {
   const status = (k: GroundsModuleKey): { text: string; tone?: string } => {
     const p = gr.projects.find((x) => x.module === k);
-    if (p) return { text: p.phase === 'permit' ? 'Genehmigung' : 'im Bau', tone: 'var(--accent)' };
-    if (k === 'transit' && gr.talk) return { text: 'Verhandlung', tone: 'var(--accent)' };
+    if (p) return { text: p.phase === 'permit' ? 'Genehmigung' : 'im Bau', tone: 'var(--accent-fg)' };
+    if (k === 'transit' && gr.talk) return { text: 'Verhandlung', tone: 'var(--accent-fg)' };
     const c = checkNext(club, gr, k, year);
     if (!c.def) return { text: 'max.', tone: 'var(--green)' };
     if (year < c.def.unlock) return { text: `ab ${c.def.unlock}`, tone: 'var(--text-3)' };

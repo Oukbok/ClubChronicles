@@ -148,7 +148,8 @@ export function ownReserveCupMessage(g: Game, cup: CupState, tie: CupTie, roundN
   const score = `${r.homeGoals}:${r.awayGoals}`;
   const opp = name(match.homeClubId === cid ? match.awayClubId : match.homeClubId);
   const tied = fresh.length
-    ? `\n\nPokalbindung: ${fresh.map((p) => p.fullName).join(', ')} ${fresh.length === 1 ? 'hat' : 'haben'} für die Amateure im Pokal gespielt und ${fresh.length === 1 ? 'darf' : 'dürfen'} in dieser Saison im Pokal nicht mehr für die Profis auflaufen.`
+    ? `\n\nPokalbindung: ${fresh.map((p) => p.fullName).join(', ')} ${fresh.length === 1
+      ? 'hat für die Amateure im Pokal gespielt und darf' : 'haben für die Amateure im Pokal gespielt und dürfen'} in dieser Saison im Pokal nicht mehr für die Profis auflaufen.`
     : '';
   let subject: string; let short: string; let body: string;
   if (replayDate) {

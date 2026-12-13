@@ -13,6 +13,7 @@
 // =============================================================================
 import type { Player } from '../types';
 
+import { decSep } from '../i18n';
 export type TeamBoost = 'bronze' | 'silver' | 'gold';
 export const BOOST_PCT: Record<TeamBoost, number> = { bronze: 0.005, silver: 0.01, gold: 0.02 };
 export const BOOST_DE: Record<TeamBoost, string> = { bronze: 'Bronze', silver: 'Silber', gold: 'Gold' };
@@ -107,7 +108,7 @@ export function teamBoostRound(p: Player, rng: () => number, big: boolean): Boos
 
 /** Satz für die Bewertungsrunde. */
 export function boostText(b: BoostChange): string {
-  const pct = (t: TeamBoost) => `+${String(BOOST_PCT[t] * 100).replace('.', ',')} %`;
+  const pct = (t: TeamBoost) => `+${String(BOOST_PCT[t] * 100).replace('.', decSep())} %`;
   if (b.kind === 'neu') return `Neuer Führungsspieler: Teambonus ${BOOST_DE[b.to!]} (${pct(b.to!)})`;
   if (b.kind === 'auf') return `Führungsspieler steigt auf: Teambonus ${BOOST_DE[b.to!]} (${pct(b.to!)})`;
   return `Verliert seinen Teambonus (${BOOST_DE[b.from!]}) – zu weit unter seiner einstigen Höchststärke`;

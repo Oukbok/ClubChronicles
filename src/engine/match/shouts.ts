@@ -13,6 +13,7 @@ import type { TeamState } from './state';
 import type { TacticMods } from './team';
 import type { ShoutId, Side } from './types';
 
+import { decSep } from '../../i18n';
 /** So viele Minuten wirkt ein Zuruf (Nachspielzeit zählt nicht mit). */
 export const SHOUT_MINUTES = 15;
 /** So viele Zurufe je Halbzeit (Verlängerung zählt als eine Halbzeit). */
@@ -174,7 +175,7 @@ export const FX_LABEL: Partial<Record<keyof TacticMods, string>> = {
 /** „+7 %“, „−3,5 %“ (Anteil → Prozent mit deutschem Komma). */
 export function pctText(v: number): string {
   const p = Math.round(v * 1000) / 10;
-  return `${p > 0 ? '+' : p < 0 ? '−' : '±'}${String(Math.abs(p)).replace('.', ',')} %`;
+  return `${p > 0 ? '+' : p < 0 ? '−' : '±'}${String(Math.abs(p)).replace('.', decSep())} %`;
 }
 
 /** Wirkung eines Zurufs bei voller Stärke in Worten, z. B. „Angriffsstärke +30 %, …“ (Faktor nie unter 0,1). */

@@ -191,7 +191,7 @@
 
 /* ---- Planungsmodus „Stadion ausbauen“ (views/club/stadium/PlanPanel.tsx, usePlanDraft.ts) ----
    Entwurfs-Box links fest (Höhe hängt nur am Fenster), Block-Popover rechts; beide scrollen intern. */
-.sv-bar .sv-plan-btn { flex: none; width: 196px; justify-content: center; gap: 8px; }
+.sv-bar .sv-plan-btn { flex: none; width: 240px; justify-content: center; gap: 8px; }
 .sv-plan-btn em { font-style: normal; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--r-l); font: 700 12px var(--font-ui); line-height: 20px;
   background: rgba(var(--shade-rgb), 0.25); }
 .sv-hint.acc { color: var(--text); font-weight: 600; }
@@ -325,3 +325,6 @@
 .spf-list > div { display: grid; grid-template-columns: 16px 1fr; gap: 8px; align-items: start; }
 .spf-list > div span { display: flex; flex-direction: column; gap: 1px; }
 .spf-list b { font-size: var(--fs-s); color: var(--text); }
+
+/* Große Knöpfe in der Leiste (Runde 3, Wunsch Pascal 12.12.2026) */
+.sv-bar .sv-big { flex: none; min-width: 180px; }

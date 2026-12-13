@@ -24,6 +24,7 @@ import { ChangesTab, DiffTab, HighlightRows, ItemGrid } from './briefing/Briefin
 import { SeasonIntro } from './briefing/SeasonIntro';
 import { EraRows, TaskList, TasksTab, screenOfWhere, taskSummary } from './briefing/TasksPanel';
 
+import { decSep } from '../../i18n';
 export type BriefingTab = 'overview' | 'tasks' | 'football' | 'society' | 'diff' | 'ingame';
 
 export function briefingTabs(b: SeasonBriefing, taskCount?: number): { key: BriefingTab; label: string; icon: string; count?: number }[] {
@@ -98,7 +99,7 @@ export function BriefingModal({ b, g, onClose, onGoto, initialTab = 'overview', 
   const facts: [string, string, string?, boolean?][] = sit ? [
     ['Saisonziel', sit.goal, sit.league, true],
     ['Kaderstärke', `Rang ${sit.rank} / ${sit.of}`, `Ø Stärke ${sit.avgOvr} · ${sit.squad} Spieler`],
-    ['Vertrauen Vorstand', `${sit.confidence} / 100`, `Ø Alter ${String(sit.avgAge).replace('.', ',')} Jahre${sit.foreigners ? ` · ${sit.foreigners} Ausländer` : ''}`],
+    ['Vertrauen Vorstand', `${sit.confidence} / 100`, `Ø Alter ${String(sit.avgAge).replace('.', decSep())} Jahre${sit.foreigners ? ` · ${sit.foreigners} Ausländer` : ''}`],
     ['Transferbudget', formatMoneyShort(sit.transferBudget, b.startYear), `Kontostand ${formatMoneyShort(sit.balance, b.startYear)}`],
     ['Bester Spieler', sit.best ? sit.best.name : '–', sit.best ? `Stärke ${sit.best.ovr}` : undefined],
   ] : [];

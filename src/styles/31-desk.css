@@ -11,22 +11,23 @@
 :root {
   --desk-wood: url('assets/dossier/wood/walnut.webp');
   --desk-base: #4a2a14;          /* unter dem Holzbild, bis es geladen ist */
-  /* Papier der Boxen: Elfenbein (warm, nicht gelblich) */
-  --desk-paper-tint: #fffaf0;    /* Farbe unter der Papiertextur (multiply) */
-  /* Schleier über der Textur (Wunsch Pascal 12/2026): Papier bleibt sichtbar, liegt aber so hell im
-     Hintergrund, dass feine Linien (--border-soft), Zebrastreifen und Tönungen nicht darin verschwinden. */
-  --desk-paper-wash: rgba(255, 252, 244, 0.45);
-  --paper-card: #fcf8ee;
-  /* Boxen glatt Elfenbein ohne Papierkörnung (Wahl Pascal 11.12.2026, Tabellen-Mockup 2: „Sandpapier“ gefiel nicht) */
+  /* Boxen „Glatt weiß“ (Wahl Pascal 12.12.2026, Tabellen-Mockup 4; ersetzt Elfenbein, das wie Sandpapier wirkte):
+     ganze Box weiß, Tabellenkopf hellgrau-blau (--thead-bg), jede zweite Zeile mit Navy-Hauch (--row-zebra). */
+  --desk-paper-tint: #ffffff;
+  --desk-paper-wash: transparent;
+  --paper-card: #ffffff;
   --desk-paper: var(--paper-card);
-  --paper-sheet: #fffdf8;
+  --paper-sheet: #ffffff;
   --panel: var(--paper-card);
-  --panel-2: #f3eee2;
-  --panel-hover: #ede7d8;
-  --elevated: #fffdf8;
-  --border: #cdc3ad;
-  --border-soft: #e5ded0;
-  --border-strong: #ada28a;
+  --panel-2: #eef1f6;
+  --panel-hover: #e8ecf2;
+  --panel-rgb: 255, 255, 255;
+  --elevated: #ffffff;
+  --thead-bg: #eef1f6;
+  --row-zebra: rgba(27, 42, 68, 0.04);
+  --border: #cbd1da;
+  --border-soft: #e2e6ec;
+  --border-strong: #a6aebb;
   --desk-shadow-dark: 0 1px 2px rgba(20, 28, 40, 0.08);
   --desk-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 22px rgba(0, 0, 0, 0.38);
   /* Freie Gegenstände auf dem Holz (Kalender-Ringblock) und helle Beschriftung direkt auf dem Holz */
@@ -71,6 +72,9 @@ body { background: var(--desk-base); }
   background-blend-mode: normal;
   box-shadow: var(--desk-shadow-dark);
 }
+/* Tabellenkopf hellgrau-blau (Mockup 4); Tabellen mit eigenem Kopf-Hintergrund behalten ihn (:where = geringe Spezifität). */
+:where(.card, .dbox, .dz-w) thead th { background-color: var(--thead-bg); }
+:is(.menu-bg:not(.ng-host), .menu-panel, .gb-root, .rt-root, .rb2-overlay, .pm-dark, .si-stage, .modal.mr2) { --thead-bg: var(--panel); }
 
 /* ---- Auswahl in den Einstellungen (screens/SettingsScreen.tsx) -------------- */
 .desk-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }

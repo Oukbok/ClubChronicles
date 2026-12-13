@@ -22,6 +22,7 @@
 import { nOf } from './textNum';
 import type { PositionGroup } from '../types';
 
+import { decSep } from '../i18n';
 export type AwardCat = PositionGroup; // 'GK' | 'DEF' | 'MID' | 'ATT'
 export const AWARD_CATS: AwardCat[] = ['GK', 'DEF', 'MID', 'ATT'];
 export const AWARD_CAT_LABEL: Record<AwardCat, string> = { GK: 'Torwart', DEF: 'Abwehr', MID: 'Mittelfeld', ATT: 'Sturm' };
@@ -104,7 +105,7 @@ export function minApps(ctx: AwardContext, share = MIN_SHARE): number {
   return Math.max(1, Math.ceil(ctx.matchdays * share));
 }
 
-const fmtAvg = (v: number) => v.toFixed(2).replace('.', ',');
+const fmtAvg = (v: number) => v.toFixed(2).replace('.', decSep());
 
 /** Merkmale der Begründung (Bits): 1 bester Notenschnitt bzw. (Torwart) wenigste Gegentore,
  *  2 Torschützenkönig, 4 Meister, 8 stark trotz Abstiegskampf. Kompakt speicherbar (Auslandsligen). */

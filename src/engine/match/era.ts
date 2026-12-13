@@ -69,8 +69,11 @@ export function eraRules(year: number): EraRules {
   // 1995–2004 0,92 → 0,94 (2,70 → 2,86, echt 2,87). Ein einzelner Lauf schwankt je Jahrzehnt um ±0,1–0,2 Tore.
   const goalFactor =
     year < 1985 ? 1.09 : year < 1995 ? 0.97 : year < 2005 ? 0.94 : year < 2015 ? 0.9 : year < 2024 ? 0.95 : 1.0;
+  // Heimvorteil 12/2026 gegen alle echten Bundesligaspiele angehoben (vorher 2,05/1,76/1,50/1,28/1,26/1,18 – Heimsiege
+  // in ganzen Saisons 2–5 Punkte zu niedrig): Heim-/Auswärtstore 1,74/1,57/1,45/1,29/1,30 je Epoche, tests/leaguebench.ts,
+  // Bericht docs/research/match-stats-2026-12.md.
   const homeAdvantage =
-    year < 1985 ? 2.05 : year < 1995 ? 1.76 : year < 2005 ? 1.5 : year < 2015 ? 1.28 : year < 2020 ? 1.26 : 1.18;
+    year < 1985 ? 2.55 : year < 1995 ? 2.05 : year < 2005 ? 1.62 : year < 2015 ? 1.55 : year < 2020 ? 1.5 : 1.32;
   // Regeländerungen aus der Chronik (data/timeline.ts `effect.rules`): echte ab 2023, fiktive nur mit
   // der Option „Zukünftige Regeländerungen“. Ohne Einträge bleibt alles wie in den Epochenwerten.
   const rc = ruleChangesAt(year);

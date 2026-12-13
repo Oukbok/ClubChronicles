@@ -4,5 +4,8 @@ import type { Lang } from './index';
 
 export async function loadDicts(l: Lang): Promise<Dict[]> {
   if (l === 'en') return (await import('./locales/en')).default;
+  if (l === 'es') return (await import('./locales/es')).default;
+  if (l === 'fr') return (await import('./locales/fr')).default;
+  if (l === 'pt') return (await import('./locales/pt')).default;
   return [];
 }

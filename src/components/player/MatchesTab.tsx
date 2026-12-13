@@ -5,6 +5,7 @@ import { Player } from '../../types';
 import { utcDate, Section } from './shared';
 import { gradeColor } from '../../engine/gradeScale';
 
+import { decSep } from '../../i18n';
 // Noten 0–10: 10 = Weltklasse, 5 = Durchschnitt, 0 = Totalausfall (engine/gradeScale.ts)
 export const noteColor = gradeColor;
 
@@ -30,7 +31,7 @@ export default function RecentMatches({ p }: { p: Player }) {
                 <td>{m.goals || ''}</td>
                 <td>{m.assists || ''}</td>
                 <td>{m.card ?? ''}</td>
-                <td style={{ color: noteColor(m.rating) }}>{m.rating.toFixed(1).replace('.', ',')}</td>
+                <td style={{ color: noteColor(m.rating) }}>{m.rating.toFixed(1).replace('.', decSep())}</td>
               </tr>
             ))}
           </tbody>

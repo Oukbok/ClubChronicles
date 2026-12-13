@@ -26,6 +26,7 @@ import type { Game } from './state';
 import { openCoachEntry } from './headCoaches';
 import { personOf } from './person';
 
+import { decSep } from '../i18n';
 /** Saisonprofil eines Vereins (kompakt). */
 export interface HonourFacts {
   s: string; tier: number; pos: number;
@@ -323,8 +324,8 @@ export function honourProgress(g: Game, clubId: string, id: HonourId): string | 
     case 'sprungbrett': return `Letzte Saison: ${f.hgTop} Eigengewächs-Verkäufe unter den Top 10`;
     case 'jugendhoheit': return `Letzte Saison: ${f.youth} Jugendtitel`;
     case 'festung': return `Letzte Saison: ${f.homeL} Heimniederlagen, ${f.homeD} Heim-Remis`;
-    case 'spektakel': return `Letzte Saison: ${f.gfpg.toFixed(2).replace('.', ',')} Tore je Spiel (${Math.round(f.attRatio * 100)} % des Ligaschnitts)${f.bestAtt ? ', bester Angriff' : ''}`;
-    case 'bollwerk': return `Letzte Saison: ${f.gapg.toFixed(2).replace('.', ',')} Gegentore je Spiel${f.bestDef ? ', beste Abwehr' : ''}`;
+    case 'spektakel': return `Letzte Saison: ${f.gfpg.toFixed(2).replace('.', decSep())} Tore je Spiel (${Math.round(f.attRatio * 100)} % des Ligaschnitts)${f.bestAtt ? ', bester Angriff' : ''}`;
+    case 'bollwerk': return `Letzte Saison: ${f.gapg.toFixed(2).replace('.', decSep())} Gegentore je Spiel${f.bestDef ? ', beste Abwehr' : ''}`;
     case 'fairplay': return f.fair ? 'Letzte Saison: fairste Mannschaft der Liga' : 'Letzte Saison: nicht die fairste Mannschaft';
     case 'truppe': return `Tiefste Teamstimmung letzte Saison: ${f.mood}`;
     case 'treue': return `Letzte Saison: ${f.loyal} langjährige Stammspieler (${f.loyalHg} Eigengewächse)`;
