@@ -21,7 +21,11 @@
 //     samt kleinem Rest an unsichtbarer Arbeit (Laufwege, Stellungsspiel), fest
 //     je Spieler und Viertelstunde.
 // Kurzeinsätze sammeln weniger Punkte und bleiben deshalb nahe 5.
-// Messung der Verteilung: `node scripts/run-ts.mjs tests/gradeBench.ts [spiele]`.
+// Gleiche Chancen je Position (Wunsch Pascal 12/2026): Torwart zusätzlich mit verhinderten Toren und
+// abgefangenen Flanken, dazu ein Ausgleich je Position (`POS_CAL`), damit gleich starke Spieler auf jeder
+// Position im Mittel gleich benotet werden und gleich oft sehr gute oder sehr schlechte Noten bekommen.
+// Messung der Verteilung: `node scripts/run-ts.mjs tests/gradeBench.ts [spiele]`, je Position
+// `node scripts/run-ts.mjs tests/gradeFairBench.ts` (Vorher/Nachher docs/research/grade-fairness-2026-12.md).
 // =============================================================================
 import type { MatchSim } from './sim';
 import type { MPlayer } from './types';
@@ -34,8 +38,23 @@ export const GRADE_SPREAD = 5;
 /** Gewicht der Szenenpunkte (`MPlayer.impact`) auf der 0–10-Skala. */
 export const SCENE_SCALE = 1.4;
 
-/** Ausgleich je Mannschaftsteil (Punkte bei 90 Minuten). */
-const GROUP_BASE: Record<MPlayer['group'], number> = { GK: -0.2, DEF: 0.15, MID: -0.25, ATT: -0.45 };
+/**
+ * Ausgleich je Position (Wunsch Pascal 12/2026: gleich starke Spieler haben auf jeder Position dieselben Chancen
+ * auf gute und schlechte Noten). `base` = Punkte bei 90 Minuten, `k` = Streckung des Kontos (Mittelfeldspieler
+ * sammeln weniger große Szenen und bekämen sonst kaum Ausreißer nach oben oder unten).
+ * Gemessen mit tests/gradeFairBench.ts über 1975–2030 (Rest bei gleicher Stärke ≈ 0, gleiche Ränder).
+ */
+export type GradeBucket = 'TW' | 'IV' | 'AV' | 'DM' | 'ZM' | 'OM' | 'FM' | 'FA' | 'ST';
+export const GRADE_BUCKET: Record<MPlayer['pos'], GradeBucket> = {
+  TW: 'TW', LIB: 'IV', IV: 'IV', RV: 'AV', LV: 'AV', DM: 'DM', ZM: 'ZM', OM: 'OM',
+  RM: 'FM', LM: 'FM', RA: 'FA', LA: 'FA', HS: 'ST', MS: 'ST',
+};
+export const POS_CAL: Record<GradeBucket, { base: number; k: number }> = {
+  TW: { base: -0.17, k: 1.02 }, IV: { base: -0.11, k: 0.94 }, AV: { base: 0.24, k: 0.94 }, DM: { base: -0.41, k: 1.21 },
+  ZM: { base: -0.23, k: 1.17 }, OM: { base: -0.21, k: 1.03 }, FM: { base: -0.38, k: 1.04 }, FA: { base: -0.28, k: 0.96 }, ST: { base: -0.23, k: 0.84 },
+};
+/** Torwart: Gewicht eines verhinderten Tors (gegenüber dem Torwart der anderen Seite) und einer abgefangenen Flanke. */
+const GK_PREVENT_W = 2.5, GK_CLAIM_W = 0.08;
 
 /** Übliche Passquote der Epoche (gleiche Stufen wie `MatchSim.passStats`). */
 export function eraPassAcc(year: number): number {
@@ -76,6 +95,8 @@ export function gradeParts(sim: MatchSim, m: MPlayer): GradeParts {
     + (m.passesOk - m.passes * eraPassAcc(sim.year)) * 0.075;
   const offTarget = Math.max(0, m.shots - m.shotsOnTarget);
   silent += Math.max(0, m.shotsOnTarget - m.goals) * 0.06 - offTarget * 0.05;
+  // Torwart: verhinderte Tore (actions.ts, gegen den Torwart der anderen Seite) und abgefangene Flanken
+  if (grp === 'GK') silent += (m.gkPrev ?? 0) * GK_PREVENT_W + (m.claims ?? 0) * GK_CLAIM_W;
 
   // 3. Mannschaft: Spielstand, Chancen je Mannschaftsteil, Zu-null
   const diff = t.goals - o.goals;
@@ -84,12 +105,16 @@ export function gradeParts(sim: MatchSim, m: MPlayer): GradeParts {
   const atkW = grp === 'ATT' ? 0.22 : grp === 'MID' ? 0.12 : grp === 'DEF' ? 0.04 : 0;
   const defW = grp === 'GK' ? 0.12 : grp === 'DEF' ? 0.2 : grp === 'MID' ? 0.1 : 0.03;
   team += (xgF * atkW - xgA * defW) * share;
-  // Gegentore (zusätzlich zu den Szenen): vor allem Abwehr und Torwart
-  team -= o.goals * (grp === 'GK' ? 0.2 : grp === 'DEF' ? 0.16 : grp === 'MID' ? 0.06 : 0.02) * share;
-  if (o.goals === 0) team += (grp === 'GK' ? 0.75 : grp === 'DEF' ? 0.5 : grp === 'MID' ? 0.15 : 0) * share;
-  // Ausgleich je Mannschaftsteil, damit jeder Teil im Mittel bei ≈ 5 liegt (Angreifer sammeln mehr Szenenpunkte
-  // durch Tore, Torwart und Abwehr verlieren sie durch Gegentore; gemessen mit tests/gradeBench.ts).
-  team += GROUP_BASE[grp] * share;
+  // Gegentore (zusätzlich zu den Szenen): vor allem die Abwehr; beim Torwart wenig, seine eigene Arbeit an den
+  // Schüssen zählen die verhinderten Tore (sonst bekäme er für schwache Vorderleute viele Ausreißer nach unten)
+  team -= o.goals * (grp === 'GK' ? 0.08 : grp === 'DEF' ? 0.11 : grp === 'MID' ? 0.06 : 0.02) * share;
+  if (o.goals === 0) team += (grp === 'GK' ? 0.75 : grp === 'DEF' ? 0.55 : grp === 'MID' ? 0.15 : 0) * share;
+  // Gegenstück zum Zu-null der Abwehr: ohne eigenes Tor fehlt den Angreifern ihr Weg nach oben
+  if (t.goals === 0) team -= (grp === 'ATT' ? 0.5 : 0) * share;
+  // Ausgleich je Position, damit jede bei gleicher Stärke im Mittel gleich liegt (Angreifer sammeln mehr Szenenpunkte
+  // durch Tore, Torwart und Abwehr verlieren sie durch Gegentore; gemessen mit tests/gradeFairBench.ts).
+  const cal = POS_CAL[GRADE_BUCKET[m.pos]] ?? POS_CAL.ZM;
+  team += cal.base * share;
 
   // Tagesform + unsichtbare Arbeit (fest je Spieler und Viertelstunde)
   let day = ((m.day ?? 1) - 1) * 9 * share;
@@ -102,7 +127,7 @@ export function gradeParts(sim: MatchSim, m: MPlayer): GradeParts {
 
   // Szenen sind in „alten“ Punkten gebucht (Schulnote × 0,85); auf die 0–10-Skala gestreckt.
   const scenes = m.impact * SCENE_SCALE;
-  return { scenes, silent, team, day, total: scenes + silent + team + day };
+  return { scenes, silent, team, day, total: (scenes + silent + team + day) * cal.k };
 }
 
 /** Rohes Leistungskonto → Note 0–10 (eine Nachkommastelle). */

@@ -83,6 +83,7 @@ function page({ screen, g, rerender, setScreen, onWatch, onReplayDraw, onOpenEdi
     case 'sponsoring': return <P.SponsoringView g={g} onGoto={setScreen} onChange={ch} />;
     case 'fanartikel': return <P.MerchView g={g} onChange={ch} />;
     case 'fans': return <P.FansView g={g} />;
+    case 'trikots': return <P.KitsView g={g} />;
     case 'kartenverkauf': return <P.TicketsView g={g} onChange={ch} onGoto={setScreen} />;
     case 'vorstand': return <P.VereinDashboard g={g} onGoto={setScreen} onChange={ch} />; // Vorstand entfällt (Wunsch Pascal): alte Verweise → Verein
     case 'international': return <P.InternationalView g={g} onWatch={onWatch} onReplayDraw={onReplayDraw} />;

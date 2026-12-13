@@ -271,7 +271,12 @@ export function advanceWorldSeason(
         const m = w.meta[id];
         // Natürliche Größe driftet über Jahrzehnte (Stadtentwicklung, Investoren, Niedergang):
         // ohne Drift gewann derselbe Verein oft 30+ von 50 Titeln (z. B. England).
-        m.home = clamp(m.home + gauss(r) * 0.02, 0.1, 0.95);
+        // Realismus 12/2026: vorher reiner Zufallsweg (nach 50 Jahren ±0,14) – große Vereine wie die aus Amsterdam
+        // oder Madrid fielen in manchen Spielständen ins Mittelmaß, kleine wurden Serienmeister. Jetzt kehrt die
+        // natürliche Größe langsam zu ihrem Ausgangswert zurück (dauerhafte Streuung ≈ ±0,06; Abstürze bleiben
+        // über Zyklus und Größe möglich).
+        m.home0 ??= m.home;
+        m.home = clamp(m.home + (m.home0 - m.home) * 0.05 + gauss(r) * 0.02, 0.1, 0.95);
         m.size = clamp(m.size + (m.home - m.size) * 0.06 + gauss(r) * 0.01, 0, 1);
         m.cycle = m.cycle * 0.85 + gauss(r) * 2.6;
         const target = softClubStrength(targetStrength(level, m.size, t) + m.cycle);

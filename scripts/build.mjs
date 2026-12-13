@@ -137,8 +137,35 @@ writeFileSync(`${out}/editor/index.html`, `<!DOCTYPE html>
 </html>
 `);
 
+// Echte Kader als Datendatei (Leistung Runde 3, 12/2026): Die Rohzeilen (src/data/legends/squads/raw.ts, ≈ 13 MB)
+// gehen nicht ins JS-Bündel, sondern nach dist/data/squads-<hash>.json; squadRaw.browser.ts lädt sie beim Start
+// (Top-Level-await). Als JavaScript blieben Quelltext (zweibytig ≈ 30 MB) und Konstanten (≈ 14 MB) dauerhaft im Speicher.
+async function writeSquadData() {
+  const tmp = 'test-output/squad-raw.mjs';
+  mkdirSync('test-output', { recursive: true });
+  await esbuild.build({ entryPoints: ['src/data/legends/squads/raw.ts'], bundle: true, platform: 'node', format: 'esm', outfile: tmp, logLevel: 'error' });
+  const { SQUAD_RAW } = await import(`../${tmp}?t=${Date.now()}`);
+  const json = JSON.stringify(SQUAD_RAW);
+  const file = `squads-${createHash('md5').update(json).digest('hex').slice(0, 10)}.json`;
+  mkdirSync(`${out}/data`, { recursive: true });
+  writeFileSync(`${out}/data/${file}`, json);
+  rmSync(tmp, { force: true });
+  return file;
+}
+const squadFile = await writeSquadData();
+/** Ersetzt squadRaw.ts (Node: direkt aus raw.ts) im Spiel durch squadRaw.browser.ts (lädt die Datendatei). */
+const squadDataPlugin = {
+  name: 'squad-data',
+  setup(build) {
+    build.onResolve({ filter: /\/squadRaw$/ }, (args) => ({ path: `${args.resolveDir}/squadRaw.browser.ts` }));
+  },
+};
+
 const options = {
   entryPoints: { app: 'src/main.tsx', 'editor/editor': 'src/editor/main.tsx' },
+  plugins: [squadDataPlugin],
+  // Top-Level-await (squadRaw.browser.ts): alle Zielbrowser/Electron können es, esbuild soll es nicht ablehnen.
+  supported: { 'top-level-await': true },
   bundle: true,
   outdir: out,
   // Code-Splitting: Seiten/Fenster, die per import() nachgeladen werden (src/shell/lazyParts.ts),
@@ -157,7 +184,7 @@ const options = {
   metafile: true,
   minify: !serve && !debugBuild,
   sourcemap: serve || debugBuild,
-  define: { 'process.env.NODE_ENV': serve ? '"development"' : '"production"', __APP_VERSION__: JSON.stringify(version), __APP_BUILD__: JSON.stringify(buildId) },
+  define: { 'process.env.NODE_ENV': serve ? '"development"' : '"production"', __APP_VERSION__: JSON.stringify(version), __APP_BUILD__: JSON.stringify(buildId), __SQUAD_FILE__: JSON.stringify(squadFile) },
   logLevel: 'info',
 };
 

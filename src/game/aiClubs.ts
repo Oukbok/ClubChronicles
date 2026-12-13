@@ -22,7 +22,7 @@ import { Club, Player } from '../types';
 import { assessSquad, GROUP_LABEL, GROUP_OF, GROUP_POS, GroupNeed, PosGroup, squadLevel11, SquadAssessment, targetStrength } from '../engine/aiManager';
 import { AI_RESERVE, hasTransferBan, isLeagueClub, lastRevenue, marketValueFor, marketWage } from '../engine/clubEconomy';
 import { bosmanActive } from '../engine/contractTalks';
-import { clubWageLevel, economyScale } from '../engine/economy';
+import { clubTier, clubWageLevel, economyScale } from '../engine/economy';
 import { AI_MAX_DEMAND, aiWageRoom } from '../engine/wageModel';
 import { bookTransfer, WAGE_OVERHEAD } from '../engine/finances';
 import { recordTransfer } from '../engine/history';
@@ -79,8 +79,9 @@ const WINTER_DAYS = new Set(['01-08', '01-15', '01-22', '01-29']);
  * (nach Bosman niedriger: Vereine verstärken sich öfter und geben dafür Ergänzungsspieler ab).
  */
 export function aiMarketEra(year: number): { summer: number; season: number; winter: number; act: number; pAbroad: number; keep: number; need: number } {
-  if (year < 1985) return { summer: 5, season: 7, winter: 2, act: 0.6, pAbroad: 0.15, keep: 25, need: 8 };
-  if (year < 1995) return { summer: 5, season: 7, winter: 2, act: 0.62, pAbroad: 0.25, keep: 25, need: 8 };
+  // Realismus 12/2026: bis 1985 kamen nur ≈ 3,8 Zugänge je Verein (Soll 5–6) – Bedarfsschwelle 8 → 6, öfter aktiv.
+  if (year < 1985) return { summer: 5, season: 7, winter: 2, act: 0.7, pAbroad: 0.15, keep: 25, need: 6 };
+  if (year < 1995) return { summer: 5, season: 7, winter: 2, act: 0.7, pAbroad: 0.25, keep: 25, need: 6 };
   if (year < 2005) return { summer: 6, season: 8, winter: 2, act: 0.7, pAbroad: 0.5, keep: 25, need: 6 };
   return { summer: 7, season: 10, winter: 3, act: 0.75, pAbroad: 0.55, keep: 25, need: 5 };
 }
@@ -108,12 +109,14 @@ function market(g: Game): AiMarketState {
 // Saisonstart: Budgets, Taktik
 // -----------------------------------------------------------------------------
 /** Transferbudget eines KI-Vereins (1975-Basis) aus Kontostand, Umsatz und Philosophie. */
-export function aiTransferBudget(c: Club, year: number, season: string): number {
+export function aiTransferBudget(c: Club, year: number, season: string, tierRevenue = 0): number {
   if (hasTransferBan(c, season)) return 0;
   const rev = lastRevenue(c, year);
-  // Aufsteiger: Vorgriff auf die höheren TV- und Zuschauereinnahmen der neuen Liga (ein Fünftel des
+  // Aufsteiger: Vorgriff auf die höheren TV- und Zuschauereinnahmen der neuen Liga (ein Viertel des
   // erwarteten Umsatzes, auch ohne Polster) – echte Aufsteiger holen im Sommer mehrere Stammspieler.
-  const advance = isPromoted(c, season) ? 0.2 * rev : 0;
+  // Realismus 12/2026: erwartet wird mindestens 80 % des Median-Umsatzes der neuen Liga (`tierRevenue`), nicht
+  // der Umsatz der alten (Zweitliga-)Saison – vorher reichte das Geld nur für die Hälfte der nötigen Zugänge.
+  const advance = isPromoted(c, season) ? 0.25 * Math.max(rev, 0.8 * tierRevenue) : 0;
   if (c.finances.balance <= 0 && !advance) return 0;
   const free = Math.max(0, c.finances.balance - AI_RESERVE * rev) * 0.85 + advance;
   const phil = c.coach?.philosophy === 'einkauf' ? 1.25 : c.coach?.philosophy === 'jugend' ? 0.75 : 1;
@@ -131,8 +134,14 @@ function initSeason(g: Game, today: string): void {
   if (g.aiMarket?.season === g.season) return;
   market(g);
   const year = Number(today.slice(0, 4));
-  for (const c of aiClubs(g)) {
-    c.finances.transferBudget = aiTransferBudget(c, year, g.season);
+  const clubs = aiClubs(g);
+  // Median-Umsatz je Spielklasse ohne die Aufsteiger (Maßstab für ihren Vorgriff).
+  const tierRev = (tier: number) => {
+    const r = clubs.filter((x) => clubTier(x) === tier && !isPromoted(x, g.season)).map((x) => lastRevenue(x, year)).sort((a, b) => a - b);
+    return r.length ? r[r.length >> 1] : 0;
+  };
+  for (const c of clubs) {
+    c.finances.transferBudget = aiTransferBudget(c, year, g.season, isPromoted(c, g.season) ? tierRev(clubTier(c)) : 0);
     if (c.coach) c.tactics = coachTactics(c, g.players, c.coach, year);
   }
 }
@@ -176,8 +185,9 @@ export interface RoundCtx {
   pool: Player[];
   /** Bezug für Auslandszugänge (keine Stärke-Inflation). */
   leagueRef: number;
-  /** Knapp unter dem Ligamittel (beste Elf): Maßstab der Aufsteiger in ihrer ersten Saison. */
+  /** Ligamittel (Median der besten Elf) je Spielklasse: Maßstab der Aufsteiger in ihrer ersten Saison. */
   floor: number;
+  floorOf: (tier: number) => number;
   /** Liga-Anker aus game/squads.ts (negativ = Liga über dem Ziel). */
   anchor: number;
   busy: Set<string>;
@@ -188,11 +198,22 @@ function marketRound(g: Game, today: string, winter: boolean, rng: () => number)
   const year = Number(today.slice(0, 4));
   const clubs = aiClubs(g);
   const levels = clubs.map((c) => squadLevel11(squadOf(g, c))).sort((a, b) => a - b);
+  const tierLevels = new Map<number, number[]>();
   const busy = new Set((personOf(g).transferTalks ?? []).filter((t) => t.phase !== 'done' && t.phase !== 'failed').map((t) => t.playerId));
   const ctx: RoundCtx = {
     g, today, year, winter, rng, busy,
     leagueRef: levels[Math.floor(levels.length * 0.6)] ?? 72,
     floor: levels[Math.floor(levels.length * 0.5)] ?? 72,
+    // Realismus 12/2026: der Median lief vorher über alle KI-Vereine aller Ligen (1975: 18 Erst- + 21 Zweitligisten)
+    // und lag damit am unteren Rand der 1. Liga – Aufsteiger planten für den Abstiegskampf.
+    floorOf: (tier: number) => {
+      let l = tierLevels.get(tier);
+      if (!l) {
+        l = clubs.filter((c) => clubTier(c) === tier).map((c) => squadLevel11(squadOf(g, c))).sort((a, b) => a - b);
+        tierLevels.set(tier, l);
+      }
+      return l.length >= 6 ? l[Math.floor(l.length * 0.5)] : levels[Math.floor(levels.length * 0.5)] ?? 72;
+    },
     anchor: leagueAnchor(g),
     pool: clubs.filter((c) => c.playerIds.length >= clubSquadSize(g, c, today).min).flatMap((c) => squadOf(g, c)),
   };
@@ -203,7 +224,8 @@ function marketRound(g: Game, today: string, winter: boolean, rng: () => number)
     // Aufsteiger (erste Saison, auch im Winter): Bedarf knapp unter dem Ligamittel gemessen (sonst nur am eigenen,
     // schwächeren Kader) – geplant wird für die neue Liga, ankommen tut man im unteren Drittel.
     const promo = isPromoted(club, g.season);
-    const a = assessSquad(squad, club.tactics?.formation, winter ? 60 : 9999, promo ? ctx.floor : 0);
+    const promoFloor = promo ? ctx.floorOf(clubTier(club)) : 0;
+    const a = assessSquad(squad, club.tactics?.formation, winter ? 60 : 9999, promoFloor);
     listSurplus(club, a, squad, today);
     aiForeignTrim(g, club, today); // über der Ausländerregel: einen Ausländer abgeben (game/aiForeign.ts)
     if (firstSummer) {
@@ -234,7 +256,7 @@ function marketRound(g: Game, today: string, winter: boolean, rng: () => number)
     let okBuy = actOnNeed(ctx, club, a, need);
     if (!okBuy && promo) {
       // Aufsteiger, der das Ligadrittel (noch) nicht erreicht: ein Schritt näher heran statt gar kein Zugang.
-      const a2 = assessSquad(squad, club.tactics?.formation, 9999, Math.min(ctx.floor, squadLevel11(squad) + 4));
+      const a2 = assessSquad(squad, club.tactics?.formation, 9999, Math.min(promoFloor, squadLevel11(squad) + 4));
       if (a2.order[0]) okBuy = actOnNeed(ctx, club, a2, a2.order[0]);
     }
     if (okBuy) m.arrivals[club.id] = got + 1;

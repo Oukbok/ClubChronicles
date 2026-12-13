@@ -9,7 +9,8 @@ import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
 import { startNewGame } from './newgame-flow.mjs';
 
-const outDir = 'test-output/i18n';
+const LANG = process.env.I18N_LANG || 'en';
+const outDir = LANG === 'en' ? 'test-output/i18n' : `test-output/i18n-${LANG}`;
 const runSeconds = Number(process.argv[2] ?? 0);
 await mkdir(outDir, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.webp': 'image/webp' };
@@ -45,7 +46,7 @@ if (process.env.SAVE) {
 await page.evaluate(async (l) => { await window.__setLang?.(l); }, process.env.I18N_LANG || 'en');
 await page.waitForTimeout(500);
 
-// I18N_LANG=pt|es|fr: andere Zielsprache; „das“ ist auch Portugiesisch und zählt dann nicht.
+// I18N_LANG=pt|es|fr|it: andere Zielsprache (Ausgabe test-output/i18n-<sprache>/); „das“ ist auch Portugiesisch und zählt dann nicht.
 const GERMAN = process.env.I18N_LANG === 'pt' ? /[äöüßÄÖÜ]|\b(und|der|die|nicht|mit|für|ein|eine|ist|von|auf|noch|keine?|Spieler|Verein|Saison|Spiel|Tage?|Jahre?|bis|oder|zum|zur|im|dem|den|des|wird|werden|nach|über|unter|seit|Liga|Pokal)\b/ : /[äöüßÄÖÜ]|\b(und|der|die|das|nicht|mit|für|ein|eine|ist|von|auf|noch|keine?|Spieler|Verein|Saison|Spiel|Tage?|Jahre?|bis|oder|zum|zur|im|dem|den|des|wird|werden|nach|über|unter|seit|Liga|Pokal)\b/;
 const missing = new Map();
 async function collect(where) {
@@ -104,7 +105,7 @@ while (Date.now() < deadline) {
 }
 const list = [...missing].sort((a, b) => b[1].n - a[1].n).map(([t, e]) => ({ t, n: e.n, where: e.where }));
 await writeFile(`${outDir}/missing.json`, JSON.stringify(list, null, 1));
-console.log(`Seiten: ${shots}, deutsch wirkende Texte: ${list.length} (test-output/i18n/missing.json)`);
+console.log(`Seiten: ${shots}, deutsch wirkende Texte: ${list.length} (${outDir}/missing.json)`);
 console.log(errors.length ? errors.join('\n') : 'Keine JS-Fehler.');
 await browser.close();
 server.close();

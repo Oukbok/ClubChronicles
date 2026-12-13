@@ -12,6 +12,7 @@ import { TROPHY_CATS, trophiesOf, trophyFacts, trophyTally, type TrophyCat, type
 import { InfoTip } from '../../../ui/InfoTip';
 import { DashHead } from '../../../ui/DashPage';
 import { TrophyImage } from './TrophyImage';
+import { Trophy3D } from '../../../components/trophy3d/Trophy3D';
 
 const CAT_SHAPE: Record<TrophyCat, TrophyShape> = { liga: 'schale', pokal: 'pokal', kontinental: 'henkel', jugend: 'jugend', andere: 'halle' };
 const CAT_EMPTY: Record<TrophyCat, string> = {
@@ -22,7 +23,12 @@ const CAT_EMPTY: Record<TrophyCat, string> = {
   andere: 'Hier stehen Hallenfinale und Aufstiege, sobald dein Verein einen davon schafft.',
 };
 
-const Trophy = ({ shape, img }: { shape: TrophyShape; img?: string }) => <TrophyImage shape={shape} img={img} />;
+/** Gewählter Titel: der Pokal wie auf seinem Foto, in 3D und drehbar; eigenes Bild aus dem Datensatz bleibt 2D. */
+function Trophy({ e }: { e: TrophyEntry }) {
+  if (e.img) return <TrophyImage shape={e.shape} img={e.img} />;
+  const year = parseInt(e.season.slice(0, 4), 10) || 1975;
+  return <Trophy3D className="tro-3d" design={e.shape} year={year} fallback={<TrophyImage shape={e.shape} />} />;
+}
 
 const seasonLong = (s: string) => { const y = parseInt(s.slice(0, 4), 10); return `${y} / ${y + 1}`; };
 
@@ -83,7 +89,7 @@ export function TrophyCabinet({ g, clubId, className = '' }: { g: Game; clubId: 
               <div className="tro-title">{sel.title}</div>
               {sel.sub && <div className="tro-subline">{sel.sub}</div>}
             </div>
-            <div className="tro-pedestal"><Trophy shape={sel.shape} img={sel.img} /></div>
+            <div className="tro-pedestal"><Trophy e={sel} /></div>
             <div className="tro-facts">
               {facts.map((f) => (
                 <div key={f.k} className="tro-fact">

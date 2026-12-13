@@ -84,6 +84,9 @@ export interface MPlayer {
   dribblesOk?: number;
   aerials?: number;
   aerialsWon?: number;
+  /** Torwart: abgefangene Flanken/Hereingaben und verhinderte Tore gegenüber einem üblichen Torwart (Summe der Torwahrscheinlichkeiten, rating.ts). */
+  claims?: number;
+  gkPrev?: number;
   // --- Seitenlinie (Textmodus, engine/match/sideline.ts) ---
   /** Minute, seit der sich der Ersatzspieler aufwärmt (null = sitzt). */
   warmSince?: number | null;
@@ -209,6 +212,9 @@ export interface TeamStats {
   crossesOk?: number;
   aerials?: number;
   aerialsWon?: number;
+  /** Torwart: abgefangene Flanken/Hereingaben und verhinderte Tore gegenüber einem üblichen Torwart (Summe der Torwahrscheinlichkeiten, rating.ts). */
+  claims?: number;
+  gkPrev?: number;
   dribbles?: number;
   dribblesOk?: number;
   /** Konter (Gegenstöße nach Ballgewinn). */

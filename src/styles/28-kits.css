@@ -94,3 +94,21 @@
 
 /* --- Vereinsprofil › Verein: Trikots wachsen mit der Box --- */
 .cmx-kit .kt-img, .cmx-kit .kt-img > canvas { width: min(170px, calc(9 * var(--vw, 1vw)), calc(21 * var(--vh, 1vh))) !important; height: min(170px, calc(9 * var(--vw, 1vw)), calc(21 * var(--vh, 1vh))) !important; }
+
+/* --- Verein › Trikots: 3D-Puppe + Baukasten der Epoche (views/club/KitsView.tsx, Präfix .kb-) --- */
+.kb-box > .dbox-body { overflow: hidden; position: relative; scrollbar-gutter: auto; }
+.kb-stage { position: absolute; inset: 0; background: var(--kt-stage); overflow: hidden; }
+.kb-host { position: absolute; inset: 0; cursor: grab; }
+.kb-host:active { cursor: grabbing; }
+.kb-host canvas { display: block; }
+.kb-flat { display: flex; align-items: center; justify-content: center; cursor: default; }
+.kb-stage-bar { position: absolute; left: 14px; bottom: 14px; display: flex; gap: 10px; align-items: center; }
+.kb-facts { display: flex; flex-direction: column; gap: 2px; height: 100%; overflow: hidden; }
+.kb-facts .dnote { margin-top: 8px; }
+.kb-years { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.kb-year {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; border: 1px solid var(--border-soft);
+  border-radius: var(--r-s); background: transparent; color: var(--text-2); font-family: var(--font-ui); font-size: var(--fs-s); cursor: pointer;
+}
+.kb-year:hover { border-color: var(--border); }
+.kb-year.on { border-color: var(--navy); color: var(--text); font-weight: 600; }
