@@ -130,7 +130,7 @@ export default function TacticsView({ g, onChange }: { g: Game; onChange: () => 
         </section>
         <InstrTiles t={t} year={year} base={base} onOpen={setInstr} set={set} />
         <TacticOverview t={t} year={year} players={g.players} facts={facts} cohesion={cohesion} tiredName={tired?.lastName ?? null}
-          opp={nx ? { name: oppName(g, nx.opp), home: nx.home, t: opp?.tactics ?? null } : null}
+          opp={nx ? { name: oppName(g, nx.opp), home: nx.home, t: opp?.tactics ?? null, club: opp, date: nx.date, comp: nx.comp } : null}
           focus={<FocusPicker focus={focusOk} cands={cands} onChange={(f) => set({ oppFocus: f })}
             empty={nx ? 'Vom kommenden Gegner liegen keine Kaderdaten vor.' : 'Kein Spiel angesetzt.'} />} />
       </div>
