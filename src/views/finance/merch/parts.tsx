@@ -31,6 +31,21 @@ const MERCH_PHOTOS: Record<string, true> = {
   trikot: true,
   video: true,
   wimpel: true,
+  // Epochen-Fassungen (geliefert 13.12.2026)
+  'accessoires-2010': true,
+  'bekleidung-2000': true,
+  'bekleidung-2020': true,
+  'lager-2010': true,
+  'magazin-2020': true,
+  'musik-1990': true,
+  'musik-2000': true,
+  'musik-2010': true,
+  'musik-2020': true,
+  'trikot-1990': true,
+  'trikot-2000': true,
+  'trikot-2010': true,
+  'trikot-2020': true,
+  'video-2000': true,
 };
 
 /** Epochen-Fassungen `images/merch/<name>-<epoche>.webp` (Epoche 1990/2000/2010/2020), sobald
