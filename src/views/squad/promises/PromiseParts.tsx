@@ -51,7 +51,8 @@ export function ListenerCard({ l, r, picks, club, k }: { l: Listener; r: Reactio
           <span className="ft-face-word">{mood}</span>
         </>}
       </div>
-      {!quiet && <div className="ft-face-say">{reactionLine(r, picks)}</div>}
+      {/* Zeile immer da (leer, solange niemand reagiert): Karten wachsen beim ersten Versprechen nicht. */}
+      <div className="ft-face-say">{quiet ? '' : reactionLine(r, picks)}</div>
     </div>
   );
 }

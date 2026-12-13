@@ -81,3 +81,7 @@ table[data-drop~="24"] > * > tr > :nth-child(24):not([colspan]) { display: none;
 [data-fs] .cnx-prow .cnx-age { width: 58px; }
 [data-fs] .cnx-prow.caps { gap: 6px; }
 [data-fs] .cnx-prow.head { letter-spacing: 0; }
+
+/* ---- Eigene Tabellen mit festen Spalten (.lock-cols, ui/stableTables.ts): Filter verschieben nichts */
+table.lock-cols[data-fixed] { table-layout: fixed; }
+table.lock-cols[data-fixed] th, table.lock-cols[data-fixed] td { overflow: hidden; text-overflow: ellipsis; }

@@ -108,6 +108,10 @@
 .kb-incident { padding: 8px 0 10px; border-bottom: 1px solid var(--border-soft); }
 .kb-inc-subj { font-weight: 700; color: var(--text); margin-bottom: 4px; }
 .kb-wrap { white-space: normal !important; }
+/* Umschalten Stimmung/Zusammenhalt: Verlauf bleibt unten stehen, egal wie lang die Liste darüber ist. */
+.dbox-body:has(> .kb-spark-wrap) { display: flex; flex-direction: column; }
+.dbox-body:has(> .kb-spark-wrap) > * { flex: none; }
+.dbox-body > .kb-spark-wrap { margin-top: auto; padding-top: 8px; }
 /* Große Aktionsknöpfe der Kabine (Runde 3, Wunsch Pascal 12.12.2026) */
 .kb-actrow { gap: 16px; margin: 6px 0 4px; flex-wrap: nowrap; }
 .kb-actrow .kb-act { min-width: 300px; }

@@ -49,7 +49,7 @@ const COL_STATE: Col = {
   cell: (r) => <span className="sqv-state"><PlayerFreshness p={r.p} size={15} /><PlayerFitness p={r.p} size={15} /><PlayerMorale p={r.p} size={15} /></span>,
   sort: (r) => -(r.p.frische ?? 100),
 };
-const COL_NOTE: Col = { k: 'note', label: 'Note', title: 'Durchschnittsnote der Saison', w: 'pl-w-note', cls: 'ctr', cell: (r) => <span className="mk-num">{grade(S(r.p)) ?? dash}</span>, sort: (r) => byGrade(S(r.p)) };
+const COL_NOTE: Col = { k: 'note', label: 'Note', title: 'Durchschnittsnote der Saison', w: 'sqv-w-note', cls: 'ctr', cell: (r) => <span className="mk-num">{grade(S(r.p)) ?? dash}</span>, sort: (r) => byGrade(S(r.p)) };
 const COL_POT: Col = { k: 'pot', label: 'Pot.', title: 'Potenzial (Sterne)', w: 'sqv-w-pot', cls: 'ctr', cell: (r) => <span className="sqv-pot"><ScoutStarBar p={r.p} /></span>, sort: (r) => -r.p.potentialStars };
 
 // ---- Leistung (Saison, alle Wettbewerbe) ----
@@ -99,6 +99,6 @@ export function viewCols(view: SquadView, st: Col): Col[] {
   switch (view) {
     case 'perf': return [COL_APPS, COL_SHARE, COL_SCORER, COL_GRADE_BAR, st];
     case 'career': return [COL_AGE, COL_C_APPS, COL_C_GOALS, COL_C_AST, COL_C_INTL, COL_C_GRADE];
-    default: return [COL_AGE, COL_STATE, COL_NOTE, st, COL_POT];
+    default: return [COL_AGE, COL_STATE, COL_NOTE, COL_POT, st]; // Stärke ganz rechts wie in „Leistung“: bleibt beim Wechsel stehen
   }
 }

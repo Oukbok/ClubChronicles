@@ -395,7 +395,7 @@
 }
 
 /* ---- Einstieg „Nur Nationaltrainer“ (Schritt Verein) ---- */
-.ng-clubtop.solo { grid-template-columns: minmax(0, 1fr); }
+.ng-clubtop.solo .ng-natswitch { visibility: hidden; }
 .ng-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ng-natonly { gap: 0; }
 .ng-natonly-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }

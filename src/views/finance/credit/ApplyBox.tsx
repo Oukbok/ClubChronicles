@@ -81,7 +81,7 @@ export function ApplyBox({ g, onChange }: { g: Game; onChange: () => void }) {
               options={CREDIT_USES.map((u) => ({ v: u, label: USE_INFO[u].label }))} />
           </div>
         </div>
-        <div className="kra-note">{USE_INFO[use].note}</div>
+        <div className="kra-note kra-use">{USE_INFO[use].note}</div>
 
         <div className="kra-tiles">
           <div className="kra-tile"><b>{pct(o.annualRate)}</b><span>Zins p. a.</span></div>
