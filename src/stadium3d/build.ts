@@ -13,6 +13,8 @@ import { EquipmentInput, buildEquipment } from './equipment';
 import type { BlockSite } from '../engine/stadiumSites';
 import { CrowdInput, buildCrowd } from './crowd';
 import { buildLand } from './land';
+import { buildBlockDetails, buildPitchDetails } from './details';
+import { buildSurroundings } from './surroundings';
 import { buildColumns, buildCrane, buildGround, buildScaffold } from './sites';
 import { StyleSpec, buildFacade, buildRoof, framesOf, specOf } from './styleParts';
 import type { BlockId, BlockSide, StadiumBlock } from '../types';
@@ -73,6 +75,7 @@ function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: Styl
   });
   // Rohbau (st = null): ohne Fassade und Dach
   if (!st) return;
+  buildBlockDetails(acc, dim, b, prof);
   buildFacade(acc, dim, b, prof, st);
   if (b.roof !== 'none') buildRoof(acc, dim, b, prof, st);
 }
@@ -170,6 +173,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   }
   const extra = new Acc();
   buildGoals(extra);
+  buildPitchDetails(extra, dim, input.blocks);
   group.add(extra.group(mats));
   triangles += extra.tris;
   const eq = buildEquipment(dim, input.blocks, profiles, input.equipment ?? {});
@@ -188,6 +192,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   if (input.land != null) {
     const la = new Acc();
     buildLand(la, dim, MAX_DEPTH + 64, input.land);
+    buildSurroundings(la, dim, MAX_DEPTH + 64);
     group.add(la.group(mats)); triangles += la.tris;
   }
   return {
