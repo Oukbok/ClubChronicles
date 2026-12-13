@@ -13,13 +13,18 @@
 // Wer bis zur Frist nicht meldet, dem meldet das Trainerteam den Vorschlag (Nachricht).
 // Neuzugänge kommen automatisch auf die Liste, solange sie offen ist und Platz hat.
 // Nicht Gemeldete sind nicht spielberechtigt (engine/registration.ts → resolveLineup).
+// Jugend & zweite Mannschaft (Wunsch Pascal 13.12.2026): eigene Jugendspieler ab dem Mindestalter
+// der Profis (17, ab 2020/21 16) lassen sich mitmelden (`league.youth`) – getrennt nach „Zweite
+// Mannschaft“ (Elf des letzten Spieltags der Amateure) und „Jugend“. Sie zählen als Lizenzspieler
+// für die Kaderauflagen (Einheimische, Local Player) und sind spielberechtigt, sobald sie bei den
+// Profis aushelfen oder hochgezogen werden. „Automatisch auswählen“ füllt fehlende Auflagen damit.
 // Oberfläche: views/squad/RegistrationBox.tsx + RegistrationModal.tsx.
 // =============================================================================
 import type { Game } from './state';
 import type { Player } from '../types';
 import { euroRulesFor } from '../data/registrationRules';
 import { euroCompName } from '../data/euroFormats';
-import { countsAsForeign, homeRules, lacksWorkPermit, matchForeignCap } from '../engine/registration';
+import { countsAsForeign, homeRules, isNational, lacksWorkPermit, matchForeignCap } from '../engine/registration';
 import { permitRuleText } from '../engine/workPermit';
 import { addDaysISO } from '../engine/trainingPlan';
 import { inEuroCup } from './euroFixture';
@@ -53,13 +58,49 @@ function localMissing(club: number, assoc: number, need: [number, number] | unde
   return Math.max(0, needClub - club) + Math.max(0, (needAssoc - needClub) - Math.max(0, assoc - Math.min(club, needClub)));
 }
 
+// ------------------------------------------------------------------ Jugend & zweite Mannschaft
+type ResG = Game & { reserve?: { lastXI?: [string, string][] } };
+/** Mindestalter für Pflichtspiele der Profis (wie game/youthCall.ts). */
+const regYouthMinAge = (g: Game) => (seasonYear(g) >= 2020 ? 16 : 17);
+export interface RegYouth { p: Player; reserve: boolean }
+/** Eigene Jugendspieler, die für die Liga gemeldet werden können; `reserve` = spielt in der zweiten Mannschaft. */
+export function regYouthPool(g: Game): RegYouth[] {
+  const c = me(g);
+  if (!c) return [];
+  const min = regYouthMinAge(g);
+  const res = new Set(((g as ResG).reserve?.lastXI ?? []).map(([id]) => id));
+  return (c.youthPlayerIds ?? []).map((id) => g.youthPlayers?.[id]).filter((p): p is Player => !!p && p.age >= min)
+    .map((p) => ({ p, reserve: res.has(p.id) })).sort((a, b) => b.p.overall - a.p.overall);
+}
+/** Spieler des eigenen Vereins für die Meldung: Profi oder meldbarer Jugendspieler. */
+function regPlayer(g: Game, id: string): Player | undefined {
+  const c = me(g);
+  if (c.playerIds.includes(id)) return g.players[id];
+  const p = c.youthPlayerIds?.includes(id) ? g.youthPlayers?.[id] : undefined;
+  return p && p.age >= regYouthMinAge(g) ? p : undefined;
+}
+const inYouth = (g: Game, id: string) => !!me(g).youthPlayerIds?.includes(id) && !!g.youthPlayers?.[id];
+/** Meldeliste aufteilen: Profis (`ids`) und Jugendspieler (`youth`). Abgestellte, die schon als Jugend gemeldet waren, bleiben dort. */
+function splitIds(g: Game, ids: string[]): { ids: string[]; youth: string[] } {
+  const c = me(g);
+  const prev = new Set(regState(g).league?.youth ?? []);
+  const youth = ids.filter((id) => inYouth(g, id) || (prev.has(id) && !!g.players[id]?.youthCall));
+  return { ids: ids.filter((id) => c.playerIds.includes(id) && !youth.includes(id)), youth };
+}
+/** Gemeldete Jugendspieler, die gerade in der Jugend spielen (vor der Bestätigung: Vorschlag des Trainerteams). */
+export function registeredYouth(g: Game): Player[] {
+  const s = regState(g);
+  const ids = s.league?.at ? (s.league.youth ?? []) : suggestLeagueList(g);
+  return ids.filter((id) => inYouth(g, id)).map((id) => g.youthPlayers[id]);
+}
+
 // ------------------------------------------------------------------ Liga
 /** Prüft eine Liga-Meldeliste gegen die Regeln der Saison (inkl. Kaderauflagen als Hinweis). */
 export function checkLeagueList(g: Game, ids: string[]): RegCheck {
   const year = seasonYear(g);
   const r = homeRules(year);
   const c = me(g);
-  const ps = ids.map((id) => g.players[id]).filter((p): p is Player => !!p && c.playerIds.includes(p.id));
+  const ps = ids.map((id) => regPlayer(g, id)).filter((p): p is Player => !!p);
   const counted = ps.filter((p) => !youngFree(g, p));
   const club = counted.filter((p) => clubTrained(p, c)).length;
   const assoc = counted.filter((p) => assocTrained(p)).length;
@@ -91,7 +132,7 @@ export function checkLeagueList(g: Game, ids: string[]): RegCheck {
     errors.push(`Ohne Arbeitserlaubnis nicht meldbar: ${noPermit.map((p) => p.lastName).join(', ')}.`);
   }
   // Kaderauflagen der Liga (unter Vertrag, nicht auf der Liste) – Hinweis, Prüfung am 1.9./1.2.
-  const st = domesticStatus(g);
+  const st = domesticStatus(g, c, ps.filter((p) => !c.playerIds.includes(p.id)));
   if (st.contractMax != null) counters.push({ key: 'contract', label: `${foreignLabel(year)} unter Vertrag`, value: `${st.contract} / ${st.contractMax}`, ok: st.contract <= st.contractMax });
   if (st.minNational != null) counters.push({ key: 'national', label: 'Einheimische unter Vertrag', value: `${st.national} / ${st.minNational}`, ok: st.national >= st.minNational });
   if (st.local) counters.push({ key: 'localSquad', label: 'Local Player (davon im Verein)', value: `${st.localAssoc}/${st.local[0]} (${st.localClub}/${st.local[1]})`, ok: st.localAssoc >= st.local[0] && st.localClub >= st.local[1] });
@@ -106,7 +147,7 @@ export function suggestLeagueList(g: Game): string[] {
   const c = me(g);
   // Abgestellte Jugendspieler (game/youthCall.ts) gehören nicht in den Vorschlag – sie sind über `calledIds` spielberechtigt.
   const sq = squadOf(g, c).filter((p) => !p.youthCall && !lacksWorkPermit(p, year)).sort((a, b) => b.overall - a.overall);
-  if (r.listMax == null && r.listForeign == null) return sq.map((p) => p.id);
+  if (r.listMax == null && r.listForeign == null) return [...sq.map((p) => p.id), ...youthForRules(g, sq, () => true)];
   const club = sq.filter((p) => !youngFree(g, p) && clubTrained(p, c)).length;
   const assoc = sq.filter((p) => !youngFree(g, p) && assocTrained(p)).length;
   const target = r.listMax == null ? Infinity : r.listMax - localMissing(club, assoc, r.listLocal);
@@ -127,7 +168,33 @@ export function suggestLeagueList(g: Game): string[] {
   }
   sq.filter(isGK).slice(2, 3).forEach(add);
   sq.forEach(add);
-  return pick.map((p) => p.id);
+  const youth = youthForRules(g, pick, (p) => { add(p); return pick.includes(p); });
+  return [...pick.filter((p) => !youth.includes(p.id)).map((p) => p.id), ...youth];
+}
+
+/** Jugendspieler, die fehlende Kaderauflagen füllen (erst im Verein Ausgebildete, dann lokal Ausgebildete,
+ *  dann Einheimische; je die Stärksten). `take` prüft Listengrenzen und meldet, ob der Spieler dazukam. */
+function youthForRules(g: Game, pros: Player[], take: (p: Player) => boolean): string[] {
+  const year = seasonYear(g);
+  const r = homeRules(year);
+  if (r.minNational == null && !r.local) return [];
+  const c = me(g);
+  const st = domesticStatus(g, c, []);
+  const pool = regYouthPool(g).map((x) => x.p).filter((p) => !lacksWorkPermit(p, year) && !pros.includes(p));
+  let nat = st.national, la = st.localAssoc, lc = st.localClub;
+  const [needA, needC] = st.local ?? [0, 0];
+  const out: string[] = [];
+  const use = (p: Player) => {
+    if (out.includes(p.id) || !take(p)) return;
+    out.push(p.id);
+    if (isNational(p, year)) nat++;
+    if (assocTrained(p)) la++;
+    if (clubTrained(p, c)) lc++;
+  };
+  for (const p of pool) { if (lc >= needC) break; if (clubTrained(p, c)) use(p); }
+  for (const p of pool) { if (la >= needA) break; if (assocTrained(p)) use(p); }
+  for (const p of pool) { if (nat >= (st.minNational ?? 0)) break; if (isNational(p, year)) use(p); }
+  return out;
 }
 
 /** Ist die Liga-Meldung bestätigt (von dir oder vom Trainerteam)? */
@@ -136,7 +203,9 @@ export const leagueConfirmed = (g: Game) => !!regState(g).league?.at;
 export function leagueRegistered(g: Game): string[] {
   const s = regState(g);
   const c = me(g);
-  const base = s.league?.at ? s.league.ids.filter((id) => c.playerIds.includes(id)) : suggestLeagueList(g);
+  // Gemeldete Jugendspieler zählen, sobald sie im Profikader stehen (abgestellt oder hochgezogen).
+  const base = (s.league?.at ? [...s.league.ids, ...(s.league.youth ?? []).filter((id) => !s.league!.ids.includes(id))] : suggestLeagueList(g))
+    .filter((id) => c.playerIds.includes(id));
   // Jugendspieler, die gerade bei den Profis aushelfen (game/youthCall.ts), sind als eigener Nachwuchs
   // für die Dauer der Abstellung spielberechtigt – ohne die gespeicherte Liste zu verändern.
   const called = calledIds(g).filter((id) => !base.includes(id));
@@ -198,17 +267,20 @@ export function setLeagueList(g: Game, ids: string[]): string | null {
   const o = leagueListOpen(g);
   if (!o.open) {
     const before = new Set(leagueRegistered(g));
-    const bad = ids.map((id) => g.players[id]).filter((p) => p && !before.has(p.id) && !ownYouth(g, p));
+    const bad = ids.map((id) => regPlayer(g, id)).filter((p): p is Player => !!p && !before.has(p.id) && !ownYouth(g, p));
     if (bad.length) return `${o.text} Nicht möglich: ${bad.map((p) => p.lastName).join(', ')}.`;
   }
   const s = regState(g);
-  s.league = { ids: [...ids], at: today(g), auto: false, seen: [...me(g).playerIds] };
+  s.league = { ...splitIds(g, ids), at: today(g), auto: false, seen: [...me(g).playerIds] };
   return null;
 }
 
 // ------------------------------------------------------------------ Gemeinsam (Popup)
 export function compList(g: Game, key: CompKey): string[] {
-  return key === 'league' ? leagueRegistered(g) : euroAList(g);
+  if (key !== 'league') return euroAList(g);
+  const s = regState(g);
+  const youth = (s.league?.at ? (s.league.youth ?? []) : suggestLeagueList(g)).filter((id) => inYouth(g, id) && !!regPlayer(g, id));
+  return [...leagueRegistered(g), ...youth];
 }
 export function compSuggest(g: Game, key: CompKey): string[] {
   return key === 'league' ? suggestLeagueList(g) : suggestEuroList(g);
@@ -260,6 +332,7 @@ export function compRuleTexts(g: Game, key: CompKey): string[] {
   if (r.workPermit) out.push(permitRuleText(r.permitRule));
   if (r.minNational != null || r.local || r.contractForeign != null) out.push('Kaderauflagen prüft die Liga nach jedem Wechselfenster (1.9. und 1.2.); Verstöße kosten eine Geldstrafe.');
   out.push('Nachmeldungen nur im Wechselfenster; eigene Nachwuchsspieler bis 21 jederzeit. Nicht Gemeldete sind in Liga, Pokal und Gipfelpokal nicht spielberechtigt.');
+  out.push('Jugendspieler ab dem Mindestalter der Profis und Spieler der zweiten Mannschaft lassen sich mitmelden: Sie zählen als Lizenzspieler für die Kaderauflagen und spielen bei den Profis, sobald du sie verfügbar machst oder hochziehst.');
   return out;
 }
 
@@ -304,9 +377,10 @@ export function regCompsDaily(g: Game, d: string): void {
   if (!c) return;
   const dl = compDeadline(g, 'league');
   if (!s.league?.at && dl && d >= dl) {
-    const ids = suggestLeagueList(g);
-    s.league = { ids, at: d, auto: true, seen: [...c.playerIds] };
-    coMessage(g, d, 'Kader für die Saison gemeldet', `Die Meldefrist für ${g.leagues?.playerDivision?.name ?? 'die Liga'} lief heute ab. Ich habe ${ids.length} Spieler nach meinem Vorschlag gemeldet.\nÄnderungen sind im Wechselfenster möglich: Kader › Kader, Box „Registrierung“.`);
+    const sp = splitIds(g, suggestLeagueList(g));
+    s.league = { ...sp, at: d, auto: true, seen: [...c.playerIds] };
+    const yt = sp.youth.length ? ` Dazu ${sp.youth.length} aus Jugend und zweiter Mannschaft für die Kaderauflagen.` : '';
+    coMessage(g, d, 'Kader für die Saison gemeldet', `Die Meldefrist für ${g.leagues?.playerDivision?.name ?? 'die Liga'} lief heute ab. Ich habe ${sp.ids.length} Spieler nach meinem Vorschlag gemeldet.${yt}\nÄnderungen sind im Wechselfenster möglich: Kader › Kader, Box „Registrierung“.`);
   } else if (s.league?.at) {
     const seen = new Set(s.league.seen ?? []);
     // Abgestellte Jugendspieler nicht dauerhaft nachmelden (spielberechtigt über `leagueRegistered`).

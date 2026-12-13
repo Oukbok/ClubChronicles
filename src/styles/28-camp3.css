@@ -179,6 +179,10 @@
 .cpd-price { position: absolute; top: 10px; right: 10px; z-index: 1; padding: 3px 9px; border-radius: var(--r-s, 4px); background: var(--camp-card-tag); color: var(--camp-card-ink); font: 600 14px var(--font-ui); }
 .cpw-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
 .cpw-card { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-l); }
+.cpw-card { background: transparent; text-align: left; font: inherit; color: inherit; cursor: default; }
+.cpw-card:disabled { opacity: 1; }
+.cpw-card.pick { cursor: pointer; }
+.cpw-card.pick:not(.on):hover { border-color: var(--navy); }
 .cpw-card.off { border-style: dashed; }
 .cpw-card.off .cpw-head, .cpw-card.off .cpw-sub, .cpw-card.off .cp-kicker { color: var(--text-4); }
 .cpw-head { font: 600 24px/1.15 var(--font-display); color: var(--text); }

@@ -81,18 +81,19 @@ function BookingCard({ g, s, b, onCancel, onPlan, blocked }: {
 }
 
 /** Kleine Karte je Fenster in der Box „Planen“: vorbei / frei / gebucht; das Ziel-Fenster Navy. */
-function WindowCard({ g, s, b, on }: { g: Game; s: CampSeason; b?: CampBooking; on: boolean }) {
+function WindowCard({ g, s, b, on, pickable, onPick }: { g: Game; s: CampSeason; b?: CampBooking; on: boolean; pickable: boolean; onPick: (s: CampSeason) => void }) {
   const w = campWindow(g, s);
   const past = g.calendar.currentDate > w.to;
   const d = b ? campDestination(b.destId) : undefined;
   const head = b ? (b.done ? 'Zurück' : 'Gebucht') : past ? 'Vorbei' : `${fmtDay(w.from)} – ${fmtDay(w.to)}`;
   const sub = b ? `${d?.name ?? b.destId} · ${fmtDay(b.start)} – ${fmtDay(b.end)}` : past ? 'In diesem Fenster gab es kein Lager.' : 'frei · noch kein Lager geplant';
   return (
-    <div className={`cpw-card ${on ? 'on' : ''} ${past && !b ? 'off' : ''}`} data-season={s}>
+    <button type="button" className={`cpw-card ${on ? 'on' : ''} ${past && !b ? 'off' : ''} ${pickable ? 'pick' : ''}`} data-season={s}
+      disabled={!pickable} aria-pressed={on} onClick={() => onPick(s)}>
       <span className="cp-kicker">{s === 'summer' ? 'Sommervorbereitung' : 'Winterpause'}</span>
       <span className="cpw-head">{head}</span>
       <span className="cpw-sub">{sub}</span>
-    </div>
+    </button>
   );
 }
 
@@ -127,8 +128,10 @@ export function TrainingCampView({ g, onChange }: { g: Game; onChange: () => voi
   const year = campYear(g.season, open[0] ?? aiSeason);
   const cancel = (id: string) => { setMsg(cancelCamp(g, id)); onChange(); };
 
-  // Fotokarten für das nächste offene Fenster ohne Buchung (Sponsor-Pflicht: nur das Pflichtziel).
-  const target = open[0];
+  // Fotokarten für das gewählte offene Fenster ohne Buchung (Standard: das nächste; Sponsor-Pflicht: nur das Pflichtziel).
+  // Wunsch Pascal 13.12.2026: auch die Winterpause schon im Sommer wählbar (Klick auf die Fensterkarte).
+  const [chosen, setChosen] = useState<CampSeason | null>(null);
+  const target = chosen && open.includes(chosen) ? chosen : open[0];
   const targetYear = target ? campYear(g.season, target) : year;
   const dests = target ? destinationsFor(target, targetYear, club.reputation, campObligation(g, club, target)).filter((x) => x.status.ok).map((x) => x.d).sort((a, b) => REGION_ORDER[target].indexOf(a.region) - REGION_ORDER[target].indexOf(b.region)) : [];
   const [pick, setPick] = useState<string | undefined>();
@@ -154,7 +157,8 @@ export function TrainingCampView({ g, onChange }: { g: Game; onChange: () => voi
 
       <DashBox title="Planen" info="trainingslager">
         <div className="cpw-cards">
-          {SEASONS.map((s) => <WindowCard key={s} g={g} s={s} b={bookings[s]} on={s === target} />)}
+          {SEASONS.map((s) => <WindowCard key={s} g={g} s={s} b={bookings[s]} on={s === target} pickable={open.includes(s) && open.length > 1}
+            onPick={(x) => { setChosen(x); setPick(undefined); setMsg(null); setShowBooked(false); }} />)}
         </div>
         <div className="cp-plan-box">
           <button className="b3 b3-xl b3-primary cp-plan-btn" disabled={!target} onClick={() => plan(picked)}>

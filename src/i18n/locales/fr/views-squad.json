@@ -505,5 +505,6 @@
  "Jetzt {0}. Ein höherer Kaderstatus ist eine Zusage (wird am Saisonende geprüft), einen niedrigeren legst du fest – wie er sie aufnimmt, hängt von Charakter, Glaubwürdigkeit und deiner Begründung ab.": "Actuellement {0}. Un statut supérieur est une promesse (vérifiée en fin de saison), un statut inférieur, c'est vous qui le fixez – sa réaction dépend de son caractère, de votre crédibilité et de votre justification.",
  "{0} Wähle die Begründung – er prüft, ob sie stimmt.": "{0} Choisissez la justification – il vérifie si elle est fondée.",
  "Ab sofort bist du {0}. {1}": "À partir de maintenant, tu es {0}. {1}",
- "Leistung": "Performance"
+ "Leistung": "Performance",
+"Jugendspieler ab dem Mindestalter der Profis und Spieler der zweiten Mannschaft lassen sich mitmelden: Sie zählen als Lizenzspieler für die Kaderauflagen und spielen bei den Profis, sobald du sie verfügbar machst oder hochziehst.": "Vous pouvez aussi inscrire des jeunes dès l’âge minimum de l’équipe première et des joueurs de la réserve : ils comptent comme joueurs licenciés pour les exigences d’effectif et jouent avec les pros dès que vous les rendez disponibles ou les promouvez."
 }

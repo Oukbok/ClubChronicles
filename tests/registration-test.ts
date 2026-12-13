@@ -7,6 +7,8 @@ import { resolveLineup } from '../src/engine/match/team';
 import { countsAsForeign, matchForeignCap, setEuroLists, setRegHome } from '../src/engine/registration';
 import { checkEuroList, domesticStatus, registrationBlocker, suggestEuroList } from '../src/game/registrationGame';
 import type { Player } from '../src/types';
+import { checkLeagueList, compList, regYouthPool, setLeagueList, suggestLeagueList } from '../src/game/registrationComps';
+import { regState } from '../src/game/registrationGame';
 import { runAbroadChecks } from './registration-abroad-checks';
 import { runPermitChecks } from './work-permit-checks';
 
@@ -46,6 +48,24 @@ ok(!!registrationBlocker(g, other), 'Verhandlung über weiteren Nicht-Europäer 
 (g as any).season = '2008/09';
 const st8 = domesticStatus(g);
 ok(st8.minNational === 12 && !!st8.local, `2008: Pflicht 12 Einheimische (${st8.national}) + Local Player (${st8.localAssoc}/${st8.localClub})`);
+// Jugend & zweite Mannschaft melden (Wunsch Pascal 13.12.2026): fehlen Einheimische, füllt der Vorschlag sie aus der Jugend.
+const natBefore = sq.map((p) => p.nationality);
+sq.forEach((p, i) => { if (i >= 8) p.nationality = 'FRA'; });
+const pool = regYouthPool(g);
+ok(pool.length > 0 && pool.every((x) => x.p.age >= 17), `Jugend meldbar: ${pool.length} Spieler ab 17`);
+const before = domesticStatus(g, me, []);
+const sug = suggestLeagueList(g);
+const youthIds = sug.filter((id) => !me.playerIds.includes(id));
+const after = checkLeagueList(g, sug);
+const natCnt = after.counters.find((c) => c.key === 'national');
+ok(before.national < 12 && youthIds.length > 0, `Vorschlag nimmt ${youthIds.length} Jugendspieler mit (vorher ${before.national} Einheimische)`);
+ok(!!natCnt?.ok || youthIds.length >= pool.filter((x) => x.p.nationality === 'GER').length, `Einheimische mit Jugend: ${natCnt?.value}`);
+const err = setLeagueList(g, sug);
+ok(!err && (regState(g).league?.youth ?? []).length === youthIds.length, `Gespeichert: ${regState(g).league?.youth?.length} Jugendspieler getrennt (${err ?? 'ok'})`);
+ok(domesticStatus(g).national === domesticStatus(g, me, youthIds.map((id) => g.youthPlayers[id])).national, 'Kaderauflagen zählen gemeldete Jugend');
+ok(compList(g, 'league').length === sug.length, 'Popup zeigt Profis + Jugend als gemeldet');
+sq.forEach((p, i) => { p.nationality = natBefore[i]; });
+delete (g as any).registration;
 (g as any).season = s1999;
 for (const i of [5, 6, 7]) sq[i].nationality = 'GER';
 other.nationality = 'GER';
