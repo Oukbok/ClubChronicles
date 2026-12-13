@@ -175,11 +175,11 @@ function clearing(acc: Acc, l: Lot, kind: PlotKind, t: number) {
     const left = Math.ceil((1 - t) * 3);
     for (let i = 0; i < left; i++) { const u = -w + 8 + i * ((2 * w - 30) / 3), hgt = (kind === 'wohnblock' ? 11 : 5) * (1 - t * 0.7); acc.box(kind === 'gewerbe' ? 'clad' : 'plaster', f, u, u + 11, d * 0.5, d * 0.5 + 9, 0, hgt); acc.box('siteNet', f, u - 0.3, u + 11.3, d * 0.5 - 0.3, d * 0.5 - 0.2, 0, hgt + 0.8); }
   }
-  // Bagger und Kipper
-  const bu = (hash(k + 77) * 2 - 1) * (w - 12), bv = d * (kind === 'wald' ? Math.min(0.9, t + 0.08) : 0.3);
-  acc.box('crane', f, bu - 1.5, bu + 1.5, bv - 2.2, bv + 2.2, 0.6, 2.6); acc.box('dark', f, bu - 1.7, bu + 1.7, bv - 2.6, bv + 2.6, 0, 0.7);
-  acc.beam('crane', world3(f, bu, bv + 1.5, 2.4), world3(f, bu, bv + 6, 5), 0.45); acc.beam('crane', world3(f, bu, bv + 6, 5), world3(f, bu, bv + 8.5, 1.2), 0.4);
-  acc.box('car', f, bu + 6, bu + 8.6, bv - 3, bv - 0.4, 0.9, 3); acc.box('scaffold', f, bu + 6, bu + 8.6, bv - 0.2, bv + 5, 0.9, 2.3); acc.box('dark', f, bu + 6.1, bu + 8.5, bv - 2.6, bv + 4.6, 0, 0.9);
+  // Bagger schwenkt, ein Kipper pendelt zur Straße, zwei Arbeiter (actors.ts)
+  const bu = (hash(k + 77) * 2 - 1) * (w - 14), bv = d * (kind === 'wald' ? Math.min(0.85, t + 0.08) : 0.3);
+  acc.actors.push({ kind: 'digger', a: world(f, bu, bv), b: world(f, bu, bv + 10), speed: 0, phase: hash(k + 78), tint: 'crane' });
+  acc.actors.push({ kind: 'truck', a: world(f, bu + 7, bv + 2), b: world(f, bu + 7, -5), speed: 3.2, phase: hash(k + 79), tint: 'car', pause: 0.22 });
+  for (let i = 0; i < 2; i++) acc.actors.push({ kind: 'person', a: world(f, bu - 6 - i * 3, bv - 4), b: world(f, bu - 12 + i * 9, bv + 9), speed: 1.1, phase: hash(k + 80 + i), tint: 'siteFence', pause: 0.3 });
   fenceRing(acc, l, 'siteFence', 2);
 }
 const world3 = (f: Frame, u: number, v: number, z: number): V => { const [x, y] = world(f, u, v); return [x, y, z]; };

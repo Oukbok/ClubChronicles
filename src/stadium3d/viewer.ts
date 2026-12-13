@@ -22,6 +22,7 @@ import { Surfaces, skyEnvironment, skyTexture } from './look';
 import type { BlockId } from '../types';
 import type { Object3D } from 'three';
 import { plotAt } from './neighbourhood';
+import { Actors } from './actors';
 import { BoxGeometry, Group } from 'three';
 
 export type { StadiumInput } from './build';
@@ -82,6 +83,8 @@ export interface ViewerOptions {
   /** Grafikstufe. `high` (Desktop mit Grafikkarte): einzelne Sitze, rundere Zuschauer, schärfere Oberflächen, weiche Schatten in
    *  Ecken und Fugen, Lichtschein am Abend. `low`: Rückfall für schwache Rechner. Fehlt: nach Grafikkarte und Einstellung. */
   quality?: 'high' | 'low';
+  /** Kleine Animationen (Training, Leute, Baustellen). Fehlt: an in der hohen Stufe, aus mit localStorage `fm_stadium_anim` = 0. */
+  animate?: boolean;
   onFrame?: () => void;
   onPick?: (t: Target | null, at: { clientX: number; clientY: number }) => void;
   onHover?: (t: Target | null) => void;
@@ -144,6 +147,9 @@ export class StadiumViewer {
     this.renderer.toneMappingExposure = 0.98;
     this.high = (this.opts.quality ?? this.autoQuality()) === 'high';
     this.canvas.dataset.quality = this.high ? 'high' : 'low';
+    let animOn = true;
+    try { animOn = localStorage.getItem('fm_stadium_anim') !== '0'; } catch { /* ohne Speicher */ }
+    this.animate = this.opts.animate ?? (this.high && animOn);
     this.surfaces = new Surfaces(this.renderer.capabilities.getMaxAnisotropy(), this.high ? 2 : 1, this.high ? ['seat', 'seatComfort', 'seatBusiness'] : []);
     this.skies = { day: skyTexture(false), night: skyTexture(true) };
     this.scene.background = this.skies.day;
@@ -200,10 +206,14 @@ export class StadiumViewer {
   /** Neues Stadion anzeigen (das alte wird freigegeben). */
   set(input: StadiumInput) {
     if (this.model) { this.scene.remove(this.model.group); this.model.dispose(); }
+    if (this.actors) { this.scene.remove(this.actors.group); this.actors.dispose(); this.actors = null; }
     const trackChanged = !this.field || this.model?.dim.track !== !!input.track;
     this.model = buildStadium({ ...input, detail: this.high ? 'high' : 'low' });
     this.surfaces.apply(this.model.mats);
     this.scene.add(this.model.group);
+    if (this.model.actors.length) { this.actors = new Actors(this.model.actors, this.model.mats); this.scene.add(this.actors.group); }
+    this.canvas.dataset.actors = String(this.model.actors.length);
+    this.loop();
     for (const m of this.variants.values()) m.dispose();
     this.variants.clear();
     this.applyMarks();
@@ -316,6 +326,23 @@ export class StadiumViewer {
     } catch { this.composer = null; /* ohne Nachbearbeitung weiter */ }
   }
 
+  /** Animationen laufen mit rund 25 Bildern je Sekunde, solange die Seite sichtbar ist und es Darsteller gibt. */
+  private loop() {
+    cancelAnimationFrame(this.anim);
+    if (!this.animate || !this.actors) return;
+    let last = 0;
+    const step = (now: number) => {
+      this.anim = requestAnimationFrame(step);
+      if (now - last < 38 || this.drag || !this.actors) return;
+      last = now;
+      this.actors.update(now / 1000);
+      this.draw(true);
+    };
+    this.anim = requestAnimationFrame(step);
+  }
+  private anim = 0; private actors: Actors | null = null; private animate = false;
+  /** Darsteller auf eine feste Zeit stellen und ein Bild zeichnen (Tests, Standbilder). */
+  poseAt(t: number) { this.actors?.update(t); this.render(); }
   private place() {
     const r = this.model?.radius ?? 120, dist = r * this.zoom;
     const ty = (this.model?.height ?? 10) * 0.25;
@@ -467,7 +494,8 @@ export class StadiumViewer {
   still(type = 'image/jpeg', quality = 0.9): string { this.draw(); return this.canvas.toDataURL(type, quality); }
 
   dispose() {
-    cancelAnimationFrame(this.raf); clearTimeout(this.idle);
+    cancelAnimationFrame(this.raf); cancelAnimationFrame(this.anim); clearTimeout(this.idle);
+    this.actors?.dispose();
     this.composer?.dispose();
     this.off.forEach((f) => f());
     this.model?.dispose();
