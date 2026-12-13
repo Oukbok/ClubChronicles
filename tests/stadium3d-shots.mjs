@@ -80,6 +80,8 @@ for (const [tag, o] of [
   ['2024_ger_tor', { year: 2024, cc: 'ger', heat: 40, set: { tifo: null }, goal: true }],
   ['2024_ger_nah', { year: 2024, cc: 'ger', heat: 60, set: { tifo: null }, goal: true, el: 0.12, zoom: 0.3, px: -70 }],
   ['1985_ita_nah', { year: 1985, cc: 'ita', heat: 80, sample: 'bowl', set: { tifo: null, flares: 14, smoke: 0.6 }, el: 0.14, zoom: 0.32, px: -70 }],
+  ['2005_ger_vorsaenger', { year: 2005, cc: 'ger', heat: 30, set: { tifo: null, capo: true, drums: 3 }, el: 0.12, zoom: 0.14, px: -50 }],
+  ['2005_ger_vorsaenger_seite', { year: 2005, cc: 'ger', heat: 30, set: { tifo: null, capo: true, drums: 3 }, az: 2.3, el: 0.2, zoom: 0.14, px: -55 }],
   ['2024_ger_weit', { year: 2024, cc: 'ger', heat: 75, set: { tifo: 'sheet', tifoPattern: 'halves' }, az: 0.9, el: 0.55, zoom: 2.0, px: 0 }],
 ]) {
   if (only && only !== 'fans') continue;

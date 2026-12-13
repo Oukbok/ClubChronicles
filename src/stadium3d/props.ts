@@ -17,6 +17,8 @@ export const MODELS = ['train', 'tram', 'bus', 'car', 'floodlight', 'gate', 'dug
 export type ModelName = (typeof MODELS)[number];
 /** Geladene Modelle; die Bauteile fragen hier nach, bevor sie ein `Prop` melden. Ohne DOM leer. */
 export const available = new Set<string>();
+/** Modelle ohne Farbtextur (Tripo-Formen): eigene Grundfarbe. */
+const TINT: Partial<Record<ModelName, string>> = { fanPodium: '#8d959c', fanDrum: '#e6e2d8', fanCapo: '#2c3542' };
 const templates = new Map<string, Object3D>();
 let loading: Promise<boolean> | null = null;
 
@@ -33,6 +35,8 @@ export function loadModels(base = 'assets/stadium3d/models/'): Promise<boolean> 
           m.castShadow = true; m.receiveShadow = true; m.raycast = () => {};
           const mat = m.material as MeshStandardMaterial;
           mat.metalness = Math.min(mat.metalness, 0.2); mat.roughness = Math.max(mat.roughness, 0.55);
+          const tint = TINT[name];
+          if (tint && !mat.map) mat.color.set(tint);
         });
         templates.set(name, g.scene); available.add(name);
         return true;

@@ -203,7 +203,7 @@ Keine echten Gruppen, keine Schrift, keine Wappen: alle Motive sind Farbfelder i
   = Torjubel (7 s voll, 5 s abklingen, Papier rieselt). Ohne Animation (einfache Stufe) steht alles in Ruhe.
 - **Grafikstufen:** einfach ohne Arme, halb so viele Fahnen, wenig Rauch, keine Lichter; hoch mit flackernden Punktlichtern an den Bengalos.
 - **Fertige Modelle** (Tripo3D, Konto Pascal, KI-erzeugt): `fanPodium` (Vorsänger-Podest), `fanCapo` (Fan mit Schal, steht auf dem Podest),
-  `fanDrum` (Trommel) über `props.ts`; fehlen sie, entfällt nur das. Rohdateien `C:\Legacy FC\stadium-assets\raw\fans\`.
+  `fanDrum` (Trommel) über `props.ts`, ohne Farbtextur (Tripo lieferte nur Formen) – Grundfarbe `TINT` in props.ts; aufbereitet mit `prep_model.py` (Podest 2,0 m, Trommel 0,75 m, Vorsänger 1,78 m groß, steht auf 0,9 m); Vorderseite nach der Aufbereitung entlang x, daher `PODIUM_TURN`/`CAPO_TURN`. Fehlen sie, entfällt nur das. Rohdateien `C:\Legacy FC\stadium-assets\raw\fans\`.
 - **Seite:** `views/club/StadiumView.tsx` reicht `fans` an `Stadium3D`, Knopf „Tor!“ (`.sv-goal`) neben „Spieltag“.
 - **Torszene:** dieselbe Rechnung nutzbar – `buildCrowd(…, anim)` + `buildFans(dim, blocks, profiles, figs, input, high)`, je Bild `tick`, beim Tor `celebrate`.
 - Tests: `npm run test:fandisplay` (Regeln je Epoche/Land, Bau in beiden Stufen, Torjubel), Bilder `node tests/stadium3d-shots.mjs <ordner> fans`.

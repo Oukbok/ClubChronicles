@@ -24,7 +24,8 @@ export function motifAt(m: Motif, u: number, v: number): 0 | 1 | 2 {
     case 'border': return u < 0.08 || u > 0.92 || v < 0.14 || v > 0.86 ? 1 : Math.abs(v - 0.5) < 0.09 ? 2 : 0;
     case 'ring': {
       const d = Math.hypot((u - 0.5) * 2, (v - 0.5) * 1.2);
-      return d < 0.36 ? 0 : d < 0.46 ? 2 : 1;
+      // Rundes Feld, senkrecht geteilt, mit weißem Rand – kein Abbild einer Landesflagge
+      return d < 0.36 ? (u < 0.5 ? 1 : 0) : d < 0.46 ? 2 : 0;
     }
   }
 }

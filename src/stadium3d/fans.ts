@@ -43,6 +43,8 @@ export interface FansModel {
   dispose(): void;
 }
 
+/** Drehung der fertigen Modelle (Vorderseite nach Aufbereitung entlang x): Podest mit der Leiter zum Feld, Vorsänger schaut zur Kurve. */
+const PODIUM_TURN = Math.PI / 2, CAPO_TURN = Math.PI / 2;
 const h1 = (a: number, b: number, c = 0) => { const x = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return x - Math.floor(x); };
 const o = new Object3D();
 const place = (f: Fig, lift: number, side = 0, fwd = 0) => {
@@ -221,20 +223,22 @@ export function buildFans(dim: Dim, blocks: StadiumBlock[], profiles: Record<str
 
   // --- Vorsänger auf dem Podest vor der Kurve, Trommeln vorne (fertige Modelle, nur wenn geladen) ------------------
   const props: Prop[] = [];
-  const mid = inp.fanBlocks[Math.floor(inp.fanBlocks.length / 2)] ?? inp.fanBlocks[0];
-  if (d.capo && mid && profiles[mid]?.tiers.length && available.has('fanPodium')) {
-    // zwischen zwei Blöcken der Kurve, wenn es zwei gibt; Blick zur Kurve (vom Feld weg)
-    const f = frameOf(dim, mid, inp.fanBlocks.length % 2 ? 0.5 : 0.02), rot = Math.atan2(f.nx, f.ny);
-    const p = pointAt(f, -2.2, 0);
-    props.push({ model: 'fanPodium', x: p[0], y: p[1], z: 0, rot });
-    if (available.has('fanCapo')) props.push({ model: 'fanCapo', x: p[0], y: p[1], z: 1.5, rot });
+  const used = inp.fanBlocks.filter((id) => profiles[id]?.tiers.length);
+  if (d.capo && used.length && available.has('fanPodium')) {
+    // Mitte der Kurve (Durchschnitt der Blockmitten), 2,2 m vor dem Zaun; Blick zur Kurve (vom Feld weg)
+    const fr = used.map((id) => frameOf(dim, id, 0.5)), n = fr.length;
+    const f = { x: fr.reduce((a, q) => a + q.x, 0) / n, y: fr.reduce((a, q) => a + q.y, 0) / n, nx: fr.reduce((a, q) => a + q.nx, 0) / n, ny: fr.reduce((a, q) => a + q.ny, 0) / n };
+    const len = Math.hypot(f.nx, f.ny) || 1; f.nx /= len; f.ny /= len;
+    const rot = Math.atan2(f.nx, f.ny), p = pointAt(f, -2.2, 0);
+    props.push({ model: 'fanPodium', x: p[0], y: p[1], z: 0, rot: rot + PODIUM_TURN });
+    if (available.has('fanCapo')) props.push({ model: 'fanCapo', x: p[0], y: p[1], z: 0.9, rot: rot + CAPO_TURN });
     counts.capo = 1;
   }
   if (d.drums && available.has('fanDrum')) {
     const front = homeFans.filter((f) => f.rf < 0.12);
     for (const f of spread(front, d.drums, 5)) {
       const cx = Math.cos(f.rot), cz = Math.sin(f.rot);
-      props.push({ model: 'fanDrum', x: f.x + cx * 0.5, y: f.y - cz * 0.5, z: f.z + (f.stand ? 0.55 : 0.2), rot: f.rot + Math.PI / 2 });
+      props.push({ model: 'fanDrum', x: f.x + cx * 0.55, y: f.y - cz * 0.55, z: f.z, rot: f.rot + Math.PI / 2 });
       counts.drums++;
     }
   }

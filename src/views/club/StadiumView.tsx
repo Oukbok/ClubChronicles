@@ -89,11 +89,14 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
   // Fans und Choreos (stadium3d/fans.ts): nach Epoche, Land, Fanszene und Rivalität mit dem nächsten Heimgegner
   const mdRate = Math.max(0.3, Math.min(1, st.averageAttendanceRate ?? 0.6));
   const mdFans = mdOn ? matchdayFans(g, mdRate) : null;
+  // Ohne festgelegte Fankurve (Kartenverkauf › Fans) steht die Kurve hinter dem Tor mit den meisten Stehplätzen
+  const standRows = (id: StandId) => standBlocks([id]).reduce((a, bid) => a + (site.blocks.find((b) => b.id === bid)?.tiers ?? []).reduce((x, t) => x + (t.seat === 'steh' ? t.rows * 2 : t.rows), 0), 0);
+  const fanHomes: StandId[] = homeStands(fanSt).length ? homeStands(fanSt) : ([(['tor1', 'tor2', 'gegen'] as StandId[]).filter((id) => standRows(id) > 0).sort((a, b) => standRows(b) - standRows(a))[0]].filter(Boolean) as StandId[]);
   const crowdOf = () => mdOn ? {
     rate: mdRate, home: primary, alt: secondary, away: mdFans?.away,
-    fanBlocks: standBlocks(homeStands(fanSt)), awayBlocks: fanSt.away ? standBlocks([fanSt.away]) : [],
+    fanBlocks: standBlocks(fanHomes), awayBlocks: fanSt.away ? standBlocks([fanSt.away]) : [],
   } : undefined;
-  const fansOn = mdOn && !!mdFans && homeStands(fanSt).length > 0 ? { display: mdFans.display, awayAlt: mdFans.awayAlt } : undefined;
+  const fansOn = mdOn && !!mdFans && fanHomes.length > 0 ? { display: mdFans.display, awayAlt: mdFans.awayAlt } : undefined;
   const [goal, setGoal] = useState(0);
   const nightOn = mdOn && levelOf(club.grounds, 'floodlight') > 0;
   const shown = planOn ? pd.design : site.blocks;
