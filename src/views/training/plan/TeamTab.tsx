@@ -18,7 +18,7 @@ import { yearOf } from '../../../engine/economy';
 import { Game } from '../../../game/state';
 import { effectiveWeek } from '../../../game/trainingWeek';
 import { blockFactorFn, skillForBlock } from '../../../game/trainerTeam';
-import { crowdMalus, proTrainingCount } from '../../../game/youthProTraining';
+import { crowdMalus, crowdMalusWord, proTrainingCount } from '../../../game/youthProTraining';
 import { templateName } from '../../../game/trainingSeason';
 import { DRILL_MAX, DRILL_STEP, hallDrillBonus, hallDrillSeason } from '../../../game/indoorRecords';
 import { DashBox, DashPage } from '../../../ui/DashPage';
@@ -33,7 +33,7 @@ import type { DaySlots, TrainingBlock } from '../../../types';
 import Select from '../../../ui/Select';
 import { clubMgmt } from '../../../game/clubMgmt';
 import { Steps, TrRows, oppName } from '../trainingKit';
-import { effSteps, effWord, riskWord } from '../TrainingDashboard';
+import { EFF_LEGEND, devWord, effSteps, effWord, riskWord } from '../TrainingDashboard';
 
 const SLOT_SHORT: Record<SlotKey, string> = { slot1: 'Vormittag', slot2: 'Nachmittag', extra: 'Abend' };
 const DAY_LONG = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
@@ -82,7 +82,8 @@ export function TeamTab({ g, refresh, onTab }: { g: Game; refresh: () => void; o
   const yt = proTrainingCount(g);
   const ytMalus = crowdMalus(yt.total);
   const clearWeek = () => { for (const d of plan.days) for (const k of SLOT_KEYS) d[k] = null; setCellSel(null); refresh(); };
-  const effects = EFFECT_GROUPS.map((gr) => ({ gr, v: fx.groups[gr.key] })).sort((a, b) => b.v - a.v).slice(0, 7);
+  // Feste Reihenfolge (Wunsch Pascal 13.12.2026): jede Zeile bleibt an ihrem Platz, man sieht, was wodurch steigt.
+  const effects = EFFECT_GROUPS.map((gr) => ({ gr, v: fx.groups[gr.key] }));
 
   // Gewähltes Feld (oder das erste belegte der Woche) für die Fotobühne.
   const lockOf = (di: number, sk: SlotKey) => infos[di]?.locks[sk] ?? null;
@@ -182,7 +183,7 @@ export function TeamTab({ g, refresh, onTab }: { g: Game; refresh: () => void; o
                   <span>{f.home ? 'Heimspiel' : 'Auswärtsspiel'}</span>
                 </div>,
               ] : SLOT_KEYS.map((sk) => slotCell(di, sk))),
-              <div key={`l${di}`} className="tr4-load"><Steps n={f ? 3 : loadSteps(l)} of={3} className="tr4-vsteps" /><span>{f ? 'Spiel' : loadLabel(l)}</span></div>,
+              <div key={`l${di}`} className="tr4-load"><Steps n={f ? 3 : loadSteps(l)} of={3} className={`tr4-vsteps ld${f ? 3 : loadSteps(l)}`} /><span>{f ? 'Spiel' : loadLabel(l)}</span></div>,
             ];
           })}
         </div>
@@ -241,19 +242,17 @@ export function TeamTab({ g, refresh, onTab }: { g: Game; refresh: () => void; o
         )}
       </DashBox>
 
-      <DashBox title="Wirkung der Woche" info="wochenwirkung" right="stark · mittel · gering" className="tr4-infobox">
+      <DashBox title="Wirkung der Woche" info="wochenwirkung" right={EFF_LEGEND} className="tr4-infobox">
         <div className="tr4-figs">
           <div><span>Fitness je Tag</span><b>{sgn(fx.fitnessPerDay).replace('.', ',')}</b></div>
           <div><span>Verletzungsrisiko</span><b>{riskWord(fx.injuryIndex)}</b></div>
-          <div><span>Entwicklung</span><b>{sgn(dev)} %</b></div>
+          <div><span>Entwicklung</span><b>{devWord(dev)}</b></div>
         </div>
-        <TrRows cols="minmax(0,1fr) minmax(0,1.5fr) 80px" rows={effects.map(({ gr, v }) => ({
+        <TrRows cols="minmax(0,1fr) minmax(0,1.5fr) 110px" rows={effects.map(({ gr, v }) => ({
           key: gr.key, cells: [gr.label, <Steps n={effSteps(v)} of={6} />, <span className="tr4-dim tr4-r">{effWord(v)}</span>],
         }))} />
         {yt.total > 0 && (
-          <div className="tr4-note"><b>Jugendspieler im Profitraining:</b> {yt.total}{yt.called ? ` (davon ${yt.called} verfügbar gemacht)` : ''} – {ytMalus
-            ? `Lernfaktor der Profis −${Math.round(ytMalus * 100)} % (mehr als 3 binden die Trainer).`
-            : 'ohne Abzug für die Profis (bis 3).'} <button type="button" className="tr4-link" onClick={() => onTab('youth')}>Ändern</button></div>
+          <div className="tr4-note"><b>Jugendspieler im Profitraining:</b> <span>{yt.total}</span>{yt.called ? <> <span>{`(davon ${yt.called} verfügbar gemacht)`}</span></> : null} · <span>Abzug Profis:</span> <span>{crowdMalusWord(ytMalus)}</span> <button type="button" className="tr4-link" onClick={() => onTab('youth')}>Ändern</button></div>
         )}
         {hallUnits > 0 && (
           <div className="tr4-note"><b>Hallentraining:</b> {hallUnits} Einheit{hallUnits === 1 ? '' : 'en'} – {hallOn

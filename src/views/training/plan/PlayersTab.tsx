@@ -27,6 +27,8 @@ import PosBadge from '../../../components/PosBadge';
 import Select from '../../../ui/Select';
 import { clubMgmt } from '../../../game/clubMgmt';
 import { attrLabel } from '../../../data/attrNames';
+import { focusKeys } from '../../../engine/attrTraining';
+import type { AttributeKey } from '../../../types';
 import { Steps, TrRows } from '../trainingKit';
 
 type Filter = PositionGroup | 'all' | 'target' | 'foerder';
@@ -49,6 +51,7 @@ export function PlayersTab({ g, refresh }: { g: Game; refresh: () => void }) {
   const training = all.filter((p) => p.positionSkill?.train);
   const squad = all.filter((p) => flt === 'all' || (flt === 'target' ? !!p.positionSkill?.train : flt === 'foerder' ? foerder.includes(p.id) : POSITION_GROUPS[p.naturalPosition] === flt)).sort(byPosition);
 
+  const setFocus = (p: Player, v: string) => { if (v) p.development.tF = v as AttributeKey; else delete p.development.tF; refresh(); };
   const setTarget = (p: Player, v: string) => { setTrainingPosition(p, v ? (v as Position) : null, today); refresh(); };
   const toggleFoerder = (id: string) => {
     setFoerder(g, foerder.includes(id) ? foerder.filter((x) => x !== id) : [...foerder, id]);
@@ -69,9 +72,9 @@ export function PlayersTab({ g, refresh }: { g: Game; refresh: () => void }) {
           {FILTERS.map((f) => <button key={f.id} type="button" className={`tr4-tab ${flt === f.id ? 'on' : ''}`} onClick={() => setFlt(f.id)}>{f.label}</button>)}
         </div>
         <div className="tr4-scroll">
-          <TrRows cols="96px minmax(0,1.6fr) 60px 70px 120px 150px minmax(0,1.3fr) 120px 80px 80px"
+          <TrRows cols="96px minmax(0,1.5fr) 56px 66px 120px 150px minmax(0,1.2fr) 110px minmax(0,0.8fr) 76px 76px"
             head={['Pos.', 'Spieler', <span className="tr4-r">Alter</span>, <span className="tr4-r">Stärke</span>, 'Potenzial',
-              <span>Förderung<InfoTip k="foerderspieler" /></span>, 'Trainingsziel', 'Fortschritt', 'Fitness', 'Frische']}
+              <span>Förderung<InfoTip k="foerderspieler" /></span>, 'Trainingsziel', 'Fortschritt', <span>Schwerpunkt<InfoTip k="trainingSchwerpunkt" /></span>, 'Fitness', 'Frische']}
             rows={squad.map((p) => {
               const t = p.positionSkill?.train ?? null;
               const isF = foerder.includes(p.id);
@@ -97,6 +100,7 @@ export function PlayersTab({ g, refresh }: { g: Game; refresh: () => void }) {
                     </span>
                   ),
                   t ? <Steps n={progress(p)} of={5} title={`Vertrautheit als ${POSITION_NAMES_DE[t]}: ${Math.round(skillOf(p, t))} – Training allein bis ${TRAIN_CAP}`} /> : <span className="tr4-dim">Wochenplan</span>,
+                  p.development.tF ? <b className="tr4-ell">{attrLabel(p.development.tF)}</b> : <span className="tr4-dim">–</span>,
                   <PlayerFitness p={p} showValue />,
                   <PlayerFreshness p={p} showValue />,
                 ],
@@ -125,6 +129,13 @@ export function PlayersTab({ g, refresh }: { g: Game; refresh: () => void }) {
                   </button>
                 );
               })}
+            </div>
+            <div className="tr4-focus">
+              <span className="tr4-sec">Schwerpunkt<InfoTip k="trainingSchwerpunkt" /></span>
+              <Select className="tr4-sel" value={cur.development.tF ?? ''} onChange={(v) => setFocus(cur, v)}>
+                <option value="">Kein Schwerpunkt</option>
+                {focusKeys(cur).map((k) => <option key={k} value={k}>{attrLabel(k)} ({Math.round(cur.attributes[k] ?? 0)})</option>)}
+              </Select>
             </div>
             <div className="tr4-note"><span>{`Training allein bringt die Vertrautheit bis ${TRAIN_CAP} („gut“), den Rest holt sich der Spieler mit Einsätzen.`}</span>{' '}
               {training.length > 0 && <span>{training.length === 1 ? 'Ein Spieler lernt gerade eine Zusatzposition.' : `${training.length} Spieler lernen gerade eine Zusatzposition.`}</span>}</div>

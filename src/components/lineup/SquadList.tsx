@@ -16,6 +16,7 @@ import { NatFlagTip } from '../competition/CountryFlag';
 import { viewCols, strengthCol, type Col, type SquadView } from './squadViews';
 import { PosTag } from '../PosBadge';
 import { fitProps, listFit } from './FitGlow';
+import { CaptainMark } from './CaptainMark';
 
 export interface ListRow { p: Player; pos: Position | null; slotId?: string; benchIndex?: number }
 
@@ -91,7 +92,7 @@ export default function SquadList({ xi, free = [], slotOrder = [], bench, reserv
         <td className="pl-c-player">
           <PlayerCell r={{ id: p.id, name: p.fullName, pos: p.naturalPosition, age: p.age, player: p }}
             sub={<><span className="sqv-subflag"><NatFlagTip nat={p.nationality} height={11} /></span>{p.shirtNumber ? <span className="lu-nr">{p.shirtNumber}</span> : null}{POSITION_NAMES_DE[p.naturalPosition] ?? p.naturalPosition}</>}
-            tag={<>{captainId === p.id && <span className="lu-cap" title="Kapitän">K</span>}<YouthCallTag p={p} short />{flag}</>} />
+            tag={<>{captainId === p.id && <CaptainMark />}<YouthCallTag p={p} short />{flag}</>} />
         </td>
         {vcols.map((c) => <td key={c.k} className={c.cls ?? ''}>{c.cell(r, { maxMin, strength })}</td>)}
       </tr>

@@ -252,6 +252,11 @@ export const INFO_TEXTS = {
     text: 'Feld anklicken: rechts erscheint die Einheit mit ihrer Wirkung. „Tauschen“ bzw. „Baustein wählen“ zeigt die Bausteine, ein Klick setzt einen ins Feld. Felder untereinander ziehen tauscht sie, Doppel- oder Rechtsklick leert ein Feld.',
     wiki: 'training-planner',
   },
+  trainingSchwerpunkt: {
+    title: 'Schwerpunkt',
+    text: 'Ein Wert, auf den der Spieler im Training besonders achtet. Er steigt deutlich schneller, die übrigen Werte zusammen um genau so viel langsamer – insgesamt lernt der Spieler nicht mehr, nur gezielter. Am Deckel eines Werts bringt der Schwerpunkt nichts mehr.',
+    wiki: 'training-planner',
+  },
   trainingsgruppen: {
     title: 'Trainingsgruppen',
     text: 'Dein Kader nach dem, wie er gerade trainiert: Torhüter, Förderspieler, Positionstraining, Angeschlagene (Fitness unter 50) und Verletzte. Alle außer den Verletzten folgen dem Wochenplan; die Gruppen ergeben sich von selbst.',
@@ -279,7 +284,7 @@ export const INFO_TEXTS = {
   },
   jugendProfitraining: {
     title: 'Jugendspieler im Profitraining',
-    text: 'Jugendspieler ab 15 trainieren mit den Profis mit, spielen aber weiter in ihrer Jugendmannschaft und sind bei den Profis nicht spielberechtigt (dafür „Verfügbar machen“ ab 17, ab 2020/21 ab 16). Lernreiz = Zuschlag auf ihre Jugendentwicklung, am größten, wenn die Profis etwas besser sind. Bis 3 Jugendspieler (mit abgestellten) ohne Folgen, je weiterem −2 % auf das Training der Profis, höchstens −8 %; höchstens 8 zugleich.',
+    text: 'Jugendspieler ab 15 trainieren mit den Profis mit, spielen aber weiter in ihrer Jugendmannschaft und sind bei den Profis nicht spielberechtigt (dafür „Verfügbar machen“ ab 17, ab 2020/21 ab 16). Alle Mittrainierenden entwickeln sich gleich viel schneller. Je mehr Jugendspieler (mit abgestellten) dabei sind, desto größer der Abzug am Training der Profis: erst Keiner, ab dem vierten Minimal, bis Deutlich; höchstens 8 zugleich.',
     wiki: 'youth-call-up',
   },
   foerderspieler: {
@@ -366,7 +371,7 @@ export const INFO_TEXTS = {
   },
   harmonie: {
     title: 'Harmonie',
-    text: 'Wie gut zwei Nachbarn in der Aufstellung zusammenpassen: Blind, Gut, Okay, Fremd oder Reibung. Meist sind es Okay oder Fremd. Gut und Blind gibt es nur nach vielen Spielen nebeneinander und wenn die beiden sich auch persönlich verstehen. Gute Harmonie stärkt beide Spieler um bis zu 3 %, Reibung schwächt sie.',
+    text: 'Wie gut zwei Nachbarn in der Aufstellung zusammenpassen: Blind, Gut, Okay, Fremd oder Reibung. Meist sind es Okay oder Fremd. Gut und Blind gibt es nach vielen Spielen nebeneinander, wenn die beiden sich auch persönlich verstehen – oder sofort, wenn zwei selten von Anfang an einen Draht zueinander haben. Gute Harmonie stärkt beide Spieler um bis zu 3 %, Reibung schwächt sie.',
     wiki: 'harmony',
   },
   harmonieReibung: {

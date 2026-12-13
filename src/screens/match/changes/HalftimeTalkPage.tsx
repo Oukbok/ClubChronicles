@@ -24,6 +24,7 @@ import { fmtGrade, gradeCls, gradeEarly } from '../board/LineupBoard';
 import { draftPlayers, draftStrength, playerSlot, type Draft } from './draft';
 import { PLAYER_TALKS, TALK_LABEL, TEAM_LABEL, TEAM_TALKS, UNIT_DAT, UNIT_LABEL, captainLine, talkMood, talkReactions, type ReactionRow } from './talkWords';
 import type { TalkOutcome } from './draft';
+import { CaptainMark } from '../../../components/lineup/CaptainMark';
 
 export type TalkTarget = { kind: 'team' } | { kind: 'unit'; u: TalkUnit } | { kind: 'player'; id: string };
 const UNITS: TalkUnit[] = ['att', 'mid', 'def'];
@@ -256,7 +257,7 @@ function TalkPitch({ sim, side, d, target, onTarget, unitOf, react }: {
                   <div className="lu-card">
                     <div className="lu-card-top">
                       <span className={`lu-card-pos ${posGroupClass(s.position)}`}>{s.position}</span>
-                      {t.captainId === m.id && <span className="lu-cap" title="Kapitän">K</span>}
+                      {t.captainId === m.id && <CaptainMark />}
                       <span className="lu-card-suit" style={{ color: vColor(st) }}>{st}</span>
                     </div>
                     <FaceThumb p={m.p} size={40} className="lu-card-head" />

@@ -36,7 +36,11 @@ const de = (n: number) => sgn(n).replace('.', ',');
 export const riskWord = (ix: number) => (ix < 0.6 ? 'gering' : ix < 1.3 ? 'normal' : ix < 2.2 ? 'erhöht' : 'hoch');
 /** Wirkung einer Gruppe als 0–6 Kästchen und Wort. */
 export const effSteps = (v: number) => Math.max(0, Math.min(6, Math.round(v / 0.75)));
-export const effWord = (v: number) => (v < 0.3 ? '–' : v < 2 ? 'gering' : v < 4.5 ? 'mittel' : 'stark');
+/** Wirkung je Bereich als Wort (Wunsch Pascal: „mittel“ = drittbeste Stufe). */
+export const effWord = (v: number) => (v < 0.3 ? '–' : v < 1.5 ? 'gering' : v < 3 ? 'mittel' : v < 4.5 ? 'stark' : 'sehr stark');
+export const EFF_LEGEND = 'sehr stark · stark · mittel · gering';
+/** Entwicklung durch den Trainingsumfang als Wort statt Prozent (Wunsch Pascal 13.12.2026). */
+export const devWord = (pct: number) => (pct >= 4 ? 'stark' : pct >= 1 ? 'gut' : pct >= -2 ? 'ok' : pct >= -6 ? 'schlecht' : 'sehr schlecht');
 
 export function TrainingDashboard({ g, onGoto }: { g: Game; onGoto: (s: Screen) => void }) {
   const today = g.calendar.currentDate;
@@ -84,7 +88,7 @@ export function TrainingDashboard({ g, onGoto }: { g: Game; onGoto: (s: Screen) 
           cap={`Diese Woche · ${fmtDateShort(monday).dmy.slice(0, 6)}–${fmtDateShort(infos[6].date).dmy}`} title={head}>
           <div className="pk-figs">
             <PhotoFigure label="Fitness je Tag" value={de(fx.fitnessPerDay)} />
-            <PhotoFigure label="Entwicklung" value={`${sgn(dev)} %`} sub="durch den Umfang" />
+            <PhotoFigure label="Entwicklung" value={devWord(dev)} sub="durch den Umfang" />
             <PhotoFigure label="Verletzungsrisiko" value={riskWord(fx.injuryIndex)} />
             <PhotoFigure label="Philosophie" value={FOCUS_LABEL[focus[phase] ?? 'balance']} sub={PHASE_NAME[phase]} />
           </div>
@@ -103,11 +107,11 @@ export function TrainingDashboard({ g, onGoto }: { g: Game; onGoto: (s: Screen) 
         </PhotoStage>
       </DashBox>
 
-      <DashBox title="Wochenwirkung" info="wochenwirkung" onTitle={() => onGoto('training')} right="stark · mittel · gering">
-        <TrRows cols="minmax(0,1fr) minmax(0,1.6fr) 80px" rows={effects.map(({ gr, v }) => ({
+      <DashBox title="Wochenwirkung" info="wochenwirkung" onTitle={() => onGoto('training')} right={EFF_LEGEND}>
+        <TrRows cols="minmax(0,1fr) minmax(0,1.6fr) 110px" rows={effects.map(({ gr, v }) => ({
           key: gr.key, cells: [gr.label, <Steps n={effSteps(v)} of={6} />, <span className="tr4-dim tr4-r">{effWord(v)}</span>],
         }))} />
-        <div className="tr4-note">Entwicklung durch den Trainingsumfang: {sgn(dev)} %.</div>
+        <div className="tr4-note"><span>Entwicklung durch den Trainingsumfang:</span> <span>{devWord(dev)}</span></div>
       </DashBox>
 
       <DashBox title="Belastung" onTitle={() => onGoto('squad')} right={`${injured.length} verletzt`}>

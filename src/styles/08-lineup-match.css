@@ -9,9 +9,11 @@
 .lu-num { font-variant-numeric: tabular-nums; }
 .lu-strong { font-weight: 800; }
 .lu-cap {
-  display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 6px;
-  border-radius: var(--r-m); background: var(--accent); color: var(--accent-ink); font-size: var(--fs-s); font-weight: 800; vertical-align: 1px;
+  /* Kapitänsbinde (components/lineup/CaptainMark.tsx): gefüllte Binde in Vereinsfarbe, ohne Fläche dahinter */
+  display: inline-flex; align-items: center; justify-content: center; flex: none; width: 21px; height: 21px; margin-left: 6px;
+  color: var(--accent-fg); vertical-align: -4px;
 }
+.lu-cap > svg { display: block; width: 100%; height: 100%; }
 .lu-flag { margin-left: 8px; font-size: var(--fs-s); font-weight: 700; }
 .lu-flag.red { color: var(--red); }
 .lu-warn-n { color: var(--orange); }
@@ -131,7 +133,7 @@
 .lu-card.out { opacity: .55; }
 .lu-card.empty { border-style: dashed; background: rgba(var(--bg-rgb), .45); }
 .lu-card-top { display: flex; align-items: center; gap: 4px; font-size: var(--fs-s); line-height: 1.1; }
-.lu-card-top .lu-cap { width: 15px; height: 15px; font-size: 10px; margin-left: 2px; }
+.lu-card-top .lu-cap { width: 19px; height: 19px; margin-left: 2px; }
 .lu-card-pos { font-weight: 800; letter-spacing: .4px; color: var(--text-2); }
 .lu-card-suit { margin-left: auto; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); min-width: 26px; padding: 1px 4px; border-radius: var(--r-m); text-align: center; }
 /* Farbe = Vertrautheit mit der Position (Wunsch Pascal) */

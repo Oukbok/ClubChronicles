@@ -1184,9 +1184,9 @@ Im Datensatz-Editor sind alle Länder – auch Deutschland – gleich bearbeitba
     keywords: ['training', 'trainingsplan', 'wochenplan', 'baustein', 'block', 'einheit', 'ziehen', 'vorlage', 'spieltag', 'regeneration', 'anreise', 'videoanalyse', 'pressing', 'athletik', 'hallentraining'],
     body: `## Trainingsplan
 Unter **Training › Trainingsplan** legst du die Trainingswoche fest: **7 Tage** mit je **drei Feldern** – **Vormittag**, **Nachmittag** und **Abend / Zusatz** (die Zusatzeinheit belastet ×1,3, bringt aber auch etwas mehr Lernreiz). Die Seite hat fünf Reiter:
-- **Mannschaftstraining:** die Woche in **Zeilen** (je Tag Vormittag, Nachmittag, Abend) mit einem Feld je Einheit; Spieltage erscheinen als dunkle Zeile mit dem Gegner, rechts die **Belastung** je Tag als Kästchen. Rechts oben das **gewählte Feld** als Foto mit Beschreibung, Leitung im Trainerteam, Intensität (Kästchen), Belastung und dem Bereich, auf den der Baustein am stärksten wirkt; darunter die **Wirkung der Woche** (Fitness je Tag, Verletzungsrisiko, Entwicklung, Schwerpunkte als Kästchen).
-- **Individuelle Spieler:** der Kader als Liste mit **Förderung**, **Trainingsziel** – Mannschaftstraining oder eine **Zusatzposition** (Positionstraining) – und **Fortschritt** (fünf Kästchen bis zur Trainingsgrenze 85), dazu Fitness und Frische. Ein Klick auf eine Zeile zeigt den Spieler rechts groß; darunter wählst du sein Ziel aus seinen besten Positionen. Höchstens drei **Förderspieler**.
-- **Jugendspieler:** links, wer aus der Jugend bei den Profis trainiert, und die Wirkung (Lernreiz, Abzug am Profitraining); rechts alle Kandidaten ab 15 Jahren mit „Mittrainieren“.
+- **Mannschaftstraining:** die Woche in **Zeilen** (je Tag Vormittag, Nachmittag, Abend) mit einem Feld je Einheit; Spieltage erscheinen als dunkle Zeile mit dem Gegner, rechts die **Belastung** je Tag als Kästchen. Rechts oben das **gewählte Feld** als Foto mit Beschreibung, Leitung im Trainerteam, Intensität (Kästchen), Belastung und dem Bereich, auf den der Baustein am stärksten wirkt; darunter die **Wirkung der Woche** (Fitness je Tag, Verletzungsrisiko, Entwicklung als Wort von „sehr schlecht“ bis „stark“, Bereiche als Kästchen von „gering“ über „mittel“ bis „sehr stark“).
+- **Individuelle Spieler:** der Kader als Liste mit **Förderung**, **Trainingsziel** – Mannschaftstraining oder eine **Zusatzposition** (Positionstraining) – und **Fortschritt** (fünf Kästchen bis zur Trainingsgrenze 85), dazu Fitness und Frische. Ein Klick auf eine Zeile zeigt den Spieler rechts groß; darunter wählst du sein Ziel aus seinen besten Positionen und einen **Schwerpunkt**: Ein gewählter Wert steigt deutlich schneller, alle übrigen Werte zusammen um genau so viel langsamer – der Spieler lernt nicht mehr, nur gezielter. Höchstens drei **Förderspieler**.
+- **Jugendspieler:** links, wer aus der Jugend bei den Profis trainiert, und die Wirkung (alle lernen gleich viel schneller; der **Abzug Profis** als Wort: bis zum dritten „Keiner“, ab dem vierten „Minimal“); rechts alle Kandidaten ab 15 Jahren mit „Mittrainieren“.
 - **Trainingsgruppen:** dein Kader nach dem, wie er gerade trainiert: Feldspieler, Torhüter, Förderspieler, Positionstraining, **Angeschlagen** (Fitness unter 50 – doppeltes Verletzungsrisiko bei harten Einheiten) und Verletzte (trainieren nicht). Die Gruppen ergeben sich von selbst; daneben, wie gut dein Trainerteam jedes Fach anleitet.
 - **Langfristig:** der **Saisonverlauf** Woche für Woche bis zum 30. Juni – mit den echten Spielterminen, Einheiten, Fitness je Tag, Risiko, Schwerpunkt, Trainingslagern und Winterpause. Wähle eine Woche und eine Vorlage: **ab diesem Montag lädt der Trainerstab die Vorlage** in deinen Wochenplan (die laufende Woche sofort). Darunter die **Philosophie** je Saisonabschnitt.
 
@@ -3323,11 +3323,12 @@ Jugendspieler ab **15 Jahren** können bei den Profis **mittrainieren, ohne spie
 **Mit den Profis trainieren** (unter dem Mindestalter, 1/2/4 Wochen) oder **Dauerhaft mit den Profis trainieren** (bis du es
 beendest) – bzw. in **Training › Trainingsplan › Jugendspieler**. Sie bleiben in ihrer Jugendmannschaft und spielen dort weiter,
 stehen nicht in der Aufstellung der Profis und tragen in Jugend und Training die Marke **Profitraining**.
-- **Zuschlag** auf die Jugendentwicklung: etwas kleiner als bei „Verfügbar machen“ (keine Spielpraxis); am meisten, wenn die
-  Profis etwas besser sind, sehr junge und weit schwächere Spieler lernen kaum mit. Gemessen über 8 Wochen: etwa **+6 %** mehr
-  Attributpunkte bei Talenten zwischen 15 und 18. Die altersgemäße Reife-Grenze bleibt – schneller hin, nicht höher hinaus.
-- **Zu viele Jugendspieler** bremsen das Training der Profis: bis **3** (mittrainierende und abgestellte zusammen) ohne Folgen,
-  je weiterem **−2 %**, höchstens **−8 %** (Trainingsplan „Entwicklung“, Begründung in den Bewertungsrunden).
+- **Zuschlag** auf die Jugendentwicklung: etwas kleiner als bei „Verfügbar machen“ (keine Spielpraxis) und für **alle gleich** –
+  ganz gleich, wie weit ein Talent noch von den Profis entfernt ist. Die altersgemäße Reife-Grenze bleibt – schneller hin,
+  nicht höher hinaus.
+- **Zu viele Jugendspieler** bremsen das Training der Profis. Die Seite zeigt den **Abzug Profis** als Wort: bis zum dritten
+  Jugendspieler (mittrainierende und abgestellte zusammen) **Keiner**, ab dem vierten **Minimal**, dann **Gering**,
+  **Spürbar** und höchstens **Deutlich** (Begründung in den Bewertungsrunden).
 - Höchstens **8** Jugendspieler zugleich im Profitraining (inkl. abgestellter).
 
 ## Computer-Vereine
