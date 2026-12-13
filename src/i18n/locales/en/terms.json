@@ -206,7 +206,7 @@
 "Nationenliga-Sieger":"Nations League winners",
 "Olympiasieger":"Olympic champions",
 "Golfpokalsieger":"Gulf Cup winners",
-"Südostasienmeister":"Southeast Asian champions",
+"Südostasienmeister":"South-East Asian champions",
 "Ostasienmeister":"East Asian champions",
 "Junioren-Weltmeister":"Youth world champions",
 "Weiterkommen":"Progression",
@@ -899,5 +899,17 @@
 "dann {0}":"then {0}",
 "Zwischenrunde in {0} Gruppen à {1}, dann {2}":"second round in {0} groups of {1}, then {2}",
 "Duell der Kontinentalmeister {0}":"Clash of the continental champions {0}",
-"Turnier der Kontinentalmeister {0}":"Tournament of continental champions {0}"
+"Turnier der Kontinentalmeister {0}":"Tournament of continental champions {0}",
+"Aufstiegsspiele der Meister der {0} (Hin/Rück, gelost)":"Promotion play-offs of the {0} champions (home and away, drawn)",
+"{0}. der Staffeln der {1}":"place {0} in the {1} groups",
+"{0}. der {1}":"place {0} in the {1}",
+"Plätze {0}–{1} der {2}":"places {0}–{1} of the {2}",
+"bei Punktgleichheit {0}.":"if level on points {0}.",
+"bei Punktgleichheit {0}":"if level on points {0}",
+"gegen":"v",
+"(Hin/Rück)":"(home and away)",
+"{0}. gegen {1}":"place {0} v {1}",
+"{0}. gegen Sieger {1}":"place {0} v winner of {1}",
+"Europa-Trophäe":"Europa Trophy",
+"Südostasienmeisterschaft":"South-East Asian Championship"
 }
