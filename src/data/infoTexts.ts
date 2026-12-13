@@ -1091,6 +1091,11 @@ export const INFO_TEXTS = {
     text: 'Rund um dein Stadion liegen 28 Grundstücke. Kaufen kannst du nur Land, das an die Ringstraße oder an eigenes Land grenzt. Nach dem Kauf wird geräumt; erst danach zählt die Fläche zum bebaubaren Gelände. Wald bleibt stehen, bis du die Rodung beauftragst. Grundstücke, die nicht zum Verkauf stehen, kosten die Hälfte mehr. Jedes weitere Grundstück wird etwas teurer, ein großes Stadion und ein bekannter Verein treiben die Preise.',
     wiki: 'stadium-blocks',
   },
+  gelaendeMoeglich: {
+    title: 'Was hier Platz hätte',
+    text: 'Die Liste zeigt für jede Einrichtung, bis zu welcher Stufe sie allein auf die freien Parzellen dieses Grundstücks passt. Größere Stufen brauchen mehr Fläche; eine Einrichtung kann sich auch über mehrere benachbarte Grundstücke erstrecken. Gebaut wird weiter über die Einrichtung selbst, das Grundstück liefert nur die Fläche.',
+    wiki: 'stadium-blocks',
+  },
   stadionVeranstaltungen: {
     title: 'Veranstaltungen',
     text: 'In der Sommerpause kannst du das Stadion vermieten. Ein Leichtathletik-Sportfest braucht eine Laufbahn und bringt eine kleine Miete. Konzerte gibt es ab 1978 und ab 20.000 Plätzen: erst ein Abend je Sommer, ab 1990 zwei, ab 2005 drei. Sie bringen viel Miete, kosten aber neuen Rollrasen, und die Fanstimmung sinkt um einen Punkt. Abgerechnet wird einmal im Jahr im Juli. Während eines Umbaus fällt der Sommer aus.',

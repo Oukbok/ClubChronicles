@@ -26,6 +26,10 @@ for (const anim of ['1', '0']) {
   const f1 = Number(await cv.getAttribute('data-frames'));
   console.log(`Animation ${anim === '1' ? 'an' : 'aus'}: ${actors} Darsteller, ${f1 - f0} Bilder in 15 s`);
   if (!actors) errors.push('Keine Darsteller im Modell');
+  // fertige Modelle (props.ts) werden im Spiel nachgeladen und aufgestellt
+  const props = Number(await cv.getAttribute('data-props'));
+  console.log(`Fertige Modelle aufgestellt: ${props}`);
+  if (!props) errors.push('Keine fertigen Modelle im Stadion (assets/stadium3d/models/)');
   if (anim === '1' && f1 - f0 < 2) errors.push('Animation läuft nicht');
   if (anim === '0' && f1 - f0 > 1) errors.push('Animation läuft trotz Abschaltung');
   await page.close();

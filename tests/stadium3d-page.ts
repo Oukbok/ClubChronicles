@@ -1,5 +1,6 @@
 // Testseite für tests/stadium3d-shots.mjs: zeigt Beispielstadien in der 3D-Ansicht (ohne Spiel).
 import type { BlockId, RoofType, SeatType, StadiumBlock } from '../src/types';
+import { loadModels } from '../src/stadium3d/props';
 import { rebuildBlocks } from '../src/engine/stadiumStandard';
 import { StadiumViewer, stadiumStill } from '../src/stadium3d/viewer';
 import { buyPlot, emptyLand, grantLand, landMapOf, orderClearing } from '../src/engine/landMap';
@@ -184,4 +185,8 @@ w.showSite = (progress: number, az = 2.3, el = 0.55, zoom = 2.4) => {
 w.screenOf = (t: { block?: string; venue?: string }) => viewer?.screenOf(t as never) ?? null;
 w.pick = (x: number, y: number) => viewer?.pick(x, y) ?? null;
 w.still = (name: string) => stadiumStill(SAMPLES[name], 640, 360).length;
+// fertige Modelle (props.ts) vor dem ersten Bild laden; die Testseite liefert sie unter /models/
+w.models = await loadModels('models/').catch(() => false);
 w.ready = true;
+// Kamera frei setzen (Nahaufnahmen der fertigen Modelle)
+w.cam = (az: number, el: number, zoom: number, px = 0, pz = 0) => { if (!viewer) return 0; viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz; viewer.still(); return 1; };

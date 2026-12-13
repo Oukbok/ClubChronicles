@@ -341,3 +341,9 @@ Liste der API-Namen: `node scripts/run-ts.mjs scripts/steam-achievements.ts` (28
 - Prompt: Projektordner `bilder/vereinsfarben/prompt-vereinsfarben.md`.
 - **Vorhanden** (13.12.2026): alle 768, WebP 1200×800 (3:2). Verzeichnis `PHOTO_INDEX.club` (`node scripts/photo-index.mjs`), Zuordnung `src/data/clubPhotos.ts`: Haupt-/Zweitfarbe → Farbfamilie (HSL-Regeln), genaues Paar oder Paar der Hauptfarbe (Weiß-Rot → white-black, Navy-Weiß → blue-white). Bei 4.325 Vereinen (Start 2025) haben 84 % ihr genaues Paar.
 - Einsatz: `photoFor` (ui/photo/PhotoKit.tsx) nimmt für die Pressemotive fans/torjubel/zweikampf/training/nachwuchs/stadion/pressekonferenz das Foto in den Farben des eigenen Vereins (in der Ansicht Nationalteam keins; Spielerprofil-Reiter in den Farben des Spielervereins; Nationenturniere nie), Motiv `shop` über `club: ['shop']` (Fanartikel-Anlage, Merchandising-Kampagne), `youth` auch für das Jugendinternat. Dazu das Fanbild in Aufstellung › Spielplan (ohne Farbschleier) und die Bühne der Pressekonferenz (`press`). Test `npm run test:clubphotos`.
+
+## Stadion in 3D – fertige Modelle (12/2026)
+Ordner `images/stadium3d/models/` (GLB, Boden auf Höhe 0, lange Seite entlang y; Aufbereitung `scripts/stadium3d/prep_model.py`):
+`train.glb` (Triebwagen 17,5 m), `tram.glb` (12,5 m), `bus.glb` (9,6 m), `car.glb` (4,2 m), `floodlight.glb` (Mast 31,6 m),
+`gate.glb` (Eingang 16 m), `dugout.glb` (Trainerbank 6 m). Ersatz ohne Datei: die gerechneten Fassungen in `src/stadium3d/`.
+Wünsche: Anzeigetafel, Kiosk, Bagger und Laubbaum in besserer Fassung (ohne dünne, durchsichtige Teile).

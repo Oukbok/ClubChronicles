@@ -61,3 +61,8 @@ Test: `npm run test:land` (`tests/land-test.ts`).
 ## Folgende Etappen
 
 3b Umfeld-Module (Parkplätze, Museum, Hotel …) auf die Grundstücke · 4 Verkehr (Bus, Straßenbahn, U-Bahn, Regionalbahnhof) · 5 Animationen · 6 Menü zusammenlegen, alte Ansicht entfernen.
+
+## Nachträge 13.12.2026
+- **Verkehr in einer Richtung** (Wunsch Pascal): `Actor.oneWay` (+ `stop`, `pause`) fährt von a nach b und beginnt wieder bei a (`actors.ts` `oneWay`). `transit.ts`: Rechtsverkehr, Busspur an der Haltebucht −u mit Halt, Gegenspur +u; je Gleis eine Richtung für Straßenbahn und Zug; `stopPhase` stellt haltende Wagen zur Zeit 0 an ihren Halt.
+- **Bälle nur zwischen zwei Spielern**: `campus.ts` `drill` stellt je Ball ein Paar auf, das sich anschaut (zwei flache Pässe, ein hoher Ball).
+- **Hier könnte stehen** (`PlotPanel.tsx`): je Einrichtung aus `INFRA_AREA` die höchste Stufe, die auf die freien Parzellen des Grundstücks passt; Erklärung `gelaendeMoeglich`.
