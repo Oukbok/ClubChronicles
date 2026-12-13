@@ -4,6 +4,7 @@
 // Spielfeld der Aufstellung um 90° gedreht mit jeder Feldposition, der Torwart getrennt
 // daneben; Reiter „Fähigkeit“ = Schwerpunkt-Wert, gruppiert. Position (positionSkill.train)
 // und Fähigkeit (development.tF) sind zwei getrennte Ziele und lassen sich kombinieren.
+// Ein Klick wählt nur aus (gestrichelt), erst „Ziel trainieren“ startet das Ziel (Wunsch Pascal 13.12.2026).
 // =============================================================================
 import { useState, type CSSProperties } from 'react';
 import Icon from '../../../components/Icon';
@@ -37,18 +38,25 @@ export function TargetBox({ p, trainingCount, onPos, onFocus, onStopAll }: {
   const setTab = (t: Tab) => { lastTab = t; setTabState(t); };
   const train = p.positionSkill?.train;
   const focus = p.development.tF;
+  // Auswahl vor dem Bestätigen; Box wird je Spieler neu angelegt (key in PlayersTab).
+  const [pickPos, setPickPos] = useState<Position>(train ?? p.naturalPosition);
+  const [pickSk, setPickSk] = useState<AttributeKey | undefined>(focus);
   const chip = (pos: Position) => {
     const nat = pos === p.naturalPosition;
     const tier = skillTier(skillOf(p, pos));
     const on = nat ? !train : train === pos;
+    const pick = pickPos === pos && !on;
     return (
-      <button type="button" key={pos} className={`tz-chip ${on ? 'on' : ''} ${nat ? 'nat' : ''}`} disabled={!!p.injury}
-        title={`${POSITION_NAMES_DE[pos]} · ${nat ? 'Stammposition' : TIER_DE[tier]}`} onClick={() => onPos(nat ? '' : pos)}>
+      <button type="button" key={pos} className={`tz-chip ${on ? 'on' : ''} ${pick ? 'pick' : ''} ${nat ? 'nat' : ''}`} disabled={!!p.injury}
+        title={`${POSITION_NAMES_DE[pos]} · ${nat ? 'Stammposition' : TIER_DE[tier]}`} onClick={() => setPickPos(pos)}>
         <b>{pos}</b><Steps n={TIER_STEPS[tier]} of={4} className="tz-k" />
       </button>
     );
   };
-  const cur = train ?? p.naturalPosition;
+  const cur = pickPos;
+  const posIsCur = (train ?? p.naturalPosition) === pickPos;
+  const skIsCur = !pickSk || pickSk === focus;
+  const start = () => (tab === 'pos' ? onPos(pickPos === p.naturalPosition ? '' : pickPos) : pickSk && onFocus(pickSk));
   const curTier = skillTier(skillOf(p, cur));
 
   return (
@@ -75,7 +83,7 @@ export function TargetBox({ p, trainingCount, onPos, onFocus, onStopAll }: {
             <div key={grp.id}>
               <span className="tr4-sec">{grp.label}</span>
               {grp.keys.map((k) => (
-                <button type="button" key={k} className={`tz-sk ${focus === k ? 'on' : ''}`} onClick={() => onFocus(focus === k ? '' : k)}>
+                <button type="button" key={k} className={`tz-sk ${focus === k ? 'on' : ''} ${pickSk === k && focus !== k ? 'pick' : ''}`} onClick={() => setPickSk(k)}>
                   <span>{attrLabel(k)}</span><b>{Math.round(p.attributes[k] ?? 0)}</b>
                 </button>
               ))}
@@ -87,11 +95,12 @@ export function TargetBox({ p, trainingCount, onPos, onFocus, onStopAll }: {
       <div className="tr4-note tz-info">
         {tab === 'pos'
           ? <><b>{POSITION_NAMES_DE[cur]}</b> <Steps n={TIER_STEPS[curTier]} of={4} className="tz-k" /> <span>{cur === p.naturalPosition ? 'Stammposition – Mannschaftstraining nach dem Wochenplan.' : `Training allein bringt die Vertrautheit bis ${TRAIN_CAP} („gut“), den Rest holt sich der Spieler mit Einsätzen.`}</span> <InfoTip k="positionstraining" /></>
-          : <><span>{focus ? '' : 'Wähle einen Wert.'}</span>{focus && <b>{attrLabel(focus)}</b>} <span>Der gewählte Wert steigt deutlich schneller, alle übrigen zusammen um genau so viel langsamer.</span> <InfoTip k="trainingSchwerpunkt" /></>}
+          : <><span>{pickSk ? '' : 'Wähle einen Wert.'}</span>{pickSk && <b>{attrLabel(pickSk)}</b>} <span>Der gewählte Wert steigt deutlich schneller, alle übrigen zusammen um genau so viel langsamer.</span> <InfoTip k="trainingSchwerpunkt" /></>}
         {trainingCount > 0 && tab === 'pos' && <> <span>{trainingCount === 1 ? 'Ein Spieler lernt gerade eine Zusatzposition.' : `${trainingCount} Spieler lernen gerade eine Zusatzposition.`}</span></>}
       </div>
-      <div className="tr4-btnrow">
-        <button type="button" className="b3 b3-xl" disabled={tab === 'pos' ? !train : !focus} onClick={() => (tab === 'pos' ? onPos('') : onFocus(''))}><Icon name="close" size={18} />Ziel beenden</button>
+      <div className="tr4-btnrow tz-btns">
+        <button type="button" className="b3 b3-xl b3-primary" disabled={!!p.injury || (tab === 'pos' ? posIsCur : skIsCur)} onClick={start}><Icon name="check" size={18} />Ziel trainieren</button>
+        <button type="button" className="b3 b3-xl" disabled={tab === 'pos' ? !train : !focus} onClick={() => { if (tab === 'pos') { setPickPos(p.naturalPosition); onPos(''); } else { setPickSk(undefined); onFocus(''); } }}><Icon name="close" size={18} />Ziel beenden</button>
         {tab === 'pos' && <button type="button" className="b3 b3-xl" disabled={!trainingCount} onClick={onStopAll}>Alle Ziele beenden</button>}
       </div>
     </div>

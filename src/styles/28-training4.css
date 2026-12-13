@@ -205,3 +205,5 @@
 .tz-sk:hover:not(.on) { border-color: var(--border); }
 .tz-info { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 0; }
 .tz-info b { color: var(--text); }
+.tz-chip.pick:not(.on), .tz-chip.pick:hover:not(.on), .tz-sk.pick:not(.on), .tz-sk.pick:hover:not(.on) { border: 2px dashed var(--navy-fg); background: var(--paper-card); }
+.tz-btns .b3-xl { min-width: 0; flex: 1; }
