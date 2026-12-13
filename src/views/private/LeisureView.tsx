@@ -77,18 +77,20 @@ export function LeisureView({ g, onChange }: { g: Game; onChange: () => void }) 
             <button key={s.k} type="button" className={`pv-skill ${st.study === s.k ? 'on' : ''}`} onClick={() => { setStudy(g, s.k); onChange(); }}>
               <span className="pv-skill-t"><b>{s.label}</b><span className="pv-sub">{s.text}</span></span>
               <span className="pv-skill-v"><Bar v={st.skills[s.k]} max={20} tone="pos" /><b>{st.skills[s.k]}</b></span>
-              {st.study === s.k && <span className="pv-sub pv-skill-xp">Lehrgang läuft · {Math.round((st.xp[s.k] / need) * 100)} % bis Stufe {st.skills[s.k] + 1}</span>}
+              {/* Zeile immer da (leer ohne Lehrgang): die Wahl schiebt die Liste nicht. */}
+              <span className="pv-sub pv-skill-xp">{st.study === s.k ? `Lehrgang läuft · ${Math.round((st.xp[s.k] / need) * 100)} % bis Stufe ${st.skills[s.k] + 1}` : '\u00a0'}</span>
             </button>
           );
         })}
       </DashBox>
 
       <DashBox title="Urlaub">
-        {onVac ? <div className="pv-vac">{st.vacation!.label} bis {CalendarEngine.formatDate(st.vacation!.to)}</div> : null}
         <div className="dbtnrow">
           <button type="button" className="b3 b3-s" disabled={!wk.off || onVac} onClick={() => { setFb(vacation(g, 'kurz')); onChange(); }}>Kurzurlaub · {fmtDM(vacationCost(g, 'kurz'))}</button>
           <button type="button" className="b3 b3-s" disabled={!wk.off || onVac} onClick={() => { setFb(vacation(g, 'lang')); onChange(); }}>Familienurlaub · {fmtDM(vacationCost(g, 'lang'))}</button>
         </div>
+        {/* Unter den Knöpfen: der Hinweis nach der Buchung schiebt die Knöpfe nicht nach unten. */}
+        {onVac ? <div className="pv-vac">{st.vacation!.label} bis {CalendarEngine.formatDate(st.vacation!.to)}</div> : null}
         <Feedback text={fb} />
         <div className="dnote">{wk.off ? 'Jetzt ist Pause – ideal zum Durchatmen.' : 'Urlaub geht nur in der Sommer- oder Winterpause (Wochen ohne Pflichtspiel).'} Kurzurlaub: eine Woche, Energie +10. Familienurlaub: zwei Wochen, Energie +20, Beziehung und Kinder profitieren.</div>
       </DashBox>
