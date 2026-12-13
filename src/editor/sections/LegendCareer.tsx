@@ -120,6 +120,7 @@ function Station({ ds, l, s, i, open, now, startYear, onToggle, onDelete, onChan
             {s.kind === 'loan' && <span className="ed-tag">Leihe</span>}
             {s.kind === 'back' && <span className="ed-tag">Rückkehr</span>}
             {s.fee != null && s.fee > 0 && <span className="ed-tag">{fmtFee(s.fee)}</span>}
+            {s.wage != null && s.wage > 0 && <span className="ed-tag" title="Gehalt je Jahr">{fmtFee(s.wage)}/J.</span>}
           </span>
           <button type="button" className="ed-ib danger" title="Station entfernen" aria-label="Station entfernen" onClick={(e) => { e.stopPropagation(); onDelete(); }}><Icon name="trash" size={16} /></button>
         </div>
@@ -133,6 +134,7 @@ function Station({ ds, l, s, i, open, now, startYear, onToggle, onDelete, onChan
               <label className="ed-field"><span className="ed-label">Ab</span><Cell row={row} col={col('from', 'Ab')} onChange={onChange} /></label>
               {!isEnd && <label className="ed-field"><span className="ed-label">Vertrag bis</span><Cell row={row} col={col('to', 'Vertrag bis', { optional: true })} onChange={onChange} /></label>}
               {!isEnd && <label className="ed-field"><span className="ed-label">Ablöse €</span><Cell row={row} col={col('fee', 'Ablöse', { type: 'number', optional: true })} onChange={onChange} /></label>}
+              {!isEnd && <label className="ed-field"><span className="ed-label">Gehalt €/Jahr</span><Cell row={row} col={col('wage', 'Gehalt', { type: 'number', optional: true })} onChange={onChange} /></label>}
             </div>
             {!isEnd && (
               <div className="ed-tl-opts">
@@ -141,7 +143,7 @@ function Station({ ds, l, s, i, open, now, startYear, onToggle, onDelete, onChan
                 <button type="button" className={`chk b3-s ${s.youth ? 'on' : ''}`} data-act="career-youth" onClick={() => { if (s.youth) delete s.youth; else s.youth = true; onChange(); }}>Jugendspieler</button>
               </div>
             )}
-            <div className="ed-hint">Datum als JJJJ-MM-TT (JJJJ allein = 1. Juli). Ablöse in Euro, leer = ablösefrei bzw. unbekannt.</div>
+            <div className="ed-hint">Datum als JJJJ-MM-TT (JJJJ allein = 1. Juli). Ablöse in Euro, leer = ablösefrei bzw. unbekannt. Gehalt in Euro brutto je Jahr, leer = aus der Stärke berechnet.</div>
           </div>
         )}
       </div>

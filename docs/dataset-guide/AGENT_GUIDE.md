@@ -177,6 +177,7 @@ play on the start date of a game.
 - `fee`: transfer fee in euros (number), optional.
 - `kind`: `"loan"` for a loan, `"back"` for the return from a loan (a loan without a return needs `to`).
 - `to`: contract end (`YYYY-MM-DD`), optional.
+- `wage`: gross salary per year at this club in euros, optional (empty = calculated from the player's strength). Applies when the game starts during this station.
 - `youth`: `true` for youth stations.
 
 On a game's start date the player stands at the club of the last station before that date. Earlier moves
