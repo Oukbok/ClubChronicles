@@ -3,8 +3,8 @@
 // Mockups runde4/01, 05, 06): Spielermarker = Scheibe in der Farbe der Positionsgruppe wie PosBadge
 // (Wahl Pascal 12.12.2026, player-marker-mockups/08), gegen den Ball blasser und gestrichelt; Kapitän
 // „C“ oben rechts, verletzt rotes Kreuz unten rechts, Namen mit grünem Rand gegen die Feldlinien;
-// Taktikseite: gegen den Ball dieselben Marker mit Namen wie mit Ball, ohne Linien (Wunsch Pascal 13.12.2026),
-// Hover über einen Marker zeigt die Spieler-Infokarte; sonst auf Wunsch dünne Linien von der Lage mit Ball zur Lage gegen den Ball, Positionskürzel im Punkt
+// Gegen den Ball überall dieselben Marker (mit Namen) wie mit Ball, ohne Linien (Wunsch Pascal 13.12.2026; `kind:
+// 'against'` + `from` nur noch als Möglichkeit), Namen unter den Markern; Taktikseite: Hover zeigt die Spieler-Infokarte. Auf Wunsch dünne Linien von der Lage mit Ball zur Lage gegen den Ball, Positionskürzel im Punkt
 // und Name darunter. Zeichenfläche 68 × 105 (Seitenverhältnis wie ein
 // echtes Feld), skaliert ohne Verzerrung. Formen gegen den Ball: engine/defShape.ts.
 // CSS `.shp-*` in 28-tactic-wizard.css.
@@ -47,6 +47,8 @@ export function ShapePitch({ dots, big = false, sel, onPick, hover, className = 
       <rect x={X(21)} y={PAD} width={X(79) - X(21)} height={16} {...L} /><rect x={X(37)} y={PAD} width={X(63) - X(37)} height={5.5} {...L} />
       <rect x={X(21)} y={H - PAD - 16} width={X(79) - X(21)} height={16} {...L} /><rect x={X(37)} y={H - PAD - 5.5} width={X(63) - X(37)} height={5.5} {...L} />
       {lines.map((d) => <line key={`l${d.id}`} x1={X(d.from!.x)} y1={Y(d.from!.y)} x2={X(d.x)} y2={Y(d.y)} className="shp-move" />)}
+      {/* Namen unter allen Markern: Marker liegen oben und verdecken im Zweifel lange Namen (Wunsch Pascal 13.12.2026) */}
+      {big && dots.map((d) => d.name ? <text key={`n${d.kind}${d.id}`} x={X(d.x)} y={Y(d.y) + r + 1.2} className="shp-name">{d.name}</text> : null)}
       {dots.map((d) => {
         const cx = X(d.x), cy = Y(d.y), on = sel === d.id;
         const grp = posGroupKey(d.pos ?? '') ?? 'mid';
@@ -58,7 +60,6 @@ export function ShapePitch({ dots, big = false, sel, onPick, hover, className = 
             {on && <circle cx={cx} cy={cy} r={r + 1.05} className="shp-halo" />}
             <circle cx={cx} cy={cy} r={r} className="shp-disc" />
             {big && d.pos && d.label !== false && <text x={cx} y={cy + 0.08} className="shp-pos">{d.pos}</text>}
-            {big && d.name && <text x={cx} y={cy + r + 1.2} className="shp-name">{d.name}</text>}
             {big && d.cap && <g className="shp-cap"><circle cx={cx + b} cy={cy - b} r={1.05} /><text x={cx + b} y={cy - b + 0.08}>C</text></g>}
             {big && d.inj && <g className="shp-inj"><circle cx={cx + b} cy={cy + b} r={1.05} /><path d={`M${cx + b - 0.55},${cy + b}h1.1M${cx + b},${cy + b - 0.55}v1.1`} /></g>}
           </g>

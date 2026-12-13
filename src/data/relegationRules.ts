@@ -19,6 +19,8 @@
 // Neutrale Namen: keine Verbands- oder Wettbewerbsmarken, nur Gattungsbegriffe.
 // =============================================================================
 
+import { t, tr } from '../i18n';
+
 export type RelSide = 'u' | 'l';
 /** Teilnehmer: Platz `p` der oberen/unteren Liga (negativ = von unten), Staffel `g` der unteren Ebene. */
 export interface RelEnt { s: RelSide; p: number; g?: number }
@@ -269,7 +271,7 @@ export const entPos = (e: RelEnt, n: number): number => (e.p > 0 ? e.p : n + 1 +
  * „Play-out 17. gegen 18.“. `nUp` = Größe der oberen Liga, `lower` = Name der unteren Liga.
  */
 export function relegationText(f: RelFormat, nUp: number, lower: string): string {
-  if (f.brackets === 'champs') return `Aufstiegsspiele der Meister der ${lower} (Hin/Rück, gelost)`;
+  if (f.brackets === 'champs') return t('Aufstiegsspiele der Meister der {0} (Hin/Rück, gelost)', tr(lower));
   const parts = f.brackets.map((b) => {
     const ents = bracketEntrants(b);
     const up = ents.filter((e) => e.s === 'u').map((e) => entPos(e, nUp)).sort((a, c) => a - c);
@@ -277,13 +279,13 @@ export function relegationText(f: RelFormat, nUp: number, lower: string): string
     const lowPos = [...new Set(low.map((e) => e.p))].sort((a, c) => a - c);
     const grp = low.some((e) => e.g != null) && new Set(low.map((e) => e.g)).size > 1;
     const lowTxt = !lowPos.length ? '' : lowPos.length === 1
-      ? `${lowPos[0]}.${grp ? ' der Staffeln' : ''} der ${lower}`
-      : `Plätze ${lowPos[0]}–${lowPos[lowPos.length - 1]} der ${lower}`;
-    if (b.ifLevel) return up.length ? `bei Punktgleichheit ${up.join('./')}.` : `bei Punktgleichheit ${lowTxt}`;
-    if (!low.length) return `${up.join('. gegen ')}.`;
+      ? t(grp ? '{0}. der Staffeln der {1}' : '{0}. der {1}', lowPos[0], tr(lower))
+      : t('Plätze {0}–{1} der {2}', lowPos[0], lowPos[lowPos.length - 1], tr(lower));
+    if (b.ifLevel) return up.length ? t('bei Punktgleichheit {0}.', up.join('./')) : t('bei Punktgleichheit {0}', lowTxt);
+    if (!low.length) return `${up.join(`. ${tr('gegen')} `)}.`;
     if (!up.length) return lowTxt;
-    const legs = b.m[b.m.length - 1].legs === 2 ? ' (Hin/Rück)' : '';
-    return b.m.length === 1 ? `${up[0]}. gegen ${lowTxt}${legs}` : `${up[0]}. gegen Sieger ${lowTxt}`;
+    const legs = b.m[b.m.length - 1].legs === 2 ? ` ${tr('(Hin/Rück)')}` : '';
+    return b.m.length === 1 ? t('{0}. gegen {1}', up[0], lowTxt) + legs : t('{0}. gegen Sieger {1}', up[0], lowTxt);
   });
   return [...new Set(parts)].join(' · ');
 }

@@ -23,6 +23,7 @@
 //     zeigen ihn dann wie bei heimischen KI-Vereinen.
 // Zufall nur aus festen Saaten (Verein/Saison) – verbraucht kein Math.random.
 // =============================================================================
+import { tr } from '../i18n';
 import type { Club, ClubCoach } from '../types';
 import { COACH_PHILOSOPHY_LABEL, COACH_STYLE_LABEL, coachTactics, formationsFor, makeCoach, pressureTarget } from '../engine/aiManager';
 import { isLeagueClub } from '../engine/clubEconomy';
@@ -107,7 +108,7 @@ export function coachOfClub(g: Game, id: string): ClubCoach | undefined {
 
 /** Kurzzeile für Anzeigen: „offensiv · setzt auf die Jugend“. */
 export function coachStyleText(c: ClubCoach): string {
-  return `${COACH_STYLE_LABEL[c.style]} · ${COACH_PHILOSOPHY_LABEL[c.philosophy]}`;
+  return `${tr(COACH_STYLE_LABEL[c.style])} · ${tr(COACH_PHILOSOPHY_LABEL[c.philosophy])}`;
 }
 
 // -----------------------------------------------------------------------------

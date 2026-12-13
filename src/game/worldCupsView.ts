@@ -8,6 +8,7 @@ import type { Game } from './state';
 import type { RoundLite, TieLite } from './competitionView';
 import type { GroupTable, GroupZone } from '../components/competition/GroupTables';
 import { seasonLabel } from '../engine/calendar';
+import { t, tr } from '../i18n';
 import { CONTINENTS, CONTINENT_KEYS, SECOND_CUPS, SECOND_CUP_BY_ID, cupEraOf, secondCupEraOf, type ContinentKey, type CtCupEra } from '../data/world/continents';
 import { IC_FORMAT_DE, icName, icPlansFor, type IcFormat, type IcKey } from '../data/world/continents/intercontinental';
 import { continentalRecord, continentalWinners, continentsState, cupTeamIds, secondCupRecord, secondCupWinners, type CtCupRecord } from './continents';
@@ -206,11 +207,11 @@ const ABOUT: Record<'wp' | 'cwc' | 'icup', string> = {
 };
 /** Hinweis für einen Wettbewerb ohne Daten seit deinem Start. */
 export function worldCompAbout(key: WorldCompKey): string {
-  if (isIc(key)) return `${ABOUT[key]} Seit deinem Start noch nicht ausgespielt – die Siegerliste beginnt mit deinem Spiel.`;
+  if (isIc(key)) return `${tr(ABOUT[key])} ${tr('Seit deinem Start noch nicht ausgespielt – die Siegerliste beginnt mit deinem Spiel.')}`;
   const c = SECOND_CUP_BY_ID[key];
   if (c) {
     const from = c.eras[0].from, to = c.eras[c.eras.length - 1].to;
-    return `${c.label}: ${to >= 9999 ? `ab ${from}` : `${from} bis ${to}`}. Seit deinem Start noch nicht ausgespielt.`;
+    return `${t('{0}: {1}.', tr(c.label), to >= 9999 ? t('ab {0}', from) : t('{0} bis {1}', from, to))} ${tr('Seit deinem Start noch nicht ausgespielt.')}`;
   }
   return 'Noch nicht ausgespielt.';
 }
@@ -218,6 +219,6 @@ export function worldCompAbout(key: WorldCompKey): string {
 /** Was steht in dieser Saison an (Hinweis für Saisons ohne Daten)? */
 export function worldPlanText(year: number): string {
   const plans = icPlansFor(year);
-  return plans.length ? plans.map((p) => `${icName(p.key, year)}: ${IC_FORMAT_DE[p.format]}`).join(' · ') : 'In dieser Saison gibt es keinen interkontinentalen Wettbewerb.';
+  return plans.length ? plans.map((p) => t('{0}: {1}', tr(icName(p.key, year)), tr(IC_FORMAT_DE[p.format]))).join(' · ') : 'In dieser Saison gibt es keinen interkontinentalen Wettbewerb.';
 }
 export const IC_STAGE_LABEL = IC_STAGE_DE;

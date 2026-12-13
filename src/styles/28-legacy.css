@@ -38,7 +38,7 @@
 .alb-card { height: 178px; display: flex; flex-direction: column; border-radius: 4px; background: var(--paper-sheet, var(--panel)); border: 1px solid var(--border); overflow: hidden; }
 .alb-photo { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; background: var(--panel-2); }
 .alb-photo.alb-empty { align-items: center; color: var(--text-4); background: repeating-linear-gradient(45deg, var(--panel-2) 0 6px, var(--panel) 6px 12px); }
-.alb-band { display: flex; align-items: center; gap: 5px; padding: 4px 6px; background: var(--navy); color: var(--paper-sheet, var(--text-hi)); min-width: 0; }
+.alb-band { display: flex; align-items: center; gap: 5px; padding: 4px 6px; background: var(--navy); color: var(--navy-ink); min-width: 0; }
 .alb-name { font-family: var(--font-display); font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .alb-name .player-link, .alb-name a { color: inherit; }
 .alb-meta { display: flex; gap: 6px; justify-content: center; padding: 3px 4px; font-size: 11.5px; color: var(--text-3); }

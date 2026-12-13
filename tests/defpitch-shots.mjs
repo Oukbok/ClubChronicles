@@ -43,7 +43,7 @@ await pitch.screenshot({ path: `${out}/2-defensiv.png` });
 const n = await page.locator('.tsp-pitch .shp-name').count();
 console.log('Namen defensiv:', n, '· Linien:', await page.locator('.tsp-pitch .shp-move').count());
 // Hover über einen Marker: Infokarte nach dem Ladekreis
-const disc = page.locator('.tsp-pitch .shp-dot:has(.shp-name) .shp-disc').nth(2);
+const disc = page.locator('.tsp-pitch .shp-dot .shp-disc').nth(2);
 const b = await disc.boundingBox();
 await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
 await page.mouse.move(b.x + b.width / 2 + 1, b.y + b.height / 2);
@@ -54,5 +54,25 @@ await page.screenshot({ path: `${out}/3-hover-infokarte.png` });
 await page.mouse.move(5, 5);
 await page.waitForTimeout(300);
 console.log('Infokarte nach Verlassen:', await page.locator('.pc-float').count());
+// Assistent: Schritt Grundidee, Feld auf Defensiv
+await page.locator('[data-act="tactic-wizard"]').click();
+await page.waitForTimeout(800);
+const dp = page.locator('.twz-dpitch');
+if (await dp.count()) {
+  await dp.locator('button:has-text("Defensiv"), label:has-text("Defensiv")').first().click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/4-assistent-defensiv.png` });
+  console.log('Assistent gestrichelt:', await page.locator('.twz-dpitch .shp-dot.against').count());
+}
+await page.keyboard.press('Escape');
+await page.waitForTimeout(400);
+// Anweisungs-Fenster einer Anweisung gegen den Ball
+const tile = page.locator('[data-instr="line"] .tix-open').first();
+if (await tile.count()) {
+  await tile.click();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: `${out}/5-anweisung-abwehrlinie.png` });
+  console.log('Fenster gestrichelt:', await page.locator('.modal .shp-dot.against').count());
+}
 console.log('JS-Fehler:', errors.length ? errors : 'keine');
 await browser.close(); server.close();
