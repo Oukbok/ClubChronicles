@@ -1,0 +1,27 @@
+/* =============================================================================
+   Form-Marken S/U/N im ganzen Spiel (Wahl Pascal 13.12.2026, Mockup 04 „Ruhige Reihe“)
+   Alle drei Marken hell getönt, der Buchstabe trägt die Farbe: Sieg grün, Unentschieden
+   neutral grau, Niederlage rot. Nur Farben – Größen bleiben je Stelle (nichts verschiebt sich).
+   Stellen: Liga-Tabelle/Vereinsprofil/Gegner-Übersicht (.dform), Newscenter „Nächstes Spiel“
+   (.dz-fr), Nächstes Spiel (.pm-form-x), Gegnerbericht (.pmr-chip), Aufstellung › Gegner
+   (.opx-form). Neue Formanzeigen hier eintragen. Kein Lila (= Training/Highlight).
+   ============================================================================= */
+:is(.dform i.dform-W, .dz-fr.dz-fr-W, .pm-form-x.W, .pmr-chip.W, .opx-form i.W, .form-pill.W) {
+  background: color-mix(in srgb, var(--pos) 20%, transparent); color: var(--pos); border-color: transparent;
+}
+:is(.dform i.dform-D, .dz-fr.dz-fr-D, .pm-form-x.D, .pmr-chip.D, .opx-form i.D, .form-pill.D) {
+  background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text-2); border-color: transparent;
+}
+:is(.dform i.dform-L, .dz-fr.dz-fr-L, .pm-form-x.L, .pmr-chip.L, .opx-form i.L, .form-pill.L) {
+  background: color-mix(in srgb, var(--neg) 18%, transparent); color: var(--neg); border-color: transparent;
+}
+/* Dunkles Taktikfeld (Aufstellung › Gegner): heller Grund, Buchstaben aufgehellt */
+.opx-form i.W { background: color-mix(in srgb, var(--green) 30%, transparent); color: color-mix(in srgb, var(--green) 45%, var(--pk-ink)); }
+.opx-form i.D { background: color-mix(in srgb, var(--pk-ink) 14%, transparent); color: var(--pk-ink); }
+.opx-form i.L { background: color-mix(in srgb, var(--red) 32%, transparent); color: color-mix(in srgb, var(--red) 40%, var(--pk-ink)); }
+
+/* Markierte Zeilen (eigener Verein, angeklickt; 33-row-highlight.css): Marken kräftiger, Schrift hell */
+:is(.dtable tbody tr.me, .dtable tbody tr.mine, .dtable tr.msel, .dz-tr.me) :is(.dform i, .dz-fr) { color: var(--pick-on-ink); }
+:is(.dtable tbody tr.me, .dtable tbody tr.mine, .dtable tr.msel, .dz-tr.me) :is(.dform i.dform-W, .dz-fr-W) { background: color-mix(in srgb, var(--green) 55%, transparent); }
+:is(.dtable tbody tr.me, .dtable tbody tr.mine, .dtable tr.msel, .dz-tr.me) :is(.dform i.dform-D, .dz-fr-D) { background: color-mix(in srgb, var(--pick-on-ink) 22%, transparent); }
+:is(.dtable tbody tr.me, .dtable tbody tr.mine, .dtable tr.msel, .dz-tr.me) :is(.dform i.dform-L, .dz-fr-L) { background: color-mix(in srgb, var(--red) 60%, transparent); }
