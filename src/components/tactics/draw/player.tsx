@@ -45,7 +45,6 @@ export function playerDraw({ id, s, phase, me, others, faceHalf, v }: PlayerDraw
       const e = { x: A.x, y: Math.max(top, A.y - H * 0.12 * (me.y > 62 ? 0.8 : 1)) };
       if (A.y - e.y > 16 * u) { shapes.push(<Stroke key="pr" id={id} tone="p" w={3 * u} tip d={`M${xy(A)}L${xy(e)}`} />); signs.push('press'); }
     }
-    if (v.mk === 1) signs.push('mark');
     return { shapes, signs };
   }
 
