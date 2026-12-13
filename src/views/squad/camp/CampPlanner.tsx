@@ -18,7 +18,7 @@ import { economyScale, yearOf } from '../../../engine/economy';
 import { campMonth, campOutlook, campYear, destinationsFor } from '../../../engine/trainingCamp';
 import { defaultCampSquad, invitableYouth } from '../../../game/campResult';
 import type { Game } from '../../../game/state';
-import { CAMP_MIN_GROUP, bookCamp, campObligation, campWindow, checkCampDates, quoteCamp } from '../../../game/trainingCampGame';
+import { CAMP_MIN_GROUP, bookCamp, campObligation, campObligationPenalty, campWindow, checkCampDates, quoteCamp } from '../../../game/trainingCampGame';
 import { CampSeason, campState, daysBetween } from '../../../game/winterShared';
 import { KV } from '../../../ui/DashPage';
 import { fmtDM, fmtDay } from '../../../ui/format';
@@ -45,16 +45,16 @@ export function planBlocked(g: Game, s: CampSeason, booked: boolean): string | n
 
 export function CampPlanner({ g, season, initialDest, onClose, onBooked }: {
   g: Game; season: CampSeason; onClose: () => void; onBooked: (msg: string) => void;
-  /** Vorauswahl aus den Fotokarten der Seite (Sponsor-Pflicht geht vor). */
+  /** Vorauswahl aus den Fotokarten der Seite (sonst das Sponsor-Pflichtziel). */
   initialDest?: string;
 }) {
   const club = g.clubs[g.managedClubId];
   const [step, setStep] = useState(0);
   const [days, setDays] = useState(season === 'summer' ? 9 : 7);
   const [start, setStart] = useState('');
-  const [destId, setDestId] = useState<string | undefined>(() => campObligation(g, club, season) ?? initialDest);
+  const [destId, setDestId] = useState<string | undefined>(() => initialDest ?? campObligation(g, club, season));
   const [lodgingId, setLodgingId] = useState<string | undefined>();
-  const [view, setView] = useState<CampMapViewId>(() => homeView(campDestination(campObligation(g, club, season) ?? initialDest ?? '')));
+  const [view, setView] = useState<CampMapViewId>(() => homeView(campDestination(initialDest ?? campObligation(g, club, season) ?? '')));
   const [program, setProgram] = useState<CampProgram>(() => presetProgram('ausgewogen'));
   const [tests, setTests] = useState(2);
   const [squad, setSquad] = useState<Set<string>>(() => new Set(defaultCampSquad(g)));
@@ -64,7 +64,10 @@ export function CampPlanner({ g, season, initialDest, onClose, onBooked }: {
   const w = campWindow(g, season);
   const year = campYear(g.season, season);
   const obligation = campObligation(g, club, season);
-  const opts = useMemo(() => destinationsFor(season, year, club.reputation, obligation), [season, year, club.reputation, obligation]);
+  // Sponsor-Pflicht sperrt keine Ziele mehr: der Verein plant selbst, ein anderes Ziel kostet Vertragsstrafe.
+  const opts = useMemo(() => destinationsFor(season, year, club.reputation).map((x) => (x.d.id === obligation ? { ...x, status: { ok: true } } : x)),
+    [season, year, club.reputation, obligation]);
+  const penalty = obligation ? campObligationPenalty(g, club, season) : 0;
   // Startvorschlag: erster Tag ohne Aufschlag (Winter: spät in der Pause), sonst der erste mögliche.
   useEffect(() => {
     if (start && !checkCampDates(g, season, start, days).error) return;
@@ -105,7 +108,9 @@ export function CampPlanner({ g, season, initialDest, onClose, onBooked }: {
     travelers: healthyAlong, youth: youthIds.length, stayed, injuredAlong: squadIds.length - healthyAlong,
     cost: quote?.cost ?? 0, income, balance: club.finances.balance,
   });
-  const pc = dest ? destinationProsCons({ d: dest, l: status?.ok ? lodging : undefined, season, month, year, cost: quote?.cost, balance: club.finances.balance, obligation, aiCount: aiCount.get(dest.id) }) : undefined;
+  const pc0 = dest ? destinationProsCons({ d: dest, l: status?.ok ? lodging : undefined, season, month, year, cost: quote?.cost, balance: club.finances.balance, obligation, aiCount: aiCount.get(dest.id) }) : undefined;
+  const pc = pc0 && obligation && dest && dest.id !== obligation
+    ? { ...pc0, cons: [`Bricht den Sponsor-Vertrag${penalty ? `: ${fmtDM(penalty)} Vertragsstrafe` : ''}`, ...pc0.cons] } : pc0;
 
   const dateErr = start ? checkCampDates(g, season, start, days).error : 'Anreisetag im Kalender wählen';
   const items = readyItems({
@@ -156,7 +161,7 @@ export function CampPlanner({ g, season, initialDest, onClose, onBooked }: {
             {step === 0 && <PlanDates g={g} season={season} window={w} start={start} days={days} onStart={pickDate} onDays={setDays} okCount={okCount} />}
             {step === 1 && (
               <div className="cp-where">
-                {obligation && <div className="camp-oblig cp-oblig">Sponsor-Vertrag: Pflicht-Trainingslager in {campDestination(obligation)?.name}. Andere Ziele sind für dieses Fenster gesperrt.</div>}
+                {obligation && <div className="camp-oblig cp-oblig">Sponsor-Vertrag: Pflicht-Trainingslager in {campDestination(obligation)?.name}. Ein anderes Ziel ist möglich, kostet aber {penalty ? `${fmtDM(penalty)} ` : ''}Vertragsstrafe.</div>}
                 <CampMap dests={opts.map((x) => ({ ...x, aiCount: aiCount.get(x.d.id) ?? 0 }))} view={view} onView={setView} selected={destId} onSelect={pick} obligation={obligation}
                   season={season} month={month} />
                 <DestPanel d={dest} status={status} season={season} month={month} year={year} lodgings={lodgings} lodgingId={lodging?.id}

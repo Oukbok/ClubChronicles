@@ -8,7 +8,7 @@ import { campGroup } from '../../game/campResult';
 import { Game } from '../../game/state';
 import { LinkedText } from '../../ui/LinkedText';
 import { CountryName } from '../../components/competition/CountryFlag';
-import { campFocusLabel, campObligation, campWindow, cancelCamp, ownBooking } from '../../game/trainingCampGame';
+import { campFocusLabel, campObligation, campObligationPenalty, campWindow, cancelCamp, ownBooking } from '../../game/trainingCampGame';
 import { CampBooking, CampSeason, campState, daysBetween } from '../../game/winterShared';
 import { DashBox, DashPage, Empty, KV } from '../../ui/DashPage';
 import { fmtDM, fmtDay } from '../../ui/format';
@@ -80,21 +80,25 @@ function BookingCard({ g, s, b, onCancel, onPlan, blocked }: {
   );
 }
 
-/** Kleine Karte je Fenster in der Box „Planen“: vorbei / frei / gebucht; das Ziel-Fenster Navy. */
-function WindowCard({ g, s, b, on, pickable, onPick }: { g: Game; s: CampSeason; b?: CampBooking; on: boolean; pickable: boolean; onPick: (s: CampSeason) => void }) {
+/** Kleine Karte je Fenster in der Box „Planen“: vorbei / frei / gebucht; das gewählte Fenster Navy.
+ *  Offene Fenster sind wählbar (Wunsch Pascal 13.12.2026: auch die Winterpause schon im Sommer planen). */
+function WindowCard({ g, s, b, on, onPick }: { g: Game; s: CampSeason; b?: CampBooking; on: boolean; onPick?: () => void }) {
   const w = campWindow(g, s);
   const past = g.calendar.currentDate > w.to;
   const d = b ? campDestination(b.destId) : undefined;
   const head = b ? (b.done ? 'Zurück' : 'Gebucht') : past ? 'Vorbei' : `${fmtDay(w.from)} – ${fmtDay(w.to)}`;
   const sub = b ? `${d?.name ?? b.destId} · ${fmtDay(b.start)} – ${fmtDay(b.end)}` : past ? 'In diesem Fenster gab es kein Lager.' : 'frei · noch kein Lager geplant';
-  return (
-    <button type="button" className={`cpw-card ${on ? 'on' : ''} ${past && !b ? 'off' : ''} ${pickable ? 'pick' : ''}`} data-season={s}
-      disabled={!pickable} aria-pressed={on} onClick={() => onPick(s)}>
+  const cls = `cpw-card ${on ? 'on' : ''} ${past && !b ? 'off' : ''} ${onPick ? 'pick' : ''}`;
+  const inner = (
+    <>
       <span className="cp-kicker">{s === 'summer' ? 'Sommervorbereitung' : 'Winterpause'}</span>
       <span className="cpw-head">{head}</span>
       <span className="cpw-sub">{sub}</span>
-    </button>
+    </>
   );
+  return onPick
+    ? <button type="button" className={cls} data-season={s} aria-pressed={on} onClick={onPick}>{inner}</button>
+    : <div className={cls} data-season={s}>{inner}</div>;
 }
 
 /** Reihenfolge der Fotokarten: im Winter zuerst der Süden, im Sommer zuerst die Berge. */
@@ -123,17 +127,27 @@ export function TrainingCampView({ g, onChange }: { g: Game; onChange: () => voi
   const blocked = { summer: planBlocked(g, 'summer', !!bookings.summer), winter: planBlocked(g, 'winter', !!bookings.winter) };
   const open = SEASONS.filter((s) => !blocked[s]);
   const aiCount = new Map<string, number>();
-  const aiSeason: CampSeason = g.calendar.currentDate > campWindow(g, 'summer').to ? 'winter' : 'summer';
+  const [want, setWant] = useState<CampSeason | null>(null);
+  const target = want && open.includes(want) ? want : open[0];
+  // „Wo die Liga hinfährt“ folgt dem gewählten Fenster.
+  const aiSeason: CampSeason = target ?? (g.calendar.currentDate > campWindow(g, 'summer').to ? 'winter' : 'summer');
   for (const a of st.ai) if (a.clubId && a.season === aiSeason) aiCount.set(a.destId, (aiCount.get(a.destId) ?? 0) + 1);
   const year = campYear(g.season, open[0] ?? aiSeason);
   const cancel = (id: string) => { setMsg(cancelCamp(g, id)); onChange(); };
 
-  // Fotokarten für das gewählte offene Fenster ohne Buchung (Standard: das nächste; Sponsor-Pflicht: nur das Pflichtziel).
-  // Wunsch Pascal 13.12.2026: auch die Winterpause schon im Sommer wählbar (Klick auf die Fensterkarte).
-  const [chosen, setChosen] = useState<CampSeason | null>(null);
-  const target = chosen && open.includes(chosen) ? chosen : open[0];
+  // Fotokarten für das gewählte offene Fenster ohne Buchung. Die Sponsor-Pflicht sperrt nichts
+  // (Wunsch Pascal 13.12.2026: der Verein plant selbst) – das Pflichtziel steht vorn, andere kosten Vertragsstrafe.
   const targetYear = target ? campYear(g.season, target) : year;
-  const dests = target ? destinationsFor(target, targetYear, club.reputation, campObligation(g, club, target)).filter((x) => x.status.ok).map((x) => x.d).sort((a, b) => REGION_ORDER[target].indexOf(a.region) - REGION_ORDER[target].indexOf(b.region)) : [];
+  const ob = target ? campObligation(g, club, target) : undefined;
+  const all = target ? destinationsFor(target, targetYear, club.reputation) : [];
+  const rank = (d: CampDestination) => (d.id === ob ? -1 : REGION_ORDER[target ?? 'summer'].indexOf(d.region));
+  const dests = all.filter((x) => x.status.ok || x.d.id === ob).map((x) => x.d).sort((a, b) => rank(a) - rank(b));
+  const locked = all.filter((x) => !x.status.ok && x.d.id !== ob).map((x) => ({ d: x.d, reason: x.status.reason ?? 'gesperrt' }));
+  const penalty = target && ob ? campObligationPenalty(g, club, target) : 0;
+  const note = [
+    ob ? `Sponsor-Vertrag: ${campDestination(ob)?.name ?? ob} ist Pflicht. Ein anderes Ziel geht auch, kostet aber ${penalty ? `${fmtDM(penalty)} ` : ''}Vertragsstrafe.` : '',
+    locked.length ? `${locked.length} weitere ${locked.length === 1 ? 'Ziel ist' : 'Ziele sind'} noch gesperrt (Ansehen oder Jahr).` : '',
+  ].filter(Boolean).join(' ');
   const [pick, setPick] = useState<string | undefined>();
   const picked = pick && dests.some((d) => d.id === pick) ? pick : undefined;
   const plan = (dest?: string) => { if (!target) return; setMsg(null); setPlanDest(dest); setPlanner(target); };
@@ -143,7 +157,7 @@ export function TrainingCampView({ g, onChange }: { g: Game; onChange: () => voi
     <DashPage>
       {target && dests.length && !showBooked ? (
         <DashBox title={`Wohin im ${seasonWord}?`} span={2} right={`${seasonWord === 'Winter' ? 'Winterpause' : 'Vorbereitung'} ${fmtDay(campWindow(g, target).from)} – ${fmtDay(campWindow(g, target).to)} · ${dests.length} ${dests.length === 1 ? 'Ziel' : 'Ziele'} offen`}>
-          <CampDestCards list={dests} season={target} year={targetYear} rep={club.reputation} sel={picked} onSel={setPick} onPlan={plan} />
+          <CampDestCards list={dests} locked={locked} obligation={ob} note={note || undefined} season={target} year={targetYear} rep={club.reputation} sel={picked} onSel={setPick} onPlan={plan} />
           {msg && <div className="dnote mt8">{msg}</div>}
         </DashBox>
       ) : (
@@ -157,16 +171,17 @@ export function TrainingCampView({ g, onChange }: { g: Game; onChange: () => voi
 
       <DashBox title="Planen" info="trainingslager">
         <div className="cpw-cards">
-          {SEASONS.map((s) => <WindowCard key={s} g={g} s={s} b={bookings[s]} on={s === target} pickable={open.includes(s) && open.length > 1}
-            onPick={(x) => { setChosen(x); setPick(undefined); setMsg(null); setShowBooked(false); }} />)}
+          {SEASONS.map((s) => <WindowCard key={s} g={g} s={s} b={bookings[s]} on={s === target}
+            onPick={open.includes(s) ? () => { setWant(s); setPick(undefined); setShowBooked(false); } : undefined} />)}
         </div>
         <div className="cp-plan-box">
           <button className="b3 b3-xl b3-primary cp-plan-btn" disabled={!target} onClick={() => plan(picked)}>
             {picked ? `${campDestination(picked)?.name ?? picked} planen` : target === 'winter' ? 'Winterlager planen' : target === 'summer' ? 'Sommerlager planen' : 'Kein Fenster mehr frei'}
           </button>
+          {/* Sponsor-Pflicht gilt nur für ihr Fenster: Zeile fest stehen lassen (kein Versatz beim Wechsel), gedimmt für das andere Fenster */}
           {SEASONS.map((s) => {
             const ob = campObligation(g, club, s);
-            return ob ? <div key={s} className="camp-oblig">{`Sponsor-Vertrag: ${s === 'summer' ? 'Sommerlager' : 'Winterlager'} in ${campDestination(ob)?.name ?? ob}.`}</div> : null;
+            return ob ? <div key={s} className={`camp-oblig ${s === target ? '' : 'idle'}`}>{`Sponsor-Vertrag: ${s === 'summer' ? 'Sommerlager' : 'Winterlager'} in ${campDestination(ob)?.name ?? ob}.`}</div> : null;
           })}
           {target && bookings[target === 'winter' ? 'summer' : 'winter'] && (
             <button className="b3 b3-s mt8" onClick={() => setShowBooked((v) => !v)}>{showBooked ? 'Ziele zeigen' : 'Gebuchtes Lager zeigen'}</button>

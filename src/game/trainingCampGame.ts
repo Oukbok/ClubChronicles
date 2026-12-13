@@ -12,6 +12,7 @@ import { CalendarEngine } from '../engine/calendar';
 import { addBrand, ensureBrand } from '../engine/clubEconomy';
 import { economyScale, yearOf } from '../engine/economy';
 import { book } from '../engine/finances';
+import { campPenaltyBase } from '../engine/sponsorship';
 import { recordInjury } from '../engine/history';
 import { hashStr, mulberry32 } from '../engine/leagues';
 import { rollInjury } from '../engine/injuries';
@@ -63,6 +64,13 @@ export function campObligation(g: Game, club: Club | undefined, s: CampSeason, s
   if (!d) return undefined;
   const st = destinationStatus(d, s, campYear(season, s), 100);
   return st.ok ? d.id : undefined;
+}
+
+/** Vertragsstrafe (nominal, Jahr des Fensters), falls das Pflicht-Lager nicht stattfindet; 0 ohne Pflicht. */
+export function campObligationPenalty(g: Game, club: Club | undefined, s: CampSeason): number {
+  const ob = club?.commerce?.campObligations?.find((o) => o.season === g.season && o.window === s && o.status !== 'missed');
+  const deal = ob && club?.commerce?.deals?.find((d) => d.id === ob.dealId);
+  return deal ? Math.round(campPenaltyBase(deal) * economyScale(campYear(g.season, s))) : 0;
 }
 
 /** Hat der Verein seine Sponsor-Pflicht im Fenster erfüllt (gebucht bzw. gefahren)? */
@@ -118,9 +126,11 @@ export function quoteCamp(g: Game, destId: string, s: CampSeason, start: string,
   const q: CampQuote = { costBase: 0, cost: 0, surcharge: false, end };
   if (!d) return { ...q, error: 'Unbekanntes Ziel.' };
   const year = campYear(g.season, s);
+  // Sponsor-Pflicht sperrt nichts (Wunsch Pascal 13.12.2026: der Verein plant selbst);
+  // ein anderes Ziel kostet nach dem Fenster die Vertragsstrafe (sponsorGame checkObligations).
   const ob = campObligation(g, club, s);
-  const st = destinationStatus(d, s, year, club.reputation, ob);
-  if (!st.ok) return { ...q, error: ob && ob !== d.id ? `Sponsor-Vertrag: Pflicht-Trainingslager in ${campDestination(ob)?.name}.` : `${d.name}: ${st.reason}.` };
+  const st = destinationStatus(d, s, year, club.reputation, ob === d.id ? ob : undefined);
+  if (!st.ok) return { ...q, error: `${d.name}: ${st.reason}.` };
   const l = opt.lodgingId ? lodgingsFor(d.id, year).find((x) => x.id === opt.lodgingId) : defaultLodging(d.id, year);
   if (!l) return { ...q, error: 'Diese Unterkunft ist in diesem Jahr nicht buchbar.' };
   const heads = opt.squad ? opt.squad.length + (opt.youth?.length ?? 0) : undefined;

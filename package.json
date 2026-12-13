@@ -62,6 +62,7 @@
     "test:ironman": "node scripts/run-ts.mjs tests/ironman-test.ts",
     "test:ironmanui": "node scripts/build.mjs && node tests/ironman-ui.mjs",
     "test:schedule": "node scripts/run-ts.mjs tests/schedule-test.ts",
+    "test:land": "node scripts/run-ts.mjs tests/land-test.ts",
     "test:grounds": "node scripts/run-ts.mjs tests/grounds-test.ts",
     "test:fans": "node scripts/run-ts.mjs tests/fans-test.ts",
     "test:finance": "node scripts/run-ts.mjs tests/finance-test.ts",

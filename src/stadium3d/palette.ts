@@ -10,8 +10,8 @@ export type Mat = 'concrete' | 'terrace' | 'facade' | 'fascia' | 'soffit' | 'gla
   | 'brick' | 'dark' | 'clad' | 'cladClub' | 'bank' | 'shell' | 'roofDark' | 'roofGreen' | 'solar' | 'membrane'
   // Baustelle: Baugrund, Gerüst, Schutznetz, Bauzaun, Kran
   | 'earth' | 'scaffold' | 'siteNet' | 'siteFence' | 'crane'
-  // Umgebung und Pflanzen: weitere Grüntöne, Hecke, Straße, Bordstein, Rasen der Gärten, Hauswand, Schieferdach
-  | 'treeDark' | 'treeLight' | 'hedge' | 'road' | 'curb' | 'lawn' | 'house' | 'slate';
+  // Stufen unter Sitzen (dunkler, damit die Sitzfarbe aus der Ferne nicht ausbleicht); Umgebung und Pflanzen: weitere Grüntöne, Hecke, Straße, Bordstein, Rasen der Gärten, Hauswand, Schieferdach
+  | 'deck' | 'treeDark' | 'treeLight' | 'hedge' | 'road' | 'curb' | 'lawn' | 'house' | 'slate';
 
 export interface Palette { color: Record<Mat, string>; rough: Partial<Record<Mat, number>>; metal: Partial<Record<Mat, number>>; /** Eigenleuchten (0–1) in der eigenen Farbe. */ glow: Partial<Record<Mat, number>> }
 
@@ -28,7 +28,7 @@ export function paletteOf(primary?: string): Palette {
       adWhite: '#f2f1ec', adClub: seat, adYellow: '#e8cf6a', adBlue: '#3f6fa8', adRed: '#c2473d', adLed: seat, adLedB: '#e9eef5', adLedC: '#3f8fd0',
       boardCase: '#23272c', boardLit: '#f0a63a', screen: '#4f86b8', screenLed: '#6fb2e8', lamp: '#fff4d6', glassClear: '#9fc4d6',
       brick: '#8d4f3d', dark: '#2d3136', clad: '#b4bac0', cladClub: seat, bank: '#739b5c', shell: '#f1f0eb', roofDark: '#454a50', roofGreen: '#78a062', solar: '#2a3a52', membrane: '#f6f5f0',
-      treeDark: '#3b6b43', treeLight: '#6c9c52', hedge: '#4a7847', road: '#63676b', curb: '#cfccc3', lawn: '#86a96d', house: '#d9cdb6', slate: '#565b63',
+      deck: '#84827c', treeDark: '#3b6b43', treeLight: '#6c9c52', hedge: '#4a7847', road: '#63676b', curb: '#cfccc3', lawn: '#86a96d', house: '#d9cdb6', slate: '#565b63',
       earth: '#b0a794', scaffold: '#8b9198', siteNet: '#7fa79a', siteFence: '#d67c3c', crane: '#e3b53c',
     },
     rough: { glass: 0.12, glassClear: 0.1, roof: 0.6, steel: 0.45, clad: 0.55, cladClub: 0.55, roofDark: 0.6, solar: 0.25, seat: 0.6, seatComfort: 0.6, seatBusiness: 0.55, car: 0.35, slate: 0.7, goal: 0.5 },

@@ -1,0 +1,22 @@
+# Gelände: Grundstücke rund um das Stadion
+
+Plan „Ein Gelände für alles“ (Wunsch Pascal 13.12.2026): Stadion und Vereinsgelände werden eine Welt, alle Gebäude stehen auf einem Gelände, Bauplätze kauft der Verein aus der Nachbarschaft, auf einer Seite liegt ein Wald, der gekauft und gerodet wird. Der Umbau läuft in sechs Etappen.
+
+## Etappe 1: Karte und Regeln (`src/engine/landMap.ts`)
+
+Reine Regeln ohne Zugriff auf den Spielstand. Noch **nicht** im Spiel verdrahtet: bis Etappe 2 gilt weiter die Zwölf-Grundstücke-Karte aus `engine/groundsPlots.ts`.
+
+- **Karte:** 28 Grundstücke `LAND_PLOTS`, je Seite (Nord, Ost, Süd, West) vier in der ersten Reihe an der Ringstraße (3/4/4/3 Parzellen) und drei in der zweiten (5/6/5), zusammen 120 Parzellen. IDs `<seite><reihe><a–d>`, z. B. `w1b`. `next` nennt die Nachbarn; die erste Reihe grenzt zusätzlich an `home` (Stammgrundstück mit Stadion und Vorplatz).
+- **Arten** `LAND_KINDS`: Wald ×0,8 (45 Tage Rodung), Brachland ×1 (14), Kleingärten ×1,4 (30), Wohnhäuser ×2,4 (120), Gewerbe ×3 (180), Wohnblock ×3,2 (240, nur mit Zustimmung der Stadt).
+- **Karte je Verein** `landMapOf(clubId, lage)`: fest aus Vereins-ID und Lage. Westseite = Wald (Stadtrand ganz, Stadtteil überwiegend, Innenstadt nur die zweite Reihe als Stadtpark). Immer ein Stück Brachland im Süden als Einstieg und im Westen ein sofort kaufbares Stück. Rund zwei Drittel stehen 1975 zum Verkauf, der Rest kommt 1981–2020 auf den Markt.
+- **Kauf** `checkBuy`/`buyPlot`: nur Land, das an eigenes grenzt (Schalter `adjacentOnly`), nicht zum Verkauf stehendes mit 50 % Aufpreis. Preis `landPrice` = Grundpreis der Lage × Größe × Art, zweite Reihe −10 %, +8 % je eigenem Grundstück, × Nachfrage `landDemand` (1 bis 1,6 aus Stadiongröße und Ansehen).
+- **Räumung und Rodung:** nach dem Kauf läuft die Räumung (`clearEnd`), erst danach ist das Grundstück Bauland. Wald bleibt stehen (`wooded`), bis `orderClearing` ihn roden lässt (Kosten `woodClearCost`). `landDaily` schließt ab, `clearProgress` liefert den Fortschritt für Baustelle und Animation.
+- **Gebäude:** `LandState.sites` hält je Gebäude, wie viele Parzellen es auf welchem Grundstück belegt. `fitSite` bringt Neubau und Ausbau zusammenhängend unter (ein bis drei aneinander grenzende Grundstücke, bevorzugte Seite), `releaseSite` gibt beim Abriss frei.
+- **Verkauf** `canSell`: nur leer und nur, wenn das übrige Land erreichbar bleibt.
+- **Ausgangslage und alte Spielstände** `grantLand`: legt früher gekaufte Grundstücke auf passende neue und gibt jedem vorhandenen Gebäude seinen Platz; fehlt Fläche, kommt Land ohne Kosten dazu.
+
+Test: `npm run test:land` (`tests/land-test.ts`).
+
+## Folgende Etappen
+
+2 Gelände in 3D (Grundstücke, Nachbarschaft, Wald, Kauf im Modell, Spielstand und Migration) · 3 Gebäude in Ausbaustufen · 4 Verkehr (Bus, Straßenbahn, U-Bahn, Regionalbahnhof) · 5 Animationen · 6 Menü zusammenlegen, alte Ansicht entfernen.

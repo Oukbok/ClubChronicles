@@ -28,6 +28,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - Verhandlungstisch: Verein, Spieler, Mitarbeiter, Sponsor → `docs/systems/negotiation.md`
 - Spielerberater: Personen mit Charakter/Provision/Verhältnis zu dir (je Manager gebündelt), Pool je Epoche bis zu Superberatern, Angebote im Newscenter, Beraterwechsel im Spielergespräch (`game/agents.ts`, `agentOffers.ts`, `agentTalk.ts`) → `docs/systems/agents.md`
 - Stadion in 3D (Plan in acht Etappen, 12/2026): Bauregeln `engine/stadiumRules.ts`, 3D-Modell `src/stadium3d/` (three.js, wird nachgeladen) ersetzt die gezeichnete Stadionansicht unter Verein › Stadion → `docs/systems/stadium3d.md`
+- Gelände (Plan „Ein Gelände für alles“, 12/2026, Etappe 1): 28 Grundstücke rund um das Stadion, Kauf, Rodung, Belegung `engine/landMap.ts` (noch nicht im Spiel verdrahtet), Test `npm run test:land` → `docs/systems/land.md`
 - Finanzen: Werbung, Catering, Fanartikel, Kartenverkauf, Kredite/Bilanz/Börse, Saisonbudget, Geld-Regeln/Gehälter → `docs/systems/finance.md`
 - Presse, Fotos, Vorschau & Spielbericht: Presse, eigene Spielerfotos, Vorschau „Nächstes Spiel“, Spielbericht, Pressekonferenzen (Risiko-System, `game/pressConf/`), Gegnerbericht je Epoche (`game/oppReport.ts`) → `docs/systems/media.md`
 - Wissenssystem: Kenntnis/Spannen fremder Spieler, Potenzial-Kenntnis des eigenen Kaders → `docs/systems/knowledge.md`

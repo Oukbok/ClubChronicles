@@ -24,6 +24,7 @@ import Select from '../../../ui/Select';
 import { t as tt, tr } from '../../../i18n';
 import { employerOptions } from '../../staff/StaffMarket';
 import { availableIn, fitLevel, growthWord, LevelBar, originText, scopeRoles, topSkills } from '../../staff/staffUi';
+import { AnyCrest } from '../../transfers/window/parts';
 import { TrRows } from '../trainingKit';
 import { StaffFace } from './TeamStaffView';
 
@@ -115,7 +116,7 @@ export function StaffMarketModal({ g, role0, onClose }: { g: Game; role0: string
                       <span className="ts-pl"><StaffFace m={r.m} size={34} year={year} /><span className="ts-who"><b translate="no">{r.m.name}</b><small>{originText(r.m)}</small></span></span>,
                       <span className="tr4-r">{r.m.age}</span>,
                       r.m.nat ? <NatFlag nat={r.m.nat} /> : <span />,
-                      <span className="ts-who">{r.m.clubId ? <><b translate="no">{anyClubName(g, r.m.clubId, true)}</b><small>{`Vertrag bis ${r.m.contractEnd?.slice(0, 4) ?? '–'}`}</small></> : <><b>vereinslos</b><small>sofort frei</small></>}</span>,
+                      <span className="ts-pl"><span className="ts-crest">{r.m.clubId ? <AnyCrest g={g} id={r.m.clubId} size={30} /> : null}</span><span className="ts-who">{r.m.clubId ? <><b translate="no">{anyClubName(g, r.m.clubId, true)}</b><small>{`Vertrag bis ${r.m.contractEnd?.slice(0, 4) ?? '–'}`}</small></> : <><b>vereinslos</b><small>sofort frei</small></>}</span></span>,
                       <span>{roleName(r.role)}</span>,
                       <b className="tr4-r">{Math.round(r.fit)}</b>,
                       <span className="ts-skills">{topSkills(r.m, 2).map((x, i) => <span key={x.k}>{i ? ' · ' : ''}<span>{SKILL_LABEL[x.k]}</span> {x.v}</span>)}</span>,
