@@ -1988,5 +1988,7 @@
 "Energie der Elf über 90 Minuten (Durchschnitt der Feldspieler)": "Énergie du onze sur 90 minutes (moyenne des joueurs de champ)",
 "Energie der Elf über 90 Minuten (Durchschnitt der Feldspieler). Gestrichelt: {0}, wird als Erster müde.": "Énergie du onze sur 90 minutes (moyenne des joueurs de champ). En pointillés : {0}, le premier à fatiguer.",
 "{0}: hilft dir – durch {1}": "{0} : vous aide – via {1}",
-"{0}: Risiko – durch {1}": "{0} : risque – via {1}"
+"{0}: Risiko – durch {1}": "{0} : risque – via {1}",
+"{0} cm": "{0} cm",
+"Zufrieden": "Satisfait"
 }

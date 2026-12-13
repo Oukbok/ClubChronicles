@@ -1,6 +1,6 @@
 /* =============================================================================
    Spieler-Infokarte (components/playerCard/): Info-Knopf in Spielerlisten + schwebendes
-   Fenster, so groß wie der Inhalt, im Design des Spiels (Wunsch Pascal: Mockups A/B/C) –
+   Fenster mit fester Größe, im Design des Spiels (Wunsch Pascal: Mockups A/B/C) –
    dunkelblaue Kopfleisten wie die Kästen der Seiten, Papier, Kacheln wie im Profil.
    Farben nur über Tokens.
    ============================================================================= */
@@ -31,7 +31,7 @@ button.pc-ibtn::after { content: ''; position: absolute; inset: -4px; }
 }
 .pc-card {
   position: relative; box-sizing: border-box; overflow: hidden;
-  display: flex; flex-direction: column; width: max-content; min-width: 760px; max-width: 1100px;
+  display: flex; flex-direction: column; width: 900px; height: var(--pc-h, 890px);
   background: var(--elevated); color: var(--text);
   border: 1px solid var(--border-strong); border-radius: var(--r-m); box-shadow: var(--shadow-lg, var(--shadow));
   font-family: var(--font-ui); font-size: var(--fs-l); text-align: left;
@@ -55,38 +55,51 @@ button.pc-ibtn::after { content: ''; position: absolute; inset: -4px; }
 .pc-bar-right { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--navy-ink-2); white-space: nowrap; }
 .pc-tag { font-size: var(--fs-s); font-weight: 700; padding: 1px 6px; border: 1px solid currentColor; border-radius: var(--r-s); }
 
-/* Steckbrief: Wappen hinter dem Gesicht, darunter die Eckdaten */
-.pc-top { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 16px 10px; }
-.pc-portrait { position: relative; width: 230px; height: 140px; }
-.pc-crest { position: absolute; left: 22px; top: 6px; line-height: 0; }
-.pc-face { position: absolute; left: 70px; bottom: 0; line-height: 0; }
-.pc-keys { display: flex; align-items: flex-end; gap: 30px; }
-.pc-k { display: flex; flex-direction: column; gap: 3px; }
+/* Feste Größe (Wunsch Pascal 13.12.2026, Variante C „Kennzahlenband“): die Karte sieht für jeden
+   Spieler gleich aus – Breite/Höhe fest, Fähigkeiten füllen den Rest (Torwart = längste Spalte). */
+.pc-bar-right .pc-bad {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: var(--r-s);
+  background: var(--neg); color: var(--navy-ink); font-size: var(--fs-s); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+}
+
+/* Steckbrief: Wappen hinter dem Gesicht links, rechts Eckdaten + drei feste Positionsplätze */
+.pc-top { flex: none; display: grid; grid-template-columns: 210px 1fr; align-items: center; gap: 20px; padding: 12px 16px 8px; }
+.pc-portrait { position: relative; width: 210px; height: 140px; }
+.pc-crest { position: absolute; left: 12px; top: 6px; line-height: 0; }
+.pc-face { position: absolute; left: 60px; bottom: 0; line-height: 0; }
+.pc-top-right { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.pc-keys { display: flex; align-items: flex-end; gap: 28px; }
+.pc-k { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .pc-k > span { font-size: var(--fs-s); font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.7px; }
 .pc-k > b { font-size: 19px; font-weight: 600; white-space: nowrap; }
 .pc-k > b.pc-ovr { font-size: 34px; font-weight: 700; line-height: 1; }
 .pc-nat { display: inline-flex; align-items: center; gap: 7px; }
-
-/* Positionen nach Eignung eingefärbt (Stufe natürlich/gut/ausreichend/keine) */
-.pc-postable {
-  display: grid; grid-template-columns: 96px repeat(var(--n, 5), minmax(84px, 1fr)); gap: 4px 4px; align-items: center;
-  padding: 10px 16px 12px; border-top: 1px solid var(--border); background: var(--panel-2);
-}
+.pc-posrow { display: flex; align-items: center; gap: 16px; }
 .pc-pl { font-size: var(--fs-s); font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.7px; }
-.pc-pcell, .pc-pval {
-  height: 32px; display: flex; align-items: center; justify-content: center; border-radius: var(--r-s);
-  border: 1px solid var(--border); background: var(--elevated);
+
+/* Drei feste Positionsplätze nach Vertrautheit eingefärbt (natürlich/gut/solide), freie Plätze gestrichelt */
+.pc-slots { display: grid; grid-template-columns: repeat(3, 84px); gap: 6px; }
+.pc-slot {
+  height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  border-radius: var(--r-s); border: 1px solid var(--border); background: var(--elevated);
 }
-.pc-pcell { font-family: var(--font-display); font-size: 19px; font-weight: 600; letter-spacing: 0.5px; }
-.pc-pval { font-size: var(--fs-l); font-weight: 700; font-variant-numeric: tabular-nums; }
-.pc-t-natural { background: var(--green); border-color: var(--green); color: var(--navy-ink); }
-.pc-t-good { background: color-mix(in srgb, var(--green) 55%, var(--elevated)); border-color: color-mix(in srgb, var(--green) 65%, var(--elevated)); color: var(--text); }
-.pc-t-ok { background: color-mix(in srgb, var(--green) 22%, var(--elevated)); border-color: color-mix(in srgb, var(--green) 35%, var(--elevated)); color: var(--text); }
-.pc-t-emergency { border-color: var(--text-4); }
-.pc-t-none { color: var(--text-3); }
+.pc-slot > b { font-family: var(--font-display); font-size: 20px; font-weight: 600; letter-spacing: 0.5px; line-height: 1; }
+.pc-slot > span { font-size: var(--fs-m); font-weight: 700; font-variant-numeric: tabular-nums; }
+.pc-slot.empty { background: transparent; border-style: dashed; color: var(--text-4); }
+.pc-slot.pc-t-natural { background: var(--green); border-color: var(--green); color: var(--navy-ink); }
+.pc-slot.pc-t-good { background: color-mix(in srgb, var(--green) 55%, var(--elevated)); border-color: color-mix(in srgb, var(--green) 65%, var(--elevated)); color: var(--text); }
+.pc-slot.pc-t-ok { background: color-mix(in srgb, var(--green) 22%, var(--elevated)); border-color: color-mix(in srgb, var(--green) 35%, var(--elevated)); color: var(--text); }
+
+/* Kennzahlenband: Kaderstatus … Status, getrennt durch feine Linien */
+.pc-band { flex: none; display: grid; grid-template-columns: 1.45fr 1fr 1fr 1fr 1fr 1fr 1.1fr; padding: 8px 16px 10px; border-top: 1px solid var(--border); }
+.pc-cell { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 2px 10px; border-left: 1px solid var(--border-soft); }
+.pc-cell:first-child { border-left: none; padding-left: 0; }
+.pc-cell > span { font-size: var(--fs-s); font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.7px; white-space: nowrap; }
+.pc-cell > b { font-size: 19px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-cell.bad > b { color: var(--neg); }
 
 /* Fähigkeiten: drei Spalten wie im Profil */
-.pc-body { padding: 10px 16px 8px; }
+.pc-body { flex: 1 1 0; min-height: 0; padding: 10px 16px 8px; }
 .pc-attrs { display: grid; grid-template-columns: repeat(3, minmax(205px, 1fr)); gap: 0 24px; align-content: start; }
 .pc-acol { min-width: 0; }
 .pc-agroup { margin-bottom: 9px; }
@@ -98,24 +111,17 @@ button.pc-ibtn::after { content: ''; position: absolute; inset: -4px; }
 .pc-arow > span { color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pc-arow > b { text-align: right; font-weight: 700; font-size: var(--fs-l); font-variant-numeric: tabular-nums; }
 
-/* Zustand & Vertrag: Kacheln wie im Profil + Vertragszeilen */
-.pc-state { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(250px, 1fr); gap: 20px; align-items: center; padding: 12px 16px 14px; }
-.pc-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.pc-tile {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 74px;
-  background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--r-m); padding: 6px 8px; text-align: center;
-}
-.pc-tile > span { font-size: var(--fs-xs); font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.7px; }
-.pc-tile > b { display: inline-flex; align-items: center; gap: 7px; font-size: var(--fs-xl); font-weight: 600; white-space: nowrap; }
-.pc-tile > b svg { flex: none; }
-.pc-tile > b.pc-sat { font-size: 24px; line-height: 1; }
-.pc-tile > em { font-style: normal; font-size: var(--fs-m); color: var(--text-2); white-space: nowrap; }
-.pc-fact { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 3px 0; border-bottom: 1px solid var(--border-soft); }
-.pc-fact:last-child { border-bottom: none; }
-.pc-fact > span { color: var(--text-3); white-space: nowrap; }
-.pc-fact > b { font-weight: 700; color: var(--text); white-space: nowrap; text-align: right; }
+/* Zustand & Vertrag: Kästchen-Skalen links, Vertragszeilen rechts */
+.pc-state { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 10px 16px 12px; }
+.pc-row, .pc-lv { height: 1.6em; display: flex; align-items: center; border-bottom: 1px solid var(--border-soft); }
+.pc-row:last-child, .pc-lv:last-child { border-bottom: none; }
+.pc-row { justify-content: space-between; gap: 12px; }
+.pc-row > span, .pc-lv > span { color: var(--text-3); white-space: nowrap; }
+.pc-row > b { font-weight: 700; white-space: nowrap; }
+.pc-lv { display: grid; grid-template-columns: 82px auto 1fr; gap: 10px; }
+.pc-lv > em { font-style: normal; font-weight: 600; color: var(--text-2); white-space: nowrap; }
 
 /* Angehobene Schrift (kleine Bildschirme) */
+.pc-float[data-fs] .pc-card { width: 980px; --pc-h: 960px; }
 .pc-float[data-fs] .pc-attrs { grid-template-columns: repeat(3, minmax(225px, 1fr)); }
-.pc-float[data-fs] .pc-state { grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); }
-.pc-float[data-fs] .pc-postable { grid-template-columns: 110px repeat(var(--n, 5), minmax(92px, 1fr)); }
+.pc-float[data-fs] .pc-lv { grid-template-columns: 92px auto 1fr; }

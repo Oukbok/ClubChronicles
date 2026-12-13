@@ -1988,5 +1988,7 @@
 "Energie der Elf über 90 Minuten (Durchschnitt der Feldspieler)": "Energy of the XI over 90 minutes (average of the outfield players)",
 "Energie der Elf über 90 Minuten (Durchschnitt der Feldspieler). Gestrichelt: {0}, wird als Erster müde.": "Energy of the XI over 90 minutes (average of the outfield players). Dashed: {0}, the first to tire.",
 "{0}: hilft dir – durch {1}": "{0}: helps you – from {1}",
-"{0}: Risiko – durch {1}": "{0}: risk – from {1}"
+"{0}: Risiko – durch {1}": "{0}: risk – from {1}",
+"{0} cm": "{0} cm",
+"Zufrieden": "Happy"
 }

@@ -2289,26 +2289,17 @@
 [data-fs] .pc-name { font-size: 26px; }
 [data-fs] .pc-bar-right { font-size: 17.6px; }
 [data-fs] .pc-tag { font-size: var(--fs-s); }
+[data-fs] .pc-bar-right .pc-bad { font-size: var(--fs-s); }
 [data-fs] .pc-k > span { font-size: var(--fs-s); }
 [data-fs] .pc-k > b { font-size: 19px; }
 [data-fs] .pc-k > b.pc-ovr { font-size: 34px; }
 [data-fs] .pc-pl { font-size: var(--fs-s); }
-[data-fs] .pc-pcell { font-size: 19px; }
-[data-fs] .pc-pval { font-size: var(--fs-l); }
+[data-fs] .pc-slot > b { font-size: 20px; }
+[data-fs] .pc-slot > span { font-size: var(--fs-m); }
+[data-fs] .pc-cell > span { font-size: var(--fs-s); }
+[data-fs] .pc-cell > b { font-size: 19px; }
 [data-fs] .pc-arow { font-size: var(--fs-l); }
 [data-fs] .pc-arow > b { font-size: var(--fs-l); }
-[data-fs] .pc-tile > span { font-size: var(--fs-xs); }
-[data-fs] .pc-tile > b { font-size: var(--fs-xl); }
-[data-fs] .pc-tile > b.pc-sat { font-size: 24px; }
-[data-fs] .pc-tile > em { font-size: var(--fs-m); }
-
-/* 28-playercard-mock.css */
-[data-fs] .pcm-nick { font-size: 17.6px; }
-[data-fs] .pcm-bad-tag { font-size: var(--fs-s); }
-[data-fs] .pcm-slot > b { font-size: 20px; }
-[data-fs] .pcm-slot > span { font-size: var(--fs-m); }
-[data-fs] .pcm-cell > span { font-size: var(--fs-s); }
-[data-fs] .pcm-cell > b { font-size: 19px; }
 
 /* 28-transfer3.css */
 [data-fs] .tw-title { font-size: 32px; }
