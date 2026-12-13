@@ -3,17 +3,18 @@
 // großen Spielfeld (Einzeichnungen, Co-Trainer, Harmonie-Linien – tactics/TacticPitch.tsx)
 // und rechts dem gewählten Spieler: Rolle, Einzelanweisungen, Harmonie. Inhalt wie bisher
 // die Mitte und rechte Spalte der Seite; feste Größe, Inhalt scrollt innen.
+// Maße wie auf der Taktik-Seite (Inhalt hebt den Zoom 1,3 der großen Fenster auf), Feld in
+// echten Proportionen (Kreis rund), Anweisungen und Harmonie nebeneinander statt Reitern.
 // =============================================================================
 import { useEffect, useMemo, useState } from 'react';
 import type { Tactics } from '../../types';
 import type { Game } from '../../game/state';
 import type { Formation } from '../../data/formations';
 import { lineupHarmony } from '../../game/harmonyGame';
-import Seg from '../../ui/Seg';
 import Icon from '../Icon';
 import { HarmonyTab, type Neighbour } from './HarmonyTab';
 import { PlayerInstrTab } from './PlayerInstrTab';
-import { PlayerPanel, type PlayerTab } from './PlayerPanel';
+import { PlayerHead } from './PlayerPanel';
 import { TacticPitch, type FocusView, type Phase } from './TacticPitch';
 
 export function PlayerPopup({ g, t, year, formation, slot, phase: phase0, focus, set, onClose }: {
@@ -21,7 +22,6 @@ export function PlayerPopup({ g, t, year, formation, slot, phase: phase0, focus,
   set: (p: Partial<Tactics>) => void; onClose: () => void;
 }) {
   const [sel, setSel] = useState(slot);
-  const [tab, setTab] = useState<PlayerTab>('anweisungen');
   const [phase, setPhase] = useState<Phase>(phase0);
   const map = t.lineupMap ?? {};
   const today = g.calendar.currentDate;
@@ -54,16 +54,30 @@ export function PlayerPopup({ g, t, year, formation, slot, phase: phase0, focus,
         </div>
         <div className="mx-body tpp-body">
           <section className="tpp-pitch">
-            <Seg<Phase> size="s" value={phase} onChange={setPhase} aria-label="Phase" options={[{ v: 'ball', label: 'Mit Ball' }, { v: 'gegen', label: 'Gegen den Ball' }]} />
+            <div className="tpp-phase" role="radiogroup" aria-label="Phase">
+              {([['ball', 'Mit Ball'], ['gegen', 'Gegen den Ball']] as const).map(([v, l]) => (
+                <button key={v} type="button" role="radio" aria-checked={phase === v} className={`tax-opt tpp-phase-b${phase === v ? ' on' : ''}`} data-phase={v} onClick={() => setPhase(v)}>{l}</button>
+              ))}
+            </div>
             <div className="tax-mid tpp-field">
               <TacticPitch t={t} year={year} formation={formation} players={g.players} phase={phase} sel={sel} onSelect={setSel} pairs={harmony.pairs} focus={focus} />
             </div>
           </section>
-          <PlayerPanel p={selP} pos={selSlot?.position} tab={tab} onTab={setTab}>
-            {tab === 'anweisungen'
-              ? (selSlot ? <PlayerInstrTab t={t} slotId={selSlot.id} pos={selSlot.position} year={year} set={set} /> : null)
-              : <HarmonyTab me={selP} list={neighbours} boost={selP ? harmony.boosts[selP.id] : undefined} />}
-          </PlayerPanel>
+          <section className="card tax-box tax-player tpp-player" data-pid={selP?.id ?? ''}>
+            {selP && selSlot ? <PlayerHead p={selP} pos={selSlot.position} /> : (
+              <div className="tax-ph empty"><div className="tax-ph-name">{selSlot ? `${selSlot.position} – frei` : 'Kein Spieler gewählt'}</div></div>
+            )}
+            <div className="tpp-cols">
+              <div className="tpp-col" data-tab="anweisungen">
+                <div className="tpp-col-h">Anweisungen</div>
+                {selSlot ? <PlayerInstrTab t={t} slotId={selSlot.id} pos={selSlot.position} year={year} set={set} /> : null}
+              </div>
+              <div className="tpp-col" data-tab="harmonie">
+                <div className="tpp-col-h">Harmonie</div>
+                <HarmonyTab me={selP} list={neighbours} boost={selP ? harmony.boosts[selP.id] : undefined} />
+              </div>
+            </div>
+          </section>
         </div>
       </div>
     </div>

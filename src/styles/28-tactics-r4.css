@@ -90,10 +90,20 @@
 
 /* ---- Fenster je Spieler (großes Feld + Rolle/Einzelanweisungen/Harmonie) ---- */
 .modal.modal-xl.tpp-modal { width: 1640px; height: 940px; max-width: 94%; max-height: 94%; display: flex; flex-direction: column; overflow: hidden; font-family: var(--font-ui); }
-.tpp-body { flex: 1 1 auto; min-height: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 520px; gap: 16px; padding: 14px; }
-.tpp-pitch { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+/* Inhalt in den Maßen der Taktik-Seite (Wunsch Pascal 12.12.2026: „alles zu groß“): .modal-xl zoomt
+   große Fenster um 1,3 – der Inhalt hebt das auf (1 / 1,3), Kopf bleibt wie bei allen großen Fenstern.
+   Maße unten also in Seiten-Pixeln: Fläche 2132 × 1124. */
+.tpp-body { zoom: 0.76923; flex: 1 1 auto; min-height: 0; overflow: hidden; display: grid; grid-template-columns: var(--tpp-pitch-w) minmax(0, 1fr); gap: 18px; padding: 16px 18px 18px; --tpp-pitch-w: 1072px; }
+.tpp-pitch { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+/* Feld in echten Proportionen: so breit, dass PitchSVG höchstens um 1,6 streckt (Kreis rund, wie Aufstellung) */
 .tpp-field { flex: 1; min-height: 0; display: flex; border: 1px solid var(--border-soft); border-radius: 6px; }
-.tpp-body .tax-player { min-height: 0; overflow: hidden; }
+.tpp-phase { flex: none; display: grid; grid-template-columns: repeat(2, 190px); gap: 6px; }
+.tpp-phase-b.tax-opt { min-height: 40px; }
+.tpp-player { min-height: 0; overflow: hidden; }
+.tpp-cols { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+.tpp-col { min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.tpp-col + .tpp-col { border-left: 1px solid var(--border-soft); padding-left: 22px; }
+.tpp-col-h { flex: none; padding-bottom: 7px; border-bottom: 3px solid var(--tac-player); font-family: var(--font-ui); font-size: var(--fs-l); font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--text); }
 
 /* Kopf in drei Karten über den Spalten (Wahl Pascal 7.12.2026): gleiche Spalten wie darunter, kein Text auf dem Holz */
 .tax-r4 .tax-head-cards { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 26fr) minmax(0, 50fr) minmax(0, 22fr); column-gap: 18px; height: 78px; margin: 8px 0 14px; }
