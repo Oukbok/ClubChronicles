@@ -149,15 +149,23 @@ export interface SellerCtx {
   competitor?: boolean;
 }
 
+/** Wirkung der Restlaufzeit auf die Ablöse (auch Vertragsreiter im Spielerprofil). Nach dem Bosman-Urteil
+ *  fällt sie zum Vertragsende auf null (ablösefrei). */
+export function contractFeeFactor(monthsLeft: number, bosman: boolean): number {
+  if (monthsLeft >= 36) return 1.25;
+  if (monthsLeft >= 24) return 1.1;
+  if (monthsLeft >= 12) return 0.95;
+  if (bosman) return monthsLeft <= 0 ? 0 : monthsLeft <= 6 ? 0.45 : 0.65;
+  return 0.9;
+}
+
 export function sellerPosition(p: Player, seller: Club, buyer: Club, ctx: SellerCtx): SellerPosition {
   const notes: string[] = [];
   let f = 1;
   // Vertragslaufzeit
-  if (ctx.monthsLeft >= 36) { f *= 1.25; notes.push('langer Vertrag'); }
-  else if (ctx.monthsLeft >= 24) f *= 1.1;
-  else if (ctx.monthsLeft >= 12) f *= 0.95;
-  else if (ctx.bosman) { f *= ctx.monthsLeft <= 6 ? 0.45 : 0.65; notes.push('Vertrag läuft aus'); }
-  else f *= 0.9;
+  f *= contractFeeFactor(ctx.monthsLeft, ctx.bosman);
+  if (ctx.monthsLeft >= 36) notes.push('langer Vertrag');
+  else if (ctx.monthsLeft < 12 && ctx.bosman) notes.push('Vertrag läuft aus');
   // Bedeutung im Kader
   const rank = [...ctx.squad].sort((a, b) => b.overall - a.overall).findIndex((x) => x.id === p.id);
   if (rank >= 0 && rank < 3) { f *= 1.3; notes.push('Leistungsträger'); }

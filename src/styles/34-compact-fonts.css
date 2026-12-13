@@ -2306,6 +2306,41 @@
 [data-fs] .pp2-voice-who small { font-size: var(--fs-s); }
 [data-fs] .pp2-voice-text { font-size: 17.6px; }
 
+/* 28-profile-tabs.css */
+[data-fs] .ptb-stage .pk-title { font-size: 30px; }
+[data-fs] .ptb-stage .pk-sub { font-size: 17.6px; }
+[data-fs] .ptb-stage .pk-cap { font-size: 15px; }
+[data-fs] .ptb-fig > span { font-size: 14.5px; }
+[data-fs] .ptb-fig > b { font-size: 40px; }
+[data-fs] .ptb-fig > small { font-size: 15.5px; }
+[data-fs] .ptb-figs.small .ptb-fig > b { font-size: 30px; }
+[data-fs] .ptb-sec { font-size: 15px; }
+[data-fs] .ptb-note { font-size: 17.6px; }
+[data-fs] .ptb-h { font-size: 19px; }
+[data-fs] .ptb-kv > div { font-size: 17.6px; }
+[data-fs] .ptb-tab { font-size: 17.6px; }
+[data-fs] .ptb-tab th { font-size: 14.5px; }
+[data-fs] .ptb-grade { font-size: 17.6px; }
+[data-fs] .ptb-pick b { font-size: 17.6px; }
+[data-fs] .ptb-pick span { font-size: 15.5px; }
+[data-fs] .ptb-val { font-size: 17.6px; }
+[data-fs] .ptb-seg button { font-size: 17.6px; }
+[data-fs] .ptb-step > span:first-child { font-size: 17.6px; }
+[data-fs] .ptb-step > small { font-size: 15.5px; }
+[data-fs] .ptb-pers > .chs-row { font-size: 17.6px; }
+[data-fs] .ptb-voices { font-size: 17.6px; }
+[data-fs] .ptb-chart .axis { font-size: 14px; }
+[data-fs] .ptb-chart .evt { font-size: 14px; }
+[data-fs] .ptb-chart .lbl { font-size: 15.5px; }
+[data-fs] .ptb-tip { font-size: 15.5px; }
+[data-fs] .ptb-tip > b { font-size: 14.5px; }
+[data-fs] .ptb-barrow { font-size: 17.6px; }
+[data-fs] .ptb-barrow > span:first-child small { font-size: 15px; }
+[data-fs] .ptb-total > b:last-child { font-size: 26px; }
+[data-fs] .ptb-expect { font-size: 17.6px; }
+[data-fs] .ptb-chip { font-size: 17.6px; }
+[data-fs] .ptb-btn { font-size: 17.6px; }
+
 /* 28-retired.css */
 [data-fs] .rsm-face { font-size: 30px; }
 [data-fs] .rsm-name { font-size: 30px; }

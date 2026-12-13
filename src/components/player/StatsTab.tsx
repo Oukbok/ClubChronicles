@@ -1,11 +1,11 @@
-// Reiter „Statistik“ (Vorbild EA Fussball Manager): Vereinsspiele (Saison und Karriere
-// nebeneinander, Serien aus der Spielliste) und die letzten Spiele. Diagramm, Attribut-
+// Reiter „Statistik“ (Wahl Pascal 13.12.2026, Mockup 01 „Fotobühne“): Fotokopf mit den Saisonzahlen,
+// darunter Saison und Karriere nebeneinander (Serien aus der Spielliste im Kopf) und die letzten Spiele. Diagramm, Attribut-
 // Veränderungen und Bewertungen stehen im Reiter Entwicklung (DevTab.tsx).
 import type { MatchLogEntry, Player, PlayerStats } from '../../types';
 import type { Game } from '../../game/state';
 import { useClubProfile } from '../club/ClubLink';
-import RecentMatches from './MatchesTab';
-import { Section } from './shared';
+import { ClubByName } from '../../ui/LinkedText';
+import { Grade, Sec, TabFirst, TabStage } from './TabStage';
 
 import { decSep } from '../../i18n';
 type Row = [string, (s: PlayerStats) => string | number];
@@ -40,7 +40,7 @@ function clubDates(g: Game | undefined, p: Player): string[] {
 const conceded = (m: MatchLogEntry) => Number(m.score.split(':')[1] ?? 0);
 
 /** Serien aus der Spielliste: Spiele in Folge, ohne Tor/Gegentor, Bestnote. */
-function streaks(g: Game | undefined, p: Player) {
+export function streaks(g: Game | undefined, p: Player) {
   const list = p.history?.matches ?? [];
   const mine = new Set(list.map((m) => m.date));
   const dates = clubDates(g, p);
@@ -56,36 +56,53 @@ function streaks(g: Game | undefined, p: Player) {
   };
 }
 
-function Grid({ rows, s, c }: { rows: Row[]; s: PlayerStats; c: PlayerStats }) {
-  return (
-    <div className="pp3-kv3">
-      <span /><span className="h">Saison</span><span className="h">Karriere</span>
-      {rows.map(([l, f]) => <Rowx key={l} l={l} a={f(s)} b={f(c)} />)}
-    </div>
-  );
-}
-const Rowx = ({ l, a, b }: { l: string; a: string | number; b: string | number }) => <><span className="l">{l}</span><b>{a}</b><b className="c">{b}</b></>;
+const short = (d: string) => { const x = new Date(d); return `${x.getUTCDate()}.${x.getUTCMonth() + 1}.`; };
+const COMP: Record<string, string> = { Europapokal: 'Europa' };
 
 export default function StatsTab({ p }: { p: Player }) {
   const g = useClubProfile()?.game;
   const s = p.seasonStats, c = p.careerStats;
   const st = streaks(g, p);
+  const ds = decSep();
+  const rows: Row[] = [LEFT[0], LEFT[3], LEFT[4], RIGHT[2], RIGHT[3], RIGHT[4], ...(st.gk ? [RIGHT[1]] : []), RIGHT[0]];
+  const list = p.history?.matches ?? [];
+  const recent = [...list].reverse().slice(0, 15);
+  const serie = [st.row != null && `${st.row} in Folge`, st.dry != null && `${st.dry} ${st.gk ? 'ohne Gegentor' : 'ohne Tor'}`].filter(Boolean).join(' · ');
   return (
-    <div className="pp3-stats">
-      <Section title="Vereinsspiele">
-        <div className="pp3-two">
-          <Grid rows={LEFT} s={s} c={c} />
-          <div>
-            <Grid rows={RIGHT} s={s} c={c} />
-            <div className="pp3-serie">
-              <span>Spiele in Folge</span><b>{st.row ?? '–'}</b>
-              <span>{st.gk ? 'Ohne Gegentor in Folge' : 'Spiele ohne Tor in Folge'}</span><b>{st.dry ?? '–'}</b>
-              <span>Bestnote (Spielliste)</span><b>{st.best != null ? st.best.toFixed(1).replace('.', decSep()) : '–'}</b>
-            </div>
-          </div>
-        </div>
-      </Section>
-      <RecentMatches p={p} />
-    </div>
+    <TabFirst
+      stage={<TabStage p={p} motif={st.gk ? 'torwart' : 'torschuss'} pos="center 30%" cap={`Saison ${g?.season ?? ''} · alle Wettbewerbe`} figs={[
+        { l: 'Spiele', v: s.appearances, s: s.appearances ? (s.starts === s.appearances ? 'alle von Beginn' : `${s.starts} von Beginn`) : 'noch kein Einsatz' },
+        st.gk ? { l: 'Zu null', v: s.cleanSheets } : { l: 'Tore', v: s.goals, s: s.minutesPlayed ? `${per90(s.goals, s.minutesPlayed).replace('.', ds)} je 90 Min.` : undefined },
+        { l: 'Vorlagen', v: s.assists },
+        { l: 'Ø Note', v: s.averageRating > 0 ? s.averageRating.toFixed(2).replace('.', ds) : '–', s: st.best != null ? `Bestnote ${st.best.toFixed(1).replace('.', ds)}` : undefined },
+        { l: 'Minuten', v: s.minutesPlayed.toLocaleString('de-DE') },
+      ]} />}
+      cols="minmax(0,1fr) minmax(0,1fr)">
+      <div className="ptb-col">
+        <Sec t="Saison und Karriere" r={serie} />
+        <table className="ptb-tab">
+          <thead><tr><th /><th className="r">Saison</th><th className="r">Karriere</th></tr></thead>
+          <tbody>{rows.map(([l, f]) => <tr key={l}><td>{l}</td><td className="r">{f(s)}</td><td className="r">{f(c)}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <div className="ptb-col scroll">
+        <Sec t="Letzte Spiele" r={list.length ? `${list.length} erfasst` : undefined} />
+        {list.length === 0 ? <div className="ptb-note">Die Spielliste führt das Spiel nur für Spieler deines Vereins – sie füllt sich ab dem nächsten Einsatz.</div> : (
+          <table className="ptb-tab">
+            <thead><tr><th>Datum</th><th>Gegner</th><th className="c">Erg.</th><th className="c">T</th><th className="c">V</th><th className="r">Note</th></tr></thead>
+            <tbody>
+              {recent.map((m, i) => (
+                <tr key={i}>
+                  <td>{short(m.date)}</td>
+                  <td className="club"><span className="ptb-dim">{COMP[m.competition] ?? m.competition}</span> {g ? <ClubByName g={g} name={m.opponent} /> : m.opponent} <span className="ptb-dim">({m.home ? 'H' : 'A'})</span></td>
+                  <td className="c">{m.score}</td><td className="c">{m.goals || ''}</td><td className="c">{m.assists || ''}</td>
+                  <td className="r"><Grade v={m.rating} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </TabFirst>
   );
 }
