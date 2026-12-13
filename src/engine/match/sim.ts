@@ -28,6 +28,7 @@ import { aiFocus, dBias, linkMarks, wantsMarks } from './instr';
 import { minutesHunger } from '../squadRoles';
 import { aiHalftimeTalk } from './aiTalk';
 import { aiPrepOf } from './aiPrep';
+import { aiCoverShape, teamLanes } from './cover';
 
 export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -209,7 +210,15 @@ export class MatchSim {
     this.away = this.makeTeam('away', awayClub, humanSides.has('away'), humanClubs.has(awayClub.id), { ...reg, vs: homeClub.id });
     this.upset = underdogDay(this.home, this.away, this.seed);
     aiFocus(this, this.home, this.away); aiFocus(this, this.away, this.home); this.relink(); // Fokus der KI-Trainer, Manndecker (instr.ts)
+    // Abdeckung gegen den Ball (match/cover.ts): KI-Trainer stellen ihre Form je nach Taktik-Fähigkeit auf den Gegner ein.
+    for (const [T, O, side] of [[this.home, this.away, 'home'], [this.away, this.home, 'away']] as const) {
+      if (!humanSides.has(side) && !humanClubs.has(T.club.id)) aiCoverShape(T, O, opts.year, this.rng); // setzt `dirty`
+    }
+    this.coverLanes();
   }
+
+  /** Angriffswege beider Mannschaften neu (nach jeder Neuberechnung der Taktik). */
+  private coverLanes(): void { this.home.lanes = teamLanes(this.home, this.away); this.away.lanes = teamLanes(this.away, this.home); }
 
   private makeTeam(side: Side, club: Club, human: boolean, savedLineup: boolean, reg: { year: number; euro: boolean; league?: boolean; cup?: boolean; vs?: string }): TeamState {
     const lu = resolveLineup(club, this.players, savedLineup, this.era.benchSize, reg);
@@ -245,6 +254,7 @@ export class MatchSim {
       coach: human ? { autoSubs: false } : undefined,
       insAny: false, rDr: 1, rSt: 1, foulF: 1, manMarks: false, loose: 0, hardBy: undefined, focus: undefined, // instr.ts (feste Objektform)
       date: this.date, harmKey: undefined, harmLay: undefined, harmPairs: undefined, fric: null, // Harmonie (feste Objektform)
+      lanes: null, // Angriffswege (match/cover.ts)
     };
     initRefs(team);
     refresh(team, 0);
@@ -454,9 +464,11 @@ export class MatchSim {
     applyTraitMinute(this, H); applyTraitMinute(this, A);
     for (const t of [H, A]) sinBinMinute(t);
     const again = H.dirty || A.dirty || this.minute % 10 === 0;
+    const changed = H.dirty || A.dirty; // Wechsel, Platzverweis, Taktik: Angriffswege neu (match/cover.ts)
     if (H.dirty || this.minute % 10 === 0) refresh(H, this.minute);
     if (A.dirty || this.minute % 10 === 0) refresh(A, this.minute);
     if (again) this.relink();
+    if (changed) this.coverLanes();
     if (this.minute % 5 === 0) { this.drain(H); this.drain(A); }
     for (const t of [H, A]) if (t.shout && this.minute === t.shoutUntil) { t.shout = null; t.dirty = true; }
 

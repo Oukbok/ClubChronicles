@@ -369,6 +369,8 @@
   --shade-rgb: 0, 0, 0;
   /* Spielfeld außerhalb der Aufstellung (Elf der Saison, 28-awards.css) */
   --pitch-grass-a: #1d3a2d; --pitch-grass-b: #1a3529; --pitch-line: rgba(235, 242, 238, 0.62);
+  /* Abwehr-Karte (Taktik, engine/defCover.ts): rot = Angriffsraum des Gegners offen, grün = abgedeckt */
+  --cover-open: #e4553f; --cover-held: #6fdc8a; --cover-open-rgb: 228, 85, 63; --cover-held-rgb: 111, 220, 138;
   /* Kleines Feld im Spielerprofil (PositionPitch.tsx, Wunsch Pascal: grün) */
   --pp-pitch-a: #3f7d55; --pp-pitch-b: #3a744f; --pp-pitch-line: rgba(255, 255, 255, 0.5); --pp-pitch-text: #ffffff; --pp-pitch-lbl: rgba(10, 30, 18, 0.74); --pp-pitch-tag: #122a1b; --pp-pitch-sep: #4f7a5e; --pp-pitch-faint: #2a5238;
   --trait-bg: #6b4fd8; --trait-text: #ffffff; /* Merkmal-Marken im Spielerprofil (Wunsch Pascal: Lila kräftig) */

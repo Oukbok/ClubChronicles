@@ -22,6 +22,7 @@ import {
   paceSkill, passSkill, recoverSkill, tackleSkill, timingSkill, weighted,
 } from './skills';
 import { ROUTES, type Route } from './tacticPlan';
+import { laneAdv } from '../defCover';
 import type { MPlayer, Side } from './types';
 import { bigI, dBias, dribF, forcesShot, foulF, gkKickF, layF, laysOff, longF, markerOf, offF, passBiasI, runF, shotQ, steilPassF, steilQ } from './instr';
 import { isCentreForward, isWidePosition, sideOf } from '../positions';
@@ -193,7 +194,7 @@ export function attack(sim: MatchSim, T: TeamState, O: TeamState): void {
   const rng = sim.rng;
   pulse(sim, T.side, 0.3);
   // `loose`: Manndecker/Fokus des Gegners lassen an anderer Stelle Raum (instr.ts)
-  const adv = advantage(sim, T, O) + (O.loose ?? 0);
+  let adv = advantage(sim, T, O) + (O.loose ?? 0);
   const fT = fieldOf(T), fO = fieldOf(O);
   if (!fT.length || !fO.length) return;
 
@@ -222,6 +223,14 @@ export function attack(sim: MatchSim, T: TeamState, O: TeamState): void {
   } else {
     let x = rng() * (1 + r.steil * (sf - 1));
     for (const k of ROUTES) { x -= k === 'steil' ? r[k] * sf : r[k]; if (x <= 0) { route = k; break; } }
+  }
+  // Angriffsweg (Wunsch Pascal 13.12.2026, match/cover.ts): wo der Gegner den Raum nicht abdeckt, Bonus; Flanken nur außen.
+  const ln = T.lanes;
+  if (ln) {
+    const pl = route === 'flanke' ? ln.p[0] + ln.p[2] : 1;
+    let x = rng() * pl, lane = 2;
+    for (const l of route === 'flanke' ? [0, 2] : [0, 1, 2]) { x -= ln.p[l]; if (x <= 0) { lane = l; break; } }
+    adv += laneAdv(ln.red[lane]);
   }
   switch (route) {
     case 'kurz': return kurz(sim, T, O, fT, fO, adv);

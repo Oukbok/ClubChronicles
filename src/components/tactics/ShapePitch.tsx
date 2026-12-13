@@ -9,6 +9,7 @@
 // echtes Feld), skaliert ohne Verzerrung. Formen gegen den Ball: engine/defShape.ts.
 // CSS `.shp-*` in 28-tactic-wizard.css.
 // =============================================================================
+import type { ReactNode } from 'react';
 import type { Position, Tactics } from '../../types';
 import type { Formation, FormationSlot } from '../../data/formations';
 import { defFormationOf, mapShape, squeezeShape, type ShapeSpot } from '../../engine/defShape';
@@ -29,8 +30,13 @@ export function againstSpots(t: Tactics, year: number, slots: readonly Formation
   return squeezeShape(base, st.pressing.i, st.line.i);
 }
 
-export function ShapePitch({ dots, big = false, sel, onPick, hover, className = '' }: {
+/** Feld-% → Zeichenfläche (für Ebenen wie die Abwehr-Karte). */
+export const PITCH_BOX = { W, H, PAD, X, Y } as const;
+
+export function ShapePitch({ dots, big = false, sel, onPick, hover, under, className = '' }: {
   dots: readonly Dot[]; big?: boolean; sel?: string | null; onPick?: (id: string) => void;
+  /** Ebene zwischen Rasen und Markern (Abwehr-Karte `CoverLayer`). */
+  under?: ReactNode;
   /** Ereignisse je Punkt (Taktikseite: Spieler-Infokarte beim Hover, `useDelayedPlayerCard`). */
   hover?: (id: string) => Record<string, unknown>; className?: string;
 }) {
@@ -41,6 +47,7 @@ export function ShapePitch({ dots, big = false, sel, onPick, hover, className = 
     <svg className={`shp ${big ? 'big' : 'mini'} ${className}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet">
       <rect width={W} height={H} rx="1.5" className="shp-grass-b" />
       {Array.from({ length: 10 }, (_, i) => (i % 2 ? <rect key={i} x={PAD} y={PAD + (i * (H - 2 * PAD)) / 10} width={W - 2 * PAD} height={(H - 2 * PAD) / 10} className="shp-grass-a" /> : null))}
+      {under}
       <rect x={PAD} y={PAD} width={W - 2 * PAD} height={H - 2 * PAD} {...L} />
       <line x1={PAD} y1={H / 2} x2={W - PAD} y2={H / 2} {...L} />
       <circle cx={W / 2} cy={H / 2} r={8.5} {...L} />
