@@ -1,8 +1,11 @@
 // Echte Kader ab 2022 (Wunsch Pascal 12/2026) – Register der Kaderspieler je Land und der Ergänzungen
 // bestehender Starspieler. Format: format.ts. Neue Datei = eine Zeile hier.
+import { parseCareer } from '../career';
 import { parseRatings, squadDef } from './format';
 import { SQUAD_HIST_LINES } from './hist';
 import { SQUAD_HIST_PATCH_LINES } from './histPatch';
+import { SQUAD_EUROPE_LINES } from './europe';
+import { SQUAD_EU_PATCH_LINES } from './europePatch';
 import type { LegendDef } from '../types';
 import { SQUAD_PATCH_LINES } from './patch';
 import { SQUAD_GERMANY_1 } from './germany-1';
@@ -58,8 +61,17 @@ function withHistory(d: LegendDef): LegendDef {
   return r ? { ...d, ratings: { ...r, ...(d.ratings ?? {}) } } : d;
 }
 
-/** Neue Kaderspieler (Starspieler-Format mit `squad: true`): ab 2022 und echte Kader der Top-100-Vereine 1975–2021. */
-export const SQUAD_LEGENDS: LegendDef[] = FILES.flat().map(squadDef).map(withHistory).concat(SQUAD_HIST_LINES.map(squadDef));
+/** Echte Kader 2022–2026 aller ersten Ligen Europas: Stärke je Saison und Laufbahn für schon vorhandene Kaderspieler (ersetzt beides). */
+const EU_PATCH: Record<string, string> = Object.fromEntries(SQUAD_EU_PATCH_LINES.map((l) => [l.slice(0, l.indexOf(';')), l]));
+function withEurope(d: LegendDef): LegendDef {
+  const l = EU_PATCH[d.id];
+  if (!l) return d;
+  const [, ratings, career] = l.split(';');
+  return { ...d, ratings: parseRatings(ratings) ?? d.ratings, career: career ? parseCareer(career) : d.career };
+}
+
+/** Neue Kaderspieler (Starspieler-Format mit `squad: true`): ab 2022 (inkl. aller ersten Ligen Europas) und echte Kader der Top-100-Vereine 1975–2021. */
+export const SQUAD_LEGENDS: LegendDef[] = FILES.flat().map(squadDef).map(withHistory).concat(SQUAD_HIST_LINES.map(squadDef), SQUAD_EUROPE_LINES.map(squadDef)).map(withEurope);
 
 /** Ergänzungen bestehender Starspieler: Kennung → Zeile. */
 export const SQUAD_PATCH: Record<string, string> = Object.fromEntries(SQUAD_PATCH_LINES.map((l) => [l.slice(0, l.indexOf(';')), l]));

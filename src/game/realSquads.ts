@@ -14,18 +14,24 @@ import type { PosGroup } from '../engine/aiManager';
 import { GROUP_OF } from '../engine/aiManager';
 import type { Game } from './state';
 import { REAL_SQUAD_CLUBS, REAL_SQUAD_ERA_IDS, REAL_SQUAD_FROM, REAL_SQUAD_MIN, REAL_SQUAD_TO } from '../data/legends/squads/realClubs';
+import { EUROPE_SQUAD_CLUBS, EUROPE_SQUAD_FROM } from '../data/legends/squads/europeClubs';
 import { WP_FIELD as W } from './worldPool';
 
 /** Mindestzahl je Mannschaftsteil, die notfalls mit erzeugten Spielern gehalten wird. */
 const MIN_GROUP: Record<PosGroup, number> = { TW: 2, IV: 3, RV: 1, LV: 1, ZM: 4, RF: 1, LF: 1, ST: 2 };
 
-const ALL_IDS = [...REAL_SQUAD_CLUBS, ...Object.keys(REAL_SQUAD_ERA_IDS)];
-const REAL = new Set(ALL_IDS);
+const TOP_IDS = [...REAL_SQUAD_CLUBS, ...Object.keys(REAL_SQUAD_ERA_IDS)];
+const REAL = new Set(TOP_IDS);
+/** Ab 2022 zusätzlich alle Vereine der ersten Ligen Europas mit echtem Kader (Wunsch Pascal 12.12.2026). */
+const EU = new Set(EUROPE_SQUAD_CLUBS);
+const idsFor = (year: number): string[] => (year >= EUROPE_SQUAD_FROM ? [...new Set([...TOP_IDS, ...EUROPE_SQUAD_CLUBS])] : TOP_IDS);
 const bare = (id: string) => id.replace(/^w_(?!ct_)/, '');
 
 /** Ist das ein Verein mit echtem Kader in dieser Saison? (Spiel-ID, auch `w_…`.) */
 export function isRealSquadClub(id: string, year: number): boolean {
-  return year >= REAL_SQUAD_FROM && year <= REAL_SQUAD_TO && (REAL.has(id) || REAL.has(bare(id)));
+  if (year < REAL_SQUAD_FROM || year > REAL_SQUAD_TO) return false;
+  if (REAL.has(id) || REAL.has(bare(id))) return true;
+  return year >= EUROPE_SQUAD_FROM && (EU.has(id) || EU.has(bare(id)));
 }
 
 /** Welche erzeugten Spieler bleiben (Lücken je Mannschaftsteil), die übrigen gehen. */
@@ -48,7 +54,7 @@ export function pruneRealSquads(g: Game, year: number, real: Set<string>): numbe
   if (year < REAL_SQUAD_FROM || year > REAL_SQUAD_TO) return 0;
   let n = 0;
   const pool = g.worldPool;
-  for (const id of ALL_IDS) {
+  for (const id of idsFor(year)) {
     const club = g.clubs[id] ?? g.clubs[`w_${id}`];
     if (club) {
       const pros = club.playerIds.map((pid) => g.players[pid]).filter((p): p is Player => !!p && !p.isYouth);
