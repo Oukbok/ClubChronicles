@@ -82,7 +82,8 @@ export function TeamTab({ g, refresh, onTab }: { g: Game; refresh: () => void; o
   const yt = proTrainingCount(g);
   const ytMalus = crowdMalus(yt.total);
   const clearWeek = () => { for (const d of plan.days) for (const k of SLOT_KEYS) d[k] = null; setCellSel(null); refresh(); };
-  const effects = EFFECT_GROUPS.map((gr) => ({ gr, v: fx.groups[gr.key] })).sort((a, b) => b.v - a.v).slice(0, 7);
+  // Feste Reihenfolge (Wunsch Pascal 13.12.2026): jede Zeile bleibt an ihrem Platz, man sieht, was wodurch steigt.
+  const effects = EFFECT_GROUPS.map((gr) => ({ gr, v: fx.groups[gr.key] }));
 
   // Gewähltes Feld (oder das erste belegte der Woche) für die Fotobühne.
   const lockOf = (di: number, sk: SlotKey) => infos[di]?.locks[sk] ?? null;
@@ -182,7 +183,7 @@ export function TeamTab({ g, refresh, onTab }: { g: Game; refresh: () => void; o
                   <span>{f.home ? 'Heimspiel' : 'Auswärtsspiel'}</span>
                 </div>,
               ] : SLOT_KEYS.map((sk) => slotCell(di, sk))),
-              <div key={`l${di}`} className="tr4-load"><Steps n={f ? 3 : loadSteps(l)} of={3} className="tr4-vsteps" /><span>{f ? 'Spiel' : loadLabel(l)}</span></div>,
+              <div key={`l${di}`} className="tr4-load"><Steps n={f ? 3 : loadSteps(l)} of={3} className={`tr4-vsteps ld${f ? 3 : loadSteps(l)}`} /><span>{f ? 'Spiel' : loadLabel(l)}</span></div>,
             ];
           })}
         </div>
