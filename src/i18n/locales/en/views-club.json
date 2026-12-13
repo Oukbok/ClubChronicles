@@ -527,5 +527,11 @@
 "Die Blöcke der {0} müssen gleich hoch sein – plane die ganze Tribüne.": "The blocks of the {0} must be the same height – plan the whole stand.",
 "Die {0} darf nicht höher sein als ihre Nachbartribünen.": "The {0} must not be higher than its neighbouring stands.",
 "Das Stadion besteht aus vier Tribünen und vier Ecken, zusammen 14 Blöcke. Jeder Rang hat vier feste Größen, die Blöcke einer Tribüne sind immer gleich hoch. Platzart, Dach und Logen wählst du je Block. Während eines Umbaus fehlen die Plätze.": "The stadium consists of four stands and four corners, 14 blocks in all. Each tier has four fixed sizes, and the blocks of a stand are always the same height. You choose seat type, roof and boxes per block. During a rebuild the seats are missing.",
-"Eng bringt 10 % mehr Plätze in dieselben Reihen, kostet aber Komfort. Großzügig nimmt 10 % der Plätze und hebt den Komfort. Die Wahl gilt für alle Ränge des Blocks.": "Tight fits 10% more seats into the same rows but costs comfort. Generous takes away 10% of the seats and raises comfort. The choice applies to all tiers of the block."
+"Eng bringt 10 % mehr Plätze in dieselben Reihen, kostet aber Komfort. Großzügig nimmt 10 % der Plätze und hebt den Komfort. Die Wahl gilt für alle Ränge des Blocks.": "Tight fits 10% more seats into the same rows but costs comfort. Generous takes away 10% of the seats and raises comfort. The choice applies to all tiers of the block.",
+  "3D-Vorschau": "3D preview",
+  "Das Stadion als drehbares 3D-Modell zeigen": "Show the stadium as a rotatable 3D model",
+  "3D-Vorschau: Block links in der Liste wählen – das Modell zeigt den Entwurf.": "3D preview: pick a block in the list on the left – the model shows the draft.",
+  "3D-Vorschau: Ziehen dreht das Stadion, das Mausrad zoomt.": "3D preview: drag to rotate the stadium, use the mouse wheel to zoom.",
+  "3D-Ansicht wird geladen …": "Loading 3D view …",
+  "Die 3D-Ansicht lässt sich auf diesem Gerät nicht starten.": "The 3D view cannot be started on this device."
 }

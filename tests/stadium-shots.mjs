@@ -14,8 +14,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const server = createServer(async (req, res) => {
   let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (path.endsWith('/')) path += 'index.html';
-  try { res.writeHead(200, { 'Content-Type': TYPES[extname(path)] || 'application/octet-stream' }).end(await readFile(join('dist', path))); }
-  catch { res.writeHead(404).end(); }
+  // erst lesen, dann antworten: eine fehlende Datei darf den Testserver nicht abbrechen
+  try { const body = await readFile(join('dist', path)); res.writeHead(200, { 'Content-Type': TYPES[extname(path)] || 'application/octet-stream' }).end(body); }
+  catch { console.log('404', path); res.writeHead(404).end(); }
 }).listen(0);
 const browser = await chromium.launch();
 const [VW, VH] = (process.env.VIEW || '1920x1080').split('x').map(Number);
@@ -162,6 +163,21 @@ await page.locator('.sv-bar .sv-crowd').click();
   await page.locator('.pz-ctl button:has-text("Zentrieren")').click(); await page.waitForTimeout(200);
   const p2 = await pos();
   if (!p0 || !p2 || Math.abs(p2.x - p0.x) > 2) errors.push('Zentrieren stellt die Ausgangslage nicht her');
+}
+// 3D-Vorschau: Umschalter zeigt das drehbare Modell, Ziehen dreht, zweiter Klick führt zurück zur Zeichnung
+{
+  await page.locator('.sv-bar .sv-3d').click();
+  await page.waitForSelector('.s3d-canvas[data-state="ready"][data-frames]', { timeout: 20000 }).catch(() => errors.push('3D-Vorschau startet nicht'));
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${outDir}/${tag}_15_3d.png` });
+  const f0 = Number(await page.locator('.s3d-canvas').getAttribute('data-frames'));
+  await page.mouse.move(900, 500); await page.mouse.down(); await page.mouse.move(1150, 430, { steps: 6 }); await page.mouse.up();
+  await page.mouse.wheel(0, -400);
+  await page.waitForTimeout(400);
+  if (!(Number(await page.locator('.s3d-canvas').getAttribute('data-frames')) > f0)) errors.push('3D-Vorschau: Ziehen zeichnet kein neues Bild');
+  await page.screenshot({ path: `${outDir}/${tag}_16_3d_gedreht.png` });
+  await page.locator('.sv-bar .sv-3d').click(); await page.waitForTimeout(300);
+  if (!(await page.locator('.gr-svg').count())) errors.push('Zurück zur Zeichnung klappt nicht');
 }
 console.log(errors.length ? 'FEHLER:\n' + errors.join('\n') : 'ok, keine JS-Fehler');
 await browser.close(); server.close();

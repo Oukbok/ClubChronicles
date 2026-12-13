@@ -1,0 +1,72 @@
+// Stadion in 3D – Körper aus den Blöcken des Spiels (src/stadium3d/build.ts), ohne Browser.
+//   npm run test:stadium3d
+import type { Mesh } from 'three';
+import type { BlockId, StadiumBlock } from '../src/types';
+import { BLOCK_IDS } from '../src/engine/stadiumBlocks';
+import { SIZE_ROWS } from '../src/engine/stadiumRules';
+import { buildStadium } from '../src/stadium3d/build';
+import { dimOf, frameOf, profileOf } from '../src/stadium3d/layout';
+
+let failed = 0;
+const ok = (cond: boolean, text: string) => { if (!cond) { failed++; console.log('FEHLER: ' + text); } };
+const blk = (id: BlockId, rows: number[], o: Partial<StadiumBlock> = {}): StadiumBlock => ({ id, tiers: rows.map((r) => ({ seat: 'schale', rows: r })), roof: 'none', vip: false, lounges: 0, ...o });
+const all = (rows: number[], o: Partial<StadiumBlock> = {}) => BLOCK_IDS.map((id) => blk(id, rows, o));
+const bounds = (m: ReturnType<typeof buildStadium>) => {
+  let lo = Infinity, hi = -Infinity, n = 0, bad = 0;
+  m.group.traverse((x) => {
+    const g = (x as Mesh).geometry; if (!g) return;
+    const p = g.getAttribute('position');
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (!Number.isFinite(y) || !Number.isFinite(p.getX(i)) || !Number.isFinite(p.getZ(i))) bad++; lo = Math.min(lo, y); hi = Math.max(hi, y); n++; }
+  });
+  return { lo, hi, n, bad };
+};
+
+// 1) Vorderkante: Blöcke schließen lückenlos aneinander (Ende des einen = Anfang des nächsten)
+for (const track of [false, true]) {
+  const d = dimOf(track);
+  const ring: [BlockId, number, BlockId, number][] = [
+    ['main_n', 1, 'main_m', 0], ['main_m', 1, 'main_s', 0], ['main_s', 1, 'curve_sw', 1], ['curve_sw', 0, 'south_w', 1], ['south_w', 0, 'south_e', 1],
+    ['south_e', 0, 'curve_se', 0], ['curve_se', 1, 'opp_s', 1], ['opp_s', 0, 'opp_m', 1], ['opp_m', 0, 'opp_n', 1], ['opp_n', 0, 'curve_ne', 1],
+    ['curve_ne', 0, 'north_e', 0], ['north_e', 1, 'north_w', 0], ['north_w', 1, 'curve_nw', 0], ['curve_nw', 1, 'main_n', 0],
+  ];
+  for (const [a, ta, b, tb] of ring) {
+    const fa = frameOf(d, a, ta), fb = frameOf(d, b, tb);
+    ok(Math.hypot(fa.x - fb.x, fa.y - fb.y) < 1e-6 && Math.hypot(fa.nx - fb.nx, fa.ny - fb.ny) < 1e-6, `Vorderkante${track ? ' (Laufbahn)' : ''}: ${a} und ${b} schließen nicht an`);
+  }
+}
+
+// 2) Querschnitt: größere Ränge sind tiefer und höher, ein weiterer Rang ragt über den unteren
+{
+  let prev = { depth: 0, height: 0 };
+  for (const r of SIZE_ROWS) { const p = profileOf(blk('main_m', [r]), false); ok(p.depth > prev.depth && p.height > prev.height, `Größe ${r}: Rang wächst nicht`); prev = p; }
+  const two = profileOf(blk('main_m', [26, 16]), false), lg = profileOf(blk('main_m', [26, 16]), true);
+  ok(two.tiers[1].d0 < two.tiers[0].d1, 'Mittelrang ragt nicht über den Unterrang');
+  ok(two.tiers[1].z0 > two.tiers[0].z1 + 2, 'Mittelrang lässt keine Kopfhöhe über dem Unterrang');
+  ok(lg.height > two.height && lg.tiers[1].lounge, 'Logenband hebt den Mittelrang nicht an');
+  ok(profileOf(blk('opp_m', []), false).height === 0, 'Block ohne Rang hat Höhe');
+}
+
+// 3) Körper: endlich, auf dem Boden, Größe und Dreiecke im Rahmen
+{
+  const small = buildStadium({ blocks: BLOCK_IDS.map((id) => blk(id, id.startsWith('main') ? [8] : [])) });
+  const mid = buildStadium({ blocks: all([26]) });
+  const big = buildStadium({ blocks: all([36, 36, 36], { roof: 'full', lounges: 4 }), track: true });
+  for (const [n, m] of [['klein', small], ['mittel', mid], ['groß', big]] as const) {
+    const b = bounds(m);
+    ok(b.bad === 0, `${n}: ${b.bad} Punkte sind keine Zahlen`);
+    ok(b.lo > -0.1, `${n}: Körper reicht unter den Boden (${b.lo.toFixed(2)})`);
+    ok(b.n === m.triangles * 3, `${n}: Dreiecke und Punkte passen nicht zusammen`);
+    console.log(`${n}: ${m.triangles.toLocaleString('de-DE')} Dreiecke, Höhe ${b.hi.toFixed(1)} m, Radius ${m.radius.toFixed(0)} m`);
+  }
+  ok(small.group.children.filter((c) => c.userData.blockId).length === 14, 'Nicht jeder Block hat seine Gruppe');
+  ok(small.group.children.filter((c) => c.userData.blockId && c.children.length).length === 3, 'Blöcke ohne Rang sollen leer bleiben');
+  ok(bounds(mid).hi < bounds(big).hi && mid.radius < big.radius, 'Großes Stadion ist nicht größer als das mittlere');
+  ok(bounds(big).hi < 80, 'Größtes Stadion ist unglaubwürdig hoch');
+  ok(big.triangles < 600_000, `Größtes Stadion hat zu viele Dreiecke (${big.triangles})`);
+  const roofed = buildStadium({ blocks: all([26], { roof: 'partial' }) });
+  ok(roofed.triangles > mid.triangles && bounds(roofed).hi > bounds(mid).hi, 'Dach fehlt im Körper');
+  for (const m of [small, mid, big, roofed]) m.dispose();
+}
+
+console.log(failed ? `${failed} Fehler` : 'Alle 3D-Stadion-Tests bestanden');
+process.exit(failed ? 1 : 0);

@@ -527,5 +527,11 @@
  "Die Blöcke der {0} müssen gleich hoch sein – plane die ganze Tribüne.": "Les blocs de la {0} doivent avoir la même hauteur – planifie toute la tribune.",
  "Die {0} darf nicht höher sein als ihre Nachbartribünen.": "La {0} ne doit pas être plus haute que ses tribunes voisines.",
  "Das Stadion besteht aus vier Tribünen und vier Ecken, zusammen 14 Blöcke. Jeder Rang hat vier feste Größen, die Blöcke einer Tribüne sind immer gleich hoch. Platzart, Dach und Logen wählst du je Block. Während eines Umbaus fehlen die Plätze.": "Le stade se compose de quatre tribunes et de quatre angles, soit 14 blocs. Chaque niveau a quatre tailles fixes et les blocs d'une tribune ont toujours la même hauteur. Type de place, toit et loges se choisissent par bloc. Pendant des travaux, les places manquent.",
- "Eng bringt 10 % mehr Plätze in dieselben Reihen, kostet aber Komfort. Großzügig nimmt 10 % der Plätze und hebt den Komfort. Die Wahl gilt für alle Ränge des Blocks.": "Serré place 10 % de places en plus dans les mêmes rangées, au prix du confort. Généreux retire 10 % des places et augmente le confort. Le choix vaut pour tous les niveaux du bloc."
+ "Eng bringt 10 % mehr Plätze in dieselben Reihen, kostet aber Komfort. Großzügig nimmt 10 % der Plätze und hebt den Komfort. Die Wahl gilt für alle Ränge des Blocks.": "Serré place 10 % de places en plus dans les mêmes rangées, au prix du confort. Généreux retire 10 % des places et augmente le confort. Le choix vaut pour tous les niveaux du bloc.",
+  "3D-Vorschau": "Aperçu 3D",
+  "Das Stadion als drehbares 3D-Modell zeigen": "Afficher le stade en modèle 3D pivotant",
+  "3D-Vorschau: Block links in der Liste wählen – das Modell zeigt den Entwurf.": "Aperçu 3D : choisis un bloc dans la liste à gauche – le modèle montre le projet.",
+  "3D-Vorschau: Ziehen dreht das Stadion, das Mausrad zoomt.": "Aperçu 3D : fais glisser pour tourner le stade, la molette zoome.",
+  "3D-Ansicht wird geladen …": "Chargement de la vue 3D …",
+  "Die 3D-Ansicht lässt sich auf diesem Gerät nicht starten.": "La vue 3D ne peut pas démarrer sur cet appareil."
 }
