@@ -57,13 +57,14 @@ export function YouthCampsView({ g, onChange = () => {} }: { g: Game; onChange?:
       </DashBox>
 
       <DashBox title={<CountryName country={site.name}>{site.name}</CountryName>} rows={2} right={site.continent}>
-        <div className="dnote">{site.note}</div>
+        <div className="dnote ycx-note">{site.note}</div>
         <div className="mt8">
           <KV k="Möglich ab" v={siteFrom(site)} />
           <KV k="Wechsel in deine Jugend" v={`ab ${age} Jahren`} info="fifaMinderjaehrige" />
           <KV k="Talentdichte" v={talentWord(site.talent)} />
           <KV k="Kosten im Land" v={site.cost >= 1.2 ? 'hoch' : site.cost <= 0.75 ? 'niedrig' : 'mittel'} />
-          {camp && <KV k="Talente bisher" v={`${camp.total} · übernommen ${camp.joined}`} />}
+          {/* Immer da (ohne Camp „–“): beim Wechsel des Landes rutschen die Stufen nicht. */}
+          <KV k="Talente bisher" v={camp ? `${camp.total} · übernommen ${camp.joined}` : '–'} />
         </div>
         <div className="dsec mt8">Stufen</div>
         <div className="ycx-levels">

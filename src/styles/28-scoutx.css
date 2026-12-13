@@ -133,3 +133,4 @@
 .ycx-talents .pl-table td .b3 { width: 100%; }
 [data-ui] .ycx-talents .pl-table th.ycx-w-join { width: 12% !important; }
 [data-ui] .ycx-talents .pl-table th.pl-w-act { width: 10% !important; }
+.ycx-note { min-height: calc(3 * 1.5em); } /* Platz für die längste Länder-Notiz: Stufen darunter bleiben stehen */
