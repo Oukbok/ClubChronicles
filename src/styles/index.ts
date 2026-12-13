@@ -68,6 +68,8 @@ import './28-camp.css';
 import './28-camp2.css';
 import './28-camp3.css'; // Trainingslager-Planer: Prüfliste, Kalender mit Terminen, Reisegruppe
 import './28-photo.css'; // Foto-Stil: Fotobühne, Fotokarten (ui/photo/PhotoKit.tsx)
+import './28-marketing-cards.css'; // Finanzen › Marketing: Werbekanäle als Fotokarten
+import './28-club-overview.css'; // Verein › Verein im Foto-Stil
 import './28-training4.css'; // Training im Foto-Stil (views/training/trainingKit.tsx)
 import './28-training-staff.css'; // Training › Trainerteam + Mitarbeitermarkt (views/training/staff/)
 import './28-youthcomp.css';

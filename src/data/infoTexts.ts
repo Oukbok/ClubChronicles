@@ -639,7 +639,7 @@ export const INFO_TEXTS = {
   },
   vermaechtnis: {
     title: 'Vermächtnis',
-    text: 'Was deine Amtszeit hinterlässt: Saisons im Amt, Erinnerungsstücke im Museum und Spieler im Sammelalbum. Bei der Übergabe wird der Wert festgehalten, und dein Nachfolger erbt daraus etwas Ansehen.',
+    text: 'Was deine Amtszeit hinterlässt: Saisons im Amt × 3, Wert der Erinnerungsstücke im Vereinsmuseum × 5 und Spieler im Sammelalbum × 1. Bei der Übergabe wird der Wert festgehalten; dein Nachfolger erbt je 60 Punkte +1 Ansehen (höchstens +8).',
     wiki: 'generations',
   },
   nachfolge: {

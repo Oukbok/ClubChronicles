@@ -102,7 +102,8 @@ export function legacyScore(g: Game): LegacyScore {
 export function legacyGens(g: Game): LegacyGen[] { return humanDataPeek(g)?.legacy?.gens ?? []; }
 
 /** Mögliche Nachfolger (unter MIN_HANDOVER_AGE nur erwachsene Kinder). */
-export function successors(g: Game): Successor[] {
+/** `preview`: Kandidaten auch vor dem Mindestalter zeigen (Anzeige „Nachfolge“, ohne Übergabe). */
+export function successors(g: Game, preview = false): Successor[] {
   const out: Successor[] = [];
   const today = g.calendar.currentDate;
   const year = Number(today.slice(0, 4));
@@ -111,7 +112,7 @@ export function successors(g: Game): Successor[] {
     for (const k of heirsOf(g, st)) out.push({ kind: 'kind', ref: k.id, name: `${k.first} ${k.last}`.trim(), age: ageOn(k.birth, today), fit: Math.min(100, Math.round((k.fuehrung ?? 40) + (k.path === 'manager' ? 20 : 0))), why: k.path === 'manager' ? 'Dein Kind, hat Sportmanagement studiert.' : 'Dein Kind.' });
   }
   // Kinder dürfen wie bisher ab 18 übernehmen (Privatleben), alle anderen erst ab MIN_HANDOVER_AGE.
-  if (managerAge(g) < MIN_HANDOVER_AGE) return out.sort((a, b) => b.fit - a.fit);
+  if (!preview && managerAge(g) < MIN_HANDOVER_AGE) return out.sort((a, b) => b.fit - a.fit);
   for (const m of ensureStaff(g)) {
     if (m.roleId !== 'cotrainer' || m.age > 65) continue;
     out.push({ kind: 'cotrainer', ref: m.id, name: m.name, age: m.age, fit: Math.min(100, Math.round(Math.max(0, m.quality - 24) * 1.2 + (m.loyalty ?? 50) / 10)), why: `Dein Co-Trainer seit ${m.hired.slice(0, 4)}. Kennt Mannschaft und Abläufe.` });
@@ -127,7 +128,7 @@ export function successors(g: Game): Successor[] {
     out.push({ kind: 'legende', ref: p.id, name: p.fullName, age, fit: Math.min(100, Math.round(35 + apps / 12)), why: `Vereinslegende: ${apps} Pflichtspiele. Die Fans würden ihn lieben.` });
   }
   const top = out.sort((a, b) => b.fit - a.fit).slice(0, 7);
-  if (managerAge(g) >= 70) top.push({ kind: 'extern', ref: 'extern', name: 'Nachfolger von außen', age: 34, fit: 50, why: 'Ein Fremder, den der Vorstand aussucht.' });
+  if (!preview && managerAge(g) >= 70) top.push({ kind: 'extern', ref: 'extern', name: 'Nachfolger von außen', age: 34, fit: 50, why: 'Ein Fremder, den der Vorstand aussucht.' });
   return top;
 }
 

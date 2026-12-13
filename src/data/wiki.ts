@@ -192,7 +192,7 @@ Den Datensatz-Editor öffnest du im Hauptmenü mit **Datensatz-Editor**: Er ersc
 - **Prüfen** führt in drei Schritten zum fertigen Datensatz: prüfen, Fehler beheben, speichern. Darunter stehen die Fehler (z. B. doppelte IDs, unbekannte Vereine, fehlende Starter) und Hinweise je Eintrag – meldet die Prüfung denselben Verein mehrfach, steht er nur einmal da. Ein Klick springt in den Bereich und hebt die betroffene Zeile hervor. Fehler verhindern das Speichern, Hinweise nicht.
 - **Rückgängig / Wiederholen** (Strg+Z, Strg+Umschalt+Z oder Strg+Y) über die letzten 40 Schritte; schnelles Tippen zählt als ein Schritt.
 - **Suche** im Kopf (Strg+K oder Strg+F) durchsucht alle Namen, IDs und Texte des Datensatzes; Enter oder Klick springt zum Eintrag – auch zu Vereinen im Ausland (Land und Liga werden passend gewählt).
-- **Änderungen** listet alles, was vom Standard abweicht (geändert, neu, entfernt), je Bereich gefiltert, mit **Zeigen** und **Zurücksetzen** einzeln oder für einen ganzen Bereich.
+- **Änderungen** zeigt links den Baum **Wo wurde geändert?** (Bereich › Land › Liga › Verein › Eintrag, je mit der Zahl geänderter Felder) – so bleiben auch Tausende Änderungen einer ganzen Liga übersichtlich. Rechts stehen zum gewählten Knoten die Zahl der Felder, **Im Editor öffnen**, **Eintrag zurücksetzen** und **Ganze Gruppe zurücksetzen**, darunter der **Vergleich** Feld / Original / Dein Datensatz mit Zurücksetzen je Feld. Gespiegelte Startvereine (Vereine und Weltdaten) zählen nur einmal.
 - **Tabellen:** Häkchen markieren Zeilen (Umschalt-Klick = Bereich, Häkchen im Kopf = alle sichtbaren). Für markierte Zeilen setzt du eine Spalte auf einen Wert (Zahlen auch relativ: \`+5\`, \`-3\`, \`*1,1\`), duplizierst oder löschst sie. **Kopie** dupliziert eine Zeile mit freier ID (\`…-2\`). **CSV-Export/-Import** je Tabelle (Semikolon, Kopfzeile = Feldnamen): Zeilen mit bekannter ID werden geändert, neue angehängt, ungültige Werte gemeldet.
 - **Vereins-IDs** in den Ligalisten je Saison lassen sich per Vorschlagsliste anhängen; unbekannte IDs sind rot markiert.
 - **Exportieren** lädt die Datei herunter (zum Sichern oder Teilen – alle Daten und Bilder in einer Datei), **Speichern** legt den Datensatz in die Bibliothek, die auch das Spiel benutzt.
@@ -3753,6 +3753,9 @@ Jedes Kind hat verdeckte Anlagen: **Fußballlust** (wächst mit gemeinsamer Zeit
 ## Nachfolge und Generationen
 Ab 18 kann ein Kind **den Verein übernehmen** (Privat › Familie). Dann **wechselst du die Person**: Du spielst mit deinem Sohn oder deiner Tochter weiter – eigenes Alter, eigenes Privatleben, eigene Familie. Die Hälfte des Vermögens geht mit, das Haus bleibt bei den Eltern; spielt das Kind noch, endet seine Spielerkarriere. Das Startansehen hängt von Führungsstärke und Studium ab. Ab 68 fragt der Vorstand nach dem Ruhestand, spätestens mit 78 übergibst du – ohne Kind an einen Nachfolger von außen, mit dem eine neue Familie beginnt. Der **Stammbaum** (links auf Privat › Familie, über die ganze Höhe) zeigt alle Generationen als Porträtkarten und wer wann Manager war; die Karten deiner Kinder tragen ihre Einschätzung (Lust auf Fußball, Talent, Führung, Bindung) und die Knöpfe „In die Jugend“ und „Geschenk“. Rechts stehen Partnerschaft und Nachfolge.
 
+## Vermächtnis
+Unter **Privat › Karriere › Vermächtnis** steht der **Vermächtnis-Wert** deiner Amtszeit mit seiner Rechnung: **Saisons im Amt × 3**, **Wert der Erinnerungsstücke** im Vereinsmuseum **× 5** und **Spieler in deinem Sammelalbum × 1**. Übergibst du den Verein, wird der Wert festgehalten, und dein Nachfolger startet mit mehr Ansehen (je 60 Punkte +1, höchstens +8). Darunter zeigt die **Vitrine** in zwei Reihen jeden Titel deiner Amtszeit einmal mit Anzahl und Jahren, rechts daneben die Bilanz. Die **Nachfolge** zeigt schon vor dem Mindestalter, wer infrage käme (Co-Trainer, Vereinslegenden, dein Kind); übergeben kannst du ab 60.
+
 ## Vermögen
 Dein **Gehalt** richtet sich nach Größe des Vereins und deinem Ruf (Fußballgehälter wachsen mit der Zeit stark). **Kosten** für Leben, Wohnen, Auto, Hobby und Kinder folgen den Verbraucherpreisen; Häuser wurden 2010–2022 zusätzlich teurer. Geld liegt auf dem **Konto**, dem **Sparbuch** (Zins der Zeit) oder im **Aktienfonds** (Boom und Crash wie an den großen Börsen, z. B. 1987, 2000–2002, 2008). Vom Mietwohnung bis zum Landsitz und vom Kleinwagen bis zum Sportwagen; ein schöneres Zuhause hebt Laune und Beziehung. Mit **Verein unterstützen** gibst du Privatgeld als Zuschuss an den Verein – der Vorstand rechnet es dir an.`,
   },
@@ -5044,7 +5047,7 @@ müde und überlastete Spieler trifft es häufiger.`,
 Jeder Verein trägt ein Heim- und ein Auswärtstrikot mit Licht, Falten und Stoff. Auf der Brust sitzt immer das **Wappen des Vereins**. Die Trikots sind rein kosmetisch – sie wirken nicht auf Spiele, Finanzen oder Sponsoren.
 
 ## Selbst gestalten
-Öffne unter **Verein › Verein** in der Box „Vereinsprofil“ **Trikots & Wappen gestalten**. Oben wählst du den Verein, rechts die Reiter **Wappen**, **Heimtrikot** und **Auswärtstrikot**:
+Öffne unter **Verein › Verein** im **Vereinsausweis** **Trikots & Wappen gestalten**. Oben wählst du den Verein, rechts die Reiter **Wappen**, **Heimtrikot** und **Auswärtstrikot**:
 - **Vorlagen:** 20 fertige Trikots als Ausgangspunkt (ohne deren Wappen).
 - **Schnitt:** Rundhals, V-Ausschnitt oder Polokragen.
 - **Muster:** 21 Muster von Einfarbig, Streifen und Ringel über Schärpe, Brustring und Chevron bis Rauten, Farbverlauf und Abstrakt.
@@ -5067,7 +5070,7 @@ Im Datensatz-Editor (Vereine › Trikots) gestaltest du die Trikots jedes Verein
     title: 'Werbung — Kanäle, Werbeziele & Wirkung',
     keywords: ['marketing', 'werbung', 'werbeziel', 'regler', 'sättigung', 'kosten', 'nutzen', 'marke', 'zuschauer', 'mitglieder', 'fanartikel', 'sponsoring', 'kampagne', 'lohnt'],
     body: `## Werbung
-Unter **Finanzen › Werbung** stellst du je Werbekanal die Stufe per **Schieberegler** ein. Neue Kanäle kommen mit der Zeit dazu: **1975** (Stadionaktionen, Lokale Presse & Plakate), **1984** (Fernsehwerbung), **1993** (überregionale Kampagnen, Merchandising-Kampagne), **2000** (Online), **2010** (Social Media), **2020** (Influencer & Content, internationale Digitalkampagnen).
+Unter **Finanzen › Marketing** steht jeder Werbekanal der Epoche als Fotokarte mit seiner Stufe. Unter der Stufenleiste zeigt die Karte, was die **nächste Stufe** bringt und was sie im Monat zusätzlich kostet; **Ausbauen auf Stufe …** schaltet sie, das kleine **−** nimmt eine Stufe zurück. Kanäle späterer Epochen erscheinen erst, wenn es sie gibt. Neue Kanäle kommen mit der Zeit dazu: **1975** (Stadionaktionen, Lokale Presse & Plakate), **1984** (Fernsehwerbung), **1993** (überregionale Kampagnen, Merchandising-Kampagne), **2000** (Online), **2010** (Social Media), **2020** (Influencer & Content, internationale Digitalkampagnen).
 
 ## Werbeziele: worauf Werbung wirkt
 Jeder Kanal zahlt auf bestimmte **Werbeziele** ein – sie stehen unter dem Kanalnamen:
