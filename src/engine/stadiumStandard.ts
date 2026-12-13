@@ -15,12 +15,12 @@
 // =============================================================================
 import type { BlockId, Club, RoofType, SeatType, Stadium, StadiumBlock, StadiumTier } from '../types';
 import {
-  BLOCK_IDS, BLOCK_SIDE, LOUNGE_COST, MAX_LOUNGES, VIP_COST, blockCapacity, blocksCapacity, growToCapacity, loungesAvailable, roofShare,
+  BLOCK_IDS, BLOCK_SIDE, LOUNGE_COST, MAX_LOUNGES, VIP_COST, blockCapacity, blocksCapacity, loungesAvailable, roofShare,
   scoreboardAllowed, seatAvailable, tierCapacity, videoWall, vipAvailable,
 } from './stadiumBlocks';
 import { clubTier } from './economy';
 import { boardComfort, extrasOf, sightComfort } from './stadiumExtras';
-import { spaceOf } from './stadiumRules';
+import { fitUniform, spaceOf } from './stadiumRules';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -168,7 +168,8 @@ export function rebuildBlocks(spec: RebuildSpec, year: number): StadiumBlock[] {
     id, tiers: [t(standOn(id) ? 'steh' : seat)], roof: BLOCK_SIDE[id] === 'curve' && spec.roof !== 'full' ? 'none' : spec.roof,
     vip: false, lounges: 0, scoreboard: false, look: year, ...(spec.style ? { style: spec.style } : {}),
   }));
-  growToCapacity(blocks, clamp(spec.capacity, REBUILD_MIN, 90000), () => seat);
+  // ein Neubau ist aus einem Guss: rundum dieselben Ränge (engine/stadiumRules.ts `fitUniform`)
+  fitUniform(blocks, clamp(spec.capacity, REBUILD_MIN, 90000), () => seat);
   const by = (id: BlockId) => blocks.find((b) => b.id === id)!;
   if (spec.vip && vipAvailable(year)) {
     by('main_m').vip = true;

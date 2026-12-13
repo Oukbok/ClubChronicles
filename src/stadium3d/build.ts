@@ -50,7 +50,7 @@ function tierSolid(t: TierProfile, first: boolean): { edges: Edge[]; poly: P[] }
   return { edges, poly };
 }
 
-function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: StyleSpec | null, high = false) {
+function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: StyleSpec | null, high = false, top = 0) {
   if (!prof.tiers.length) {
     // Kein Rang (offene Ecke, fehlende Tribüne): flacher Bauplatz – so bleibt der Block anklickbar
     const pad: P[] = [[0.6, 0], [0.6, 0.12], [9, 0.12], [9, 0]];
@@ -80,8 +80,10 @@ function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: Styl
   // Rohbau (st = null): ohne Fassade und Dach
   if (!st) return;
   buildBlockDetails(acc, dim, b, prof);
-  buildFacade(acc, dim, b, prof, st);
-  if (b.roof !== 'none') buildRoof(acc, dim, b, prof, st);
+  // Ring aus einem Guss: Fassade und Dach auf der Höhe der höchsten Tribüne (Stehränge sind flacher als Sitzränge)
+  const outer = top > prof.height ? { ...prof, height: top } : prof;
+  buildFacade(acc, dim, b, outer, st);
+  if (b.roof !== 'none') buildRoof(acc, dim, b, outer, st);
 }
 
 function buildGoals(acc: Acc) {
@@ -151,11 +153,17 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   const band = new Map<BlockSide, boolean>();
   const anchors: Record<string, V> = {};
   const profiles: Record<string, Profile> = {};
+  // Ring aus einem Guss (rundum dieselben Ränge, z. B. Neubau): hat eine Tribüne ein Logenband, läuft es als Umgang
+  // rundum – sonst stünden Geraden und Kurven verschieden hoch und die Dächer passten nicht zusammen.
+  const rowKey = (b: StadiumBlock) => b.tiers.map((t) => t.rows).join('/');
+  const ring = input.blocks.length > 1 && !!input.blocks[0].tiers.length && input.blocks.every((b) => rowKey(b) === rowKey(input.blocks[0]) && !input.sites?.[b.id]);
+  const ringBand = ring && input.blocks.some((b) => b.lounges > 0 || b.vip);
+  const ringTop = ring ? Math.max(...input.blocks.map((b) => profileOf(b, ringBand).height)) : 0;
   for (const b of input.blocks) {
     const side = BLOCK_SIDE[b.id];
     // Logenband gilt je Tribüne; Ecken richten sich nach den eigenen Logen
     if (!band.has(side)) band.set(side, side !== 'curve' && loungeBand(input.blocks, side));
-    const withBand = side === 'curve' ? b.lounges > 0 || b.vip : band.get(side)!;
+    const withBand = ringBand || (side === 'curve' ? b.lounges > 0 || b.vip : band.get(side)!);
     const site = input.sites?.[b.id];
     let shown = b, bare = false;
     if (site?.kind === 'rising') {
@@ -172,7 +180,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
       buildGround(acc, dim, b.id, goal.depth);
       if (shown.tiers.length) buildBlock(acc, dim, shown, prof, null, high);
       if (shown.tiers.length < site!.target.tiers.length) buildColumns(acc, dim, b.id, prof.depth, goal.tiers[shown.tiers.length].d1, goal.tiers[shown.tiers.length].z1 * Math.min(1, 0.3 + site!.progress));
-    } else buildBlock(acc, dim, b, prof, specOf(input.styles?.[b.id]), high);
+    } else buildBlock(acc, dim, b, prof, specOf(input.styles?.[b.id]), high, ringTop);
     if (site) {
       const goal = profileOf(site.target, withBand);
       buildScaffold(acc, dim, b.id, Math.max(prof.depth, bare ? 0 : goal.depth), Math.max(prof.height, bare ? 0 : goal.height));

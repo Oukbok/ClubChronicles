@@ -162,3 +162,8 @@ Ausgelegt wird für den Desktop-PC mit Grafikkarte; die einfache Stufe ist nur d
 - Offen: Einstellung im Spiel (Einstellungen › Anzeige), WebGPU, feinere Dachtragwerke, beleuchtete Fenster am Abend.
 - Bilder aus der Nähe: `node tests/stadium3d-shots.mjs <ordner> near`.
 
+## Neubau aus einem Guss (13.12.2026, Wunsch Pascal)
+`rebuildBlocks` nimmt `fitUniform` (engine/stadiumRules.ts) statt `fitStructure`: alle vier Tribünen dieselben Ränge, alle Ecken
+gleich (bevorzugt geschlossen); nur wenn es über 1,5 % genauer ist, weichen die Geraden im obersten Rang um eine Größe ab.
+Im Modell (`build.ts`): haben alle 14 Blöcke dieselben Reihen (`ring`), läuft das Logenband rundum (`ringBand`) und Dach und
+Fassade stehen auf der Höhe der höchsten Tribüne (`ringTop`; Stehränge sind flacher als Sitzränge). Bild: `node tests/stadium3d-shots.mjs <ordner> neubau`.
