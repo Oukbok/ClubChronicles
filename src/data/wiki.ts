@@ -316,7 +316,7 @@ Steht zur neuen Saison eine noch nicht angewandte Reform an, führt die Engine �
 
 **Dein Verein ist geschützt:** Auch bei einer Reform, die Vereine aus der Simulation entfernt, fällt dein eigener Verein nie heraus – er wird notfalls in die unterste Ebene übernommen.
 
-## Reform 1981/82 – Eingleisige 2. 1. Liga
+## Reform 1981/82 – Eingleisige 2. Liga
 Die beiden Staffeln **Nord und Süd** der 2. Liga werden zu **einer eingleisigen 2. Liga mit 20 Vereinen** (38 Spieltage) zusammengeführt.
 - **Qualifikation:** die **besten 10** jeder Staffel (Nord + Süd) der Saison 1980/81, abzüglich der Aufsteiger in die 1. Liga, ergänzt um die 3 Erstliga-Absteiger.
 - Alle übrigen 2.-Liga-Vereine steigen in die **Oberliga ihrer Region** ab; in diesem Jahr steigt aus den Oberligen niemand auf. Zu volle Oberligen geben ihre Letzten an die Amateurligen ab.
