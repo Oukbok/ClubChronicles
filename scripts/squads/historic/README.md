@@ -17,3 +17,7 @@ WORK=../tm-work node scripts/run-ts.mjs scripts/squads/historic/process.ts "C:/L
 Name rule (Wish Pascal 12.12.2026): the real name must never occur in full in the invented one (`scripts/names/realInFake.ts`).
 Check all squads: `REAL_NAME_MAPS="<tm-work>/names-mapping.tsv,<tm-work>/names-existing.tsv" node scripts/run-ts.mjs tests/real-in-fake-test.ts`,
 fix: `MAPS=… OUT=<folder outside the repo> node scripts/run-ts.mjs scripts/names/fix-real-in-fake.ts`.
+
+Careers before 2022 for existing squad players (13.12.2026): `histPatch.ts` carries a third field with the career 1975–2021 from the TM squads.
+`withHistoryCareer` (src/data/legends/squads/index.ts) puts only the stations before the first existing station in front, applied last.
+Without it the 5,356 players of the squads from 2022 on started in 2016 and were missing from the real squads 2010–2015.

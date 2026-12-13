@@ -239,7 +239,9 @@ for (const [pid, d] of order) {
   const rts = [...d.seasons.keys()].sort((a, b) => a - b).map((y) => `${y}:${d.seasons.get(y)!.r}`).join(' ');
   const ex = existing(pid, d);
   if (ex) {
-    if (ex.sq) patch.push(`${ex.id};${rts}`); else stars++;
+    // Laufbahn vor dem Datensatz ab 2022 (Wunsch Pascal 13.12.2026): ohne sie fehlten diese Spieler 1975–2015 in ihren echten Kadern.
+    // Ende als „?“ statt Karriereende – index.ts hängt nur die Stationen vor der vorhandenen Laufbahn davor.
+    if (ex.sq) patch.push(`${ex.id};${rts};${career(d).replace(/ -$/, ' ?')}`); else stars++;
     mapping.push([d.name, ex.id, ex.id, ex.sq ? 'ergänzt' : 'Starspieler', pid]);
     continue;
   }
@@ -288,7 +290,7 @@ for (let i = 0; i < lines.length; i += CHUNK) {
   writeFileSync(`${OUT}/hist-${n}.ts`, '// Echte Kader der Top-100-Vereine 1975–2021 (Format: format.ts). Erzeugt, im Editor bearbeitbar.\n'
     + `export const SQUAD_HIST_${n}: string[] = [\n${lines.slice(i, i + CHUNK).map((l) => '  ' + JSON.stringify(l) + ',\n').join('')}];\n`);
 }
-writeFileSync(`${OUT}/histPatch.ts`, '// Echte Kader 1975–2021: Stärke je Saison für Kaderspieler, die schon ab 2022 im Datensatz stehen (Kennung;Stärken je Saison).\n'
+writeFileSync(`${OUT}/histPatch.ts`, '// Echte Kader 1975–2021: Stärke je Saison und Laufbahn davor für Kaderspieler, die schon ab 2022 im Datensatz stehen (Kennung;Stärken je Saison;Laufbahn 1975–2021).\n'
   + `export const SQUAD_HIST_PATCH_LINES: string[] = [\n${patch.map((l) => '  ' + JSON.stringify(l) + ',\n').join('')}];\n`);
 writeFileSync(`${OUT}/hist.ts`, '// Echte Kader der Top-100-Vereine 1975–2021 (Wunsch Pascal 8.12.2026): Register der Dateien hist-*.ts. Erzeugt.\n'
   + files.map((c, i) => `import { ${c} } from './hist-${i + 1}';\n`).join('')
