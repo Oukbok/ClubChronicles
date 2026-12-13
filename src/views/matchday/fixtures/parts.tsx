@@ -7,6 +7,7 @@ import ClubCrest from '../../../components/ClubCrest';
 import { ClubLink } from '../../../components/club/ClubLink';
 import Icon from '../../../components/Icon';
 import { fanPhoto, fanPhotoMono } from '../../../data/fixtureImages';
+import { clubPhoto } from '../../../data/clubPhotos';
 import { CalendarEngine } from '../../../engine/calendar';
 import type { Game } from '../../../game/state';
 import { oppName, type NextOpp } from '../../../game/opponentView';
@@ -43,11 +44,13 @@ function CrowdArt() {
 /** Leiste „Nächstes Pflichtspiel“: Fanbild | Termin/Ort | Heim – Ergebnis – Gast | Gegner ansehen. */
 export function FixtureStrip({ g, nx, onOpponent }: { g: Game; nx: NextOpp | null; onOpponent: () => void }) {
   const year = +g.calendar.currentDate.slice(0, 4);
-  const photo = fanPhoto(year, nx ? `${nx.date}|${nx.opp}` : g.calendar.currentDate);
+  // Fankurve in den Farben des eigenen Vereins (data/clubPhotos.ts); ohne Bild das Pressefoto mit Farbschleier.
+  const own = clubPhoto(year, g.clubs[g.managedClubId]?.colors, 'fans');
+  const photo = own ?? fanPhoto(year, nx ? `${nx.date}|${nx.opp}` : g.calendar.currentDate);
   const pic = (
-    <div className={`fxp-photo ${fanPhotoMono(year) ? 'mono' : ''}`}>
+    <div className={`fxp-photo ${!own && fanPhotoMono(year) ? 'mono' : ''}`}>
       {photo ? <img src={photo} alt="" /> : <CrowdArt />}
-      <span className="fxp-tint" />
+      {!own && <span className="fxp-tint" />}
     </div>
   );
   if (!nx) return <div className="fxp-strip">{pic}<div className="fxp-when"><span className="fxp-kicker">Nächstes Pflichtspiel</span><span className="fxp-none">Kein weiteres Pflichtspiel angesetzt.</span></div></div>;

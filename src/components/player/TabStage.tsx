@@ -20,7 +20,9 @@ export function TabStage({ p, motif, cap, title, figs = [], sub, pos, small }: {
 }) {
   const g = useClubProfile()?.game;
   const year = Number((g?.calendar.currentDate ?? '1975').slice(0, 4));
-  const src = photoFor(year, { press: [motif] }, `${p.id}:${motif}`);
+  // Foto in den Farben des Spielervereins (vereinslos: Pressefoto).
+  const colors = g && p.clubId ? g.clubs[p.clubId]?.colors ?? null : null;
+  const src = photoFor(year, { press: [motif] }, `${p.id}:${motif}`, colors);
   return (
     <div className="ptb-stage">
       <div className={`pk-stage pk-left ${src ? '' : 'pk-none'}`} style={{ backgroundImage: src ? `url(${src})` : undefined, backgroundPosition: pos ?? 'center 35%' }}>

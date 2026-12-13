@@ -157,6 +157,7 @@
     "test:squads": "node scripts/run-ts.mjs tests/squads-test.ts",
     "test:realsquads": "node scripts/run-ts.mjs tests/real-squads-test.ts",
     "test:crests": "node scripts/run-ts.mjs tests/ai-crests-test.ts",
+    "test:clubphotos": "node scripts/run-ts.mjs tests/club-photos-test.ts",
     "prepare": "node scripts/install-hooks.mjs"
   },
   "dependencies": {

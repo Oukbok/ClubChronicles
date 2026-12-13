@@ -76,7 +76,7 @@ export function NationsCupView({ g, kind }: { g: Game; kind: TournamentKind }) {
   return (
     <DashPage className="ncx-page ncx-stagepage">
       <DashBox title="Turnier" bare className="pk-box ncx-stagebox">
-        <PhotoStage src={photoFor(e?.year ?? parseInt(today.slice(0, 4), 10), { press: ['pokal', 'torjubel'] }, `ncx|${kind}|${e?.year ?? 0}`)}
+        <PhotoStage src={photoFor(e?.year ?? parseInt(today.slice(0, 4), 10), { press: ['pokal', 'torjubel'] }, `ncx|${kind}|${e?.year ?? 0}`, null)}
           cap={e ? `${e.name} ${e.year}${hostNames ? ` · ${hostNames}` : ''}` : label} title={stageTitle}
           sub={stageLines.length ? <>{stageLines.map((l, i) => <span key={i} className="cmp-trophy-l">{l}</span>)}</> : undefined} className="ncx-stage" />
       </DashBox>
