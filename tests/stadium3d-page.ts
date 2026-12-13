@@ -40,7 +40,7 @@ const w = window as unknown as Record<string, unknown>;
 let viewer: StadiumViewer | null = null;
 w.show = (name: string, az?: number, el?: number, zoom?: number) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
-  viewer ??= new StadiumViewer(cv, { year: 1990, ao: true });
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high' });
   if (az != null) viewer.az = az;
   if (el != null) viewer.el = el;
   if (zoom != null) viewer.zoom = zoom;
@@ -55,7 +55,7 @@ w.show = (name: string, az?: number, el?: number, zoom?: number) => {
 const STYLE_BASE = ['bowl', 'boxes', 'boxes', 'arena', 'arena'];
 w.showStyle = (key: string, az = 0.6, el = 0.5, zoom = 2.3) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
-  viewer ??= new StadiumViewer(cv, { year: 1990, ao: true });
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high' });
   viewer.az = az; viewer.el = el; viewer.zoom = zoom;
   viewer.resize();
   const ep = Number(key[1]), base = SAMPLES[STYLE_BASE[ep]];
@@ -68,7 +68,7 @@ w.showStyle = (key: string, az = 0.6, el = 0.5, zoom = 2.3) => {
 // Spieltag: Zuschauer nach Auslastung, Fankurve Nord, Gästeblock Südost; night = Abendspiel
 w.showCrowd = (rate: number, night: boolean, sample = 'boxes', az = 0.6, el = 0.5, zoom = 2.2) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
-  viewer ??= new StadiumViewer(cv, { year: 1990, ao: true });
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high' });
   viewer.az = az; viewer.el = el; viewer.zoom = zoom;
   viewer.resize();
   const base = SAMPLES[sample];
@@ -82,7 +82,7 @@ w.showCrowd = (rate: number, night: boolean, sample = 'boxes', az = 0.6, el = 0.
 };
 w.showLand = (plots: number, az = 0.5, el = 0.75, zoom = 3.6) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
-  viewer ??= new StadiumViewer(cv, { year: 1990, ao: true });
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high' });
   viewer.az = az; viewer.el = el; viewer.zoom = zoom;
   viewer.resize();
   const base = SAMPLES.track;
@@ -95,7 +95,7 @@ w.dayAgain = () => { viewer?.setNight(false); };
 // Baustellen: Gerüst an der Gegengerade, Nordseite abgeräumt und im Rohbau (Fortschritt 0–1)
 w.showSite = (progress: number, az = 2.3, el = 0.55, zoom = 2.4) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
-  viewer ??= new StadiumViewer(cv, { year: 1990, ao: true });
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high' });
   viewer.az = az; viewer.el = el; viewer.zoom = zoom;
   viewer.resize();
   const base = SAMPLES.boxes;

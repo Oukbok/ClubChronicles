@@ -127,7 +127,7 @@ const TILES: Record<string, Tile> = {
 
 /** Welche Kachel ein Material trägt (alles andere bleibt einfarbig: Stahl, Lampen, Bildflächen, Markierungen). */
 const TILE_OF: Partial<Record<Mat, keyof typeof TILES>> = {
-  concrete: 'concrete', terrace: 'concrete', soffit: 'concrete', wall: 'concrete', pad: 'paving', facade: 'panel', fascia: 'plaster', plaster: 'plaster', shell: 'plaster',
+  concrete: 'concrete', deck: 'concrete', terrace: 'concrete', soffit: 'concrete', wall: 'concrete', pad: 'paving', facade: 'panel', fascia: 'plaster', plaster: 'plaster', shell: 'plaster',
   brick: 'brick', clad: 'ribbed', cladClub: 'ribbed', roof: 'seam', roofDark: 'seam', roofGreen: 'meadow', membrane: 'seam', tile: 'rooftile',
   seat: 'seat', seatComfort: 'seat', seatBusiness: 'seat', bench: 'bench', glass: 'glazing', glassClear: 'glazing', dark: 'plaster',
   asphalt: 'asphalt', bank: 'meadow', tree: 'leaves', treeDark: 'leaves', treeLight: 'leaves', hedge: 'leaves', trunk: 'rough', earth: 'rough', road: 'asphalt', lawn: 'meadow',
@@ -136,14 +136,17 @@ const TILE_OF: Partial<Record<Mat, keyof typeof TILES>> = {
 /** Erzeugt die Kacheln einmal je Ansicht und hängt sie an die Materialien eines Stadions. */
 export class Surfaces {
   private cache = new Map<string, CanvasTexture>();
-  constructor(private aniso: number) {}
+  /** `res` = Vielfaches der Kachelgröße (hohe Grafikstufe: 2); `plain` = Materialien ohne Kachel (einzelne Sitze brauchen kein Sitzmuster). */
+  constructor(private aniso: number, private res = 1, private plain: Mat[] = []) {}
   tile(name: keyof typeof TILES, scale = 1): CanvasTexture {
     const id = `${name}:${scale}`;
     let t = this.cache.get(id);
     if (!t) {
       const d = TILES[name], cv = document.createElement('canvas');
-      cv.width = d.w; cv.height = d.h;
-      d.draw(cv.getContext('2d')!, d.w, d.h, rng(name.length * 7919 + d.w));
+      cv.width = d.w * this.res; cv.height = d.h * this.res;
+      const g = cv.getContext('2d')!;
+      g.scale(this.res, this.res);
+      d.draw(g, d.w, d.h, rng(name.length * 7919 + d.w));
       t = new CanvasTexture(cv);
       t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = this.aniso;
       t.repeat.set(scale / d.mu, scale / d.mv);
@@ -154,7 +157,7 @@ export class Surfaces {
   apply(mats: Record<Mat, MeshStandardMaterial>) {
     for (const [m, name] of Object.entries(TILE_OF) as [Mat, keyof typeof TILES][]) {
       const mat = mats[m];
-      if (!mat) continue;
+      if (!mat || this.plain.includes(m)) continue;
       mat.map = this.tile(name);
       const b = TILES[name].bump;
       if (b) { mat.bumpMap = mat.map; mat.bumpScale = b; }

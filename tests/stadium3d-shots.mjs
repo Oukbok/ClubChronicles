@@ -35,6 +35,14 @@ for (const name of ['small', 'bowl', 'boxes', 'arena', 'track']) {
     console.log(`${name}_${tag}.png  ${Date.now() - t0} ms`);
   }
 }
+// Nah: einzelne Sitze und Zuschauer aus der Nähe (hohe Grafikstufe)
+if (!only || only === 'near') {
+  await page.evaluate(() => window.show('arena', 0, 0.2, 0.3));
+  await page.screenshot({ path: `${outDir}/near_seats.png` });
+  await page.evaluate(() => window.showCrowd(0.8, true, 'arena', 0, 0.2, 0.3));
+  await page.screenshot({ path: `${outDir}/near_crowd.png` });
+  await page.evaluate(() => window.dayAgain());
+}
 // Stile: alle 25 Ausprägungen (fünf Linien, fünf Epochen) müssen sich zeichnen lassen
 for (const line of 'ABCDE') for (let ep = 0; ep < 5; ep++) {
   const key = line + ep;

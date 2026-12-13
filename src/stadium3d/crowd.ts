@@ -6,7 +6,7 @@
 // Farbe der Gäste. Sehr große Stadien werden ausgedünnt (MAX_FIGURES), damit
 // auch schwächere Rechner mitkommen.
 // =============================================================================
-import { BoxGeometry, Color, Group, InstancedMesh, MeshStandardMaterial, Object3D } from 'three';
+import { BoxGeometry, Color, CylinderGeometry, Group, IcosahedronGeometry, InstancedMesh, MeshStandardMaterial, Object3D } from 'three';
 import type { BlockId, StadiumBlock } from '../types';
 import { Dim, Profile, TREAD, frameOf, lengthOf, pointAt, sectionsOf } from './layout';
 
@@ -20,13 +20,15 @@ export interface CrowdInput {
   fanBlocks?: BlockId[]; awayBlocks?: BlockId[]; away?: string;
 }
 export const MAX_FIGURES = 70000;
+/** Hohe Grafikstufe: mehr und rundere Figuren. */
+export const MAX_FIGURES_HIGH = 130000;
 const EVERYDAY = ['#3b4a63', '#5a5f66', '#7c6f62', '#2e3a44', '#8a8f96', '#4d5b4a', '#9a4a42', '#c9c6bd', '#31455e', '#6d6a75'];
 const SKIN = ['#e6c3a5', '#d9ad8c', '#c4936f', '#9c6b4c', '#f0d2b8'];
 const hash = (a: number, b: number, c: number) => { const x = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return x - Math.floor(x); };
 
 interface Fig { x: number; y: number; z: number; rot: number; stand: boolean; col: string; skin: string }
 
-export function buildCrowd(dim: Dim, blocks: StadiumBlock[], profiles: Record<string, Profile>, c: CrowdInput, skip: (id: BlockId) => boolean): { group: Group; count: number; triangles: number } {
+export function buildCrowd(dim: Dim, blocks: StadiumBlock[], profiles: Record<string, Profile>, c: CrowdInput, skip: (id: BlockId) => boolean, high = false): { group: Group; count: number; triangles: number } {
   const figs: Fig[] = [];
   const alt = c.alt ?? '#f1f1ec';
   blocks.forEach((b, bi) => {
@@ -58,14 +60,16 @@ export function buildCrowd(dim: Dim, blocks: StadiumBlock[], profiles: Record<st
     });
   });
   // Ausdünnen: gleichmäßig jede n-te Figur weglassen
-  const keep = figs.length > MAX_FIGURES ? MAX_FIGURES / figs.length : 1;
+  const max = high ? MAX_FIGURES_HIGH : MAX_FIGURES;
+  const keep = figs.length > max ? max / figs.length : 1;
   const list = keep < 1 ? figs.filter((_, i) => Math.floor(i * keep) !== Math.floor((i - 1) * keep)) : figs;
   const group = new Group();
   group.userData.crowd = true;
   if (!list.length) return { group, count: 0, triangles: 0 };
-  const mat = () => new MeshStandardMaterial({ roughness: 0.9, flatShading: true });
-  const body = new InstancedMesh(new BoxGeometry(0.42, 1, 0.3), mat(), list.length);
-  const head = new InstancedMesh(new BoxGeometry(0.22, 0.24, 0.22), mat(), list.length);
+  const mat = () => new MeshStandardMaterial({ roughness: 0.9, flatShading: !high });
+  // hohe Stufe: Rumpf mit Schultern (nach unten schmaler), runder Kopf
+  const body = new InstancedMesh(high ? new CylinderGeometry(0.2, 0.15, 1, 8).scale(1.08, 1, 0.72) : new BoxGeometry(0.42, 1, 0.3), mat(), list.length);
+  const head = new InstancedMesh(high ? new IcosahedronGeometry(0.12, 1) : new BoxGeometry(0.22, 0.24, 0.22), mat(), list.length);
   const o = new Object3D(), col = new Color();
   list.forEach((g, i) => {
     const hgt = g.stand ? 1.35 : 0.62;
