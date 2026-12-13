@@ -52,6 +52,12 @@ for (const line of 'ABCDE') for (let ep = 0; ep < 5; ep++) {
   const png = await page.screenshot({ path: `${outDir}/style_${key}.png` });
   if (png.length < 40000) errors.push(`Stil ${key}: Bild wirkt leer`);
 }
+// Neubau aus einem Guss: rundum dieselben Ränge
+for (const [cap, standing] of [[49500, 2], [30000, 0]]) {
+  if (only && only !== 'neubau') continue;
+  if (!(await page.evaluate(([c, st]) => window.showRebuild(c, st), [cap, standing]).catch((e) => { errors.push(`Neubau: ${e.message}`); return 0; }))) errors.push('Neubau: kein Bild');
+  await page.screenshot({ path: `${outDir}/neubau_${cap}.png` });
+}
 // Spieltag: halb voll am Tag, voll am Abend, großes Stadion am Abend
 for (const [tag, rate, night, sample] of [['tag', 0.5, false, 'boxes'], ['abend', 0.95, true, 'boxes'], ['gross', 0.9, true, 'arena']]) {
   if (only && only !== 'crowd') continue;

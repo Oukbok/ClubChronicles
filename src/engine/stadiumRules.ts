@@ -220,6 +220,36 @@ export function fitStructure(blocks: StadiumBlock[], target: number, seatFor: (b
   build(cur).forEach((nb, i) => { blocks[i] = nb; });
 }
 
+/**
+ * Neubau aus einem Guss (Wunsch Pascal 13.12.2026: die Tribünen eines Neubaus sehen gleich aus): alle vier Tribünen
+ * bekommen dieselben Ränge und alle Ecken denselben Zustand; gewählt wird die Form, die `target` am nächsten kommt.
+ * Nur wenn das um mehr als rund 1,5 % genauer ist, dürfen die Geraden eine Größe von den Hintertor-Tribünen abweichen
+ * (Haupttribüne = Gegengerade, Nord = Süd bleibt immer). Verändert `blocks`; neue Ränge bekommen `seatFor`.
+ */
+export function fitUniform(blocks: StadiumBlock[], target: number, seatFor: (b: StadiumBlock) => SeatType): void {
+  const shapes: number[][] = [];
+  for (let a = 1; a <= 4; a++) shapes.push([a]);
+  for (const a of [3, 4]) for (let b = 1; b <= 4; b++) shapes.push([a, b]);
+  for (const a of [3, 4]) for (const b of [3, 4]) for (let c = 1; c <= 4; c++) shapes.push([a, b, c]);
+  const build = (long: number[], end: number[], corner: CornerState): StadiumBlock[] => blocks.map((b) => {
+    const side = BLOCK_SIDE[b.id], rl = fromSizes(long), re = fromSizes(end);
+    const rows = side === 'curve' ? cornerRows(corner, rl, re) : side === 'main' || side === 'opposite' ? rl : re;
+    return withRows(b, rows, seatFor(b));
+  });
+  let best: StadiumBlock[] | null = null, bestCost = Infinity;
+  for (const long of shapes) for (const end of shapes) {
+    const same = long.length === end.length && long.every((v, i) => v === end[i]);
+    // ungleich nur bei gleicher Rangzahl und höchstens einer Größe Unterschied im obersten Rang
+    if (!same && (long.length !== end.length || long.slice(0, -1).some((v, i) => v !== end[i]) || Math.abs(long[long.length - 1] - end[end.length - 1]) > 1)) continue;
+    for (const [corner, pen] of [['full', 0], ['low', 0.012], ['open', 0.03]] as [CornerState, number][]) {
+      const out = build(long, end, corner);
+      const c = Math.abs(blocksCapacity(out) - target) / Math.max(1, target) + pen + (same ? 0 : 0.015);
+      if (c < bestCost) { best = out; bestCost = c; }
+    }
+  }
+  best?.forEach((nb, i) => { blocks[i] = nb; });
+}
+
 /** Entspricht das Stadion den Bauregeln? (alte Spielstände: freie Reihen, ungleich hohe Blöcke) */
 export function followsRules(blocks: StadiumBlock[]): boolean {
   return !structureErrors(blocks).length && blocks.every((b) => !tierErrors(b).length);

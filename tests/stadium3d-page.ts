@@ -1,5 +1,6 @@
 // Testseite für tests/stadium3d-shots.mjs: zeigt Beispielstadien in der 3D-Ansicht (ohne Spiel).
 import type { BlockId, RoofType, SeatType, StadiumBlock } from '../src/types';
+import { rebuildBlocks } from '../src/engine/stadiumStandard';
 import { StadiumViewer, stadiumStill } from '../src/stadium3d/viewer';
 import { buyPlot, emptyLand, grantLand, landMapOf, orderClearing } from '../src/engine/landMap';
 import { INFRA_AREA } from '../src/data/groundsCatalog';
@@ -64,6 +65,18 @@ w.showStyle = (key: string, az = 0.6, el = 0.5, zoom = 2.3) => {
   const ep = Number(key[1]), base = SAMPLES[STYLE_BASE[ep]];
   const blocks = base.blocks.map((b) => (ep === 0 && b.tiers.length ? { ...b, roof: b.id.startsWith('main') ? 'full' as const : b.id.startsWith('opp') ? 'partial' as const : 'none' as const } : ep === 2 && !b.tiers.length ? { ...b, tiers: [{ seat: 'schale' as const, rows: 26 }], roof: 'full' as const } : ep === 2 ? { ...b, roof: 'full' as const } : b));
   viewer.set({ blocks, primary: base.primary, styles: Object.fromEntries(blocks.map((b) => [b.id, key])), equipment: { ads: (['holz', 'druck', 'prisma', 'led', 'led'] as const)[ep], floodlight: 2 } });
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
+// Neubau aus einem Guss (engine/stadiumStandard.ts rebuildBlocks): rundum dieselben Ränge
+w.showRebuild = (capacity: number, standing: 0 | 1 | 2, key = 'E4', az = 0.6, el = 0.6, zoom = 2.3) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom;
+  viewer.resize();
+  const blocks = rebuildBlocks({ capacity, standing, roof: 'full', lounges: 0, vip: true }, 2030);
+  viewer.set({ blocks, primary: '#c8102e', styles: Object.fromEntries(blocks.map((b) => [b.id, key])), equipment: { ads: 'led', floodlight: 3 } });
   viewer.setMarks({});
   viewer.still();
   return Number(cv.dataset.frames);
