@@ -1,48 +1,71 @@
 // =============================================================================
-// Spieler-Infokarte (Wunsch Pascal, zusammengesetzt aus den Mockups A/B/C im Design des Spiels):
-// schwebendes Fenster, so groß wie der Inhalt, Schrift wie die Seiten.
-//   Kopf      dunkelblaue Leiste: Nummer + Name, rechts Kaderrolle · Verein (A)
-//   Steckbrief Wappen hinter dem Gesicht, Stärke/Potenzial/Alter/Nation, Positionstabelle
-//             nach Eignung eingefärbt (B)
-//   Fähigkeiten alle Attribute gruppiert wie im Spielerprofil, ohne Schlüsselstriche (C)
-//   Zustand & Vertrag  Moral/Form/Zufriedenheit als Kacheln, Marktwert/Gehalt/Vertrag (C)
+// Spieler-Infokarte (Wunsch Pascal; Aufbau seit 13.12.2026 Variante C „Kennzahlenband“ aus
+// playercard-mockups/): feste Größe, sieht für jeden Spieler gleich aus.
+//   Kopf        dunkelblaue Leiste: Nummer + Name, rechts Ausfall (rot) · Kaderstatus · Verein
+//   Steckbrief  Wappen hinter dem Gesicht, Stärke/Potenzial/Alter/Nation, daneben drei feste
+//               Positionsplätze (freie Plätze gestrichelt)
+//   Band        Kaderstatus, Fuß, Größe, Einsätze, Tore (TW: zu null), Ø-Note, Status
+//   Fähigkeiten alle Attribute gruppiert wie im Spielerprofil (feste Höhe, Torwart = längste Spalte)
+//   Zustand & Vertrag  Fitness/Frische/Moral/Form + Zufriedenheit als Kästchen, Marktwert/Gehalt/Vertrag
 // Zeigt nie mehr als das Profil: Potenzial als Spanne aus dem Wissenssystem (game/knowledge.ts,
-// dieselbe wie im Transfermarkt), Charakter erst ab derselben Kenntnis wie im Profil, verdeckte Werte gar nicht.
+// dieselbe wie im Transfermarkt), verdeckte Werte gar nicht.
 // Reine Anzeige – geöffnet über PlayerCardFloat.tsx; CSS `styles/28-playercard.css`.
 // =============================================================================
+import type { ReactNode } from 'react';
 import { LeaderName } from '../player/LeaderMark';
 import type { Club, Player } from '../../types';
 import type { Game } from '../../game/state';
 import PlayerAvatar from '../PlayerAvatar';
 import ClubCrest from '../ClubCrest';
+import Icon from '../Icon';
 import { NatFlag, NatName } from '../competition/CountryFlag';
-import { ScoutStarBar, squadOf } from '../../views/shared';
-import { fmtPrice, fmtWage, condColor } from '../../ui/format';
+import { ScoutStarBar } from '../../views/shared';
 import { worldClubInfo } from '../../game/worldPool';
-import { expectedRole, ROLE_DE } from '../../engine/loanDeal';
-import { FormIcon, MoraleIcon, form100, playerMorale100, statusLevel, statusWord } from '../status';
+import { fitness100, form100, freshness100, playerMorale100, statusLevel, statusWord, type StatusKind } from '../status';
 import { bestPositions, nationName } from '../player/profileData';
-import { utcDate } from '../player/shared';
+import { footLabel, utcDate } from '../player/shared';
 import { CardAttributes, CardPositions } from './PlayerCardParts';
 import { ovSpan, shownPlayer } from '../../game/knowledge';
 import { EstValue } from '../EstValue';
 import { valueSpan, wageSpan } from '../../game/knownMoney';
 import { EstMoney } from '../EstMoney';
+import { LevelBoxes } from '../../ui/StepBoxes';
+import { ROLE_DEF } from '../../engine/squadRoles';
+import { roleDemandFor } from '../../game/squadRolesGame';
+import { fmtGrade } from '../../engine/gradeScale';
 
-// Größe: so groß wie der Inhalt (Wunsch Pascal), Schrift in derselben Größe wie die Seite
-// dahinter – die Karte wächst nur mit der UI-Skalierung (kein eigener Zoom mehr).
-
-/** Rolle im eigenen Kader (nach Stärke in der Positionsgruppe), Jugend/Leihe gesondert. */
+/** Kaderstatus wie im Spielerprofil: eigener Profi = seine Rolle, fremder Spieler = Rolle in deinem Kader. */
 function roleOf(g: Game | undefined, p: Player): string {
   if (p.isYouth) return 'Jugendspieler';
-  if (!g) return '—';
-  const squad = squadOf(g, p.clubId);
-  if (!squad.some((x) => x.id === p.id)) return '—';
-  return ROLE_DE[expectedRole(p, squad)];
+  if (!g || !g.clubs[g.managedClubId]) return '–';
+  if (p.clubId === g.managedClubId) return p.role ? ROLE_DEF[p.role.r].label : '–';
+  return ROLE_DEF[roleDemandFor(g, p, g.clubs[g.managedClubId]).base].label;
 }
 
-function Fact({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div className="pc-fact"><span>{label}</span><b>{children}</b></div>;
+/** Ausfall: Wort für Band/Kopf und Erklärung (Diagnose, Dauer). */
+function availOf(p: Player): { ok: boolean; word: string; detail: string } {
+  const days = p.injury?.daysRemaining != null ? `noch ${p.injury.daysRemaining} Tage` : '';
+  if (p.availability === 'injured') return { ok: false, word: 'Verletzt', detail: [p.injury?.description, days].filter(Boolean).join(' · ') };
+  if (p.availability === 'ill') return { ok: false, word: 'Krank', detail: days };
+  if (p.availability === 'suspended') return { ok: false, word: 'Gesperrt', detail: p.suspensionMatches === 1 ? '1 Spiel' : `${p.suspensionMatches} Spiele` };
+  return { ok: true, word: 'Fit', detail: '' };
+}
+
+function Key({ label, big, children }: { label: string; big?: boolean; children: ReactNode }) {
+  return <div className="pc-k"><span>{label}</span><b className={big ? 'pc-ovr' : undefined}>{children}</b></div>;
+}
+function Cell({ label, bad, title, children }: { label: string; bad?: boolean; title?: string; children: ReactNode }) {
+  return <div className={`pc-cell${bad ? ' bad' : ''}`} title={title}><span>{label}</span><b>{children}</b></div>;
+}
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return <div className="pc-row"><span>{label}</span><b>{children}</b></div>;
+}
+function Level({ label, level, word }: { label: string; level: number; word: ReactNode }) {
+  return <div className="pc-lv"><span>{label}</span><LevelBoxes level={level} size="s" /><em>{word}</em></div>;
+}
+function Status({ kind, label, v }: { kind: Exclude<StatusKind, 'kraft'>; label: string; v: number }) {
+  const l = statusLevel(kind, v);
+  return <Level label={label} level={l} word={statusWord(kind, l)} />;
 }
 
 export default function PlayerInfoCard({ p: real, g }: { p: Player; g?: Game }) {
@@ -51,56 +74,68 @@ export default function PlayerInfoCard({ p: real, g }: { p: Player; g?: Game }) 
   const club: Club | undefined = g?.clubs[p.clubId];
   const world = !club && g && p.clubId ? worldClubInfo(g, p.clubId) : undefined;
   const clubName = club?.name ?? world?.name ?? 'Vereinslos';
-  const best = bestPositions(p).slice(0, 5);
+  const best = bestPositions(p).slice(0, 3);
   const c = p.contract;
-  const mor = playerMorale100(p);
-  const frm = form100(p);
   const sat = Math.round(c.satisfaction ?? 60);
   const role = roleOf(g, p);
+  const av = availOf(p);
+  const s = p.seasonStats;
+  const gk = p.naturalPosition === 'TW';
 
   return (
     <div className="pc-card">
-      {/* Kopf (Mockup A): Nummer + Name, rechts Rolle · Verein */}
       <header className="pc-bar">
         <h2 className="pc-name">{p.shirtNumber ? <span className="pc-no">{p.shirtNumber}</span> : null}<LeaderName p={p}>{p.fullName}</LeaderName></h2>
         <span className="pc-bar-right">
+          {!av.ok && <span className="pc-bad"><Icon name="medCross" size={14} />{av.word}</span>}
           {p.transferListed && <span className="pc-tag">Transferliste</span>}
           {p.loan && <span className="pc-tag">{p.loan.fromClubId === g?.managedClubId ? 'Verliehen' : 'Leihe'}</span>}
-          {role !== '—' && <>{role} · </>}{clubName}
+          {clubName}
         </span>
       </header>
 
-      {/* Steckbrief (Mockup B): Wappen hinter dem Gesicht, Eckdaten, Positionen nach Eignung */}
       <section className="pc-top">
         <div className="pc-portrait">
           {club && <span className="pc-crest"><ClubCrest club={club} size={104} /></span>}
           <span className="pc-face"><PlayerAvatar key={p.id} player={p} club={club} size={130} priority /></span>
         </div>
-        <div className="pc-keys">
-          <div className="pc-k"><span>Stärke</span><b className="pc-ovr"><EstValue s={ovSpan(p)} /></b></div>
-          <div className="pc-k"><span>Potenzial</span><ScoutStarBar p={p} g={g} size={19} /></div>
-          <div className="pc-k"><span>Alter</span><b>{p.age} Jahre</b></div>
-          <div className="pc-k"><span>Nation</span><b className="pc-nat"><NatFlag nat={p.nationality} height={15} /><NatName nat={p.nationality}>{nationName(p.nationality)}</NatName></b></div>
+        <div className="pc-top-right">
+          <div className="pc-keys">
+            <Key label="Stärke" big><EstValue s={ovSpan(p)} /></Key>
+            <div className="pc-k"><span>Potenzial</span><ScoutStarBar p={p} g={g} size={19} /></div>
+            <Key label="Alter">{p.age} Jahre</Key>
+            <Key label="Nation"><span className="pc-nat"><NatFlag nat={p.nationality} height={15} /><NatName nat={p.nationality}>{nationName(p.nationality)}</NatName></span></Key>
+          </div>
+          <div className="pc-posrow"><span className="pc-pl">Positionen</span><CardPositions p={p} best={best} /></div>
         </div>
       </section>
-      <CardPositions p={p} best={best} />
 
-      {/* Fähigkeiten (Mockup C), ohne Markierung der Schlüsselwerte */}
+      <section className="pc-band">
+        <Cell label="Kaderstatus">{role}</Cell>
+        <Cell label="Fuß">{footLabel(p)}</Cell>
+        <Cell label="Größe">{p.height} cm</Cell>
+        <Cell label="Einsätze">{s?.appearances ?? 0}</Cell>
+        {gk ? <Cell label="Zu null">{s?.cleanSheets ?? 0}</Cell> : <Cell label="Tore">{s?.goals ?? 0}</Cell>}
+        <Cell label="Ø-Note">{s?.ratedMatches ? fmtGrade(s.averageRating) : '–'}</Cell>
+        <Cell label="Status" bad={!av.ok} title={av.detail || undefined}>{av.word}</Cell>
+      </section>
+
       <div className="pc-boxhead">Fähigkeiten</div>
       <div className="pc-body"><CardAttributes p={p} /></div>
 
-      {/* Zustand & Vertrag (Mockup C) */}
       <div className="pc-boxhead">Zustand &amp; Vertrag</div>
       <section className="pc-state">
-        <div className="pc-tiles">
-          <div className="pc-tile"><span>Moral</span><b><MoraleIcon value={mor} size={20} />{statusWord('moral', statusLevel('moral', mor))}</b></div>
-          <div className="pc-tile"><span>Form</span><b><FormIcon value={frm} size={20} />{statusWord('form', statusLevel('form', frm))}</b></div>
-          <div className="pc-tile"><span>Zufriedenheit</span><b className="pc-sat" style={{ color: condColor(sat) }}>{sat}</b><em>mit dem Vertrag</em></div>
+        <div>
+          <Status kind="fitness" label="Fitness" v={fitness100(p)} />
+          <Status kind="frische" label="Frische" v={freshness100(p)} />
+          <Status kind="moral" label="Moral" v={playerMorale100(p)} />
+          <Status kind="form" label="Form" v={form100(p)} />
         </div>
-        <div className="pc-money">
-          <Fact label="Marktwert"><EstMoney s={valueSpan(g, real)} kind="price" /></Fact>
-          <Fact label="Gehalt"><EstMoney s={wageSpan(g, real)} kind="wage" /></Fact>
-          <Fact label="Vertrag bis">{utcDate(c.expiryDate)}</Fact>
+        <div>
+          <Row label="Marktwert"><EstMoney s={valueSpan(g, real)} kind="price" /></Row>
+          <Row label="Gehalt"><EstMoney s={wageSpan(g, real)} kind="wage" /></Row>
+          <Row label="Vertrag bis">{utcDate(c.expiryDate)}</Row>
+          <Level label="Zufrieden" level={Math.max(1, Math.min(5, Math.ceil(sat / 20)))} word={sat} />
         </div>
       </section>
     </div>
