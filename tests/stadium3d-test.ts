@@ -68,6 +68,15 @@ for (const track of [false, true]) {
   const grown = buildStadium({ blocks: all([36, 36]), venues: [{ key: 'catering', level: 2, max: 5 }] });
   ok(grown.anchors['venue:catering'].join() === withVenues.anchors['venue:catering'].join() && grown.radius === withVenues.radius && grown.plaza === withVenues.plaza, 'Umfeld verschiebt sich beim Ausbau');
   withVenues.dispose(); grown.dispose();
+  // Ausstattung: Banden, Tafeln, Flutlicht kommen dazu; Würfel nur unter vollem Dach; Masten nur ohne Dach über den Geraden
+  const count = (eq: object, blocks = all([26])) => { const m = buildStadium({ blocks, equipment: eq }); const n = m.triangles; m.dispose(); return n; };
+  const bare = count({});
+  ok(count({ ads: 'holz' }) > bare, 'Banden fehlen');
+  ok(count({ board: 'elektro', spots: ['north', 'sw'] }) > count({ board: 'elektro', spots: ['north'] }), 'Zweite Anzeigetafel fehlt');
+  ok(count({ board: 'cube', spots: ['center'] }) === bare, 'Videowürfel ohne Dach darf nicht hängen');
+  const fullRoof = all([26]).map((b) => ({ ...b, roof: 'full' as const }));
+  ok(count({ board: 'cube', spots: ['center'] }, fullRoof) > count({}, fullRoof), 'Videowürfel unter dem Dach fehlt');
+  ok(count({ floodlight: 2 }) > bare && count({ floodlight: 2 }, fullRoof) < count({ floodlight: 2 }) - bare + count({}, fullRoof), 'Flutlicht: Masten ohne Dach, Lichtband unter dem Dach');
   ok(bounds(mid).hi < bounds(big).hi && mid.depth < big.depth, 'Großes Stadion ist nicht größer als das mittlere');
   ok(bounds(big).hi < 80, 'Größtes Stadion ist unglaubwürdig hoch');
   ok(big.triangles < 600_000, `Größtes Stadion hat zu viele Dreiecke (${big.triangles})`);

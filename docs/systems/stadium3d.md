@@ -4,7 +4,7 @@ Plan in acht Etappen (Wunsch Pascal 13.12.2026): Die gezeichnete Stadionansicht 
 Stand: Etappe 1 (Bauregeln, `engine/stadiumRules.ts`), Etappe 2 (3D-Grundlage) und Etappe 3 (Ausbau im Modell) sind
 eingebaut. Die gezeichnete Stadionansicht ist entfernt (kein Rückfall, Entscheidung Pascal); übrig sind nur
 `views/club/stadium/tierGeometry.ts` für das kleine Stadion im Geländebild und `venues.ts` (Plätze im Umfeld als Daten).
-Noch nicht im Modell: Anzeigetafeln, Banden, Videowürfel, Flutlicht (Etappe 4), Zuschauer (Etappe 7), zugekaufte
+Etappe 4 (Ausstattung sichtbar) ist ebenfalls eingebaut. Noch nicht im Modell: Zuschauer (Etappe 7), zugekaufte
 Grundstücke (Etappe 8).
 
 ## Aufbau (`src/stadium3d/`)
@@ -21,6 +21,11 @@ Grundstücke (Etappe 8).
 - `venues.ts` – Umfeld: zehn Plätze (Kassen, Buden, Fanshop, Megastore, Parkplätze, Haltestelle, Hospitality,
   Vereinsheim, Fan-Zone, Museum) als kleine Bauten, die mit der Stufe wachsen (Stufe 0 = Bauplatz), und Bäume. Lage fest
   hinter der größtmöglichen Tribüne (`MAX_DEPTH`): beim Ausbau verschiebt sich nichts, auch die Kamera nicht (Wunsch Pascal).
+- `equipment.ts` – Ausstattung: Banden rund ums Feld je Art (Holz, Kunststoff, Prismenwender, LED leuchtend; Motive sind
+  Farbfelder ohne Schrift), Anzeigetafeln an ihren Orten (über der Rückwand bzw. auf dem Dach, ohne Tribüne frei auf dem
+  Bauplatz), Videowürfel an Seilen unter dem Dach, Flutlicht nach Stufe des Geländemoduls `floodlight` (vier Masten in
+  den Ecken; sind beide Geraden voll überdacht, stattdessen ein Lichtband an der Dachkante), Trainerbänke, Eckfahnen.
+  Leuchtende Flächen über `Palette.glow` (Eigenleuchten des Materials).
 - `palette.ts` – Farben des neutralen Stils (Modelloptik, bewusst kein Fotorealismus). Die fünf Stillinien (Etappe 5)
   ersetzen diese Tabelle je Block. Sitzfarbe = Vereinsfarbe.
 - `viewer.ts` – `StadiumViewer`: Szene (Rasen mit Linien als Canvas-Bild, Vorplatz, Sonne mit Schatten), Kamera (linke
