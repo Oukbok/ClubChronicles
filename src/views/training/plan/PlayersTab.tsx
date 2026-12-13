@@ -115,7 +115,7 @@ export function PlayersTab({ g, refresh }: { g: Game; refresh: () => void }) {
       </DashBox>
 
       <DashBox title="Trainingsziel" right={cur ? <span translate="no">{cur.fullName}</span> : undefined} className="tz-box">
-        {cur && <TargetBox p={cur} trainingCount={training.length} onPos={(v) => setTarget(cur, v)} onFocus={(v) => setFocus(cur, v)} onStopAll={stopAll} />}
+        {cur && <TargetBox key={cur.id} p={cur} trainingCount={training.length} onPos={(v) => setTarget(cur, v)} onFocus={(v) => setFocus(cur, v)} onStopAll={stopAll} />}
       </DashBox>
       {profile && g.players[profile] && <PlayerModal player={g.players[profile]} club={g.clubs[g.managedClubId]} squad={all} today={today} season={g.season} onClose={() => { setProfile(null); refresh(); }} />}
     </DashPage>
