@@ -17,3 +17,9 @@ own ratings, names only resembling the real ones. Raw data with real names never
 WORK=<work folder> node scripts/run-ts.mjs scripts/squads/europe/export.ts
 WORK=<work folder> node scripts/run-ts.mjs scripts/squads/europe/process.ts <folder with club-*.json>
 ```
+
+Malta (added 13.12.2026): Transfermarkt files the Maltese first league as `MT1N` only from 2024/25 on; 2022/23 and 2023/24 are under
+`MAL1` (the scraper's `MT1N` pages for those seasons show the current season and were skipped). Both seasons were read separately
+(`MAL1-2022`, `MAL1-2023` in `leagues.json`, club files merged into `club-<tmId>.json`). Club map additions: Sirens → `mlt-st-paul-s-bay`,
+Gudja → `mlt-gudja`, Santa Lucia → `mlt-santa-lucija`, Zebbug Rangers → `mlt-zebbug`, Pietà → `mlt-pieta`, Melita (St. Julian's) → `mlt-san-giljan`.
+Only the Malta-related lines of a fresh run were taken over (the rest of the files stays as in PR #537).

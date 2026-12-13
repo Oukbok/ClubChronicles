@@ -2,7 +2,7 @@
 export const SQUAD_WORLD_4: string[] = [
   "k-willra;Isaac;Willra;1994-06-15;GHA;MS;;L;torjaeger;3.5;186;;22:80 23:82 24:83 25:78 26:78;speed acceleration stamina strength;shooting;2016-07-01 esp-bilbao",
   "k-wolba;Moses;Wolba;2001-07-02;GHA;IV;;R;vorstopper;2;189;;23:66 24:66;;;2020-07-01 den-farum|2022-07-01 ?|2023-07-01 nor-fredrikstad|2025-07-01 ?",
-  "k-wollny;Jojo;Wollny;1996-09-08;GHA;TW;;L;reflex;1.5;190;;22:64 23:55 26:54;;;2020-07-01 eng-swindon L|2021-07-01 eng-swindon|2022-07-01 eng-london-suedost|2023-07-01 sco-edinburgh-gruen|2024-07-01 ?|2026-07-01 svk-kosice",
+  "k-wollny;Kofi;Wollny;1996-09-08;GHA;TW;;L;reflex;1.5;190;;22:64 23:55 26:54;;;2020-07-01 eng-swindon L|2021-07-01 eng-swindon|2022-07-01 eng-london-suedost|2023-07-01 sco-edinburgh-gruen|2024-07-01 ?|2026-07-01 svk-kosice",
   "k-yakny;Alidu;Yakny;1998-11-10;GHA;MS;;R;torjaeger;1.5;187;;23:65;;;2017-07-01 por-vizela|2018-07-01 por-guimaraes L|2019-07-01 ?|2020-07-01 por-estoril L|2021-07-01 por-vila-do-conde L|2022-07-01 w_ct_chn_wuh L|2023-07-01 por-vila-do-conde B|2024-07-01 ? L|2025-07-01 ?",
   "k-yebdou;Kodzo;Yebdou;2000-05-06;GHA;MS;;R;sprinter;2.5;182;;22:74 23:69;;;2018-07-01 aut-wattens|2021-07-01 aut-graz-schwarz-weiss|2022-07-01 s_aug L|2023-07-01 bel-luettich L|2024-07-01 ?",
   "k-yebdou-2;Joseph;Yebdou;1997-03-28;GHA;RA;LA RV;R;dribbler;2.5;175;;22:68 23:71 24:69;;;2016-07-01 ned-enschede L|2017-07-01 esp-oviedo L|2018-07-01 esp-soria|2019-07-01 ? L|2020-07-01 pol-krakau-rot|2022-07-01 w_ct_usa_clb|2024-07-01 w_ct_usa_lfc|2025-07-01 ?",
