@@ -325,3 +325,16 @@ export function focusKeys(p: Player): AttributeKey[] {
     .filter((k) => !SKIP.has(k) && (gk || !GK_KEYS.has(k)) && groupOf(k) !== 'charakter' && groupOf(k) !== 'fest')
     .sort((a, b) => ord[roleOf(p, a)] - ord[roleOf(p, b)]);
 }
+
+/** Schwerpunkt-Werte gruppiert für die Auswahl (Training › Individuelle Spieler › Reiter Fähigkeit), feste Reihenfolge. */
+export function focusGroups(p: Player): { id: string; label: string; keys: AttributeKey[] }[] {
+  const keys = focusKeys(p);
+  const pick = (f: (k: AttributeKey) => boolean) => keys.filter(f);
+  const out = [
+    { id: 'torwart', label: 'Torwart', keys: pick((k) => GK_KEYS.has(k)) },
+    { id: 'technik', label: 'Technik', keys: pick((k) => !GK_KEYS.has(k) && groupOf(k) === 'technik') },
+    { id: 'koerper', label: 'Körper', keys: pick((k) => !GK_KEYS.has(k) && (groupOf(k) === 'tempo' || groupOf(k) === 'kraft')) },
+    { id: 'kopf', label: 'Kopf', keys: pick((k) => !GK_KEYS.has(k) && groupOf(k) === 'kopf') },
+  ];
+  return out.filter((x) => x.keys.length);
+}

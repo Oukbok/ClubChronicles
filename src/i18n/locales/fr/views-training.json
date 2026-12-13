@@ -265,5 +265,10 @@
  "fehlt": "manquant",
  "unbesetzt": "vacant",
  "egal": "peu importe",
- "alle": "toutes"
+ "alle": "toutes",
+"Position:": "Poste :",
+"Fähigkeit:": "Attribut :",
+"Stammposition – Mannschaftstraining nach dem Wochenplan.": "Poste habituel – entraînement collectif selon le plan hebdomadaire.",
+"Wähle einen Wert.": "Choisissez un attribut.",
+"Der gewählte Wert steigt deutlich schneller, alle übrigen zusammen um genau so viel langsamer.": "L'attribut choisi progresse nettement plus vite ; tous les autres ensemble ralentissent d'autant."
 }
