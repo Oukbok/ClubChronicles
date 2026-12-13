@@ -41,7 +41,7 @@ import { isHumanClub } from './humanData';
 import { clubMgmt } from './clubMgmt';
 import { personOf } from './person';
 
-export interface CampKid { id: string; born: number; pos: Position; name: string; first: string; last: string; face: string; st: [number, number]; since: string; /** Stufe des Camps beim Eintreffen */ lv: number }
+export interface CampKid { id: string; born: number; pos: Position; name: string; first: string; last: string; /** bürgerlicher Name bei Spitznamen */ bn?: string; face: string; st: [number, number]; since: string; /** Stufe des Camps beim Eintreffen */ lv: number }
 export interface OwnCamp {
   site: string;
   /** fertige Stufe (0 = noch im Bau) */
@@ -136,7 +136,8 @@ function makeCampPlayer(g: Game, clubId: string, site: CampSite, seed: string, l
   const p = generateYouthPlayer(clubId, seed, today, academyLevelOf(club), age, youthOpts(site, lv));
   const o = ORIGINS[site.id];
   const n = nameAndFace(o, mulberry32(hashSeed(`${p.id}|camp`)), yearOf(today) - age, p.id);
-  Object.assign(p, { origin: o.id, nationality: originNat(o, yearOf(today), p.id), face: n.face, firstName: n.firstName, lastName: n.lastName, fullName: `${n.firstName} ${n.lastName}` });
+  Object.assign(p, { origin: o.id, nationality: originNat(o, yearOf(today), p.id), face: n.face, firstName: n.firstName, lastName: n.lastName, fullName: `${n.firstName} ${n.lastName}`.trim() });
+  if (n.birthName) p.birthName = n.birthName; else delete p.birthName;
   const star = g.legends2?.on ? campStar(seed, lv) : 0;
   if (star) {
     // Sehr selten ein Starspieler (Wunsch Pascal, je besser das Camp, desto eher) – unerkannt wie jedes Talent.
@@ -165,6 +166,7 @@ export function takeKid(g: Game, siteId: string, kidId: string): string | null {
   const club = g.clubs[g.managedClubId];
   const p = makeCampPlayer(g, club.id, site, k.id, k.lv || camp.level || 1, Math.min(19, kidAge(k, today)), today);
   Object.assign(p, { firstName: k.first, lastName: k.last, fullName: k.name, face: k.face, youthJoined: today });
+  if (k.bn) p.birthName = k.bn; else delete p.birthName;
   g.youthPlayers[p.id] = p;
   club.youthPlayerIds.push(p.id);
   const star = g.legends2?.on ? campStar(k.id, k.lv || camp.level || 1) : 0;
@@ -191,6 +193,7 @@ export function campKidPreview(g: Game, siteId: string, kidId: string): Player |
   if (hit) return hit;
   const p = makeCampPlayer(g, g.managedClubId, site, k.id, k.lv || camp.level || 1, Math.min(19, kidAge(k, today)), today);
   Object.assign(p, { id: `camp|${k.id}`, clubId: '', shirtNumber: undefined, firstName: k.first, lastName: k.last, fullName: k.name, face: k.face, scoutedPotentialMin: k.st[0], scoutedPotentialMax: k.st[1] });
+  if (k.bn) p.birthName = k.bn; else delete p.birthName;
   markCampGuess(p);
   m.set(key, p);
   return p;
@@ -206,7 +209,7 @@ function campIntake(g: Game, camp: OwnCamp, site: CampSite, today: string): Camp
     const age = 14 + Math.floor(h01(`${g.managedClubId}|${seed}|age`) * 3);
     const p = makeCampPlayer(g, g.managedClubId, site, seed, camp.level, age, today);
     out.push({
-      id: seed, born: year - age, pos: p.naturalPosition, name: p.fullName, first: p.firstName, last: p.lastName, face: p.face ?? '',
+      id: seed, born: year - age, pos: p.naturalPosition, name: p.fullName, first: p.firstName, last: p.lastName, ...(p.birthName ? { bn: p.birthName } : {}), face: p.face ?? '',
       st: [p.scoutedPotentialMin ?? 2, p.scoutedPotentialMax ?? 3], since: today, lv: camp.level,
     });
   }

@@ -11,6 +11,8 @@
 //   npm run test:clickall
 //   SAVES=neu,test-1990 PARTS=game,start,newgame,editor MAX=45 ONLY=Kader node tests/click-all.mjs
 //   VIEW=1366x768  POPUP_MAX=20  OUT=test-output/click-all
+//   LANG_UI=en  → meldet zusätzlich deutsch aussehende Texte (Art „de“)
+//   THEME=dark  → Darstellung Nachtholz, meldet Texte mit Kontrast < 3 (Art „contrast“)
 // Für lesbare Fehlerstellen vorher `DEBUG_BUILD=1 node scripts/build.mjs` (ohne Verkleinerung, mit Sourcemaps).
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { appendFileSync } from 'node:fs';
@@ -28,6 +30,10 @@ const POPUP_MAX = Number(process.env.POPUP_MAX || 18); // Klicks je geöffnetem 
 // LANG=en: Oberfläche auf Englisch (Einstellung language), sucht dann kaputte/unübersetzte Stellen.
 const LANG = process.env.LANG_UI || 'de';
 const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY, 'i') : null;
+// THEME=dark: Darstellung „Nachtholz“ (Einstellung colorMode), meldet dann Texte mit zu wenig Kontrast.
+const THEME = process.env.THEME || 'light';
+/** Deutsch aussehende Texte (nur bei LANG_UI ≠ de gesucht). */
+const GERMAN = /[äöüßÄÖÜ]|\b(und|der|das|nicht|mit|für|ein|eine|ist|von|auf|noch|keine?|Spieler|Verein|Saison|Spiel|Tage?|Jahre?|bis|oder|zum|zur|dem|den|des|wird|werden|nach|über|unter|seit|Liga|Pokal|Woche|Heim|Gegner|Stärke|Vertrag|Gehalt|Ablöse|Trainer|Jugend|Mannschaft|Kader|Tor|Tore|Sieg|Niederlage|Unentschieden|Punkte|Spieltag)\b/;
 
 /** Knöpfe, die das Spiel verlassen, Zeit vorspulen, Dateien erzeugen oder Stände löschen. */
 const SKIP_TEXT = /^(weiter|fortsetzen|weiter ›|weiter »)$|hauptmen|beenden|spiel laden|laden$|speichern|löschen|neues spiel|karriere starten|zurücktreten|rücktritt|entlass|kündig|exportier|herunterlad|download|import|datei|vollbild|neu laden|abmelden|steam|workshop|alle simulieren|saison simulieren|bis saisonende|zum spieltag|anpfiff|spiel starten|live|textmodus|^continue$|main menu|quit|load game|^load$|save|delete|new game|start career|resign|sack|dismiss|terminat|export|download|import|^file|fullscreen|reload|simulate|kick-off|start match|text mode/i;
@@ -116,6 +122,78 @@ function badTexts(reSrc) {
   return [...out];
 }
 
+/** Sichtbare Texte, die nach Deutsch aussehen (ohne Namen unter translate="no"). */
+function germanTexts(reSrc) {
+  const re = new RegExp(reSrc);
+  const out = new Set();
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const t = n.nodeValue;
+    if (!t || t.trim().length < 2 || !re.test(t)) continue;
+    const el = n.parentElement;
+    if (!el || el.closest('[translate="no"], [data-i18n="off"], script, style, textarea, input, .crash-screen, pre, code, .wiki-code, .lang-pick')) continue;
+    if (!el.getClientRects().length) continue;
+    out.add(`${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}: ${t.trim().replace(/\s+/g, ' ').slice(0, 120)}`);
+  }
+  for (const el of document.querySelectorAll('[title], [placeholder], [aria-label]')) {
+    if (el.closest('[translate="no"]')) continue;
+    for (const a of ['title', 'placeholder']) {
+      const t = el.getAttribute(a);
+      if (t && re.test(t) && el.getClientRects().length) out.add(`${a}@${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}: ${t.slice(0, 120)}`);
+    }
+  }
+  return [...out];
+}
+
+/** Texte mit zu wenig Kontrast zur tatsächlichen Hintergrundfarbe (WCAG-Verhältnis < min). */
+function lowContrast(min) {
+  const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
+  const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const over = (top, bot) => { const a = top[3]; return [top[0] * a + bot[0] * (1 - a), top[1] * a + bot[1] * (1 - a), top[2] * a + bot[2] * (1 - a), 1]; };
+  const bgOf = (el) => {
+    const layers = [];
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
+      const st = getComputedStyle(e);
+      if (st.backgroundImage && st.backgroundImage !== 'none') return null; // Bild/Verlauf: nicht messbar
+      if (st.filter && st.filter !== 'none' && e !== el) return null;
+      const c = parse(st.backgroundColor);
+      if (c && c[3] > 0) { layers.push(c); if (c[3] >= 0.99) break; }
+    }
+    if (!layers.length || layers[layers.length - 1][3] < 0.99) return null;
+    let bg = layers.pop();
+    while (layers.length) bg = over(layers.pop(), bg);
+    return bg;
+  };
+  const out = new Map();
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let k = 0;
+  const seenEl = new Set();
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    if (!n.nodeValue || !/[A-Za-z0-9À-ž]/.test(n.nodeValue)) continue;
+    const el = n.parentElement;
+    if (!el || seenEl.has(el)) continue;
+    seenEl.add(el);
+    if (++k > 2500) break;
+    if (el.closest('script, style, svg, .crash-screen, [aria-hidden="true"], .np, .bnd, .calx-ring')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight) continue;
+    const st = getComputedStyle(el);
+    if (st.visibility === 'hidden' || Number(st.opacity) < 0.3) continue;
+    let fg = parse(st.color); if (!fg) continue;
+    const bg = bgOf(el); if (!bg) continue;
+    if (fg[3] < 1) fg = over(fg, bg);
+    const L1 = lum(fg), L2 = lum(bg);
+    const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+    const big = parseFloat(st.fontSize) >= 24 || (parseFloat(st.fontSize) >= 18.6 && Number(st.fontWeight) >= 700);
+    if (ratio >= (big ? min * 0.75 : min)) continue;
+    const cls = String(el.className).split(' ').filter(Boolean).slice(0, 2).join('.');
+    const hex = (c) => '#' + c.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+    const key = `${el.tagName.toLowerCase()}.${cls} ${hex(fg)} auf ${hex(bg)}`;
+    if (!out.has(key)) out.set(key, `${ratio.toFixed(2)} ${key}: ${n.nodeValue.trim().slice(0, 50)}`);
+  }
+  return [...out.values()];
+}
+
 // ---------------------------------------------------------------- Sitzung
 async function newSession(part, save) {
   const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, acceptDownloads: false });
@@ -146,8 +224,12 @@ async function newSession(part, save) {
     window.open = () => null;
   });
   if (LANG !== 'de') await page.addInitScript((l) => {
-    try { const k = 'fm1980_settings'; const st = JSON.parse(localStorage.getItem(k) || '{}'); if (st.language !== l) localStorage.setItem(k, JSON.stringify({ ...st, language: l })); } catch { /* egal */ }
+    // ca_force_de: Spielstart per Test-Ablauf (Knopftexte deutsch), danach wird umgeschaltet.
+    try { const k = 'fm1980_settings'; const want = localStorage.getItem('ca_force_de') ? 'de' : l; const st = JSON.parse(localStorage.getItem(k) || '{}'); if (st.language !== want) localStorage.setItem(k, JSON.stringify({ ...st, language: want })); } catch { /* egal */ }
   }, LANG);
+  if (THEME === 'dark') await page.addInitScript(() => {
+    try { const k = 'fm1980_settings'; const st = JSON.parse(localStorage.getItem(k) || '{}'); if (st.colorMode !== 'dunkel') localStorage.setItem(k, JSON.stringify({ ...st, colorMode: 'dunkel' })); } catch { /* egal */ }
+  });
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   return { ctx, page, here, add };
 }
@@ -167,6 +249,14 @@ async function checkAfter(s, knownBad) {
   }
   const bad = await page.evaluate(badTexts, BAD_TEXT.source).catch(() => []);
   for (const b of bad) if (!knownBad.has(b)) { knownBad.add(b); s.add('text', b); }
+  if (LANG !== 'de') {
+    const de = await page.evaluate(germanTexts, GERMAN.source).catch(() => []);
+    for (const b of de) if (!knownBad.has('de|' + b)) { knownBad.add('de|' + b); s.add('de', b); }
+  }
+  if (THEME === 'dark') {
+    const lc = await page.evaluate(lowContrast, 3).catch(() => []);
+    for (const b of lc) { const key = 'lc|' + b.split(':')[0].replace(/^[\d.]+ /, ''); if (!knownBad.has(key)) { knownBad.add(key); s.add('contrast', b); } }
+  }
   return 'ok';
 }
 
@@ -229,8 +319,13 @@ async function enterGame(s, save) {
   const { page } = s;
   await page.goto(url());
   if (save === 'neu') {
+    if (LANG !== 'de') { await page.evaluate(() => localStorage.setItem('ca_force_de', '1')); await page.reload(); await page.waitForTimeout(500); }
     await startNewGame(page);
     await page.waitForTimeout(800);
+    if (LANG !== 'de') {
+      await page.evaluate(async (l) => { localStorage.removeItem('ca_force_de'); await window.__setLang?.(l); }, LANG);
+      await page.waitForTimeout(800);
+    }
   } else {
     // Test-Vorlagen wie im Spiel über Spiel laden › Test-Vorlagen (große Stände passen nicht in den localStorage).
     const idx = JSON.parse(await readFile('public/saves/index.json', 'utf8'));
@@ -386,11 +481,11 @@ async function runNewGame() {
   s.skipSel = '.ng-steps, .ng-foot, .ng-btn.ghost';
   const knownBad = new Set();
   await page.goto(url());
-  await page.click('text=Neues Spiel');
+  await page.locator('#root button').filter({ hasText: /^(Neues Spiel|New Game)$/i }).first().click();
   await page.waitForSelector('.ng-root');
-  const NEXT = '.ng-foot button:has-text("Weiter")';
+  const NEXT = '.ng-foot button:has-text("Weiter"), .ng-foot button:has-text("Next"), .ng-foot button:has-text("Continue")';
   const stepNo = () => page.evaluate(() => [...document.querySelectorAll('.ng-steps .ng-step')].findIndex((e) => e.classList.contains('on'))).catch(() => -1);
-  const fillName = async () => { await page.fill('.ng-field input[placeholder*="Max"]', 'Test').catch(() => {}); await page.fill('.ng-field input[placeholder*="Mustermann"]', 'Tester').catch(() => {}); };
+  const fillName = async () => { await page.fill('.ng-field input[placeholder*="Max"]', 'Test', { timeout: 1500 }).catch(() => {}); await page.fill('.ng-field input[placeholder*="Mustermann"], .ng-field input[placeholder*="Smith"]', 'Tester', { timeout: 1500 }).catch(() => {}); };
   for (let guard = 0; guard < 12; guard++) {
     const idx = await stepNo();
     const title = await page.locator('.ng-steps .ng-step.on .ng-step-txt').innerText().catch(() => '?');
@@ -483,7 +578,7 @@ server.close();
 
 const secs = Math.round((Date.now() - t0) / 1000);
 await writeFile(`${OUT}/findings.json`, JSON.stringify({ stats, findings, secs }, null, 1));
-const KIND = { crash: 'Absturz', js: 'JS-Fehler', net: 'Datei fehlt', text: 'Kaputter Text', stuck: 'Hängt/nicht erreichbar', shift: 'Layout-Sprung nach Klick' };
+const KIND = { crash: 'Absturz', js: 'JS-Fehler', net: 'Datei fehlt', text: 'Kaputter Text', stuck: 'Hängt/nicht erreichbar', de: 'Deutsch auf Englisch', contrast: 'Kontrast zu schwach (Dunkel)', shift: 'Layout-Sprung nach Klick' };
 const lines = [`# Großer Fehlertest (${new Date().toISOString().slice(0, 16)} UTC)`, '', `Seiten ${stats.pages}, Klicks ${stats.clicks}, Fenster ${stats.popups}, Wiederherstellungen ${stats.recoveries}, Dauer ${Math.round(secs / 60)} min`, ''];
 for (const k of Object.keys(KIND)) {
   const fs = findings.filter((f) => f.k === k);

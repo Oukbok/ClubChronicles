@@ -83,8 +83,9 @@ export interface StartBudget { lv: Record<MgrSkill, number>; free: number; bonus
  */
 export function startBudget(lv: Partial<Record<MgrSkill, number>> | undefined, points: number, bonus?: StartBonus): StartBudget {
   const out = blankLevels();
-  let free = points;
-  let bon = bonus?.n ?? 0;
+  // Negativer Werdegang (Quereinsteiger) zieht von den Startpunkten ab.
+  let free = Math.max(0, points + Math.min(0, bonus?.n ?? 0));
+  let bon = Math.max(0, bonus?.n ?? 0);
   for (const k of MGR_SKILLS) {
     const want = Math.max(MGR_BASE, Math.min(RANK_CAP.start, Math.round(lv?.[k] ?? MGR_BASE)));
     const fits = !bonus?.area || bonus.area === AREA_OF[k];
@@ -136,8 +137,9 @@ export function ensureMgrSkills(g: Game, id = HUMAN_ID): MgrSkillState {
   const bonus = startBonusFor(m?.background);
   const b = startBudget(m?.skills as Partial<Record<MgrSkill, number>> | undefined, pts, bonus);
   const lv = m?.skills ? b.lv : blankLevels();
-  const free = m?.skills ? b.free : pts;
-  const bon = m?.skills ? b.bonus : bonus.n;
+  // Ohne Verteilung ergibt startBudget alle Punkte frei (Quereinsteiger: Abzug schon abgezogen).
+  const free = b.free;
+  const bon = b.bonus;
   const today = g.calendar.currentDate;
   const bank: MgrPoint[] = [
     ...Array.from({ length: Math.max(0, free) }, () => ({ rank: 'start' as const, src: 'start', date: today })),

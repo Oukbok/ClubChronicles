@@ -74,7 +74,7 @@ export function talkReactions(sim: MatchSim, side: Side, o: TalkOutcome): Reacti
 export function talkMood(rows: ReactionRow[], said: boolean): { word: string; up: boolean | null; text: string } {
   const pos = rows.filter((r) => r.tone === 'pos').length, neg = rows.filter((r) => r.tone === 'neg').length;
   const sore = rows.find((r) => r.tone === 'neg');
-  const soreName = sore ? `${sore.m.p.firstName?.[0] ?? ''}. ${sore.m.p.lastName}` : '';
+  const soreName = sore ? `${sore.m.p.firstName ? `${sore.m.p.firstName[0]}. ` : ''}${sore.m.p.lastName}` : '';
   if (!said) return { word: 'Stille', up: null, text: 'Du hast nichts gesagt. Die Spieler sitzen still da und gehen wieder raus.' };
   if (neg >= 4 && neg > pos) return { word: 'Unruhe', up: false, text: 'Die Worte kommen schlecht an. In der Kabine wird gemurrt, das kann in der zweiten Hälfte kippen.' };
   if (pos >= 6 && neg <= 1) return { word: 'Aufbruch', up: true, text: `Die meisten ziehen mit.${sore ? ` ${soreName} fühlt sich vorgeführt, das kann in der zweiten Hälfte kippen.` : ' Die Mannschaft brennt auf die zweite Hälfte.'}` };

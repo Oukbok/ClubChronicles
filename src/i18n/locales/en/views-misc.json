@@ -153,5 +153,18 @@
 "Einladungsturniere in der Winterpause – wie lange es sie gibt:": "Invitation tournaments in the winter break – how long they exist:",
 "Gilt für das ganze Spiel. Nach 2025 gibt es keine echte Geschichte mehr – dann läuft die Lenkung langsam aus.": "Applies to the whole game. After 2025 there is no more real history – then the steering slowly fades out.",
 "Alles startet auf Stufe {0}, also unter dem Normalwert {1} – daher die Abzüge. Du verteilst frei bis Stufe {2}. Freie Punkte verfallen nicht, du verteilst sie später unter Privat › Fähigkeiten.": "Everything starts at level {0}, i.e. below the normal value {1} – hence the deductions. You distribute freely up to level {2}. Free points don't expire; you distribute them later under Private › Skills.",
-"Stärke Kader": "Squad rating"
+"Stärke Kader": "Squad rating",
+"du {0}": "you {0}",
+"S-U-N aus deiner Sicht": "W-D-L from your point of view",
+"Kräftevergleich": "Strength comparison",
+"Grundordnung · {0}": "Shape · {0}",
+"Trainer {0}": "Manager {0}",
+"Fehlen": "Unavailable",
+"Alle Spieler stehen zur Verfügung.": "All players are available.",
+"Kein weiteres Pflichtspiel angesetzt": "No further competitive match scheduled",
+"Nächstes Spiel · {0}": "Next match · {0}",
+"+{0} für dich": "+{0} for you",
+"{0} für dich": "{0} for you",
+"gleich stark": "level",
+"Vorlage": "assist"
 }

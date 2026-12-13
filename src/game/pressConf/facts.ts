@@ -13,6 +13,7 @@ import { forecastWeather } from '../matchWeather';
 import type { PcFacts, PressConfState } from './types';
 import { clubMgmt } from '../clubMgmt';
 import { personOf } from '../person';
+import { anyClubName } from '../staffLean';
 
 const FORWARD = new Set(['MS', 'HS', 'RA', 'LA']);
 
@@ -164,7 +165,7 @@ export function matchFacts(g: Game, info: Pick<OwnMatchInfo, 'homeId' | 'awayId'
   const home = info.homeId === g.managedClubId;
   const opp = g.clubs[home ? info.awayId : info.homeId];
   const me = g.clubs[g.managedClubId];
-  f.opp = opp?.name; f.oppShort = opp?.shortName; f.oppCity = opp?.city;
+  f.opp = opp?.name ?? anyClubName(g, home ? info.awayId : info.homeId); f.oppShort = opp?.shortName ?? anyClubName(g, home ? info.awayId : info.homeId, true); f.oppCity = opp?.city;
   f.comp = info.competition; f.label = info.label; f.home = home; f.ko = info.knockout;
   f.derbyLevel = derbyLevel(g, me, opp);
   f.derby = f.derbyLevel > 0;

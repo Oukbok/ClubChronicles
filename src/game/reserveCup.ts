@@ -19,6 +19,7 @@
 // KI-Amateure bleiben Pokal-Vereine aus Vertragsamateuren.
 // Spielstand: optionales `game.reserveCupTie` (Saison + gebundene Spieler je Seite).
 // =============================================================================
+import { anyClubName } from './staffLean';
 import type { Game } from './state';
 import type { CupState, CupTie, Match, Player, Position } from '../types';
 import { getFormation } from '../data/formations';
@@ -142,13 +143,14 @@ export function noteCupAppearances(g: Game, match: Match): Player[] {
 /** Nachricht zum Pokalspiel deiner Amateure (Ergebnis bzw. Wiederholung) mit Link zum Spielbericht. */
 export function ownReserveCupMessage(g: Game, cup: CupState, tie: CupTie, roundName: string, match: Match, fresh: Player[], replayDate?: string): void {
   const cid = ownAmrId(g);
-  const name = (id: string) => g.clubs[id]?.name ?? id;
+  const name = (id: string) => anyClubName(g, id);
   const r = match.result;
   if (!r) return;
   const score = `${r.homeGoals}:${r.awayGoals}`;
   const opp = name(match.homeClubId === cid ? match.awayClubId : match.homeClubId);
   const tied = fresh.length
-    ? `\n\nPokalbindung: ${fresh.map((p) => p.fullName).join(', ')} ${fresh.length === 1 ? 'hat' : 'haben'} für die Amateure im Pokal gespielt und ${fresh.length === 1 ? 'darf' : 'dürfen'} in dieser Saison im Pokal nicht mehr für die Profis auflaufen.`
+    ? `\n\nPokalbindung: ${fresh.map((p) => p.fullName).join(', ')} ${fresh.length === 1
+      ? 'hat für die Amateure im Pokal gespielt und darf' : 'haben für die Amateure im Pokal gespielt und dürfen'} in dieser Saison im Pokal nicht mehr für die Profis auflaufen.`
     : '';
   let subject: string; let short: string; let body: string;
   if (replayDate) {

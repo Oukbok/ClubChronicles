@@ -4,30 +4,37 @@
 // schon zusammen spielen, auch bei früheren Vereinen)
 // -----------------------------------------------------------------------------
 // Je Paar ein Wert 0–100 aus drei Bausteinen (je 0–100):
-//   50 % Zusammenspiel · 20 % gemeinsame Vergangenheit · 30 % Persönliches
+//   55 % Zusammenspiel · 15 % gemeinsame Vergangenheit · 30 % Persönliches
+// (Umbau 12/2026, Wunsch Pascal „zu viele Beziehungen sind gut“: vorher 50/20/30, Persönliches
+//  Grundwert 60, Sättigung nach 20 Spielen, Nachbar-Spiele doppelt – damit landete fast jede
+//  Verbindung einer eingespielten Elf bei „Gut“. Messung `tests/harmony-dist.ts`.)
 //
-// ZUSAMMENSPIEL  gemeinsame Pflichtspiel-Minuten im jetzigen Verein, gerechnet in
-//   „Spielen“ (90 Minuten). Minuten als direkte Nachbarn (engine/lineupLinks.ts)
-//   zählen doppelt. Sättigung 1 − e^(−Spiele/20): 10 Spiele ≈ 39 %, 30 ≈ 78 %,
-//   60 ≈ 95 % (als Nachbarn in der halben Zeit). Gemeinsames Training zählt wenig,
-//   aber stetig (ein Monat im selben Kader ≈ ein halbes Spiel, höchstens 10),
-//   jedes gemeinsame Trainingslager der letzten zwei Jahre 1,5 Spiele (höchstens
-//   drei Lager). Wer länger als fünf Monate nicht zusammen spielt, verliert langsam
-//   (≈ ein Drittel je Jahr) – nie unter das, was die gemeinsame Vergangenheit
-//   hergibt (drei Spiele je gemeinsamem Jahr, höchstens 24).
+// ZUSAMMENSPIEL  gemeinsame Pflichtspiele im jetzigen Verein (90 Minuten = ein Spiel). Spiele als direkte
+//   Nachbarn (engine/lineupLinks.ts) zählen voll, die übrigen gemeinsamen nur zu `APART_SHARE` (35 %).
+//   Sättigung 1 − e^(−Spiele/30): 10 Spiele ≈ 28 %, 30 ≈ 63 %, 90 ≈ 95 %. Gemeinsames Training zählt
+//   wenig (ein Vierteljahr im selben Kader ≈ ein Spiel, höchstens fünf), jedes gemeinsame Trainingslager
+//   der letzten zwei Jahre 1,5 Spiele (höchstens drei Lager). Wer länger als fünf Monate nicht zusammen
+//   spielt, verliert langsam (≈ ein Drittel je Jahr) – nie unter einen kleinen Rest aus der gemeinsamen
+//   Vergangenheit (1,5 Spiele je gemeinsamem Jahr, höchstens 8).
 // VERGANGENHEIT  gemeinsame Jahre: im jetzigen Verein, bei früheren Vereinen (aus
 //   den Saison-Stationen `history.stations`, gewichtet nach Einsätzen), dieselbe
 //   Jugend (+1,5 Jahre), gemeinsame Länderspiele (bis +3 Jahre).
 //   Wert 1 − e^(−Jahre/3,5): 1 Jahr 25, 3 Jahre 58, 6 Jahre 82.
-// PERSÖNLICHES   engine/harmonyPersonal.ts (Sprache, Mentor, Charakter,
-//   Konkurrenz) plus Ereignisse: Freundschaft und Streit.
+// PERSÖNLICHES   engine/harmonyPersonal.ts (Grundwert 50 = neutral; Sprache, Mentor, Charakter,
+//   persönliche Note, Konkurrenz) plus Ereignisse: Freundschaft und Streit.
 //
-// STUFEN (Anzeige nur als Wort): Blind ≥ 85 · Gut ≥ 65 · Okay ≥ 45 · Fremd < 45,
-//   und Reibung bei aktivem Streit oder Persönlichem unter 20 – egal wie der Rest ist.
+// STUFEN (Anzeige nur als Wort, `gradeOf`):
+//   Blind   Wert ≥ 78, Zusammenspiel ≥ 85 (≈ 57 Spiele nebeneinander) UND Persönliches ≥ 56 (echte Bindung)
+//   Gut     Wert ≥ 62, Zusammenspiel ≥ 60 (≈ 28 Spiele nebeneinander) UND Persönliches ≥ 48 (keine Hürde)
+//   Okay    Wert ≥ 36 · Fremd darunter
+//   Reibung bei aktivem Streit oder Persönlichem unter 26 – egal wie der Rest ist.
+//   Ziel (gemessen in den sechs Test-Vorlagen, Mitte Dezember, Nachbarn der Startelf): KI-Elfen etwa
+//   2–3 % Blind, 11–14 % Gut, ~50 % Okay, ~30 % Fremd, 2–3 % Reibung; eine über Jahre eingespielte Elf
+//   bis gut 40 % Gut/Blind, aber nie „alles Gut“.
 //
 // WIRKUNG (Wunsch Pascal: „Gute Chemie stärkt beide Spieler um bis zu 3 %“): jede
-//   Nachbar-Verbindung gibt beiden Spielern einen Stärke-Faktor – Blind +3 %,
-//   Gut +1,5 %, Okay 0, Fremd −1 %, Reibung −3 %, dazwischen stetig nach Wert
+//   Nachbar-Verbindung gibt beiden Spielern einen Stärke-Faktor je Stufe – Blind +2,5…+3 %,
+//   Gut +1…+2 %, Okay −0,3…+0,4 %, Fremd −1…−0,5 %, Reibung −3 %, innerhalb der Stufe stetig nach Wert
 //   (`linkBoost`). Der Faktor eines Spielers ist der Mittelwert über seine
 //   Verbindungen, begrenzt auf ±3 % (`playerBoosts`); er wirkt in der Match-Engine
 //   auf alle seine Aktionen (engine/match/state.ts). Bei Reibung kommen Pässe
@@ -120,18 +127,25 @@ export function pairTuple(s: HarmonyStore, a: string, b: string): PairTuple | un
 
 // --- Sättigung und Abbau ---------------------------------------------------------
 /** Spiele bis zur e-Schwelle der Sättigung. */
-export const PLAY_TAU = 20;
+export const PLAY_TAU = 30;
+/** Gemeinsame Spiele, in denen die beiden nicht nebeneinander standen, zählen nur zu diesem Teil. */
+export const APART_SHARE = 0.35;
 /** Zusammenspiel (0–100) aus „Spielen“. */
 export const playSaturation = (games: number): number => 100 * (1 - Math.exp(-Math.max(0, games) / PLAY_TAU));
 /** Tage ohne gemeinsamen Einsatz, ab denen das Zusammenspiel nachlässt … */
 export const IDLE_GRACE = 150;
 /** … und Zeitkonstante des Abbaus in Tagen (≈ ein Drittel je Jahr). */
 export const IDLE_TAU = 900;
-export const TRAIN_DAYS_PER_GAME = 60;
-export const TRAIN_CAP = 10;
+export const TRAIN_DAYS_PER_GAME = 90;
+export const TRAIN_CAP = 5;
 export const CAMP_GAMES = 1.5;
 export const CAMP_MAX = 3;
 export const CAMP_KEEP_DAYS = 730;
+/** Untergrenze des Zusammenspiels aus gemeinsamer Vergangenheit: Spiele je gemeinsamem Jahr, höchstens … */
+export const PAST_FLOOR_PER_YEAR = 1.5;
+export const PAST_FLOOR_MAX = 8;
+/** „Spiele“ fürs Zusammenspiel aus dem Paar-Eintrag (× 10): nebeneinander voll, sonst {@link APART_SHARE}. */
+export const effectiveGames = (games10: number, nb10: number): number => (nb10 + APART_SHARE * Math.max(0, games10 - nb10)) / 10;
 const idleFactor = (idle: number) => (idle <= IDLE_GRACE ? 1 : Math.exp(-(idle - IDLE_GRACE) / IDLE_TAU));
 
 /**
@@ -235,7 +249,7 @@ export const GRADE_INFO: Record<HarmonyGrade, string> = {
   blind: 'Verstehen sich blind.', gut: 'Gut aufeinander abgestimmt.', okay: 'Kommen miteinander zurecht.',
   fremd: 'Kennen die Laufwege des anderen noch nicht.', reibung: 'Zwischen den beiden knirscht es.',
 };
-export const HARMONY_WEIGHTS = { play: 0.5, past: 0.2, personal: 0.3 } as const;
+export const HARMONY_WEIGHTS = { play: 0.55, past: 0.15, personal: 0.3 } as const;
 
 export interface PairHarmony {
   /** Gesamtwert 0–100 (nicht anzeigen – nur die Stufe). */
@@ -311,18 +325,45 @@ function yearsInLand(p: Player, day: number, join: number): number {
   return Math.max(0, (day - join) / 365.25) + (p.history?.stations?.filter((s) => s.clubId !== p.clubId).length ?? 0) * 0.6 + course;
 }
 
-/** Stärke-Faktor einer Verbindung aus Wert und Stufe: stetig durch Fremd −1 %, Okay 0, Gut +1,5 %, Blind +3 %; Reibung −3 %. */
-export function linkBoost(value: number, friction: boolean): number {
-  if (friction) return -0.03;
-  const pts: [number, number][] = [[25, -0.01], [55, 0], [75, 0.015], [92, 0.03]];
-  if (value <= pts[0][0]) return pts[0][1];
-  for (let i = 1; i < pts.length; i++) {
-    if (value <= pts[i][0]) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; return y0 + (y1 - y0) * (value - x0) / (x1 - x0); }
-  }
-  return 0.03;
+/**
+ * Schwellen der Stufen (Umbau 12/2026, Wunsch Pascal „zu viele Beziehungen sind gut“): Wert, Mindest-Zusammenspiel
+ * und Mindest-Persönliches. „Gut“ verlangt viele Spiele nebeneinander UND dass man sich menschlich nicht im Weg steht,
+ * „Blind“ dazu eine echte persönliche Bindung (Landsleute, Freundschaft, Mentor, gleiche Wellenlänge).
+ */
+export const GRADE_MIN = { blind: 78, gut: 62, okay: 36 } as const;
+export const PLAY_MIN = { blind: 85, gut: 60 } as const;
+export const PERSONAL_MIN = { blind: 56, gut: 48 } as const;
+/** Persönliches unter diesem Wert = Reibung (egal wie gut sie zusammen spielen). */
+export const FRICTION_PERSONAL = 26;
+
+/**
+ * Stufe aus Wert, Zusammenspiel und Persönlichem. Ohne `play`/`personal` (Mittelwert einer Elf) zählt nur der Wert.
+ */
+export function gradeOf(value: number, friction: boolean, play = 100, personal = 100): HarmonyGrade {
+  if (friction) return 'reibung';
+  if (value >= GRADE_MIN.blind && play >= PLAY_MIN.blind && personal >= PERSONAL_MIN.blind) return 'blind';
+  if (value >= GRADE_MIN.gut && play >= PLAY_MIN.gut && personal >= PERSONAL_MIN.gut) return 'gut';
+  return value >= GRADE_MIN.okay ? 'okay' : 'fremd';
 }
-export const gradeOf = (value: number, friction: boolean): HarmonyGrade =>
-  friction ? 'reibung' : value >= 85 ? 'blind' : value >= 65 ? 'gut' : value >= 45 ? 'okay' : 'fremd';
+
+/** Stützpunkte Wert → Stärke-Faktor je Stufe (innerhalb der Stufe stetig). */
+const BOOST_BANDS: Record<Exclude<HarmonyGrade, 'reibung'>, [number, number, number, number]> = {
+  fremd: [22, -0.01, GRADE_MIN.okay - 1, -0.005],
+  okay: [GRADE_MIN.okay, -0.003, GRADE_MIN.gut - 1, 0.004],
+  gut: [GRADE_MIN.gut, 0.01, GRADE_MIN.blind - 1, 0.02],
+  blind: [GRADE_MIN.blind, 0.025, 92, 0.03],
+};
+/**
+ * Stärke-Faktor einer Verbindung (Wunsch Pascal: bis 3 %): Blind +2,5…+3 %, Gut +1…+2 %, Okay −0,3…+0,4 %,
+ * Fremd −1…−0,5 %, Reibung −3 %. Innerhalb einer Stufe stetig nach Wert – eine gedeckelte Stufe („Okay“ trotz hohem
+ * Wert, weil es menschlich nicht passt) wirkt wie das obere Ende dieser Stufe.
+ */
+export function linkBoost(value: number, friction: boolean, grade: HarmonyGrade = gradeOf(value, friction)): number {
+  if (friction || grade === 'reibung') return -0.03;
+  const [x0, y0, x1, y1] = BOOST_BANDS[grade];
+  const v = clamp(value, x0, x1);
+  return y0 + (y1 - y0) * (v - x0) / (x1 - x0);
+}
 
 /**
  * Harmonie zweier Spieler desselben Vereins. `withReasons` = false spart die Sätze (Match-Engine).
@@ -339,8 +380,8 @@ export function harmonyOf(a: Player, b: Player, ctx: HarmonyCtx, withReasons = t
   // Zusammenspiel
   const t = s ? pairTuple(s, a.id, b.id) : undefined;
   const f = t ? idleFactor(day - t[2]) : 1;
-  const tracked = t ? (t[0] + t[1]) / 10 * f : s ? 0 : past.clubYears * 12;
-  const floor = Math.min(24, 3 * past.years);
+  const tracked = t ? effectiveGames(t[0], t[1]) * f : s ? 0 : past.clubYears * 6;
+  const floor = Math.min(PAST_FLOOR_MAX, PAST_FLOOR_PER_YEAR * past.years);
   const train = Math.min(TRAIN_CAP, (day - join) / TRAIN_DAYS_PER_GAME);
   let camps = 0;
   if (s?.c) for (const c of s.c) if (c >= join && day - c < CAMP_KEEP_DAYS) camps++;
@@ -378,10 +419,11 @@ export function harmonyOf(a: Player, b: Player, ctx: HarmonyCtx, withReasons = t
   const personal = personalValue(fs);
   const W = HARMONY_WEIGHTS;
   const value = Math.round(W.play * play + W.past * past.value + W.personal * personal);
-  const friction = feud || personal < 20;
+  const friction = feud || personal < FRICTION_PERSONAL;
+  const grade = gradeOf(value, friction, play, personal);
   const out: PairHarmony = {
-    value, grade: gradeOf(value, friction), parts: { play: Math.round(play), past: Math.round(past.value), personal },
-    reasons: [], feud, boost: linkBoost(value, friction),
+    value, grade, parts: { play: Math.round(play), past: Math.round(past.value), personal },
+    reasons: [], feud, boost: linkBoost(value, friction, grade),
   };
   if (!withReasons) return out;
 
@@ -406,7 +448,7 @@ export function harmonyOf(a: Player, b: Player, ctx: HarmonyCtx, withReasons = t
   if (past.youth) cands.push({ w: 5, text: 'Kommen aus derselben Jugend.' });
   if (past.nat) cands.push({ w: 4.5, text: 'Spielen auch in der Nationalelf zusammen.' });
   for (const x of fs) cands.push({ w: x.key === 'streit' ? 99 : Math.abs(W.personal * x.pts) + (x.pts < 0 ? 1.5 : 1), text: x.text });
-  if (!feud && personal < 20) cands.push({ w: 98, text: 'Die beiden können einfach nicht miteinander.' });
+  if (!feud && personal < FRICTION_PERSONAL) cands.push({ w: 98, text: 'Die beiden können einfach nicht miteinander.' });
   cands.sort((x, y) => y.w - x.w);
   out.reasons = cands.slice(0, 3).map((c) => c.text);
   return out;

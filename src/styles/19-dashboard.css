@@ -349,4 +349,4 @@
   border-radius: var(--r-l);
   letter-spacing: 0.3px;
 }
-.cvb2-edit:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.cvb2-edit:hover { color: var(--accent-fg); border-color: var(--accent); background: var(--accent-soft); }

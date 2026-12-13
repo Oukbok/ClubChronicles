@@ -48,3 +48,4 @@
 .dpage .dbox.pk-narrow .pk-steps { grid-template-columns: 1fr !important; gap: 8px; }
 .dpage .dbox.pk-narrow .pk-steps > div { padding: 10px 14px; }
 .dpage .dbox.pk-narrow .pk-steps b { display: none; }
+.pk-actions .b3-xl { min-width: 260px; }

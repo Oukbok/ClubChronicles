@@ -15,6 +15,7 @@ import type { StadiumBlock } from '../../../types';
 import { fmtDM } from '../../../ui/format';
 import { InfoTip } from '../../../ui/InfoTip';
 
+import { decSep } from '../../../i18n';
 const pct = (v: number) => `${Math.round(v * 100)} %`;
 
 export function RebuildPanel({ g, onClose, onDone, onPreview }: { g: Game; onClose: () => void; onDone: () => void; onPreview: (blocks: StadiumBlock[] | null) => void }) {
@@ -128,7 +129,7 @@ export function RebuildPanel({ g, onClose, onDone, onPreview }: { g: Game; onClo
       <footer className="bc-foot">
         {!open ? <div className="bc-idle">Plane einen Neubau, um Kosten, Bauzeit und die neue Komfort-Obergrenze zu sehen.</div> : <>
           <div className="bc-kpis">
-            <div><span>Kosten</span><b className="rb-cost">{fmtDM(cost)}</b><small>Zins {(rate * 100).toFixed(1).replace('.', ',')} %</small></div>
+            <div><span>Kosten</span><b className="rb-cost">{fmtDM(cost)}</b><small>Zins {(rate * 100).toFixed(1).replace('.', decSep())} %</small></div>
             <div><span>Bauzeit</span><b>{plan.months} Mon.</b><small>solange {Math.round(plan.capWhile / 100) / 10} Tsd. Plätze</small></div>
             <div><span>Obergrenze</span><b className="pos">{Math.round(plan.newCap)}</b><small>{c ? `bisher ${Math.round(c.cap)}` : 'Komfort'}</small></div>
           </div>

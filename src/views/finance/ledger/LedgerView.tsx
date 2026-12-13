@@ -9,6 +9,7 @@ import type { Game } from '../../../game/state';
 import { DashBox, DashPage, KV } from '../../../ui/DashPage';
 import { fmtCompactDM } from '../../../ui/format';
 import { WAGE_CAP } from '../../../engine/clubEconomy';
+import { merchImageName } from '../merch/parts';
 import { PhotoCard, PhotoFigure, PhotoStage, photoFor } from '../../../ui/photo/PhotoKit';
 import type { PressMotif } from '../../../data/pressPhotos';
 import type { NewsKind } from '../../../data/newsPhotos';
@@ -20,9 +21,9 @@ const SHORT: Record<string, string> = {
   praemien: 'Prämien', transfer: 'Transfers', sonst: 'Sonstiges', gehalt: 'Spielergehälter', stab: 'Betreuerstab',
   stadion: 'Stadion & Gebäude', jugend: 'Nachwuchs', betrieb: 'Betrieb', zins: 'Zinsen', steuer: 'Steuern',
 };
-const PHOTO: Record<string, { press?: PressMotif[]; news?: NewsKind[]; file?: string }> = {
+const PHOTO: Record<string, { press?: PressMotif[]; news?: NewsKind[]; merch?: string }> = {
   spieltag: { press: ['stadion'] }, tv: { press: ['pressekonferenz'] }, sponsor: { news: ['marketing'] },
-  merch: { file: 'assets/merch/bekleidung.webp' }, mitglieder: { press: ['fans'] }, praemien: { press: ['pokal'] },
+  merch: { merch: 'bekleidung' }, mitglieder: { press: ['fans'] }, praemien: { press: ['pokal'] },
   transfer: { press: ['vertrag'] }, sonst: { news: ['office'] },
 };
 const label = (p: LedgerPart) => SHORT[p.cat.key] ?? p.cat.label;
@@ -75,7 +76,7 @@ function IncomeCards({ s }: { s: LedgerSeason }) {
     <div className="pk-cards" style={{ gridTemplateColumns: `repeat(${parts.length}, 1fr)` }}>
       {parts.map((p) => {
         const ph = PHOTO[p.cat.key] ?? { news: ['office'] as NewsKind[] };
-        const src = ph.file ?? photoFor(y, ph, `bilanz-in|${p.cat.key}`);
+        const src = ph.merch ? `assets/merch/${merchImageName(ph.merch, y)}.webp` : photoFor(y, ph, `bilanz-in|${p.cat.key}`);
         const v = split(fmtCompactDM(p.value));
         return <PhotoCard key={p.cat.key} src={src} title={label(p)} big={v.num}
           lines={[`${v.unit} · ${Math.round((p.value / Math.max(1, total)) * 100)} % der Einnahmen`]} />;

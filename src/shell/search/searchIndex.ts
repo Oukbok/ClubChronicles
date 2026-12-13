@@ -61,7 +61,7 @@ export function buildSearchIndex(g: Game, prof?: Record<string, number>): Search
     const club = p.clubId ? clubNameOf(g, wc, p.clubId) : '';
     out.push({
       kind: 'player', id: p.id, name: p.fullName, sub: club || 'vereinslos', boost: pBoost(p.id, p.clubId),
-      keys: keysOf(p.fullName, `${p.firstName} ${p.lastName}`), clubId: p.clubId || undefined,
+      keys: keysOf(p.fullName, `${p.firstName} ${p.lastName}`.trim(), p.birthName), clubId: p.clubId || undefined,
       pos: p.naturalPosition, age: p.age, tag: youth || p.isYouth ? 'Jugend' : undefined, target: { t: 'player' },
     });
   };

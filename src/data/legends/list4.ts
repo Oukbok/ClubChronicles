@@ -6,7 +6,7 @@ import { L, type LegendDef } from './types';
 export const LEGENDS_D: LegendDef[] = [
   // --- Jahrgänge der 1940er ---
   L('figuermonte', 'Eladio', 'Figuermonte', '1946-10-25', 'CHI', 'IV', ['LIB'], 'R', 'libero', 90, 185, [0.0, 0.7], [90, 92, 20, 65, 88, 85, 75], [75, 55, 70, 60, 70, 70]),
-  L('tomaszkiewicz', 'Janusz', 'Tomaszkiewicz', '1948-01-09', 'POL', 'TW', [], 'R', 'reflex', 88, 191, [-0.2, 0.3], [82, 90, 25, 60, 82, 80, 65], [85, 45, 85, 30, 60, 70]),
+  L('tomaszkiewicz', 'Jacek', 'Tomaszkiewicz', '1948-01-09', 'POL', 'TW', [], 'R', 'reflex', 88, 191, [-0.2, 0.3], [82, 90, 25, 60, 82, 80, 65], [85, 45, 85, 30, 60, 70]),
   // --- Jahrgänge der 1950er ---
   L('scirelli', 'Gaudenzio', 'Scirelli', '1953-05-25', 'ITA', 'LIB', ['IV'], 'R', 'libero', 91, 178, [0.0, 0.5], [94, 92, 15, 65, 95, 75, 70], [97, 35, 85, 20, 25, 85]),
   L('stieleck', 'Udo', 'Stieleck', '1954-11-15', 'GER', 'LIB', ['DM', 'IV'], 'R', 'libero', 89, 180, [0.2, 0.4], [90, 90, 20, 70, 92, 88, 85], [55, 60, 50, 75, 50, 65]),

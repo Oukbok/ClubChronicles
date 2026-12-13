@@ -31,7 +31,7 @@ interface Props {
 /** Ein einzelnes Etikett (ohne Einblendung). */
 export function PosTag({ pos, compact, className }: { pos: string; compact?: boolean; className?: string }) {
   const g = posGroupClass(pos);
-  return <span className={`pos-badge${g ? ` ${g}` : ''}${compact ? ' pb-c' : ''}${className ? ` ${className}` : ''}`}>{pos}</span>;
+  return <span data-tx="pos" className={`pos-badge${g ? ` ${g}` : ''}${compact ? ' pb-c' : ''}${className ? ` ${className}` : ''}`}>{pos}</span>;
 }
 
 export default function PosBadge({ pos, p, single, compact, count, className }: Props) {
@@ -46,7 +46,7 @@ function PlayerPos({ p, single, compact, count, className }: { p: Player; single
   const tip = useFloatTip(() => <PosTipBody p={p} list={list} />, list.length, 'pb-tip');
   const label = `Positionen: ${list.map((e) => e.pos).join(', ')}`;
   return (
-    <span {...tip.handlers} tabIndex={0} aria-label={label}
+    <span {...tip.handlers} tabIndex={0} aria-label={label} data-tx="pos"
       className={`posb${single ? ' posb-1' : ''}${compact ? ' posb-c' : ''}${count ? ' posb-n' : ''}${className ? ` ${className}` : ''}`}>
       {shown.map((e) => <PosTag key={e.pos} pos={e.pos} compact={compact} />)}
       {more && (count

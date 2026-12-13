@@ -11,6 +11,7 @@ import { squadMoney } from '../../game/knownMoney';
 import { EstMoney } from '../EstMoney';
 import { EstAvg } from '../EstValue';
 
+import { decSep } from '../../i18n';
 const CLASS_DE = ['', 'Spitzengruppe', 'oberes Mittelfeld', 'unteres Mittelfeld', 'Schlussgruppe'];
 const fmtNum = (n: number) => n.toLocaleString('de-DE');
 
@@ -30,7 +31,7 @@ export default function ClubTab({ g, d, openPlayer }: ClubTabProps) {
           {sq.length ? <>
             <KV k="Spieler im Kader" v={sq.length} />
             <KV k="Kaderwert (geschätzt)" v={<EstMoney s={value} kind="price" />} strong />
-            <KV k="Ø Alter" v={age.toFixed(1).replace('.', ',')} />
+            <KV k="Ø Alter" v={age.toFixed(1).replace('.', decSep())} />
             <KV k="Ausländer im Kader" v={legion} />
             <KV k="Ø Stärke beste Elf" v={<EstAvg e={d.eleven} fallback={d.strength} />} />
             <div className="dnote mt8">{d.foreign ? `Auslandsverein (${d.foreign.country}): ` : ''}Stadion und Finanzen werden nicht im Detail geführt; Kader, Ergebnisse und Tabellen laufen in der Simulation mit ({year}).</div>

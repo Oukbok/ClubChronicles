@@ -197,7 +197,7 @@ export const SQUAD_POLAND: string[] = [
   "k-niemcac;Kryspin;Niemcac;1999-07-05;POL;TW;;R;reflex;1.5;190;;22:64 23:60 24:58 25:62 26:48;;;2017-07-01 ned-breda|2019-07-01 pol-niepolomice L|2020-07-01 pol-krakau-rot-weiss|2023-07-01 dus|2024-07-01 isr-ashdod L|2025-07-01 isr-ashdod|2026-07-01 pol-breslau",
   "k-niezovic;Jeremiasz;Niezović;1995-03-15;POL;MS;;R;torjaeger;2;185;;22:66;;;2016-07-01 pol-chorzow L|2017-07-01 pol-warschau-gruen|2020-07-01 w_ct_usa_por|2023-07-01 ?",
   "k-nowenko;Bogusz;Nowenko;1993-08-25;POL;ZM;;L;antreiber;2.5;180;;22:71 23:68 24:66 25:69 26:69;;;2016-07-01 pol-chorzow L|2017-07-01 pol-mielec L|2018-07-01 pol-mielec|2020-07-01 pol-zabrze|2022-07-01 pol-czestochowa|2024-07-01 pol-kattowitz",
-  "k-okovic;Dawid;Oković;1997-01-22;POL;IV;;L;vorstopper;1;190;;22:56;;;2016-07-01 pol-lubin|2023-07-01 pol-stalowa-wola|2026-07-01 ?",
+  "k-okovic;Dawid;Okski;1997-01-22;POL;IV;;L;vorstopper;1;190;;22:56;;;2016-07-01 pol-lubin|2023-07-01 pol-stalowa-wola|2026-07-01 ?",
   "k-olszov;Przemysław;Olszov;1999-06-07;POL;RV;;L;aussen;1.5;178;;22:53 23:61;;;2016-07-01 pol-bialystok|2017-07-01 ? L|2018-07-01 pol-mielec L|2019-07-01 pol-bialystok|2024-07-01 ? L|2025-07-01 ?",
   "k-oric;Aleksy;Orić;2001-01-27;POL;RA;LA RV;R;sprinter;1.5;175;;22:61 23:60 24:61;;;2019-07-01 rou-arad|2021-07-01 rou-sibiu|2025-07-01 rou-targu-mures L|2026-07-01 ?",
   "k-ozieenko;Pankracy;Ozięenko;1986-08-24;POL;RA;MS;R;dribbler;1.5;180;;22:65;;;2016-07-01 pol-czestochowa|2018-07-01 ?|2019-07-01 pol-czestochowa|2023-07-01 ?",

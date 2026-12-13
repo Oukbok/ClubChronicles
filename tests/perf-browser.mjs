@@ -5,10 +5,13 @@
 //   Speicher des Seitenprozesses (RSS), Seitenwechsel (Summe/teuerste, warm) und Heap danach.
 //   npm run build && node tests/perf-browser.mjs [läufe=1]
 //   SAVES=public/saves/test-2000.txt,public/saves/test-2020.txt (Standard) · DIST=ordner · THROTTLE=4
-//   PAGES=0 ohne Seitenwechsel · OUT=datei.json
+//   PAGES=0 ohne Seitenwechsel · OUT=datei.json · RUN=ms Zeit laufen lassen (danach runHeapMB;
+//   HEAPPROF=pfad Heap-Stichproben bis Ende RUN, HEAPSNAP=pfad Heap-Schnappschuss nach RUN,
+//   PAGEFILTER=regex nur passende Unterseiten (PASSES=n Durchgänge) · LOWMEM=1|0 Sparmodus erzwingen (ui/lowMemory.ts) · MEMDUMP=1 Speicher je Bereich nach dem Laden (memory-infra), HEAPEVERY=ms Heap/RSS zwischendurch, wenn die Zeit steht)
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { execSync } from 'node:child_process';
+import { openSync, writeSync, closeSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
 import { gzipSync } from 'node:zlib';
@@ -41,6 +44,44 @@ const rendererRss = () => {
 };
 
 const browser = await chromium.launch();
+/** Geladene Bilder mit Pixelgröße (entpackt ≈ Breite × Höhe × 4 Byte), größte zuerst. */
+async function imageList(page) {
+  const urls = await page.evaluate(() => performance.getEntriesByType('resource').map((e) => e.name).filter((u) => /\.(webp|png|jpe?g|avif|gif|svg)(\?|$)/i.test(u)));
+  const out = [];
+  for (const u of [...new Set(urls)]) {
+    const d = await page.evaluate((u) => new Promise((res) => { const i = new Image(); i.onload = () => res([i.naturalWidth, i.naturalHeight]); i.onerror = () => res([0, 0]); i.src = u; }), u);
+    out.push({ u: u.replace(/^https?:\/\/[^/]+\//, ''), w: d[0], h: d[1], mb: +(d[0] * d[1] * 4 / 1048576).toFixed(1) });
+  }
+  out.sort((a, b) => b.mb - a.mb);
+  return { n: out.length, decodedMB: +out.reduce((a, x) => a + x.mb, 0).toFixed(0), top: out.slice(0, 30).map((x) => `${x.mb} MB ${x.w}x${x.h} ${x.u}`) };
+}
+
+/** Speicher je Bereich (Chromium memory-infra): größte Zuteiler des Seitenprozesses in MB. */
+async function memDump() {
+  const bs = await browser.newBrowserCDPSession();
+  const events = [];
+  bs.on('Tracing.dataCollected', (e) => events.push(...e.value));
+  const done = new Promise((res) => bs.once('Tracing.tracingComplete', res));
+  await bs.send('Tracing.start', { traceConfig: { includedCategories: ['disabled-by-default-memory-infra'], excludedCategories: ['*'], memoryDumpConfig: { triggers: [] } }, transferMode: 'ReportEvents' });
+  await bs.send('Tracing.requestMemoryDump', { deterministic: true, levelOfDetail: 'detailed' });
+  await bs.send('Tracing.end');
+  await done;
+  await bs.detach();
+  const out = {};
+  for (const e of events) {
+    const al = e.ph === 'v' && e.args?.dumps?.allocators;
+    if (!al) continue;
+    const top = {};
+    for (const [name, d] of Object.entries(al)) {
+      const depth = name.split('/').length;
+      if (depth > 2) continue;
+      const sz = parseInt(d.attrs?.effective_size?.value ?? d.attrs?.size?.value ?? '0', 16) / 1048576;
+      if (sz >= 3) top[name] = +sz.toFixed(1);
+    }
+    out[`pid${e.pid}`] = Object.fromEntries(Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 25));
+  }
+  return out;
+}
 const all = [];
 for (const file of SAVES) {
   probe = await readFile(file, 'utf8');
@@ -48,6 +89,7 @@ for (const file of SAVES) {
   for (let run = 0; run < runs; run++) {
     const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
     const page = await ctx.newPage();
+    if (process.env.LOWMEM) await page.addInitScript((v) => localStorage.setItem('fm1975_lowMemory', v), process.env.LOWMEM);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     const cdp = await ctx.newCDPSession(page);
@@ -91,12 +133,14 @@ for (const file of SAVES) {
     }
     await page.waitForTimeout(3000);
     r.gameHeapMB = await heap();
-    if (process.env.HEAPPROF) {
+    if (process.env.HEAPPROF && !process.env.RUN) {
       const { profile } = await cdp.send('HeapProfiler.getSamplingProfile');
       await cdp.send('HeapProfiler.stopSampling');
       await writeFile(`${process.env.HEAPPROF}-${run}-${file.split('/').pop()}.heapprofile`, JSON.stringify(profile));
     }
     r.gameRssMB = Math.round(rendererRss());
+    if (process.env.MEMDUMP) r.memDump = await memDump();
+    if (process.env.IMGLIST) r.images = await imageList(page);
     if (process.env.RUN) {
       // Zeit laufen lassen (Weiter), Fenster schließen, Tage zählen; optional CPU-Profil (RUNPROF=datei).
       const dateOf = () => page.evaluate(() => (document.querySelector('.tn-date')?.textContent || '').trim());
@@ -105,13 +149,25 @@ for (const file of SAVES) {
       if (process.env.RUNPROF) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await cdp.send('Profiler.start'); }
       const tEnd = Date.now() + Number(process.env.RUN);
       let days = 0, last = d0;
+      const every = Number(process.env.HEAPEVERY ?? 0); let nextHeap = Date.now() + every;
+      r.heapTrail = [];
       while (Date.now() < tEnd) {
+        if (every && Date.now() >= nextHeap && !(await page.locator('.hd-continue.running').count())) {
+          nextHeap = Date.now() + every;
+          r.heapTrail.push(`${last.replace(/^\S+ /, '')}: ${await heap()} MB / ${Math.round(rendererRss())} MB`);
+          console.log(r.heapTrail.at(-1));
+        }
         const btn = page.locator('.hd-continue:not(.pm-next):not(.mail):not(.compact)').first();
         const running = await page.locator('.hd-continue.running').count();
         if (!running) {
-          for (const sel of ['button:has-text("Simulieren")', '.mrs-foot .hd-continue', 'button:has-text("Weiter"):not(.hd-continue)', '.modal-close', 'button:has-text("Schließen")', 'button:has-text("Weiter zum")', 'button:has-text("OK")', 'button:has-text("Bestätigen")']) {
-            const b = page.locator(sel).first();
-            if (await b.isVisible().catch(() => false)) await b.click({ timeout: 1000 }).catch(() => {});
+          for (const sel of ['button:has-text("Sofort anzeigen")', '.dg-go', 'button:has-text("Überspringen")', '.gl-foot .b3-primary', 'button:has-text("Fertig")', 'button:has-text("Simulieren")', '.mrs-foot .hd-continue', 'button:has-text("Weiter"):not(.hd-continue)', '.modal-close', 'button:has-text("Schließen")', 'button:has-text("Weiter zum")', 'button:has-text("OK")', 'button:has-text("Bestätigen")']) {
+            // erster sichtbarer Treffer (gleicher Text steht oft auch auf verdeckten Knöpfen)
+            const all = page.locator(sel);
+            const n = Math.min(await all.count().catch(() => 0), 6);
+            for (let i = 0; i < n; i++) {
+              const b = all.nth(i);
+              if (await b.isVisible().catch(() => false)) { await b.click({ timeout: 1000 }).catch(() => {}); break; }
+            }
           }
           const quick = page.locator('.hd-continue.compact:not(.text)').first();
           if (await quick.isVisible().catch(() => false)) await quick.click({ timeout: 2000 }).catch(() => {});
@@ -122,7 +178,23 @@ for (const file of SAVES) {
         if (d !== last) { days++; last = d; }
       }
       r.runDays = { from: d0, to: last, changesSeen: days };
+      r.runHeapMB = await heap();
+      r.runRssMB = Math.round(rendererRss());
+      if (process.env.HEAPPROF) {
+        const { profile } = await cdp.send('HeapProfiler.getSamplingProfile');
+        await cdp.send('HeapProfiler.stopSampling');
+        await writeFile(`${process.env.HEAPPROF}-${run}-${file.split('/').pop()}.heapprofile`, JSON.stringify(profile));
+      }
+      if (process.env.HEAPSNAP) {
+        const fd = openSync(`${process.env.HEAPSNAP}-${run}-${file.split('/').pop()}.heapsnapshot`, 'w');
+        const on = (e) => writeSync(fd, e.chunk);
+        cdp.on('HeapProfiler.addHeapSnapshotChunk', on);
+        await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false });
+        cdp.off('HeapProfiler.addHeapSnapshotChunk', on);
+        closeSync(fd);
+      }
       if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT.replace('.png', '-end.png') });
+      if (process.env.DEBUGRUN) console.log(await page.evaluate(() => ({ running: document.querySelectorAll('.hd-continue.running').length, btns: [...document.querySelectorAll('button')].filter((b) => /Weiter/.test(b.textContent)).map((b) => b.outerHTML.slice(0, 160)) })));
       if (process.env.RUNPROF) { const { profile } = await cdp.send('Profiler.stop'); await writeFile(process.env.RUNPROF, JSON.stringify(profile)); }
     }
     if (process.env.PAGES !== '0') {
@@ -139,15 +211,20 @@ for (const file of SAVES) {
       }, [sel, idx]);
       const pages = {};
       const mains = await page.locator('.hd-nav-item').count();
-      for (let pass = 0; pass < 2; pass++) {
+      for (let pass = 0; pass < Number(process.env.PASSES ?? 2); pass++) {
         for (let m = 0; m < mains; m++) {
           const main = await measure('.hd-nav-item', m);
           const subs = await page.locator('.tn-sub-item').count();
           for (let s = 0; s < subs; s++) {
+            if (process.env.PAGEFILTER) {
+              const lbl = await page.locator('.tn-sub-item').nth(s).textContent().catch(() => '');
+              if (!new RegExp(process.env.PAGEFILTER).test(lbl ?? '')) continue;
+            }
             const x = await measure('.tn-sub-item', s);
             if (!x) continue;
             const k = `${main?.label ?? m} › ${x.label}`;
             (pages[k] ??= [])[pass] = x.ms;
+            if (process.env.PAGEFILTER) console.log(k, pass, Math.round(x.ms));
             const c = page.locator('.modal-close').first();
             if (await c.isVisible().catch(() => false)) await c.click().catch(() => {});
           }

@@ -68,6 +68,7 @@ import './28-camp.css';
 import './28-camp2.css';
 import './28-camp3.css'; // Trainingslager-Planer: Prüfliste, Kalender mit Terminen, Reisegruppe
 import './28-photo.css'; // Foto-Stil: Fotobühne, Fotokarten (ui/photo/PhotoKit.tsx)
+import './28-training4.css'; // Training im Foto-Stil (views/training/trainingKit.tsx)
 import './28-youthcomp.css';
 import './28-euro2.css';
 import './28-status2.css';
@@ -84,6 +85,7 @@ import './28-rows.css';
 import './28-ratings.css';
 import './28-dash2.css';
 import './28-profile2.css';
+import './28-profile-tabs.css'; // Spielerprofil-Reiter im Foto-Stil (components/player/TabStage.tsx)
 import './28-retired.css'; // Ehemalige Spieler mit Eckdaten (components/player/RetiredStubModal.tsx)
 import './28-stepboxes.css';
 import './28-playercard.css'; // Spieler-Infokarte (components/playerCard/)

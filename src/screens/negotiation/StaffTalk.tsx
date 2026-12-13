@@ -20,7 +20,7 @@ import { type CoachSkill, fitWord, roleName, roleQuality, ROLE_SKILLS, SKILL_LAB
 import { ensureStaff } from '../../game/staffGame';
 import { cancelStaffTalk, staffTalkView, type StaffTalkView, submitStaffOffer } from '../../game/staffTalk';
 import type { Game } from '../../game/state';
-import { fmtDM } from '../../ui/format';
+import { fmtDM, fmtStaffWageShort } from '../../ui/format';
 import Seg from '../../ui/Seg';
 import { fitLevel, growthWord, Level, LevelBar, originText } from '../../views/staff/staffUi';
 import { NegCard, NegFrame } from './NegFrame';
@@ -68,7 +68,7 @@ export function StaffTalk({ g, req, onClose, onChange }: { g: Game; req: StaffRe
   const lvl = fitLevel(m, role);
   const weights = Object.entries(ROLE_SKILLS[role] ?? {}).sort((a, b) => (b[1] as number) - (a[1] as number)).slice(0, 4) as [CoachSkill, number][];
   const money = (monthsOfUnit: number) => fmtDM(Math.round(v.unit * monthsOfUnit));
-  const wageText = (f: number) => `${fmtDM(Math.round(v.unit * f * 12))} / Jahr`;
+  const wageText = (f: number) => fmtStaffWageShort(Math.round(v.unit * f));
 
   const send = () => {
     if (!open || !offer) return;
@@ -97,7 +97,7 @@ export function StaffTalk({ g, req, onClose, onChange }: { g: Game; req: StaffRe
     rows.push({
       ...base('wage', offer.factor >= a.factor), label: 'Gehalt', ask: wageText(a.factor), onAdopt: () => set({ factor: a.factor }),
       control: <Amount label="Gehalt" value={Math.round(offer.factor * 100)} min={Math.round(a.factor * 55)} max={Math.round(a.factor * 140)} step={1} onChange={(x) => set({ factor: x / 100 })} text={wageText(offer.factor)} miss={offer.factor < a.factor} />,
-      hint: <><b>Gehalt</b> – das Jahresgehalt für diese Stelle. Seine Forderung richtet sich nach der Eignung für die Stelle; wer anderswo unter Vertrag steht, verlangt mehr.</>,
+      hint: <><b>Gehalt</b> – das Gehalt für diese Stelle. Seine Forderung richtet sich nach der Eignung für die Stelle; wer anderswo unter Vertrag steht, verlangt mehr.</>,
     });
     rows.push({
       ...base('years', offer.years === a.years), label: 'Laufzeit', ask: `${a.years} ${a.years === 1 ? 'Jahr' : 'Jahre'}`, onAdopt: () => set({ years: a.years }),

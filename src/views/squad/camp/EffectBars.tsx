@@ -5,6 +5,7 @@
 // =============================================================================
 import type { CampBar } from '../../../engine/campPlan';
 
+import { decSep } from '../../../i18n';
 export function EffectBars({ bars, empty }: { bars: CampBar[]; empty?: boolean }) {
   // Position auf der Spur in % (Mitte = 0).
   const at = (v: number) => 50 + v * 50;
@@ -40,7 +41,7 @@ export function BeforeAfter({ label, before, after, max = 100, unit = '', digits
 }) {
   const lo = Math.min(before, after), hi = Math.max(before, after);
   const up = after >= before;
-  const f = (v: number) => v.toFixed(digits).replace('.', ',');
+  const f = (v: number) => v.toFixed(digits).replace('.', decSep());
   const diff = after - before;
   return (
     <div className="cp-ba">

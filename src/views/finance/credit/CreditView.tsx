@@ -14,7 +14,8 @@ import { fmtCompactDM, fmtFullDM, fmtRep } from '../../../ui/format';
 import { debtSummary } from '../../../game/clubBusiness';
 import { ApplyBox } from './ApplyBox';
 
-const pct = (r: number) => `${(r * 100).toFixed(2).replace('.', ',')} %`;
+import { decSep } from '../../../i18n';
+const pct = (r: number) => `${(r * 100).toFixed(2).replace('.', decSep())} %`;
 
 function RatingBox({ g }: { g: Game }) {
   const club = g.clubs[g.managedClubId];

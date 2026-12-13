@@ -35,6 +35,7 @@ import { ensureStaff } from './staffGame';
 import type { Game } from './state';
 import { teamSkill } from './trainerTeam';
 
+import { decSep } from '../i18n';
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 export type ReportTier = 1 | 2 | 3;
@@ -232,8 +233,8 @@ export function buildOppReport(g: Game, oppId: string): OppReport | null {
       { k: 'Angriffe über die Flügel', v: fmtPct(wide), bar: wide },
       { k: 'Anteil langer Bälle', v: fmtPct(long), bar: long },
       ...(played > 0 && row ? [
-        { k: 'Tore je Spiel', v: (row.goalsFor / played).toFixed(1).replace('.', ',') },
-        { k: 'Gegentore je Spiel', v: (row.goalsAgainst / played).toFixed(1).replace('.', ',') },
+        { k: 'Tore je Spiel', v: (row.goalsFor / played).toFixed(1).replace('.', decSep()) },
+        { k: 'Gegentore je Spiel', v: (row.goalsAgainst / played).toFixed(1).replace('.', decSep()) },
       ] : []),
     ];
   }

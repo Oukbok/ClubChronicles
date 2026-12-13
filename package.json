@@ -8,6 +8,7 @@
     "build": "node scripts/build.mjs",
     "check": "tsc --noEmit -p .",
     "test:ui": "node scripts/build.mjs && node tests/ui-smoke.mjs test-output 25",
+    "test:longrun": "node scripts/long-run-saves.mjs",
     "test:clickall": "node scripts/build.mjs && node tests/click-all.mjs",
     "sim": "node scripts/sim.mjs",
     "test:dataset": "node scripts/run-ts.mjs tests/dataset-test.ts && node scripts/run-ts.mjs tests/dataset-upgrade.ts && node scripts/run-ts.mjs tests/dataset-english.ts && node scripts/run-ts.mjs tests/dataset-competitions.ts && node scripts/run-ts.mjs tests/dataset-combine.ts && node scripts/run-ts.mjs tests/dataset-ingame.ts",
@@ -73,13 +74,13 @@
     "test:tickets": "node scripts/run-ts.mjs tests/tickets-test.ts",
     "test:draw": "node scripts/run-ts.mjs tests/draw-test.ts",
     "test:sponsor": "node scripts/run-ts.mjs tests/sponsor-test.ts",
-    "test:names": "node scripts/run-ts.mjs tests/names-test.ts && node scripts/run-ts.mjs tests/realnames-test.ts && node scripts/run-ts.mjs tests/name-celeb-check.ts",
+    "test:names": "node scripts/run-ts.mjs tests/names-test.ts && node scripts/run-ts.mjs tests/nickname-test.ts && node scripts/run-ts.mjs tests/realnames-test.ts && node scripts/run-ts.mjs tests/real-in-fake-test.ts && node scripts/run-ts.mjs tests/name-celeb-check.ts",
     "test:i18n": "node scripts/build.mjs && node tests/i18n-coverage.mjs",
     "i18n:check": "node scripts/i18n/extract.mjs",
     "test:texts": "node scripts/run-ts.mjs tests/text-audit.ts",
     "test:tickerscenes": "node scripts/run-ts.mjs tests/ticker-scenes-test.ts",
     "test:tickerstats": "node scripts/run-ts.mjs tests/ticker-stats-test.ts",
-    "test:realnames": "node scripts/run-ts.mjs tests/realnames-test.ts",
+    "test:realnames": "node scripts/run-ts.mjs tests/realnames-test.ts && node scripts/run-ts.mjs tests/real-in-fake-test.ts",
     "test:rules": "node scripts/run-ts.mjs tests/rule-changes-test.ts",
     "test:staffvoices": "node scripts/run-ts.mjs tests/staff-voices-test.ts",
     "test:clubnames": "node scripts/run-ts.mjs tests/clubnames-test.ts",
@@ -152,7 +153,8 @@
     "test:careers": "node scripts/run-ts.mjs tests/legend-career-test.ts",
     "test:squads": "node scripts/run-ts.mjs tests/squads-test.ts",
     "test:realsquads": "node scripts/run-ts.mjs tests/real-squads-test.ts",
-    "test:crests": "node scripts/run-ts.mjs tests/ai-crests-test.ts"
+    "test:crests": "node scripts/run-ts.mjs tests/ai-crests-test.ts",
+    "prepare": "node scripts/install-hooks.mjs"
   },
   "dependencies": {
     "fflate": "^0.8.2",

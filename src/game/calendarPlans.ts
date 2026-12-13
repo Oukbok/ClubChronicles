@@ -28,6 +28,7 @@ import { clubTierNow, freeSlots } from './sponsorGame';
 import { isHumanClub } from './humanData';
 import { clubMgmt } from './clubMgmt';
 import { personOf } from './person';
+import { tr } from '../i18n';
 
 // -----------------------------------------------------------------------------
 // Typen
@@ -76,7 +77,7 @@ export interface PlanResult {
 export type Tone = 'pos' | 'neg' | '';
 
 const MON3 = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
-export const monShort = (iso: string) => MON3[Number(iso.slice(5, 7)) - 1];
+export const monShort = (iso: string) => tr(MON3[Number(iso.slice(5, 7)) - 1]);
 const mine = (g: Game): Club => g.clubs[g.managedClubId];
 const scaleNow = (g: Game) => economyScale(yearOf(g.calendar.currentDate));
 const rngOf = (key: string) => mulberry32(hashStr(key));

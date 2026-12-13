@@ -2,7 +2,6 @@
 // `player/shared.ts` + `player/SkillsPanel.tsx`) und Positionstabelle (Vertrautheit je Position
 // aus `positionSkill` als Farbe, Eignung aus `positionSuitability` als Zahl).
 import type { Player, Position } from '../../types';
-import { skillOf, skillTier, TIER_DE } from '../../engine/positionSkill';
 import { attrSpan, famSpan, isEstimated, spanText, suitSpan } from '../../game/knowledge';
 import { famStyle, famView } from '../player/famView';
 import { EstValue } from '../EstValue';
@@ -11,10 +10,11 @@ import { attrLabel } from '../../data/attrNames';
 
 const G = Object.fromEntries(GROUPS.map((g) => [g.title, g])) as Record<string, (typeof GROUPS)[number]>;
 
-/** Gruppen auf drei Spalten verteilt (Torwart: Torwartgruppe vorn) – alles ohne Scrollen. */
+/** Gruppen auf drei Spalten verteilt (Torwart: Torwartgruppe vorn) – alles ohne Scrollen; beide Aufteilungen
+ *  sind höchstens 13 Werte + 3 Überschriften hoch, damit die Karte eine feste Höhe hat. */
 function columns(p: Player) {
   return p.naturalPosition === 'TW'
-    ? [[GK_GROUP, G.Ballbehandlung], [G.Mental, G.Standards], [G.Physis, G.Defensive, G.Offensive]]
+    ? [[GK_GROUP, G.Defensive, G.Standards], [G.Ballbehandlung, G.Physis], [G.Mental, G.Offensive]]
     : [[G.Ballbehandlung, G.Offensive], [G.Defensive, G.Standards, G.Physis], [G.Mental]];
 }
 
@@ -42,22 +42,24 @@ export function CardAttributes({ p }: { p: Player }) {
   );
 }
 
-/** Positionstabelle wie im Spielerprofil: die besten Positionen, Kästen nach Eignung eingefärbt
- *  (Stufe der Vertrautheit natürlich/gut/solide/Notlösung/ungeeignet), darunter der Eignungswert. */
+/** Drei feste Positionsplätze (Wunsch Pascal 13.12.2026: Karte sieht immer gleich aus): die bis zu drei
+ *  besten beherrschten Positionen, Kasten nach Vertrautheit eingefärbt (natürlich/gut/solide), darunter
+ *  die Eignung. Freie Plätze bleiben als gestrichelter Rahmen stehen. */
 export function CardPositions({ p, best }: { p: Player; best: { pos: Position; value: number }[] }) {
   return (
-    <section className="pc-postable" style={{ ['--n' as string]: best.length }}>
-      <span className="pc-pl">Position</span>
-      {best.map(({ pos }) => {
+    <div className="pc-slots">
+      {[0, 1, 2].map((i) => {
+        const b = best[i];
+        if (!b) return <div key={i} className="pc-slot empty"><span>–</span></div>;
         // Fremde Spieler: sichere Stufe, weißer Streifen = unbekannter Rest (famView.ts).
-        const fs = famSpan(p, pos), f = famView(fs);
-        return <b key={pos} className={`pc-pcell pc-t-${f.tier}${f.unsure ? ' unsure' : ''}`} style={famStyle(f)} title={`${pos}: ${f.label}${fs.exact ? '' : ` (Vertrautheit geschätzt ${spanText(fs)})`}`}>{pos}</b>;
+        const fs = famSpan(p, b.pos), f = famView(fs);
+        return (
+          <div key={i} className={`pc-slot pc-t-${f.tier}${f.unsure ? ' unsure' : ''}`} style={famStyle(f)}
+            title={`${b.pos}: ${f.label}${fs.exact ? '' : ` (Vertrautheit geschätzt ${spanText(fs)})`}`}>
+            <b>{b.pos}</b><span><EstValue s={suitSpan(p, b.pos)} color={false} /></span>
+          </div>
+        );
       })}
-      <span className="pc-pl">Eignung</span>
-      {best.map(({ pos }) => {
-        const tier = famView(famSpan(p, pos)).tier;
-        return <b key={pos} className={`pc-pval pc-t-${tier}`}><EstValue s={suitSpan(p, pos)} color={false} /></b>;
-      })}
-    </section>
+    </div>
   );
 }

@@ -601,6 +601,11 @@ export interface Player {
   lastName: string;
   /** Vollständiger Anzeigename. */
   fullName: string;
+  /**
+   * Bürgerlicher Name eines Spielers mit Spitznamen (engine/nickname.ts): dann ist `firstName` leer und
+   * `lastName`/`fullName` der Spitzname. Fehlt = kein Spitzname.
+   */
+  birthName?: string;
   /** Rückennummer im Verein. */
   shirtNumber: number;
   /** Nationalität (ISO-Ländercode oder Klartext, z.B. "GER"). */
@@ -1538,6 +1543,8 @@ export interface Club {
 
   /** Ob dies der vom Nutzer verwaltete Verein ist. */
   isPlayerControlled: boolean;
+  /** Saison, in der der Verein in die Spielerliga aufgestiegen ist (optional, game/season.ts 5a; KI-Aufstiegssommer in game/aiClubs.ts). */
+  promotedSeason?: string;
   /** KI-Stärke bei Management-Entscheidungen (0–100), nur für KI-Vereine. */
   aiManagerSkill: number;
 
@@ -2284,7 +2291,7 @@ export interface ManagerProfile {
 }
 
 /** Trainer-Hintergrund (beeinflusst Startbedingungen leicht / rein narrativ). */
-export type ManagerBackground = 'legend' | 'ex_pro' | 'tactician' | 'rookie';
+export type ManagerBackground = 'legend' | 'ex_pro' | 'tactician' | 'youth_coach' | 'rookie' | 'outsider';
 
 /** Schwierigkeitsgrad eines neuen Spiels. */
 export type Difficulty = 'easy' | 'normal' | 'hard';

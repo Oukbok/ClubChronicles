@@ -95,7 +95,7 @@ export function makeCoach(year: number, clubRep: number, date: string, rng: () =
   const id = `co_${year}_${Math.floor(rng() * 1e9)}`;
   return {
     id,
-    name: `${n.firstName} ${n.lastName}`, age, nationality: originNat(origin, year, id),
+    name: `${n.firstName} ${n.lastName}`.trim(), age, nationality: originNat(origin, year, id),
     style, philosophy,
     reputation: Math.round(clamp(clubRep - 10 + rng() * 16 + (age - 45) * 0.25, 15, 95)),
     since: date,
@@ -247,11 +247,12 @@ export function squadLevel11(squad: Player[]): number {
  * Bewertet den Kader je Positionsgruppe. `longInjuredDays` zählt lange
  * Verletzte nicht mit (Winterfenster).
  */
-export function assessSquad(squad: Player[], formationId: string | undefined, longInjuredDays = 9999): SquadAssessment {
+export function assessSquad(squad: Player[], formationId: string | undefined, longInjuredDays = 9999, levelFloor = 0): SquadAssessment {
   const f = getFormation(formationId);
   const starters: Record<PosGroup, number> = { TW: 1, IV: 0, RV: 0, LV: 0, ZM: 0, RF: 0, LF: 0, ST: 0 };
   for (const s of f.slots) if (s.position !== 'TW') starters[GROUP_OF[s.position]]++;
-  const level = squadLevel11(squad);
+  // `levelFloor`: Mindestniveau (Aufsteiger messen sich am unteren Drittel der neuen Liga, game/aiClubs.ts).
+  const level = Math.max(squadLevel11(squad), levelFloor);
   const groups = {} as Record<PosGroup, GroupNeed>;
   for (const g of POS_GROUPS) {
     const st = starters[g];

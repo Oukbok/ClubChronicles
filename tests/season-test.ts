@@ -119,7 +119,8 @@ const plain = (g: Game) => JSON.parse(JSON.stringify(g));
  * Platzkategorien von Auslandsvereinen (nur Anzeige), Briefing-/Budget-Fenster (beim Laden bewusst aus),
  * Aufstellungs-Verweise auf Spieler außerhalb des Kaders (game/tacticsRefsMigration.ts).
  */
-const LOAD_OK = [/^\.(players|youthPlayers)\.[^.]+\.persona$/, /^\.players\.[^.]+\.shirtNumber$/, /^\.players\.[^.]+\.history\.attributeSnapshots$/, /^\.clubs\.(w_|eu_)[^.]+\.stadium\.seating$/, /^\.(briefing|budget|mgmt\.[^.]+\.budget)\.pending$/];
+const LOAD_OK = [/^\.(players|youthPlayers)\.[^.]+\.persona$/, /^\.players\.[^.]+\.shirtNumber$/, /^\.players\.[^.]+\.history\.attributeSnapshots$/, /^\.clubs\.(w_|eu_)[^.]+\.stadium\.seating$/, /^\.(briefing|budget|mgmt\.[^.]+\.budget)\.pending$/,
+  /^\.humans\.[^.]+\.manager\.faceSet$/]; // Managerbild-Satz (nur Anzeige, game/loadMigrations.ts)
 function checkLoad(g: Game, when: string): void {
   const loadedG = saveAndLoad(g);
   const ref = plain(g) as Game;
@@ -161,13 +162,15 @@ for (let season = 0; season < SEASONS; season++) {
     if (!loaded && g.calendar.currentDate >= midDate) {
       loaded = true;
       checkLoad(g, 'Saisonmitte');
-      const g2 = saveAndLoad(g);
       // Weiterlauf: geladener Stand und laufender Stand (mit denselben Nachrüstungen) 21 Tage gleich.
       const ref = plain(g) as Game;
       prepareLoadedGame(ref);
       const s0 = seed;
       for (let i = 0; i < 21; i++) tick(ref);
       const after1 = plain(ref);
+      // Erst jetzt laden: prepareLoadedGame bindet Modul-Zustand (IDs, Caches) an den zuletzt geladenen Stand –
+      // wie im Spiel, wo immer nur ein Stand läuft. Vorher geladen lief g2 mit dem Zustand von ref (12/2026).
+      const g2 = saveAndLoad(g);
       setSeed(s0);
       for (let i = 0; i < 21; i++) tick(g2);
       const d1 = firstDiff(after1, plain(g2));

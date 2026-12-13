@@ -1,7 +1,8 @@
 // =============================================================================
 // HARMONIE – Baustein „Persönliches“ (Teil von engine/harmony.ts)
 // -----------------------------------------------------------------------------
-// Wie gut zwei Spieler als Menschen miteinander können (0–100, Grundwert 60).
+// Wie gut zwei Spieler als Menschen miteinander können (0–100, Grundwert 50 = neutral; seit 12/2026,
+// vorher 60 – das hob jedes Paar ohne Besonderheit Richtung „Gut“).
 // Jede Ursache ist ein benannter Faktor mit Punkten und einem kurzen deutschen
 // Satz – die Oberfläche zeigt die Sätze, nie die Punkte.
 //
@@ -17,7 +18,7 @@
 //               (engine/persona.ts), Führung, Teamwork, Aggressivität, Nervenstärke.
 //               Zwei Alphatiere −10 · Musterprofi + Lebemann −12 · zwei Hitzköpfe −8
 //               · zwei ruhige, ähnlich ernsthafte Typen +8 · zwei Mannschaftsspieler +6
-//               · dazu eine feste persönliche Note je Paar (−6 … +6: man mag sich
+//               · dazu eine feste persönliche Note je Paar (−10 … +10, ab ±4: man mag sich
 //               oder eben nicht).
 //  Konkurrenz   gleiche Position, ähnlich stark, beide ehrgeizig – und nicht beide
 //               in der Elf: −8. Kapitän und ein Führungsspieler, der die Binde
@@ -38,7 +39,7 @@ const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi 
 export interface HarmonyFactor { key: string; pts: number; text: string }
 
 /** Grundwert des Persönlichen ohne jede Besonderheit. */
-export const PERSONAL_BASE = 60;
+export const PERSONAL_BASE = 50;
 /** Jahre im Land, bis eine fremde Sprache sitzt (Anpassungsfähigkeit 50). */
 export const LANGUAGE_YEARS = 2;
 
@@ -121,7 +122,7 @@ function hashOf(p: Player): number {
   }
   return h;
 }
-/** Persönliche Note eines Paars (−9 … +9, meist nahe 0), fest aus beiden IDs, unabhängig von der Reihenfolge. */
+/** Persönliche Note eines Paars (−14 … +14, meist nahe 0), fest aus beiden IDs, unabhängig von der Reihenfolge. */
 function chemistry(a: Player, b: Player): number {
   const x = hashOf(a), y = hashOf(b);
   let t = (Math.imul(x ^ y, 0x9e3779b1) + Math.imul(x + y, 0x85ebca6b)) | 0;
@@ -129,7 +130,7 @@ function chemistry(a: Player, b: Player): number {
   const u = (t >>> 0) % 1000 / 1000;
   t = Math.imul(t ^ (t >>> 13), 0x297a2d39); t ^= t >>> 16;
   const v = (t >>> 0) % 1000 / 1000;
-  return Math.round((u + v - 1) * 9);
+  return Math.round((u + v - 1) * 14);
 }
 
 export interface PersonalInput {
@@ -192,8 +193,8 @@ export function personalFactors(x: PersonalInput): HarmonyFactor[] {
   if (ca.team >= 75 && cb.team >= 75) out.push({ key: 'team', pts: 6, text: 'Beide stellen sich in den Dienst der Mannschaft.' });
   // persönliche Note: fest je Paar, unabhängig von der Reihenfolge
   const chem = chemistry(a, b);
-  if (chem >= 4) out.push({ key: 'chemie', pts: Math.min(6, chem), text: 'Verstehen sich auch abseits des Platzes gut.' });
-  else if (chem <= -4) out.push({ key: 'chemie', pts: Math.max(-6, chem), text: 'Werden privat nicht warm miteinander.' });
+  if (chem >= 4) out.push({ key: 'chemie', pts: Math.min(10, chem), text: 'Verstehen sich auch abseits des Platzes gut.' });
+  else if (chem <= -4) out.push({ key: 'chemie', pts: Math.max(-10, chem), text: 'Werden privat nicht warm miteinander.' });
 
   // Konkurrenz
   if (!x.bothPlay && a.naturalPosition === b.naturalPosition && SINGLE.has(a.naturalPosition)

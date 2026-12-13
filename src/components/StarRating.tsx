@@ -8,6 +8,7 @@
 import { useId } from 'react';
 import { useFloatTip } from './status/StatusTip';
 
+import { decSep } from '../i18n';
 /** Fünfzackiger Stern im Raster 0..24 (neuer Symbolsatz 12/2026; abgerundete Spitzen über stroke-linejoin). */
 const STAR = 'M12 2L14.76 8.2L21.51 8.91L16.47 13.45L17.88 20.09L12 16.7L6.12 20.09L7.53 13.45L2.49 8.91L9.24 8.2Z';
 
@@ -25,7 +26,7 @@ function sector(x: number, f0: number, f1: number): string {
   return d;
 }
 
-const fmt = (x: number) => String(Math.round(x * 100) / 100).replace('.', ',');
+const fmt = (x: number) => String(Math.round(x * 100) / 100).replace('.', decSep());
 export const starText = (lo: number, hi: number) => (lo === hi ? `${fmt(lo)} Sterne` : `${fmt(lo)}–${fmt(hi)} Sterne`);
 
 export function StarRating({ lo, hi, size = 22, label, plain }: {

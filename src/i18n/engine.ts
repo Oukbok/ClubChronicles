@@ -22,6 +22,12 @@ interface Pattern {
   pairs?: number[];
   /** Lücken, die in der Ausgabe fehlen (Endungen wie „Jahr{1}“). */
   drop?: number[];
+  /** Lücken direkt an einem Wort des Schlüssels („Jahr{1}“): dort setzt der Code deutsche Endungen ein. */
+  ends?: number[];
+  /** Lücken, die als Anzahl vor einem Wort stehen („{0} Jahr{1}“): bestimmen Einzahl/Mehrzahl der Endung. */
+  counts?: number[];
+  /** Lücken in Anführungszeichen („{0}“): wörtliche Rede, darf Fließtext sein. */
+  quoted?: number[];
 }
 
 export interface Catalog {
@@ -31,6 +37,8 @@ export interface Catalog {
   /** Muster ohne Wort (nur Satzzeichen + Platzhalter), z. B. „{0} ({1})“. */
   generic: Pattern[];
   cache: Map<string, string | null>;
+  /** Mehrzahl-Endung der Zielsprache für ein übersetztes Wort („año“ → „s“); fehlt sie, bleibt die Endung leer. */
+  plural?: (word: string) => string;
 }
 
 const HOLE = /\{(\d+)\}/g;
@@ -48,6 +56,9 @@ function compile(key: string, out: string): Pattern | null {
   let holes = 0;
   const order: string[] = [];
   const pairs: number[] = [];
+  const ends: number[] = [];
+  const counts: number[] = [];
+  const quoted: number[] = [];
   for (let i = 0; i < parts.length; i++) {
     if (i % 2 === 0) { src += esc(parts[i]); lit += parts[i].trim().length; }
     else {
@@ -56,6 +67,9 @@ function compile(key: string, out: string): Pattern | null {
       const prev = parts[i - 1] ?? '';
       const glued = i > 1 && (prev === '' || /\S$/.test(prev));
       if (i > 1 && prev === '') pairs.push(holes - 1);
+      if (/\p{L}$/u.test(prev)) ends.push(holes);
+      if (prev.endsWith('„') && (parts[i + 1] ?? '').startsWith('“')) quoted.push(holes);
+      if ((i === 1 || /(^|\s)$/.test(prev)) && /^ \p{L}/u.test(parts[i + 1] ?? '')) counts.push(holes);
       src += glued ? '(.*?)' : '(.+?)'; holes++; order.push(parts[i]);
     }
   }
@@ -65,7 +79,8 @@ function compile(key: string, out: string): Pattern | null {
   order.forEach((n, i) => { if (!map.has(n)) map.set(n, i); });
   const o = out.replace(KEY_HOLE, (m, n) => (map.has(n) ? `{${map.get(n)}}` : m));
   const drop = order.map((n, i) => (map.get(n) === i && !o.includes(`{${i}}`) ? i : -1)).filter((i) => i >= 0);
-  return { re: new RegExp(src + '$', 's'), out: o, lit, holes, ...(pairs.length ? { pairs } : {}), ...(drop.length ? { drop } : {}) };
+  return { re: new RegExp(src + '$', 's'), out: o, lit, holes, ...(pairs.length ? { pairs } : {}), ...(drop.length ? { drop } : {}),
+    ...(ends.length ? { ends, counts } : {}), ...(quoted.length ? { quoted } : {}) };
 }
 
 export function buildCatalog(dicts: Dict[]): Catalog {
@@ -97,7 +112,8 @@ export function buildCatalog(dicts: Dict[]): Catalog {
 // Namensteile, die klein geschrieben sein dürfen (von Beethoven, van der Berg …).
 const PARTICLE = new Set(['von', 'van', 'der', 'den', 'des', 'del', 'della', 'dos', 'das', 'ter', 'ten', 'zu', 'bin', 'ibn', 'le', 'la', 'de', 'da', 'di', 'du', 'al', 'el']);
 // Buchstaben aller Schriften zählen als Wortanfang (Šenk, Łukasz, Çelik sind Namen, kein Fließtext).
-const LOWER_WORD = /(^|[^\p{L}])([a-zäöüß][a-zäöüßà-ÿ]{2,})/gu;
+// Nach Apostroph oder Bindestrich beginnt kein neues Wort (Del'rath, Sung-hyun sind Namen).
+const LOWER_WORD = /(^|[^\p{L}'’-])([a-zäöüß][a-zäöüßà-ÿ]{2,})/gu;
 
 /** Unübersetzter eingesetzter Teil, der nach deutschem Fließtext aussieht (klein geschriebene Wörter)? */
 // Englische Füllwörter in schon übersetzten Teilen (z. B. „Finishing and Vision“) sind kein Deutsch.
@@ -130,12 +146,17 @@ function fill(p: Pattern, m: RegExpExecArray, c: Catalog, depth: number, needAny
       }
     }
   }
-  const out = p.out.replace(HOLE, (_, n) => {
+  const out = p.out.replace(HOLE, (_, n, at: number, str: string) => {
     const v = m[Number(n) + 1] ?? '';
+    if (p.ends?.includes(Number(n))) {
+      const e = ending(c, v, Number(n), p.counts ?? [], (j) => m[j + 1] ?? '', str.slice(0, at));
+      if (e != null) return e;
+    }
     const core = v.trim();
     const t = depth < 3 && core ? lookup(c, core, depth + 1) : null;
     if (t != null) { any = true; return v === core ? t : v.replace(core, () => t); }
     // Unübersetzter Teil mit offener Klammer („Provinztour (31“): das Muster hat mitten im Ausdruck geschnitten.
+    if (p.quoted?.includes(Number(n))) return v;
     if (looksLikeProse(v) || count(v, '(') !== count(v, ')') || count(v, '„') !== count(v, '“')) ok = false;
     return v;
   });
@@ -148,6 +169,39 @@ function fill(p: Pattern, m: RegExpExecArray, c: Catalog, depth: number, needAny
   }
   if (!ok || (needAny && !any)) return null;
   return out;
+}
+
+/** Deutsche Endung, die der Code an ein Wort hängt („Jahr“ + „e“). Einzahl/Mehrzahl aus der Anzahl davor
+ *  („{0} Jahr{1}“), sonst aus der Endung selbst; in der Zielsprache die passende Endung am übersetzten Wort.
+ *  null = keine Endung (eingesetzter Satzteil o. Ä.), dann bleibt der Wert. */
+const GERMAN_END = /^(e|en|n|s|er|ern|nen|es|ge|äge|ag|uss|üsse|ä)?$/;
+function ending(c: Catalog, v: string, i: number, counts: number[], val: (j: number) => string, before: string): string | null {
+  if (!c.plural || !GERMAN_END.test(v)) return null;
+  let plural: boolean | null = null;
+  for (let j = i - 1; j >= 0 && plural == null; j--) {
+    if (!counts.includes(j)) continue;
+    const num = val(j).trim();
+    if (/^\d[\d.,]*$/.test(num)) plural = num !== '1';
+  }
+  if (plural == null) plural = !['', 'ag', 'uss'].includes(v);
+  const word = /\p{L}+$/u.exec(before)?.[0];
+  return plural && word ? c.plural(word) : '';
+}
+
+/** Setzt Werte in eine übersetzte Vorlage ein; Endungs-Lücken („Jahr{1}“) wie bei den Mustern. */
+export function formatKey(c: Catalog, key: string, out: string, args: unknown[]): string {
+  const nums = [...key.matchAll(KEY_HOLE)].map((x) => x[1]);
+  // Nur Schlüssel mit Lücken {0}, {1} … in aufsteigender Folge: dann ist Lücke i = Wert i.
+  const plain = nums.every((x, i) => x === String(i));
+  const p = c.plural && plain && /\p{L}\{\d+\}/u.test(key) ? compile(norm(key), out) : null;
+  if (!p?.ends) return format(out, args);
+  const val = (j: number) => String(args[j] ?? '');
+  return out.replace(HOLE, (m, n, at: number, str: string) => {
+    const k = Number(n);
+    if (k >= args.length) return m;
+    if (p.ends!.includes(k)) { const e = ending(c, val(k), k, p.counts ?? [], val, str.slice(0, at)); if (e != null) return e; }
+    return val(k);
+  });
 }
 
 /** Aufzählung („Gehalt …, 3 Jahre, Handgeld …“): jeder Teil für sich, keiner darf deutscher Fließtext bleiben.
@@ -174,6 +228,8 @@ function lookup(c: Catalog, n: string, depth: number): string | null {
   if (!n || !/[A-Za-zÄÖÜäöüß]/.test(n)) return null;
   const hit = c.exact.get(n);
   if (hit !== undefined) return hit;
+  // Der Code hängt oft nur den Schlusspunkt an einen bekannten Text („Double aus Meisterschaft und Pokal“ + „.“).
+  if (n.endsWith('.') && !n.endsWith('..')) { const h = c.exact.get(n.slice(0, -1)); if (h !== undefined) return /[.!?…]$/.test(h) ? h : `${h}.`; }
   if (depth === 0) {
     const cached = c.cache.get(n);
     if (cached !== undefined) return cached;
@@ -218,6 +274,29 @@ function lookup(c: Catalog, n: string, depth: number): string | null {
   if (res == null && depth < 3 && /^\([^()]+\)$/.test(n)) {
     const t = lookup(c, n.slice(1, -1), depth + 1);
     if (t != null) res = `(${t})`;
+  }
+  // Wörtliche Rede („…“, Zitate aus Pressekonferenz und Gesprächen): den Inhalt für sich übersetzen.
+  if (res == null && depth < 3) {
+    const q = /^„([^„“]+)“([.,]?)$/.exec(n);
+    if (q) { const t = lookup(c, q[1], depth + 1); if (t != null) res = `“${t}”${q[2]}`; }
+  }
+  // Mehrere Sätze, die das Wörterbuch nur einzeln oder in Gruppen kennt („A. B.“ als ein Eintrag): von vorn
+  // jeweils die längste bekannte Satzfolge; nur wenn so der ganze Text aufgeht.
+  if (res == null && depth <= 1 && n.length < 1200) {
+    const parts = n.split(/(?<=[.!?…])\s+(?=[\p{Lu}„(0-9])/u);
+    if (parts.length > 1 && parts.length <= 12) {
+      const out: string[] = [];
+      let i = 0;
+      while (i < parts.length) {
+        let hit: string | null = null;
+        // Höchstens drei Sätze je Gruppe; Tiefe + 2, damit die Teile nicht selbst wieder zerlegt werden.
+        let j = Math.min(parts.length - (i === 0 ? 1 : 0), i + 3);
+        for (; j > i; j--) { hit = lookup(c, parts.slice(i, j).join(' '), depth + 2); if (hit != null) break; }
+        if (hit == null) { out.length = 0; break; }
+        out.push(hit); i = j;
+      }
+      if (out.length) res = out.join(' ');
+    }
   }
   if (depth === 0) {
     if (c.cache.size > 50000) c.cache.clear();

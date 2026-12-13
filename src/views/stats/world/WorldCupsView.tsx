@@ -1,8 +1,10 @@
 // =============================================================================
 // STATISTIKEN › INTERNATIONAL › WELT (Wunsch Pascal): Weltpokal, Klub-WM,
 // Interkontinentalpokal und die Kontinentalpokale der anderen Kontinente.
-// Links Wettbewerb + Saison im Kopf, Gruppen und Turnierbaum; rechts oben Modus
-// der Epoche + Teilnehmer, rechts unten die Siegerliste. Daten: game/worldCupsView.ts.
+// Seit 13.12.2026 wie die Pokalseiten (Seiten-Check Runde 3, Mockup 01-welt-pokale/01):
+// links oben die Trophäe mit dem Sieger, rechts daneben der Wettbewerb (Auswahl im Kopf) mit
+// Finale groß bzw. Gruppen und Turnierbaum, daneben Modus und Teilnehmer; unten Siegerliste,
+// Rekordsieger und die übrigen Weltpokale mit ihrem letzten Sieger. Daten: game/worldCupsView.ts.
 // =============================================================================
 import { useMemo, useState } from 'react';
 import type { Game } from '../../../game/state';
@@ -10,6 +12,9 @@ import { WORLD_COMP_OPTIONS, worldCompAbout, worldCompSeasons, worldCompSnapshot
 import { foreignCountry } from '../../../game/competitionView';
 import { homeCountryKey } from '../../../game/state';
 import { DashBox, DashPage, Empty, KV } from '../../../ui/DashPage';
+import { PhotoStage } from '../../../ui/photo/PhotoKit';
+import { trophyPhoto } from '../../../data/trophyImages';
+import { compClubName } from '../../../game/competitionView';
 import Select from '../../../ui/Select';
 import Icon from '../../../components/Icon';
 import RoundsBracket from '../../../components/competition/RoundsBracket';
@@ -31,6 +36,20 @@ export function WorldCupsView({ g, onWatch }: { g: Game; onWatch?: (matchId: str
   const country = (id: string) => foreignCountry(g, id) ?? home;
   const club = (id: string) => { const v = clubView(g, id, year); return { name: v.name, short: v.shortName, crest: v as never }; };
   const sections = [...new Set(WORLD_COMP_OPTIONS.map((o) => o.section))];
+  const label = WORLD_COMP_OPTIONS.find((o) => o.key === key)?.label ?? 'Welt';
+  const name = (id: string, s = snap?.nameSeason ?? g.season) => compClubName(g, id, s);
+  // Rekordsieger: Titel je Verein über alle bekannten Jahre (auch vor dem Spielstart).
+  const record = useMemo(() => {
+    const m = new Map<string, { n: number; last: string }>();
+    for (const w of winners) if (w.winner) { const e = m.get(w.winner) ?? { n: 0, last: w.season }; e.n++; m.set(w.winner, e); }
+    return [...m.entries()].sort((a, b) => b[1].n - a[1].n || b[1].last.localeCompare(a[1].last)).slice(0, 12);
+  }, [winners]);
+  // Übrige Welt- und Kontinentalpokale mit ihrem letzten Sieger (Klick wechselt den Wettbewerb).
+  const others = useMemo(() => WORLD_COMP_OPTIONS.filter((o) => o.key !== key && o.section !== 'Pokalsieger & weitere Pokale')
+    .map((o) => ({ o, last: worldCompWinners(g, o.key).find((w) => w.winner) })), [g, key, g.season]); // eslint-disable-line react-hooks/exhaustive-deps
+  const prev = winners.find((w) => w.winner && w.season < season);
+  const shape = key === 'wp' || key === 'cwc' || key === 'icup' ? 'welt' : WORLD_COMP_OPTIONS.find((o) => o.key === key)?.section === 'Kontinente' ? 'henkel' : 'cwc';
+  const onlyFinal = !!snap && !snap.groups && snap.rounds.length <= 1;
 
   const header = (
     <span className="cmp-select">
@@ -51,37 +70,58 @@ export function WorldCupsView({ g, onWatch }: { g: Game; onWatch?: (matchId: str
   return (
     <TeamFlagCtx.Provider value>
       <DashPage className="wcx-page">
-        <DashBox title={snap?.title ?? 'Welt'} icon="trophy" right={header} className="cmp-main wcx-main" info="weltpokal">
+        <DashBox title={label} bare className="pk-box wcx-trophy">
+          <PhotoStage src={trophyPhoto(shape)} shade="left" align="center" className="cmp-trophy"
+            cap={`${label}${season ? ` ${season}` : ''}`}
+            title={snap?.winner ? name(snap.winner) : snap?.live ? 'Das Turnier läuft' : 'Kein Sieger bekannt'}
+            sub={<>
+              {snap?.winner && <span className="cmp-trophy-l">Sieger{snap.score && snap.runnerUp ? ` · Finale ${snap.score} gegen ${name(snap.runnerUp)}` : ''}</span>}
+              {prev?.winner && <span className="cmp-trophy-l">Vorjahressieger {name(prev.winner, prev.season)}</span>}
+            </>} />
+        </DashBox>
+
+        <DashBox title={snap?.title ?? label} right={header} className="wcx-main" info="weltpokal">
           {!snap ? <Empty icon="international">{seasons.length ? 'Für diese Auswahl liegen keine Daten vor.' : worldCompAbout(key)}</Empty> : (
-            <div className="cmp-scroll wcx-scroll">
-              {snap.note && <div className="dnote wcx-note">{snap.note}.</div>}
-              {snap.groups && <GroupTables groups={snap.groups} club={club} highlightId={g.managedClubId}
-                zones={snap.zones ?? (snap.groups[0]?.rows.length === 4 && snap.teams.length === 8 ? [{ from: 1, to: 1, label: 'Finale', kind: 'adv' }, { from: 2, to: 2, label: 'Spiel um Platz 3', kind: 'po' }] : [{ from: 1, to: 2, label: 'Achtelfinale', kind: 'adv' }])} />}
-              {snap.rounds.length > 0 && <div className="wcx-bracket"><RoundsBracket rounds={snap.rounds}
-                renderTeam={(id) => (id ? <TeamName g={g} id={id} season={snap.nameSeason} size={18} /> : <span className="rb-open">offen</span>)}
-                onTie={onWatch ? (t) => t.matchId && onWatch(t.matchId) : undefined} /></div>}
+            <div className="wcx-split">
+              <div className="cmp-scroll wcx-scroll">
+                {snap.note && <div className="dnote wcx-note">{snap.note}.</div>}
+                {onlyFinal && snap.winner && snap.runnerUp ? (
+                  <div className="wcx-final">
+                    <span className="wcx-final-tag">Finale {snap.season}</span>
+                    <TeamFlagCtx.Provider value={false}><div className="wcx-final-row">
+                      <div className="wcx-final-team"><TeamName g={g} id={snap.winner} season={snap.nameSeason} size={120} /><small>Sieger</small></div>
+                      <b className="wcx-final-score">{snap.score ?? '–'}</b>
+                      <div className="wcx-final-team"><TeamName g={g} id={snap.runnerUp} season={snap.nameSeason} size={120} /><small>Finalist</small></div>
+                    </div></TeamFlagCtx.Provider>
+                  </div>
+                ) : <>
+                  {snap.groups && <GroupTables groups={snap.groups} club={club} highlightId={g.managedClubId}
+                    zones={snap.zones ?? (snap.groups[0]?.rows.length === 4 && snap.teams.length === 8 ? [{ from: 1, to: 1, label: 'Finale', kind: 'adv' }, { from: 2, to: 2, label: 'Spiel um Platz 3', kind: 'po' }] : [{ from: 1, to: 2, label: 'Achtelfinale', kind: 'adv' }])} />}
+                  {snap.rounds.length > 0 && <div className="wcx-bracket"><RoundsBracket rounds={snap.rounds}
+                    renderTeam={(id) => (id ? <TeamName g={g} id={id} season={snap.nameSeason} size={18} /> : <span className="rb-open">offen</span>)}
+                    onTie={onWatch ? (t) => t.matchId && onWatch(t.matchId) : undefined} /></div>}
+                </>}
+              </div>
+              <div className="wcx-facts">
+                <div className="dsec">Modus {snap.season}</div>
+                <KV k="Modus" v={snap.mode} />
+                {/* Feste Zeilen (Wunsch Pascal 12/2026): auch ohne Sieger stehen alle drei, damit nichts springt. */}
+                <KV k="Sieger" v={snap.winner ? <TeamName g={g} id={snap.winner} season={snap.nameSeason} size={18} /> : snap.live ? 'steht noch aus' : '–'} strong={!!snap.winner} />
+                <KV k="Finalist" v={snap.runnerUp ? <TeamName g={g} id={snap.runnerUp} season={snap.nameSeason} size={18} /> : '–'} />
+                <KV k="Finale" v={snap.score ?? '–'} />
+                <div className="dsec">Teilnehmer ({snap.teams.length})</div>
+                <div className="wcx-teams">
+                  {[...snap.teams].sort((a, b) => country(a).localeCompare(country(b))).map((id) => (
+                    <div key={id} className={`wcx-team ${id === g.managedClubId ? 'me' : ''}`}><TeamName g={g} id={id} season={snap.nameSeason} size={16} /></div>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
+          {!snap && seasons.length === 0 && <div className="dnote">{worldPlanText(year)}</div>}
         </DashBox>
 
-        <DashBox title="Modus & Teilnehmer" className="wcx-side" right={snap?.live ? 'läuft' : undefined}>
-          {snap ? <>
-            <KV k="Modus" v={snap.mode} />
-            {/* Feste Zeilen (Wunsch Pascal 12/2026): auch ohne Sieger (läuft noch, ausgefallen) stehen alle drei,
-                damit die Teilnehmerliste beim Blättern der Saisons nicht springt. */}
-            <KV k="Sieger" v={snap.winner ? <TeamName g={g} id={snap.winner} season={snap.nameSeason} size={18} /> : snap.live ? 'steht noch aus' : '–'} strong={!!snap.winner} />
-            <KV k="Finalist" v={snap.runnerUp ? <TeamName g={g} id={snap.runnerUp} season={snap.nameSeason} size={18} /> : '–'} />
-            <KV k="Finale" v={snap.score ?? '–'} />
-            <div className="dsec">Teilnehmer ({snap.teams.length})</div>
-            <div className="wcx-teams">
-              {[...snap.teams].sort((a, b) => country(a).localeCompare(country(b))).map((id) => (
-                <div key={id} className={`wcx-team ${id === g.managedClubId ? 'me' : ''}`}><TeamName g={g} id={id} season={snap.nameSeason} size={16} /></div>
-              ))}
-            </div>
-          </> : <div className="dnote">{worldPlanText(year)}</div>}
-        </DashBox>
-
-        <DashBox title="Siegerliste" className="wcx-side">
+        <DashBox title="Siegerliste" className="wcx-side" right={winners.length ? `${winners.filter((w) => w.winner).length} ${winners.filter((w) => w.winner).length === 1 ? "Austragung" : "Austragungen"}` : undefined}>
           {winners.length ? (
             <div className="nt-list wcx-winners">
               {winners.map((w) => (
@@ -95,6 +135,31 @@ export function WorldCupsView({ g, onWatch }: { g: Game; onWatch?: (matchId: str
               ))}
             </div>
           ) : <Empty icon="trophy">Noch keine Sieger seit deinem Start.</Empty>}
+        </DashBox>
+
+        <DashBox title="Rekordsieger" className="wcx-side" right={record.length ? 'alle Jahre' : undefined}>
+          {record.length ? (
+            <div className="wcx-record">
+              {record.map(([id, e]) => (
+                <div key={id} className={`wcx-rec-row ${id === g.managedClubId ? 'me' : ''}`}>
+                  <span className="wcx-rec-name"><TeamName g={g} id={id} season={e.last} size={18} /></span>
+                  <span className="wcx-rec-bar"><i style={{ width: `${(e.n / record[0][1].n) * 100}%` }} /></span>
+                  <b className="wcx-rec-n">{e.n}</b>
+                </div>
+              ))}
+            </div>
+          ) : <Empty icon="trophy">Noch kein Sieger.</Empty>}
+        </DashBox>
+
+        <DashBox title="Weitere Weltwettbewerbe" className="wcx-side" right="Klick wechselt">
+          <div className="wcx-others">
+            {others.map(({ o, last }) => (
+              <button key={o.key} type="button" className="wcx-other" onClick={() => { setKey(o.key); setSeason(null); }}>
+                <span className="wcx-other-l">{o.label}</span>
+                <span className="wcx-other-w">{last?.winner ? <TeamName g={g} id={last.winner} season={last.season} size={16} /> : 'noch kein Sieger'}</span>
+              </button>
+            ))}
+          </div>
         </DashBox>
       </DashPage>
     </TeamFlagCtx.Provider>

@@ -15,7 +15,6 @@ import Seg from '../../../ui/Seg';
 import Icon from '../../Icon';
 import { PRESETS } from '../instructions';
 import { ShapePitch, againstSpots, type Dot } from '../ShapePitch';
-import { Legend } from './StepIdea';
 import { Boxes, OWN_IDEA, PlusMinus, SAME_DEF, Sec, famOf, shapeLevels, type WizCtx } from './wizardShared';
 
 type Filter = 'alle' | 'empf';
@@ -82,7 +81,7 @@ export function StepShape({ c, mode, onPick }: { c: WizCtx; mode: 'off' | 'def';
   const vf = getFormation(view.formation);
   const names = (id: string) => g.players[view.lineupMap?.[id] ?? '']?.lastName;
   const withDots: Dot[] = vf.slots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'with', pos: s.position, name: names(s.id) }));
-  const agDots: Dot[] = againstSpots(view, year, vf.slots).map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'against', pos: s.position }));
+  const agDots: Dot[] = againstSpots(view, year, vf.slots).map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'with', pos: s.position, name: names(s.id) }));
   return (
     <>
       <section className="twz-box twz-mid">
@@ -96,8 +95,8 @@ export function StepShape({ c, mode, onPick }: { c: WizCtx; mode: 'off' | 'def';
             const lv = shapeLevels(x.f);
             const fam = famOf(g, x.f.id);
             const dots: Dot[] = mode === 'off' || x.id === SAME_DEF
-              ? x.f.slots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: mode === 'off' ? 'with' : 'against', pos: s.position }))
-              : x.f.slots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'against', pos: s.position }));
+              ? x.f.slots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'with', pos: s.position }))
+              : x.f.slots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'with', pos: s.position }));
             return (
               <button key={x.id} type="button" className={`twz-shape${on ? ' on' : ''}`} data-formation={x.id} aria-pressed={on} onClick={() => onPick(x.id)}>
                 <ShapePitch dots={dots} />
@@ -125,7 +124,6 @@ export function StepShape({ c, mode, onPick }: { c: WizCtx; mode: 'off' | 'def';
           <div><Sec t={`Gegen den Ball · ${mode === 'def' ? sel.label : (defFormationOf(view)?.label ?? 'wie mit Ball')}`} /><ShapePitch big dots={agDots} /></div>
         </div>
         <PlusMinus pro={sel.pro} con={sel.con} />
-        <Legend />
       </section>
     </>
   );

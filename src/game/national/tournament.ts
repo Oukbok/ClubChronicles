@@ -17,7 +17,7 @@
 import { NATION_BY_CODE, confOf, wmQuota, type Conf, type CupFormat, type TournamentDef, type TournamentKind } from '../../data/nationalTeams';
 import { CHAMP_LABEL, KIND_CONF } from '../../data/continentalCups';
 import { addDaysISO } from '../../engine/trainingPlan';
-import { hashStr, mulberry32, simMatchGoals } from '../../engine/leagues';
+import { hashStr, mulberry32, simNationGoals } from '../../engine/leagues';
 import { SECOND_PREFIX, bracketSlots, fillSlots, hasThirdPlace, isSecondGroup, koRuleOf, secondRoundOf, type KoRule } from './bracket';
 
 export interface NtMatch {
@@ -74,8 +74,9 @@ export function formatOf(def: Pick<TournamentDef, 'kind' | 'year' | 'teams' | 'f
 }
 
 /** Teilnehmer: Gastgeber (+ Gäste) + Beste nach (Stärke + Qualifikations-Zufall). */
-export function qualify(def: TournamentDef, strength: Map<string, number>, year: number): string[] {
-  const noise = (c: string) => ((hashStr(`${def.kind}${def.year}|${c}|q`) % 1000) / 1000 - 0.5) * 8;
+export function qualify(def: TournamentDef, strength: Map<string, number>, year: number, salt = 0): string[] {
+  // Qualifikations-Zufall je Spielstand (`salt`, game/national/rngSalt.ts): sonst qualifizieren sich überall dieselben.
+  const noise = (c: string) => ((hashStr(`${def.kind}${def.year}|${c}|q${salt || ''}`) % 1000) / 1000 - 0.5) * 8;
   const ranked = [...strength.keys()].filter((c) => !def.hosts.includes(c))
     .map((c) => ({ c, v: (strength.get(c) ?? 60) + noise(c) })).sort((a, b) => b.v - a.v);
   const hosts = def.hosts.filter((h) => strength.has(h));
@@ -188,10 +189,11 @@ function drawPairs(q: { c: string; g: number }[], r: () => number): string[] {
 /** Turnier aufbauen und vollständig ausspielen. `fixedTeams` = Teilnehmer stehen schon fest
  *  (Nationaltrainer: Qualifikation wird ein paar Tage vor der Nominierung entschieden;
  *  Turnier der Kontinentalmeister: Titelträger). */
-export function buildTournament(def: TournamentDef, strengthAll: Map<string, number>, year: number, place: string, fixedTeams?: string[]): Tournament {
-  const teams = fixedTeams && fixedTeams.length >= 2 && (fixedTeams.length === def.teams || def.kind === 'KM' || def.kind === 'FI') ? fixedTeams : qualify(def, strengthAll, year);
+export function buildTournament(def: TournamentDef, strengthAll: Map<string, number>, year: number, place: string, fixedTeams?: string[], salt = 0): Tournament {
+  const teams = fixedTeams && fixedTeams.length >= 2 && (fixedTeams.length === def.teams || def.kind === 'KM' || def.kind === 'FI') ? fixedTeams : qualify(def, strengthAll, year, salt);
   const S = (c: string) => strengthAll.get(c) ?? 60;
-  const r = mulberry32(hashStr(`${def.kind}|${def.year}|turnier`));
+  // Zufall je Spielstand: ohne `salt` gewann in jedem Spielstand dieselbe Nation (Realismus-Prüfung 12/2026).
+  const r = mulberry32(hashStr(`${def.kind}|${def.year}|turnier${salt || ''}`));
   const host = new Set(def.hosts);
   const three = year >= 1994;
   const play = (a: string, b: string, stage: string, date: string): NtMatch => {
@@ -200,7 +202,7 @@ export function buildTournament(def: TournamentDef, strengthAll: Map<string, num
     let home = a, away = b;
     if (def.spread) { /* a zu Hause */ } else if (host.has(b) && !host.has(a)) { home = b; away = a; } else if (!host.has(a) && r() < 0.5) { home = b; away = a; }
     const neutral = !def.spread && !host.has(home);
-    const g0 = simMatchGoals(S(home) - (neutral ? 2.5 : 0), S(away), r);
+    const g0 = simNationGoals(S(home), S(away), neutral, r);
     return { date, stage, a, b, ga: home === a ? g0.home : g0.away, gb: home === a ? g0.away : g0.home };
   };
   const days = Math.max(1, Math.round((Date.parse(def.end) - Date.parse(def.start)) / 864e5));

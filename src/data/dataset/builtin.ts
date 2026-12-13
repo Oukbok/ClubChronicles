@@ -28,8 +28,11 @@ let pristine: Dataset | null = null;
 /** Starspieler des Schnappschusses kommen aus BUILTIN_LEGENDS (nicht ein drittes Mal im Speicher). */
 let pristineLegendsBuiltin = false;
 
-/** Der eingebaute Datensatz. Beim ersten Aufruf wird der unveränderte Code-Stand festgehalten. */
-export function builtinDataset(): Dataset {
+/**
+ * Der eingebaute Datensatz. Beim ersten Aufruf wird der unveränderte Code-Stand festgehalten.
+ * `shareLegends`: Starspieler als Liste der eingebauten Einträge selbst (nur für `applyDataset`, das nichts daran ändert).
+ */
+export function builtinDataset(shareLegends = false): Dataset {
   if (!pristine) {
     // Leistung 12/2026: Ist die Starspieler-Liste noch die eingebaute (Normalfall), hält der Schnappschuss
     // sie nicht als eigene Kopie – sie entsteht bei jedem Aufruf wie bisher als frische Kopie.
@@ -37,7 +40,7 @@ export function builtinDataset(): Dataset {
     pristine = snapshotCurrent(BUILTIN_ID, 'Standard (1975)', pristineLegendsBuiltin);
   }
   const d = clone(pristine);
-  if (pristineLegendsBuiltin) d.legendsV2 = clone(BUILTIN_LEGENDS);
+  if (pristineLegendsBuiltin) d.legendsV2 = shareLegends ? BUILTIN_LEGENDS.slice() : clone(BUILTIN_LEGENDS);
   return d;
 }
 

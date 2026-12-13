@@ -112,3 +112,6 @@
 .dbox-body:has(> .kb-spark-wrap) { display: flex; flex-direction: column; }
 .dbox-body:has(> .kb-spark-wrap) > * { flex: none; }
 .dbox-body > .kb-spark-wrap { margin-top: auto; padding-top: 8px; }
+/* Große Aktionsknöpfe der Kabine (Runde 3, Wunsch Pascal 12.12.2026) */
+.kb-actrow { gap: 16px; margin: 6px 0 4px; flex-wrap: nowrap; }
+.kb-actrow .kb-act { min-width: 300px; }

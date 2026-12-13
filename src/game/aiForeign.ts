@@ -44,7 +44,8 @@ export function aiForeignFull(g: Game, club: Club): boolean {
 function domesticate(p: Player, year: number): void {
   const o = ORIGINS[getHomeOrigin() ?? 'ger'] ?? ORIGINS.ger;
   const n = nameAndFace(o, mulberry32(hashSeed(`${p.id}|dom`)), year - p.age, p.id);
-  Object.assign(p, { origin: o.id, nationality: originNat(o, year, p.id), face: n.face, firstName: n.firstName, lastName: n.lastName, fullName: `${n.firstName} ${n.lastName}` });
+  Object.assign(p, { origin: o.id, nationality: originNat(o, year, p.id), face: n.face, firstName: n.firstName, lastName: n.lastName, fullName: `${n.firstName} ${n.lastName}`.trim() });
+  if (n.birthName) p.birthName = n.birthName; else delete p.birthName;
   delete (p as Player & { nationality2?: string }).nationality2;
 }
 

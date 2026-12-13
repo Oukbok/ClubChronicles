@@ -23,6 +23,7 @@ import { clubRef } from '../clubRef';
 import { BulkBar, useMarks, type BulkField } from '../BulkBar';
 import { clubAtStart, legendCountry, LegendFace, LegendFlag, starNum } from './legendBits';
 
+import { decSep } from '../../i18n';
 /** Zeilenhöhe vor der ersten Messung (records.css `.ed-rows td` 44 px) und Puffer über/unter dem Ausschnitt. */
 const ROW_H = 44;
 const OVERSCAN = 12;
@@ -52,7 +53,7 @@ const FOOT = [{ value: 'right', label: 'rechts' }, { value: 'left', label: 'link
 /** Felder der Massenänderung (Mockup 10). Sterne ziehen das Potenzial mit (`changed` in Legends.tsx). */
 function bulkFields(countries: string[]): BulkField<LegendDef>[] {
   return [
-    { key: 'stars', label: 'Sterne', num: { min: 0.5, max: 5, step: 0.5, fmt: (v) => `${String(v).replace('.', ',')} ★` }, get: (l) => (l.stars != null ? starNum(l.stars) : undefined), set: (l, v) => { l.stars = Number(v); } },
+    { key: 'stars', label: 'Sterne', num: { min: 0.5, max: 5, step: 0.5, fmt: (v) => `${String(v).replace('.', decSep())} ★` }, get: (l) => (l.stars != null ? starNum(l.stars) : undefined), set: (l, v) => { l.stars = Number(v); } },
     { key: 'height', label: 'Größe (cm)', num: { min: 150, max: 210, step: 1 }, get: (l) => l.height, set: (l, v) => { l.height = Number(v); } },
     { key: 'spawnYear', label: 'Erscheinungsjahr', num: { min: 1900, max: 2100, step: 1 }, get: (l) => l.spawnYear, set: (l, v) => { l.spawnYear = Number(v); } },
     { key: 'country', label: 'Land', options: countries.map((c) => ({ value: c, label: legendCountry(c) })), get: (l) => l.country, set: (l, v) => { l.country = String(v); } },
@@ -86,7 +87,7 @@ export function LegendList({ ds, rows, rev, kind, sel, onSelect, startYear, filt
       if (st > 0 && starNum(l.stars) < st) return false;
       if (st < 0 && starNum(l.stars) >= -st) return false;
       if (words.length) {
-        const hay = norm(`${l.firstName} ${l.lastName} ${l.id} ${legendCountry(l.country)} ${clubName(l)}`);
+        const hay = norm(`${l.firstName} ${l.lastName} ${l.nickname ?? ''} ${l.id} ${legendCountry(l.country)} ${clubName(l)}`);
         if (!words.every((w) => hay.includes(w))) return false;
       }
       return true;
@@ -95,7 +96,7 @@ export function LegendList({ ds, rows, rev, kind, sel, onSelect, startYear, filt
     // Schlüssel einmal je Zeile (nicht je Vergleich), dann stabil sortieren.
     const key = (l: LegendDef): number | string => {
       const k = sort.key;
-      if (k === 'name') return norm(`${l.lastName} ${l.firstName}`);
+      if (k === 'name') return norm(l.nickname?.trim() || `${l.lastName} ${l.firstName}`);
       if (k === 'country') return norm(legendCountry(l.country));
       if (k === 'stars') return l.stars == null || (l.stars as unknown) === '' ? '' : starNum(l.stars);
       if (k === 'club') return norm(clubName(l));
@@ -186,7 +187,7 @@ export function LegendList({ ds, rows, rev, kind, sel, onSelect, startYear, filt
               return (
                 <tr key={`${l.id}-${i}`} data-rowid={l.id} data-squad={l.squad ? 1 : undefined} data-stars={l.stars ?? ''} className={`${i === sel ? 'sel' : ''} ${marks.has(l.id) ? 'marked' : ''}`} onClick={() => onSelect(i)}>
                   <td className="ed-mk" onClick={(e) => { e.stopPropagation(); mark(l.id, e.shiftKey); }}><button type="button" className={`chk ${marks.has(l.id) ? 'on' : ''}`} aria-label="markieren" data-act="mark" /></td>
-                  <td><span className="ed-nm"><LegendFace ds={ds} l={l} size={30} /><span className="ed-nm-t">{l.firstName} {l.lastName}</span></span></td>
+                  <td><span className="ed-nm"><LegendFace ds={ds} l={l} size={30} /><span className="ed-nm-t">{l.nickname?.trim() || `${l.firstName} ${l.lastName}`}{l.nickname?.trim() && <span className="ed-nm-civil">{l.firstName} {l.lastName}</span>}</span></span></td>
                   <td><PosTag pos={l.pos} compact /></td>
                   <td title={legendCountry(l.country)}><span className="ed-land"><LegendFlag code={l.country} /><span className="ed-land-n">{legendCountry(l.country)}</span><span className="ed-land-c">{l.country}</span></span></td>
                   <td className="num">{l.birth?.slice(0, 4)}</td>

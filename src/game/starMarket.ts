@@ -20,6 +20,7 @@ import { homeCountryKey } from './state';
 import { GROUP_OF, type PosGroup } from '../engine/aiManager';
 import { isLeagueClub, marketValueFor } from '../engine/clubEconomy';
 import { economyScale } from '../engine/economy';
+import { capBase, frenzy, softCap } from '../engine/transferMarket';
 import { bookTransfer } from '../engine/finances';
 import { recordTransfer } from '../engine/history';
 import { closedForForeigners, eastClosed } from '../data/starRules';
@@ -68,14 +69,17 @@ export function buyWorldPlayer(g: Game, club: Club, group: PosGroup, want: { min
   const pool = g.worldPool;
   const lower = src === 'unten';
   // Anziehungskraft: Ruf als Obergrenze; von unten kommen eher Talente knapp unter dem Ideal.
-  const top = lower ? Math.min(want.ideal + (quality ? 2 : 0), (club.reputation ?? 50) + 8)
-    : Math.min(want.ideal + (quality ? 4 : 1), (club.reputation ?? 50) + 6);
+  // Aufsteiger locken in der ersten Saison mit der neuen Liga auch Spieler über ihrem bisherigen Ruf (game/aiClubs.ts `isPromoted`).
+  const pull = (club.reputation ?? 50) + (club.promotedSeason === g.season ? 8 : 0);
+  const top = lower ? Math.min(want.ideal + (quality ? 2 : 0), pull + 8)
+    : Math.min(want.ideal + (quality ? 4 : 1), pull + 6);
   if (!pool || top < want.min) return null;
   const year = Number(today.slice(0, 4));
   const clubs = worldClubs(g);
   const home = homeCountryKey(g);
   const land = g.ddrHome && isDdrClub(g, club.id) ? 'DDR' : home;
   const below = (g.leagues?.playerDivision?.tier ?? 1) + 1;
+  const homeCap = capBase(year, 'germany');
   const cands: { id: string; s: number; from: string; fee: number; cid: string }[] = [];
   for (const w of poolByGroup(g, today).get(group) ?? []) {
     if (w[W.ov] < want.min || w[W.ov] > top) continue;
@@ -84,7 +88,10 @@ export function buyWorldPlayer(g: Game, club: Club, group: PosGroup, want: { min
     const c = clubs.get(w[W.club]);
     if (!c) continue;
     if (lower ? !g.simClubs?.[c.id] || c.level !== below : g.simClubs?.[c.id] || c.country === home || eastClosed(c.country, land, year)) continue;
-    const fee = r5k(worldValue(w, year) * (lower ? 0.85 + rng() * 0.3 : (1.05 + rng() * 0.35) * (c.strength >= w[W.ov] - 2 ? 1.2 : 1)));
+    const raw = worldValue(w, year) * (lower ? 0.85 + rng() * 0.3 : (1.05 + rng() * 0.35) * (c.strength >= w[W.ov] - 2 ? 1.2 : 1));
+    // Weiche Obergrenze des Heimatmarkts wie bei Käufen in der Liga (Realismus-Prüfung 12/2026: Spitzenablösen
+    // deutscher Vereine lagen 2015–24 im Schnitt bei 170 % der Rekordkurve, echt ≈ 85 %).
+    const fee = r5k(lower ? raw : softCap(raw, homeCap));
     if (fee > club.finances.transferBudget) continue;
     cands.push({ id: w[W.id], s: -Math.abs(w[W.ov] - want.ideal) * 2 + (quality ? Math.max(0, w[W.ov] - want.ideal) * 1.5 : 0) + Math.max(0, 25 - age) * (lower ? 0.6 : 0.4) + rng() * 5, from: c.name, fee, cid: c.id });
   }
@@ -132,6 +139,7 @@ export function worldBuysFromLeague(g: Game, today: string): number {
   // Nach Bosman (Wunsch Pascal 12/2026: realistische Mengen) kauft das Ausland mehr und auch gute
   // Stammspieler unterhalb der Spitze: höchstens 4 je Sommer bis 1995, dann 7, ab 2005 10; Schwelle 82 → 79.
   const maxN = year < 1995 ? 4 : year < 2005 ? 7 : 10;
+  const worldCap = capBase(year, 'world');
   const minOv = year < 1995 ? 82 : 79;
   const busy = new Set((personOf(g).transferTalks ?? []).filter((t) => t.phase !== 'done' && t.phase !== 'failed').map((t) => t.playerId));
   let n = 0;
@@ -152,7 +160,10 @@ export function worldBuysFromLeague(g: Game, today: string): number {
       const top = to.slice(0, 10), tot = top.reduce((s, x) => s + Math.pow(x.pw, 1.5), 0);
       let pick = rng() * tot, b = top[top.length - 1];
       for (const x of top) { pick -= Math.pow(x.pw, 1.5); if (pick <= 0) { b = x; break; } }
-      const fee = r5k(p.contract.transferValue * (1.2 + rng() * 0.4));
+      // Weltrekord-Kurve als weiche Obergrenze (Langlauf 12/2026: ab etwa 2028 zahlten englische Mittelklasse-Vereine
+      // bis 636 Mio. € für Spieler der Liga – Marktwert × 1,2–1,6 ohne Deckel); selten ein Bieterwettstreit darüber.
+      const raw = p.contract.transferValue * (1.2 + rng() * 0.4);
+      const fee = r5k(softCap(raw, worldCap) * frenzy(raw, worldCap, rng));
       sellAbroad(g, p, club, `${b.name}`, fee, today, b.id);
       n++;
     }

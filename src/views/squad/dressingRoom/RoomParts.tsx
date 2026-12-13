@@ -27,6 +27,7 @@ import { LineChart } from '../../../ui/LineChart';
 import RangeSeg, { effectiveRange, inRange, spanYears, useChartRange } from '../../../ui/RangeSeg';
 import { monthLogPoints } from '../../../engine/monthLog';
 import type { DressingRoomState } from '../../../engine/dressingRoom';
+import { tr } from '../../../i18n';
 
 const sign = (v: number) => (v > 0 ? `+${v}` : `${v}`);
 
@@ -66,7 +67,7 @@ export function MoodSpark({ points, today }: { points: { date: string; mood: num
   const shown = inRange(points, (p) => p.date, today, eff);
   const use = shown.length < 2 ? points.slice(-2) : shown;
   const pts = use.map((p) => ({
-    label: MON[+p.date.slice(5, 7) - 1], tip: `${MON[+p.date.slice(5, 7) - 1]} ${p.date.slice(0, 4)}`,
+    label: tr(MON[+p.date.slice(5, 7) - 1]), tip: `${tr(MON[+p.date.slice(5, 7) - 1])} ${p.date.slice(0, 4)}`,
     value: Math.round(p.mood), t: Date.parse(p.date.slice(0, 10) + 'T00:00:00Z'),
   }));
   return (
@@ -121,8 +122,8 @@ export function PlayerFocus({ g, a, pid, onChange }: { g: Game; a: DRAnalysis; p
         </div>
       </div>
       <div className="dsec">Einzelgespräch<InfoTip k="gespraeche" /></div>
-      <div className="dbtnrow">
-        <button className="b3 b3-s kb-talk-open" onClick={() => setTalk(true)}><Icon name="talk" size={18} /> Gespräch führen</button>
+      <div className="dbtnrow kb-actrow">
+        <button className="b3 b3-xl kb-act kb-talk-open" onClick={() => setTalk(true)}><Icon name="talk" size={18} /> Gespräch führen</button>
         <span className="dnote">{ts.nextOn ? `Wieder ab ${fmtDay(ts.nextOn)}. ` : ''}Diese Woche noch {wk.left} von {wk.limit} Treffen.</span>
       </div>
       <div className="dnote">
@@ -195,8 +196,8 @@ export function TeamActions({ g, onChange }: { g: Game; onChange: () => void }) 
   return (
     <div>
       <div className="dsec">Mannschaftsversammlung</div>
-      <div className="dbtnrow">
-        <button className="b3 b3-s" onClick={() => setMeeting(true)}>Versammlung einberufen</button>
+      <div className="dbtnrow kb-actrow">
+        <button className="b3 b3-xl kb-act" onClick={() => setMeeting(true)}>Versammlung einberufen</button>
         <span className="muted mv-occ-mini">{occ.kind === 'ruhe' ? 'Zurzeit ohne Anlass' : occ.title}</span>
       </div>
       <div className="dnote">{ms.nextOn ? `Wieder möglich ab ${fmtDay(ms.nextOn)}. ` : ''}{ms.wear < 1 ? `Wirkung zurzeit ${Math.round(ms.wear * 100)} % – zu viele Versammlungen nutzen sich ab.` : 'Am stärksten nach einer Krise oder vor einem großen Spiel.'}</div>

@@ -81,7 +81,7 @@ export function pickAgeSquad(g: Game, nat: string, date: string, def: Tournament
     for (const w of g.worldPool?.p ?? []) {
       const age = year - w[W.born];
       if (age < minAge || age >= 17 || nationFor(w[W.nat], year) !== nat) continue;
-      young.push({ id: w[W.id], name: `${w[W.first]} ${w[W.last]}`, nat, pos: w[W.pos], ov: w[W.ov], age, clubId: w[W.club], full: false });
+      young.push({ id: w[W.id], name: `${w[W.first]} ${w[W.last]}`.trim(), nat, pos: w[W.pos], ov: w[W.ov], age, clubId: w[W.club], full: false });
     }
   }
   const gkN = young.filter((c) => c.pos === 'TW').length;

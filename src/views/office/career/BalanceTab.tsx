@@ -18,11 +18,13 @@ import ClubCrest from '../../../components/ClubCrest';
 import { ClubLink } from '../../../components/club/ClubLink';
 import { InfoTip } from '../../../ui/InfoTip';
 import type { InfoKey } from '../../../data/infoTexts';
+import { tr } from '../../../i18n';
 import { COMP_DE, crestOf, dmy, ppgText, wdlText } from './parts';
 import { RepHistory } from './RepChart';
 import { cupName } from '../../../data/competitions/overrides';
 import { personOf } from '../../../game/person';
 
+import { decSep } from '../../../i18n';
 type Tab = 'bilanz' | 'saisons' | 'personen';
 
 function Opp({ g, o }: { g: Game; o: OppLine }) {
@@ -51,7 +53,7 @@ export function BalanceTab({ g, d, rep, onTab }: { g: Game; d: CareerData; rep: 
   const st = currentStint(g);
   const since = st.from;
   const days = Math.max(0, Math.round((Date.parse(g.calendar.currentDate) - Date.parse(since)) / 86400000));
-  const yearsText = days >= 365 ? `${(days / 365).toFixed(1).replace('.', ',')} Jahre` : `${days} Tage`;
+  const yearsText = days >= 365 ? `${(days / 365).toFixed(1).replace('.', decSep())} Jahre` : `${days} Tage`;
   const coach = headCoachNow(g);
   const mgr = personOf(g).manager?.name || 'Der Manager';
   const best = d.records[0];
@@ -110,7 +112,7 @@ export function BalanceTab({ g, d, rep, onTab }: { g: Game; d: CareerData; rep: 
           </table>
           {/* Rekorde als Kugelschreiber-Notizen auf den freien Linien (eine Linie Abstand). */}
           <div className="bnd-scribbles">
-            {d.records.length ? d.records.slice(0, 6).map((r) => <div key={r.k} className="bnd-scribble">{r.k}: {r.v}{r.sub ? ` (${r.sub.split(' · ')[0]})` : ''}</div>)
+            {d.records.length ? d.records.slice(0, 6).map((r) => <div key={r.k} className="bnd-scribble">{tr(r.k)}: {tr(r.v)}{r.sub ? ` (${r.sub.split(' · ')[0]})` : ''}</div>)
               : <div className="bnd-scribble">Rekorde zählen ab der ersten abgeschlossenen Saison.</div>}
           </div>
         </section>

@@ -462,7 +462,8 @@ export class MatchSim {
 
     // --- Ballbesitz aus der Spielkontrolle ---
     const lead = (t: TeamState) => this.effDiff(t.side);
-    const homeCtrl = 1 + (this.era.homeAdvantage - 1) * 0.35;
+    // 0,35 → 0,25 seit dem höheren Heimvorteil 12/2026 (Ballbesitz der Heimelf unverändert).
+    const homeCtrl = 1 + (this.era.homeAdvantage - 1) * 0.25;
     const ctrl = (t: TeamState) => t.units.control * t.mods.ctrl * (t.side === 'home' ? homeCtrl : 1) * (1 - 0.025 * Math.max(-2, Math.min(2, lead(t))))
       * (this.weather === 'schnee' ? 0.97 : 1);
     const ch = ctrl(H) ** 1.6, ca = ctrl(A) ** 1.6;
@@ -478,8 +479,9 @@ export class MatchSim {
     // (2026: nach stärkerem Energieverlust – weniger Laufbereitschaft auf beiden Seiten – leicht nachgezogen)
     const late = this.period >= 2 ? (this.minute > 75 ? 1.2 : 1.09) : 0.95;
     // Laufbereitschaft (× Energie): mehr Spieler gehen mit nach vorn (engine/match/traits.ts)
-    // Unentschieden in der Schlussphase: beide gehen weniger Risiko (Remis 1985–94: 29 %, sonst 24–26 %)
-    const level = this.minute > 60 && this.effDiff('home') === 0 ? (this.year >= 1985 && this.year < 1995 ? 0.7 : 0.9) : 1;
+    // Unentschieden in der Schlussphase: beide gehen weniger Risiko (Remis 1985–94: 29 %, sonst 24–26 %;
+    // Zwei-Punkte-Regel bis 1994/95 – 1975–84 12/2026 0,9 → 0,8, mit echten Kadern sonst nur 20–21 % Remis)
+    const level = this.minute > 60 && this.effDiff('home') === 0 ? (this.year < 1985 ? 0.8 : this.year < 1995 ? 0.7 : 0.9) : 1;
     const rateH = pace * H.mods.rate * (0.75 + 0.5 * ph) * late * level * workRateF(H.tr) * easeOff(this.effDiff('home'));
     const rateA = pace * A.mods.rate * (0.75 + 0.5 * (1 - ph)) * late * level * workRateF(A.tr) * easeOff(this.effDiff('away'));
     const first: Side = this.rng() < 0.5 ? 'home' : 'away';

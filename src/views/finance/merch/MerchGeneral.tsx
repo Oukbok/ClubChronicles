@@ -18,6 +18,7 @@ import { DashBox, KV, Meter } from '../../../ui/DashPage';
 import { fmtDM, fmtDMfull } from '../../../ui/format';
 import { MerchImage, Signed, Stepper, money, n0, unitPrice, type MerchTab } from './parts';
 
+import { decSep } from '../../../i18n';
 interface Props { g: Game; club: Club; shop: MerchShop; year: number; tab: MerchTab; setTab: (t: MerchTab) => void; onChange: () => void }
 
 /** Artikel, die gezeigt werden: im Sortiment oder mit Restbestand. */
@@ -70,7 +71,7 @@ function StockBox({ g, club, shop, year, tab, setTab, sel, setSel, onChange }: P
                   {st && !gone ? <Stepper label={`Rabatt ${d.name}`} value={st.disc} step={0.05} min={0} max={0.5} onChange={(v) => { setMerchDiscount(g, d.id, v); onChange(); }}
                     fmt={(v) => (v ? `${Math.round(v * 100)} %` : 'kein')} /> : '–'}
                 </td>
-                <td className="num" style={{ color: !gone && wk < 2 ? 'var(--neg)' : undefined }}>{gone ? '–' : wk >= 20 ? '> 20 Wo.' : `${wk.toFixed(1).replace('.', ',')} Wo.`}</td>
+                <td className="num" style={{ color: !gone && wk < 2 ? 'var(--neg)' : undefined }}>{gone ? '–' : wk >= 20 ? '> 20 Wo.' : `${wk.toFixed(1).replace('.', decSep())} Wo.`}</td>
               </tr>
             );
           })}
@@ -132,7 +133,7 @@ function ItemBox({ g, club, shop, year, sel, onChange }: Props & { sel: MerchIte
   return (
     <DashBox title={d.name} info="merchArtikel" icon="merch" right={avail ? `${n0(wk)} Stück/Woche` : 'ausgelaufen'}>
       <div className="mc-item-head">
-        <MerchImage name={d.img} alt={d.name} />
+        <MerchImage name={d.img} year={year} alt={d.name} />
         <div className="mc-item-desc">
           <div>{d.desc}</div>
           <div className="dnote">Richtpreis {unitPrice(d, d.price, year)} · Einkauf {unitPrice(d, d.cost, year)}{d.model ? ` · neues Modell ${year >= 1990 ? 'jede Saison' : 'alle zwei Jahre'}` : ''}</div>
@@ -191,7 +192,7 @@ function StoreBox({ club, shop, year }: Props) {
           <KV k="Wert des Lagers" v={fmtDMfull(storeValue(shop))} />
           <KV k="Ladenhüter" v={stale ? `${n0(stale)} Stück` : 'keine'} />
         </div>
-        <MerchImage name="lager" alt="Fanartikel-Lager" icon="facilities" className="mc-img-store" />
+        <MerchImage name="lager" year={year} alt="Fanartikel-Lager" icon="facilities" className="mc-img-store" />
       </div>
       <div className="dnote mt8">Mehr Platz bringt der Ausbau des Fanshops (Verein › Vereinsgelände) und ab 1990 ein Megastore im Umfeld.</div>
     </DashBox>
@@ -209,8 +210,8 @@ function DemandBox({ g, club, shop, year }: Props) {
   return (
     <DashBox title="Nachfrage" info="merchNachfrage" icon="fans">
       <KV k="Zuschauer je Heimspiel" v={n0(att)} />
-      <KV k="Marke & Reichweite" info="merchMarke" v={`× ${commercialMultiplier(club, year).toFixed(2).replace('.', ',')}`} />
-      <KV k={year >= FLOCK_YEAR ? 'Zugkraft der Stars (Trikots)' : 'Zugkraft der Stars (Poster)'} v={`× ${(shop.boost ?? 1).toFixed(2).replace('.', ',')}`} />
+      <KV k="Marke & Reichweite" info="merchMarke" v={`× ${commercialMultiplier(club, year).toFixed(2).replace('.', decSep())}`} />
+      <KV k={year >= FLOCK_YEAR ? 'Zugkraft der Stars (Trikots)' : 'Zugkraft der Stars (Poster)'} v={`× ${(shop.boost ?? 1).toFixed(2).replace('.', decSep())}`} />
       <KV k="Umsatz zum Richtpreis / Woche" v={fmtDM(pot)} />
       {year >= 1978 && <KV k="Trikotmodell" v={newKitSeason(startYear) ? 'neu in dieser Saison' : 'aus der Vorsaison'} />}
       {m.merchGlobal > 0 && <KV k="Lizenzen & Versand weltweit / Jahr" info="merchLizenzen" v={fmtDM(m.merchGlobal * 12)} />}

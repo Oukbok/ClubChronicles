@@ -24,6 +24,7 @@ import { makeMessage, pushMessage } from '../../engine/messages';
 import { LEGEND_APPS, LEGEND_APPS_STAR, LEGACY_REP_MAX, MIN_HANDOVER_AGE } from '../../data/legacyRules';
 import { clubMgmt } from '../clubMgmt';
 import { personOf } from '../person';
+import { civilFirst, civilLast } from '../../engine/nickname';
 
 export { MIN_HANDOVER_AGE, LEGACY_REP_MAX };
 
@@ -63,7 +64,7 @@ export function managerName(g: Game): string {
   if (privOn(g)) {
     const st = ensurePrivate(g);
     const self = st.persons[st.selfId];
-    if (self?.first) return `${self.first} ${self.last}`;
+    if (self?.first) return `${self.first} ${self.last}`.trim();
   }
   return personOf(g).manager.name || [personOf(g).manager.firstName, personOf(g).manager.lastName].filter(Boolean).join(' ') || 'Manager';
 }
@@ -107,7 +108,7 @@ export function successors(g: Game): Successor[] {
   const year = Number(today.slice(0, 4));
   if (privOn(g)) {
     const st = ensurePrivate(g);
-    for (const k of heirsOf(g, st)) out.push({ kind: 'kind', ref: k.id, name: `${k.first} ${k.last}`, age: ageOn(k.birth, today), fit: Math.min(100, Math.round((k.fuehrung ?? 40) + (k.path === 'manager' ? 20 : 0))), why: k.path === 'manager' ? 'Dein Kind, hat Sportmanagement studiert.' : 'Dein Kind.' });
+    for (const k of heirsOf(g, st)) out.push({ kind: 'kind', ref: k.id, name: `${k.first} ${k.last}`.trim(), age: ageOn(k.birth, today), fit: Math.min(100, Math.round((k.fuehrung ?? 40) + (k.path === 'manager' ? 20 : 0))), why: k.path === 'manager' ? 'Dein Kind, hat Sportmanagement studiert.' : 'Dein Kind.' });
   }
   // Kinder dürfen wie bisher ab 18 übernehmen (Privatleben), alle anderen erst ab MIN_HANDOVER_AGE.
   if (managerAge(g) < MIN_HANDOVER_AGE) return out.sort((a, b) => b.fit - a.fit);
@@ -154,7 +155,7 @@ export function handOverTo(g: Game, s: Successor): string {
   } else if (s.kind === 'legende') {
     const p = (g as { former?: { p?: Record<string, Player> } }).former?.p?.[s.ref];
     if (!p) return 'Die Legende ist nicht zu finden.';
-    given = { first: p.firstName, last: p.lastName, birth: p.dateOfBirth, label: `Vereinslegende ${p.fullName}`, fuehrung: 60, bg: 'legend' };
+    given = { first: civilFirst(p), last: civilLast(p), birth: p.dateOfBirth, label: `Vereinslegende ${p.fullName}`, fuehrung: 60, bg: 'legend' };
   }
   let text: string;
   if (privOn(g)) {
@@ -169,7 +170,7 @@ export function handOverTo(g: Game, s: Successor): string {
     const c = ensureCareer(g);
     const before = c.rep;
     c.rep = Math.max(20, Math.min(90, c.rep * 0.75 + 12 + (who.fuehrung - 50) * 0.15));
-    personOf(g).manager = { ...personOf(g).manager, name: `${who.first} ${who.last}`, firstName: who.first, lastName: who.last, birthYear: Number(who.birth.slice(0, 4)), birthDate: who.birth, background: who.bg, avatarSeed: `succ_${s.ref}_${today}` };
+    personOf(g).manager = { ...personOf(g).manager, name: `${who.first} ${who.last}`.trim(), firstName: who.first, lastName: who.last, birthYear: Number(who.birth.slice(0, 4)), birthDate: who.birth, background: who.bg, avatarSeed: `succ_${s.ref}_${today}` };
     careerLog(g, `Generationswechsel: ${personOf(g).manager.name} übernimmt von ${oldName}.`);
     pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'board', from: 'Vereinsvorstand', subject: `${personOf(g).manager.name} übernimmt`,
