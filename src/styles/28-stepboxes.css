@@ -12,17 +12,20 @@
 .stepbox[data-tone="3"] { --sb-c: var(--st-3); }
 .stepbox[data-tone="4"] { --sb-c: var(--st-4); }
 .stepbox[data-tone="5"] { --sb-c: var(--st-5); }
-/* Zehnerskala: Farbe der erreichten Stufe (Manager-Fähigkeiten) */
-.stepbox[data-scale="10"][data-tone="1"] { --sb-c: var(--st10-1); }
-.stepbox[data-scale="10"][data-tone="2"] { --sb-c: var(--st10-2); }
-.stepbox[data-scale="10"][data-tone="3"] { --sb-c: var(--st10-3); }
-.stepbox[data-scale="10"][data-tone="4"] { --sb-c: var(--st10-4); }
-.stepbox[data-scale="10"][data-tone="5"] { --sb-c: var(--st10-5); }
-.stepbox[data-scale="10"][data-tone="6"] { --sb-c: var(--st10-6); }
-.stepbox[data-scale="10"][data-tone="7"] { --sb-c: var(--st10-7); }
-.stepbox[data-scale="10"][data-tone="8"] { --sb-c: var(--st10-8); }
-.stepbox[data-scale="10"][data-tone="9"] { --sb-c: var(--st10-9); }
-.stepbox[data-scale="10"][data-tone="10"] { --sb-c: var(--st10-10); }
+/* Zehnerskala (Manager-Fähigkeiten, Wunsch Pascal 13.12.2026): jedes Kästchen behält die Farbe seiner Stufe. */
+.stepbox[data-scale="10"] i.on:nth-child(1) { --sb-c: var(--st10-1); }
+.stepbox[data-scale="10"] i.on:nth-child(2) { --sb-c: var(--st10-2); }
+.stepbox[data-scale="10"] i.on:nth-child(3) { --sb-c: var(--st10-3); }
+.stepbox[data-scale="10"] i.on:nth-child(4) { --sb-c: var(--st10-4); }
+.stepbox[data-scale="10"] i.on:nth-child(5) { --sb-c: var(--st10-5); }
+.stepbox[data-scale="10"] i.on:nth-child(6) { --sb-c: var(--st10-6); }
+.stepbox[data-scale="10"] i.on:nth-child(7) { --sb-c: var(--st10-7); }
+.stepbox[data-scale="10"] i.on:nth-child(8) { --sb-c: var(--st10-8); }
+.stepbox[data-scale="10"] i.on:nth-child(9) { --sb-c: var(--st10-9); }
+.stepbox[data-scale="10"] i.on:nth-child(10) { --sb-c: var(--st10-10); }
+/* Breit: Kästchen teilen sich die ganze Zeile (Fotokarten). */
+.stepbox.sb-wide { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; }
+.stepbox.sb-wide i { width: auto; height: var(--sb-size); }
 /* −2 … +2 */
 .stepbox.sb-sign i.mid { background: var(--sb-mid); border-color: var(--sb-mid); }
 .stepbox.sb-sign i.neg { background: var(--st-1); border-color: var(--st-1); }

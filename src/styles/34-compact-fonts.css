@@ -1365,7 +1365,12 @@
 
 /* 28-worldcups.css */
 [data-fs] .wcx-team { font-size: var(--fs-m); }
+[data-fs] .wcx-final-tag { font-size: 17.6px; }
+[data-fs] .wcx-final-team .cmp-team { font-size: 30px; }
+[data-fs] .wcx-final-team small { font-size: var(--fs-m); }
+[data-fs] .wcx-final-score { font-size: 110px; }
 [data-fs] .wcx-winners .nt-club { font-size: var(--fs-s); }
+[data-fs] .wcx-rec-n { font-size: 22px; }
 
 /* 28-calendar.css */
 [data-fs] .co-date { font-size: 30px; }
@@ -1951,6 +1956,7 @@
 [data-fs] .tip-foot > .b3 { font-size: 17.6px; }
 [data-fs] .tip-g .l { font-size: 15px; }
 [data-fs] .tip-g .v { font-size: 17.6px; }
+[data-fs] .tpp-col-h { font-size: var(--fs-l); }
 [data-fs] .tax-hkv .k { font-size: 15.5px; }
 [data-fs] .tax-hkv .v { font-size: 24px; }
 [data-fs] .tax-hc-sl .tax-sl-btn,
@@ -3108,6 +3114,10 @@
 [data-fs] .skp-reason small { font-size: 17.6px; }
 [data-fs] .skp-area h5 { font-size: 17.6px; }
 [data-fs] .skp-left-n { font-size: 18px; }
+[data-fs] .msk-of { font-size: 22px; }
+[data-fs] .msk-card .pk-card-t > span:not(.pk-big) { font-size: 17.6px; }
+[data-fs] .msk-ms-tile b { font-size: 18px; }
+[data-fs] .msk-ms-tile small { font-size: 17.6px; }
 
 /* 28-leadermark.css */
 [data-fs] .pp2-name .ldm,
