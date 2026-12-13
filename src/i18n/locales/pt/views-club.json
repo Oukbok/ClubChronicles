@@ -632,5 +632,16 @@
 "Du kannst die Budgets umschichten oder das Vorhaben per Kredit finanzieren.": "Você pode remanejar os orçamentos ou financiar o projeto com um empréstimo.",
 "den Stadionneubau": "o novo estádio",
 "den Stadionumbau": "a reforma do estádio",
-"Das {0} reicht nicht: frei sind noch {1}, nötig wären {2}.": "O {0} não basta: restam {1}, seriam necessários {2}."
+"Das {0} reicht nicht: frei sind noch {1}, nötig wären {2}.": "O {0} não basta: restam {1}, seriam necessários {2}.",
+  "Stadion am Spieltag zeigen: Zuschauer nach der Auslastung der letzten Heimspiele, Wetter und Tageszeit des nächsten Heimspiels": "Mostrar o estádio em dia de jogo: público conforme a assistência dos últimos jogos em casa, tempo e horário do próximo jogo em casa",
+  "Wetter der Spieltagsansicht: wie beim nächsten Heimspiel oder zum Ansehen frei gewählt": "Tempo na vista de dia de jogo: o do próximo jogo em casa ou escolhido livremente para ver",
+  "Uhrzeit: Anstoßzeit des nächsten Heimspiels oder frei gewählt": "Horário: pontapé inicial do próximo jogo em casa ou escolhido livremente",
+  "Wie Heimspiel": "Como o jogo",
+  "Anstoßzeit": "Pontapé inicial",
+  "13:30 Uhr": "13h30",
+  "15:30 Uhr": "15h30",
+  "18:30 Uhr": "18h30",
+  "20:45 Uhr": "20h45",
+  "Nächstes Heimspiel": "Próximo jogo em casa",
+  "Kein Heimspiel mehr angesetzt: heutiges Datum": "Nenhum jogo em casa marcado: data de hoje"
 }

@@ -18,13 +18,15 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { StadiumInput, StadiumModel, buildStadium } from './build';
 import { Dim, PITCH_X, PITCH_Y } from './layout';
 import { GROUND, LIGHT, Mat, SKY } from './palette';
-import { Surfaces, skyEnvironment, skyTexture } from './look';
+import { Surfaces, skyEnvironment } from './look';
 import type { BlockId } from '../types';
 import type { Object3D } from 'three';
 import { plotAt } from './neighbourhood';
 import { Actors } from './actors';
 import { buildProps, loadModels } from './props';
 import { BoxGeometry, Group } from 'three';
+import { CLEAR_DAY, CLEAR_NIGHT, WeatherRig, compass, fogRange, lightingOf, type SceneConditions } from '../weather3d/rig';
+import { disposeGroup, lightCones, weatherSurfaces, type SurfaceKind } from '../weather3d/surfaces';
 
 export type { StadiumInput } from './build';
 
@@ -108,9 +110,14 @@ export class StadiumViewer {
   private sun = new DirectionalLight(LIGHT.sun, LIGHT.day.sun);
   private hemi = new HemisphereLight(LIGHT.skyFill, LIGHT.groundFill, LIGHT.day.hemi);
   private ambient = new AmbientLight(LIGHT.ambient, LIGHT.day.ambient);
-  /** Oberflächen-Kacheln, Himmel (Tag/Nacht) und Dunst – siehe look.ts. */
+  /** Oberflächen-Kacheln und Dunst – siehe look.ts. */
   private surfaces: Surfaces;
-  private skies: { day: CanvasTexture; night: CanvasTexture };
+  /** Wetter und Tageszeit: Himmel mit Wolken, Regen/Schnee, Schneedecke (src/weather3d). */
+  private rig: WeatherRig;
+  private cond: SceneConditions = CLEAR_DAY;
+  /** Sichtbare Lichtkegel des Flutlichts bei Nebel und Niederschlag. */
+  private cones: Group | null = null;
+  private sunR = 200;
   private fog = new Fog(SKY.haze, 600, 2200);
   /** Nachbearbeitung: Schatten in Ecken und Fugen (Umgebungsverdeckung). Beim Drehen aus, im Stand an. */
   private composer: EffectComposer | null = null;
@@ -122,7 +129,6 @@ export class StadiumViewer {
   private last = 0; private lag = 0;
   /** Flutlicht der Abendansicht: vier Strahler aus den Ecken auf das Feld. */
   private floods: SpotLight[] = [];
-  private night = false;
   private model: StadiumModel | null = null;
   private field: Mesh | null = null;
   private ground: Mesh;
@@ -154,8 +160,8 @@ export class StadiumViewer {
     try { animOn = localStorage.getItem('fm_stadium_anim') !== '0'; } catch { /* ohne Speicher */ }
     this.animate = this.opts.animate ?? (this.high && animOn);
     this.surfaces = new Surfaces(this.renderer.capabilities.getMaxAnisotropy(), this.high ? 2 : 1, this.high ? ['seat', 'seatComfort', 'seatBusiness'] : []);
-    this.skies = { day: skyTexture(false), night: skyTexture(true) };
-    this.scene.background = this.skies.day;
+    this.rig = new WeatherRig({ quality: this.high ? 'high' : 'low', pitch: [PITCH_X, PITCH_Y] });
+    this.scene.add(this.rig.group);
     this.scene.fog = this.fog;
     this.scene.environment = skyEnvironment(this.renderer);
     this.scene.environmentIntensity = LIGHT.day.env;
@@ -248,9 +254,9 @@ export class StadiumViewer {
       this.scene.add(this.plaza);
     }
     this.applyLight();
-    // Sonne von vorne links oben; der Schattenbereich deckt das ganze Stadion ab
+    // Sonne nach Tageszeit (applyLight); der Schattenbereich deckt das ganze Stadion ab
     const r = Math.hypot(this.model.dim.fx + this.model.plaza, this.model.dim.fy + this.model.plaza) + 30;
-    this.sun.position.set(-r * 0.85, r * 1.05, r * 0.7);
+    this.sunR = r; this.placeSun();
     const sc = this.sun.shadow.camera;
     sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 1; sc.far = r * 4;
     sc.updateProjectionMatrix();
@@ -259,22 +265,48 @@ export class StadiumViewer {
 
   /** Gezeichnete Zuschauer (für Tests). */
   get crowdCount() { return this.model?.crowd ?? 0; }
-  /** Abendansicht mit Flutlicht ein- oder ausschalten (Spieltagsansicht). */
-  setNight(on: boolean) { if (this.night === on) return; this.night = on; this.applyLight(); this.render(); }
+  /** Abendansicht mit Flutlicht ein- oder ausschalten (Spieltagsansicht ohne Wetter). */
+  setNight(on: boolean) { this.setConditions(on ? CLEAR_NIGHT : CLEAR_DAY); }
+  /** Wetter und Tageszeit (weather3d/conditions.ts `sceneConditions`); ohne Angabe klarer Nachmittag. */
+  setConditions(c: SceneConditions | null) {
+    const next = c ?? CLEAR_DAY;
+    if (JSON.stringify(next) === JSON.stringify(this.cond)) return;
+    this.cond = next; this.canvas.dataset.weather = `${next.weather}:${next.phase}`;
+    this.applyLight(); this.loop(); this.render();
+  }
+  /** Sonne (am Abend Mond) nach Richtung; für Schatten nie ganz flach. */
+  private placeSun() {
+    const c = this.cond, low = c.sunElevation < -2;
+    const d = compass(low ? c.sunAzimuth + 180 : c.sunAzimuth, low ? 40 : Math.max(9, c.sunElevation));
+    this.sun.position.copy(d).multiplyScalar(this.sunR * 1.6);
+  }
   private applyLight() {
-    const n = this.night;
-    const L = n ? LIGHT.night : LIGHT.day;
-    this.scene.background = n ? this.skies.night : this.skies.day;
-    this.fog.color.set(n ? SKY.hazeNight : SKY.haze);
+    const c = this.cond, L = lightingOf(c), n = L.night;
+    this.rig.set(c);
+    this.scene.background = L.background;
+    this.fog.color.copy(L.fogColor);
     this.scene.environmentIntensity = L.env;
-    this.hemi.intensity = L.hemi; this.ambient.intensity = L.ambient;
-    this.sun.intensity = L.sun; this.sun.color.set(n ? LIGHT.moon : LIGHT.sun);
-    if (this.bloom) this.bloom.enabled = n;
+    this.hemi.intensity = L.hemi; this.hemi.color.copy(L.hemiSky); this.ambient.intensity = L.ambient;
+    this.sun.intensity = L.sunIntensity; this.sun.color.copy(L.sunColor); this.sun.shadow.intensity = L.shadow;
+    this.placeSun();
+    if (this.bloom) this.bloom.enabled = n || c.floodOn;
     // am Abend leuchten Lampen, Tafeln und Banden kräftiger (hohe Stufe: mit Lichtschein)
-    if (this.model) for (const [k, v] of Object.entries(this.model.pal.glow) as [Mat, number][]) this.model.mats[k].emissiveIntensity = v * (n && this.high ? (k === 'lamp' ? 9 : 2.6) : 1);
+    const g = this.high ? L.glow : 1;
+    if (this.model) for (const [k, v] of Object.entries(this.model.pal.glow) as [Mat, number][]) this.model.mats[k].emissiveIntensity = v * (k === 'lamp' && g > 1 ? g * 3.5 : g);
+    // nasser Boden, Schnee auf Umfeld und Dächern
+    if (this.model) {
+      const M = this.model.mats, list: [MeshStandardMaterial, SurfaceKind][] = [];
+      const add = (k: SurfaceKind, ...ms: Mat[]) => { for (const m of ms) if (M[m]) list.push([M[m], k]); };
+      add('grass', 'lawn', 'bank'); add('tree', 'tree', 'treeDark', 'treeLight', 'hedge'); add('hard', 'asphalt', 'road', 'pad', 'curb', 'earth'); add('roof', 'roof', 'roofDark', 'roofGreen', 'membrane', 'tile', 'slate', 'solar');
+      list.push([this.ground.material as MeshStandardMaterial, 'grass']);
+      if (this.plaza) list.push([this.plaza.material as MeshStandardMaterial, 'hard']);
+      if (this.field) list.push([this.field.material as MeshStandardMaterial, 'pitch']);
+      weatherSurfaces(list, c);
+    }
     for (const f of this.floods) { this.scene.remove(f, f.target); f.dispose(); }
     this.floods = [];
-    if (!n || !this.model) return;
+    if (this.cones) { this.scene.remove(this.cones); disposeGroup(this.cones); this.cones = null; }
+    if (!c.floodOn || !this.model) return;
     const d = this.model.dim, h = Math.max(38, this.model.height + 10);
     for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
       // ohne Abnahme mit der Entfernung: das Feld und die Ränge sind gleichmäßig hell, das Umfeld bleibt dunkel
@@ -283,6 +315,12 @@ export class StadiumViewer {
       s.position.set(sx * (d.fx + this.model.depth * 0.9), h, sz * (d.fy + this.model.depth * 0.9));
       s.target.position.set(-sx * d.fx * 0.25, 0, -sz * d.fy * 0.25);
       this.scene.add(s, s.target); this.floods.push(s);
+    }
+    // in Nebel, Regen und Schnee werden die Lichtkegel sichtbar
+    const haze = Math.max(c.fog, c.rain * 0.8, c.snow * 0.7);
+    if (this.high && haze > 0.1) {
+      this.cones = lightCones(this.floods.map((f) => f.position.clone()), this.floods.map((f) => f.target.position.clone().lerp(f.position, 0.25)), haze * (n ? 1 : 0.4));
+      this.scene.add(this.cones);
     }
   }
 
@@ -338,13 +376,13 @@ export class StadiumViewer {
   /** Animationen laufen mit rund 25 Bildern je Sekunde, solange die Seite sichtbar ist und es Darsteller gibt. */
   private loop() {
     cancelAnimationFrame(this.anim);
-    if (!this.animate || !this.actors) return;
+    if (!this.animate || (!this.actors && !this.rig.animated)) return;
     let last = 0;
     const step = (now: number) => {
       this.anim = requestAnimationFrame(step);
-      if (now - last < 38 || this.drag || !this.actors) return;
+      if (now - last < 38 || this.drag) return;
       last = now;
-      this.actors.update(now / 1000);
+      this.actors?.update(now / 1000);
       this.draw(true);
     };
     this.anim = requestAnimationFrame(step);
@@ -360,8 +398,10 @@ export class StadiumViewer {
     const ty = 1.7 + ((this.model?.height ?? 10) * 0.25 - 1.7) * near;
     this.camera.position.set(this.px + Math.sin(this.az) * Math.cos(this.el) * dist, Math.max(1.7, ty + Math.sin(this.el) * dist), this.pz + Math.cos(this.az) * Math.cos(this.el) * dist);
     this.camera.lookAt(this.px, ty, this.pz);
-    // Dunst beginnt hinter dem Stadion und schluckt den Rand der Landschaft
-    this.fog.near = dist + r * 2.2; this.fog.far = dist + r * 9;
+    // Dunst beginnt hinter dem Stadion und schluckt den Rand der Landschaft (bei Nebel und Niederschlag näher)
+    [this.fog.near, this.fog.far] = fogRange(this.cond, dist, r);
+    this.camera.updateMatrixWorld();
+    this.rig.update(performance.now() / 1000, this.camera, (this.canvas.height || 900) / 2);
   }
   private draw(fast = false) {
     this.place();
@@ -516,7 +556,7 @@ export class StadiumViewer {
     if (this.field) { this.field.geometry.dispose(); const m = this.field.material as MeshStandardMaterial; m.map?.dispose(); m.dispose(); }
     if (this.plaza) { this.plaza.geometry.dispose(); (this.plaza.material as MeshStandardMaterial).dispose(); }
     this.ground.geometry.dispose(); (this.ground.material as MeshStandardMaterial).dispose();
-    this.surfaces.dispose(); this.skies.day.dispose(); this.skies.night.dispose(); this.scene.environment?.dispose();
+    this.surfaces.dispose(); this.rig.dispose(); if (this.cones) disposeGroup(this.cones); this.scene.environment?.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
   }
