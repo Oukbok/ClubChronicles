@@ -394,5 +394,32 @@ ok(maxEuro <= seated + hosp && maxLiga > seated, `Europapokal max. ${maxEuro} �
   eq(stadiumStyle(st).epoch <= 1, true, 'vorherrschender Stil');
   eq([epochYear(3, st, 2024), epochYear(0, st, 2024), epochYear(1, st, 2024)], [2024, 1962, 1988], 'Jahr einer Epoche');
 }
+// Baustellen (engine/stadiumSites.ts) und Angebote für das Ausweichstadion (game/stadiumBuild.ts)
+{
+  const { siteView } = await import('../src/engine/stadiumSites');
+  const { awayVenues, awayVenue } = await import('../src/game/stadiumBuild');
+  const bad = (m: string) => { console.error('FEHLER Baustelle: ' + m); fails++; };
+  const T = [{ seat: 'steh', rows: 16 }];
+  const ids = ['main_n', 'main_m', 'main_s', 'opp_n', 'opp_m', 'opp_s', 'north_w', 'north_e', 'south_w', 'south_e', 'curve_nw', 'curve_ne', 'curve_sw', 'curve_se'];
+  const bl = ids.map((id) => ({ id, tiers: T, roof: 'none', vip: false, lounges: 0 })) as never as import('../src/types').StadiumBlock[];
+  const tg = (id: string) => ({ ...bl.find((b) => b.id === id)!, tiers: [{ seat: 'steh', rows: 26 }] }) as never as import('../src/types').StadiumBlock;
+  const proj = (o: object) => ({ blockId: 'north_w', target: tg('north_w'), more: [tg('north_e'), tg('opp_m')], startDate: '1980-01-01', finishDate: '1981-01-01', cost: 1, financing: 'cash', capacityLoss: 0, ...o }) as never;
+  if (Object.keys(siteView(bl, undefined, '1980-06-01').sites).length) bad('ohne Projekt keine Baustelle');
+  const par = siteView(bl, proj({ mode: 'parallel' }), '1980-07-01');
+  if (Object.keys(par.sites).sort().join() !== 'north_e,north_w,opp_m' || par.sites.north_w!.kind !== 'scaffold' || Math.abs(par.sites.north_w!.progress - 0.5) > 0.02) bad('alles gleichzeitig: Gerüst an allen Blöcken, Fortschritt nach Datum');
+  if (siteView(bl, proj({ mode: 'away' }), '1980-07-01').sites.opp_m!.kind !== 'rising') bad('Abriss: Rohbau');
+  const stg = siteView(bl, proj({ mode: 'stages', stages: [{ ids: ['north_w', 'north_e'], finish: '1980-07-01', done: true }, { ids: ['opp_m'], finish: '1981-01-01' }] }), '1980-10-01');
+  if (Object.keys(stg.sites).join() !== 'opp_m' || Math.abs(stg.sites.opp_m!.progress - 0.5) > 0.02) bad('Etappen: nur die laufende Etappe ist Baustelle');
+  const all14 = proj({ rebuild: true, target: tg('main_n'), more: ids.slice(1).map(tg) });
+  const rb1 = siteView(bl, all14, '1980-04-01'), rb2 = siteView(bl, all14, '1980-10-01');
+  if (!rb1.sites.north_w || rb1.sites.main_m || rb1.blocks.find((b) => b.id === 'north_w')!.tiers[0].rows !== 16) bad('Neubau, erste Hälfte');
+  if (rb2.sites.north_w || !rb2.sites.main_m || rb2.blocks.find((b) => b.id === 'north_w')!.tiers[0].rows !== 26) bad('Neubau, zweite Hälfte: die erste steht schon neu da');
+  if (Object.keys(siteView(bl, proj({ target: bl[0], more: undefined, blockId: 'main_n' }), '1980-07-01').sites).length) bad('nur Ausstattung: keine Baustelle');
+  const g2 = g;
+  const vs = awayVenues(g2);
+  if (vs.length < 2 || !vs.some((v) => v.kind === 'city') || new Set(vs.map((v) => v.id)).size !== vs.length) bad('Ausweichstadion: mindestens zwei verschiedene Angebote, darunter das städtische Stadion');
+  if (vs.some((v) => v.capacity < 6000 || v.rentBase <= 0 || !v.name)) bad('Ausweichstadion: Angebot unvollständig');
+  if (awayVenue(g2).id !== vs[0].id || awayVenue(g2, vs[vs.length - 1].id).id !== vs[vs.length - 1].id || awayVenue(g2, 'gibt-es-nicht').id !== vs[0].id) bad('Ausweichstadion: Wahl');
+}
 console.log(fails ? `\n${fails} Fehler` : '\nAlle Stadion-Tests bestanden.');
 process.exit(fails ? 1 : 0);

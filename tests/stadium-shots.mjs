@@ -97,6 +97,18 @@ if (spl0 && spl1 && (Math.abs(spl0.height - spl1.height) > 1 || Math.abs(spl0.wi
 const over = await page.evaluate(() => { const e = document.querySelector('.spl-scroll'); return e && e.scrollWidth > e.clientWidth + 1 ? `${e.scrollWidth} > ${e.clientWidth}` : ''; });
 if (over) errors.push(`Entwurfs-Box: Inhalt läuft seitlich über (${over})`);
 await page.screenshot({ path: `${outDir}/${tag}_5_planung_summe.png` });
+// Bauablauf „Abriss & Ausweichstadion“: mehrere Angebote mit Bild, eines wählen, zurück zu „In Etappen“
+{
+  await page.locator('.spl-modes button:has-text("Ausweichstadion")').click(); await page.waitForTimeout(400);
+  const nv = await page.locator('.spl-venues button').count();
+  if (nv < 2) errors.push(`Ausweichstadion: nur ${nv} Angebot(e)`);
+  await page.locator('.spl-venues button').last().click();
+  await page.waitForSelector('.spl-venues img', { timeout: 15000 }).catch(() => errors.push('Ausweichstadion: kein Bild'));
+  if (!(await page.locator('.spl-venues button.on').count())) errors.push('Ausweichstadion: Wahl wird nicht markiert');
+  await page.locator('.spl-venues').scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
+  await page.screenshot({ path: `${outDir}/${tag}_5a_ausweichstadion.png` });
+  await page.locator('.spl-modes button:has-text("In Etappen")').click(); await page.waitForTimeout(300);
+}
 await page.locator('.spl-scroll').evaluate((e) => { e.scrollTop = e.scrollHeight; }); await page.waitForTimeout(150);
 await page.screenshot({ path: `${outDir}/${tag}_6_planung_pruefung.png` });
 // Planung schließen und wieder öffnen: Entwurf bleibt

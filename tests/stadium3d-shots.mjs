@@ -44,6 +44,13 @@ for (const line of 'ABCDE') for (let ep = 0; ep < 5; ep++) {
   const png = await page.screenshot({ path: `${outDir}/style_${key}.png` });
   if (png.length < 40000) errors.push(`Stil ${key}: Bild wirkt leer`);
 }
+// Baustellen in drei Bauständen
+for (const [tag, p] of [['a', 0.1], ['b', 0.5], ['c', 0.9]]) {
+  if (only && only !== 'sites') continue;
+  const frames = await page.evaluate((x) => window.showSite(x), p).catch((e) => { errors.push(`Baustelle: ${e.message}`); return 0; });
+  if (!frames) errors.push('Baustelle: kein Bild gezeichnet');
+  await page.screenshot({ path: `${outDir}/site_${tag}.png` });
+}
 // Anklicken: Jeder Block und jeder Platz hat einen sichtbaren Punkt, an dem er getroffen wird (auch leere Bauplätze)
 if (!only) {
   await page.evaluate(() => window.show('boxes', 0.5, 0.75, 2.6));

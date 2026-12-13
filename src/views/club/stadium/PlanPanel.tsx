@@ -12,9 +12,10 @@
 import { useState } from 'react';
 import { BLOCK_NAME } from '../../../engine/stadiumBlocks';
 import { SEAT_CATS } from '../../../data/seatingCatalog';
-import { yearOf } from '../../../engine/economy';
+import { economyScale, yearOf } from '../../../engine/economy';
 import type { StadiumExtras } from '../../../engine/stadiumExtras';
-import { BUILD_MODES, startStadiumBuild, type BuildMode } from '../../../game/stadiumBuild';
+import { BUILD_MODES, awayVenues, startStadiumBuild, type BuildMode } from '../../../game/stadiumBuild';
+import { VenueStill } from './VenueStill';
 import { nominalCost } from '../../../game/stadiumGame';
 import type { Game } from '../../../game/state';
 import type { BlockId, StadiumBlock } from '../../../types';
@@ -44,16 +45,17 @@ export function PlanPanel({ g, blocks, applied, plan, selected, extras, curExtra
   const [fin, setFin] = useState<PlanFin>('cash');
   const [confirm, setConfirm] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const s0 = summarize(g, blocks, plan, fin, extras, mode);
+  const [awayId, setAwayId] = useState<string | undefined>(undefined);
+  const s0 = summarize(g, blocks, plan, fin, extras, mode, awayId);
   const canCash = club.finances.balance >= s0.cost;
   const f: PlanFin = fin === 'cash' && !canCash ? 10 : fin; // Konto reicht nicht → Kredit vorwählen
-  const s = f === fin ? s0 : summarize(g, blocks, plan, f, extras, mode);
+  const s = f === fin ? s0 : summarize(g, blocks, plan, f, extras, mode, awayId);
   const n = s.targets.length;
   const any = s.build.changed;
   const pick = (v: PlanFin) => { setFin(v); setConfirm(false); setMsg(null); };
   const build = () => {
     if (!confirm) { setConfirm(true); return; }
-    const r = startStadiumBuild(g, s.targets, extras, mode, f === 'cash' ? 'cash' : 'loan', f === 'cash' ? 0 : f);
+    const r = startStadiumBuild(g, s.targets, extras, mode, f === 'cash' ? 'cash' : 'loan', f === 'cash' ? 0 : f, awayId);
     setConfirm(false);
     if (r.ok) onBuilt(r.text); else setMsg(r.text);
   };
@@ -131,6 +133,14 @@ export function PlanPanel({ g, blocks, applied, plan, selected, extras, curExtra
               <button key={m.id} className={mode === m.id ? 'on' : ''} onClick={() => { setMode(m.id); setConfirm(false); }}><b>{m.name}</b><small>{m.text}</small></button>
             ))}
           </div>
+          {mode === 'away' && <div className="spl-venues" role="radiogroup" aria-label="Ausweichstadion">
+            {awayVenues(g).map((v) => (
+              <button key={v.id} className={(awayId ?? awayVenues(g)[0].id) === v.id ? 'on' : ''} onClick={() => { setAwayId(v.id); setConfirm(false); }}>
+                <VenueStill venue={v} year={year} />
+                <span><b translate="no">{v.name}</b><small>{n0(v.capacity)} Plätze · Miete {fmtDM(Math.round(v.rentBase * economyScale(year)))} je Monat</small><small>{v.text}</small></span>
+              </button>
+            ))}
+          </div>}
           <div className="spl-kv">
             <span>{mode === 'away' ? 'Ausweichstadion' : mode === 'stages' ? 'Gesperrt je Etappe' : 'Gesperrt'}</span>
             <b>{!any ? '–' : mode === 'away' && s.build.away ? s.build.away.name : `bis ${n0(s.loss)} Plätze`}</b>

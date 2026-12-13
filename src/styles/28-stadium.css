@@ -284,6 +284,13 @@
 .spl-modes button { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 8px 10px; border-radius: var(--r-l); border: 1px solid var(--border); background: transparent; cursor: pointer; text-align: left; min-height: 104px; }
 .spl-modes button b { font-size: var(--fs-s); color: var(--text); }
 .spl-modes button small { font-size: var(--fs-xs); color: var(--text-3); line-height: 1.35; }
+.spl-venues { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.spl-venues button { display: grid; grid-template-columns: 112px 1fr; gap: 10px; align-items: center; padding: 6px; border-radius: var(--r-l); border: 1px solid var(--border); background: transparent; cursor: pointer; text-align: left; }
+.spl-venues button.on { border-color: var(--navy, var(--text)); box-shadow: inset 0 0 0 1px var(--navy, var(--text)); background: var(--panel); }
+.spl-venues button span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.spl-venues button b { font-size: var(--fs-s); color: var(--text); }
+.spl-venues button small { font-size: var(--fs-xs); color: var(--text-3); line-height: 1.35; }
+.spl-venue-img { width: 112px; height: 63px; border-radius: var(--r-s, 4px); background: var(--panel-2, var(--panel)); object-fit: cover; display: block; }
 .spl-modes button.on { border-color: var(--navy, var(--text)); box-shadow: inset 0 0 0 1px var(--navy, var(--text)); background: var(--panel); }
 .spl .bc-build { min-width: 300px; }
 

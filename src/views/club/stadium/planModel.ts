@@ -91,7 +91,7 @@ export interface PlanSummary {
   blocker: string | null;
 }
 
-export function summarize(g: Game, blocks: StadiumBlock[], plan: PlanMap, fin: PlanFin, extras: StadiumExtras | null = null, mode: BuildMode = 'stages'): PlanSummary {
+export function summarize(g: Game, blocks: StadiumBlock[], plan: PlanMap, fin: PlanFin, extras: StadiumExtras | null = null, mode: BuildMode = 'stages', awayId?: string): PlanSummary {
   const club = g.clubs[g.managedClubId];
   const st = club.stadium;
   const today = g.calendar.currentDate;
@@ -100,7 +100,7 @@ export function summarize(g: Game, blocks: StadiumBlock[], plan: PlanMap, fin: P
   const planned = applyPlan(blocks, plan);
   const curX = extrasOf(club, year);
   const xAfter = extras ?? curX;
-  const bp = buildPlanFor(g, targets, extras, mode);
+  const bp = buildPlanFor(g, targets, extras, mode, awayId);
   const rows = targets.map((t) => { const one = groupPlanFor(g, [t], { part: true }); return { t, add: one.plan.addCapacity, cost: one.cost, months: one.plan.months, bad: !one.plan.ok }; });
   const capsOf = (bl: StadiumBlock[]) => blockCaps(bl).caps as Required<SeatNums>;
   const withSt = (bl: StadiumBlock[], x: StadiumExtras) => ({ ...club, stadium: { ...st, blocks: bl, capacity: blocksCapacity(bl), extras: x } } as Club);

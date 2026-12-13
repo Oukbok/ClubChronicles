@@ -1088,7 +1088,7 @@ export const INFO_TEXTS = {
   },
   stadionBauablauf: {
     title: 'Bauablauf',
-    text: 'In Etappen: eine Seite nach der anderen, nur die laufende Etappe ist gesperrt – am längsten, 4 % teurer. Abriss & Ausweichstadion: alles auf einmal, Heimspiele im Ausweichstadion der Region (weniger Plätze, Miete je Monat, Fans murren) – am schnellsten, 8 % günstiger. Alles gleichzeitig: je Block die Hälfte gesperrt.',
+    text: 'In Etappen: eine Seite nach der anderen, nur die laufende Etappe ist gesperrt – am längsten, 4 % teurer. Abriss & Ausweichstadion: alles auf einmal, Heimspiele in einem Ausweichstadion, das du aus mehreren Angeboten wählst (städtisches Stadion, Nachbarverein, Partnerverein – verschieden viele Plätze, verschiedene Miete je Monat, Fans murren) – am schnellsten, 8 % günstiger. Alles gleichzeitig: je Block die Hälfte gesperrt.',
     wiki: 'stadium-blocks',
   },
   stadionKomfort: {

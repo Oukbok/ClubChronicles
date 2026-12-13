@@ -993,7 +993,7 @@ export interface BlockProject {
   /** Etappen: Blöcke und Fertigstellung je Etappe (die erste offene ist gesperrt). */
   stages?: { ids: BlockId[]; finish: string; done?: boolean }[];
   /** Ausweichstadion: Name und Plätze während der Bauzeit. */
-  away?: { name: string; capacity: number };
+  away?: { name: string; capacity: number; /** Miete je Monat in 1975-Basis (fehlt = alte Formel) und Art des Angebots. */ rentBase?: number; kind?: 'city' | 'neighbour' | 'partner' };
 }
 
 /** Kredit eines Vereins (Beträge nominal). */

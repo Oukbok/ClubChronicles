@@ -65,6 +65,24 @@ w.showStyle = (key: string, az = 0.6, el = 0.5, zoom = 2.3) => {
   viewer.still();
   return Number(cv.dataset.frames);
 };
+// Baustellen: Gerüst an der Gegengerade, Nordseite abgeräumt und im Rohbau (Fortschritt 0–1)
+w.showSite = (progress: number, az = 2.3, el = 0.55, zoom = 2.4) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990 });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom;
+  viewer.resize();
+  const base = SAMPLES.boxes;
+  const by = (id: string) => base.blocks.find((b) => b.id === id)!;
+  const grow = (id: string) => ({ ...by(id), tiers: [{ seat: 'schale' as const, rows: 26 }, { seat: 'schale' as const, rows: 26 }], roof: 'full' as const });
+  const sites = Object.fromEntries([
+    ...['opp_n', 'opp_m', 'opp_s'].map((id) => [id, { kind: 'scaffold', progress, target: by(id) }]),
+    ...['north_w', 'north_e', 'curve_nw', 'curve_ne'].map((id) => [id, { kind: 'rising', progress, target: grow(id) }]),
+  ]);
+  viewer.set({ blocks: base.blocks, primary: base.primary, sites: sites as never, styles: Object.fromEntries(base.blocks.map((b) => [b.id, 'C1'])), equipment: { ads: 'druck' } });
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
 w.screenOf = (t: { block?: string; venue?: string }) => viewer?.screenOf(t as never) ?? null;
 w.pick = (x: number, y: number) => viewer?.pick(x, y) ?? null;
 w.still = (name: string) => stadiumStill(SAMPLES[name], 640, 360).length;
