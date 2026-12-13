@@ -77,7 +77,7 @@ export const LEGENDS_I: LegendDef[] = [
   S('allisonade', 'Daniel', 'Allfield', '1996-04-11', 'ENG', 'OM', '', 'R', 'kuenstler', 3, 188, 'ku', 'westafrika'),
   S('brandtner', 'Jonas', 'Brastätter', '1996-05-02', 'GER', 'OM', 'LA', 'R', 'kuenstler', 3, 185),
   S('comanceau', 'Kevin', 'Comier', '1996-06-13', 'FRA', 'LA', 'RA', 'R', 'dribbler', 3.5, 180, 'i', 'westafrika'),
-  S('kimsung', 'Min-jun', 'Kimsung', '1996-11-15', 'KOR', 'IV', '', 'R', 'vorstopper', 3, 190),
+  S('kimsung', 'Min-jun', 'Kares', '1996-11-15', 'KOR', 'IV', '', 'R', 'vorstopper', 3, 190),
   S('zinchuk', 'Oleh', 'Zinchuk', '1996-12-15', 'UKR', 'LV', 'ZM', 'L', 'aussen', 3, 175),
   S('ndidiama', 'Wilson', 'Ndimba', '1996-12-16', 'NGA', 'DM', '', 'R', 'abraeumer', 3, 183),
   // --- 1997 ---

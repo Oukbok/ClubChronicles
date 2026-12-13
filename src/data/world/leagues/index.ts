@@ -72,6 +72,15 @@ setCtClubFallback((id) => {
   return out;
 });
 
+/** Städteverein einer Liga ohne Weltdaten (`w_ct_<land>_t_<stadt>`), auch in Europa (dort ohne Kontinentaldaten;
+ *  Editor: Laufbahnen der echten Kader 2022–2026). undefined = unbekannt. */
+export function leagueTownClub(id: string): { def: LeagueDef; club: CtClub } | undefined {
+  const m = /^w_ct_([a-z0-9]+)_(t_[a-z0-9]+)$/.exec(id);
+  const def = m ? LEAGUE_BY_CC[m[1]] : undefined;
+  const club = def && leagueClubsOf(def).find((cl) => cl.key === m![2]);
+  return club ? { def: def!, club } : undefined;
+}
+
 const inSpan = (spans: [number, number][] | undefined, y: number) => !spans || spans.some(([a, b]) => y >= a && y <= b);
 
 /** Spielbetrieb der Liga im Jahr (Saison-Startjahr). */

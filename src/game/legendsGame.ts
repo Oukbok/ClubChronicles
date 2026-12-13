@@ -39,7 +39,7 @@ import { academyLevelOf } from '../engine/youthAcademy';
 import { refreshOverall, applyOverallChange } from '../engine/development';
 import { closedForForeigners, eastClosed, OVERSEAS_DEFAULT, OVERSEAS_LINKS, overseasAge, worldKeyOf } from '../data/starRules';
 import { genCenturyCount, genCount, genDef, replaceDef } from './starGen';
-import { pickW, placePro, placeYouth, proWeightOf, starCands, youthWeightOf, type StarCand } from './starPlace';
+import { beginStartPlacement, endStartPlacement, pickW, placePro, placeYouth, proWeightOf, starCands, youthWeightOf, type StarCand } from './starPlace';
 import { bumpStars, starRev } from './starIds';
 import { setWorldPlayerDecorator, setWorldPlayerHooks, setWorldStarIds, WP_FIELD as W, type WP } from './worldPool';
 import { setStarYouthCheck, setWorldYouthValues, worldYouthEntry } from './worldYouth';
@@ -124,6 +124,16 @@ function cache(g: Game) {
   return idCache;
 }
 const hasOwn = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
+/** Eintrag in `done` hinzugekommen: Zähler hochzählen und einen gültigen Zwischenspeicher fortschreiben statt neu aufbauen
+ *  (Leistung 12/2026: beim Spielstart mit ≈ 40 000 Kaderspielern sonst einmal je Eintrag alle Schlüssel). */
+function noteAdded(g: Game, k: string, v: string): void {
+  const c = idCache;
+  const fresh = !!c && c.g === g && c.d === g.legends2?.done && c.rev === starRev(g);
+  bumpStars(g);
+  if (!fresh) return;
+  c!.rev = starRev(g);
+  if (v !== '-' && v !== '~') { c!.set.add(v); c!.key.set(v, k); }
+}
 /** Spieler-IDs aller erschienenen Starspieler. */
 export function legendIds(g: Game): Set<string> { return cache(g).set; }
 /** Eintrag eines Spielers (undefined = kein Starspieler). */
@@ -310,10 +320,16 @@ function spawnDue(g: Game, date: string, start: boolean): void {
     if (def.squad && v === '-') return; // Kaderspieler ohne Platz beim Start: nichts speichern (kommt nie wieder)
     const added = !hasOwn(st.done, key);
     st.done[key] = v;
-    if (added) bumpStars(g); // Eintrag hinzugekommen (Zwischenspeicher der Kennungen, `cache`)
+    if (added) noteAdded(g, key, v); // Eintrag hinzugekommen (Zwischenspeicher der Kennungen, `cache`)
     if (v !== '-' && v !== '~' && def.gamePot != null) (st.gen ??= {})[key] = [isCentury(def) ? 2 : 1, def.gamePot, Math.round(def.maturity * 100), Number(def.birth.slice(0, 4))];
   };
   const amount = starAmountOf(g);
+  if (start) beginStartPlacement(g, Number(date.slice(0, 4)));
+  try { spawnAll(g, st, start, year, amount, run); } finally { if (start) endStartPlacement(); }
+  bumpStars(g);
+}
+
+function spawnAll(g: Game, st: NonNullable<Game['legends2']>, start: boolean, year: number, amount: ReturnType<typeof starAmountOf>, run: (key: string, def: LegendDef) => void): void {
   for (const def of LEGENDS) {
     if (def.squad && !start) continue;
     // Weniger Starspieler gewählt (game/starAmount.ts): an ihre Stelle tritt ein erzeugter Star gleicher Stärke.
@@ -323,7 +339,6 @@ function spawnDue(g: Game, date: string, start: boolean): void {
   }
   for (const key of Object.keys(st.done)) if (st.done[key] === '~' && !legendById(key) && !key.startsWith(REPL_PREFIX)) { const def = defOfKey(g, key); if (def) run(key, def); }
   for (const key of genKeys(g, year, start)) if (!st.done[key]) run(key, defOfKey(g, key)!);
-  bumpStars(g);
 }
 
 /**

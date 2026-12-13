@@ -4,6 +4,7 @@
 import { BUILTIN_LEGENDS } from '../src/data/legends';
 import { REAL_SQUAD_CLUBS, REAL_SQUAD_ERA_IDS } from '../src/data/legends/squads/realClubs';
 import { SQUAD_HIST_LINES } from '../src/data/legends/squads/hist';
+import { SQUAD_EU_PATCH_LINES } from '../src/data/legends/squads/europePatch';
 import { createNewGame } from '../src/game/newGame';
 import { legendIds } from '../src/game/legendsGame';
 import { startStation } from '../src/game/legendCareer';
@@ -18,8 +19,10 @@ const HIST = new Set(SQUAD_HIST_LINES.map((l) => l.slice(0, l.indexOf(';'))));
 const defs = BUILTIN_LEGENDS.filter((l) => HIST.has(l.id));
 if (defs.length !== HIST.size) fail(`${HIST.size - defs.length} Zeilen der echten Kader fehlen in der Starspieler-Liste`);
 else ok(`${defs.length} Spieler aus den echten Kadern 1975–2021 im Datensatz`);
-const bad = defs.filter((d) => !d.career?.length || !d.ratings || Object.keys(d.ratings).some((y) => Number(y) < 1975 || Number(y) > 2021));
-if (bad.length) fail(`${bad.length} ohne Laufbahn oder mit Stärke außerhalb 1975–2021, z. B. ${bad[0].id}`); else ok('Laufbahn und Stärke je Saison vorhanden');
+// Ab 2022 dürfen Saisonstärken aus den echten Kadern Europas stammen (europePatch.ts, Wunsch Pascal 12.12.2026).
+const EU = new Set(SQUAD_EU_PATCH_LINES.map((l) => l.slice(0, l.indexOf(';'))));
+const bad = defs.filter((d) => !d.career?.length || !d.ratings || Object.keys(d.ratings).some((y) => Number(y) < 1975 || (Number(y) > 2021 && !EU.has(d.id))));
+if (bad.length) fail(`${bad.length} ohne Laufbahn oder mit Stärke außerhalb 1975–2021 (ab 2022 nur aus den Kadern Europas), z. B. ${bad[0].id}`); else ok('Laufbahn und Stärke je Saison vorhanden');
 
 const ALL = [...REAL_SQUAD_CLUBS, ...Object.keys(REAL_SQUAD_ERA_IDS)];
 const opts = (y: number) => ({ managedClubId: 'fra', startYear: y, manager: { name: 'T', nationality: 'GER', birthYear: 1950, style: 'balanced', background: 'newcomer' }, difficulty: 'normal', realisticSquads: true, injuriesEnabled: true, speedMs: 0, legends: true } as any);

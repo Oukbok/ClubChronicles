@@ -25,7 +25,7 @@ export const LEGENDS_J: LegendDef[] = [
   S('goesinho', 'Rodriguinho', 'Goinho', '2001-01-09', 'BRA', 'RA', 'LA', 'R', 'dribbler', 3.5, 174),
   S('fernandino', 'Elías', 'Fernándino', '2001-01-17', 'ARG', 'ZM', '', 'R', 'regisseur', 3.5, 178),
   S('kvaratsava', 'Kakha', 'Kvaratsava', '2001-02-12', 'GEO', 'LA', '', 'R', 'dribbler', 4, 183),
-  S('leeson', 'Kang-min', 'Leeson', '2001-02-19', 'KOR', 'OM', 'RA', 'L', 'kuenstler', 3, 173),
+  S('leeson', 'Kang-min', 'Leqvist', '2001-02-19', 'KOR', 'OM', 'RA', 'L', 'kuenstler', 3, 173),
   S('salinguet', 'Wilfried', 'Salinguet', '2001-03-24', 'FRA', 'IV', '', 'R', 'vorstopper', 3.5, 192, '', 'westafrika'),
   S('kubotani', 'Takehiro', 'Kubani', '2001-06-04', 'JPN', 'RA', 'OM', 'L', 'dribbler', 3, 173),
   S('ramosinho', 'Gustavo', 'Ramelo', '2001-06-20', 'POR', 'MS', '', 'R', 'torjaeger', 3, 185),

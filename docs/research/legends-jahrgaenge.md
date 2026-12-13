@@ -387,7 +387,7 @@ einzelne Tage können abweichen; für das Spiel zählt vor allem das Jahr).
 | allisonade | Dele Alli | Daniel Allfield | 1996-04-11 | ENG | OM | 3 |
 | brandtner | Julian Brandt | Jonas Brastätter | 1996-05-02 | GER | OM | 3 |
 | comanceau | Kingsley Coman | Kevin Comier | 1996-06-13 | FRA | LA | 3,5 |
-| kimsung | Kim Min-jae | Min-jun Kimsung | 1996-11-15 | KOR | IV | 3 |
+| kimsung | Kim Min-jae | Min-jun Kares | 1996-11-15 | KOR | IV | 3 |
 | zinchuk | Oleksandr Zinchenko | Oleh Zinchuk | 1996-12-15 | UKR | LV | 3 |
 | ndidiama | Wilfred Ndidi | Wilson Ndimba | 1996-12-16 | NGA | DM | 3 |
 | diazgranados | Luis Díaz | Luciano Díales | 1997-01-13 | COL | LA | 3,5 |
@@ -441,7 +441,7 @@ einzelne Tage können abweichen; für das Spiel zählt vor allem das Jahr).
 | goesinho | Rodrygo Goes | Rodriguinho Goinho | 2001-01-09 | BRA | RA | 3,5 |
 | fernandino | Enzo Fernández | Elías Fernándino | 2001-01-17 | ARG | ZM | 3,5 |
 | kvaratsava | Khvicha Kvaratskhelia | Kakha Kvaratsava | 2001-02-12 | GEO | LA | 4 |
-| leeson | Lee Kang-in | Kang-min Leeson | 2001-02-19 | KOR | OM | 3 |
+| leeson | Lee Kang-in | Kang-min Leqvist | 2001-02-19 | KOR | OM | 3 |
 | salinguet | William Saliba | Wilfried Salinguet | 2001-03-24 | FRA | IV | 3,5 |
 | kubotani | Takefusa Kubo | Takehiro Kubani | 2001-06-04 | JPN | RA | 3 |
 | ramosinho | Gonçalo Ramos | Gustavo Ramelo | 2001-06-20 | POR | MS | 3 |
