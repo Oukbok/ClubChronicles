@@ -159,7 +159,8 @@
     "test:realsquads": "node scripts/run-ts.mjs tests/real-squads-test.ts",
     "test:crests": "node scripts/run-ts.mjs tests/ai-crests-test.ts",
     "test:clubphotos": "node scripts/run-ts.mjs tests/club-photos-test.ts",
-    "prepare": "node scripts/install-hooks.mjs"
+    "prepare": "node scripts/install-hooks.mjs",
+    "test:weather3d": "node scripts/run-ts.mjs tests/weather3d-test.ts"
   },
   "dependencies": {
     "fflate": "^0.8.2",

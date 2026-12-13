@@ -188,3 +188,21 @@ Sieben Modelle liegen als kleine GLB-Dateien in `images/stadium3d/models/` (im S
 - Linke Maustaste gedrückt verschiebt den Blickpunkt, rechte Maustaste (oder Umschalt + Ziehen) dreht, das Mausrad zoomt.
 - Der Zoom reicht bis ins Stadion (`ZOOM_IN` in `viewer.ts`, rund 12 m Abstand): nah herangezoomt sinkt der Blickpunkt auf Augenhöhe, der Höhenwinkel geht bis fast waagerecht. Das gilt auch im Planer, das Modell zeigt dort den Entwurf.
 - Bilder: `node tests/stadium3d-shots.mjs test-output/stadium3d innen`.
+
+## Wetter und Tageszeit (12/2026, `src/weather3d/`)
+Gemeinsamer Baustein für alle 3D-Szenen (Stadion, 3D-Torszene), ohne Abhängigkeit vom Stadion.
+- `conditions.ts` – reine Rechnung: `sceneConditions({ weather, date, time, minute, lat, lon, floodlight, heated, seed })` → Phase
+  (Tag/Dämmerung/Nacht), Sonnenhöhe und -richtung (Näherung mit Deklination, Zeitgleichung, MEZ/Sommerzeit ab 1980), Bewölkung,
+  Regen, Schnee, Nebel, Wind, Nässe, Schneedecke (Feld nur ohne Rasenheizung), Temperatur (Atemwolken unter 7 °C), Flutlicht an.
+  Wetter = `Weather` der Match-Engine, also dasselbe wie in der Vorschau. `CLEAR_DAY`/`CLEAR_NIGHT` = bisheriger Tag/Abend.
+- `rig.ts` – `WeatherRig` (Gruppe in die Szene hängen, `set(cond)`, vor jedem Bild `update(t, camera, halbeBildhöhe, figuren)`),
+  `lightingOf(cond)` (Sonnenfarbe/-stärke, Schattenstärke, Fülllicht, Dunstfarbe), `fogRange`, `compass` (Nord = −x, Ost = −z;
+  andere Szenen drehen mit `northAngle`). Teile: `sky.ts` (Kuppel mit Wolken im Shader), `precip.ts` (Regen als Striche, Schnee als
+  Punkte in einem Kasten vor der Kamera, Lage rechnet der Shader), `surfaces.ts` (Nässe/Schnee auf Materialien, umkehrbar;
+  Schneedecke des Felds mit freien Linien; Lichtkegel), `breath.ts` (Atemwolken an Mundpositionen, für Nahaufnahmen).
+- Stadion: `StadiumViewer.setConditions(cond | null)` (`setNight` bleibt als Kurzform). Animiert wird nur bei Regen/Schnee und mit
+  Animationen an; niedrige Stufe: weniger Teilchen, Niederschlag steht still, keine Lichtkegel/Atemwolken.
+- Spiel: `views/club/stadium/matchWeather.ts` (nächstes Heimspiel: Wetter `forecastWeather`, Anstoß `kickoffOf`, Lage `cityGeo`,
+  Flutlicht-Modul, `hasHeating`), Auswahl `WeatherPick.tsx` in der Leiste (nur mit „Spieltag“).
+- Tests: `npm run test:weather3d` (Sonnenstand, Phasen, Flutlicht, Schnee/Heizung), Bilder `node tests/stadium3d-shots.mjs [ordner] weather`,
+  im Spiel `node tests/stadium-shots.mjs` (Schritt 9b/9c).

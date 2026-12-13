@@ -15,6 +15,7 @@ import type { BlockSite } from '../../../engine/stadiumSites';
 import type { CrowdInput } from '../../../stadium3d/crowd';
 import type { PlotView } from '../../../stadium3d/neighbourhood';
 import type { EquipmentInput } from '../../../stadium3d/equipment';
+import type { SceneConditions } from '../../../weather3d/conditions';
 
 interface Pt { clientX: number; clientY: number }
 interface Props {
@@ -27,8 +28,8 @@ interface Props {
   land?: number;
   /** Gelände-Karte: Grundstücke der Nachbarschaft (stadium3d/neighbourhood.ts). */
   plots?: PlotView[];
-  /** Spieltagsansicht: Zuschauer nach Auslastung; `night` = Abendspiel unter Flutlicht. */
-  crowd?: CrowdInput; night?: boolean;
+  /** Spieltagsansicht: Zuschauer nach Auslastung; Wetter und Tageszeit (weather3d/conditions.ts), fehlt = klarer Nachmittag. */
+  crowd?: CrowdInput; weather?: SceneConditions | null;
   /** Baustellen des laufenden Umbaus (engine/stadiumSites.ts). */
   sites?: Partial<Record<BlockId, BlockSite>>;
   venues?: Venue[]; venueActive?: (v: Venue) => boolean; selectedVenue?: string | null;
@@ -84,7 +85,7 @@ export function Stadium3D(p: Props) {
       viewer.current = v;
       (cv as unknown as { stadium: StadiumViewer }).stadium = v; // für Tests: screenOf()
       v.resize();
-      v.setNight(!!props.current.night);
+      v.setConditions(props.current.weather ?? null);
       v.set(input());
       v.setMarks(marks);
       ro = new ResizeObserver(() => v.resize());
@@ -98,7 +99,9 @@ export function Stadium3D(p: Props) {
   useEffect(() => { viewer.current?.set(input()); }, [key]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { viewer.current?.setMarks(marks); }, [marksKey]);
-  useEffect(() => { viewer.current?.setNight(!!p.night); }, [p.night]);
+  const wxKey = JSON.stringify(p.weather ?? null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { viewer.current?.setConditions(p.weather ?? null); }, [wxKey]);
   // Neue Beschriftungen (Hover, Auswahl) brauchen ein Bild, damit sie ihre Lage bekommen
   useEffect(() => { viewer.current?.render(); }, [hover, p.selected, p.selectedVenue, marksKey, key]);
 
