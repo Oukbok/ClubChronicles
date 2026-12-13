@@ -513,7 +513,7 @@ export default function PlayerAvatar(props: Props) {
   const primary = club?.colors.primary;
   const prio = priority ? { fetchpriority: 'high' } as Record<string, string> : undefined;
   return (
-    <span className={`pa-photo${loaded ? ' loaded' : ''}${img.key === OWN_PORTRAIT_KEY ? ' own' : ''}${className ? ` ${className}` : ''}`}
+    <span className={`pa-photo${loaded ? ' loaded' : ''}${img.key === OWN_PORTRAIT_KEY ? ' own' : img.src.includes('/faces/staff/') ? ' staff' : ''}${className ? ` ${className}` : ''}`}
       data-pid={player.id || undefined} data-face={img.key}
       style={{ width: px }}
       role="img" aria-label={`Porträt ${player.fullName}`}>
