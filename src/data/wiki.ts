@@ -3756,10 +3756,10 @@ Im Alter: Hat ein Führungsspieler **10 % seiner höchsten jemals erreichten St�
 Der Hauptmenüpunkt heißt **Aufstellung** (früher Spieltag) mit Aufstellung, Taktik, **Gegner** und Spielplan. Die Seite Gegner zeigt immer das nächste eigene Pflichtspiel – Liga, Landespokal, Europapokal oder Gipfelpokal, je nachdem, was zuerst kommt.
 
 ## Aufbau
-Oben steht die Leiste **Nächstes Spiel** mit Paarung, Datum und Wettbewerb. Darunter drei Boxen:
-- **Nächstes Spiel:** beide Wappen, Datum, Stadion, Heim- oder Auswärtsspiel und der **direkte Vergleich** aus allen gespeicherten Pflichtspielen – als Balken Siege (grün), Remis (grau), Niederlagen (rot) und die letzten vier Duelle.
-- **Gegner-Analyse:** Tabellenplatz, Stärke und Tore des Gegners, dazu ein **Netzdiagramm der Mannschaftsteile** (Ø der Besten je Teil: Torwart 1, Abwehr 4, Mittelfeld 4, Angriff 2) – deine Elf in deiner Vereinsfarbe, der Gegner dunkelblau. Unten die drei gefährlichsten Spieler mit Trikot, Position, Stärke und dem Hinweis, wenn einer verletzt oder gesperrt ist.
-- **So spielt der Gegner:** Trainer, Ausrichtung, Grundordnung mit der voraussichtlichen Elf auf dem Feld (Rückennummern) sowie Tempo, Pressing und Abwehrlinie.
+Oben zeigt ein **Stadionbild** die Paarung mit beiden Wappen, Datum, Stadion und Heim- oder Auswärtsspiel. Rechts stehen Tabellenplatz (aus der Liga des Gegners, auch im Ausland), Ø Stärke der Elf, Tore, der **direkte Vergleich** aus deiner Sicht und die Form der letzten fünf Spiele. Darunter drei Boxen:
+- **Kräftevergleich:** die Mannschaftsteile (Ø der Besten je Teil: Torwart 1, Abwehr 4, Mittelfeld 4, Angriff 2) als Balken – deine Elf grau links, der Gegner dunkelblau rechts, in der Mitte der Abstand. Darunter die letzten vier Duelle.
+- **Grundordnung:** die voraussichtliche Elf des Gegners auf einem liegenden Feld – gleiche Farben und Punkte wie deine eigene Taktik, die gefährlichsten Spieler mit Ring. Darunter Ausrichtung, Tempo, Pressing und Abwehrlinie als Kästchen.
+- **Gefährlichste Spieler:** die drei stärksten Feldspieler mit Gesicht, Position, Stärke und Saisonwerten, darunter alle Ausfälle (verletzt, gesperrt, auf Länderspielreise).
 
 Gegen Vereine ohne vollen Kader (Amateure im Pokal, Auslandsvereine) gibt es nur die geschätzte Stärke.`,
   },
