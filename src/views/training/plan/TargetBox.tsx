@@ -30,9 +30,9 @@ const STRETCH = (105 / 68) / 2;
 type Tab = 'pos' | 'skill';
 let lastTab: Tab = 'pos';
 
-export function TargetBox({ p, trainingCount, onPos, onFocus, onStopAll }: {
-  p: Player; trainingCount: number;
-  onPos: (pos: Position | '') => void; onFocus: (k: AttributeKey | '') => void; onStopAll: () => void;
+export function TargetBox({ p, onPos, onFocus }: {
+  p: Player;
+  onPos: (pos: Position | '') => void; onFocus: (k: AttributeKey | '') => void;
 }) {
   const [tab, setTabState] = useState<Tab>(lastTab);
   const setTab = (t: Tab) => { lastTab = t; setTabState(t); };
@@ -96,12 +96,10 @@ export function TargetBox({ p, trainingCount, onPos, onFocus, onStopAll }: {
         {tab === 'pos'
           ? <><b>{POSITION_NAMES_DE[cur]}</b> <Steps n={TIER_STEPS[curTier]} of={4} className="tz-k" /> <span>{cur === p.naturalPosition ? 'Stammposition – Mannschaftstraining nach dem Wochenplan.' : `Training allein bringt die Vertrautheit bis ${TRAIN_CAP} („gut“), den Rest holt sich der Spieler mit Einsätzen.`}</span> <InfoTip k="positionstraining" /></>
           : <><span>{pickSk ? '' : 'Wähle einen Wert.'}</span>{pickSk && <b>{attrLabel(pickSk)}</b>} <span>Der gewählte Wert steigt deutlich schneller, alle übrigen zusammen um genau so viel langsamer.</span> <InfoTip k="trainingSchwerpunkt" /></>}
-        {trainingCount > 0 && tab === 'pos' && <> <span>{trainingCount === 1 ? 'Ein Spieler lernt gerade eine Zusatzposition.' : `${trainingCount} Spieler lernen gerade eine Zusatzposition.`}</span></>}
       </div>
       <div className="tr4-btnrow tz-btns">
         <button type="button" className="b3 b3-xl b3-primary" disabled={!!p.injury || (tab === 'pos' ? posIsCur : skIsCur)} onClick={start}><Icon name="check" size={18} />Ziel trainieren</button>
         <button type="button" className="b3 b3-xl" disabled={tab === 'pos' ? !train : !focus} onClick={() => { if (tab === 'pos') { setPickPos(p.naturalPosition); onPos(''); } else { setPickSk(undefined); onFocus(''); } }}><Icon name="close" size={18} />Ziel beenden</button>
-        {tab === 'pos' && <button type="button" className="b3 b3-xl" disabled={!trainingCount} onClick={onStopAll}>Alle Ziele beenden</button>}
       </div>
     </div>
   );
