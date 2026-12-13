@@ -284,6 +284,11 @@ export const RAW: Record<string, string> = {
   captain:
     '<g transform="scale(0.09375)" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><path d="M32 70c64-20 128-20 192 0v116c-64-20-128-20-192 0Z"/><path d="M150 96a34 34 0 1 0 0 48"/></g>',
 
+  // Kapitänsbinde ohne Buchstabe (Wahl Pascal 13.12.2026, Mockup captain-mockups/02): gebogenes Band aus drei
+  // gefüllten Streifen, die Lücken lassen den Untergrund durch – sprachfrei, in Vereinsfarbe (.lu-cap)
+  captainBand:
+    '<g fill="currentColor"><path d="M3 6.6c6-1.9 12-1.9 18 0v3c-6-1.9-12-1.9-18 0Z"/><path d="M3 10.8c6-1.9 12-1.9 18 0v2.4c-6-1.9-12-1.9-18 0Z"/><path d="M3 14.4c6-1.9 12-1.9 18 0v3c-6-1.9-12-1.9-18 0Z"/></g>',
+
   // Saison-Briefing — weisses Klemmbrett mit Akzent-Klammer und Zeilen
   briefing:
     '<g transform="scale(0.09375)" fill="currentColor"><path d="M168,152a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,152Zm-8-40H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm56-64V216a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V48A16,16,0,0,1,56,32H92.26a47.92,47.92,0,0,1,71.48,0H200A16,16,0,0,1,216,48ZM96,64h64a32,32,0,0,0-64,0ZM200,48H173.25A47.93,47.93,0,0,1,176,64v8a8,8,0,0,1-8,8H88a8,8,0,0,1-8-8V64a47.93,47.93,0,0,1,2.75-16H56V216H200Z"/></g>',

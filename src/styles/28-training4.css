@@ -164,3 +164,13 @@
 .tr4-youth .pk-stage-in { gap: 14px; }
 .tr4-youth .pk-title { font-size: 44px; }
 .tr4-inline.tr4-gap8 { white-space: nowrap; }
+.tr4-ell { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: 16px; }
+.tr4-focus { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; margin-top: 12px; }
+.tr4-focus .tr4-sec { margin: 0; display: flex; align-items: center; gap: 4px; }
+/* Belastung je Tag farbig (Wunsch Pascal 13.12.2026) */
+.tr4-vsteps.ld1 i.on { background: var(--load-low); border-color: var(--load-low); }
+.tr4-vsteps.ld2 i.on { background: var(--load-mid); border-color: var(--load-mid); }
+.tr4-vsteps.ld3 i.on { background: var(--load-high); border-color: var(--load-high); }
+/* Auswahlfeld in der gewählten (Navy-)Zeile: auch beim Hover lesbar */
+.tr4-row.on button.sel3.tr4-sel:hover:not(:disabled), .tr4-row.on .sel3.tr4-sel:hover { background: transparent; border-color: var(--pick-on-ink-3); color: var(--pick-on-ink); }
+.tr4-infobox .tr4-rows .tr4-row { min-height: 40px; padding-top: 4px; padding-bottom: 4px; }

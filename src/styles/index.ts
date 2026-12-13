@@ -71,6 +71,7 @@ import './28-photo.css'; // Foto-Stil: Fotobühne, Fotokarten (ui/photo/PhotoKit
 import './28-marketing-cards.css'; // Finanzen › Marketing: Werbekanäle als Fotokarten
 import './28-club-overview.css'; // Verein › Verein im Foto-Stil
 import './28-training4.css'; // Training im Foto-Stil (views/training/trainingKit.tsx)
+import './28-training-staff.css'; // Training › Trainerteam + Mitarbeitermarkt (views/training/staff/)
 import './28-youthcomp.css';
 import './28-euro2.css';
 import './28-status2.css';

@@ -142,7 +142,6 @@
 
 /* 08-lineup-match.css */
 [data-fs] .lu-mlabel { font-size: var(--fs-m); }
-[data-fs] .lu-cap { font-size: var(--fs-s); }
 [data-fs] .lu-flag { font-size: var(--fs-s); }
 [data-fs] .lu-formation,
 [data-fs] .lu-role .sel3 { font-size: 17.6px; }
@@ -156,7 +155,6 @@
 [data-fs] .lu-bslot > .lu-fit-badge { font-size: 14px; }
 [data-fs] .lu-live-pos { font-size: var(--fs-s); }
 [data-fs] .lu-card-top { font-size: var(--fs-s); }
-[data-fs] .lu-card-top .lu-cap { font-size: 14px; }
 [data-fs] .lu-card-name { font-size: 17.6px; }
 [data-fs] .lu-bench-head { font-size: 17.6px; }
 [data-fs] .lu-card.sm .lu-card-name { font-size: var(--fs-s); }
@@ -1098,7 +1096,6 @@
 [data-fs] .lu-pl .pl-name .lu-flag.neg { font-size: calc(17.33px * var(--s)); }
 [data-fs] .lu-pl .lu-suit { font-size: calc(22px * var(--s)); }
 [data-fs] .mk.own .pl-table td.ln-cond { font-size: calc(20px * var(--s)); }
-[data-fs] .kb-pl .kb-council { font-size: .75em; }
 
 /* 28-squadviews.css */
 [data-fs] .lu-pl .sqv-apps small,
@@ -1794,6 +1791,31 @@
 [data-fs] .tr4-players .pk-title { font-size: 46px; }
 [data-fs] .tr4-emptyslot { font-size: 17.6px; }
 [data-fs] .tr4-youth .pk-title { font-size: 44px; }
+[data-fs] .tr4-ell { font-size: 17.6px; }
+
+/* 28-training-staff.css */
+[data-fs] .ts-who b { font-size: 18px; }
+[data-fs] .ts-who small { font-size: 17.6px; }
+[data-fs] .ts-lvl { font-size: 22px; }
+[data-fs] .ts-stagerow .pk-fig-v { font-size: 52px; }
+[data-fs] .tr4-figs i { font-size: 17.6px; }
+[data-fs] .ts-filters label > span { font-size: 17.6px; }
+[data-fs] .ts-mbar { font-size: 17.6px; }
+[data-fs] .ts-count { font-size: 30px; }
+[data-fs] .ts-mtable .tr4-row { font-size: 17.6px; }
+[data-fs] .ts-mtable .ts-who b { font-size: 17.6px; }
+[data-fs] .ts-mtable .ts-who small { font-size: 17.6px; }
+[data-fs] .ts-tag { font-size: 15.5px; }
+[data-fs] .ts-pname { font-size: 34px; }
+[data-fs] .ts-psub { font-size: 17.6px; }
+[data-fs] .ts-pfigs span { font-size: 17.6px; }
+[data-fs] .ts-pfigs b { font-size: 38px; }
+[data-fs] .ts-pfigs b.ts-small { font-size: 28px; }
+[data-fs] .ts-pskills > div { font-size: 17.6px; }
+[data-fs] .ts-pnotes { font-size: 17.6px; }
+[data-fs] .ts-pdemand { font-size: 17.6px; }
+[data-fs] .ts-pnote { font-size: 17.6px; }
+[data-fs] .ts-mtable .tr4-row.tr4-head { font-size: 15.5px; }
 
 /* 28-youthcomp.css */
 [data-fs] .yc-card-name { font-size: 24px; }

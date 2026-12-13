@@ -168,6 +168,8 @@
   --pos-def: #5aae6c;        /* Abwehr: grün */
   --pos-mid: #5d8fd8;        /* Mittelfeld: blau */
   --pos-att: #d7625f;        /* Angriff: rot */
+  /* Belastung je Tag im Mannschaftstraining (Wunsch Pascal 13.12.2026): gering grün, mittel blau, hoch rot */
+  --load-low: var(--pos-def); --load-mid: var(--pos-mid); --load-high: var(--pos-att);
   --pos-mix: 72%;            /* Anteil Grundton in der Schrift (Rest --text) */
   --pos: var(--green);
   /* Hover der Haupt-/Weiter-Knöpfe (Wunsch Pascal: grün statt grau) */
