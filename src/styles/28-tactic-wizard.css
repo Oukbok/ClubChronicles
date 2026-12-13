@@ -151,3 +151,9 @@
 .ips { color: var(--navy-fg); flex: 0 0 auto; display: block; }
 .twz-idea .bd.twz-idea-sk { padding-left: 0; gap: 14px; }
 
+
+/* Abwehr-Karte (CoverLayer, Wunsch Pascal 13.12.2026): rot = Angriffsraum des Gegners offen, grün = abgedeckt */
+.cov { pointer-events: none; }
+.cov .cov-red { fill: var(--cover-open); }
+.cov .cov-green { fill: var(--cover-held); }
+.cov .cov-ring { fill: none; stroke: var(--cover-open); stroke-width: .3; stroke-dasharray: .7 .45; opacity: .9; }

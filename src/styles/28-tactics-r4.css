@@ -177,3 +177,9 @@
 .tpb-b.on { background: var(--navy-on); color: var(--navy-ink); }
 .tpb-b.on b { color: var(--navy-ink); }
 .tpb-b.on small { color: var(--navy-ink-2); }
+/* Abwehr-Karte: Legende unter dem Feld */
+.tsp-cov { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.tsp-cov .sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+.tsp-cov .sw.r { background: var(--cover-open); }
+.tsp-cov .sw.g { background: var(--cover-held); margin-left: 10px; }
+.tsp-cov b { font-weight: 600; color: var(--text-2); }

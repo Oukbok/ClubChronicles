@@ -33,6 +33,8 @@ import { focusLink } from './tactics/playerInstructions';
 import { PlayerPopup } from './tactics/PlayerPopup';
 import { ShapePitch, againstSpots, type Dot } from './tactics/ShapePitch';
 import { useDelayedPlayerCard } from './playerCard/PlayerCardFloat';
+import { attQuality, defQuality, demandGrid, sideCover } from '../engine/defCover';
+import { CoverLayer } from './tactics/CoverLayer';
 import type { FocusView, Phase } from './tactics/TacticPitch';
 import { TacticOverview } from './tactics/TacticOverview';
 import { TacticSaveLoad } from './tactics/TacticSaveLoad';
@@ -92,6 +94,14 @@ export default function TacticsView({ g, onChange }: { g: Game; onChange: () => 
     const spots = phase === 'ball' ? formation.slots : againstSpots(t, year, formation.slots);
     return spots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'with', pos: s.position, name: name(s.id), ...extra(s.id) }));
   }, [phase, formation, tJson]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Abwehr-Karte gegen den kommenden Gegner (engine/defCover.ts): rot = seine Angriffsräume, grün = von uns abgedeckt
+  const cov = useMemo(() => {
+    const xi = spots.filter((s) => s.xi);
+    if (phase !== 'gegen' || !xi.length) return null;
+    const cover = sideCover({ t, slots: formation.slots, q: (id) => { const p = g.players[map[id] ?? '']; return p ? defQuality(p) : null; } }, year, 34, 52);
+    const demand = demandGrid(opp?.tactics, year, xi.map((s) => ({ x: 100 - s.x, y: 100 - s.y, pos: s.pos, q: attQuality(s.p) })), 34, 52);
+    return { cover, demand, rings: xi.filter((s) => s.pos !== 'TW').map((s) => ({ x: s.x, y: s.y })) };
+  }, [phase, tJson, spots]); // eslint-disable-line react-hooks/exhaustive-deps
   const hoverCard = useDelayedPlayerCard(false);
   const hoverDot = (id: string) => hoverCard.bind(g.players[map[id] ?? '']);
   const def = defFormationOf(t);
@@ -124,9 +134,12 @@ export default function TacticsView({ g, onChange }: { g: Game; onChange: () => 
                 </button>))}
             </div>
           </div>
-          <ShapePitch big dots={dots} sel={player} onPick={setPlayer} hover={hoverDot} className="tsp-pitch" />
+          <ShapePitch big dots={dots} sel={player} onPick={setPlayer} hover={hoverDot} className="tsp-pitch"
+            under={cov ? <CoverLayer {...cov} /> : undefined} />
           {hoverCard.card}
-          <div className="tsp-hint">Spieler anklicken: Rolle, Einzelanweisungen, Harmonie</div>
+          {cov && opp
+            ? <div className="tsp-hint tsp-cov"><span className="sw r" /><span>Angriffsräume</span><b translate="no">{oppName(g, opp.id)}</b><span className="sw g" /><span>von dir abgedeckt</span></div>
+            : <div className="tsp-hint">Spieler anklicken: Rolle, Einzelanweisungen, Harmonie</div>}
         </section>
         <InstrTiles t={t} year={year} base={base} onOpen={setInstr} set={set} />
         <TacticOverview t={t} year={year} players={g.players} facts={facts} cohesion={cohesion} tiredName={tired?.lastName ?? null}
