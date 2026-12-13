@@ -1748,14 +1748,6 @@
 [data-fs] .mkc-cards.two .mkc-down { font-size: 17.6px; }
 [data-fs] .mkc-cards.two .pk-card-t b { font-size: 20px; }
 
-/* 28-club-overview.css */
-[data-fs] .cov-head b { font-size: 38px; }
-[data-fs] .cov-head > div > span { font-size: var(--fs-m); }
-[data-fs] .cov-tile .pk-card-t b { font-size: 21px; }
-[data-fs] .cov-figs span { font-size: 17.6px; }
-[data-fs] .cov-figs b { font-size: 36px; }
-[data-fs] .cov-figs i { font-size: var(--fs-s); }
-
 /* 28-training4.css */
 [data-fs] .tr4-row { font-size: 18px; }
 [data-fs] .tr4-row.tr4-head { font-size: 17.6px; }
