@@ -121,6 +121,22 @@ for (const [key, page] of Object.entries(raw)) {
   }
 }
 
+// --- 1b) bridge missing seasons (13.12.2026): TM lists no or too few players for some club seasons (South America, 1970s/80s).
+// A player at the same club the season before and after was there in between too; minutes share = mean of both seasons.
+{
+  const size = new Map<string, number>();
+  for (const d of P.values()) for (const [y, s] of d.seasons) size.set(`${s.tm}-${y}`, (size.get(`${s.tm}-${y}`) ?? 0) + 1);
+  const add: [Pl, number, Season][] = [];
+  for (const d of P.values()) for (const [y, a] of d.seasons) {
+    const b = d.seasons.get(y + 2);
+    if (!b || d.seasons.has(y + 1) || a.tm !== b.tm || (size.get(`${a.tm}-${y + 1}`) ?? 0) >= 16) continue;
+    if (!raw[`${a.tm}-${y + 1}`]) continue;
+    add.push([d, y + 1, { club: gid(a.tm, y + 1), tm: a.tm, mins: 0, apps: 0, goals: 0, share: (a.share + b.share) / 2 }]);
+  }
+  for (const [d, y, s] of add) d.seasons.set(y, s);
+  console.log(`${add.length} Spielerjahre in dünnen Vereinssaisons überbrückt`);
+}
+
 // --- 2) existing entries: same birthday and either the same real name or a common season at the same club ----
 // Optional WORK/names-existing.tsv (real name, name in game, id) of the squads from 2022 on; real names stay in the work folder.
 const realName = new Map<string, string[]>();
