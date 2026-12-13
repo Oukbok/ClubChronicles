@@ -82,7 +82,7 @@ export interface SaveSlot<T = unknown> {
 
 const KEY_PREFIX = 'fm1980_save_';
 const INDEX_KEY = 'fm1980_saves_index';
-const SETTINGS_KEY = 'fm1980_settings';
+export const SETTINGS_KEY = 'fm1980_settings';
 
 // Marker-Präfix für komprimierte Speicherstände. Ein Spielstand kann sehr groß
 // werden (mehrere MB als JSON) und localStorage ist je Origin auf ~5 MB gedeckelt.

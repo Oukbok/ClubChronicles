@@ -1,4 +1,4 @@
-// Vorbereitung für tests/dataset-lib.mjs: Vorlage „Test 1990“ mit Datensatz „bildtest“
+// Vorbereitung für tests/dataset-lib.mjs: Vorlage „Test 1980“ (größere Stände passen nicht in localStorage) mit Datensatz „bildtest“
 // (den der Test im Editor anlegt) und dem Namen des stärksten Spielers im eigenen Kader.
 //   node scripts/run-ts.mjs tests/portrait-prep.ts <ausgabe.json>
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -6,7 +6,7 @@ import { compressToUTF16, decompressFromUTF16 } from 'lz-string';
 import type { Game } from '../src/game/state';
 
 const out = process.argv[2] || 'test-output/portrait-prep.json';
-const txt = readFileSync('public/saves/test-1990.txt', 'utf8');
+const txt = readFileSync('public/saves/test-1980.txt', 'utf8');
 const wrap = JSON.parse(txt.startsWith('LZ1:') ? decompressFromUTF16(txt.slice(4))! : txt) as { game: Game };
 const g = wrap.game;
 const all = Object.values(g.players);
