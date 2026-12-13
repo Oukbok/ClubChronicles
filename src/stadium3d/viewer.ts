@@ -99,10 +99,12 @@ const TINT: Record<State, { emissive: string; k: number; opacity?: number }> = {
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /** Drehbare 3D-Ansicht in einem Canvas. `set` tauscht das Stadion, `still` liefert ein Standbild. */
+/** Kleinster Zoom: rund 12 m Abstand zum Blickpunkt, also mitten im Stadion. */
+const ZOOM_IN = 0.07;
 export class StadiumViewer {
   private renderer: WebGLRenderer;
   private scene = new Scene();
-  private camera = new PerspectiveCamera(32, 1, 1, 4000);
+  private camera = new PerspectiveCamera(32, 1, 0.5, 4000);
   private sun = new DirectionalLight(LIGHT.sun, LIGHT.day.sun);
   private hemi = new HemisphereLight(LIGHT.skyFill, LIGHT.groundFill, LIGHT.day.hemi);
   private ambient = new AmbientLight(LIGHT.ambient, LIGHT.day.ambient);
@@ -127,7 +129,7 @@ export class StadiumViewer {
   private plaza: Mesh | null = null;
   private raf = 0;
   private drag: { x: number; y: number; moved: number; pan?: boolean } | null = null;
-  /** Blickpunkt auf dem Boden (three-Koordinaten): rechte Maustaste oder Umschalt + Ziehen verschiebt die Ansicht über das Gelände. */
+  /** Blickpunkt auf dem Boden (three-Koordinaten): linke Maustaste verschiebt, rechte Maustaste (oder Umschalt + Ziehen) dreht die Ansicht über das Gelände. */
   px = 0; pz = 0;
   private marks: Marks = {};
   private hover: Target | null = null;
@@ -178,7 +180,7 @@ export class StadiumViewer {
     const on = <K extends keyof HTMLElementEventMap>(el: HTMLElement | Window, k: K, f: (e: HTMLElementEventMap[K]) => void, o?: AddEventListenerOptions) => {
       el.addEventListener(k, f as EventListener, o); this.off.push(() => el.removeEventListener(k, f as EventListener, o));
     };
-    on(cv, 'pointerdown', (e) => { if (e.button !== 0 && e.button !== 2) return; this.drag = { x: e.clientX, y: e.clientY, moved: 0, pan: e.button === 2 || e.shiftKey }; cv.setPointerCapture(e.pointerId); });
+    on(cv, 'pointerdown', (e) => { if (e.button !== 0 && e.button !== 2) return; this.drag = { x: e.clientX, y: e.clientY, moved: 0, pan: e.button === 0 && !e.shiftKey }; cv.setPointerCapture(e.pointerId); });
     on(cv, 'contextmenu', (e) => e.preventDefault());
     on(cv, 'pointermove', (e) => {
       if (!this.drag) { this.setHover(this.pick(e.clientX, e.clientY)); return; }
@@ -190,18 +192,18 @@ export class StadiumViewer {
         this.pz = clamp(this.pz + Math.sin(this.az) * dx - Math.cos(this.az) * dy, -480, 480);
       } else {
         this.az -= (e.clientX - this.drag.x) * 0.006;
-        this.el = clamp(this.el + (e.clientY - this.drag.y) * 0.005, 0.2, 1.4);
+        this.el = clamp(this.el + (e.clientY - this.drag.y) * 0.005, 0.03, 1.4);
       }
       this.drag = { ...this.drag, x: e.clientX, y: e.clientY };
       this.render(true);
     });
     const up = (e: PointerEvent) => {
-      // Klick (kaum bewegt) wählt aus, Ziehen dreht nur
+      // Klick (kaum bewegt) wählt aus; Ziehen mit links verschiebt, mit rechts (oder Umschalt) dreht (Wunsch Pascal 13.12.2026)
       if (this.drag && this.drag.moved < 5 && e.type === 'pointerup' && e.button === 0) this.opts.onPick?.(this.pick(e.clientX, e.clientY), { clientX: e.clientX, clientY: e.clientY });
       this.drag = null; try { cv.releasePointerCapture(e.pointerId); } catch { /* schon gelöst */ } };
     on(cv, 'pointerup', up); on(cv, 'pointercancel', up);
     on(cv, 'pointerleave', () => { if (!this.drag) this.setHover(null); });
-    on(cv, 'wheel', (e) => { e.preventDefault(); this.zoom = clamp(this.zoom * Math.exp(e.deltaY * 0.0012), 0.7, 5.5); this.render(true); }, { passive: false });
+    on(cv, 'wheel', (e) => { e.preventDefault(); this.zoom = clamp(this.zoom * Math.exp(e.deltaY * 0.0012), ZOOM_IN, 5.5); this.render(true); }, { passive: false });
   }
 
   /** Neues Stadion anzeigen (das alte wird freigegeben). */
@@ -353,8 +355,10 @@ export class StadiumViewer {
   poseAt(t: number) { this.actors?.update(t); this.render(); }
   private place() {
     const r = this.model?.radius ?? 120, dist = r * this.zoom;
-    const ty = (this.model?.height ?? 10) * 0.25;
-    this.camera.position.set(this.px + Math.sin(this.az) * Math.cos(this.el) * dist, ty + Math.sin(this.el) * dist, this.pz + Math.cos(this.az) * Math.cos(this.el) * dist);
+    // Nah herangezoomt (Blick von innen, Wunsch Pascal): Blickpunkt sinkt auf Augenhöhe, die Kamera bleibt über dem Boden
+    const near = clamp((this.zoom - ZOOM_IN) / (0.7 - ZOOM_IN), 0, 1);
+    const ty = 1.7 + ((this.model?.height ?? 10) * 0.25 - 1.7) * near;
+    this.camera.position.set(this.px + Math.sin(this.az) * Math.cos(this.el) * dist, Math.max(1.7, ty + Math.sin(this.el) * dist), this.pz + Math.cos(this.az) * Math.cos(this.el) * dist);
     this.camera.lookAt(this.px, ty, this.pz);
     // Dunst beginnt hinter dem Stadion und schluckt den Rand der Landschaft
     this.fog.near = dist + r * 2.2; this.fog.far = dist + r * 9;

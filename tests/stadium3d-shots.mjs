@@ -55,6 +55,15 @@ for (const line of 'ABCDE') for (let ep = 0; ep < 5; ep++) {
   const png = await page.screenshot({ path: `${outDir}/style_${key}.png` });
   if (png.length < 40000) errors.push(`Stil ${key}: Bild wirkt leer`);
 }
+// Von innen: weit hineingezoomt, Blick vom Rasen auf die Tribünen (leer und am Spieltag)
+if (!only || only === 'innen') {
+  await page.evaluate(() => window.show('arena', 0.4, 0.12, 0.2));
+  await page.screenshot({ path: `${outDir}/innen_leer.png` });
+  await page.evaluate(() => window.showCrowd(0.9, false, 'boxes', 2.2, 0.08, 0.12));
+  const png = await page.screenshot({ path: `${outDir}/innen_spieltag.png` });
+  if (png.length < 40000) errors.push('Innenansicht: Bild wirkt leer');
+  await page.evaluate(() => window.dayAgain());
+}
 // Neubau aus einem Guss: rundum dieselben Ränge
 for (const [cap, standing] of [[49500, 2], [30000, 0]]) {
   if (only && only !== 'neubau') continue;

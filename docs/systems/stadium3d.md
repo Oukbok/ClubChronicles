@@ -183,3 +183,8 @@ Sieben Modelle liegen als kleine GLB-Dateien in `images/stadium3d/models/` (im S
 - **Nicht übernommen:** Linde, Kiosk, Anzeigetafel und Bagger – dünne oder durchsichtige Teile zerfallen beim Verkleinern und
   sahen schlechter aus als die gerechneten Fassungen (der gerechnete Bagger schwenkt außerdem).
 - Testseite: `tests/stadium3d-shots.mjs` liefert die Modelle unter `/models/`, `window.cam(az, el, zoom, px, pz)` für Nahaufnahmen.
+
+## Kamera (Wunsch Pascal 13.12.2026)
+- Linke Maustaste gedrückt verschiebt den Blickpunkt, rechte Maustaste (oder Umschalt + Ziehen) dreht, das Mausrad zoomt.
+- Der Zoom reicht bis ins Stadion (`ZOOM_IN` in `viewer.ts`, rund 12 m Abstand): nah herangezoomt sinkt der Blickpunkt auf Augenhöhe, der Höhenwinkel geht bis fast waagerecht. Das gilt auch im Planer, das Modell zeigt dort den Entwurf.
+- Bilder: `node tests/stadium3d-shots.mjs test-output/stadium3d innen`.
