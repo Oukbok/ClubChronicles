@@ -18,6 +18,7 @@ import { playerTypeLabel, utcDate } from './shared';
 import { Sec, TabFirst, TabStage } from './TabStage';
 import { disciplineText } from './profileData';
 import { attrSpan, ovSpan, type Span } from '../../game/knowledge';
+import { isGerman, t, tr } from '../../i18n';
 import { hiddenFor } from '../../game/hiddenTraits';
 import { peakOf } from '../../engine/teamBoost';
 import { EstValue } from '../EstValue';
@@ -49,7 +50,7 @@ function attrEntry(label: string, s: Span, unknown: boolean): Pick<CharacterEntr
   if (unknown) return { label, level: null, word: 'unbekannt' };
   const lo = levelOf(s.lo) as CharacterLevel, hi = levelOf(s.hi) as CharacterLevel;
   if (lo === hi) return { label, level: lo, word: LEVEL_WORDS[lo - 1] };
-  return { label, level: lo, levelHi: hi, word: `${LEVEL_WORDS[lo - 1]} bis ${LEVEL_WORDS[hi - 1]}` };
+  return { label, level: lo, levelHi: hi, word: isGerman() ? `${LEVEL_WORDS[lo - 1]} bis ${LEVEL_WORDS[hi - 1]}` : t('{0} bis {1}', tr(LEVEL_WORDS[lo - 1]), tr(LEVEL_WORDS[hi - 1]).toLowerCase()) };
 }
 
 const MONTH = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.'];

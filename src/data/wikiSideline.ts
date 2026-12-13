@@ -12,7 +12,7 @@ import {
 const pct = (v: number) => `${Math.round(v * 100)} %`;
 
 const LOCK: Record<string, string> = { zeit: ' Nur bei Führung.', kopfhoch: ' Nur bei Rückstand.', allesvorn: ` Nur bei Rückstand, ab der ${SHOUT_LATE_MINUTE}. Minute.` };
-const shoutLines = SHOUT_LIST.map(([id, label]) => `- **${label}** – ${shoutFxText(id)}.${LOCK[id] ?? ''}`).join('\n');
+const shoutLines = SHOUT_LIST.map(([id, label]) => `- **${label}** – ${shoutFxText(id, ',')}.${LOCK[id] ?? ''}`).join('\n');
 
 export const SIDELINE_WIKI: WikiArticle = {
   id: 'match-sideline',

@@ -16,16 +16,17 @@ import { loadDicts } from './catalog';
 import { installDomTranslation, refreshDom, uninstallDomTranslation } from './dom';
 import { installLocalePatch } from './locale';
 
-export type Lang = 'de' | 'en' | 'es' | 'fr' | 'pt';
+export type Lang = 'de' | 'en' | 'es' | 'fr' | 'pt' | 'it';
 export const LANGUAGES: { id: Lang; label: string }[] = [
   { id: 'de', label: 'Deutsch' },
   { id: 'en', label: 'English' },
   { id: 'es', label: 'Español' },
   { id: 'fr', label: 'Français' },
   { id: 'pt', label: 'Português (Brasil)' },
+  { id: 'it', label: 'Italiano' },
 ];
 /** Gebietsschema je Sprache (Zahlen, Daten). */
-const NUM_LOCALE: Record<Lang, string> = { de: 'de-DE', en: 'en-GB', es: 'es-ES', fr: 'fr-FR', pt: 'pt-BR' };
+const NUM_LOCALE: Record<Lang, string> = { de: 'de-DE', en: 'en-GB', es: 'es-ES', fr: 'fr-FR', pt: 'pt-BR', it: 'it-IT' };
 const isLang = (x: unknown): x is Lang => typeof x === 'string' && Object.prototype.hasOwnProperty.call(NUM_LOCALE, x);
 
 /** Mehrzahl-Endung je Sprache für Wörter, an die der Code eine deutsche Endung hängt („{0} Jahr{1}“). */
@@ -34,6 +35,9 @@ const PLURAL: Partial<Record<Lang, (w: string) => string>> = {
   es: (w) => (/[aeiouáéó]$/i.test(w) ? 's' : 'es'),
   pt: (w) => (/[aeiouáéóãõê]$/i.test(w) ? 's' : 'es'),
   fr: (w) => (/[sxz]$/i.test(w) ? '' : /(eau|au|eu)$/i.test(w) ? 'x' : 's'),
+  // Italienisch ändert den Endvokal (anno → anni, giornata → giornate, stagione → stagioni); U+0008 löscht den
+  // letzten Buchstaben (engine.ts `backspace`). Endbetonte Wörter, Fremdwörter auf Konsonant und -ie bleiben.
+  it: (w) => (/[àèéìòù]$|[^aeiou]$|ie$/i.test(w) ? '' : /io$/i.test(w) ? '\u0008' : /[cg]a$/i.test(w) ? '\u0008he' : /a$/i.test(w) ? '\u0008e' : '\u0008i'),
 };
 
 let lang: Lang = 'de';

@@ -168,8 +168,12 @@ function fill(p: Pattern, m: RegExpExecArray, c: Catalog, depth: number, needAny
     }
   }
   if (!ok || (needAny && !any)) return null;
-  return out;
+  return backspace(out);
 }
+
+/** Endungen, die den letzten Buchstaben des Worts ersetzen (Italienisch „anno“ → „anni“): die Regel in `PLURAL`
+ *  liefert dafür U+0008 vor der neuen Endung; hier fällt der Buchstabe davor weg. */
+const backspace = (s: string): string => (s.includes('\u0008') ? s.replace(/[^\u0008]?\u0008/g, '') : s);
 
 /** Deutsche Endung, die der Code an ein Wort hängt („Jahr“ + „e“). Einzahl/Mehrzahl aus der Anzahl davor
  *  („{0} Jahr{1}“), sonst aus der Endung selbst; in der Zielsprache die passende Endung am übersetzten Wort.
@@ -196,12 +200,12 @@ export function formatKey(c: Catalog, key: string, out: string, args: unknown[])
   const p = c.plural && plain && /\p{L}\{\d+\}/u.test(key) ? compile(norm(key), out) : null;
   if (!p?.ends) return format(out, args);
   const val = (j: number) => String(args[j] ?? '');
-  return out.replace(HOLE, (m, n, at: number, str: string) => {
+  return backspace(out.replace(HOLE, (m, n, at: number, str: string) => {
     const k = Number(n);
     if (k >= args.length) return m;
     if (p.ends!.includes(k)) { const e = ending(c, val(k), k, p.counts ?? [], val, str.slice(0, at)); if (e != null) return e; }
     return val(k);
-  });
+  }));
 }
 
 /** Aufzählung („Gehalt …, 3 Jahre, Handgeld …“): jeder Teil für sich, keiner darf deutscher Fließtext bleiben.

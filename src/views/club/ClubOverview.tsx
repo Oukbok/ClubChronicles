@@ -29,7 +29,7 @@ import { fmtDMfull, fmtRep, fmtStaffWageShort } from '../../ui/format';
 import { PhotoCard, PhotoFigure, PhotoStage, photoFor } from '../../ui/photo/PhotoKit';
 import type { ClubMotif } from '../../data/clubPhotos';
 import { CorporateBox } from '../finance/businessBoxes';
-import { t as tt } from '../../i18n';
+import { decSep, t as tt } from '../../i18n';
 
 const FAC_SHORT: Record<string, string> = {
   stadium: 'Stadion', trainingCenter: 'Training', youthAcademy: 'Akademie', medical: 'Medizin', merchandising: 'Fanshop',
@@ -69,7 +69,7 @@ export function VereinDashboard({ g, onGoto, onChange, onOpenKits }: { g: Game; 
     ['Ansehen', tt('{0} von 100', fmtRep(club.reputation))],
     ['Mitglieder', de(env.members)],
     ['Stadion', club.stadium.name],
-    ['Mitarbeiter', staff.length ? tt('{0} Stellen · {1}', staff.length, fmtStaffWageShort(staffCost)) : 'keine angestellt'],
+    ['Mitarbeiter', staff.length ? `${staff.length} Stellen · ${fmtStaffWageShort(staffCost)}` : 'keine angestellt'],
     ['Vorstandsziel', club.boardExpectation || '–'],
     ['Leitbild der Fans', PHILOSOPHY_LABEL[env.philosophy]],
     ['Rivale', rival ? <ClubLink key="r" id={rival.clubId}>{rival.name}</ClubLink> : 'noch keiner'],
@@ -120,7 +120,7 @@ export function VereinDashboard({ g, onGoto, onChange, onOpenKits }: { g: Game; 
       <DashBox title="Fans" info="fanStimmung" onTitle={() => onGoto('fans')} right="Heimspiele" className="cov-fans">
         <div className="cov-figs">
           <div><span>Ø Zuschauer</span><b>{de(avgAtt)}</b><i>{tt('{0} % Auslastung', rate)}</i></div>
-          <div><span>Mitglieder</span><b>{de(env.members)}</b><i>{`${trend >= 0 ? '+' : '−'}${Math.abs(trend).toFixed(1).replace('.', ',')} % im Jahr`}</i></div>
+          <div><span>Mitglieder</span><b>{de(env.members)}</b><i>{`${trend >= 0 ? '+' : '−'}${Math.abs(trend).toFixed(1).replace('.', decSep())} % im Jahr`}</i></div>
           <div><span>Stimmung</span><b>{moodWord(mood)}</b><i>{tt('{0} von 100', mood)}</i></div>
         </div>
         <div className="dsec">Meiste Zuschauer gegen</div>
