@@ -220,7 +220,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
             <button className={`b3 b3-xl sv-big sv-grounds ${over ? 'on' : ''}`} title="Lage und Wirkung des Geländes, Bauliste aller Einrichtungen und Anlagen" onClick={() => { const o = !over; close(); exitPlan(); setOver(o ? 'list' : null); }}>Gelände</button>
             <button className={`b3 b3-xl sv-big sv-events ${events ? 'on' : ''}`} onClick={() => { const o = !events; close(); exitPlan(); setEvents(o); }}>Veranstaltungen</button>
             <span className={`sv-hint ${notice ? 'acc' : ''}`}>{notice ?? (planOn ? 'Planer: Tribüne im Stadion anklicken oder links wählen – das Modell zeigt den Entwurf. Gebaut wird erst im letzten Schritt.'
-              : vdef || rebuild || events || plot || over ? 'Außerhalb klicken schließt das Fenster.' : 'Ziehen dreht das Stadion, das Mausrad zoomt, die rechte Maustaste verschiebt den Blick über das Gelände. Grundstück der Nachbarschaft anklicken zum Kaufen. Tribüne anklicken zum Planen, Gebäude anklicken zum Ausbauen – die Kassen öffnen den Kartenverkauf.')}</span>
+              : vdef || rebuild || events || plot || over ? 'Außerhalb klicken schließt das Fenster.' : 'Linke Maustaste gedrückt verschiebt den Blick, rechte Maustaste gedrückt dreht, das Mausrad zoomt bis ins Stadion hinein. Grundstück der Nachbarschaft anklicken zum Kaufen. Tribüne anklicken zum Planen, Gebäude anklicken zum Ausbauen – die Kassen öffnen den Kartenverkauf.')}</span>
           </div>
         </div>
     </div>
