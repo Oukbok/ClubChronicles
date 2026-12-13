@@ -26,7 +26,7 @@
     "test:steam": "node tests/steam-test.mjs",
     "test:achievements": "node scripts/run-ts.mjs tests/achievements-test.ts",
     "test:images": "node tests/image-assets-check.mjs",
-    "test:editor": "node scripts/build.mjs && node tests/editor-ui.mjs && node tests/editor-qol.mjs && node tests/editor-i18n.mjs && node tests/dataset-combine-ui.mjs && node tests/dataset-lib.mjs",
+    "test:editor": "node scripts/build.mjs && node tests/editor-ui.mjs && node tests/editor-qol.mjs && node tests/editor-changes.mjs && node tests/editor-i18n.mjs && node tests/dataset-combine-ui.mjs && node tests/dataset-lib.mjs",
     "test:business": "node scripts/run-ts.mjs tests/club-business-test.ts",
     "test:credit": "node scripts/run-ts.mjs tests/credit-test.ts",
     "test:registration": "node scripts/run-ts.mjs tests/registration-test.ts",
