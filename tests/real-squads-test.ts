@@ -26,7 +26,7 @@ if (bad.length) fail(`${bad.length} ohne Laufbahn oder mit Stärke außerhalb 19
 
 const ALL = [...REAL_SQUAD_CLUBS, ...Object.keys(REAL_SQUAD_ERA_IDS)];
 const opts = (y: number) => ({ managedClubId: 'fra', startYear: y, manager: { name: 'T', nationality: 'GER', birthYear: 1950, style: 'balanced', background: 'newcomer' }, difficulty: 'normal', realisticSquads: true, injuriesEnabled: true, speedMs: 0, legends: true } as any);
-for (const y of [1975, 1985, 1998]) {
+for (const y of [1975, 1985, 1998, 2014]) {
   const date = `${y}-07-01`;
   const want = new Map<string, number>();
   for (const d of BUILTIN_LEGENDS) {
