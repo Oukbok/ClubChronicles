@@ -33,6 +33,7 @@ import PosBadge from '../../components/PosBadge';
 import type { Position } from '../../types';
 import type { Screen } from '../../shell/navigation';
 import { activeJob } from '../../game/national/nationalJob';
+import { tr } from '../../i18n';
 
 const fmtD = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`;
 const tName = (t: { kind: TournamentKind; year: number }) => `${KIND_NAME[t.kind]} ${t.year}`;
@@ -191,7 +192,7 @@ function NationalOverview({ g, onGoto }: { g: Game; onGoto?: (s: Screen) => void
         {job && onGoto && <div className="ntj-actions"><button type="button" className="b3 b3-s b3-primary" onClick={() => onGoto('nationalteam')}>Dein Nationalteam: {natName(job.nat)}</button></div>}
         <KV k="Saisonbilanz" v={season.length ? `${rec.w} S · ${rec.d} U · ${rec.l} N` : 'noch kein Länderspiel'} />
         <div className="dsec">Nächste Termine</div>
-        {next.length ? next.map((x) => <div key={x.date + x.text} className="nt-next"><span>{fmtD(x.date)}</span><LinkedText g={g} text={x.text} />{x.hosts?.map((h) => <Fragment key={h}> <NatFlag nat={h} /></Fragment>)}</div>) : <div className="dnote">Keine Termine.</div>}
+        {next.length ? next.map((x) => <div key={x.date + x.text} className="nt-next"><span>{fmtD(x.date)}</span><LinkedText g={g} text={x.shown} />{x.hosts?.map((h) => <Fragment key={h}> <NatFlag nat={h} /></Fragment>)}</div>) : <div className="dnote">Keine Termine.</div>}
       </DashBox>
 
       <DashBox title={t && !t.done && t.squads[home] ? `Aufgebot ${KIND_SHORT[t.kind]} ${t.year}` : 'Aufgebot'} right={`${squad.length}`}>
@@ -227,7 +228,7 @@ function NationalOverview({ g, onGoto }: { g: Game; onGoto?: (s: Screen) => void
         ) : <Empty icon="international">Noch kein Nationalspieler in deinem Kader.</Empty>}
       </DashBox>
 
-      <DashBox title={t ? <span className="kv-flag">{tName(t)} <LinkedText g={g} text={t.place} />{t.hosts.map((h) => <NatFlag key={h} nat={h} />)}</span> : qual ? (qual.mode === 'NL' ? `${KIND_NAME[qual.kind]} ${qual.year}/${String(qual.year + 1).slice(2)}` : `Qualifikation ${KIND_NAME[qual.kind]} ${qual.year}`) : 'Turnier'} span={2}>
+      <DashBox title={t ? <span className="kv-flag">{tName(t)} <LinkedText g={g} text={tr(t.place)} />{t.hosts.map((h) => <NatFlag key={h} nat={h} />)}</span> : qual ? (qual.mode === 'NL' ? `${KIND_NAME[qual.kind]} ${qual.year}/${String(qual.year + 1).slice(2)}` : `Qualifikation ${KIND_NAME[qual.kind]} ${qual.year}`) : 'Turnier'} span={2}>
         {t ? <TournamentBox t={t} today={today} home={home} mine={job?.nat} />
           : qual ? <QualificationBox g={g} kind={qual.kind} year={qual.year} home={home} mine={job?.nat} only={home} />
           : <Empty icon="trophy">{next.find((x) => /meisterschaft/.test(x.text))?.text ?? 'Kein Turnier angesetzt.'} – Aufgebote und Spielplan 25 Tage vor dem Anpfiff.</Empty>}
