@@ -124,6 +124,12 @@ export function lookupLines(text: string): string | null {
     if (!m) return one(l);
     const r = lookupText(m[2]);
     if (r != null) { any = true; return m[1] + r; }
+    // Titel mit eigenem Gedankenstrich („A – B – Text“): die Teilung nehmen, bei der beide Teile bekannt sind.
+    const cuts = [...m[2].matchAll(/ – /g)].map((x) => x.index!);
+    for (const c of cuts.slice(1)) {
+      const a = part(m[2].slice(0, c)); const b = part(m[2].slice(c + 3));
+      if (a != null && b != null) { any = true; return `${m[1]}${a} – ${b}`; }
+    }
     const d = /^(.*?) – (.*)$/.exec(m[2]);
     return d ? `${m[1]}${one(d[1])} – ${one(d[2])}` : one(l);
   }).join('\n');
