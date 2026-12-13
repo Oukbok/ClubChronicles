@@ -1,0 +1,131 @@
+// Funktionstest Gelände-Karte (engine/landMap.ts): 28 Grundstücke, Nachbarschaft,
+// feste Karte je Verein und Lage, Kauf nur angrenzend, Aufpreis, Räumung und Rodung,
+// Belegung durch Gebäude, Verkauf, Ausgangslage für einen Bestand.
+//   node scripts/run-ts.mjs tests/land-test.ts
+import {
+  HOME, LAND_BY_ID, LAND_KINDS, LAND_PLOTS, LAND_SIDES, PREMIUM, buyPlot, canSell, checkBuy, clearLandCache, clearProgress, emptyLand, fitSite,
+  freeOn, grantLand, isAdjacent, landDaily, landDemand, landMapOf, landPrice, orderClearing, ownedParcels, placeOptions, releaseSite, siteParcels, statusOf, usedOn, woodClearCost,
+} from '../src/engine/landMap';
+import type { GroundsLocation } from '../src/types/grounds';
+
+let fails = 0;
+const ok = (cond: unknown, label: string) => { console.log(`${cond ? 'OK  ' : 'FEHL'} ${label}`); if (!cond) fails++; };
+const LOCS: GroundsLocation[] = ['innenstadt', 'stadtteil', 'stadtrand'];
+const CLUBS = Array.from({ length: 60 }, (_, i) => `club${i}`);
+
+// --- Karte ---
+ok(LAND_PLOTS.length === 28, '28 Grundstücke');
+ok(LAND_SIDES.every((s) => LAND_PLOTS.filter((p) => p.side === s).length === 7), 'sieben je Seite');
+ok(new Set(LAND_PLOTS.map((p) => p.id)).size === 28, 'IDs eindeutig');
+ok(LAND_PLOTS.every((p) => p.next.every((n) => n === HOME || LAND_BY_ID[n].next.includes(p.id))), 'Nachbarschaft ist beidseitig');
+ok(LAND_PLOTS.every((p) => (p.row === 1) === p.next.includes(HOME)), 'nur die erste Reihe grenzt an das Stammgrundstück');
+ok(LAND_PLOTS.filter((p) => p.row === 2).every((p) => p.next.some((n) => n !== HOME && LAND_BY_ID[n].row === 1)), 'jede zweite Reihe hat ein Grundstück davor');
+ok(LAND_PLOTS.every((p) => p.next.every((n) => n === HOME || LAND_BY_ID[n].side === p.side)), 'Nachbarn liegen auf derselben Seite');
+console.log(`     Fläche gesamt: ${LAND_PLOTS.reduce((a, p) => a + p.size, 0)} Parzellen`);
+
+let fix = true, entry = true, wood = true, west = true, share = 0, n = 0;
+for (const loc of LOCS) for (const c of CLUBS) {
+  const a = landMapOf(c, loc); clearLandCache(); const b = landMapOf(c, loc);
+  if (JSON.stringify(a) !== JSON.stringify(b)) fix = false;
+  if (!a.some((p) => p.side === 'south' && p.row === 1 && p.kind === 'brache' && p.saleYear === 1975)) entry = false;
+  if (!a.filter((p) => p.side === 'west' && p.row === 2).every((p) => p.kind === 'wald')) wood = false;
+  if (!a.some((p) => p.side === 'west' && p.row === 1 && p.saleYear === 1975)) west = false;
+  share += a.filter((p) => p.saleYear === 1975).length; n += 28;
+}
+ok(fix, 'Karte ist je Verein und Lage fest');
+ok(entry, 'immer ein Stück Brachland im Süden als Einstieg');
+ok(wood, 'zweite Reihe West ist immer Wald');
+ok(west, 'im Westen ist immer ein Grundstück der ersten Reihe sofort zu haben');
+ok(share / n > 0.55 && share / n < 0.75, `etwa zwei Drittel stehen 1975 zum Verkauf (${Math.round((share / n) * 100)} %)`);
+ok(!landMapOf('club1', 'stadtrand').some((p) => p.kind === 'wohnblock'), 'am Stadtrand kein Wohnblock');
+ok(landMapOf('club1', 'stadtrand').filter((p) => p.side === 'west').every((p) => p.kind === 'wald'), 'am Stadtrand ist die ganze Westseite Wald');
+
+// --- Preise ---
+const map = landMapOf('club7', 'stadtteil');
+const st = emptyLand();
+const brache = map.find((p) => p.kind === 'brache' && p.row === 1 && p.saleYear === 1975)!;
+const p75 = landPrice('stadtteil', st, brache, 1975), p25 = landPrice('stadtteil', st, brache, 2025);
+ok(p75 > 0 && p25 > p75 * 3, `Preis steigt mit der Zeit (${p75} → ${p25})`);
+ok(landPrice('stadtteil', st, { ...brache, kind: 'haeuser' }, 1975) > p75 * 2, 'Wohnhäuser kosten mehr als das Doppelte von Brachland');
+ok(landPrice('stadtteil', st, { ...brache, kind: 'wald' }, 1975) < p75, 'Wald ist günstiger als Brachland');
+ok(landPrice('innenstadt', st, brache, 1975) > landPrice('stadtrand', st, brache, 1975), 'Innenstadt teurer als Stadtrand');
+ok(landPrice('stadtteil', st, brache, 1975, 1.6) > p75 * 1.5, 'Nachfrage hebt den Preis');
+ok(landDemand(10000, 40) === 1 && landDemand(80000, 95) === 1.6, 'Nachfrage 1 bis 1,6');
+
+// --- Kaufen ---
+const today = '1975-07-01';
+const back = map.find((p) => p.row === 2 && p.saleYear === 1975 && p.kind !== 'wald')!;
+ok(!checkBuy(map, 'stadtteil', st, back.id, 1975).ok, 'zweite Reihe ohne Grundstück davor nicht kaufbar');
+ok(checkBuy(map, 'stadtteil', st, back.id, 1975, { adjacentOnly: false }).ok, '… ohne die Regel schon');
+const c1 = checkBuy(map, 'stadtteil', st, brache.id, 1975);
+ok(c1.ok && !c1.premium && c1.price === p75 && c1.days === LAND_KINDS.brache.days, 'Brachland an der Ringstraße kaufbar');
+buyPlot(map, st, brache.id, today);
+ok(statusOf(st, brache.id, today) === 'clearing' && freeOn(st, brache.id, today) === 0, 'nach dem Kauf läuft die Räumung, noch kein Bauland');
+ok(!checkBuy(map, 'stadtteil', st, brache.id, 1975).ok, 'kein zweiter Kauf');
+ok(clearProgress(map, st, brache.id, '1975-07-08') === 0.5, 'Räumung zur Hälfte nach sieben Tagen');
+ok(landDaily(st, '1975-07-14').length === 0 && landDaily(st, '1975-07-15')[0] === brache.id, 'Räumung endet nach 14 Tagen');
+ok(statusOf(st, brache.id, '1975-07-15') === 'ready' && freeOn(st, brache.id, '1975-07-15') === brache.size, 'danach Bauland');
+ok(landPrice('stadtteil', st, brache, 1975) > p75, 'jedes weitere Grundstück wird teurer');
+const late = map.find((p) => p.saleYear != null && p.saleYear > 1975 && isAdjacent(st, p.id));
+if (late) { const c = checkBuy(map, 'stadtteil', st, late.id, 1975); ok(c.ok && c.premium && c.price === landPrice('stadtteil', st, late, 1975) * PREMIUM, 'nicht zum Verkauf stehend: Aufpreis 50 %'); ok(!checkBuy(map, 'stadtteil', st, late.id, late.saleYear!).premium, '… ab dem Verkaufsjahr ohne Aufpreis'); }
+const block = LOCS.flatMap((l) => CLUBS.map((c) => [l, landMapOf(c, l)] as const)).find(([, m]) => m.some((p) => p.kind === 'wohnblock' && p.row === 1))!;
+const bp = block[1].find((p) => p.kind === 'wohnblock' && p.row === 1)!;
+ok(!checkBuy(block[1], block[0], emptyLand(), bp.id, 2000).ok && checkBuy(block[1], block[0], emptyLand(), bp.id, 2000, { cityOk: true }).ok, 'Wohnblock nur mit Zustimmung der Stadt');
+
+// --- Wald ---
+const wmap = landMapOf('club7', 'stadtrand'), ws = emptyLand();
+const w1 = wmap.find((p) => p.side === 'west' && p.row === 1 && p.saleYear === 1975)!;
+buyPlot(wmap, ws, w1.id, today);
+ok(statusOf(ws, w1.id, today) === 'wood' && freeOn(ws, w1.id, today) === 0, 'gekaufter Wald steht, kein Bauland');
+ok(woodClearCost('stadtrand', w1, 1975) > 0 && woodClearCost('stadtrand', w1, 1975) < landPrice('stadtrand', emptyLand(), w1, 1975), 'Rodung kostet weniger als der Kauf');
+ok(orderClearing(ws, w1.id, today) && !orderClearing(ws, w1.id, today), 'Rodung einmal beauftragen');
+ok(statusOf(ws, w1.id, '1975-08-01') === 'clearing', 'Rodung läuft');
+landDaily(ws, '1975-08-15');
+ok(statusOf(ws, w1.id, '1975-08-15') === 'ready' && freeOn(ws, w1.id, '1975-08-15') === w1.size, 'nach 45 Tagen gerodet und Bauland');
+
+// --- Gebäude ---
+const day = '1975-09-01';
+ok(fitSite(ws, 'trainingCenter', 2, day, 'west') === 0 && siteParcels(ws, 'trainingCenter') === 2, 'Trainingsgelände Stufe 1 passt auf das gerodete Stück');
+ok(statusOf(ws, w1.id, day) === 'built', 'Grundstück ist bebaut');
+const miss = fitSite(ws, 'trainingCenter', 6, day, 'west');
+ok(miss === 6 - 2 && siteParcels(ws, 'trainingCenter') === 2, `Ausbau auf Stufe 5 braucht mehr Land (es fehlen ${miss})`);
+const nb = LAND_BY_ID[w1.id].next.filter((x) => x !== HOME).map((id) => wmap.find((p) => p.id === id)!).sort((a, b) => b.size - a.size)[0];
+ok(checkBuy(wmap, 'stadtrand', ws, nb.id, 1975).price > 0, 'Nachbarstück hat einen Preis');
+buyPlot(wmap, ws, nb.id, day); if (nb.kind === 'wald') orderClearing(ws, nb.id, day);
+landDaily(ws, '1976-06-01');
+ok(fitSite(ws, 'trainingCenter', 6, '1976-06-01', 'west') === 0 && siteParcels(ws, 'trainingCenter') === 6, 'mit dem Nachbarstück wächst das Trainingsgelände zusammenhängend');
+ok(Object.keys(ws.sites.trainingCenter).length === 2, '… über zwei Grundstücke');
+ok(usedOn(ws, w1.id) + usedOn(ws, nb.id) === 6 && usedOn(ws, w1.id) <= w1.size && usedOn(ws, nb.id) <= nb.size, 'kein Grundstück überbelegt');
+ok(!canSell(ws, w1.id), 'bebautes Grundstück nicht verkäuflich');
+ok(placeOptions(ws, 1, '1976-06-01').length > 0 === (freeOn(ws, w1.id, '1976-06-01') + freeOn(ws, nb.id, '1976-06-01') > 0), 'Rest bleibt für ein kleines Gebäude nutzbar');
+releaseSite(ws, 'trainingCenter', 2);
+ok(siteParcels(ws, 'trainingCenter') === 2, 'Rückbau gibt Parzellen frei');
+releaseSite(ws, 'trainingCenter');
+ok(!ws.sites.trainingCenter && statusOf(ws, w1.id, '1976-06-01') === 'ready', 'Abriss macht das Grundstück frei');
+if (nb.row === 2) ok(!canSell(ws, w1.id) && canSell(ws, nb.id), 'erste Reihe bleibt, solange die zweite nur über sie erreichbar ist');
+else ok(canSell(ws, w1.id) && canSell(ws, nb.id), 'leere Grundstücke der ersten Reihe sind verkäuflich');
+
+// --- Ausgangslage / Übernahme ---
+const NEEDS = [{ key: 'trainingCenter', parcels: 6, prefer: 'west' as const }, { key: 'youthAcademy', parcels: 3, prefer: 'west' as const }, { key: 'nlz', parcels: 3 }, { key: 'parking', parcels: 4, prefer: 'south' as const }, { key: 'medical', parcels: 1 }, { key: 'rehaCenter', parcels: 1 }, { key: 'museum', parcels: 1 }, { key: 'hotel', parcels: 2 }];
+let all = true, over = true, conn = true, idem = true, maxOwned = 0;
+for (const loc of LOCS) for (const c of CLUBS) {
+  const m = landMapOf(c, loc);
+  const g = grantLand(m, NEEDS, '2025-07-01', [{ kind: 'brache', size: 2 }, { kind: 'haeuser', size: 4 }]);
+  if (!NEEDS.every((x) => siteParcels(g, x.key) === x.parcels)) all = false;
+  if (!Object.keys(g.plots).every((id) => usedOn(g, id) <= LAND_BY_ID[id].size && statusOf(g, id, '2025-07-01') !== 'clearing')) over = false;
+  const reach = new Set(Object.keys(g.plots).filter((id) => LAND_BY_ID[id].row === 1));
+  for (let k = 0; k < 4; k++) for (const id of Object.keys(g.plots)) if (LAND_BY_ID[id].next.some((x) => reach.has(x))) reach.add(id);
+  if (reach.size !== Object.keys(g.plots).length) conn = false;
+  if (JSON.stringify(g) !== JSON.stringify(grantLand(m, NEEDS, '2025-07-01', [{ kind: 'brache', size: 2 }, { kind: 'haeuser', size: 4 }]))) idem = false;
+  maxOwned = Math.max(maxOwned, ownedParcels(g));
+}
+ok(all, 'Bestand eines Spitzenvereins findet bei jedem Verein und jeder Lage Platz');
+ok(over, 'dabei ist kein Grundstück überbelegt und alles sofort Bauland');
+ok(conn, 'das Land hängt zusammen');
+ok(idem, 'Übernahme ist fest (zweimal gleich)');
+console.log(`     größter Besitz nach Übernahme: ${maxOwned} Parzellen`);
+const small = grantLand(landMapOf('club3', 'stadtteil'), [{ key: 'trainingCenter', parcels: 2, prefer: 'west' }, { key: 'youthAcademy', parcels: 1, prefer: 'west' }], '1975-07-01');
+ok(Object.keys(small.plots).length === 1 && LAND_BY_ID[Object.keys(small.plots)[0]].side === 'west', '1975: ein Stück im Westen reicht für Training und Jugend');
+
+console.log(fails ? `\n${fails} Fehler` : '\nAlle Gelände-Tests bestanden');
+process.exit(fails ? 1 : 0);
