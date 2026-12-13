@@ -393,8 +393,9 @@ async function runGame(save) {
   }
   console.log(`  ${pages.length} Seiten`);
   const FROM = Number(process.env.FROM || 0); // ab Seite Nr. (Lauf fortsetzen)
+  const TO = Number(process.env.TO || 1e9); // bis vor Seite Nr. (Lauf aufteilen)
   for (const [pi, p] of pages.entries()) {
-    if (pi < FROM || (ONLY && !ONLY.test(p.label))) continue;
+    if (pi < FROM || pi >= TO || (ONLY && !ONLY.test(p.label))) continue;
     here.where = p.label; here.action = 'Seite öffnen';
     try { await gotoLoc(page, p); } catch (e) { s.add('stuck', 'Seite nicht erreichbar: ' + e.message.split('\n')[0].slice(0, 120)); await recover(); continue; }
     if ((await checkAfter(s, knownBad)) === 'crash') { await recover(); continue; }

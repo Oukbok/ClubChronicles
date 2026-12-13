@@ -49,3 +49,4 @@
 .dpage .dbox.pk-narrow .pk-steps > div { padding: 10px 14px; }
 .dpage .dbox.pk-narrow .pk-steps b { display: none; }
 .pk-actions .b3-xl { min-width: 260px; }
+.pk-fig { box-sizing: border-box; min-width: 170px; } /* Wertwechsel (1/8 → 2/8, 74 → 79) schiebt die Nachbarn nicht */
