@@ -59,8 +59,9 @@ export function PlayerCardPortal({ p, anchor, onClose }: { p: Player; anchor: HT
   }, [onClose, anchor]);
   if (typeof document === 'undefined') return null;
   return createPortal(
-    // Kleine Bildschirme: Schrift wie im Spielrahmen anheben (data-fs, 34-compact-fonts.css) – das Portal liegt außerhalb.
-    <div ref={box} className="pc-float" data-fs={document.querySelector('.display-inner[data-fs]') ? 'lift' : undefined} role="tooltip" aria-label={`Infokarte ${p.fullName}`}
+    // Immer die angehobene Schrift (Wunsch Pascal 13.12.2026), unabhängig von der Einstellung „Schrift anheben“
+    // (data-fs, 34-compact-fonts.css + 28-playercard.css: Karte 980 × 960).
+    <div ref={box} className="pc-float" data-fs="lift" role="tooltip" aria-label={`Infokarte ${p.fullName}`}
       style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, transform: `scale(${pos?.s ?? 1})`, visibility: pos ? 'visible' : 'hidden' }}>
       <PlayerInfoCard p={p} g={g} />
     </div>,
