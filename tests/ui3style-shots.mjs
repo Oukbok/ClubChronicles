@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
+import { clickStadium } from './stadium3d-click.mjs';
 
 const outDir = process.argv[2] || 'test-output/ui3style';
 await mkdir(outDir, { recursive: true });
@@ -64,9 +65,7 @@ try {
 // Stadion: Bau-Popover eines Blocks
 try {
   await nav('Verein', 'Stadion');
-  const blk = page.locator('.gr-svg g.gr-obj:not(.sv-venue)');
-  const nb = await blk.count();
-  if (nb) { await blk.nth(nb - 1).click({ force: true }); await shot('stadion_bau'); }
+  if (await clickStadium(page, { block: 'main_m' })) await shot('stadion_bau');
 } catch (e) { errors.push('stadion_bau: ' + e.message.split('\n')[0]); }
 // Nachrichten mit Entscheidung (erste Nachricht mit Auswahl öffnen)
 try {

@@ -1,7 +1,9 @@
 // Farben des 3D-Stadions im neutralen Stil (Modelloptik). Die Stillinien (Backstein, Sichtbeton, Stahl …)
 // ersetzen diese Tabelle später je Block; die Sitzfarben kommen vom Verein.
 export type Mat = 'concrete' | 'terrace' | 'facade' | 'fascia' | 'soffit' | 'glass' | 'roof' | 'steel' | 'wall'
-  | 'seat' | 'seatComfort' | 'seatBusiness' | 'bench' | 'goal';
+  | 'seat' | 'seatComfort' | 'seatBusiness' | 'bench' | 'goal'
+  // Umfeld: Bauplatz, Asphalt, Putz, Ziegeldach, Markise in Vereinsfarbe, Autos, Bäume
+  | 'pad' | 'asphalt' | 'plaster' | 'tile' | 'awning' | 'car' | 'tree' | 'trunk' | 'mark';
 
 export interface Palette { color: Record<Mat, string>; rough: Partial<Record<Mat, number>>; metal: Partial<Record<Mat, number>> }
 
@@ -14,6 +16,7 @@ export function paletteOf(primary?: string): Palette {
     color: {
       concrete: '#bcb9b1', terrace: '#aaa79f', facade: '#cbc6ba', fascia: '#e8e5de', soffit: '#807e79', glass: '#31495a',
       roof: '#dcdcd7', steel: '#6c7278', wall: '#dedbd4', seat, seatComfort: dark(seat, 0.78), seatBusiness: '#2f3338', bench: '#c1a57a', goal: '#f4f4f1',
+      pad: '#c9c7bf', asphalt: '#6f7377', plaster: '#e9e4d8', tile: '#a5553f', awning: seat, car: '#c9ced3', tree: '#4c8448', trunk: '#6b5a48', mark: '#f1f1ec',
     },
     rough: { glass: 0.15, roof: 0.6, steel: 0.5 },
     metal: { glass: 0.35, steel: 0.6 },

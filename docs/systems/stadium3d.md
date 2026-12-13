@@ -1,8 +1,11 @@
 # Stadion in 3D
 
 Plan in acht Etappen (Wunsch Pascal 13.12.2026): Die gezeichnete Stadionansicht wird durch ein 3D-Modell ersetzt.
-Stand: Etappe 1 (Bauregeln, `engine/stadiumRules.ts`) und Etappe 2 (3D-Grundlage) sind eingebaut. Die Zeichnung
-(`views/club/stadium/StadiumScene.tsx`) bleibt bis Etappe 3 der Ort zum Anklicken und Bauen.
+Stand: Etappe 1 (Bauregeln, `engine/stadiumRules.ts`), Etappe 2 (3D-Grundlage) und Etappe 3 (Ausbau im Modell) sind
+eingebaut. Die gezeichnete Stadionansicht ist entfernt (kein Rückfall, Entscheidung Pascal); übrig sind nur
+`views/club/stadium/tierGeometry.ts` für das kleine Stadion im Geländebild und `venues.ts` (Plätze im Umfeld als Daten).
+Noch nicht im Modell: Anzeigetafeln, Banden, Videowürfel, Flutlicht (Etappe 4), Zuschauer (Etappe 7), zugekaufte
+Grundstücke (Etappe 8).
 
 ## Aufbau (`src/stadium3d/`)
 - `layout.ts` – reine Rechnung ohne three.js. Einheiten Meter, Ursprung Feldmitte, Haupttribüne bei +y, Nord bei −x.
@@ -14,17 +17,24 @@ Stand: Etappe 1 (Bauregeln, `engine/stadiumRules.ts`) und Etappe 2 (3D-Grundlage
   (`userData.blockId`, für das Anklicken ab Etappe 3), je Material ein Netz. Ränge als Stufenkörper, Sitzreihen als
   Farbbänder (Stehränge ohne), Logenband als Glas, Außenwand mit Pfeilern, Dach auf Stützen (Teildach mit Pfosten,
   volles Dach an Kragträgern), Tore. Kein DOM, läuft im Test unter Node.
+- `acc.ts` – sammelt Dreiecke je Material (Querschnitt entlangziehen, Balken, Quader) und macht daraus Netze.
+- `venues.ts` – Umfeld: zehn Plätze (Kassen, Buden, Fanshop, Megastore, Parkplätze, Haltestelle, Hospitality,
+  Vereinsheim, Fan-Zone, Museum) als kleine Bauten, die mit der Stufe wachsen (Stufe 0 = Bauplatz), und Bäume. Lage fest
+  hinter der größtmöglichen Tribüne (`MAX_DEPTH`): beim Ausbau verschiebt sich nichts, auch die Kamera nicht (Wunsch Pascal).
 - `palette.ts` – Farben des neutralen Stils (Modelloptik, bewusst kein Fotorealismus). Die fünf Stillinien (Etappe 5)
   ersetzen diese Tabelle je Block. Sitzfarbe = Vereinsfarbe.
-- `viewer.ts` – `StadiumViewer` (Szene, Rasen mit Linien als Canvas-Bild, Vorplatz, Sonne mit Schatten, Kamera:
-  linke Maustaste dreht, Mausrad zoomt, Höhenwinkel und Abstand begrenzt). Gezeichnet wird nur bei Änderungen.
-  `stadiumStill(input, breite, höhe)` liefert ein Standbild als Bild-Adresse (Übersichtsbild, später Ausweichstadion).
-- `views/club/stadium/Stadium3D.tsx` – React-Hülle. Lädt `viewer.ts` erst beim Öffnen nach (eigenes Stück im Build,
-  rund 0,6 MB), three.js liegt deshalb nicht im Hauptpaket.
+- `viewer.ts` – `StadiumViewer`: Szene (Rasen mit Linien als Canvas-Bild, Vorplatz, Sonne mit Schatten), Kamera (linke
+  Maustaste dreht, Mausrad zoomt, Höhenwinkel und Abstand begrenzt), gezeichnet wird nur bei Änderungen. Anklicken per
+  Strahl (`pick`; Klick = kaum bewegt, sonst Drehen), Hervorhebungen über `setMarks` (Auswahl, ganze Tribüne, geplant,
+  im Bau, gedimmt = nicht anklickbar) als Material-Varianten, Beschriftungspunkte je Bild (`onLabels`).
+  `stadiumStill(input, breite, höhe)` liefert ein Standbild (später Ausweichstadion).
+- `views/club/stadium/Stadium3D.tsx` – React-Hülle der Stadionseite: lädt `viewer.ts` erst beim Öffnen nach (eigenes
+  Stück im Build, rund 0,6 MB), reicht Klicks an `StadiumView` weiter, legt Beschriftungen (Block unter der Maus, Plätze)
+  als HTML über das Canvas.
 
 ## Im Spiel
-Verein › Stadion, Kästchen **3D-Vorschau** in der Leiste (gemerkt in `localStorage` `fm_stadium_3d`). Die Vorschau zeigt
-dieselben Blöcke wie die Zeichnung, im Planungsmodus also den Entwurf.
+Verein › Stadion zeigt das Modell. Block anklicken öffnet den Planungsmodus mit dem Bau-Fenster, ein Platz im Umfeld sein
+Ausbau-Fenster, die Kassen den Kartenverkauf. Die Leiste unten filtert, was anklickbar ist.
 
 ## Bibliothek
 three.js 0.187.0 (MIT-Lizenz, Weitergabe mit einem verkauften Spiel erlaubt), Typen `@types/three` nur für die Prüfung.
@@ -34,4 +44,7 @@ three.js 0.187.0 (MIT-Lizenz, Weitergabe mit einem verkauften Spiel erlaubt), Ty
   Zahl der Dreiecke (größtes Stadion rund 120.000).
 - `node tests/stadium3d-shots.mjs [ordner] [beispiel]` – Bilder von fünf Beispielstadien aus drei Blickwinkeln ohne
   Spiel (`tests/stadium3d-page.ts`), prüft WebGL-Start und Standbild.
-- `node tests/stadium-shots.mjs` – schaltet am Ende die 3D-Vorschau im Spiel ein, dreht und schaltet zurück.
+- `node tests/stadium-shots.mjs` – Durchgang im Spiel: Blöcke und Plätze im Modell anklicken, planen, bauen, drehen.
+- Oberflächentests klicken über `tests/stadium3d-click.mjs` (`clickStadium(page, { block })`, nutzt `canvas.stadium.screenOf`).
+- Der Virenschutz von Windows hat am 13.12.2026 ein Stück des verkleinerten Builds fälschlich gelöscht
+  (`youthRecruitEvents`). Lokal hilft `DEBUG_BUILD=1 npm run build` (unverkleinert).

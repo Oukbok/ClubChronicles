@@ -94,6 +94,12 @@ export function profileOf(b: StadiumBlock, lounge: boolean): Profile {
   return { tiers, depth: d, height: tiers.length ? z : 0 };
 }
 
+/**
+ * Tiefe der größtmöglichen Tribüne (drei Ränge in Größe 4 mit Logenband). Dahinter beginnt das Umfeld:
+ * Plätze, Vorplatz und Kamera hängen an diesem festen Maß, damit sich beim Ausbau nichts verschiebt (Wunsch Pascal).
+ */
+export const MAX_DEPTH = profileOf({ id: 'main_m', tiers: [36, 36, 36].map((rows) => ({ seat: 'schale' as SeatType, rows })), roof: 'full', vip: false, lounges: 1 }, true).depth;
+
 /** Abschnitte eines Blocks zwischen den Treppen (t0–t1), etwa alle neun Meter ein Aufgang. */
 export function sectionsOf(len: number): [number, number][] {
   const n = Math.max(1, Math.round(len / 9)), gap = Math.min(0.2, 0.45 / len);

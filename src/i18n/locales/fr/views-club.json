@@ -533,5 +533,7 @@
   "3D-Vorschau: Block links in der Liste wählen – das Modell zeigt den Entwurf.": "Aperçu 3D : choisis un bloc dans la liste à gauche – le modèle montre le projet.",
   "3D-Vorschau: Ziehen dreht das Stadion, das Mausrad zoomt.": "Aperçu 3D : fais glisser pour tourner le stade, la molette zoome.",
   "3D-Ansicht wird geladen …": "Chargement de la vue 3D …",
-  "Die 3D-Ansicht lässt sich auf diesem Gerät nicht starten.": "La vue 3D ne peut pas démarrer sur cet appareil."
+  "Die 3D-Ansicht lässt sich auf diesem Gerät nicht starten.": "La vue 3D ne peut pas démarrer sur cet appareil.",
+  "Planungsmodus: Blöcke anklicken und umplanen – das Modell zeigt das Ergebnis.": "Mode projet : clique sur les blocs et modifie-les – le modèle montre le résultat.",
+  "Ziehen dreht das Stadion, das Mausrad zoomt. Block oder Gebäude anklicken zum Ausbauen – die Kassen öffnen den Kartenverkauf.": "Fais glisser pour tourner le stade, la molette zoome. Clique sur un bloc ou un bâtiment pour l'agrandir – les guichets ouvrent la billetterie."
 }

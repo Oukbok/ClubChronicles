@@ -32,9 +32,8 @@ import { usePlanDraft } from './stadium/usePlanDraft';
 import { RebuildPanel } from './stadium/RebuildPanel';
 import { stadiumComfort } from '../../engine/stadiumStandard';
 import { extrasOf } from '../../engine/stadiumExtras';
-import { StadiumScene } from './stadium/StadiumScene';
 import { Stadium3D } from './stadium/Stadium3D';
-import { VENUE_GROUPS, Venue, VenueGroup, venuesOf } from './stadium/StadiumSurround';
+import { VENUE_GROUPS, Venue, VenueGroup, venuesOf } from './stadium/venues';
 import { InfoTip } from '../../ui/InfoTip';
 
 type Mode = 'alles' | 'tribuenen' | VenueGroup;
@@ -57,15 +56,9 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
   const [oldSel, setOldSel] = useState<BlockId | null>(null); // altes Ausbauprojekt läuft: nur Hinweis
   const [venue, setVenue] = useState<Venue['key'] | null>(null);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
-  const [hover, setHover] = useState<BlockId | null>(null);
   // Bausubstanz/Neubau (Popover rechts) und Vorschau des geplanten Neubaus in der Szene
   const [rebuild, setRebuild] = useState(false);
   const [rbPreview, setRbPreview] = useState<StadiumBlock[] | null>(null);
-  const [crowd, setCrowd] = useState(() => { try { return localStorage.getItem('fm_stadium_crowd') !== '0'; } catch { return true; } });
-  // 3D-Vorschau statt der Zeichnung (Etappe 2 von „Stadion in 3D“; der Ausbau läuft noch über die Zeichnung)
-  const [view3d, setView3d] = useState(() => { try { return localStorage.getItem('fm_stadium_3d') === '1'; } catch { return false; } });
-  const toggle3d = () => setView3d((v) => { try { localStorage.setItem('fm_stadium_3d', v ? '0' : '1'); } catch { /* ohne Speicher */ } return !v; });
-  const toggleCrowd = () => setCrowd((v) => { try { localStorage.setItem('fm_stadium_crowd', v ? '0' : '1'); } catch { /* ohne Speicher */ } return !v; });
   const blocks = st.blocks?.length ? st.blocks : migrateBlocks(club, year); // altes Projekt läuft: nur Vorschau
   const editable = !!st.blocks?.length;
   const pd = usePlanDraft(g, blocks, editable);
@@ -131,13 +124,11 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
     // Szenen-Seite: kein Rahmen, kein Kalender – Stadion und Umfeld füllen die Fläche (shell-scene in GameShell).
     <div className="scene-page">
         <div className="gr-wrap st-wrap sv-wrap" ref={wrap} onClick={() => close()}>
-          {view3d ? <Stadium3D blocks={shown} primary={primary} year={year} track={(rbPreview ? undefined : planOn ? pd.shownExtras : extrasOf(club, year))?.track} />
-          : <StadiumScene blocks={shown} built={st.built} crowd={crowd ? Math.max(0.35, Math.min(0.97, st.averageAttendanceRate ?? 0.6)) : 0} colors={{ primary, secondary }} year={year} month={month} land={gr.plots ? gr.plots.length : gr.landBought} onView={() => setAnchor(null)}
-            selected={sel ?? oldSel} hover={hover} building={bp ? (bp.rebuild ? [bp.blockId] : [bp.blockId, ...(bp.more ?? []).map((t) => t.id)]) : null} buildingAll={!!bp?.rebuild}
+          <Stadium3D blocks={shown} primary={primary} year={year} track={(rbPreview ? undefined : planOn ? pd.shownExtras : extrasOf(club, year))?.track}
+            selected={sel ?? oldSel} building={rbPreview ? [] : bp ? (bp.rebuild ? blocks.map((b) => b.id) : [bp.blockId, ...(bp.more ?? []).map((t) => t.id)]) : []}
             group={sel && pd.whole ? blocks.filter((b) => BLOCK_SIDE[b.id] === BLOCK_SIDE[sel]).map((b) => b.id) : []} ghost={rbPreview ? rbPreview.map((t) => t.id) : planOn ? pd.list.map((t) => t.id) : []}
-            extras={rbPreview ? undefined : planOn ? pd.shownExtras : extrasOf(club, year)}
             blocksActive={blocksActive} venues={venues} venueActive={venueActive} selectedVenue={venue}
-            onSelect={selectBlock} onHover={setHover} onVenue={selectVenue} />}
+            onSelect={(id, e) => (id ? selectBlock(id, e) : close())} onVenue={selectVenue} />
 
           <div className="sv-kpis" onClick={(e) => e.stopPropagation()}>
             <div className="sv-kpi-name"><b>{st.name}<InfoTip k="stadionBloecke" /></b><span>Kontostand {fmtDM(club.finances.balance)}</span></div>
@@ -186,10 +177,8 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
             </div>
             <button className="b3 b3-xl sv-big" onClick={() => onGoto?.('kartenverkauf')}>Kartenverkauf</button>
             {editable && <button className={`b3 b3-xl sv-big sv-rebuild ${rebuild ? 'on' : ''}`} onClick={() => { const o = !rebuild; close(); exitPlan(); setRebuild(o); }}>Neubau</button>}
-            <button className={`chk sv-3d ${view3d ? 'on' : ''}`} aria-pressed={view3d} onClick={() => { close(); toggle3d(); }} title="Das Stadion als drehbares 3D-Modell zeigen">3D-Vorschau</button>
-            <button className={`chk sv-crowd ${crowd ? 'on' : ''}`} aria-pressed={crowd} onClick={toggleCrowd} title="Zuschauer im Stadion zeigen">Zuschauer</button>
-            <span className={`sv-hint ${notice ? 'acc' : ''}`}>{notice ?? (view3d ? (planOn ? '3D-Vorschau: Block links in der Liste wählen – das Modell zeigt den Entwurf.' : '3D-Vorschau: Ziehen dreht das Stadion, das Mausrad zoomt.') : planOn ? (sel ? 'Weitere Blöcke anklicken und umplanen – gebaut wird erst mit „Bauen“.' : 'Planungsmodus: Blöcke anklicken und umplanen – die Szene zeigt das Ergebnis.')
-              : vdef || rebuild ? 'Außerhalb klicken schließt das Fenster.' : 'Block oder Gebäude anklicken zum Ausbauen – das Kassenhäuschen öffnet den Kartenverkauf.')}</span>
+            <span className={`sv-hint ${notice ? 'acc' : ''}`}>{notice ?? (planOn ? (sel ? 'Weitere Blöcke anklicken und umplanen – gebaut wird erst mit „Bauen“.' : 'Planungsmodus: Blöcke anklicken und umplanen – das Modell zeigt das Ergebnis.')
+              : vdef || rebuild ? 'Außerhalb klicken schließt das Fenster.' : 'Ziehen dreht das Stadion, das Mausrad zoomt. Block oder Gebäude anklicken zum Ausbauen – die Kassen öffnen den Kartenverkauf.')}</span>
           </div>
         </div>
     </div>

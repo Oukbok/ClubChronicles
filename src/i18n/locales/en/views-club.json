@@ -533,5 +533,7 @@
   "3D-Vorschau: Block links in der Liste wählen – das Modell zeigt den Entwurf.": "3D preview: pick a block in the list on the left – the model shows the draft.",
   "3D-Vorschau: Ziehen dreht das Stadion, das Mausrad zoomt.": "3D preview: drag to rotate the stadium, use the mouse wheel to zoom.",
   "3D-Ansicht wird geladen …": "Loading 3D view …",
-  "Die 3D-Ansicht lässt sich auf diesem Gerät nicht starten.": "The 3D view cannot be started on this device."
+  "Die 3D-Ansicht lässt sich auf diesem Gerät nicht starten.": "The 3D view cannot be started on this device.",
+  "Planungsmodus: Blöcke anklicken und umplanen – das Modell zeigt das Ergebnis.": "Planning mode: click blocks and replan them – the model shows the result.",
+  "Ziehen dreht das Stadion, das Mausrad zoomt. Block oder Gebäude anklicken zum Ausbauen – die Kassen öffnen den Kartenverkauf.": "Drag to rotate the stadium, use the mouse wheel to zoom. Click a block or building to expand it – the ticket booths open ticket sales."
 }

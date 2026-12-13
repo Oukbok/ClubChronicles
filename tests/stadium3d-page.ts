@@ -24,6 +24,10 @@ export const SAMPLES: Record<string, { blocks: StadiumBlock[]; track?: boolean; 
   // Mit Laufbahn
   track: { primary: '#5b3fa0', track: true, blocks: make({ main: [[['schale', 26], ['schale', 16]], 'full'], opp: [[['schale', 26]], 'partial'], north: [[['steh', 16]], 'none'], south: [[['steh', 16]], 'none'], curve: [[['steh', 16]], 'none'] }) },
 };
+// Umfeld: je Beispiel andere Ausbaustufen (0 = leerer Bauplatz)
+const VENUES = ['tickets', 'catering', 'merchandising', 'megastore', 'parking', 'transit', 'hospitality', 'vereinsheim', 'fanZone', 'museum'];
+const venuesOf = (lv: number) => VENUES.map((key, i) => ({ key, max: 4, level: key === 'tickets' ? 1 : Math.max(0, Math.min(4, lv + ((i * 7) % 3) - 1)) }));
+const LEVEL: Record<string, number> = { small: 0, bowl: 1, boxes: 2, arena: 4, track: 2 };
 const w = window as unknown as Record<string, unknown>;
 let viewer: StadiumViewer | null = null;
 w.show = (name: string, az?: number, el?: number, zoom?: number) => {
@@ -33,9 +37,13 @@ w.show = (name: string, az?: number, el?: number, zoom?: number) => {
   if (el != null) viewer.el = el;
   if (zoom != null) viewer.zoom = zoom;
   viewer.resize();
-  viewer.set(SAMPLES[name]);
+  viewer.set({ ...SAMPLES[name], venues: venuesOf(LEVEL[name]) });
+  // Hervorhebungen wie im Spiel: Auswahl einer ganzen Tribüne, geplante Blöcke, ein Block im Bau
+  viewer.setMarks(name === 'boxes' ? { selected: 'opp_m', group: ['opp_n', 'opp_m', 'opp_s'], ghost: ['curve_nw', 'curve_sw'], building: ['north_w', 'north_e'], venue: 'merchandising' } : {});
   viewer.still();
   return Number(cv.dataset.frames);
 };
+w.screenOf = (t: { block?: string; venue?: string }) => viewer?.screenOf(t as never) ?? null;
+w.pick = (x: number, y: number) => viewer?.pick(x, y) ?? null;
 w.still = (name: string) => stadiumStill(SAMPLES[name], 640, 360).length;
 w.ready = true;
