@@ -1,0 +1,107 @@
+// =============================================================================
+// STADION IN 3D – MASSE UND QUERSCHNITTE (ohne three.js, reine Rechnung).
+// Einheiten: Meter. Ursprung = Mittelpunkt des Spielfelds. x läuft entlang der
+// Seitenlinie (Nord = −x, Süd = +x), y quer dazu (Haupttribüne = +y,
+// Gegengerade = −y), z nach oben. Die Tribünen stehen an einer „Vorderkante“:
+// einem Rechteck mit runden Ecken um das Feld (mit Laufbahn größer und runder).
+// Jeder Block hat einen Pfad auf dieser Kante (frameOf) und einen Querschnitt
+// (profileOf): d = Abstand von der Vorderkante nach außen, z = Höhe.
+// Regeln der Ränge: engine/stadiumRules.ts. Körper daraus: build.ts.
+// =============================================================================
+import type { BlockId, BlockSide, SeatType, StadiumBlock } from '../types';
+import { BLOCK_SIDE } from '../engine/stadiumBlocks';
+
+export const PITCH_X = 105, PITCH_Y = 68;
+/** Vorderkante: halbe Ausdehnung entlang x und y, Eckradius. */
+export interface Dim { fx: number; fy: number; r: number; track: boolean }
+export const dimOf = (track: boolean): Dim => (track ? { fx: 92, fy: 48, r: 38, track } : { fx: 61.5, fy: 41, r: 14, track });
+
+/** Stufentiefe je Reihe, Stufenhöhe je Rang (oben steiler), Umgang hinter jedem Rang. */
+export const TREAD = 0.75;
+export const RISE = [0.32, 0.44, 0.54];
+const WALK = 1.2;
+/** So weit ragt ein Rang höchstens über den darunter. */
+const OVERHANG = 8;
+/** Höhe des Bands zwischen zwei Rängen: schlicht oder mit Logen. */
+const BAND = 2.6, BAND_LOUNGE = 4.2;
+/** Dicke der Deckenplatte unter einem oberen Rang. */
+export const SLAB = 0.5;
+
+export interface Frame { x: number; y: number; nx: number; ny: number }
+const ORDER: Record<Exclude<BlockSide, 'curve'>, BlockId[]> = {
+  main: ['main_n', 'main_m', 'main_s'], opposite: ['opp_n', 'opp_m', 'opp_s'], north: ['north_e', 'north_w'], south: ['south_e', 'south_w'],
+};
+
+/** Punkt der Vorderkante und Richtung nach außen an der Stelle t (0–1) eines Blocks. */
+export function frameOf(dim: Dim, id: BlockId, t: number): Frame {
+  const sx = dim.fx - dim.r, sy = dim.fy - dim.r;
+  const side = BLOCK_SIDE[id];
+  if (side === 'main' || side === 'opposite') {
+    const k = ORDER[side].indexOf(id), s = side === 'main' ? 1 : -1;
+    return { x: -sx + ((k + t) / 3) * 2 * sx, y: s * dim.fy, nx: 0, ny: s };
+  }
+  if (side === 'north' || side === 'south') {
+    const k = ORDER[side].indexOf(id), s = side === 'north' ? -1 : 1;
+    return { x: s * dim.fx, y: -sy + ((k + t) / 2) * 2 * sy, nx: s, ny: 0 };
+  }
+  // Ecke: Viertelkreis von der Hintertor-Seite zur Längsseite
+  const ex = id === 'curve_nw' || id === 'curve_ne' ? -1 : 1, ey = id === 'curve_nw' || id === 'curve_sw' ? 1 : -1;
+  const a = (t * Math.PI) / 2, c = Math.cos(a) * ex, s = Math.sin(a) * ey;
+  return { x: ex * sx + dim.r * c, y: ey * sy + dim.r * s, nx: c, ny: s };
+}
+/** Länge eines Blocks im Abstand d von der Vorderkante. */
+export function lengthOf(dim: Dim, id: BlockId, d = 0): number {
+  const side = BLOCK_SIDE[id];
+  if (side === 'main' || side === 'opposite') return (2 * (dim.fx - dim.r)) / 3;
+  if (side === 'north' || side === 'south') return dim.fy - dim.r;
+  return ((dim.r + d) * Math.PI) / 2;
+}
+/** Welt-Punkt: Stelle t des Blocks, Abstand d, Höhe z. */
+export const pointAt = (f: Frame, d: number, z: number): [number, number, number] => [f.x + f.nx * d, f.y + f.ny * d, z];
+
+export interface TierProfile {
+  seat: SeatType; rise: number;
+  /** Vorderkante des Rangs (d, z der ersten Reihe). */
+  d0: number; z0: number;
+  rows: number;
+  /** Hinterkante mit Umgang und Höhe der obersten Stufe. */
+  d1: number; z1: number;
+  /** Rückwand des Rangs darunter (0 beim Unterrang) und deren Oberkante. */
+  backD: number; backZ: number;
+  /** Logenband unter diesem Rang. */
+  lounge: boolean;
+}
+export interface Profile { tiers: TierProfile[]; depth: number; height: number }
+
+/** Querschnitt eines Blocks. `lounge` = Logenband zwischen Unter- und Mittelrang (gilt je Tribüne). */
+export function profileOf(b: StadiumBlock, lounge: boolean): Profile {
+  const tiers: TierProfile[] = [];
+  let d = 0, z = b.tiers[0]?.seat === 'steh' ? 0.8 : 1.2;
+  b.tiers.forEach((t, i) => {
+    let d0 = d, z0 = z, backD = 0, backZ = 0;
+    const lg = i === 1 && lounge;
+    if (i > 0) {
+      const prev = tiers[i - 1];
+      backD = d; backZ = z;
+      d0 = d - Math.min(OVERHANG, (prev.d1 - prev.d0) * 0.3);
+      z0 = z + (lg ? BAND_LOUNGE : BAND);
+    }
+    const rise = RISE[Math.min(i, RISE.length - 1)] * (t.seat === 'steh' ? 0.75 : 1);
+    d = d0 + t.rows * TREAD + WALK;
+    z = z0 + t.rows * rise;
+    tiers.push({ seat: t.seat, rise, d0, z0, rows: t.rows, d1: d, z1: z, backD, backZ, lounge: lg });
+  });
+  return { tiers, depth: d, height: tiers.length ? z : 0 };
+}
+
+/**
+ * Tiefe der größtmöglichen Tribüne (drei Ränge in Größe 4 mit Logenband). Dahinter beginnt das Umfeld:
+ * Plätze, Vorplatz und Kamera hängen an diesem festen Maß, damit sich beim Ausbau nichts verschiebt (Wunsch Pascal).
+ */
+export const MAX_DEPTH = profileOf({ id: 'main_m', tiers: [36, 36, 36].map((rows) => ({ seat: 'schale' as SeatType, rows })), roof: 'full', vip: false, lounges: 1 }, true).depth;
+
+/** Abschnitte eines Blocks zwischen den Treppen (t0–t1), etwa alle neun Meter ein Aufgang. */
+export function sectionsOf(len: number): [number, number][] {
+  const n = Math.max(1, Math.round(len / 9)), gap = Math.min(0.2, 0.45 / len);
+  return Array.from({ length: n }, (_, k) => [k / n + gap, (k + 1) / n - gap] as [number, number]);
+}

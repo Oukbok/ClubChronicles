@@ -27,6 +27,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - Nationalmannschaften: Aufgelöste Staaten, Weltrangliste, Nationaltrainer, Seiten Weltmeisterschaft/Europameisterschaft → `docs/systems/national.md`
 - Verhandlungstisch: Verein, Spieler, Mitarbeiter, Sponsor → `docs/systems/negotiation.md`
 - Spielerberater: Personen mit Charakter/Provision/Verhältnis zu dir (je Manager gebündelt), Pool je Epoche bis zu Superberatern, Angebote im Newscenter, Beraterwechsel im Spielergespräch (`game/agents.ts`, `agentOffers.ts`, `agentTalk.ts`) → `docs/systems/agents.md`
+- Stadion in 3D (Plan in acht Etappen, 12/2026): Bauregeln `engine/stadiumRules.ts`, 3D-Modell `src/stadium3d/` (three.js, wird nachgeladen) ersetzt die gezeichnete Stadionansicht unter Verein › Stadion → `docs/systems/stadium3d.md`
 - Finanzen: Werbung, Catering, Fanartikel, Kartenverkauf, Kredite/Bilanz/Börse, Saisonbudget, Geld-Regeln/Gehälter → `docs/systems/finance.md`
 - Presse, Fotos, Vorschau & Spielbericht: Presse, eigene Spielerfotos, Vorschau „Nächstes Spiel“, Spielbericht, Pressekonferenzen (Risiko-System, `game/pressConf/`), Gegnerbericht je Epoche (`game/oppReport.ts`) → `docs/systems/media.md`
 - Wissenssystem: Kenntnis/Spannen fremder Spieler, Potenzial-Kenntnis des eigenen Kaders → `docs/systems/knowledge.md`
@@ -47,7 +48,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - Aufstellung, Taktik & Spieltag: Formationen, Spielplan, Gegner, Aufstellung/Taktik, Einzelanweisungen → `docs/systems/matchday.md`
 - Mehrspieler (Hot Seat spielbar über Startmenü › Multiplayer, `game/hotseat.ts`; später Steam): „ist Mensch“ nur über `isHumanClub` (`game/humanData.ts`), Stand und Regeln → `docs/systems/multiplayer.md`
 - Mitarbeiter: Mitarbeiter wie Spieler, Stäbe aller Vereine, Welt-Cheftrainer, Abwerben, Aufgaben an den Stab übertragen (`game/delegation.ts`, Test `npm run test:delegation`) → `docs/systems/staff.md`
-- Namen & Gesichter: Herkünfte, Namen je Jahrgang, Ethnie, Gesichtsbilder → `docs/systems/names.md`
+- Namen & Gesichter: Herkünfte, Namen je Jahrgang, Ethnie, Gesichtsbilder, Spitznamen (Brasilien/Portugal/Spanien, `engine/nickname.ts`, Datensatz-Feld `nickname`, `Player.birthName`) → `docs/systems/names.md`
 - Starspieler & Weltspitze: Starspieler, Maßstab Weltspitze, echte Kader ab 2022 (Kaderspieler `data/legends/squads/`, Stärke je Saison, Test `npm run test:squads`), echte Kader der Top-100-Vereine 1975–2021 (`realClubs.ts`, `hist*.ts`, `game/realSquads.ts`, Test `npm run test:realsquads`) → `docs/systems/stars.md`
 - `src/types/index.ts` – alle zentralen Typen (`Club`, `Player`, `ClubFinances` …). Groß: gezielt per grep lesen.
 - `src/styles/NN-bereich.css` – CSS nach Bereichen; Reihenfolge = Kaskade (`styles/index.ts`). Design-Tokens in `00-base.css` (`:root`).
@@ -68,14 +69,14 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - **Keine echten Vereins-/Marken-/Personennamen** in angezeigten Texten (Vereine = Stadt + Farbe, Personen/Sender/Produkte umschreiben); Prüfung `npm run test:realnames` / `npm run test:names`. Details → `docs/systems/rules.md`.
 - **Verbände und Wettbewerbe neutral** (nie FIFA, UEFA, DFB, Bundesliga, Champions League …; z. B. Weltverband, Europaverband, Fußballbund, 1. Liga, Landespokal, Meisterliga, Kristallstern). Vollständige Tabelle, Ausnahmen und Migration `migrateNeutralNames` → `docs/systems/rules.md`. Neue Texte schreiben die neutralen Namen gleich selbst.
 - **Look „Akte 1975“** (`styles/31-dossier.css`): helles Papier, Dunkelblau `--navy` für Kopfleiste/Boxköpfe. **Einziger Akzent = Vereinsfarbe** (`ui/clubAccent.ts`), auch auf den dunklen Bühnen (dort aufgehellt, `--club-accent-dark`); ohne Verein (Startbildschirm, Assistent „Neues Spiel“) gilt das Ersatz-Rot `--accent-fallback`/`--accent-fallback-dark` (`00-base.css`). Kein Bernstein mehr als Akzent. Details → `docs/systems/rules.md`.
-- **Tischplatte** (Wunsch Pascal 12/2026, `styles/31-desk.css`, `ui/desk.ts`): Seitenhintergrund = Holz (6 Hölzer, Einstellungen › Anzeige, Standard Nussbaum), Boxen = glattes Papier „Elfenbein“ ohne Körnung mit Schatten; einzige erlaubte Brauntöne. Details → `docs/systems/rules.md`.
+- **Tischplatte** (Wunsch Pascal 12/2026, `styles/31-desk.css`, `ui/desk.ts`): Seitenhintergrund = Holz (6 Hölzer, Einstellungen › Anzeige, Standard Nussbaum), Boxen = „Glatt weiß“ (seit 12.12.2026, Tabellenkopf hellgrau-blau `--thead-bg`, Zebra Navy-Hauch) mit Schatten; Holz = einzige erlaubte Brauntöne. Details → `docs/systems/rules.md`.
 - **Dark Mode „Nachtholz“** (Wahl Pascal 12.12.2026, Option, Hell bleibt Standard): `styles/35-dark.css` + `ui/theme.ts`; Navy/Vereinsfarbe als Schrift/Linie immer `--navy-fg`/`--accent-fg`, Balken `--navy-mark`, kleine gewählte Knöpfe `--navy-on`. Details → `docs/systems/rules.md`.
 - **Grundlage „Ruhig Flutlicht“** (`00-base.css` + `30-theme.css`): **alle Farben über Tokens**, keine festen hex/rgba in CSS/TSX; neue Farbe = neues Token. Details → `docs/systems/rules.md`.
 - Währung DM bis 2001, EUR ab 2002 (`engine/economy.ts`). Datum **immer UTC**.
 - Geld: Kontostand/Buchungen **nominal**, Preisschilder in **1975-Basis** (`fmtPrice`, Buchung × `economyScale`), Gehälter nur über `fmtWage`/`fmtStaffWage`; Finanzniveau 1975: Erstligist ≈ 4,5 Mio. DM Umsatz. Details (Startjahre, Strahlkraft, Startschulden, Gehaltsstruktur) → `docs/systems/finance.md`.
 - Zentrale = Newscenter (`views/office/Dashboard.tsx`, drei Spalten) → `docs/systems/screens.md`.
 - Chronik ist kein Menüpunkt (Footer → Popup `views/stats/ChronicleModal.tsx`) → `docs/systems/screens.md`.
-- Szenen-Seiten (gezeichnetes Bild füllt alles unter der Menüleiste, ohne Footer/Hintergrundfoto): `isScene` in `shell/GameShell.tsx` (derzeit `stadium`), Seite rendert `<div className="scene-page">` statt `DashPage`, CSS `.shell-scene` in `28-stadium.css`.
+- Szenen-Seiten (Bild oder 3D-Modell füllt alles unter der Menüleiste, ohne Footer/Hintergrundfoto): `isScene` in `shell/GameShell.tsx` (derzeit `stadium`), Seite rendert `<div className="scene-page">` statt `DashPage`, CSS `.shell-scene` in `28-stadium.css`.
 - Neue Seiten: in `MENU_STRUCTURE` eintragen, Kopf über `PageHead`; kein Box-Kopf, der nur den Seitennamen wiederholt (`<DashBox bare>`). Details → `docs/systems/rules.md`.
 - **Drittes Menü** = Reiterleiste `ui/SubTabs.tsx` (`SubTabsPage`, `useSubTab`) im oberen Seitenrand. Details → `docs/systems/rules.md`.
 - Alle Vereine werden simuliert. Änderungen minimal und nicht-destruktiv; Spielstand-Kompatibilität beachten (`SAVE_VERSION` in `engine/save.ts`).
@@ -106,7 +107,7 @@ Künftige Spielerlisten nach `views/transfers/MarketTable.tsx` (Bausteine `compo
 - Klickgeräusch: `ui/clickSound.ts` (globaler pointerdown-Hörer auf Klickbares, Web Audio, Datei `images/sound/click.wav`; Einstellung `soundEnabled` + `clickVolume`, Regler mit Probeklick in `SettingsScreen.tsx`; `installClickSound()` in App.tsx).
 - Kontostand in der Kopfleiste (Wunsch Pascal): feste Breite `.hd-balance-val` (18-header.css) bis „-999.999.999 Lire“, ab 1 Mrd. in der Heimatwährung „… Mrd.“ über `fmtBalance` (ui/format.ts).
 - Weiter-Knopf `shell/HeaderBar.tsx`: offene Entscheidung sperrt „Weiter“. Details → `docs/systems/workflow.md`.
-- Vor dem Commit: `npm run check` (0 Fehler) und `npm run build`; bei UI-Änderungen zusätzlich `npm run test:ui`, bei neuen/geänderten Fenstern `npm run test:popups`.
+- Vor dem Commit: `npm run check` (0 Fehler) und `npm run build`; bei UI-Änderungen zusätzlich `npm run test:ui`, bei neuen/geänderten Fenstern `npm run test:popups`. Push-Hook `.githooks/pre-push` (aktiv nach `npm ci`) bricht den Push bei Konfliktmarken oder Typfehlern ab.
 - **Spielstandformat ändern** (Pflicht): neue Felder nur optional, jede Umstellung als idempotente `migrate…` in `game/loadMigrations.ts`; danach `npm run test:savecompat` + `npm run test:season`. Details → `docs/systems/workflow.md`.
 - **Fenster haben feste Größe** (kein `height: auto`, Inhalt scrollt intern); prüfen mit `npm run test:popups`. Details → `docs/systems/workflow.md`.
 - **Fensterkette** (`shell/usePopupQueue.ts`): immer nur ein Pausen-Fenster; Durchgang `npm run test:walk`. Details → `docs/systems/workflow.md`.

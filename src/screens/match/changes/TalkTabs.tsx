@@ -12,6 +12,7 @@ import { MoraleIcon, playerMorale100 } from '../../../components/status';
 import { fmtGrade, gradeCls, gradeEarly } from '../board/LineupBoard';
 import { posGroupClass } from '../../../ui/positionBadges';
 
+import { decSep } from '../../../i18n';
 const PT: [PlayerTalk, string][] = [['loben', 'Loben'], ['fordern', 'Mehr fordern'], ['beruhigen', 'Beruhigen'], ['mut', 'Mut machen']];
 const DONE: Record<PlayerTalk, string> = { loben: 'Gelobt', fordern: 'Mehr gefordert', beruhigen: 'Beruhigt', mut: 'Mut gemacht' };
 const REACT: Record<PlayerTalk, Record<'gut' | 'neutral' | 'schlecht', string>> = {
@@ -26,7 +27,7 @@ function TalkResult({ m }: { m: MPlayer }) {
   const r = m.talkRes;
   if (!r) return <span className="tm-dim">schon gesprochen</span>;
   const cls = r.res === 'gut' ? 'pos' : r.res === 'schlecht' ? 'neg' : '';
-  const pct = `${r.pct > 0 ? '+' : r.pct < 0 ? '−' : '±'}${String(Math.abs(r.pct)).replace('.', ',')} %`;
+  const pct = `${r.pct > 0 ? '+' : r.pct < 0 ? '−' : '±'}${String(Math.abs(r.pct)).replace('.', decSep())} %`;
   return (
     <span className={`tm-pt-res ${cls}`}>
       <b>{DONE[r.kind]}:</b> {REACT[r.kind][r.res]} <span className="tm-pt-pct">Leistung {pct}</span>
@@ -46,7 +47,7 @@ export function PlayerTalks({ sim, side, d, onChange }: { sim: MatchSim; side: S
           return (
             <div key={m.id} className={`tm-pt-row ${done ? 'done' : ''}`}>
               <span className={`tm-pos ${posGroupClass(m.pos)}`}>{m.pos}</span>
-              <span className="tm-name">{m.p.firstName?.[0]}. {m.p.lastName}{m.yellow > 0 && <i className="ms-card y" />}</span>
+              <span className="tm-name">{m.p.firstName ? `${m.p.firstName[0]}. ` : ''}{m.p.lastName}{m.yellow > 0 && <i className="ms-card y" />}</span>
               <span className={early ? 'tm-dim' : `ms-grade ${gradeCls(g)}`}>{early ? '–' : fmtGrade(g)}</span>
               <MoraleIcon value={playerMorale100(m.p)} size={20} />
               <div className="tm-pt-btns">

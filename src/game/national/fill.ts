@@ -54,7 +54,7 @@ export function fillName(nat: string, id: string): string {
     const n = `${f} ${l}`;
     if (f !== l && !BLOCKED_NAMES.has(n)) return n;
   }
-  return `${list.first[0]} ${list.last[0]}`;
+  return `${list.first[0]} ${list.last[0]}`.trim();
 }
 
 let memo: { year: number; m: Map<string, FillCand[]> } = { year: -1, m: new Map() };

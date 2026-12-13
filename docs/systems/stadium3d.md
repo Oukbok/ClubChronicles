@@ -1,0 +1,149 @@
+# Stadion in 3D
+
+Plan in acht Etappen (Wunsch Pascal 13.12.2026): Die gezeichnete Stadionansicht wird durch ein 3D-Modell ersetzt.
+Stand: Etappe 1 (Bauregeln, `engine/stadiumRules.ts`), Etappe 2 (3D-Grundlage) und Etappe 3 (Ausbau im Modell) sind
+eingebaut. Die gezeichnete Stadionansicht ist entfernt (kein Rückfall, Entscheidung Pascal); übrig sind nur
+`views/club/stadium/tierGeometry.ts` für das kleine Stadion im Geländebild und `venues.ts` (Plätze im Umfeld als Daten).
+Etappe 4 (Ausstattung sichtbar), Etappe 5 (Stile), Etappe 6 (Baustellen, Ausweichstadion), Etappe 7 (Spieltagsansicht) und Etappe 8 (Grundstück, Veranstaltungen) sind ebenfalls eingebaut. Damit ist der Plan umgesetzt. Noch nicht im Modell: Zuschauer (Etappe 7), zugekaufte
+Grundstücke (Etappe 8).
+
+## Aufbau (`src/stadium3d/`)
+- `layout.ts` – reine Rechnung ohne three.js. Einheiten Meter, Ursprung Feldmitte, Haupttribüne bei +y, Nord bei −x.
+  Die Tribünen stehen an einer Vorderkante (Rechteck mit runden Ecken; mit Laufbahn größer und runder, `dimOf`).
+  `frameOf(dim, block, t)` = Punkt und Richtung nach außen auf dieser Kante, `profileOf(block, logenband)` = Querschnitt
+  (Ränge mit Stufentiefe 0,75 m, oben steiler; ein oberer Rang ragt bis 8 m über den unteren; Band dazwischen 2,6 m,
+  mit Logen 4,2 m), `sectionsOf` = Abschnitte zwischen den Treppen.
+- `build.ts` – `buildStadium({ blocks, track, primary })` baut daraus die Körper: je Block eine Gruppe
+  (`userData.blockId`, für das Anklicken ab Etappe 3), je Material ein Netz. Ränge als Stufenkörper, Sitzreihen als
+  Farbbänder (Stehränge ohne), Logenband als Glas, Außenwand mit Pfeilern, Dach auf Stützen (Teildach mit Pfosten,
+  volles Dach an Kragträgern), Tore. Kein DOM, läuft im Test unter Node.
+- `acc.ts` – sammelt Dreiecke je Material (Querschnitt entlangziehen, Balken, Quader) und macht daraus Netze.
+- `venues.ts` – Umfeld: zehn Plätze (Kassen, Buden, Fanshop, Megastore, Parkplätze, Haltestelle, Hospitality,
+  Vereinsheim, Fan-Zone, Museum) als kleine Bauten, die mit der Stufe wachsen (Stufe 0 = Bauplatz), und Bäume. Lage fest
+  hinter der größtmöglichen Tribüne (`MAX_DEPTH`): beim Ausbau verschiebt sich nichts, auch die Kamera nicht (Wunsch Pascal).
+- `equipment.ts` – Ausstattung: Banden rund ums Feld je Art (Holz, Kunststoff, Prismenwender, LED leuchtend; Motive sind
+  Farbfelder ohne Schrift), Anzeigetafeln an ihren Orten (über der Rückwand bzw. auf dem Dach, ohne Tribüne frei auf dem
+  Bauplatz), Videowürfel an Seilen unter dem Dach, Flutlicht nach Stufe des Geländemoduls `floodlight` (vier Masten in
+  den Ecken; sind beide Geraden voll überdacht, stattdessen ein Lichtband an der Dachkante), Trainerbänke, Eckfahnen.
+  Leuchtende Flächen über `Palette.glow` (Eigenleuchten des Materials).
+- `styleParts.ts` – Stile: Fassade (`buildFacade`) und Dach (`buildRoof`) eines Blocks je Stillinie und Epoche,
+  Tabelle `STYLE_SPECS` (Dachart: flach, Giebel, Fachwerk, Pylonen, Masten, Ring, Welle, Faltdach; Fassade: Ziegel,
+  Ziegelbögen, Rippen, V-Stützen, Blech, Glas, Lamellen, Medienfassade, Rautengitter, Erdwall, Hülle). Die Ränge sind in
+  allen Stilen gleich. `StadiumInput.styles` nennt je Block die Kurzform (z. B. `C3`).
+- `palette.ts` – Farben des neutralen Stils (Modelloptik, bewusst kein Fotorealismus). Die fünf Stillinien (Etappe 5)
+  ersetzen diese Tabelle je Block. Sitzfarbe = Vereinsfarbe.
+- `viewer.ts` – `StadiumViewer`: Szene (Rasen mit Linien als Canvas-Bild, Vorplatz, Sonne mit Schatten), Kamera (linke
+  Maustaste dreht, Mausrad zoomt, Höhenwinkel und Abstand begrenzt), gezeichnet wird nur bei Änderungen. Anklicken per
+  Strahl (`pick`; Klick = kaum bewegt, sonst Drehen), Hervorhebungen über `setMarks` (Auswahl, ganze Tribüne, geplant,
+  im Bau, gedimmt = nicht anklickbar) als Material-Varianten, Beschriftungspunkte je Bild (`onLabels`).
+  `stadiumStill(input, breite, höhe)` liefert ein Standbild (später Ausweichstadion).
+- `views/club/stadium/Stadium3D.tsx` – React-Hülle der Stadionseite: lädt `viewer.ts` erst beim Öffnen nach (eigenes
+  Stück im Build, rund 0,6 MB), reicht Klicks an `StadiumView` weiter, legt Beschriftungen (Block unter der Maus, Plätze)
+  als HTML über das Canvas.
+
+## Im Spiel
+Verein › Stadion zeigt das Modell. Tribüne anklicken öffnet den Planer bei dieser Tribüne, ein Platz im Umfeld sein
+Ausbau-Fenster, die Kassen den Kartenverkauf. Die Leiste unten filtert, was anklickbar ist.
+
+## Stile (Etappe 5)
+`engine/stadiumStyles.ts`: fünf Linien (A Backstein & Giebel, B Sichtbeton, C Stahl, D Geschwungene Schale, E Glaskasten)
+mal fünf Epochen (bis 1987, ab 1988, ab 2003, ab 2022, ab 2030). Die Linie steht in `StadiumBlock.style` (optional), die
+Epoche folgt aus `StadiumBlock.look` (Jahr). Fehlt die Linie, gilt die zur früheren Bauweise passende (B, C, E, E, E) –
+alte Spielstände brauchen keine Umstellung. Rein optisch (Entscheidung Pascal): keine Wirkung auf Komfort, Haltbarkeit
+oder Plätze; ein Stilwechsel kostet wie bisher der Wechsel der Bauweise 25 DM je Platz. Regeln: Neubau = ein Stil für
+das ganze Stadion (`RebuildSpec.style`, Wahl im Neubau-Fenster); beim Umbau darf jede Tribüne abweichen; ältere
+Epochen sind nur wählbar, solange noch Teile aus dieser Zeit stehen (`epochChoices`). Die vier „Bauweisen“ in
+`engine/stadiumStandard.ts` (`LOOKS`) bleiben für den Bestand der Logik (Komfort-Obergrenze hängt am Baujahr, nicht am Stil).
+
+## Baustellen und Ausweichstadion (Etappe 6)
+- `engine/stadiumSites.ts` `siteView(blocks, blockProject, heute)`: je Block der Stand der Baustelle. `scaffold` = Bestand
+  eingerüstet (alles gleichzeitig; in Etappen nur die laufende Etappe), `rising` = abgeräumt, der Zielblock wächst Rang
+  für Rang (Abriss & Ausweichstadion; Neubau in zwei Hälften, die fertige erste Hälfte wird schon im Zielzustand
+  gezeigt). Reine Anzeige, keine Wirkung auf das Spiel.
+- `stadium3d/sites.ts`: Gerüst mit Schutznetz, Bauzaun, Turmdrehkran, Baugrund, Stützen des nächsten Rangs.
+  `StadiumInput.sites` reicht die Baustellen an `buildStadium`.
+- Ausweichstadion (`game/stadiumBuild.ts` `awayVenues`): Angebote städtisches Stadion (55 % der eigenen Plätze, Miete 0,30 DM
+  je Platz und Monat in 1975-Basis), bis zu zwei Nachbarvereine der Region (höchstens 85 % der eigenen Plätze, 0,50 DM)
+  und ein Partnerverein außerhalb der Region im selben Land (höchstens die eigenen Plätze, 0,35 DM, Fanstimmung −2
+  zusätzlich). Wahl im Entwurf unter Bauablauf; gespeichert in `BlockProject.away` (`rentBase`, `kind` optional – alte
+  Projekte rechnen mit der alten Formel). Das Bild je Angebot ist ein Standbild aus dem Modell
+  (`views/club/stadium/VenueStill.tsx`): ein Stadion passender Größe, kein Abbild eines bestimmten Stadions.
+
+## Spieltagsansicht (Etappe 7)
+- `stadium3d/crowd.ts` `buildCrowd`: jeder Zuschauer zwei Quader (Rumpf, Kopf), alle zusammen zwei `InstancedMesh`
+  (zwei Zeichenaufrufe). Füllung je Block nach `CrowdInput.rate`/`byBlock`, Verteilung fest über eine Streufunktion
+  (kein Flackern beim Neuaufbau). Farben: Vereinsfarbe, Zweitfarbe, Alltagsfarben; `fanBlocks` fast nur Vereinsfarben,
+  `awayBlocks` Farbe der Gäste. Deckel `MAX_FIGURES` 70 000, darüber wird gleichmäßig ausgedünnt. Baustellen-Blöcke
+  bleiben leer. Zuschauer sind nicht anklickbar (der Block dahinter schon) und bekommen keine Markierung.
+- `StadiumViewer.setNight(true)`: dunkler Himmel, Sonne und Grundlicht fast aus, vier Strahler aus den Ecken auf das Feld.
+- Seite: Schalter „Spieltag“ (`.sv-matchday`, gemerkt in `fm_stadium_matchday`), Auslastung =
+  `stadium.averageAttendanceRate`, Fankurve/Gästeblock aus `stadium.fans`; Abend nur mit Flutlicht (Modul `floodlight`).
+  Aus beim Planen und im Neubau.
+
+## Grundstück und Veranstaltungen (Etappe 8)
+- `stadium3d/land.ts` `buildLand`: Zaun an der Grundstücksgrenze (64 m hinter der größtmöglichen Tribüne, Tor je Seite) und
+  je zugekauftem Nachbargrundstück (`ClubGrounds.plots`, Kauf unter Verein › Vereinsgelände) eine eingezäunte Fläche an
+  einer von zwölf festen Lagen. `StadiumInput.land` = Anzahl; fehlt es (Standbilder), wird nichts davon gebaut.
+- Veranstaltungen: Regeln `engine/stadiumEvents.ts` (Sportfest nur mit Laufbahn: 4.000 + 0,25 je Platz; Konzerte ab 1978
+  und 20.000 Plätzen: 0,60 je Platz und Abend, 1/2/3 Abende ab 1978/1990/2005, 20 % der Miete für neuen Rasen,
+  Fanstimmung −1; alles 1975-Basis). Ablauf `game/stadiumEvents.ts`: Schalter in `Stadium.events` (optional),
+  Abrechnung einmal je Jahr zwischen 10. und 31. Juli über `stadiumDaily`, nicht während eines Umbaus; Nachricht der
+  Geschäftsstelle. Fenster `views/club/stadium/EventsPanel.tsx` (Knopf „Veranstaltungen“ in der Leiste).
+- Tests: `npm run test:stadium` (Angebote je Jahr, Abrechnung genau einmal), `node tests/stadium3d-shots.mjs … land`.
+
+## Bibliothek
+three.js 0.187.0 (MIT-Lizenz, Weitergabe mit einem verkauften Spiel erlaubt), Typen `@types/three` nur für die Prüfung.
+
+## Tests
+- `npm run test:stadium3d` – Körper ohne Browser: Vorderkante lückenlos (auch mit Laufbahn), Querschnitte, Größe,
+  Zahl der Dreiecke (größtes Stadion rund 120.000).
+- `node tests/stadium3d-shots.mjs [ordner] [beispiel]` – Bilder von fünf Beispielstadien aus drei Blickwinkeln ohne
+  Spiel (`tests/stadium3d-page.ts`), prüft WebGL-Start und Standbild.
+- `node tests/stadium-shots.mjs` – Durchgang im Spiel: Blöcke und Plätze im Modell anklicken, planen, bauen, drehen.
+- Oberflächentests klicken über `tests/stadium3d-click.mjs` (`clickStadium(page, { block })`, nutzt `canvas.stadium.screenOf`).
+- Der Virenschutz von Windows hat am 13.12.2026 ein Stück des verkleinerten Builds fälschlich gelöscht
+  (`youthRecruitEvents`). Lokal hilft `DEBUG_BUILD=1 npm run build` (unverkleinert).
+
+## Planer (12/2026, ersetzt Block-Popover, Entwurfs-Box und Neubau-Fenster)
+Wunsch Pascal: Neubau und Umbau Schritt für Schritt, nicht mehr „fummelig“ je Block. Ein festes Fenster links
+(`views/club/stadium/Planner.tsx`, CSS `.pln-*`), Zustand in `usePlanner.ts` (localStorage `fm_stadium_plan`).
+- Schritte Umbau: Vorhaben → Tribünen → Ausstattung → Bauablauf → Prüfen. Neubau: Vorhaben (mit Vorgabe) → Tribünen → Prüfen.
+- Geplant wird je Tribüne (`engine/stadiumStands.ts`, reine Funktionen Blöcke → Blöcke): Größe auf einer Leiter mit
+  zwölf Stufen (`LADDER`, `setStandStep`), Plätze unten/oben, Platzangebot, Dach, VIP (`none|mid|all`), Logen
+  (Mittelblock zuerst), Stil; Ecken gemeinsam (`setCorners`). Jede Bedienung ergibt ein Stadion nach den Bauregeln
+  (Test in `tests/stadium-test.ts`, Abschnitt „Planer je Tribüne“).
+- Umbau: Entwurf = `putInPlan(blocks, {}, design)`, gebaut über `startStadiumBuild`. Neubau: Vorgabe aus
+  `rebuildBlocks` (Platzarten, Dach, VIP, Stil) + `templateBlocks` (rundes Stadion nahe der Wunschzahl), danach frei
+  je Tribüne; gebaut über `startRebuild(g, spec, financing, years, custom)`, Rechnung `summarizeNew` in `planModel.ts`.
+- Klick auf einen Block im Modell = `openStand(standOf(id))`; die offene Tribüne ist im Modell hervorgehoben (`group`).
+- `RebuildPanel` ist nur noch die Info „Bausubstanz“ (Klick auf die Kennzahl Stadion-Komfort) mit „Neubau planen“.
+- Anzeigetafeln stehen im Stadion: ohne Dach auf Pfosten hinter der letzten Reihe, unter einem Dach flach an der
+  Rückwand unter der Dachkante (`stadium3d/equipment.ts` `board(…, under)`), nie auf dem Dach.
+- Durchgang wie ein Spieler: `node tests/stadium-planner.mjs [ordner]` plant mehrere Stadien (Umbau, Klick im Modell,
+  Neubau 42.000 und 85.000) und prüft in jedem Schritt: Fenster ganz im Bild, feste Größe, nichts abgeschnitten,
+  Knöpfe unten erreichbar. `VIEW=1366x768`, `SAVE=public/saves/test-1980.txt`, `BUILD=1` baut den Neubau wirklich.
+
+## Look (12/2026, Wunsch Pascal: „weniger Minecraft, realistischer“)
+Keine Bilddateien, alles wird beim Öffnen gezeichnet oder gebaut.
+- **Oberflächen** (`stadium3d/look.ts`): kleine helle Kacheln auf einem Canvas (Ortbeton mit Schalungsfugen, Fertigteilplatten,
+  Ziegelverband, Trapezblech, Dachbahnen, Dachziegel, einzelne Sitze, Bohlen, Glasband mit Pfosten, Asphalt, Pflaster, Wiese,
+  Laub), multipliziert mit der Materialfarbe aus `palette.ts` (Farben bleiben dort). `TILE_OF` ordnet Materialien zu.
+  Dafür trägt jede Fläche Textur-Koordinaten in Metern: `Acc.sweep` legt u entlang der Tribüne und v über den Querschnitt
+  (Sitze und Fugen laufen mit der Reihe, auch in den Kurven), alle anderen Flächen werden eben abgewickelt (`Acc.tri`).
+  `build.ts` bleibt ohne DOM; `viewer.ts` hängt die Kacheln nach dem Bauen an (`Surfaces.apply`).
+- **Licht** (`viewer.ts`, Werte `LIGHT`/`SKY` in `palette.ts`): Himmel als Verlauf, Dunst (`Fog`) schluckt den Rand der
+  Landschaft, Umgebungslicht aus dem Himmel (`skyEnvironment`, gibt Glas und Blech etwas zu spiegeln), farbtreue
+  Tonwertkurve (`NeutralToneMapping`), Schattenkarte 4096. Flutlicht hat eine begrenzte Reichweite.
+- **Weiche Schatten in Ecken und Fugen** (Umgebungsverdeckung, `GTAOPass` aus three): nur im Stand, beim Drehen und
+  Zoomen wird ohne gezeichnet und 140 ms später nachgezogen. Nur mit echter Grafikkarte (Software-Renderer brauchen
+  Sekunden je Bild und lassen sie aus, deshalb auch die meisten Tests); Schalter `localStorage fm_stadium_quality` =
+  `high` | `low`, im Code `ViewerOptions.ao`.
+- **Kleinteile** (`details.ts`): Geländer an jeder Rangkante, Zugänge (Mundlöcher) in Rängen ab 16 Reihen,
+  Trainerbänke, Spielertunnel, Eckfahnen. **Pflanzen** (`plants.ts`): Laubbäume aus unregelmäßigen Ballen, Nadelbäume aus
+  Kegeln, drei Grüntöne; Pflanzbeete auf dem Vorplatz (`venues.ts`).
+- **Umgebung** (`surroundings.ts`, nur mit Grundstücksgrenze, also auf der Stadionseite): Ringstraße mit Gehwegen,
+  Laternen und vier Zufahrten zu den Toren, zwei Reihen Wohnhäuser mit Gärten und einzelnen Wohnblöcken, Baumbestand.
+  Fest je Lage, keine echten Orte. Standbilder (Ausweichstadion, Vorschauen) bleiben ohne Umgebung.
+- Bilder in voller Güte: `node tests/stadium-look-shots.mjs [ordner]` (Übersicht, nah, Abend); Beispielstadien
+  `node tests/stadium3d-shots.mjs` (dort ist die Nachbearbeitung fest an).
+

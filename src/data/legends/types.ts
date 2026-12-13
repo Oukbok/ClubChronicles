@@ -69,6 +69,11 @@ export interface LegendDef {
   id: string;
   firstName: string;
   lastName: string;
+  /**
+   * Spitzname (optional, Datei-Feld `nickname`): ersetzt im Spiel Vor- und Nachname (Listen, Ticker, Presse),
+   * das Profil zeigt beide (engine/nickname.ts). Leer = Vor- und Nachname.
+   */
+  nickname?: string;
   /** Geburtsdatum JJJJ-MM-TT. */
   birth: string;
   /** Land (Nationalitätskürzel, z. B. GER, BRA; „DDR“ = bis 1990 in der DDR). */

@@ -58,7 +58,7 @@ export function scoutArgs(g: Game, id: string): { id: string; name: string; club
   const wp = isWorldId(id) ? worldEntry(g, id) : undefined;
   if (!wp) return null;
   const wc = worldClubs(g).get(wp[WP_FIELD.club]);
-  return { id, name: `${wp[WP_FIELD.first]} ${wp[WP_FIELD.last]}`, clubName: wc?.name ?? '', abroad: wc?.country !== 'Deutschland', youth: !!wp[WP_FIELD.youth] };
+  return { id, name: `${wp[WP_FIELD.first]} ${wp[WP_FIELD.last]}`.trim(), clubName: wc?.name ?? '', abroad: wc?.country !== 'Deutschland', youth: !!wp[WP_FIELD.youth] };
 }
 
 const known = (g: Game, id: string) => !!playerOf(g, id) || !!worldEntryFast(g, id);
@@ -254,7 +254,7 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
     if (!mine) watchItem(p.id);
   } else if (wp && menu) {
     const wc = worldClubs(g).get(wp[WP_FIELD.club]);
-    const name = `${wp[WP_FIELD.first]} ${wp[WP_FIELD.last]}`;
+    const name = `${wp[WP_FIELD.first]} ${wp[WP_FIELD.last]}`.trim();
     items.push({ label: 'Spielerprofil', icon: 'squad', run: () => { setProfile({ pid: wp[WP_FIELD.id], tab: 'overview', z: nextProfileZ() }); close(); } });
     scoutItem(wp[WP_FIELD.id], name, wc?.name ?? '', wc?.country !== 'Deutschland', !!wp[WP_FIELD.youth]);
     watchItem(wp[WP_FIELD.id]);
@@ -338,7 +338,7 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
               </div>
             ) : <div className="pcm-head">
               {p ? <PosBadge p={p} single /> : <PosBadge pos={wp![WP_FIELD.pos]} />}
-              <span className="pcm-name">{p ? p.fullName : `${wp![WP_FIELD.first]} ${wp![WP_FIELD.last]}`}</span>
+              <span className="pcm-name">{p ? p.fullName : `${wp![WP_FIELD.first]} ${wp![WP_FIELD.last]}`.trim()}</span>
               <span className="pcm-sub">{p ? p.age : Number(g.season.slice(0, 4)) - wp![WP_FIELD.born]} J. · {ovText}</span>
             </div>}
             {items.map((it, i) => (

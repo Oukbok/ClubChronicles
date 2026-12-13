@@ -19,7 +19,8 @@ import { retiredPlayer } from '../../../game/formerProfile';
 import type { Club, Player } from '../../../types';
 import PosBadge from '../../../components/PosBadge';
 
-export const fmtGrade = (v: number) => v.toFixed(2).replace('.', ',');
+import { decSep } from '../../../i18n';
+export const fmtGrade = (v: number) => v.toFixed(2).replace('.', decSep());
 
 /** Person fürs Gesicht: voller Spieler oder Weltspieler (Gesichtsgruppe + Geburtsjahr aus dem Pool). */
 export function awardPerson(g: Game, id: string): Player | undefined {

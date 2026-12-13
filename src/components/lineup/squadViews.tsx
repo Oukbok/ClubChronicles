@@ -14,6 +14,7 @@ import { ScoutStarBar } from '../../views/shared';
 import { PlayerFitness, PlayerFreshness, PlayerMorale } from '../status';
 import type { ListRow } from './SquadList';
 
+import { decSep } from '../../i18n';
 /** Ansicht der Kaderliste (Reiter). */
 export type SquadView = 'over' | 'perf' | 'career';
 export const VIEW_TABS: { k: SquadView; label: string }[] = [
@@ -31,7 +32,7 @@ const S = (p: Player): PlayerStats => p.seasonStats;
 const C = (p: Player): PlayerStats => p.careerStats ?? p.seasonStats;
 const dash = <span className="sqv-dim">–</span>;
 const num = (n: number) => (n ? n.toLocaleString('de-DE') : dash);
-const grade = (st: PlayerStats) => (st?.ratedMatches ? st.averageRating.toFixed(1).replace('.', ',') : null);
+const grade = (st: PlayerStats) => (st?.ratedMatches ? st.averageRating.toFixed(1).replace('.', decSep()) : null);
 const isGk = (p: Player) => p.naturalPosition === 'TW';
 const apps = (st: PlayerStats) => st?.appearances ?? 0;
 const byGrade = (st: PlayerStats) => (st?.ratedMatches ? -st.averageRating : 1);
@@ -48,7 +49,7 @@ const COL_STATE: Col = {
   cell: (r) => <span className="sqv-state"><PlayerFreshness p={r.p} size={15} /><PlayerFitness p={r.p} size={15} /><PlayerMorale p={r.p} size={15} /></span>,
   sort: (r) => -(r.p.frische ?? 100),
 };
-const COL_NOTE: Col = { k: 'note', label: 'Note', title: 'Durchschnittsnote der Saison', w: 'pl-w-note', cls: 'ctr', cell: (r) => <span className="mk-num">{grade(S(r.p)) ?? dash}</span>, sort: (r) => byGrade(S(r.p)) };
+const COL_NOTE: Col = { k: 'note', label: 'Note', title: 'Durchschnittsnote der Saison', w: 'sqv-w-note', cls: 'ctr', cell: (r) => <span className="mk-num">{grade(S(r.p)) ?? dash}</span>, sort: (r) => byGrade(S(r.p)) };
 const COL_POT: Col = { k: 'pot', label: 'Pot.', title: 'Potenzial (Sterne)', w: 'sqv-w-pot', cls: 'ctr', cell: (r) => <span className="sqv-pot"><ScoutStarBar p={r.p} /></span>, sort: (r) => -r.p.potentialStars };
 
 // ---- Leistung (Saison, alle Wettbewerbe) ----
@@ -98,6 +99,6 @@ export function viewCols(view: SquadView, st: Col): Col[] {
   switch (view) {
     case 'perf': return [COL_APPS, COL_SHARE, COL_SCORER, COL_GRADE_BAR, st];
     case 'career': return [COL_AGE, COL_C_APPS, COL_C_GOALS, COL_C_AST, COL_C_INTL, COL_C_GRADE];
-    default: return [COL_AGE, COL_STATE, COL_NOTE, st, COL_POT];
+    default: return [COL_AGE, COL_STATE, COL_NOTE, COL_POT, st]; // Stärke ganz rechts wie in „Leistung“: bleibt beim Wechsel stehen
   }
 }

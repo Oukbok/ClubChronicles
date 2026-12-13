@@ -37,7 +37,7 @@ export function pickReporters(seed: string, f: PcFacts, n: number): PcReporter[]
     // Vornamen der Zeit: ältere Namen vor 1995, jüngere danach
     if (f.year >= 2005 && hash(`${seed}|y${i}`) % 3 > 0) first = FIRST[15 + (hash(`${seed}|z${i}`) % 15)];
     const last = LAST[hash(`${seed}|l${i}`) % LAST.length];
-    out.push({ id: `rep-${first}-${last}`, name: `${first} ${last}`, outlet: o[0], kind: o[1] });
+    out.push({ id: `rep-${first}-${last}`, name: `${first} ${last}`.trim(), outlet: o[0], kind: o[1] });
   }
   return out;
 }

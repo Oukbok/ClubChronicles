@@ -157,15 +157,9 @@ export function teamDef(id: string, s: Size, st: DefState, marks: readonly MarkS
   const meters = `${Math.round(((yl - yp) / s.h) * 105)} m`;
   labels.push({ key: 'dist', text: meters, cands: [0.5, 0.3, 0.7, 0.15, 0.85].flatMap((k) => [lblBox(meters, mx + 10 * u, yp + (yl - yp) * k, 'start'), lblBox(meters, mx + X(150), yp + (yl - yp) * k)]) });
   if (st.zone) labels.push({ key: 'mark', text: 'Raumdeckung', cands: [...sweep('Raumdeckung', yp, [37, 60], ['end', 'middle']), ...sweep('Raumdeckung', yl, [-36, -59], ['end', 'middle'])] });
-  const taken: Box[] = [...cards];
-  for (const m of marks) {
-    const tone = markTone(m.id);
-    if (!tone) continue;
-    const dot = markDot(s, m, taken, u);
-    taken.push(grow({ x: dot.x - 9 * u, y: dot.y - 9 * u, w: 18 * u, h: 18 * u }, 2));
-    const from = exitPoint(m.c, dot, m.card);
-    shapes.push(<Stroke key={`ml${m.id}`} id={id} tone={tone} w={(tone === 'p' ? 2.6 : 1.6) * u} d={`M${xy(from)}L${xy(dot)}`} />, <OppDot key={`md${m.id}`} c={dot} r={(tone === 'p' ? 7.5 : 6) * u} tone={tone} />);
-  }
+  // Keine Gegenspieler-Punkte an den Manndeckern (Wunsch Pascal 13.12.2026: „ergeben keinen Sinn, verwirren nur“);
+  // die Deckungsart steht als Beschriftung im Feld.
+  void marks; void markTone;
   if (!st.zone) labels.push({ key: 'mark', text: 'Manndeckung', cands: [...sweep('Manndeckung', yp, [14, 37, 60, 83], ['end', 'middle', 'start']), ...sweep('Manndeckung', yl, [-13, -36], ['end', 'middle'])] });
   if (focus) {
     const c = focus.at, r = 13 * u;

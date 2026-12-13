@@ -19,7 +19,7 @@ import { PortraitEditor } from '../PortraitEditor';
 import { FieldForm, type Col } from '../TableEditor';
 import { LegendCareer } from './LegendCareer';
 import { legendPhotoSet } from './Photos';
-import { clubAtStart, legendCountry, LegendFace, LegendFlag, legendFlag, starNum, starWord } from './legendBits';
+import { clubAtStart, legendCountry, LegendFace, LegendFlag, legendFlag, shownNick, starNum, starWord } from './legendBits';
 
 export type CardTab = 'person' | 'values' | 'career' | 'images';
 
@@ -60,7 +60,7 @@ export function LegendCard({ ds, l, tab, setTab, startYear, onChange, onCopy, on
       <div className="ed-chead">
         <LegendFace ds={ds} l={l} size={78} />
         <div className="ed-chead-t">
-          <div className="ed-chead-n">{l.firstName} {l.lastName}</div>
+          <div className="ed-chead-n">{shownNick(l) || `${l.firstName} ${l.lastName}`}{shownNick(l) && <span className="ed-chead-civil">{l.firstName} {l.lastName}</span>}</div>
           <div className="ed-chead-s">
             <PosTag pos={l.pos} />
             <span className="ed-land"><LegendFlag code={l.country} h={13} /> {legendCountry(l.country)}</span>
@@ -112,6 +112,7 @@ function PersonTab({ ds, l, obj, onChange }: { ds: Dataset; l: LegendDef; obj: R
       <CardSec title="Person">
         <FieldForm obj={obj} onChange={onChange} cols={[
           { key: 'firstName', label: 'Vorname' }, { key: 'lastName', label: 'Nachname' },
+          { key: 'nickname', label: 'Spitzname', optional: true, placeholder: () => 'automatisch', hint: 'ersetzt im Spiel Vor- und Nachname (Listen, Ticker, Presse); das Profil zeigt beide. Leer = automatisch (Brasilien, Portugal, Spanien wie bei erzeugten Spielern), „-“ = keiner. Nur erfundene Spitznamen' },
           { key: 'birth', label: 'Geburtsdatum', hint: 'JJJJ-MM-TT' },
           { key: 'country', label: 'Land', type: 'select', options: COUNTRY_OPTS },
           { key: 'face', label: 'Ethnie (verdeckt)', type: 'select', options: FACE_OPTIONS, optional: true, emptyLabel: 'automatisch', hint: 'bestimmt nur das Gesicht; leer = typisch fürs Land' },

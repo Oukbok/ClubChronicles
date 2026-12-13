@@ -14,13 +14,14 @@ import { stadiumComfort } from '../../../engine/stadiumStandard';
 import { extrasOf, type StadiumExtras } from '../../../engine/stadiumExtras';
 import { yearOf } from '../../../engine/economy';
 import { checkBudget } from '../../../game/budgetPlan';
-import { buildBlocker, groupPlanFor } from '../../../game/stadiumGame';
+import { buildBlocker, groupPlanFor, rebuildPlanFor } from '../../../game/stadiumGame';
+import type { RebuildSpec } from '../../../engine/stadiumStandard';
 import { buildPlanFor, type BuildMode, type BuildPlan } from '../../../game/stadiumBuild';
 import type { Game } from '../../../game/state';
 import type { BlockId, Club, SeatNums, StadiumBlock } from '../../../types';
 
 export type PlanMap = Partial<Record<BlockId, StadiumBlock>>;
-export type PlanFin = 'cash' | 10 | 20;
+export type PlanFin = 'cash' | 10 | 20 | 30;
 
 const same = (a: StadiumBlock | undefined, b: StadiumBlock | undefined) => JSON.stringify(a) === JSON.stringify(b);
 const copy = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
@@ -91,7 +92,7 @@ export interface PlanSummary {
   blocker: string | null;
 }
 
-export function summarize(g: Game, blocks: StadiumBlock[], plan: PlanMap, fin: PlanFin, extras: StadiumExtras | null = null, mode: BuildMode = 'stages'): PlanSummary {
+export function summarize(g: Game, blocks: StadiumBlock[], plan: PlanMap, fin: PlanFin, extras: StadiumExtras | null = null, mode: BuildMode = 'stages', awayId?: string): PlanSummary {
   const club = g.clubs[g.managedClubId];
   const st = club.stadium;
   const today = g.calendar.currentDate;
@@ -100,8 +101,8 @@ export function summarize(g: Game, blocks: StadiumBlock[], plan: PlanMap, fin: P
   const planned = applyPlan(blocks, plan);
   const curX = extrasOf(club, year);
   const xAfter = extras ?? curX;
-  const bp = buildPlanFor(g, targets, extras, mode);
-  const rows = targets.map((t) => { const one = groupPlanFor(g, [t]); return { t, add: one.plan.addCapacity, cost: one.cost, months: one.plan.months, bad: !one.plan.ok }; });
+  const bp = buildPlanFor(g, targets, extras, mode, awayId);
+  const rows = targets.map((t) => { const one = groupPlanFor(g, [t], { part: true }); return { t, add: one.plan.addCapacity, cost: one.cost, months: one.plan.months, bad: !one.plan.ok }; });
   const capsOf = (bl: StadiumBlock[]) => blockCaps(bl).caps as Required<SeatNums>;
   const withSt = (bl: StadiumBlock[], x: StadiumExtras) => ({ ...club, stadium: { ...st, blocks: bl, capacity: blocksCapacity(bl), extras: x } } as Club);
   const cB = stadiumComfort(withSt(blocks, curX), year), cA = stadiumComfort(withSt(planned, xAfter), year);
@@ -116,7 +117,7 @@ export function summarize(g: Game, blocks: StadiumBlock[], plan: PlanMap, fin: P
     { key: 'site', label: 'Baustelle', ok: !busy, relevant: true, text: busy ? 'Im Stadion wird gerade gebaut – der Entwurf wartet, bis der Umbau fertig ist.' : 'Frei – es läuft kein anderer Umbau.' },
     { key: 'cash', label: 'Kasse', ok: club.finances.balance >= cost, relevant: fin === 'cash', text: club.finances.balance >= cost ? 'Der Kontostand reicht für eine Barzahlung.' : 'Der Kontostand reicht für eine Barzahlung nicht.' },
     { key: 'budget', label: 'Saisonbudget', ok: !budget, relevant: fin === 'cash', text: budget ?? 'Das Infrastruktur-Budget deckt die Kosten.' },
-    { key: 'bank', label: 'Bank', ok: !loan(fin === 20 ? 20 : 10), relevant: fin !== 'cash', text: loan(fin === 20 ? 20 : 10) ?? 'Die Bank gibt den Kredit.' },
+    { key: 'bank', label: 'Bank', ok: !loan(fin === 'cash' ? 10 : fin), relevant: fin !== 'cash', text: loan(fin === 'cash' ? 10 : fin) ?? 'Die Bank gibt den Kredit.' },
   ];
   const blocker = !changed ? 'Noch ist nichts geplant.' : approval.length ? approval[0]
     : buildBlocker(g, cost, fin === 'cash' ? 'cash' : 'loan', fin === 'cash' ? 0 : fin);
@@ -136,5 +137,52 @@ export function summarize(g: Game, blocks: StadiumBlock[], plan: PlanMap, fin: P
     comfortBefore: cB ? cB.comfort : null, comfortAfter: cA ? cA.comfort : null, expect: cB ? cB.expect : null,
     insideBefore: cB ? cB.inside : null, insideAfter: cA ? cA.inside : null, insideMax: cA ? cA.insideMax : null,
     notes: changed ? bp.notes : [], errors: approval, checks, blocker,
+  };
+}
+
+/**
+ * Zusammenfassung eines Neubaus in derselben Form wie ein Umbau (für den Planer): Kosten und Bauzeit aus
+ * rebuildPlanFor, Plätze und Eintritt für das neue Stadion, Komfort mit neuem Baujahr.
+ */
+export function summarizeNew(g: Game, blocks: StadiumBlock[], spec: RebuildSpec, design: StadiumBlock[], fin: PlanFin): PlanSummary & { newCap: number; oldCap: number | null } {
+  const club = g.clubs[g.managedClubId];
+  const st = club.stadium;
+  const today = g.calendar.currentDate;
+  const year = yearOf(today);
+  const rb = rebuildPlanFor(g, spec, design);
+  const planned = rb.plan.blocks;
+  const curX = extrasOf(club, year);
+  const capsOf = (bl: StadiumBlock[]) => blockCaps(bl).caps as Required<SeatNums>;
+  const newClub = { ...club, stadium: { ...st, blocks: planned, capacity: blocksCapacity(planned), built: year + 2 } } as Club;
+  const cB = stadiumComfort(club, year), cA = stadiumComfort(newClub, year);
+  const cost = rb.cost;
+  const busy = !!st.blockProject || !!club.stadiumProject;
+  const budget = checkBudget(g, 'infra', cost);
+  const loan = (y: number) => buildBlocker(g, cost, 'loan', y, 0.2);
+  const errors = rb.plan.errors;
+  const checks: PlanCheck[] = [
+    { key: 'permit', label: 'Genehmigung', ok: !errors.length, relevant: true, text: errors.length ? errors[0] : 'Stadt und Bauamt haben keine Einwände.' },
+    { key: 'site', label: 'Baustelle', ok: !busy, relevant: true, text: busy ? 'Im Stadion wird gerade gebaut – der Neubau wartet, bis der Umbau fertig ist.' : 'Frei – es läuft kein anderer Umbau.' },
+    { key: 'cash', label: 'Kasse', ok: club.finances.balance >= cost, relevant: fin === 'cash', text: club.finances.balance >= cost ? 'Der Kontostand reicht für eine Barzahlung.' : 'Der Kontostand reicht für eine Barzahlung nicht.' },
+    { key: 'budget', label: 'Saisonbudget', ok: !budget, relevant: fin === 'cash', text: budget ?? 'Das Infrastruktur-Budget deckt die Kosten.' },
+    { key: 'bank', label: 'Bank', ok: !loan(fin === 'cash' ? 20 : fin), relevant: fin !== 'cash', text: loan(fin === 'cash' ? 20 : fin) ?? 'Die Bank gibt den Kredit.' },
+  ];
+  const blocker = errors.length ? errors[0] : busy ? 'Es läuft bereits ein Umbau im Stadion.' : buildBlocker(g, cost, fin === 'cash' ? 'cash' : 'loan', fin === 'cash' ? 0 : fin, 0.2);
+  const reps = opponentReps(g);
+  const avg = perMatch(newClub, planned, year, reps.avg, curX), top = perMatch(newClub, planned, year, reps.top, curX), low = perMatch(newClub, planned, year, reps.low, curX);
+  const avgSold = {} as Required<SeatNums>;
+  for (const k of CAT_KEYS) avgSold[k] = avg.sold[k] ?? 0;
+  const build = { changed: true, cost, months: rb.plan.months, mood: 0, notes: [], errors, stages: [], rate: rb.rate, monthly: rb.monthly, addCapacity: rb.plan.capacity - blocksCapacity(blocks), capWhile: rb.plan.capWhile, loss: Math.max(0, blocksCapacity(blocks) - rb.plan.capWhile) } as unknown as BuildPlan;
+  return {
+    build, targets: planned, rows: [], cost, rate: rb.rate, monthly: rb.monthly,
+    months: rb.plan.months, finish: addMonths(today, rb.plan.months), mood: 0, addCapacity: rb.plan.capacity - blocksCapacity(blocks),
+    capsBefore: capsOf(blocks), capsAfter: capsOf(planned),
+    capBefore: blocksCapacity(blocks), capAfter: rb.plan.capacity, capWhile: rb.plan.capWhile, loss: Math.max(0, blocksCapacity(blocks) - rb.plan.capWhile),
+    before: perMatch(club, blocks, year, reps.avg, curX), after: avg,
+    avgSold, avgVisitors: avg.visitors, topVisitors: top.visitors, lowVisitors: low.visitors, gameCaps: capsFor(newClub, year).caps,
+    comfortBefore: cB ? cB.comfort : null, comfortAfter: cA ? cA.comfort : null, expect: cB ? cB.expect : null,
+    insideBefore: cB ? cB.inside : null, insideAfter: cA ? cA.inside : null, insideMax: cA ? cA.insideMax : null,
+    notes: [`Gespielt wird während der Bauzeit im alten Stadion mit ${rb.plan.capWhile.toLocaleString('de-DE')} Plätzen.`, `Das neue Stadion setzt das Baujahr neu und hebt die Komfort-Obergrenze auf ${Math.round(rb.plan.newCap)}.`],
+    errors, checks, blocker, newCap: rb.plan.newCap, oldCap: cB ? cB.cap : null,
   };
 }

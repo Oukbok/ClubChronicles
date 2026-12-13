@@ -20,6 +20,7 @@ import {
 } from './stadiumBlocks';
 import { clubTier } from './economy';
 import { boardComfort, extrasOf, sightComfort } from './stadiumExtras';
+import { spaceOf } from './stadiumRules';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -60,6 +61,8 @@ export function fanExpectation(year: number, tier = 1): number {
   return Math.round((standardCap(year - 14) * 0.76 - (tier >= 100 ? 4 : Math.max(0, tier - 1) * 5)) * 10) / 10;
 }
 const SEAT_SCORE: Record<SeatType, number> = { steh: 0.25, bank: 0.5, schale: 0.8, komfort: 1, business: 1 };
+/** Platzangebot: großzügig hebt die Sitzqualität leicht, eng senkt sie (engine/stadiumRules.ts). */
+const SPACE_SCORE = { tight: -0.1, normal: 0, wide: 0.1 } as const;
 
 export interface ComfortPart { key: 'seats' | 'roof' | 'amen' | 'board' | 'cond' | 'sight'; name: string; value: number; max: number; /** Teil des Umfelds (nicht des Stadions selbst). */ outside?: boolean }
 export interface StadiumComfort {
@@ -81,7 +84,7 @@ export interface StadiumComfort {
 function equipment(club: Club, year: number): { equip: number; parts: ComfortPart[] } {
   const blocks = club.stadium.blocks ?? [];
   let cap = 0, seat = 0;
-  for (const b of blocks) for (const t of b.tiers) { const c = tierCapacity(b.id, t); cap += c; seat += c * SEAT_SCORE[t.seat]; }
+  for (const b of blocks) for (const t of b.tiers) { const c = tierCapacity(b.id, t); cap += c; seat += c * clamp(SEAT_SCORE[t.seat] + SPACE_SCORE[spaceOf(t)], 0, 1); }
   const inf = club.infrastructure as unknown as Record<string, number> | undefined;
   const gm = club.grounds?.modules as unknown as Record<string, { level?: number }> | undefined;
   const amen = clamp(((inf?.catering ?? 1) / 5) * 0.5 + ((gm?.transit?.level ?? 0) / 4) * 0.2 + ((gm?.parking?.level ?? 0) / 4) * 0.15 + ((gm?.fanZone?.level ?? 0) / 2) * 0.15, 0, 1);
@@ -147,12 +150,14 @@ export interface RebuildSpec {
   roof: Exclude<RoofType, 'none'>;
   lounges: number;
   vip: boolean;
+  /** Stillinie des ganzen Neubaus (engine/stadiumStyles.ts). */
+  style?: StadiumBlock['style'];
 }
 export const REBUILD_MIN = 8000;
 /** Blöcke eines neuen Stadions nach Vorgabe (Bauweise = aktuelles Jahr). */
 export function rebuildBlocks(spec: RebuildSpec, year: number): StadiumBlock[] {
   const seat: SeatType = seatAvailable('schale', year) && year >= 1985 ? 'schale' : 'bank';
-  const t = (s: SeatType, rows = 18): StadiumTier => ({ seat: s, rows });
+  const t = (s: SeatType, rows = 16): StadiumTier => ({ seat: s, rows });
   const standOn = (id: BlockId) => {
     const side = BLOCK_SIDE[id];
     if (spec.standing === 0 || side === 'main' || side === 'opposite') return false;
@@ -161,7 +166,7 @@ export function rebuildBlocks(spec: RebuildSpec, year: number): StadiumBlock[] {
   };
   const blocks: StadiumBlock[] = BLOCK_IDS.map((id) => ({
     id, tiers: [t(standOn(id) ? 'steh' : seat)], roof: BLOCK_SIDE[id] === 'curve' && spec.roof !== 'full' ? 'none' : spec.roof,
-    vip: false, lounges: 0, scoreboard: false, look: year,
+    vip: false, lounges: 0, scoreboard: false, look: year, ...(spec.style ? { style: spec.style } : {}),
   }));
   growToCapacity(blocks, clamp(spec.capacity, REBUILD_MIN, 90000), () => seat);
   const by = (id: BlockId) => blocks.find((b) => b.id === id)!;
@@ -192,8 +197,9 @@ const SEAT_COST: Record<SeatType, number> = { steh: 35, bank: 65, schale: 120, k
 const ROOF_COST: Record<RoofType, number> = { none: 0, partial: 22, full: 55 };
 export interface RebuildPlan { blocks: StadiumBlock[]; capacity: number; costBase: number; months: number; capWhile: number; newCap: number; errors: string[] }
 /** Kosten (1975-Basis), Bauzeit und Wirkung eines Neubaus. Neu bauen kostet 20 % mehr als Aufstocken (Abriss, Fundamente, Erschließung). */
-export function planRebuild(club: Club, spec: RebuildSpec, year: number): RebuildPlan {
-  const blocks = rebuildBlocks(spec, year);
+export function planRebuild(club: Club, spec: RebuildSpec, year: number, custom?: StadiumBlock[]): RebuildPlan {
+  // `custom` = im Planer je Tribüne angepasster Entwurf (engine/stadiumStands.ts); sonst das Stadion nach Vorgabe
+  const blocks = custom ? custom.map((b) => ({ ...b, look: year })) : rebuildBlocks(spec, year);
   const capacity = blocksCapacity(blocks);
   let cost = 0;
   for (const b of blocks) {
@@ -203,7 +209,11 @@ export function planRebuild(club: Club, spec: RebuildSpec, year: number): Rebuil
   }
   cost = cost * 1.2 + blocksCapacity(club.stadium.blocks ?? []) * 15;
   const errors: string[] = [];
-  if (spec.capacity < REBUILD_MIN) errors.push(`Ein Neubau hat mindestens ${REBUILD_MIN.toLocaleString('de-DE')} Plätze.`);
+  if (custom) {
+    if (capacity < REBUILD_MIN) errors.push(`Ein Neubau hat mindestens ${REBUILD_MIN.toLocaleString('de-DE')} Plätze.`);
+    if (capacity > 90000) errors.push('Mehr als 90.000 Plätze genehmigt die Stadt nicht.');
+    for (const b of blocks) for (const t of b.tiers) if (!seatAvailable(t.seat, year)) { errors.push('Eine gewählte Platzart gibt es in diesem Jahr nicht.'); break; }
+  } else if (spec.capacity < REBUILD_MIN) errors.push(`Ein Neubau hat mindestens ${REBUILD_MIN.toLocaleString('de-DE')} Plätze.`);
   if (club.stadium.built != null && year - club.stadium.built < 10) errors.push('Das Stadion ist noch keine zehn Jahre alt – ein Neubau wird nicht genehmigt.');
   return {
     blocks, capacity, costBase: Math.round(cost / 10000) * 10000, months: clamp(Math.round(16 + capacity / 4000), 18, 36),

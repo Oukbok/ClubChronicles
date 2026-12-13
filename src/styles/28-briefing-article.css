@@ -87,7 +87,7 @@
   background: transparent; border: 1px solid transparent; border-bottom-color: var(--border-soft); border-radius: 0; color: var(--text-2); cursor: pointer; font: inherit;
 }
 .bfa-more-item:hover { background: var(--panel-hover); }
-.bfa-more-item.sel { border: 2px solid var(--text); border-radius: var(--radius-sm); background: var(--panel-2); }
+.bfa-more-item.sel { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); border-radius: var(--radius-sm); background: var(--panel-2); }
 .bfa-more-item .bfa-thumb { height: 62px; }
 .bfa-more-item .bf2-ph svg { max-width: 30px; }
 .bfa-more-item small { display: block; font-size: var(--fs-s); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

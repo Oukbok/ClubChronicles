@@ -178,12 +178,13 @@ export function annualCostBase(inv: YouthInvest): number {
 }
 
 /** Aufschlüsselung der Jahreskosten je Baustein (1975-Basis). */
-export function costBreakdown(inv: YouthInvest): { label: string; base: number }[] {
+/** `keepZero`: auch Bausteine ohne Kosten (feste Zeilen in Jugend › Akademie, nichts rutscht beim Aus-/Rückbau). */
+export function costBreakdown(inv: YouthInvest, keepZero = false): { label: string; base: number }[] {
   const rows = YOUTH_BLOCKS.map((b) => {
     const l = inv.levels[b.key] ?? 0;
     const u = b.levels[l]?.upkeep ?? 0;
     return { label: b.name, base: b.key === 'coaches' ? u * inv.coachCount : u };
-  }).filter((r) => r.base > 0);
+  }).filter((r) => keepZero || r.base > 0);
   rows.unshift({ label: 'Jugendetat', base: inv.budget });
   return rows;
 }

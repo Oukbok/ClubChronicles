@@ -106,7 +106,8 @@ export function LoansBox({ g }: { g: Game }) {
   );
 }
 
-export function CorporateBox({ g, onChange }: { g: Game; onChange: () => void }) {
+/** `inline`: nur der Inhalt (Verein › Verein, Abschnitt im Vereinsausweis), sonst eigene Box. */
+export function CorporateBox({ g, onChange, inline }: { g: Game; onChange: () => void; inline?: boolean }) {
   const club = g.clubs[g.managedClubId];
   const corp = club.corporate;
   const out = canOutsource(g);
@@ -130,8 +131,7 @@ export function CorporateBox({ g, onChange }: { g: Game; onChange: () => void })
   const past = club.corporateHistory ?? [];
   const listed = corp?.listed;
   const idx = shareIndex(g);
-  return (
-    <DashBox title="Rechtsform & Anteile" info="rechtsform" right={corp ? `Kapitalgesellschaft · ${100 - ext} % Verein` : 'e. V.'}>
+  const body = <>
       {corp ? <>
         <KV k="Ausgegliedert seit" v={corp.since} />
         <KV k="Kapital eingenommen" v={fmtDM(corp.capitalRaised)} color="var(--green)" />
@@ -189,7 +189,10 @@ export function CorporateBox({ g, onChange }: { g: Game; onChange: () => void })
           ? 'Bringt einmalig Kapital und öffnet den Weg für Investor und Sponsoren als Anteilseigner. Die Saisonziele werden ehrgeiziger, traditionsbewusste Fans murren.'
           : out.reason ?? `Ab ${rule.companyFrom} möglich.`}</div>
       </>}
-      {msg && <div className="dnote mt8" style={{ color: 'var(--accent)', fontSize: 15 }}>{msg}</div>}
-    </DashBox>
+      {msg && <div className="dnote mt8" style={{ color: 'var(--accent-fg)', fontSize: 15 }}>{msg}</div>}
+  </>;
+  return (
+    inline ? <div className="corp-inline">{body}</div>
+      : <DashBox title="Rechtsform & Anteile" info="rechtsform" right={corp ? `Kapitalgesellschaft · ${100 - ext} % Verein` : 'e. V.'}>{body}</DashBox>
   );
 }

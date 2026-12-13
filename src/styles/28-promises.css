@@ -51,7 +51,7 @@
 .ft-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .ft-sum-item { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border: 1px solid var(--border-soft); border-radius: var(--r-m); }
 .ft-sum-label { display: flex; align-items: center; gap: 4px; font-size: var(--fs-s); text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-3); }
-.ft-sum-val { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 20px; font-weight: 500; color: var(--text); }
+.ft-sum-val { display: flex; align-items: center; gap: 8px; height: 28px; font-family: var(--font-display); font-size: 20px; font-weight: 500; color: var(--text); }
 .ft-trust { flex: 1 1 auto; height: 6px; border-radius: var(--r-s); background: var(--bar-track); overflow: hidden; max-width: 160px; }
 .ft-trust i { display: block; height: 100%; }
 

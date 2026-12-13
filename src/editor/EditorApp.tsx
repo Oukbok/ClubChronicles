@@ -17,7 +17,7 @@ import { FacilitiesSection, MarketingSection, StaffSection, TimelineSection } fr
 import { LeaguesSection } from './sections/Leagues';
 import { EconomySection, HistorySection, NamesSection } from './sections/People';
 import { StartSection } from './sections/Start';
-import { CheckSection } from './sections/Check';
+import { CheckSection, groupIssues } from './sections/Check';
 import { LegendsSection } from './sections/Legends';
 import { PhotosSection } from './sections/Photos';
 import { FormationsSection } from './sections/Formations';
@@ -211,8 +211,10 @@ export default function EditorApp() {
   if (!ds) return <div className="ed-app ed-loading">Lade Editor …</div>;
   bindContent(ds);
   const cur = SECTIONS.find((s) => s.key === sec)!;
-  const nErr = issues ? issues.filter((i) => i.level === 'error').length : null;
-  const nWarn = issues ? issues.length - (nErr ?? 0) : null;
+  // Je Eintrag gezählt wie auf der Seite Prüfen (doppelte Meldungen desselben Vereins zählen einmal).
+  const grouped = issues ? groupIssues(issues) : null;
+  const nErr = grouped ? grouped.filter((i) => i.level === 'error').length : null;
+  const nWarn = grouped ? grouped.length - (nErr ?? 0) : null;
   const p = { ds, onChange };
   const jumpIssue = (i: Issue) => { const cc = i.cc ?? (i.area.startsWith('Weltdaten ') ? i.area.slice(10) : undefined); goto(secOfArea(i.area), { id: i.find, text: i.find, cc, year: i.year, tab: i.year != null ? 'seasons' : undefined }); };
   const ids = clubIds(ds);

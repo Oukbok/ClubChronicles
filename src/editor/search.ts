@@ -70,7 +70,7 @@ const WORDS: Record<string, string> = {
   amateurPools: 'Amateur-Pool', poolTowns: 'Amateur-Pool', region: 'Region', competitions: 'Wettbewerbe', trophy: 'Trophäe', trophyImg: 'Trophäenbild', slots: 'Startplätze', legs: 'Hin/Rück', stageNames: 'Rundennamen', from: 'von', to: 'bis', held: 'ausgetragen', economy: 'Wirtschaft', history: 'Zeitabschnitte', crests: 'Wappen', crestEras: 'Spätere Wappen', kits: 'Trikots',
   name: 'Name', shortName: 'Kürzel', short: 'Kürzel', city: 'Stadt', primary: 'Farbe 1', secondary: 'Farbe 2', colors: 'Farben', strength: 'Stärke',
   reputation: 'Ansehen', capacity: 'Plätze', stadium: 'Stadion', founded: 'Gegründet', title: 'Titel', year: 'Jahr', season: 'Saison',
-  firstName: 'Vorname', lastName: 'Nachname', potential: 'Potenzial', first: 'Vornamen', last: 'Nachnamen', town: 'Stadt', group: 'Region',
+  firstName: 'Vorname', lastName: 'Nachname', nickname: 'Spitzname', potential: 'Potenzial', first: 'Vornamen', last: 'Nachnamen', town: 'Stadt', group: 'Region',
 };
 
 /** Lesbare Beschriftung eines Pfads („Vereine › frankfurt-rot › Name“). */

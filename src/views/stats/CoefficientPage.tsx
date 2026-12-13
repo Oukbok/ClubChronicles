@@ -19,8 +19,9 @@ import type { CoefComp } from '../../game/coefficients';
 import type { Game } from '../../game/state';
 import { DashBox, DashPage, Empty } from '../../ui/DashPage';
 
+import { decSep } from '../../i18n';
 /** Punkte mit zwei Nachkommastellen („12,50“); null → „–“. */
-const f3 = (v: number | null | undefined) => (v == null ? '–' : v.toFixed(3).replace('.', ','));
+const f3 = (v: number | null | undefined) => (v == null ? '–' : v.toFixed(3).replace('.', decSep()));
 const STATE_DE = { in: 'dabei', out: 'ausgeschieden', won: 'Sieger' } as const;
 type Sort = 'total' | 'live';
 

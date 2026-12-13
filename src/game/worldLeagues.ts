@@ -35,7 +35,7 @@ import { secondGroups } from '../engine/worldSecond';
 import { deepGroupsOf } from '../engine/worldDeep';
 import { worldRelDaily } from './relegationWorld';
 import { calendarLeague } from '../data/world/leagues';
-import { worldGoalFactor } from '../data/worldGoals';
+import { worldGoalFactor, worldHomeRatio } from '../data/worldGoals';
 import { leagueCalendarRollover } from './overseasLeagues';
 import { ensureWorldPool } from './worldPool';
 import { ensureWorldHeads } from './worldCoaches';
@@ -182,10 +182,13 @@ function playMatchday(g: Game, key: string, d: WorldLiveDiv): void {
   const md = d.md + 1;
   const rnd = mulberry32(hashStr(d.y != null ? `wl:${key}:c${d.y}:md${md}` : `wl:${key}:${g.season}:md${md}`));
   // Torniveau des Landes und Jahrzehnts (Serie A der 80er ≈ 2,1 Tore, Eredivisie ≈ 3,1; data/worldGoals.ts)
-  const gf = worldGoalFactor(key.split('|')[0], d.y ?? seasonStartYear(g.season));
+  const country = key.split('|')[0], yr = d.y ?? seasonStartYear(g.season);
+  const gf = worldGoalFactor(country, yr);
+  // Heimvorteil des Landes und Jahrzehnts (Spanien der 70er 2,3 : 1 Heim-/Auswärtstore, heute ≈ 1,2–1,3)
+  const hr = worldHomeRatio(country, yr);
   let out = '';
   for (const [h, a] of leanPairs(d.ids.length, md)) {
-    const [hg, ag] = worldMatchGoals(g.euroClubs![d.ids[h]]?.strength ?? 50, g.euroClubs![d.ids[a]]?.strength ?? 50, rnd, gf);
+    const [hg, ag] = worldMatchGoals(g.euroClubs![d.ids[h]]?.strength ?? 50, g.euroClubs![d.ids[a]]?.strength ?? 50, rnd, gf, hr);
     out += G36(hg) + G36(ag);
   }
   d.r += out;

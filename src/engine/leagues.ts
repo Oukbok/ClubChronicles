@@ -179,6 +179,21 @@ function drawGoals(expected: number, rnd: () => number): number {
   return k - 1;
 }
 
+/**
+ * Länderspiel in einem Turnier: Stärke-Unterschiede wirken stärker als im Ligamodell (Nationen-Stärken
+ * liegen enger beisammen: Weltspitze ≈ 88, Nr. 32 ≈ 76), und auf neutralem Platz gibt es keinen Heimvorteil.
+ * Abgleich mit echten Turnieren (Realismus-Prüfung 12/2026): Die vier Stärksten stellen etwa die Hälfte
+ * bis zwei Drittel der Weltmeister, Gastgeber gewinnen öfter, aber nicht regelmäßig (tests/realism-tourney.ts).
+ */
+export const NT_DIFF_K = 2.6;
+export function simNationGoals(homeStr: number, awayStr: number, neutral: boolean, rnd: () => number): { home: number; away: number } {
+  const diff = (homeStr - awayStr) / 100 * NT_DIFF_K;
+  const adv = neutral ? 0 : 0.3;
+  const homeExp = Math.max(0.15, 1.22 + adv / 2 + diff * 2.2);
+  const awayExp = Math.max(0.12, 1.22 - adv / 2 - diff * 2.2);
+  return { home: drawGoals(homeExp, rnd), away: drawGoals(awayExp, rnd) };
+}
+
 export function simMatchGoals(
   homeStr: number,
   awayStr: number,

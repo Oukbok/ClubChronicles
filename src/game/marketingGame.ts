@@ -190,6 +190,9 @@ export function marketingView(g: Game, budgets: Record<string, number> = clubMgm
   return { ...v, netDown: canDown ? net(shift(-1)) : null, netUp: canUp ? net(shift(1)) : null };
 }
 
+/** Wirkung ohne Vergleich „überall eine Stufe mehr/weniger“ (billiger, für die Vorschau „Nächste Stufe“). */
+export const marketingPreview = (g: Game, budgets: Record<string, number>) => viewOf(g, budgets);
+
 function viewOf(g: Game, budgets: Record<string, number>): Omit<MarketingView, 'netDown' | 'netUp'> {
   const club = g.clubs[g.managedClubId];
   const year = yearOf(g.calendar.currentDate);

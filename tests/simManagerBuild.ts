@@ -21,6 +21,7 @@ import { economyScale, yearOf } from '../src/engine/economy';
 import { checkNext, levelOf } from '../src/engine/grounds';
 import { BLOCK_SIDE, MAX_CAPACITY, seatAvailable, sideBlocks } from '../src/engine/stadiumBlocks';
 import { loungeLimit, rebuildMaxLounges, stadiumComfort } from '../src/engine/stadiumStandard';
+import { SIZE_ROWS, UNLOCK_ROWS, cornerBlock, sizeOf } from '../src/engine/stadiumRules';
 import { annualCostBase, coachCountMax, ETAT_MAX, YOUTH_BLOCKS, type YouthBlockKey } from '../src/engine/youthAcademy';
 import { ensureClubGrounds, startGroundsBuild } from '../src/game/groundsGame';
 import { buildBlocker, groupPlanFor, rebuildPlanFor, startBlockBuild, startRebuild } from '../src/game/stadiumGame';
@@ -125,13 +126,23 @@ function seatFor(side: BlockSide, year: number): SeatType {
 /** Zielblöcke einer Seite: mehr Reihen bzw. neuer Rang, Dach, Sitze, VIP/Logen. */
 function sideDraft(blocks: StadiumBlock[], side: BlockSide, year: number, grow: boolean, built?: number): StadiumBlock[] {
   const ids = new Set(sideBlocks(side));
+  // Bauregeln (engine/stadiumRules.ts): Ecken schließen statt aufstocken, Tribünen in festen Größen.
+  if (side === 'curve') {
+    return blocks.filter((b) => ids.has(b.id)).map((b) => {
+      const t = grow || !b.tiers.length ? cornerBlock(blocks, b.id, 'full', seatFor(side, year)) : JSON.parse(JSON.stringify(b)) as StadiumBlock;
+      if (t.tiers.length) { if (year >= 1980 && t.roof === 'none') t.roof = 'partial'; else if (year >= 1995 && t.roof === 'partial') t.roof = 'full'; }
+      return t;
+    });
+  }
   return blocks.filter((b) => ids.has(b.id)).map((b) => {
     const t: StadiumBlock = JSON.parse(JSON.stringify(b));
     if (grow) {
       const last = t.tiers[t.tiers.length - 1];
-      if (last.rows < 30) last.rows = Math.min(36, last.rows + 8);
-      else if (t.tiers.length < 3) t.tiers.push({ seat: seatFor(side, year), rows: 14 });
+      if (!last) t.tiers.push({ seat: seatFor(side, year), rows: SIZE_ROWS[0] });
+      else if (last.rows < SIZE_ROWS[3]) last.rows = SIZE_ROWS[sizeOf(last.rows)];
+      else if (t.tiers.length < 3) t.tiers.push({ seat: seatFor(side, year), rows: SIZE_ROWS[0] });
     }
+    if (!t.tiers.length) return t;
     // Komfort: Dach, Sitzplätze ab der Euro-Pflicht, VIP und Logen auf den Längsseiten.
     if (year >= 1980 && t.roof === 'none') t.roof = 'partial';
     else if (year >= 1995 && t.roof === 'partial') t.roof = 'full';
@@ -139,7 +150,7 @@ function sideDraft(blocks: StadiumBlock[], side: BlockSide, year: number, grow: 
     if (year >= 1980 && side === 'main' && !t.vip) t.vip = true;
     // Hospitality wie ein Mensch, der Geld verdienen will: Logen bis zur Grenze der Bausubstanz, ab 1995 ein Business-Rang.
     const long = side === 'main' || side === 'opposite';
-    if (year >= 1995 && long && t.tiers.length < 3 && !t.tiers.some((r) => r.seat === 'business')) t.tiers.push({ seat: 'business', rows: 6 });
+    if (year >= 1995 && long && t.tiers.length < 3 && t.tiers[t.tiers.length - 1].rows >= UNLOCK_ROWS && !t.tiers.some((r) => r.seat === 'business')) t.tiers.push({ seat: 'business', rows: SIZE_ROWS[0] });
     if (year >= 1988 && side !== 'curve' && (t.tiers.length >= 2 || t.roof === 'full')) t.lounges = Math.max(t.lounges, loungeLimit(t.id, built));
     return t;
   });

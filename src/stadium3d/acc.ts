@@ -1,0 +1,97 @@
+// Sammelt Dreiecke je Material und macht daraus Netze (gemeinsam für Tribünen, Umfeld und Bäume).
+import { BufferGeometry, Float32BufferAttribute, Group, Mesh, ShapeUtils, Vector2 } from 'three';
+import type { MeshStandardMaterial } from 'three';
+import { Frame, pointAt } from './layout';
+import type { Mat } from './palette';
+
+export type P = [number, number];
+export type V = [number, number, number];
+export interface Edge { a: P; b: P; m: Mat }
+
+/** Sammelt Dreiecke je Material. Spiel-Koordinaten (z oben) → three.js (y oben). */
+export class Acc {
+  parts = new Map<Mat, number[]>();
+  /** Textur-Koordinaten in Metern (zwei je Ecke); die Texturen wiederholen sich über `repeat` (look.ts). */
+  uvs = new Map<Mat, number[]>();
+  tris = 0;
+  /** Dreieck; ohne `uv` wird die Fläche eben abgewickelt (u waagerecht entlang der Fläche, v die Falllinie). */
+  tri(m: Mat, a: V, b: V, c: V, uv?: [P, P, P]) {
+    let p = this.parts.get(m), t = this.uvs.get(m);
+    if (!p) this.parts.set(m, (p = []));
+    if (!t) this.uvs.set(m, (t = []));
+    p.push(a[0], a[2], a[1], b[0], b[2], b[1], c[0], c[2], c[1]);
+    if (uv) t.push(uv[0][0], uv[0][1], uv[1][0], uv[1][1], uv[2][0], uv[2][1]);
+    else {
+      // Flächennormale (Spiel-Koordinaten, z oben)
+      const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      let nx = e1[1] * e2[2] - e1[2] * e2[1], ny = e1[2] * e2[0] - e1[0] * e2[2], nz = e1[0] * e2[1] - e1[1] * e2[0];
+      const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+      // u: waagerechte Richtung in der Fläche (bei liegenden Flächen die x-Achse), v: senkrecht dazu in der Fläche
+      const hl = Math.hypot(nx, ny);
+      const tx = hl > 0.05 ? -ny / hl : 1, ty = hl > 0.05 ? nx / hl : 0;
+      const bx = ny * 0 - nz * ty, by = nz * tx - nx * 0, bz = nx * ty - ny * tx;
+      for (const q of [a, b, c]) t.push(q[0] * tx + q[1] * ty, q[0] * bx + q[1] * by + q[2] * bz);
+    }
+    this.tris++;
+  }
+  quad(m: Mat, a: V, b: V, c: V, d: V, uv?: [P, P, P, P]) {
+    this.tri(m, a, b, c, uv && [uv[0], uv[1], uv[2]]); this.tri(m, a, c, d, uv && [uv[0], uv[2], uv[3]]);
+  }
+  /** Zieht Kanten eines Querschnitts an den Rahmen entlang; `cap` schließt beide Enden mit dem Vieleck. */
+  sweep(edges: Edge[], frames: Frame[], cap?: { poly: P[]; m: Mat }) {
+    // u läuft entlang der Rahmen (Meter, je Kante an ihrer eigenen Tiefe gemessen), v über die Kante des Querschnitts
+    const along = edges.map(() => 0);
+    for (let i = 0; i + 1 < frames.length; i++) {
+      const f0 = frames[i], f1 = frames[i + 1];
+      edges.forEach((e, k) => {
+        const a0 = pointAt(f0, e.a[0], e.a[1]), b0 = pointAt(f0, e.b[0], e.b[1]), b1 = pointAt(f1, e.b[0], e.b[1]), a1 = pointAt(f1, e.a[0], e.a[1]);
+        const u0 = along[k], u1 = u0 + Math.hypot(a1[0] - a0[0], a1[1] - a0[1], a1[2] - a0[2]);
+        const v = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]);
+        // v beginnt bei senkrechten Kanten auf der wahren Höhe: Fugen und Ziegellagen laufen über Ränge hinweg durch
+        const v0 = Math.abs(e.b[0] - e.a[0]) < 1e-6 ? Math.min(e.a[1], e.b[1]) : 0, up = e.b[1] >= e.a[1];
+        const va = Math.abs(e.b[0] - e.a[0]) < 1e-6 ? (up ? v0 : v0 + v) : 0, vb = Math.abs(e.b[0] - e.a[0]) < 1e-6 ? (up ? v0 + v : v0) : v;
+        this.quad(e.m, a0, b0, b1, a1, [[u0, va], [u0, vb], [u1, vb], [u1, va]]);
+        along[k] = u1;
+      });
+    }
+    if (cap) {
+      const idx = ShapeUtils.triangulateShape(cap.poly.map((p) => new Vector2(p[0], p[1])), []);
+      for (const f of [frames[0], frames[frames.length - 1]])
+        for (const [i, j, k] of idx) this.tri(cap.m, pointAt(f, ...cap.poly[i]), pointAt(f, ...cap.poly[j]), pointAt(f, ...cap.poly[k]));
+    }
+  }
+  /** Balken mit quadratischem Querschnitt zwischen zwei Punkten. */
+  beam(m: Mat, a: V, b: V, w: number) {
+    const dir: V = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const len = Math.hypot(...dir) || 1;
+    const up: V = Math.abs(dir[2]) / len > 0.9 ? [1, 0, 0] : [0, 0, 1];
+    const cr = (p: V, q: V): V => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+    const nm = (p: V): V => { const l = Math.hypot(...p) || 1; return [(p[0] / l) * w / 2, (p[1] / l) * w / 2, (p[2] / l) * w / 2]; };
+    const s = nm(cr(dir, up)), t = nm(cr(dir, s));
+    const c = (o: V, i: number): V => { const u = i === 0 || i === 3 ? -1 : 1, v = i < 2 ? -1 : 1; return [o[0] + s[0] * u + t[0] * v, o[1] + s[1] * u + t[1] * v, o[2] + s[2] * u + t[2] * v]; };
+    for (let i = 0; i < 4; i++) this.quad(m, c(a, i), c(a, (i + 1) % 4), c(b, (i + 1) % 4), c(b, i));
+    this.quad(m, c(a, 0), c(a, 1), c(a, 2), c(a, 3));
+    this.quad(m, c(b, 0), c(b, 1), c(b, 2), c(b, 3));
+  }
+  /** Quader im Rahmen f: u entlang (quer zur Blickrichtung nach außen), v nach außen, z nach oben. */
+  box(m: Mat, f: Frame, u0: number, u1: number, v0: number, v1: number, z0: number, z1: number) {
+    const p = (u: number, v: number, z: number): V => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u, z];
+    const c = [p(u0, v0, z0), p(u1, v0, z0), p(u1, v1, z0), p(u0, v1, z0), p(u0, v0, z1), p(u1, v0, z1), p(u1, v1, z1), p(u0, v1, z1)];
+    for (const [i, j, k, l] of [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7]]) this.quad(m, c[i], c[j], c[k], c[l]);
+  }
+  group(mats: Record<Mat, MeshStandardMaterial>): Group {
+    const g = new Group();
+    for (const [m, pos] of this.parts) {
+      const geo = new BufferGeometry();
+      geo.setAttribute('position', new Float32BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new Float32BufferAttribute(this.uvs.get(m)!, 2));
+      const mesh = new Mesh(geo, mats[m]);
+      mesh.castShadow = m !== 'glass' && m !== 'pad' && m !== 'asphalt';
+      mesh.userData.mat = m;
+      mesh.receiveShadow = true;
+      g.add(mesh);
+    }
+    return g;
+  }
+}
+

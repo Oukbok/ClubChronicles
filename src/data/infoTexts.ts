@@ -249,7 +249,12 @@ export const INFO_TEXTS = {
   },
   trainingBedienung: {
     title: 'Bedienung',
-    text: 'Baustein aus der Liste rechts in ein Feld ziehen. Felder untereinander tauschen, zurück nach rechts ziehen, Doppel- oder Rechtsklick leert ein Feld. Klick wählt einen Baustein, Klick ins Feld setzt ihn.',
+    text: 'Feld anklicken: rechts erscheint die Einheit mit ihrer Wirkung. „Tauschen“ bzw. „Baustein wählen“ zeigt die Bausteine, ein Klick setzt einen ins Feld. Felder untereinander ziehen tauscht sie, Doppel- oder Rechtsklick leert ein Feld.',
+    wiki: 'training-planner',
+  },
+  trainingSchwerpunkt: {
+    title: 'Schwerpunkt',
+    text: 'Ein Wert, auf den der Spieler im Training besonders achtet. Er steigt deutlich schneller, die übrigen Werte zusammen um genau so viel langsamer – insgesamt lernt der Spieler nicht mehr, nur gezielter. Am Deckel eines Werts bringt der Schwerpunkt nichts mehr.',
     wiki: 'training-planner',
   },
   trainingsgruppen: {
@@ -279,7 +284,7 @@ export const INFO_TEXTS = {
   },
   jugendProfitraining: {
     title: 'Jugendspieler im Profitraining',
-    text: 'Jugendspieler ab 15 trainieren mit den Profis mit, spielen aber weiter in ihrer Jugendmannschaft und sind bei den Profis nicht spielberechtigt (dafür „Verfügbar machen“ ab 17, ab 2020/21 ab 16). Lernreiz = Zuschlag auf ihre Jugendentwicklung, am größten, wenn die Profis etwas besser sind. Bis 3 Jugendspieler (mit abgestellten) ohne Folgen, je weiterem −2 % auf das Training der Profis, höchstens −8 %; höchstens 8 zugleich.',
+    text: 'Jugendspieler ab 15 trainieren mit den Profis mit, spielen aber weiter in ihrer Jugendmannschaft und sind bei den Profis nicht spielberechtigt (dafür „Verfügbar machen“ ab 17, ab 2020/21 ab 16). Alle Mittrainierenden entwickeln sich gleich viel schneller. Je mehr Jugendspieler (mit abgestellten) dabei sind, desto größer der Abzug am Training der Profis: erst Keiner, ab dem vierten Minimal, bis Deutlich; höchstens 8 zugleich.',
     wiki: 'youth-call-up',
   },
   foerderspieler: {
@@ -366,7 +371,7 @@ export const INFO_TEXTS = {
   },
   harmonie: {
     title: 'Harmonie',
-    text: 'Wie gut zwei Nachbarn in der Aufstellung zusammenpassen: Blind, Gut, Okay, Fremd oder Reibung. Sie wächst vor allem durch gemeinsame Spiele nebeneinander, dazu zählen gemeinsame Jahre und ob die beiden sich persönlich verstehen. Gute Harmonie stärkt beide Spieler um bis zu 3 %, Reibung schwächt sie.',
+    text: 'Wie gut zwei Nachbarn in der Aufstellung zusammenpassen: Blind, Gut, Okay, Fremd oder Reibung. Meist sind es Okay oder Fremd. Gut und Blind gibt es nach vielen Spielen nebeneinander, wenn die beiden sich auch persönlich verstehen – oder sofort, wenn zwei selten von Anfang an einen Draht zueinander haben. Gute Harmonie stärkt beide Spieler um bis zu 3 %, Reibung schwächt sie.',
     wiki: 'harmony',
   },
   harmonieReibung: {
@@ -634,7 +639,7 @@ export const INFO_TEXTS = {
   },
   vermaechtnis: {
     title: 'Vermächtnis',
-    text: 'Was deine Amtszeit hinterlässt: Saisons im Amt, Erinnerungsstücke im Museum und Spieler im Sammelalbum. Bei der Übergabe wird der Wert festgehalten, und dein Nachfolger erbt daraus etwas Ansehen.',
+    text: 'Was deine Amtszeit hinterlässt: Saisons im Amt × 3, Wert der Erinnerungsstücke im Vereinsmuseum × 5 und Spieler im Sammelalbum × 1. Bei der Übergabe wird der Wert festgehalten; dein Nachfolger erbt je 60 Punkte +1 Ansehen (höchstens +8).',
     wiki: 'generations',
   },
   nachfolge: {
@@ -1058,12 +1063,12 @@ export const INFO_TEXTS = {
   // ---------------------------------------------------------------- Stadion
   stadionBloecke: {
     title: 'Stadion-Blöcke',
-    text: 'Das Stadion besteht aus 14 Blöcken, die du einzeln umbauen kannst – Stehplätze, Sitzplätze, Überdachung, später Logen. Während eines Umbaus fehlen die Plätze.',
+    text: 'Das Stadion besteht aus vier Tribünen und vier Ecken, zusammen 14 Blöcke. Jeder Rang hat vier feste Größen, die Blöcke einer Tribüne sind immer gleich hoch. Platzart, Dach und Logen wählst du je Block. Während eines Umbaus fehlen die Plätze.',
     wiki: 'stadium-blocks',
   },
   stadionAusbau: {
-    title: 'Stadion ausbauen',
-    text: 'Im Planungsmodus stellst du für beliebig viele Blöcke ein, wie sie werden sollen – gebaut oder bezahlt wird noch nichts, die Szene zeigt das fertige Stadion. Mit „Bauen“ beginnt ein gemeinsames Bauprojekt: Bauzeit des längsten Blocks plus ein Monat je weiterem Block, zusammen 5 % günstiger.',
+    title: 'Stadion planen',
+    text: 'Der Planer führt in Schritten durch Umbau oder Neubau: Vorhaben, Tribünen, Ausstattung, Bauablauf, Prüfen. Du planst je Tribüne, das Modell zeigt sofort den Entwurf. Gebaut und bezahlt wird erst im letzten Schritt mit „Bauen“.',
     wiki: 'stadium-blocks',
   },
   stadionKomfortInnen: {
@@ -1081,9 +1086,14 @@ export const INFO_TEXTS = {
     text: 'Der Gästeblock nimmt sein Kontingent zuerst von der gewählten Tribüne – auf der Haupttribüne kostet das teure Plätze. Günstige Stehplätze in der Fankurve machen die aktive Szene zufrieden (bis +6 Stimmung je Monat), eine Kurve ohne Stehplätze verärgert sie. Wo Stehen verboten ist, zählen die günstigsten Sitzplätze mit halber Wirkung. Gilt sofort, ohne Bau.',
     wiki: 'stadium-blocks',
   },
+  stadionVeranstaltungen: {
+    title: 'Veranstaltungen',
+    text: 'In der Sommerpause kannst du das Stadion vermieten. Ein Leichtathletik-Sportfest braucht eine Laufbahn und bringt eine kleine Miete. Konzerte gibt es ab 1978 und ab 20.000 Plätzen: erst ein Abend je Sommer, ab 1990 zwei, ab 2005 drei. Sie bringen viel Miete, kosten aber neuen Rollrasen, und die Fanstimmung sinkt um einen Punkt. Abgerechnet wird einmal im Jahr im Juli. Während eines Umbaus fällt der Sommer aus.',
+    wiki: 'stadium-blocks',
+  },
   stadionBauablauf: {
     title: 'Bauablauf',
-    text: 'In Etappen: eine Seite nach der anderen, nur die laufende Etappe ist gesperrt – am längsten, 4 % teurer. Abriss & Ausweichstadion: alles auf einmal, Heimspiele im Ausweichstadion der Region (weniger Plätze, Miete je Monat, Fans murren) – am schnellsten, 8 % günstiger. Alles gleichzeitig: je Block die Hälfte gesperrt.',
+    text: 'In Etappen: eine Seite nach der anderen, nur die laufende Etappe ist gesperrt – am längsten, 4 % teurer. Abriss & Ausweichstadion: alles auf einmal, Heimspiele in einem Ausweichstadion, das du aus mehreren Angeboten wählst (städtisches Stadion, Nachbarverein, Partnerverein – verschieden viele Plätze, verschiedene Miete je Monat, Fans murren) – am schnellsten, 8 % günstiger. Alles gleichzeitig: je Block die Hälfte gesperrt.',
     wiki: 'stadium-blocks',
   },
   stadionKomfort: {
@@ -1097,8 +1107,13 @@ export const INFO_TEXTS = {
     wiki: 'stadium-blocks',
   },
   stadionBauweise: {
-    title: 'Bauweise',
-    text: 'Jeder Block sieht so aus, wie man zu seiner Zeit gebaut hat. Beim Umbau wählst du: wie der Bestand oder in der aktuellen Bauweise. Das ist nur Optik – ein Block im neuen Look passt aber nicht mehr zu den Nachbarn. Ein Wechsel der Bauweise kostet 25 DM je Platz (1975-Basis).',
+    title: 'Stil',
+    text: 'Fünf Stillinien stehen zur Wahl: Backstein & Giebel, Sichtbeton, Stahl, Geschwungene Schale und Glaskasten. Jede Linie sieht je Epoche anders aus und wird mit den Jahrzehnten aufwendiger. Du wählst die Linie frei; als Epoche gibt es die aktuelle und ältere nur, solange noch Teile aus dieser Zeit stehen. Der Stil ist nur Optik, Komfort und Plätze ändern sich nicht. Ein Wechsel des Stils kostet 25 DM je Platz (1975-Basis).',
+    wiki: 'stadium-blocks',
+  },
+  stadionPlatzangebot: {
+    title: 'Platzangebot',
+    text: 'Eng bringt 10 % mehr Plätze in dieselben Reihen, kostet aber Komfort. Großzügig nimmt 10 % der Plätze und hebt den Komfort. Die Wahl gilt für alle Ränge des Blocks.',
     wiki: 'stadium-blocks',
   },
   platzarten: {

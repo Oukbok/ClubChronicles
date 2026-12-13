@@ -1,7 +1,9 @@
 // Names that only resemble the real ones (same rules as the 2022+ squads, Wish Pascal 12/2026):
 // surname keeps its first syllable and gets a typical ending of the language, first name = different name
 // with the same initial from the game's name pool of that origin. Checked against all collected real names.
+// The real name must never occur in full in the invented one (scripts/names/realInFake.ts, Wish Pascal 12.12.2026).
 import { createHash } from 'crypto';
+import { firstOk, realParts, surnameOk } from '../../names/realInFake';
 
 export const H = (s: string): number => parseInt(createHash('md5').update(s).digest('hex').slice(0, 8), 16);
 
@@ -100,21 +102,29 @@ export function alias(first: string, last: string, nat: string, pid: string): [s
   const part = m ? m[1] : '';
   let core = m ? m[2] : last;
   core = lang !== 'es' && lang !== 'pt' ? core.split('-')[0].split(' ')[0] : core.split(' ')[0];
+  const banned = realParts(`${first || 'X'} ${last}`).last;
   let cand: string | null = null;
-  for (let k = 0; k < sufs.length * 2; k++) {
+  const st0 = stem(core);
+  for (let k = 0; k < sufs.length * 4 && !cand; k++) {
     const suf = sufs[(h + k) % sufs.length];
-    const st = k < sufs.length ? stem(core) : stem(core).slice(0, -1);
+    const cut = Math.floor(k / sufs.length);
+    const st = [...st0].slice(0, Math.max(2, [...st0].length - cut)).join('');
     let c = fit(st, suf);
     c = c[0].toUpperCase() + c.slice(1);
-    if (lev(c, core) >= 3 && c.toLowerCase() !== core.toLowerCase() && !realSur.has(c.toLowerCase()) && !DENY.last.includes(c)) { cand = c; break; }
+    if (lev(c, core) >= 3 && c.toLowerCase() !== core.toLowerCase() && !realSur.has(c.toLowerCase()) && !DENY.last.includes(c) && surnameOk(c, banned)) cand = c;
+  }
+  for (let k = 0; !cand && k < 40; k++) { // short or awkward names: other language endings on a short stem
+    const all = Object.values(SUF).flat();
+    const c = cap(fit([...st0].slice(0, 2).join(''), all[(h + k * 7) % all.length]));
+    if (surnameOk(c, banned) && lev(c, core) >= 3 && !realSur.has(c.toLowerCase())) cand = c;
   }
   if (!cand) cand = cap(fit(stem(core), sufs[h % sufs.length]));
   let newLast = (part + cand).trim();
   const org = data.corigin[nat] ?? LANG_ORIGIN[lang] ?? 'eng';
   const pool = (data.origins[org] ?? data.origins.eng).first;
   const f0 = (first || 'A')[0].toUpperCase();
-  let same = pool.filter((x) => !DENY.first.includes(x) && x.slice(0, 1).toUpperCase() === f0 && x.toLowerCase() !== (first || '').toLowerCase() && lev(x, first || '') >= 2);
-  if (!same.length) same = pool.filter((x) => !DENY.first.includes(x) && x.toLowerCase() !== (first || '').toLowerCase());
+  let same = pool.filter((x) => !DENY.first.includes(x) && x.slice(0, 1).toUpperCase() === f0 && x.toLowerCase() !== (first || '').toLowerCase() && lev(x, first || '') >= 2 && firstOk(x, first || ''));
+  if (!same.length) same = pool.filter((x) => !DENY.first.includes(x) && x.toLowerCase() !== (first || '').toLowerCase() && firstOk(x, first || ''));
   const newFirst = same.length ? same[(h >>> 4) % same.length] : first;
   if (realFull.has(`${newFirst} ${newLast}`.toLowerCase())) newLast += lang === 'it' ? 'i' : 'e';
   return [newFirst, newLast];

@@ -16,7 +16,7 @@
 
 /* Offenes Feld (Standard): rechtsbündig über dem Knopf; im Bereichskopf linksbündig unter dem Wappen (14-navigation.css .at-crest). */
 /* Feld 38 px in der 56 px hohen Leiste: oben und unten bleibt dunkelblauer Rand (Wunsch Pascal). */
-.srch-root { position: absolute; right: 0; top: calc(50% - 19px); width: 600px; z-index: 70; }
+.srch-root { position: absolute; right: 0; top: calc(50% - 19px); width: 640px; z-index: 70; }
 .srch-field {
   display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 8px 0 13px; box-sizing: border-box;
   background: var(--paper-sheet); color: var(--text-3); border: 1px solid var(--navy-line); border-radius: var(--btn-radius);
@@ -64,6 +64,12 @@
 .srch-main { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
 .srch-name { display: flex; align-items: center; gap: 8px; font-size: var(--fs-l); font-weight: 700; color: var(--text); line-height: 1.2; }
 .srch-row.mine .srch-name { color: var(--accent-fg); }
+/* Lange Namen kürzen statt in Sterne/Stärke zu laufen (Wunsch Pascal 13.12.2026). */
+.srch-name { min-width: 0; }
+.srch-name-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.srch-sub-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* In der Trefferliste steht die Art schon in der Gruppenüberschrift: bei Spielern weglassen, das gibt dem Namen Platz. */
+.srch-pop .srch-row[data-kind="player"] .srch-kind-t { display: none; }
 .srch-tag {
   font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-2);
   border: 1px solid var(--border); border-radius: var(--r-s); padding: 0 5px; line-height: 1.5;
@@ -117,4 +123,4 @@
 /* 1366 × 768 / Steam Deck: nur die Lupe (Platz in der Kopfleiste), Feld etwas schmaler. */
 [data-ui] .srch-btn { width: 46px; padding: 0; justify-content: center; }
 [data-ui] .srch-btn-lbl { display: none; }
-[data-ui] .srch-root, [data-ui] .srch-loading { width: 540px; }
+[data-ui] .srch-root, [data-ui] .srch-loading { width: 580px; }

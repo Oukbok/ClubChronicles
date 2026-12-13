@@ -177,13 +177,13 @@ export function StepClub({ d, set, offers, chooseMode, multi }: {
             </button>
           ))}
         </div>
-        {!d.nationalOnly && (
-          <button type="button" role="switch" aria-checked={d.nationalOn} className={`ng-mode ng-natswitch ${d.nationalOn ? 'on' : ''}`}
+        {/* Bei „Nur Nationaltrainer“ unsichtbar, aber mit Platz: die Modus-Knöpfe bleiben stehen. */}
+        <button type="button" role="switch" aria-checked={d.nationalOn} className={`ng-mode ng-natswitch ${d.nationalOn ? 'on' : ''}`}
+            disabled={d.nationalOnly} aria-hidden={d.nationalOnly || undefined} tabIndex={d.nationalOnly ? -1 : undefined}
             onClick={() => set({ nationalOn: !d.nationalOn, ...(!d.nationalOn ? { nationalTeam: jobNationFor(d.nationalTeam === 'GER' && own ? own : d.nationalTeam, d.startYear, 'GER') } : {}) })}>
             <span className="ng-switch" aria-hidden />
             <span><b><RestTip as="span" tip={infoRest('nationaltrainer')}>Zusätzlich Nationaltrainer</RestTip></b><small>Neben dem Verein eine Nationalmannschaft betreuen – die Nation wählst du im nächsten Schritt.</small></span>
-          </button>
-        )}
+        </button>
       </div>
       {d.nationalOnly ? <NationalOnlyInfo /> : d.mode === 'career' ? <CareerPick d={d} set={set} offers={offers} /> : <ManagerPick d={d} set={set} />}
     </div>

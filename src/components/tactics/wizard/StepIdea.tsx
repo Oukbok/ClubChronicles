@@ -22,19 +22,17 @@ type Filter = 'alle' | 'empf';
 const BALL = ['style', 'buildup', 'tempo', 'width', 'cross'] as const;
 const AGAINST = ['dstyle', 'pressing', 'line', 'hard', 'marking', 'trap', 'cpress'] as const;
 
-/** Feld mit beiden Formen (Punkte mit Ball, gestrichelt gegen den Ball). */
-export function bothDots(t: Tactics, year: number): Dot[] {
+/** Feld mit Ball oder gegen den Ball: dieselben Marker, nur an den anderen Plätzen (Wunsch Pascal 13.12.2026). */
+export function phaseDots(t: Tactics, year: number, phase: 'ball' | 'gegen'): Dot[] {
   const f = getFormation(t.formation);
-  const ag = againstSpots(t, year, f.slots);
-  return [
-    ...ag.map((s) => { const o = f.slots.find((x) => x.id === s.id)!; return { id: s.id, x: s.x, y: s.y, kind: 'against' as const, pos: s.position, label: false, from: { x: o.x, y: o.y } }; }),
-    ...f.slots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'with' as const, pos: s.position, label: false })),
-  ];
+  const spots = phase === 'ball' ? f.slots : againstSpots(t, year, f.slots);
+  return spots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'with' as const, pos: s.position }));
 }
 
 export function StepIdea({ c, onIdea, onFormation }: { c: WizCtx; onIdea: (id: string) => void; onFormation: (id: string) => void }) {
   const { g, year, orig, d, profile } = c;
   const [filter, setFilter] = useState<Filter>('alle');
+  const [phase, setPhase] = useState<'ball' | 'gegen'>('ball');
   const ideas = useMemo(() => {
     const open = PRESETS.filter((p) => !p.from || year >= p.from);
     const score = (patch: InstrPatch) => { const a = ideaAdvice(patch, orig, year, profile); return a.pro.length - a.con.length; };
@@ -111,16 +109,13 @@ export function StepIdea({ c, onIdea, onFormation }: { c: WizCtx; onIdea: (id: s
           </div>
         </div>
         <div className="twz-dpitch">
-          <ShapePitch big dots={bothDots(d, year)} />
-          <Legend />
+          <Seg<'ball' | 'gegen'> size="s" value={phase} onChange={setPhase} aria-label="Phase"
+            options={[{ v: 'ball', label: 'Offensiv' }, { v: 'gegen', label: 'Defensiv' }]} />
+          <ShapePitch big dots={phaseDots(d, year, phase)} />
         </div>
       </section>
     </>
   );
 }
-
-export const Legend = () => (
-  <div className="twz-legend"><span><i className="w" />mit Ball</span><span><i className="a" />gegen den Ball</span></div>
-);
 
 

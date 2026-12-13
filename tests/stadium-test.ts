@@ -22,6 +22,10 @@ import { capsFor, ensureSeating, rawStandCaps, refPrice, standCaps } from '../sr
 import { fanStandMood } from '../src/engine/fanStands';
 import { addMonths } from '../src/engine/stadiumBlocks';
 import { clubMgmt } from '../src/game/clubMgmt';
+import { CORNER_IDS, SIZE_ROWS, clipCorners, cornerBlock, cornerState, followsRules, loungeBand, standRows, structureErrors } from '../src/engine/stadiumRules';
+import { convertToRules, tierCapacity } from '../src/engine/stadiumBlocks';
+/** Oberster Rang mindestens Größe 3, darauf ein neuer Rang der Größe 1 (Bauregeln). */
+const addTier = (b: StadiumBlock, seat: 'steh' | 'bank' | 'schale'): StadiumBlock['tiers'] => [...clone(b.tiers).map((t, i, a) => (i === a.length - 1 ? { ...t, rows: Math.max(t.rows, SIZE_ROWS[2]) } : t)), { seat, rows: SIZE_ROWS[0] }];
 
 let fails = 0;
 const ok = (cond: unknown, label: string) => { console.log(`${cond ? 'OK  ' : 'FEHL'} ${label}`); if (!cond) fails++; };
@@ -79,9 +83,11 @@ ok(!planBlock(main, t2, 1975, me.stadium.capacity, 50).ok, 'Business-Seats 1975 
 
 // --- Umbau bar: Gegengerade überdachen + zweiter Rang ---
 const opp = me.stadium.blocks!.find((b) => b.id === 'opp_m')!;
-const target: StadiumBlock = { ...clone(opp), roof: 'full', tiers: [...clone(opp.tiers), { seat: 'steh', rows: 14 }] };
-const { plan, cost } = blockPlanFor(g, target);
+ok(!blockPlanFor(g, { ...clone(opp), tiers: addTier(opp, 'steh') }).plan.ok, 'ein Block allein darf nicht höher werden als seine Tribüne');
+const target = sideTargets(me.stadium.blocks!, { ...clone(opp), roof: 'full', tiers: addTier(opp, 'steh') }, true);
+const { plan, cost } = groupPlanFor(g, target);
 ok(plan.ok && plan.addCapacity > 0 && cost > 0, `Plan: +${plan.addCapacity} Plätze, ${cost} DM, ${plan.months} Monate, Stimmung ${plan.mood}`);
+me.finances.balance += 20_000_000; // die ganze Gegengerade kostet mehr als ein einzelner Block
 const bal0 = me.finances.balance, cap0 = me.stadium.capacity;
 const r = startBlockBuild(g, target, 'cash', 0);
 ok(r.ok && !!me.stadium.blockProject, `Baubeginn: ${r.text}`);
@@ -125,7 +131,7 @@ ok(priceMix(after) > priceMix(me.stadium.blocks!), 'Sitzplätze heben den Preism
 // --- Kredit + VIP/Logen 1996 ---
 me.finances.seasonHistory = [{ season: '1995/96', income: me.finances.income, expenses: me.finances.expenses, revenue: 40_000_000, result: 1_000_000, balanceEnd: 5_000_000, wageRatio: 0.5 } as any];
 const m2 = me.stadium.blocks!.find((b) => b.id === 'main_m')!;
-const vipT: StadiumBlock = { ...clone(m2), vip: true, lounges: 6, roof: 'full', tiers: m2.tiers.length < 2 ? [...clone(m2.tiers), { seat: 'schale', rows: 16 }] : clone(m2.tiers) };
+const vipT = sideTargets(me.stadium.blocks!, { ...clone(m2), vip: true, lounges: 6, roof: 'full', tiers: m2.tiers.length < 2 ? addTier(m2, 'schale') : clone(m2.tiers) }, false);
 const vip0 = vipIncome(me, 1, 1996);
 const loans0 = (me.loans ?? []).length;
 const r2 = startBlockBuild(g, vipT, 'loan', 15);
@@ -210,7 +216,7 @@ ok(maxEuro <= seated + hosp && maxLiga > seated, `Europapokal max. ${maxEuro} �
   const c = g3.clubs[g3.managedClubId];
   const bl = c.stadium.blocks!;
   const before = JSON.stringify(c.stadium), bal = c.finances.balance;
-  const mm = clone(bl.find((b) => b.id === 'main_m')!); mm.tiers.push({ seat: 'bank', rows: 12 });
+  const mm = clone(bl.find((b) => b.id === 'main_m')!); mm.tiers[0].space = 'wide';
   const nw = clone(bl.find((b) => b.id === 'north_w')!); nw.roof = 'partial';
   let plan = putInPlan(bl, {}, [mm]);
   plan = putInPlan(bl, plan, sideTargets(applyPlan(bl, plan), nw, true));
@@ -222,7 +228,7 @@ ok(maxEuro <= seated + hosp && maxLiga > seated, `Europapokal max. ${maxEuro} �
   const grp = groupPlanFor(g3, list);
   ok(sum.cost === grp.cost && sum.months === grp.plan.months && sum.capAfter === blocksCapacity(applyPlan(bl, plan)), `Summe = Engine: ${sum.cost}, ${sum.months} Mon., ${sum.capBefore} → ${sum.capAfter}`);
   ok(sum.months === Math.min(24, Math.max(...list.map((t) => groupPlanFor(g3, [t]).plan.months)) + 2), 'Bauzeit: längster Block + 1 Monat je weiterem');
-  ok((sum.capsAfter.dach ?? 0) > (sum.capsBefore.dach ?? 0), `überdachte Sitze ${sum.capsBefore.dach} → ${sum.capsAfter.dach}`);
+  ok((sum.capsAfter.dach ?? 0) < (sum.capsBefore.dach ?? 0), `großzügiges Platzangebot: überdachte Sitze ${sum.capsBefore.dach} → ${sum.capsAfter.dach}`);
   const r = startBlockBuild(g3, sum.targets, 'loan', 20);
   ok(r.ok === !sum.blocker, `Bauen wie geprüft: ${r.text}`);
   if (r.ok) {
@@ -310,5 +316,201 @@ ok(maxEuro <= seated + hosp && maxLiga > seated, `Europapokal max. ${maxEuro} �
   }
 }
 
+// --- Bauregeln (engine/stadiumRules.ts): vier Größen, Bau je Tribüne, Rangfreigabe, Ecken, Platzangebot ---
+{
+  const gx = createNewGame({
+    managedClubId: 'mgl', manager: { name: 'Test', nationality: 'GER', birthYear: 1950, style: 'balanced', background: 'newcomer' } as any,
+    difficulty: 'normal' as any, realisticSquads: true, injuriesEnabled: true, speedMs: 300,
+  });
+  delete clubMgmt(gx).budget;
+  const c = gx.clubs[gx.managedClubId]; const bl = c.stadium.blocks!;
+  ok(c.stadium.rules === 2 && followsRules(bl) && bl.every((b) => b.tiers.every((t) => SIZE_ROWS.includes(t.rows))), 'neues Spiel: Stadion folgt den Bauregeln (feste Größen, gleich hohe Blöcke)');
+  const n = bl.find((b) => b.id === 'north_w')!;
+  ok(!planBlock(n, { ...clone(n), tiers: [{ ...n.tiers[0], rows: 20 }] }, 1975, c.stadium.capacity, 50).ok, '20 Reihen sind keine Ausbaugröße');
+  ok(!planBlock(n, { ...clone(n), tiers: [{ seat: 'steh', rows: 16 }, { seat: 'steh', rows: 8 }] }, 1975, c.stadium.capacity, 50).ok, 'zweiter Rang über Größe 2 abgelehnt');
+  ok(planBlock(n, { ...clone(n), tiers: [{ seat: 'steh', rows: 26 }, { seat: 'steh', rows: 8 }] }, 1975, c.stadium.capacity, 50).errors.every((e) => e === 'Es ist nichts geändert.'), 'zweiter Rang über Größe 3 erlaubt');
+  ok(planBlock(n, { ...clone(n), tiers: [], roof: 'none' }, 1975, c.stadium.capacity, 50).ok, 'Tribüne hinter dem Tor darf ganz fehlen');
+  const m = bl.find((b) => b.id === 'main_m')!;
+  ok(!planBlock(m, { ...clone(m), tiers: [], roof: 'none', vip: false, lounges: 0 }, 1975, c.stadium.capacity, 50).ok, 'Haupttribüne braucht einen Rang');
+  // Bau je Tribüne
+  const st = sideTargets(bl, { ...clone(n), tiers: [{ seat: 'steh', rows: 26 }, { seat: 'bank', rows: 8 }] }, false);
+  ok(st.length === 2 && st.every((t) => t.tiers.length === 2 && t.tiers[0].rows === 26 && t.tiers[1].seat === 'bank'), 'Ränge gelten für beide Blöcke der Nordtribüne');
+  ok(groupPlanFor(gx, st).plan.ok && !groupPlanFor(gx, [st[0]]).plan.ok && groupPlanFor(gx, [st[0]], { part: true }).plan.ok, 'ganze Tribüne genehmigt, einzelner Block nicht (Teilrechnung schon)');
+  // Ecken
+  const high = bl.map((b) => st.find((t) => t.id === b.id) ?? b);
+  const full = cornerBlock(high, 'curve_nw', 'full', 'steh'), low = cornerBlock(high, 'curve_nw', 'low', 'steh'), open = cornerBlock(high, 'curve_nw', 'open', 'steh');
+  const mainRows = standRows(high, 'main');
+  ok(full.tiers.length === Math.max(2, mainRows.length) && full.tiers[0].rows === Math.max(26, mainRows[0]) && low.tiers.length === Math.min(2, mainRows.length) && low.tiers[0].rows === Math.min(26, mainRows[0]),
+    `Ecke voll ${full.tiers.map((t) => t.rows).join('+')}, niedrig ${low.tiers.map((t) => t.rows).join('+')} (Haupt ${mainRows.join('+')}, Nord 26+8)`);
+  ok(!open.tiers.length && open.roof === 'none' && tierCapacity('curve_nw', { seat: 'steh', rows: 8 }) > 0, 'offene Ecke: kein Rang, kein Dach');
+  const withFull = high.map((b) => (b.id === 'curve_nw' ? full : b));
+  ok(cornerState(withFull, 'curve_nw') === 'full' && !structureErrors(withFull).length, 'Zustand der Ecke erkannt');
+  const lowered = withFull.map((b) => (b.id.startsWith('north') ? { ...b, tiers: [{ seat: 'steh' as const, rows: 8 }] } : b.id.startsWith('main') ? { ...b, tiers: [{ seat: 'bank' as const, rows: 8 }] } : b));
+  ok(structureErrors(lowered).length > 0 && clipCorners(lowered).some((t) => t.id === 'curve_nw' && t.tiers.length === 1 && t.tiers[0].rows === 8), 'Ecke höher als die Nachbarn: Fehler, Kürzen behebt ihn');
+  ok(planBlock(bl.find((b) => b.id === 'curve_nw')!, open, 1975, c.stadium.capacity, 50).ok, 'Ecke öffnen ist ein gültiger Umbau');
+  // Platzangebot
+  const t0 = { seat: 'schale' as const, rows: 36 };
+  const capN = tierCapacity('main_m', t0), capT = tierCapacity('main_m', { ...t0, space: 'tight' }), capW = tierCapacity('main_m', { ...t0, space: 'wide' });
+  ok(capT > capN && capW < capN && Math.abs(capT / capN - 1.1) < 0.03 && Math.abs(capW / capN - 0.9) < 0.03, `Platzangebot: eng ${capT}, normal ${capN}, großzügig ${capW}`);
+  const wide = clone(c); wide.stadium.blocks = bl.map((b) => ({ ...clone(b), tiers: b.tiers.map((t) => ({ ...t, space: 'wide' as const })) }));
+  const tight = clone(c); tight.stadium.blocks = bl.map((b) => ({ ...clone(b), tiers: b.tiers.map((t) => ({ ...t, space: 'tight' as const })) }));
+  ok(stadiumComfort(wide, 1975)!.comfort > stadiumComfort(c, 1975)!.comfort && stadiumComfort(tight, 1975)!.comfort < stadiumComfort(c, 1975)!.comfort, 'großzügig hebt den Komfort, eng senkt ihn');
+  const sp = planBlock(m, { ...clone(m), tiers: m.tiers.map((t) => ({ ...t, space: 'wide' as const })) }, 1975, c.stadium.capacity, 50);
+  ok(sp.ok && sp.costBase > 0 && sp.addCapacity < 0, `Platzangebot ändern: ${sp.costBase} DM, ${sp.addCapacity} Plätze`);
+  ok(!loungeBand(bl, 'north') && loungeBand(bl.map((b) => (b.id === 'north_w' ? { ...b, lounges: 1 } : b)), 'north'), 'Logenband der Tribüne');
+  // Alte Spielstände: freie Reihen → feste Größen, Kapazität ungefähr gleich
+  for (const [label, rows] of [['klein', [7, 5, 4, 4, 3]], ['mittel', [22, 19, 17, 15, 12]], ['groß', [33, 30, 28, 27, 21]]] as [string, number[]][]) {
+    const o = clone(c); o.stadium.rules = undefined;
+    const idx = { main: 0, opposite: 1, north: 2, south: 3, curve: 4 } as Record<string, number>;
+    o.stadium.blocks = bl.map((b, i) => {
+      const side = b.id.startsWith('main') ? 'main' : b.id.startsWith('opp') ? 'opposite' : b.id.startsWith('north') ? 'north' : b.id.startsWith('south') ? 'south' : 'curve';
+      const r = rows[idx[side]] + (i % 2);
+      return { ...clone(b), lounges: side === 'main' ? 2 : 0, roof: 'full' as const, tiers: label === 'groß' ? [{ seat: 'schale' as const, rows: r }, { seat: 'schale' as const, rows: Math.max(3, r - 12) }] : [{ seat: b.tiers[0]?.seat ?? 'steh', rows: r }] };
+    });
+    const cap0 = blocksCapacity(o.stadium.blocks!); o.stadium.capacity = cap0; o.stadium.priceBase = priceMix(o.stadium.blocks!);
+    const tf = ticketFactor(o);
+    ok(convertToRules(o) && followsRules(o.stadium.blocks!) && o.stadium.rules === 2, `alter Spielstand (${label}) auf Bauregeln umgestellt`);
+    const cap1 = blocksCapacity(o.stadium.blocks!);
+    ok(Math.abs(cap1 - cap0) / cap0 < 0.06 && o.stadium.capacity === cap1 && Math.abs(ticketFactor(o) - tf) < 0.01, `  Kapazität ${cap0} → ${cap1}, Ticketfaktor bleibt`);
+    ok(o.stadium.blocks!.reduce((s, b) => s + b.lounges, 0) === 6 && !convertToRules(o), '  Logen bleiben, Umstellung nur einmal');
+  }
+  // läuft ein Umbau, wartet die Umstellung
+  const busy = clone(c); busy.stadium.rules = undefined; busy.stadium.blocks![0].tiers[0].rows = 11; busy.stadium.blockProject = { blockId: 'main_n' } as any;
+  ok(!convertToRules(busy) && busy.stadium.blocks![0].tiers[0].rows === 11, 'während eines Umbaus wird nicht umgestellt');
+  ok(CORNER_IDS.length === 4, 'vier Ecken');
+}
+
+// Stile (engine/stadiumStyles.ts): Epoche aus dem Jahr, Linie frei, alte Epochen nur mit Bestand
+{
+  const { blockStyle, epochChoices, epochOf, epochYear, stadiumStyle } = await import('../src/engine/stadiumStyles');
+  const eq = (a: unknown, b: unknown, m: string) => { if (JSON.stringify(a) !== JSON.stringify(b)) { console.error('FEHLER Stil: ' + m, a, b); fails++; } };
+  eq([1975, 1988, 2003, 2022, 2031].map(epochOf), [0, 1, 2, 3, 4], 'Epochen');
+  eq(blockStyle({}, { built: 1962 }), { line: 'B', epoch: 0 }, 'alter Spielstand ohne Linie');
+  eq(blockStyle({ look: 2005, style: 'A' }, { built: 1962 }), { line: 'A', epoch: 2 }, 'Linie und Epoche');
+  const T = [{ seat: 'steh', rows: 16 }];
+  const st = { built: 1962, blocks: [{ id: 'main_m', tiers: T, look: 1990, style: 'C' }, { id: 'opp_m', tiers: T }, { id: 'north_w', tiers: [], look: 2010 }] } as never;
+  eq(epochChoices(st, 2024), [0, 1, 3], 'alte Epochen nur, solange Teile stehen (leerer Block zählt nicht)');
+  eq(epochChoices({ built: 2024, blocks: [{ id: 'main_m', tiers: T }] } as never, 2024), [3], 'nur die aktuelle Epoche');
+  eq(stadiumStyle(st).epoch <= 1, true, 'vorherrschender Stil');
+  eq([epochYear(3, st, 2024), epochYear(0, st, 2024), epochYear(1, st, 2024)], [2024, 1962, 1988], 'Jahr einer Epoche');
+}
+// Baustellen (engine/stadiumSites.ts) und Angebote für das Ausweichstadion (game/stadiumBuild.ts)
+{
+  const { siteView } = await import('../src/engine/stadiumSites');
+  const { awayVenues, awayVenue } = await import('../src/game/stadiumBuild');
+  const bad = (m: string) => { console.error('FEHLER Baustelle: ' + m); fails++; };
+  const T = [{ seat: 'steh', rows: 16 }];
+  const ids = ['main_n', 'main_m', 'main_s', 'opp_n', 'opp_m', 'opp_s', 'north_w', 'north_e', 'south_w', 'south_e', 'curve_nw', 'curve_ne', 'curve_sw', 'curve_se'];
+  const bl = ids.map((id) => ({ id, tiers: T, roof: 'none', vip: false, lounges: 0 })) as never as import('../src/types').StadiumBlock[];
+  const tg = (id: string) => ({ ...bl.find((b) => b.id === id)!, tiers: [{ seat: 'steh', rows: 26 }] }) as never as import('../src/types').StadiumBlock;
+  const proj = (o: object) => ({ blockId: 'north_w', target: tg('north_w'), more: [tg('north_e'), tg('opp_m')], startDate: '1980-01-01', finishDate: '1981-01-01', cost: 1, financing: 'cash', capacityLoss: 0, ...o }) as never;
+  if (Object.keys(siteView(bl, undefined, '1980-06-01').sites).length) bad('ohne Projekt keine Baustelle');
+  const par = siteView(bl, proj({ mode: 'parallel' }), '1980-07-01');
+  if (Object.keys(par.sites).sort().join() !== 'north_e,north_w,opp_m' || par.sites.north_w!.kind !== 'scaffold' || Math.abs(par.sites.north_w!.progress - 0.5) > 0.02) bad('alles gleichzeitig: Gerüst an allen Blöcken, Fortschritt nach Datum');
+  if (siteView(bl, proj({ mode: 'away' }), '1980-07-01').sites.opp_m!.kind !== 'rising') bad('Abriss: Rohbau');
+  const stg = siteView(bl, proj({ mode: 'stages', stages: [{ ids: ['north_w', 'north_e'], finish: '1980-07-01', done: true }, { ids: ['opp_m'], finish: '1981-01-01' }] }), '1980-10-01');
+  if (Object.keys(stg.sites).join() !== 'opp_m' || Math.abs(stg.sites.opp_m!.progress - 0.5) > 0.02) bad('Etappen: nur die laufende Etappe ist Baustelle');
+  const all14 = proj({ rebuild: true, target: tg('main_n'), more: ids.slice(1).map(tg) });
+  const rb1 = siteView(bl, all14, '1980-04-01'), rb2 = siteView(bl, all14, '1980-10-01');
+  if (!rb1.sites.north_w || rb1.sites.main_m || rb1.blocks.find((b) => b.id === 'north_w')!.tiers[0].rows !== 16) bad('Neubau, erste Hälfte');
+  if (rb2.sites.north_w || !rb2.sites.main_m || rb2.blocks.find((b) => b.id === 'north_w')!.tiers[0].rows !== 26) bad('Neubau, zweite Hälfte: die erste steht schon neu da');
+  if (Object.keys(siteView(bl, proj({ target: bl[0], more: undefined, blockId: 'main_n' }), '1980-07-01').sites).length) bad('nur Ausstattung: keine Baustelle');
+  const g2 = g;
+  const vs = awayVenues(g2);
+  if (vs.length < 2 || !vs.some((v) => v.kind === 'city') || new Set(vs.map((v) => v.id)).size !== vs.length) bad('Ausweichstadion: mindestens zwei verschiedene Angebote, darunter das städtische Stadion');
+  if (vs.some((v) => v.capacity < 6000 || v.rentBase <= 0 || !v.name)) bad('Ausweichstadion: Angebot unvollständig');
+  if (awayVenue(g2).id !== vs[0].id || awayVenue(g2, vs[vs.length - 1].id).id !== vs[vs.length - 1].id || awayVenue(g2, 'gibt-es-nicht').id !== vs[0].id) bad('Ausweichstadion: Wahl');
+}
+// Veranstaltungen (engine/stadiumEvents.ts, game/stadiumEvents.ts)
+{
+  const { stadiumEventOffers, concertsPerYear } = await import('../src/engine/stadiumEvents');
+  const { setStadiumEvent, stadiumEventsDaily } = await import('../src/game/stadiumEvents');
+  const bad = (m: string) => { console.error('FEHLER Veranstaltungen: ' + m); fails++; };
+  if (concertsPerYear(1975) !== 0 || concertsPerYear(1980) !== 1 || concertsPerYear(1995) !== 2 || concertsPerYear(2010) !== 3) bad('Konzerte je Jahr');
+  const c = g.clubs[g.managedClubId];
+  const keepProject = c.stadium.blockProject, keepCap = c.stadium.capacity, keepX = c.stadium.extras;
+  c.stadium.blockProject = undefined; c.stadium.capacity = 30000;
+  const of = (y: number, k: string) => stadiumEventOffers(c, y).find((o) => o.key === k)!;
+  if (of(1975, 'concerts').available || !of(1980, 'concerts').available) bad('Konzerte erst ab 1978');
+  if (of(2010, 'concerts').incomeBase !== of(1980, 'concerts').incomeBase * 3) bad('drei Abende bringen dreimal die Miete');
+  c.stadium.capacity = 12000;
+  if (of(1990, 'concerts').available) bad('Konzerte erst ab 20.000 Plätzen');
+  c.stadium.capacity = 30000;
+  c.stadium.extras = { ...(c.stadium.extras ?? {}), track: false } as never;
+  if (of(1990, 'athletics').available) bad('Sportfest ohne Laufbahn');
+  c.stadium.extras = { ...(c.stadium.extras ?? {}), track: true } as never;
+  if (!of(1990, 'athletics').available) bad('Sportfest mit Laufbahn');
+  const bal = () => c.finances.balance;
+  const b0 = bal();
+  stadiumEventsDaily(g, '1980-07-15');
+  if (bal() !== b0) bad('ohne Schalter wird nichts gebucht');
+  setStadiumEvent(g, 'concerts', true); setStadiumEvent(g, 'athletics', true);
+  stadiumEventsDaily(g, '1980-06-20');
+  if (bal() !== b0) bad('vor Juli wird nichts gebucht');
+  stadiumEventsDaily(g, '1980-07-15');
+  const b1 = bal();
+  if (!(b1 > b0)) bad('Abrechnung im Juli bringt Geld');
+  stadiumEventsDaily(g, '1980-07-16');
+  if (bal() !== b1) bad('nur einmal je Jahr');
+  stadiumEventsDaily(g, '1981-07-12');
+  if (!(bal() > b1)) bad('im nächsten Jahr wieder');
+  c.stadium.blockProject = { finishDate: '1990-01-01' } as never;
+  const b2 = bal();
+  stadiumEventsDaily(g, '1982-07-12');
+  if (bal() !== b2) bad('während eines Umbaus fällt der Sommer aus');
+  c.stadium.blockProject = keepProject; c.stadium.capacity = keepCap; c.stadium.extras = keepX; c.stadium.events = undefined;
+}
+
+// --- Planer je Tribüne (engine/stadiumStands.ts): jede Bedienung ergibt ein Stadion nach den Bauregeln ---
+{
+  console.log('Planer je Tribüne');
+  const S = await import('../src/engine/stadiumStands');
+  const { rebuildBlocks } = await import('../src/engine/stadiumStandard');
+  const { STAND_SIDES } = await import('../src/engine/stadiumRules');
+  const bad = (t: string) => { fails++; console.log('  FEHLER:', t); };
+  for (const year of [1975, 1990, 2010]) {
+    for (const base of [clone(g.clubs[g.managedClubId].stadium.blocks!), rebuildBlocks({ capacity: 30000, standing: 2, roof: 'partial', lounges: 0, vip: true }, year)]) {
+      if (!followsRules(base)) continue;
+      // jede Tribüne über die ganze Leiter, Ecken in allen Zuständen dazwischen
+      for (const side of STAND_SIDES) {
+        let b = base;
+        for (let step = S.standState(b, side, year).minStep; step <= S.LADDER_MAX; step++) {
+          b = S.setStandStep(b, side, step, year);
+          const st = S.standState(b, side, year);
+          if (st.step !== step || !st.exact) bad(`${year} ${side}: Stufe ${step} ergibt ${st.step}`);
+          const err = structureErrors(b);
+          if (err.length) { bad(`${year} ${side} Stufe ${step}: ${err[0]}`); break; }
+          for (const c of ['open', 'low', 'full'] as const) { const e2 = structureErrors(S.setCorners(b, c, year)); if (e2.length) { bad(`${year} ${side} Stufe ${step}, Ecken ${c}: ${e2[0]}`); break; } }
+        }
+        // Dach, Plätze, Platzangebot, VIP, Logen, Stil ändern nie die Struktur
+        let c = S.setStandRoof(b, side, 'full');
+        c = S.setStandSeat(c, side, 'lower', 'bank'); c = S.setStandSpace(c, side, 'wide'); c = S.setStandVip(c, side, 'all'); c = S.setStandLounges(c, side, 99, year); c = S.setStandStyle(c, side, 'C');
+        if (structureErrors(c).length) bad(`${year} ${side}: Ausstattung bricht die Bauregeln`);
+        const st = S.standState(c, side, year);
+        if (st.roof !== 'full' || st.lower !== 'bank' || st.space !== 'wide' || st.vip !== 'all') bad(`${year} ${side}: Ausstattung nicht übernommen`);
+        if (st.lounges > st.maxLounges) bad(`${year} ${side}: ${st.lounges} Logen über dem Limit ${st.maxLounges}`);
+        // Tribüne abreißen räumt Dach, VIP und Logen ab (Haupttribüne bleibt mindestens Stufe 1)
+        if (side !== 'main') { const z = S.setStandStep(c, side, 0, year); if (S.standState(z, side, year).capacity !== 0 || structureErrors(z).length) bad(`${year} ${side}: Abriss hinterlässt Reste`); }
+      }
+    }
+    // Vorgabe für den Neubau: rund, regelkonform, nah an der Wunschzahl
+    for (const target of [8000, 15000, 30000, 42000, 60000, 85000]) {
+      const t = S.templateBlocks(rebuildBlocks({ capacity: target, standing: 1, roof: 'full', lounges: 0, vip: true }, year), target, year);
+      const cap = blocksCapacity(t);
+      if (structureErrors(t).length) bad(`Vorgabe ${year}/${target}: ${structureErrors(t)[0]}`);
+      if (Math.abs(cap - target) > Math.max(3500, target * 0.12)) bad(`Vorgabe ${year}/${target}: ${cap} Plätze`);
+      const steps = STAND_SIDES.map((k) => S.standState(t, k, year).step);
+      if (Math.max(...steps) - Math.min(...steps) > 2) bad(`Vorgabe ${year}/${target}: Tribünen zu ungleich (${steps.join('/')})`);
+    }
+  }
+  // Neubau mit eigenem Entwurf: Plan übernimmt die Blöcke
+  const spec = { capacity: 30000, standing: 1 as const, roof: 'full' as const, lounges: 0, vip: false };
+  const custom = S.setStandStep(S.templateBlocks(rebuildBlocks(spec, 1975), 30000, 1975), 'main', 8, 1975);
+  const stx = g.clubs[g.managedClubId].stadium, keepBuilt = stx.built; stx.built = 1950;
+  const rp = rebuildPlanFor(g, spec, custom);
+  stx.built = keepBuilt;
+  if (rp.plan.capacity !== blocksCapacity(custom)) bad('Neubau mit eigenem Entwurf: Plätze weichen ab');
+  if (rp.plan.errors.length) bad('Neubau mit eigenem Entwurf: ' + rp.plan.errors[0]);
+}
 console.log(fails ? `\n${fails} Fehler` : '\nAlle Stadion-Tests bestanden.');
 process.exit(fails ? 1 : 0);

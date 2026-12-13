@@ -4,6 +4,7 @@
 // um Talente, Akademien der Liga. Rechnung: engine/youthAcademy.ts,
 // Spielablauf: game/youthInvest.ts.
 // =============================================================================
+import { t, tr } from '../../i18n';
 import { playerLevel } from '../../game/state';
 import Icon from '../../components/Icon';
 import { ClubLink } from '../../components/club/ClubLink';
@@ -72,7 +73,7 @@ export function AcademyView({ g, onChange }: { g: Game; onChange: () => void }) 
     const q = quoteUpgrade(club, key, year);
     const nextIdx = (pending?.target ?? lvl) + 1;
     const next = nextIdx <= avail ? def.levels[nextIdx] : undefined;
-    const label = `${def.levels[lvl].name}${key === 'coaches' ? ` · ${inv.coachCount} Trainer` : ''}`;
+    const label = tr(def.levels[lvl].name) + (key === 'coaches' ? ' · ' + t('{0} Trainer', inv.coachCount) : '');
     return (
       <div key={key} className="ac-card" title={def.what}>
         <span className="ac-ico"><Icon name={def.icon} size={18} /></span>
@@ -80,7 +81,7 @@ export function AcademyView({ g, onChange }: { g: Game; onChange: () => void }) 
           <div className="ac-name"><b>{def.name}</b> <Pips n={lvl} max={max} pending={pending?.target} /></div>
           <div className="dnote">{label}</div>
           <div className="dnote ac-next">
-            {pending ? <>→ {def.levels[pending.target].name} ab {fmtDay(pending.done)}</> : next ? (q.ok ? <>→ {next.name}{q.build > 0 ? ` · Bau ${fmtPrice(q.build)}` : ''}{q.months > 0 ? ` · ${q.months} Mon.` : ''} · +{fmtPrice(q.upkeepDelta)}/J.</>
+            {pending ? <>→ {def.levels[pending.target].name} ab {fmtDay(pending.done)}</> : next ? (q.ok ? <>{['→ ' + tr(next.name), q.build > 0 ? t('Bau {0}', fmtPrice(q.build)) : '', q.months > 0 ? t('{0} Mon.', q.months) : '', t('+{0}/J.', fmtPrice(q.upkeepDelta))].filter(Boolean).join(' · ')}</>
               : <>→ {next.name}: {q.reason}</>) : <>höchste Stufe</>}
           </div>
         </div>
@@ -92,10 +93,13 @@ export function AcademyView({ g, onChange }: { g: Game; onChange: () => void }) 
               <button className="b3 b3-s" disabled={inv.coachCount >= coachCountMax(year)} onClick={() => act(() => setCoachCount(club, inv.coachCount + 1, year))}>+</button>
             </span>
           )}
-          {next && <button className="b3 b3-s b3-primary" disabled={!q.ok} onClick={() => act(() => startUpgrade(g, club, key, today))}>Ausbauen</button>}
-          {(pending || lvl > (key === 'coaches' ? 1 : 0)) && key !== 'pitches' && (
-            <button className="b3 b3-s" onClick={() => act(() => downgrade(club, key, year))}>{pending ? 'Abbrechen' : 'Zurück'}</button>
-          )}
+          {/* Beide Knöpfe behalten ihren Platz (unsichtbar, wenn nicht möglich): die Karte wächst beim Aus-/Rückbau nicht. */}
+          {next
+            ? <button className="b3 b3-s b3-primary" disabled={!q.ok} onClick={() => act(() => startUpgrade(g, club, key, today))}>Ausbauen</button>
+            : <button className="b3 b3-s ac-ghost" disabled tabIndex={-1} aria-hidden>Ausbauen</button>}
+          {key !== 'pitches' && ((pending || lvl > (key === 'coaches' ? 1 : 0))
+            ? <button className="b3 b3-s" onClick={() => act(() => downgrade(club, key, year))}>{pending ? 'Abbrechen' : 'Zurück'}</button>
+            : <button className="b3 b3-s ac-ghost" disabled tabIndex={-1} aria-hidden>Zurück</button>)}
         </div>
       </div>
     );
@@ -135,7 +139,7 @@ export function AcademyView({ g, onChange }: { g: Game; onChange: () => void }) 
       </DashBox>
 
       <DashBox title="Kosten & Bauprojekte" info="nlz" icon="finances" right={revenueBase > 0 ? <span className="dnote">{(annual / revenueBase * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })} % vom Umsatz</span> : undefined}>
-        <div className="ac-kv2">{costBreakdown(inv).map((r) => <KV key={r.label} k={r.label} v={fmtPrice(r.base)} />)}</div>
+        <div className="ac-kv2">{costBreakdown(inv, true).map((r) => <KV key={r.label} k={r.label} v={r.base > 0 ? fmtPrice(r.base) : '–'} />)}</div>
         <KV k="Summe je Saison" v={fmtPrice(annual)} strong />
         <div className="dsec">Laufende Bauprojekte</div>
         {inv.builds.length ? inv.builds.map((b) => (
@@ -170,7 +174,7 @@ export function AcademyView({ g, onChange }: { g: Game; onChange: () => void }) 
         ))}
         {MILESTONES.some((m) => m.year >= year - 2) && <div className="dsec">Meilensteine</div>}
         {MILESTONES.filter((m) => m.year >= year - 2).slice(0, 3).map((m) => (
-          <KV key={m.year} k={<span style={{ color: m.year <= year ? 'var(--text-3)' : 'var(--accent)' }}>{m.year}</span>} v={<span className="dnote">{m.text}</span>} />
+          <KV key={m.year} k={<span style={{ color: m.year <= year ? 'var(--text-3)' : 'var(--accent-fg)' }}>{m.year}</span>} v={<span className="dnote">{m.text}</span>} />
         ))}
       </DashBox>
     </DashPage>

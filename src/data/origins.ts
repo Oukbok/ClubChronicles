@@ -309,7 +309,7 @@ export function makeName(o: Origin, rng: () => number, birthYear?: number): { fi
   const pick = (a: string[]) => (a.length ? a[Math.floor(rng() * a.length)] : 'Spieler');
   let firstName = pick(firsts), lastName = pick(o.last);
   // Bekannte reale Kombinationen und Doppelnamen („Thomas Thomas“) vermeiden.
-  for (let i = 0; i < 6 && (BLOCKED_NAMES.has(`${firstName} ${lastName}`) || firstName === lastName); i++) {
+  for (let i = 0; i < 6 && (BLOCKED_NAMES.has(`${firstName} ${lastName}`.trim()) || firstName === lastName); i++) {
     firstName = pick(firsts); lastName = pick(o.last);
   }
   return { firstName, lastName };

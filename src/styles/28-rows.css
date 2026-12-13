@@ -224,7 +224,7 @@
   .nt-prow, .nt-arow, .nt-mrow, .nt-grow, .ntj-row, .ntj-prow, .ntj-hrow, .ntw-row, .ng-natrow,
   .hon-row, .ctm-row, .cnw-row, .gpl-row, .bsr-row, .cp-hist-row, .rsm-row, .ncx-wrow, .ncx-scorer,
   .cmp-topscorer, .cmx-lt-row, .lu-saved-row, .mr-lu-row, .bf-sit-row, .bf-diff-row, .dmsg, .dmkt, .dfac,
-  .kb-factor, .kb-incident, .car-rec, .dz-fn-item, .pm-frow, .vt-row, .ln-kv, .pc-fact,
+  .kb-factor, .kb-incident, .car-rec, .dz-fn-item, .pm-frow, .vt-row, .ln-kv, .pc-row,
   .lrp-invlist li, .rfx-reasons li, .lu-hints li, .dz-tr, .res-row, .cmp-stat, .reg-era, .pv-plan-row, .pv-mrow,
   .dmeter, .sp3-inc-row, .dmkt-fx-row, .dz-kv, .dz-st, .dz-bp):nth-child(even) {
   box-shadow: inset 0 0 0 100vmax var(--row-zebra);

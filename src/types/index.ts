@@ -545,6 +545,8 @@ export interface PlayerDevelopment {
   tS?: Partial<Record<AttributeKey, number>>;
   tB?: Partial<Record<AttributeKey, number>>;
   tLog?: import('../engine/attrTraining').AttrChange[];
+  /** Schwerpunkt im Training (nur eigener Kader, Training › Individuelle Spieler): dieser Wert steigt schneller, die übrigen zusammen um so viel langsamer. */
+  tF?: AttributeKey;
   /** Zählerstand bei der letzten Bewertungsrunde (Ereignisse zählen nur seither, engine/ratingEvents.ts). */
   evSnap?: Record<string, number>;
   /** Saison, in der `tS` zuletzt zurückgesetzt wurde (Startjahr). */
@@ -601,6 +603,11 @@ export interface Player {
   lastName: string;
   /** Vollständiger Anzeigename. */
   fullName: string;
+  /**
+   * Bürgerlicher Name eines Spielers mit Spitznamen (engine/nickname.ts): dann ist `firstName` leer und
+   * `lastName`/`fullName` der Spitzname. Fehlt = kein Spitzname.
+   */
+  birthName?: string;
   /** Rückennummer im Verein. */
   shirtNumber: number;
   /** Nationalität (ISO-Ländercode oder Klartext, z.B. "GER"). */
@@ -854,12 +861,16 @@ export interface Stadium {
   seating?: StadiumSeating;
   /** Baujahr der Bausubstanz (eigener Verein): bestimmt die Komfort-Obergrenze, neu gesetzt nur durch einen Neubau. */
   built?: number;
+  /** Stand der Bauregeln der Blöcke (2 = vier Ausbaugrößen je Rang, Bau je Tribüne; engine/stadiumRules.ts). */
+  rules?: number;
   /** Jahr des letzten Hinweises „Stadion veraltet“. */
   agedNote?: number;
   /** Ausstattung: Anzeigetafel, Banden, Laufbahn (eigener Verein; fehlt = abgeleitet, engine/stadiumExtras.ts). */
   extras?: import('../engine/stadiumExtras').StadiumExtras;
   /** Fan-Tribünen: Gästeblock und Fankurve (eigener Verein; fehlt = automatisch). */
   fans?: import('../engine/stadiumExtras').FanStands;
+  /** Veranstaltungen im Sommer (engine/stadiumEvents.ts): Schalter und das zuletzt abgerechnete Jahr. */
+  events?: { athletics?: boolean; concerts?: boolean; lastYear?: number };
 }
 
 /** Platzkategorie im Stadion (data/seatingCatalog.ts). */
@@ -939,8 +950,10 @@ export type BlockSide = 'main' | 'opposite' | 'north' | 'south' | 'curve';
 /** Ein Rang (Unter-, Mittel-, Oberrang) eines Blocks. */
 export interface StadiumTier {
   seat: SeatType;
-  /** Reihen (Tiefe des Rangs, 3–36). */
+  /** Reihen (Tiefe des Rangs): eine der vier Ausbaugrößen 8/16/26/36 (engine/stadiumRules.ts; alte Spielstände 3–36 bis zur Umstellung). */
   rows: number;
+  /** Platzangebot: eng (+10 % Plätze) oder großzügig (−10 %, mehr Komfort); fehlt = normal. */
+  space?: 'tight' | 'wide';
 }
 
 /** Ein Tribünenblock (Haupttribüne, Gegengerade, Kurven). */
@@ -956,6 +969,8 @@ export interface StadiumBlock {
   scoreboard?: boolean;
   /** Bauweise: Jahr, in dessen Look der Block gebaut ist (fehlt = Baujahr des Stadions; engine/stadiumStandard.ts). */
   look?: number;
+  /** Stillinie A–E (fehlt = Linie der früheren Bauweise; engine/stadiumStyles.ts). Rein optisch. */
+  style?: 'A' | 'B' | 'C' | 'D' | 'E';
 }
 
 /** Laufender Umbau eines Blocks. */
@@ -980,7 +995,7 @@ export interface BlockProject {
   /** Etappen: Blöcke und Fertigstellung je Etappe (die erste offene ist gesperrt). */
   stages?: { ids: BlockId[]; finish: string; done?: boolean }[];
   /** Ausweichstadion: Name und Plätze während der Bauzeit. */
-  away?: { name: string; capacity: number };
+  away?: { name: string; capacity: number; /** Miete je Monat in 1975-Basis (fehlt = alte Formel) und Art des Angebots. */ rentBase?: number; kind?: 'city' | 'neighbour' | 'partner' };
 }
 
 /** Kredit eines Vereins (Beträge nominal). */
@@ -1538,6 +1553,8 @@ export interface Club {
 
   /** Ob dies der vom Nutzer verwaltete Verein ist. */
   isPlayerControlled: boolean;
+  /** Saison, in der der Verein in die Spielerliga aufgestiegen ist (optional, game/season.ts 5a; KI-Aufstiegssommer in game/aiClubs.ts). */
+  promotedSeason?: string;
   /** KI-Stärke bei Management-Entscheidungen (0–100), nur für KI-Vereine. */
   aiManagerSkill: number;
 
@@ -2284,7 +2301,7 @@ export interface ManagerProfile {
 }
 
 /** Trainer-Hintergrund (beeinflusst Startbedingungen leicht / rein narrativ). */
-export type ManagerBackground = 'legend' | 'ex_pro' | 'tactician' | 'rookie';
+export type ManagerBackground = 'legend' | 'ex_pro' | 'tactician' | 'youth_coach' | 'rookie' | 'outsider';
 
 /** Schwierigkeitsgrad eines neuen Spiels. */
 export type Difficulty = 'easy' | 'normal' | 'hard';

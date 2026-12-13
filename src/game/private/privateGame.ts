@@ -363,7 +363,7 @@ export function joinYouth(g: Game, st: PrivateState, k: Person): string {
   if (!club || k.sex !== 'm' || age < 7 || age > 19 || k.playerId) return 'Nicht möglich.';
   const pot = ((k.talent ?? 50) - 50) / 22 + ((k.fussball ?? 50) - 50) / 80;
   const p = generateYouthPlayer(club.id, `kid_${k.id}`, today, Math.max(1, club.infrastructure.youthAcademy), age, { pool: 'talent', potBias: pot });
-  p.firstName = k.first; p.lastName = k.last; p.fullName = `${k.first} ${k.last}`;
+  p.firstName = k.first; p.lastName = k.last; p.fullName = `${k.first} ${k.last}`.trim(); delete p.birthName;
   p.dateOfBirth = k.birth;
   p.nationality = personOf(g).manager?.nationality || p.nationality;
   p.clubId = club.id;

@@ -161,7 +161,7 @@ export function relegationWarning(g: Game): string {
   const n = g.table.rows.length;
   const places = info.spots === 1 ? `der letzte Platz (${n}.)` : `die Plätze ${n - info.spots + 1} bis ${n}`;
   const league = g.leagues.playerDivision.name;
-  return `Die ${league} ist die unterste Liga: ${places} ${info.spots === 1 ? 'steigt' : 'steigen'} in den Amateurbereich ab. `
+  return `Die ${league} ist die unterste Liga: ${places} ${info.spots === 1 ? 'steigt in den Amateurbereich ab' : 'steigen in den Amateurbereich ab'}. `
     + `Abstieg bedeutet das Ende deiner Amtszeit – ${relegationOffersMode(g) ? 'du wirst entlassen und brauchst einen neuen Verein' : 'das Spiel ist dann zu Ende'}.`;
 }
 

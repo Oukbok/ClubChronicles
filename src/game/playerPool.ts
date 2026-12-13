@@ -115,7 +115,7 @@ function fromPlayer(g: Game, p: Player, kind: PoolKind, year: number): PoolRow |
 /** Zeile eines Weltspielers (Tupel des Weltpools). */
 function fromWorld(w: WP, c: WorldClubInfo, year: number, startYear: number): PoolRow {
   return {
-    id: w[W.id], kind: 'world', name: `${w[W.first]} ${w[W.last]}`, clubId: c.id, country: c.country, level: c.level, nat: w[W.nat], face: w[W.face],
+    id: w[W.id], kind: 'world', name: `${w[W.first]} ${w[W.last]}`.trim(), clubId: c.id, country: c.country, level: c.level, nat: w[W.nat], face: w[W.face],
     age: startYear - w[W.born], born: w[W.born], pos: w[W.pos], ov: w[W.ov], pot: w[W.pot], value: worldValue(w, year), youth: !!w[W.youth],
     foot: w[W.foot] === 1 ? 'left' : w[W.foot] === 2 ? 'both' : 'right', height: w[W.height],
   };

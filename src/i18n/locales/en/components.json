@@ -112,6 +112,9 @@
 "mit Ball": "in possession",
 "gegen den Ball": "out of possession",
 "Spieler anklicken: Rolle, Einzelanweisungen, Harmonie": "Click a player: role, individual instructions, harmony",
+"Angriffsräume": "Attacking areas",
+"von dir abgedeckt": "covered by you",
+"Ballgewinn vorn": "Ball won high",
 "Vom kommenden Gegner liegen keine Kaderdaten vor.": "No squad data is available for the next opponent.",
 "Kein Spiel angesetzt.": "No match scheduled.",
 "Vereinsprofil öffnen": "Open club profile",
@@ -1980,5 +1983,16 @@
 "Länderspiele (Tore)": "Caps (goals)",
 "Durchschnittsnote der Laufbahn": "Career average rating",
 "Stärke – in der Startelf auf der aufgestellten Position, sonst die volle Stärke": "Rating – in the starting XI for the assigned position, otherwise the full rating",
-"Name (darunter Nationalität, Rückennummer und Stammposition)": "Name (below: nationality, shirt number and main position)"
+"Name (darunter Nationalität, Rückennummer und Stammposition)": "Name (below: nationality, shirt number and main position)",
+"Wirkung deiner Taktik": "Effect of your tactics",
+"hilft dir": "helps you",
+"Alles ausgewogen, keine besondere Wirkung.": "All balanced, no particular effect.",
+"Kraft über 90 Minuten": "Energy over 90 minutes",
+"Energie der Elf über 90 Minuten (Durchschnitt der Feldspieler)": "Energy of the XI over 90 minutes (average of the outfield players)",
+"Energie der Elf über 90 Minuten (Durchschnitt der Feldspieler). Gestrichelt: {0}, wird als Erster müde.": "Energy of the XI over 90 minutes (average of the outfield players). Dashed: {0}, the first to tire.",
+"{0}: hilft dir – durch {1}": "{0}: helps you – from {1}",
+"{0}: Risiko – durch {1}": "{0}: risk – from {1}",
+"{0} cm": "{0} cm",
+"Zufrieden": "Happy",
+"bürgerlich": "real name"
 }

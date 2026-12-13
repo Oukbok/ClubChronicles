@@ -78,3 +78,4 @@
 .ko-tile span { font-size: var(--fs-xs); font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 [data-ui] .ko-tile b { font-size: var(--fs-xl); }
 [data-ui] .ko-tile span { font-size: var(--fs-xs); }
+.kra-use { min-height: calc(2 * 1.35em); } /* Zweck wechseln: Kacheln darunter bleiben stehen */

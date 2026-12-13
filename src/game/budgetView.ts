@@ -57,7 +57,7 @@ export function advisorOf(g: Game): AdvisorPerson {
   if (!st.advisor) {
     const r = mulberry32(hashStr(`budget-advisor:${g.managedClubId}`));
     const n = makeName(pickOrigin(1975, r, true), r, Number(g.calendar.currentDate.slice(0, 4)) - 48);
-    st.advisor = { name: `${n.firstName} ${n.lastName}` };
+    st.advisor = { name: `${n.firstName} ${n.lastName}`.trim() };
   }
   const corp = !!g.clubs[g.managedClubId]?.corporate;
   return { name: st.advisor.name, role: corp ? 'Finanzvorstand' : 'Schatzmeister (Präsidium)', id: `advisor:${g.managedClubId}` };

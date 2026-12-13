@@ -14,7 +14,7 @@
 // als Verschiebung `adv` in allen Duellen.
 // =============================================================================
 import type { MatchSim } from './sim';
-import { fieldPlayers, frictionBias, onPitch, type TeamState } from './state';
+import { fieldPlayers, frictionBias, onPitch, tacticsOf, type TeamState } from './state';
 import { shot, card } from './actions';
 import { corner, freeKick, penalty } from './setpieces';
 import {
@@ -22,6 +22,7 @@ import {
   paceSkill, passSkill, recoverSkill, tackleSkill, timingSkill, weighted,
 } from './skills';
 import { ROUTES, type Route } from './tacticPlan';
+import { laneAdv, pressResist, type Lane } from '../defCover';
 import type { MPlayer, Side } from './types';
 import { bigI, dBias, dribF, forcesShot, foulF, gkKickF, layF, laysOff, longF, markerOf, offF, passBiasI, runF, shotQ, steilPassF, steilQ } from './instr';
 import { isCentreForward, isWidePosition, sideOf } from '../positions';
@@ -173,6 +174,19 @@ function fail(sim: MatchSim, T: TeamState, O: TeamState, kind: FailKind, loser?:
   if (sim.rng() < 0.11 * kindF * eraF * O.plan.counter * T.mods.exposed * counterPaceF(O.tr, T.tr)) counter(sim, O, T, winner);
 }
 
+const FLANK_LANES: readonly Lane[] = [0, 2], ALL_LANES: readonly Lane[] = [0, 1, 2];
+
+/** O erobert den Ball im Aufbau von T (Pressing vorn); kurzer Weg zum Tor → oft ein Gegenangriff. */
+function pressWin(sim: MatchSim, T: TeamState, O: TeamState): void {
+  const hunter = pickC(sim, O, 6, (m) => (m.group === 'DEF' ? 0.15 : m.group === 'MID' ? 1 : 1.2) * (0.4 + m.p.attributes.workRate / 100) * (0.5 + m.energy / 200));
+  const lost = pickC(sim, T, 6, (m) => (m.group === 'ATT' ? 0.3 : m.group === 'DEF' ? 1.3 : 1) * (130 - m.p.attributes.composure * 0.6));
+  if (hunter) hunter.tackles++;
+  sim.note('regain', { side: O.side, player: hunter?.id, other: lost?.id, detail: 'press' });
+  if (sim.rng() < PRESS_COUNTER) counter(sim, O, T, hunter);
+}
+/** Anteil der Ballgewinne vorn, aus denen ein schneller Gegenangriff wird. */
+const PRESS_COUNTER = 0.35;
+
 function regain(sim: MatchSim, T: TeamState, O: TeamState, lost?: MPlayer): void {
   const hunter = pickC(sim, T, 6, (m) => (m.group === 'DEF' ? 0.4 : 1) * attRole(m) * (0.5 + m.energy / 200)) ;
   if (sim.rng() < 0.4) {
@@ -193,7 +207,7 @@ export function attack(sim: MatchSim, T: TeamState, O: TeamState): void {
   const rng = sim.rng;
   pulse(sim, T.side, 0.3);
   // `loose`: Manndecker/Fokus des Gegners lassen an anderer Stelle Raum (instr.ts)
-  const adv = advantage(sim, T, O) + (O.loose ?? 0);
+  let adv = advantage(sim, T, O) + (O.loose ?? 0);
   const fT = fieldOf(T), fO = fieldOf(O);
   if (!fT.length || !fO.length) return;
 
@@ -210,6 +224,9 @@ export function attack(sim: MatchSim, T: TeamState, O: TeamState): void {
     return;
   }
 
+  // Ballgewinn vorn (Pressing, Pascal 13.12.2026, match/cover.ts): der Angriff endet schon im Aufbau, oft mit Gegenangriff.
+  if (O.pressWin && rng() < O.pressWin * pressResist(tacticsOf(T)?.buildup, T.units.control)) return pressWin(sim, T, O);
+
   const r = T.plan.route;
   // Schnelle Angreifer suchen gegen langsame bzw. hoch stehende Abwehr öfter den Steilpass (traits.ts).
   const sf = steilRouteF(T.tr, O.tr, O.plan.lineHigh);
@@ -222,6 +239,14 @@ export function attack(sim: MatchSim, T: TeamState, O: TeamState): void {
   } else {
     let x = rng() * (1 + r.steil * (sf - 1));
     for (const k of ROUTES) { x -= k === 'steil' ? r[k] * sf : r[k]; if (x <= 0) { route = k; break; } }
+  }
+  // Angriffsweg (Wunsch Pascal 13.12.2026, match/cover.ts): wo der Gegner den Raum nicht abdeckt, Bonus; Flanken nur außen.
+  const ln = T.lanes;
+  if (ln) {
+    const pl = route === 'flanke' ? ln.p[0] + ln.p[2] : 1;
+    let x = rng() * pl, lane: Lane = 2;
+    for (const l of route === 'flanke' ? FLANK_LANES : ALL_LANES) { x -= ln.p[l]; if (x <= 0) { lane = l; break; } }
+    adv += laneAdv(ln.red[lane], lane);
   }
   switch (route) {
     case 'kurz': return kurz(sim, T, O, fT, fO, adv);

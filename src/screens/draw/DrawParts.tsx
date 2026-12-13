@@ -73,7 +73,7 @@ export function DrawSummary({ rec, clubs, myId, endLine, onClose, closeLabel = '
           <div key={c.id} className={`dr-bar ${c.mine ? 'mine' : ''}`}>
             <span className="dr-bar-lbl">{c.short}</span>
             <span className="dr-bar-track"><span style={{ width: `${Math.round((c.strength / max) * 100)}%` }} /></span>
-            <span className="dr-bar-val">{c.strength}</span>
+            <span className="dr-bar-val">{Math.round(c.strength)}</span>
           </div>
         ))}
       </div>

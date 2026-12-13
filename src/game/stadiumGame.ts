@@ -15,9 +15,11 @@ import { annuity, loanInterest, makeLoan, monthlyLoanCost } from '../engine/club
 import { economyScale, formatMoney, yearOf } from '../engine/economy';
 import { book } from '../engine/finances';
 import { makeMessage, pushMessage } from '../engine/messages';
+import { blockStyle, styleKey } from '../engine/stadiumStyles';
 import {
-  BLOCK_NAME, BLOCK_SIDE, BlockPlan, MAX_CAPACITY, addMonths, blockCapacity, blocksCapacity, convertLegacyBlocks, derivedLevel, migrateBlocks, planBlock, priceMix, vipAreaBoxes,
+  BLOCK_NAME, BLOCK_SIDE, BlockPlan, MAX_CAPACITY, addMonths, blockCapacity, blocksCapacity, convertLegacyBlocks, convertToRules, derivedLevel, migrateBlocks, planBlock, priceMix, vipAreaBoxes,
 } from '../engine/stadiumBlocks';
+import { cornerBlock, cornerState, standTargets, structureErrors, tierErrors } from '../engine/stadiumRules';
 import { BlockId, StadiumBlock } from '../types';
 import { ensureEnvironment } from './environmentGame';
 import { checkBudget, noteBudgetSpend } from './budgetPlan';
@@ -25,6 +27,7 @@ import { Game } from './state';
 import { honourFx } from '../engine/honourEffects';
 import { extrasOf, planExtras } from '../engine/stadiumExtras';
 import { stadiumBuildDaily } from './stadiumBuild';
+import { stadiumEventsDaily } from './stadiumEvents';
 import {
   RebuildSpec, blockLook, initialBuilt, loungeLimit, neutralBuilt, planRebuild, stadiumComfort, stadiumLook,
 } from '../engine/stadiumStandard';
@@ -35,16 +38,26 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 /** Blöcke für den eigenen Verein anlegen (idempotent). */
 export function ensureStadiumBlocks(g: Game): void {
   const club = g.clubs[g.managedClubId];
-  if (club) convertLegacyBlocks(club);
+  if (club) { convertLegacyBlocks(club); convertToRules(club); }
   if (club?.stadium.blocks?.length) ensureStadiumAge(g);
   if (!club || club.stadium.blocks?.length || club.stadiumProject) return;
   const year = yearOf(g.calendar.currentDate);
   const blocks = migrateBlocks(club, year);
   club.stadium.blocks = blocks;
+  club.stadium.rules = 2;
   club.stadium.capacity = blocksCapacity(blocks);
   club.stadium.priceBase = priceMix(blocks);
   club.stadium.vipBoxes = blocks.reduce((s, b) => s + b.lounges, 0);
   ensureStadiumAge(g);
+}
+
+/** Beim Laden: Stadien mit Blöcken (alle Vereine, die je ein Mensch führte) auf die Bauregeln umstellen. Idempotent. */
+export function migrateStadiumRules(g: Game): void {
+  for (const club of Object.values(g.clubs)) {
+    if (!club?.stadium?.blocks?.length) continue;
+    convertLegacyBlocks(club);
+    convertToRules(club);
+  }
 }
 
 /**
@@ -74,21 +87,26 @@ export function blockPlanFor(g: Game, target: StadiumBlock) {
   return groupPlanFor(g, [target]);
 }
 
-/** Planung für einen oder mehrere Blöcke (gleichzeitiger Umbau). */
-export function groupPlanFor(g: Game, targets: StadiumBlock[]) {
+/**
+ * Planung für einen oder mehrere Blöcke (gleichzeitiger Umbau). Geprüft wird auch das Zusammenspiel nach dem Umbau
+ * (gleich hohe Blöcke je Tribüne, Ecken nicht höher als die Nachbarn; engine/stadiumRules.ts) – außer bei `part`,
+ * der Teilrechnung für einen Ausschnitt eines größeren Entwurfs (Kosten je Block, Etappen).
+ */
+export function groupPlanFor(g: Game, targets: StadiumBlock[], opts: { part?: boolean } = {}) {
   const club = g.clubs[g.managedClubId];
   const year = yearOf(g.calendar.currentDate);
   const env = ensureEnvironment(g);
   const st = club.stadium;
   const parts = targets.map((t) => {
     const cur = blockOf(g, t.id)!;
-    return { t, p: planBlock(cur, t, year, st.capacity, env.tradition, { built: st.built, lookChanged: blockLook(t, st) !== blockLook(cur, st), maxLounges: loungeLimit(t.id, st.built) }) };
+    return { t, p: planBlock(cur, t, year, st.capacity, env.tradition, { built: st.built, lookChanged: styleKey(blockStyle(t, st)) !== styleKey(blockStyle(cur, st)), maxLounges: loungeLimit(t.id, st.built) }) };
   });
   const live = parts.filter((x) => x.p.changed);
   const multi = live.length > 1;
   const errors = new Set<string>(), notes = new Set<string>();
   for (const { p } of live) { p.errors.forEach((e) => errors.add(e)); p.notes.forEach((n) => notes.add(n)); }
   if (!live.length) errors.add('Es ist nichts geändert.');
+  if (live.length && !opts.part) for (const e of structureErrors((st.blocks ?? []).map((b) => live.find((x) => x.t.id === b.id)?.t ?? b))) errors.add(e);
   const addCapacity = live.reduce((s2, x) => s2 + x.p.addCapacity, 0);
   if (club.stadium.capacity + addCapacity > MAX_CAPACITY) errors.add(`Mehr als ${MAX_CAPACITY.toLocaleString('de-DE')} Plätze genehmigt die Stadt nicht.`);
   const plan: BlockPlan = {
@@ -164,9 +182,24 @@ export function startBlockBuild(g: Game, target: StadiumBlock | StadiumBlock[], 
 
 /** Ziele eines Umbaus: nur der Block oder die ganze Seite (Ränge und Dach wie geplant, übrige Ausstattung bleibt). */
 export function sideTargets(blocks: StadiumBlock[], draft: StadiumBlock, whole: boolean): StadiumBlock[] {
-  if (!whole) return [draft];
-  return blocks.filter((b) => BLOCK_SIDE[b.id] === BLOCK_SIDE[draft.id]).map((b) => (b.id === draft.id ? draft
-    : { ...JSON.parse(JSON.stringify(b)), tiers: JSON.parse(JSON.stringify(draft.tiers)), roof: draft.roof, look: draft.look }));
+  const copy = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
+  const side = BLOCK_SIDE[draft.id];
+  if (side === 'curve') {
+    // Ecken: jede richtet sich nach ihren eigenen Nachbartribünen – „alle Ecken“ übernimmt den Zustand (offen/niedrig/voll).
+    if (!whole) return [draft];
+    const ap = blocks.map((b) => (b.id === draft.id ? draft : b));
+    const state = cornerState(ap, draft.id);
+    const seat = draft.tiers[0]?.seat ?? 'steh';
+    return blocks.filter((b) => BLOCK_SIDE[b.id] === 'curve').map((b) => {
+      if (b.id === draft.id || state === 'own') return b.id === draft.id ? draft : copy(b);
+      const t = cornerBlock(ap, b.id, state, seat, draft);
+      return t.tiers.length ? { ...t, roof: draft.roof, look: draft.look, style: draft.style } : t;
+    });
+  }
+  // Tribünen: alle Blöcke sind gleich hoch – die Ränge des Entwurfs gelten immer für die ganze Tribüne.
+  const ts = standTargets(blocks, draft);
+  if (!whole) return ts;
+  return ts.map((t) => (t.id === draft.id ? t : { ...t, tiers: copy(draft.tiers), roof: draft.tiers.length ? draft.roof : 'none', look: draft.look, style: draft.style }));
 }
 
 /** Name eines laufenden Umbaus. */
@@ -179,24 +212,25 @@ export function projectName(p: { blockId: BlockId; more?: StadiumBlock[] }): str
 // -----------------------------------------------------------------------------
 // Neubau des ganzen Stadions (engine/stadiumStandard.ts)
 // -----------------------------------------------------------------------------
-export function rebuildPlanFor(g: Game, spec: RebuildSpec) {
+export function rebuildPlanFor(g: Game, spec: RebuildSpec, custom?: StadiumBlock[]) {
   const club = g.clubs[g.managedClubId];
   const year = yearOf(g.calendar.currentDate);
-  const plan = planRebuild(club, spec, year);
+  const plan = planRebuild(club, spec, year, custom);
+  if (custom) plan.errors.push(...structureErrors(plan.blocks), ...plan.blocks.flatMap((b) => tierErrors(b)));
   const cost = nominalCost(plan.costBase, year);
   const rate = Math.max(0.01, loanInterest(year, club.finances.balance < 0) - honourFx(club.id, 'interest'));
   return { plan, cost, rate, monthly: (years: number) => annuity(cost, rate, years * 12) };
 }
 
 /** Neubau beauftragen: gespielt wird während der Bauzeit im alten Stadion mit 60 % der Plätze. */
-export function startRebuild(g: Game, spec: RebuildSpec, financing: 'cash' | 'loan', years: number): { ok: boolean; text: string } {
+export function startRebuild(g: Game, spec: RebuildSpec, financing: 'cash' | 'loan', years: number, custom?: StadiumBlock[]): { ok: boolean; text: string } {
   const club = g.clubs[g.managedClubId];
   const today = g.calendar.currentDate;
   const year = yearOf(today);
   const st = club.stadium;
   if (st.blockProject || club.stadiumProject) return { ok: false, text: 'Es läuft bereits ein Umbau im Stadion.' };
   if (!st.blocks?.length) return { ok: false, text: 'Das Stadion ist noch nicht in Blöcke eingeteilt.' };
-  const { plan, cost } = rebuildPlanFor(g, spec);
+  const { plan, cost } = rebuildPlanFor(g, spec, custom);
   if (plan.errors.length) return { ok: false, text: plan.errors[0] };
   if (financing === 'cash') {
     if (club.finances.balance < cost) return { ok: false, text: 'Der Kontostand reicht für eine Barzahlung nicht.' };
@@ -232,6 +266,8 @@ export function stadiumDaily(g: Game, today: string): void {
   const club = g.clubs[g.managedClubId];
   if (!club) return;
   convertLegacyBlocks(club);
+  convertToRules(club);
+  stadiumEventsDaily(g, today); // Sportfest und Konzerte im Juli (game/stadiumEvents.ts)
   stadiumBuildDaily(g, today); // Etappen, Miete Ausweichstadion (game/stadiumBuild.ts)
   const p = club.stadium.blockProject;
   if (p && today >= p.finishDate && club.stadium.blocks) {

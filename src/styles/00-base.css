@@ -168,6 +168,8 @@
   --pos-def: #5aae6c;        /* Abwehr: grün */
   --pos-mid: #5d8fd8;        /* Mittelfeld: blau */
   --pos-att: #d7625f;        /* Angriff: rot */
+  /* Belastung je Tag im Mannschaftstraining (Wunsch Pascal 13.12.2026): gering grün, mittel blau, hoch rot */
+  --load-low: var(--pos-def); --load-mid: var(--pos-mid); --load-high: var(--pos-att);
   --pos-mix: 72%;            /* Anteil Grundton in der Schrift (Rest --text) */
   --pos: var(--green);
   /* Hover der Haupt-/Weiter-Knöpfe (Wunsch Pascal: grün statt grau) */
@@ -369,10 +371,13 @@
   --shade-rgb: 0, 0, 0;
   /* Spielfeld außerhalb der Aufstellung (Elf der Saison, 28-awards.css) */
   --pitch-grass-a: #1d3a2d; --pitch-grass-b: #1a3529; --pitch-line: rgba(235, 242, 238, 0.62);
+  /* Abwehr-Karte (Taktik, engine/defCover.ts): rot = Angriffsraum des Gegners offen, grün = abgedeckt */
+  --cover-open: #e4553f; --cover-held: #6fdc8a; --cover-press: #5aa9ff; --cover-open-rgb: 228, 85, 63; --cover-held-rgb: 111, 220, 138;
   /* Kleines Feld im Spielerprofil (PositionPitch.tsx, Wunsch Pascal: grün) */
   --pp-pitch-a: #3f7d55; --pp-pitch-b: #3a744f; --pp-pitch-line: rgba(255, 255, 255, 0.5); --pp-pitch-text: #ffffff; --pp-pitch-lbl: rgba(10, 30, 18, 0.74); --pp-pitch-tag: #122a1b; --pp-pitch-sep: #4f7a5e; --pp-pitch-faint: #2a5238;
   --trait-bg: #6b4fd8; --trait-text: #ffffff; /* Merkmal-Marken im Spielerprofil (Wunsch Pascal: Lila kräftig) */
   --char-bg: #d9822b; --char-text: #ffffff; /* Charakter-Marken im Profilkopf (Wunsch Pascal: Orange, Antriebe) */
+  --on-signal: #ffffff; /* Schrift auf Grün/Rot/Gelb-Marken (Dunkel: dunkle Schrift, 35-dark.css) */
   --fam-on: #ffffff; /* Schrift auf natürlich/gut (Positionstabelle im Profilkopf) */
   --bg-rgb: 12, 15, 21;
   --panel-rgb: 28, 32, 40;
@@ -400,6 +405,9 @@
   --pk-ink-2: rgba(255, 255, 255, 0.86);
   --pk-ink-3: rgba(255, 255, 255, 0.74);
   --pk-line: rgba(255, 255, 255, 0.25);
+  --pk-btn: rgba(10, 20, 40, 0.55);
+  --pk-btn-2: rgba(10, 20, 40, 0.35);
+  --pk-next: #9be3a9;
   --pk-bar-bg: rgba(255, 255, 255, 0.22);
   --pk-tag: rgba(10, 16, 28, 0.75);
   --pk-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
@@ -828,7 +836,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 button.active {
   background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .btn-continue {
@@ -971,7 +979,7 @@ button.active {
 }
 .nav-item .nav-ico { font-size: 19px; line-height: 1; }
 .nav-item:hover { background: var(--panel-2); color: var(--text-2); }
-.nav-item.active { color: var(--accent); background: var(--accent-soft); }
+.nav-item.active { color: var(--accent-fg); background: var(--accent-soft); }
 .nav-item.active::after {
   content: '';
   position: absolute;
@@ -1017,7 +1025,7 @@ tr.me:hover { background: rgba(var(--accent-rgb), 0.16); }
   background: var(--panel-2);
 }
 .zone-cl { background: rgba(var(--green-rgb), 0.18); color: var(--green); }
-.zone-eu { background: rgba(var(--accent-rgb), 0.16); color: var(--accent); }
+.zone-eu { background: rgba(var(--accent-rgb), 0.16); color: var(--accent-fg); }
 .zone-rel { background: rgba(var(--red-rgb), 0.16); color: var(--red); }
 /* Relegationsplatz (Entscheidungsspiele zwischen zwei Ligen, game/relegationView.ts) */
 .zone-rg { background: rgba(var(--yellow-rgb), 0.18); color: var(--yellow); }
@@ -1183,3 +1191,6 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
   padding: 11px;
 }
 .club-pick.sel { border-color: var(--accent); background: var(--accent-soft); }
+
+/* Beschriftungen über 3D-Szenen (Stadion): dunkle Marke mit heller Schrift, in Hell und Dunkel gleich */
+:root { --scene-tag-bg: rgba(16, 19, 24, 0.88); --scene-tag-text: #f1f4f8; --scene-tag-dim: #b3bcc8; --scene-tag-border: rgba(255, 255, 255, 0.16); }

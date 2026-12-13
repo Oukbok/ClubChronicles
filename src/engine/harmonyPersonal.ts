@@ -1,7 +1,8 @@
 // =============================================================================
 // HARMONIE – Baustein „Persönliches“ (Teil von engine/harmony.ts)
 // -----------------------------------------------------------------------------
-// Wie gut zwei Spieler als Menschen miteinander können (0–100, Grundwert 60).
+// Wie gut zwei Spieler als Menschen miteinander können (0–100, Grundwert 50 = neutral; seit 12/2026,
+// vorher 60 – das hob jedes Paar ohne Besonderheit Richtung „Gut“).
 // Jede Ursache ist ein benannter Faktor mit Punkten und einem kurzen deutschen
 // Satz – die Oberfläche zeigt die Sätze, nie die Punkte.
 //
@@ -17,8 +18,10 @@
 //               (engine/persona.ts), Führung, Teamwork, Aggressivität, Nervenstärke.
 //               Zwei Alphatiere −10 · Musterprofi + Lebemann −12 · zwei Hitzköpfe −8
 //               · zwei ruhige, ähnlich ernsthafte Typen +8 · zwei Mannschaftsspieler +6
-//               · dazu eine feste persönliche Note je Paar (−6 … +6: man mag sich
+//               · dazu eine feste persönliche Note je Paar (−10 … +10, ab ±4: man mag sich
 //               oder eben nicht).
+//  Sofort-Draht seltene Paare (≈ 4–10 %) liegen vom ersten Tag an auf einer Wellenlänge: +14 und
+//               das Zusammenspiel startet hoch (engine/harmony.ts `SPARK_PLAY`) – sofort „Gut“.
 //  Konkurrenz   gleiche Position, ähnlich stark, beide ehrgeizig – und nicht beide
 //               in der Elf: −8. Kapitän und ein Führungsspieler, der die Binde
 //               selbst will: −6.
@@ -38,7 +41,7 @@ const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi 
 export interface HarmonyFactor { key: string; pts: number; text: string }
 
 /** Grundwert des Persönlichen ohne jede Besonderheit. */
-export const PERSONAL_BASE = 60;
+export const PERSONAL_BASE = 50;
 /** Jahre im Land, bis eine fremde Sprache sitzt (Anpassungsfähigkeit 50). */
 export const LANGUAGE_YEARS = 2;
 
@@ -121,7 +124,7 @@ function hashOf(p: Player): number {
   }
   return h;
 }
-/** Persönliche Note eines Paars (−9 … +9, meist nahe 0), fest aus beiden IDs, unabhängig von der Reihenfolge. */
+/** Persönliche Note eines Paars (−14 … +14, meist nahe 0), fest aus beiden IDs, unabhängig von der Reihenfolge. */
 function chemistry(a: Player, b: Player): number {
   const x = hashOf(a), y = hashOf(b);
   let t = (Math.imul(x ^ y, 0x9e3779b1) + Math.imul(x + y, 0x85ebca6b)) | 0;
@@ -129,8 +132,24 @@ function chemistry(a: Player, b: Player): number {
   const u = (t >>> 0) % 1000 / 1000;
   t = Math.imul(t ^ (t >>> 13), 0x297a2d39); t ^= t >>> 16;
   const v = (t >>> 0) % 1000 / 1000;
-  return Math.round((u + v - 1) * 9);
+  return Math.round((u + v - 1) * 14);
 }
+/** Zweiter fester Zufall je Paar (0–1) für den „Sofort-Draht“, unabhängig von der persönlichen Note. */
+function sparkRoll(a: Player, b: Player): number {
+  const x = hashOf(a), y = hashOf(b);
+  let t = (Math.imul(x ^ y, 0x7feb352d) + Math.imul(x + y, 0x846ca68b) + 0x5bd1e995) | 0;
+  t = Math.imul(t ^ (t >>> 16), 0x21f0aaad); t ^= t >>> 15;
+  t = Math.imul(t ^ (t >>> 15), 0x735a2d97); t ^= t >>> 15;
+  return (t >>> 0) % 10000 / 10000;
+}
+/**
+ * Sofort-Draht (Wunsch Pascal 13.12.2026: „Es soll auch passieren, dass Spieler sich super verstehen und direkt
+ * miteinander harmonieren“): seltene Paare, die vom ersten Training an auf einer Wellenlänge liegen. Fest je Paar:
+ * Grundchance {@link SPARK_BASE}, Landsleute in der Fremde und zwei Mannschaftsspieler etwas öfter; nie zwischen
+ * zwei Alphatieren oder zwei Hitzköpfen.
+ */
+export const SPARK_BASE = 0.04;
+export const SPARK_PTS = 14;
 
 export interface PersonalInput {
   a: Player;
@@ -190,10 +209,14 @@ export function personalFactors(x: PersonalInput): HarmonyFactor[] {
   if (ca.temper >= 68 && cb.temper >= 68) out.push({ key: 'hitzkopf', pts: -8, text: 'Zwei Hitzköpfe – da fliegen schnell die Fetzen.' });
   else if (ca.temper <= 42 && cb.temper <= 42 && Math.abs(ca.prof - cb.prof) <= 15) out.push({ key: 'ruhig', pts: 8, text: 'Zwei ruhige Typen, die sich ohne viele Worte verstehen.' });
   if (ca.team >= 75 && cb.team >= 75) out.push({ key: 'team', pts: 6, text: 'Beide stellen sich in den Dienst der Mannschaft.' });
-  // persönliche Note: fest je Paar, unabhängig von der Reihenfolge
+  // Sofort-Draht – ersetzt die persönliche Note
+  const clash = out.some((f) => f.key === 'alpha' || f.key === 'hitzkopf' || f.key === 'profi');
+  const spark = SPARK_BASE + (la === lb && la !== x.land ? 0.04 : 0) + (ca.team >= 70 && cb.team >= 70 ? 0.02 : 0);
   const chem = chemistry(a, b);
-  if (chem >= 4) out.push({ key: 'chemie', pts: Math.min(6, chem), text: 'Verstehen sich auch abseits des Platzes gut.' });
-  else if (chem <= -4) out.push({ key: 'chemie', pts: Math.max(-6, chem), text: 'Werden privat nicht warm miteinander.' });
+  if (!clash && sparkRoll(a, b) < spark) out.push({ key: 'draht', pts: SPARK_PTS, text: 'Haben vom ersten Training an einen Draht zueinander – die beiden finden sich blind.' });
+  // persönliche Note: fest je Paar, unabhängig von der Reihenfolge
+  else if (chem >= 4) out.push({ key: 'chemie', pts: Math.min(10, chem), text: 'Verstehen sich auch abseits des Platzes gut.' });
+  else if (chem <= -4) out.push({ key: 'chemie', pts: Math.max(-10, chem), text: 'Werden privat nicht warm miteinander.' });
 
   // Konkurrenz
   if (!x.bothPlay && a.naturalPosition === b.naturalPosition && SINGLE.has(a.naturalPosition)

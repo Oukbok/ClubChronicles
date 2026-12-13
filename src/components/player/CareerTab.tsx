@@ -1,5 +1,6 @@
-// Reiter „Historie“ (früher „Stationen“, Vorbild EA Fussball Manager): Vereine Von–bis/Mannschaft/Ablöse/
-// Spiele/Tore (aus Transfers + Saisonbilanzen, engine/history.ts), Vereinsspiele der laufenden
+// Reiter „Historie“ (Wahl Pascal 13.12.2026, Mockup Runde 2 „Transfers und Saisons“ ohne Balken): Fotokopf mit
+// Spielen, Toren, Titeln und Ablösen; darunter alle Wechsel mit Alter und Ablöse sowie die Saisonbilanzen.
+// Darunter (Reiter scrollt) Vereinsspiele je Wettbewerb und Auszeichnungen. Stationen aus Transfers + Saisonbilanzen (engine/history.ts), Vereinsspiele der laufenden
 // Saison je Wettbewerb (engine/compStats.ts), Saisonbilanzen, Auszeichnungen (Die Besten der
 // Saison, Kristallstern) und Titel mit dem Verein (game/trophyCabinet.ts). Nur vorhandene Daten.
 import { useMemo } from 'react';
@@ -19,6 +20,9 @@ import { trophiesOf } from '../../game/trophyCabinet';
 import { InfoTip } from '../../ui/InfoTip';
 import { firstClubSince } from '../../game/careerSince';
 import { Section, utcDate } from './shared';
+import { Sec, TabFirst, TabStage } from './TabStage';
+import { ageAt } from './devEvents';
+import { decSep } from '../../i18n';
 
 interface Spell { club: string; from?: string; to?: string; fee?: number; kind?: string; apps: number; goals: number; current: boolean }
 
@@ -138,7 +142,7 @@ function clubIdByName(g: Game | undefined, name: string): string | null {
 function ClubCell({ g, name, season }: { g: Game | undefined; name: string; season?: string }) {
   const id = clubIdByName(g, name);
   if (!g || !id) return <>{name}</>;
-  return <TeamName g={g} id={id} season={season ?? g.season} size={22} />;
+  return <TeamName g={g} id={id} season={season ?? g.season} size={18} />;
 }
 
 export default function CareerTab({ p, club, season }: { p: Player; club?: Club; season?: string }) {
@@ -150,26 +154,28 @@ export default function CareerTab({ p, club, season }: { p: Player; club?: Club;
   const titles = useMemo(() => titlesWith(g, p), [g, p]);
   const stations = [...(p.history?.stations ?? [])].reverse();
   const c = p.careerStats;
+  const today = g?.calendar.currentDate ?? new Date().toISOString().slice(0, 10);
+  const year = Number(today.slice(0, 4));
+  // Wechsel (Wahl Pascal 13.12.2026, Mockup Runde 2 „Transfers und Saisons“ ohne Balken, mit Platz für viele Wechsel).
+  const moves = [...spells].reverse().slice(1).map((s, i, arr) => ({ s, from: i === 0 ? [...spells].reverse()[0].club : arr[i - 1].club })).reverse();
+  const first = spells[spells.length - 1];
+  const paid = moves.filter((m) => m.s.fee && m.s.fee > 0 && m.s.kind !== 'loan' && m.s.kind !== 'back');
+  const feeSum = paid.reduce((a, m) => a + (m.s.fee ?? 0), 0);
+  const clubsN = new Set(spells.map((s) => s.club)).size;
+  const startYear = first?.from ? Number(first.from.slice(0, 4)) : undefined;
+  const cur = (name: string) => name === clubName;
+  const stage = (
+    <TabStage p={p} motif="pokal" pos="center 30%"
+      cap={`Laufbahn · ${clubsN} Verein${clubsN === 1 ? '' : 'e'}${startYear ? ` seit ${startYear}` : ''}`}
+      figs={[
+        { l: 'Spiele', v: c.appearances },
+        { l: 'Tore', v: c.goals },
+        { l: 'Titel', v: titles.length },
+        { l: 'Ablösen gesamt', v: feeSum ? formatMoneyShort(feeSum, year) : '–', s: paid.length ? `für ${paid.length} Wechsel` : 'keine bezahlten Wechsel' },
+      ]} />
+  );
   return (
-    <div className="pp3-career">
-      <Section title={<>Vereine<InfoTip k="stationen" /></>}>
-        <table className="pp-table pp3-table pp3-spells">
-          <thead><tr><th>Von – bis</th><th>Mannschaft</th><th className="num">Ablöse</th><th className="num">Sp.</th><th className="num">Tore</th></tr></thead>
-          <tbody>
-            {spells.map((s, i) => (
-              <tr key={i} className={s.current ? 'pp3-cur' : undefined}>
-                <td>{s.from ? (s.current ? `seit ${utcDate(s.from)}` : `${utcDate(s.from)} – ${s.to ? utcDate(s.to) : '–'}`) : `bis ${s.to ? utcDate(s.to) : '–'}`}</td>
-                <td><ClubCell g={g} name={s.club} /></td>
-                <td className="num">{feeText(s)}</td>
-                <td className="num">{s.apps}</td>
-                <td className="num">{s.goals}</td>
-              </tr>
-            ))}
-            <tr className="pp-row-total"><td>Gesamte Karriere</td><td /><td /><td className="num">{c.appearances}</td><td className="num">{c.goals}</td></tr>
-          </tbody>
-        </table>
-      </Section>
-
+    <TabFirst stage={stage} cols="minmax(0,1.2fr) minmax(0,1fr)" more={<>
       <Section title="Vereinsspiele je Wettbewerb" right={season}>
         <table className="pp-table pp3-table pp3-comp">
           <thead><tr><th>Wettbewerb</th><th className="num">Sp.</th><th className="num">Tore</th><th className="num">Vorl.</th><th className="num">GK</th><th className="num">GRK</th><th className="num">RK</th><th className="num">Ø Note</th></tr></thead>
@@ -203,26 +209,54 @@ export default function CareerTab({ p, club, season }: { p: Player; club?: Club;
           </div>
         )}
       </Section>
-
-      <Section title="Saisonbilanzen">
-        <table className="pp-table pp3-table pp3-seasons">
-          <thead><tr><th>Saison</th><th>Verein</th><th className="num">Sp.</th><th className="num">Tore</th><th className="num">Vorl.</th><th className="num">Ø Note</th></tr></thead>
+    </>}>
+      <div className="ptb-col scroll">
+        <Sec t={<>Wechsel<InfoTip k="stationen" /></>} r={moves.length ? `${moves.length} Wechsel` : undefined} />
+        <table className="ptb-tab ptb-moves">
+          <thead><tr><th>Datum</th><th>Von</th><th>Nach</th><th className="r">Alter</th><th className="r">Ablöse</th></tr></thead>
           <tbody>
-            <tr className="pp3-cur">
-              <td>{season ?? 'aktuell'}</td><td><span className="pp3-clubcell"><ClubCell g={g} name={clubName} /> <span className="dim">(läuft)</span></span></td>
-              <td className="num">{p.seasonStats.appearances}</td><td className="num">{p.seasonStats.goals}</td><td className="num">{p.seasonStats.assists}</td>
-              <td className="num">{p.seasonStats.averageRating > 0 ? p.seasonStats.averageRating.toFixed(2) : '–'}</td>
+            {moves.map(({ s, from }, i) => (
+              <tr key={i} className={s.current && cur(s.club) ? 'on' : undefined}>
+                <td>{s.from ? utcDate(s.from) : '–'}</td>
+                <td className="club"><ClubCell g={g} name={from} /></td>
+                <td className="club"><ClubCell g={g} name={s.club} /></td>
+                <td className="r">{s.from ? ageAt(p.dateOfBirth, s.from) ?? '–' : '–'}</td>
+                <td className="r"><b>{feeText(s)}</b></td>
+              </tr>
+            ))}
+            {first && (
+              <tr className={moves.length === 0 ? 'on' : undefined}>
+                <td>{first.from ? utcDate(first.from) : '–'}</td>
+                <td className="ptb-dim">Laufbahnbeginn</td>
+                <td className="club"><ClubCell g={g} name={first.club} /></td>
+                <td className="r">{first.from ? ageAt(p.dateOfBirth, first.from) ?? '–' : '–'}</td>
+                <td className="r ptb-dim">–</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        {moves.length === 0 && <div className="ptb-note">Bisher kein Vereinswechsel.</div>}
+      </div>
+      <div className="ptb-col scroll">
+        <Sec t="Saisonbilanzen" />
+        <table className="ptb-tab">
+          <thead><tr><th>Saison</th><th>Verein</th><th className="r">Sp.</th><th className="r">Tore</th><th className="r">Vorl.</th><th className="r">Ø Note</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>{season ?? 'aktuell'}</td><td className="club"><ClubCell g={g} name={clubName} /></td>
+              <td className="r">{p.seasonStats.appearances}</td><td className="r">{p.seasonStats.goals}</td><td className="r">{p.seasonStats.assists ?? 0}</td>
+              <td className="r">{p.seasonStats.averageRating > 0 ? p.seasonStats.averageRating.toFixed(2).replace('.', decSep()) : '–'}</td>
             </tr>
-            {stations.slice(0, 20).map((st, i) => (
+            {stations.slice(0, 30).map((st, i) => (
               <tr key={i}>
-                <td>{st.season}</td><td><ClubCell g={g} name={st.clubName} season={st.season} /></td><td className="num">{st.appearances}</td><td className="num">{st.goals}</td>
-                <td className="num">{st.assists}</td><td className="num">{st.averageRating > 0 ? st.averageRating.toFixed(2) : '–'}</td>
+                <td>{st.season}</td><td className="club"><ClubCell g={g} name={st.clubName} season={st.season} /></td><td className="r">{st.appearances}</td><td className="r">{st.goals}</td><td className="r">{st.assists ?? 0}</td>
+                <td className="r">{st.averageRating > 0 ? st.averageRating.toFixed(2).replace('.', decSep()) : '–'}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        {stations.length === 0 && <div className="pp-note">Frühere Saisons werden zum Saisonende festgehalten.</div>}
-      </Section>
-    </div>
+        {stations.length === 0 && <div className="ptb-note">Frühere Saisons werden zum Saisonende festgehalten.</div>}
+      </div>
+    </TabFirst>
   );
 }

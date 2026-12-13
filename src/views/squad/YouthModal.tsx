@@ -74,7 +74,7 @@ export function YouthModal({ g, player, club, onClose, onChange, foreign = false
           <KV k="Ausbildungsentschädigung" v={fmtPrice(youthCompensation(p, year))} />
           <KV k="Mindestalter für Wechsel" v={`${minYouthMoveAge(year)} Jahre`} />
           <div className="dnote mt8">Vereine geben ihre größten Talente ungern frei, und nicht jeder Jugendliche will umziehen. Pro Saison hast du einen Versuch.</div>
-          {msg && <div className="dnote mt8" style={{ color: 'var(--accent)' }}>{msg}</div>}
+          {msg && <div className="dnote mt8" style={{ color: 'var(--accent-fg)' }}>{msg}</div>}
           <button className="b3 b3-primary mt8" disabled={approachedThisSeason(g, p.id)} onClick={() => { setMsg(approachForeignYouth(g, p.id)); onChange(); }}>
             {approachedThisSeason(g, p.id) ? 'Diese Saison schon angesprochen' : 'Talent ansprechen'}
           </button>
@@ -85,7 +85,7 @@ export function YouthModal({ g, player, club, onClose, onChange, foreign = false
           <div className="dnote mt8">{squadFull
             ? 'Der Profikader ist voll (max. 26 Spieler). Gib zuerst einen Spieler ab.'
             : 'Übernimmt das Talent in die A-Mannschaft. Die Scout-Einschätzung bleibt eine Spanne.'}</div>
-          {msg && <div className="dnote mt8" style={{ color: 'var(--accent)' }}>{msg}</div>}
+          {msg && <div className="dnote mt8" style={{ color: 'var(--accent-fg)' }}>{msg}</div>}
           <button className="b3 b3-primary mt8" disabled={squadFull} onClick={doPromote}>In den Profikader hochziehen</button>
           {protectionAvailable(year) && (
             <>

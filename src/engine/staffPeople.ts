@@ -135,7 +135,7 @@ export function makeCandidates(roleId: string, year: number, clubRep: number, r:
     const n = makeName(origin, r, year - age);
     out.push({
       id: `st_${roleId}_${year}_${Math.floor(r() * 1e9)}`,
-      roleId, name: `${n.firstName} ${n.lastName}`, age, quality,
+      roleId, name: `${n.firstName} ${n.lastName}`.trim(), age, quality,
       specialty: specialtyFor(roleId, r),
       methodYear: year - (t.method[0] + Math.floor(r() * (t.method[1] - t.method[0] + 1))),
       loyalty: 30 + Math.floor(r() * 50),

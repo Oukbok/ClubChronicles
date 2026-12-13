@@ -9,6 +9,8 @@ import type { Dataset } from '../../data/dataset/schema';
 import { CAREER_END, COUNTRY_FACE, COUNTRY_ORIGIN, LEGEND_COUNTRIES, stationAt, type LegendDef } from '../../data/legends';
 import { ORIGINS } from '../../data/origins';
 
+import { decSep } from '../../i18n';
+import { legendShownName } from '../../engine/nickname';
 /** Gesichtsgruppe wie im Spiel (game/legendFactory.ts `applyIdentity`). */
 export function legendFaceGroup(l: LegendDef): string {
   return l.face ?? COUNTRY_FACE[l.country] ?? ORIGINS[COUNTRY_ORIGIN[l.country] ?? '']?.face ?? 'mitteleuropa';
@@ -48,4 +50,7 @@ export function clubAtStart(l: LegendDef, year: number): { id: string; how: 'fix
 }
 
 export const starNum = (x: number | string | undefined): number => (x == null || x === '' ? 0 : Number(x));
-export const starWord = (x: number): string => String(x).replace('.', ',');
+export const starWord = (x: number): string => String(x).replace('.', decSep());
+
+/** Spitzname, wie ihn das Spiel zeigt (eingetragen oder automatisch nach Land; engine/nickname.ts), sonst leer. */
+export const shownNick = (l: LegendDef): string => { const s = legendShownName(l); return s.birthName ? s.last : ''; };

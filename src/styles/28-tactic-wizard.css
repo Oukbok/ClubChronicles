@@ -46,11 +46,6 @@
 .twz-bx { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-3); }
 .twz-bx > span:first-child { width: 64px; }
 .twz-bx .twz-bar { width: 64px; }
-.twz-legend { display: flex; gap: 18px; justify-content: center; font-size: 12.5px; color: var(--text-3); }
-.twz-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.twz-legend i { width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; }
-.twz-legend i.w { background: var(--pos-mid); }
-.twz-legend i.a { background: color-mix(in srgb, var(--pos-mid) 45%, transparent); border: 1.5px dashed var(--text-2); }
 
 /* Linke Spalte: Schritte + Kader */
 .twz-side { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: hidden; border: 1px solid var(--border-soft); border-radius: 6px; padding: 10px 12px; background: rgba(var(--ink-rgb), .02); }
@@ -140,7 +135,7 @@
 .shp-dot .shp-halo { fill: none; stroke: var(--navy-ink); stroke-width: .3; }
 .shp-dot text { text-anchor: middle; dominant-baseline: middle; font-family: var(--font-ui); pointer-events: none; }
 .shp-pos { font-weight: 800; font-size: 1.75px; letter-spacing: .02em; fill: var(--navy-ink); }
-.shp-dot .shp-name { font-weight: 700; font-size: 2.05px; dominant-baseline: hanging; fill: var(--navy-ink); paint-order: stroke; stroke: var(--pitch-grass-b); stroke-width: .55px; stroke-linejoin: round; }
+.shp-name { text-anchor: middle; font-family: var(--font-ui); pointer-events: none; font-weight: 700; font-size: 2.05px; dominant-baseline: hanging; fill: var(--navy-ink); paint-order: stroke; stroke: var(--pitch-grass-b); stroke-width: .55px; stroke-linejoin: round; }
 .shp-cap circle { fill: var(--navy-ink); stroke: var(--navy); stroke-width: .25; }
 .shp-cap text { font-weight: 800; font-size: 1.25px; fill: var(--navy); }
 .shp-inj circle { fill: var(--neg); stroke: var(--navy-ink); stroke-width: .25; }
@@ -156,3 +151,9 @@
 .ips { color: var(--navy-fg); flex: 0 0 auto; display: block; }
 .twz-idea .bd.twz-idea-sk { padding-left: 0; gap: 14px; }
 
+
+/* Abwehr-Karte (CoverLayer, Wunsch Pascal 13.12.2026): rot = Angriffsraum des Gegners offen, grün = abgedeckt */
+.cov { pointer-events: none; }
+.cov .cov-red { fill: var(--cover-open); }
+.cov .cov-green { fill: var(--cover-held); }
+.cov .cov-press { fill: var(--cover-press); }

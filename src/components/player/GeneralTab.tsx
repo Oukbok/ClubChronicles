@@ -14,7 +14,8 @@ import { careerPhase, PHASE_LABEL } from '../../engine/persona';
 import { fmtPrice } from '../../ui/format';
 import { RestTip, type RestTipContent } from '../../ui/RestTip';
 import { PERSONALITY_TIP, PROFILE_TIP } from '../../data/profileTips';
-import { Section, utcDate } from './shared';
+import { playerTypeLabel, utcDate } from './shared';
+import { Sec, TabFirst, TabStage } from './TabStage';
 import { disciplineText } from './profileData';
 import { attrSpan, ovSpan, type Span } from '../../game/knowledge';
 import { hiddenFor } from '../../game/hiddenTraits';
@@ -33,7 +34,7 @@ import { staffVoices } from './staffVoices';
 import { bookLanguageCourse, canBookCourse, languageStatus, LANG_COURSE_COST } from '../../game/languages';
 
 /** Zeilen der linken Tabelle = Anzahl der Persönlichkeitswerte (Wunsch Pascal). */
-const ROWS = 8;
+const ROWS = 7;
 
 function sourceNote(v: CharacterView): string {
   if (v.source === 'Trainerteam') return 'Trainerteam · genau';
@@ -83,6 +84,12 @@ function healthRows(g: Parameters<typeof hiddenFor>[0], p: Player): ReactNode[] 
       <span className="dim">&nbsp;· {up > 0 ? `${at ? `erreicht ${new Date(at.date).getUTCFullYear()}, ` : ''}seitdem −${up}` : 'aktuell'}</span>
     </Row>,
   ];
+}
+
+/** Höchste Stärke, bei fremden Spielern als Spanne (Kenntnis wie die Stärke). */
+function peakSpan(g: Parameters<typeof ovSpan>[1], p: Player): Span {
+  const ov = ovSpan(p, g), up = peakOf(p) - p.overall;
+  return { lo: Math.min(99, ov.lo + up), hi: Math.min(99, ov.hi + up), mid: Math.min(99, ov.mid + up), exact: ov.exact };
 }
 
 /** Fortschritt in der Landessprache in Worten (ohne Prozent). */
@@ -135,41 +142,56 @@ export default function GeneralTab({ p }: { p: Player }) {
   );
   rows.push(<Row key="disc" label="Disziplin" tip={PROFILE_TIP.disziplin}>{disciplineText(p)}</Row>);
   if (p.intl?.caps) rows.push(<Row key="intl" label="Länderspiele" tip={PROFILE_TIP.laenderspiele}>{p.intl.caps} · {p.intl.goals} Tore{p.intl.tourn?.length ? <span className="dim"> · {p.intl.tourn.map((x) => `${x.t} (${x.res})`).join(', ')}</span> : null}</Row>);
-  if (hall) rows.push(<Row key="hall" label="Halle" tip={PROFILE_TIP.halle}>{isHallSpecialist(g!, p.id) ? <b>Hallenspezialist · </b> : null}{hall.r.g} Tore in {hall.r.t} Turnieren<span className="dim">&nbsp;· Hallenruf {hall.ruf}</span></Row>);
-  for (const r of healthRows(g, p)) if (rows.length < ROWS) rows.push(r);
-  while (rows.length < ROWS) rows.push(<div key={`leer${rows.length}`} className="pp-line pp2-row pp2-row-empty"><span className="pp-line-lbl">&nbsp;</span><span /></div>);
+  for (const r of healthRows(g, p).slice(0, 2)) if (rows.length < ROWS) rows.push(r);
+
+  // Fotokopf (Wahl Pascal 13.12.2026, Mockup Runde 2 „Allgemein 01“): Spielertyp, Sprachen, Höchste Stärke und
+  // je nach Spieler Halle/Länderspiele/Verletzungen; darunter ein Satz des Cheftrainers.
+  const year = Number((g?.calendar.currentDate ?? '1975').slice(0, 4));
+  const peak = peakOf(p), up = peak - p.overall;
+  const peakAt = (p.development.abilityHistory ?? []).find((h) => h.ability >= peak);
+  const inj = p.history?.injuries ?? [];
+  const fourth = hall ? { l: 'Halle', v: `${hall.r.g} Tore`, s: `${isHallSpecialist(g!, p.id) ? 'Hallenspezialist · ' : ''}Hallenruf ${hall.ruf}` }
+    : p.intl?.caps ? { l: 'Länderspiele', v: p.intl.caps, s: `${p.intl.goals} Tore` }
+    : { l: 'Verletzungen', v: inj.length, s: inj.length ? `zuletzt ${monthYear(inj[inj.length - 1].date)}` : 'noch keine' };
+  const head = voices[0];
+  const rest = voices.slice(1);
+  const stage = (
+    <TabStage p={p} motif="zweikampf" small pos="center 30%"
+      cap={`${PHASE_LABEL[careerPhase(p)]}${p.age ? ` · ${p.age} Jahre` : ''}`}
+      figs={[
+        { l: 'Spielertyp', v: playerTypeLabel(p, year, !unknown) },
+        { l: 'Sprachen', v: [lang.mother, ...lang.learned].slice(0, 2).join(', '), s: lang.learning ? `lernt ${lang.learning}` : undefined },
+        { l: 'Höchste Stärke', v: own ? peak : <EstValue s={peakSpan(g, p)} color={false} />, s: up > 0 ? `${peakAt ? `${new Date(peakAt.date).getUTCFullYear()}, ` : ''}seitdem −${up}` : 'aktuell' },
+        fourth,
+      ]}
+      sub={head ? <>„{head.text}“ – {head.name ? `${head.name}, ` : ''}{head.role}</> : undefined} />
+  );
 
   return (
-    <div className="pp2-general">
-      <div className="pp2-gen-top">
-        <Section title="Persönlichkeit" right={sourceNote(v)}>
-          <div className="chs-list">
-            {pers.map(({ key, e }) => (
-              <RestTip key={key} className="chs-row" tip={{ title: e.label, text: PERSONALITY_TIP[key] }}>
-                <span className="chs-lbl">{e.label}</span>
-                <CharacterScale e={e} />
-                <span className={`chs-word${e.level == null ? ' none' : ''}`}>{e.word}</span>
-              </RestTip>
-            ))}
+    <TabFirst stage={stage} cols="minmax(0,1.35fr) minmax(0,1fr)">
+      <div className="ptb-col">
+        <Sec t="Persönlichkeit" r={sourceNote(v)} />
+        <div className="ptb-pers">
+          {pers.map(({ key, e }) => (
+            <RestTip key={key} className="chs-row" tip={{ title: e.label, text: PERSONALITY_TIP[key] }}>
+              <span className="chs-lbl">{e.label}</span>
+              <CharacterScale e={e} />
+              <span className={`chs-word${e.level == null ? ' none' : ''}`}>{e.word}</span>
+            </RestTip>
+          ))}
+        </div>
+        {rest.length > 0 && <>
+          <Sec t="Stimmen des Stabs" r={own ? undefined : 'Einschätzung von außen'} />
+          <div className="ptb-voices">
+            {rest.map((x) => <span key={x.role}><span className="ptb-dim">{x.role} ·</span> {x.text}</span>)}
           </div>
-        </Section>
-        <Section title="Spielerdaten">
-          <div className="pp-list pp2-gen-list">{rows.slice(0, Math.max(ROWS, rows.length))}</div>
-        </Section>
+        </>}
       </div>
-      {voices.length > 0 && (
-        <Section title="Stimmen des Stabs" right={own ? 'Trainerteam' : 'Einschätzung von außen'}>
-          <div className="pp2-voices">
-            {voices.map((x) => (
-              <div key={x.role} className="pp2-voice">
-                <span className="pp2-voice-who">{x.role}{x.name && <small>{x.name}</small>}</span>
-                <span className="pp2-voice-text">{x.text}</span>
-              </div>
-            ))}
-          </div>
-        </Section>
-      )}
-    </div>
+      <div className="ptb-col scroll">
+        <Sec t="Spielerdaten" />
+        <div className="pp-list pp2-gen-list ptb-genlist">{rows}</div>
+      </div>
+    </TabFirst>
   );
 }
 

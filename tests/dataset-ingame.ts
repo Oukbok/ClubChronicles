@@ -25,6 +25,7 @@ import { builtinTierEras } from '../src/data/leagueTiers';
 import { deepLevelsFor } from '../src/data/world/deepStructure';
 import { LEAGUE_BY_CC, leagueSizeAt } from '../src/data/world/leagues';
 import type { Club, Game, Player } from '../src/types';
+import { personOf } from '../src/game/person';
 
 const results: { scen: string; what: string; ok: boolean; info: string }[] = [];
 let scen = '';
@@ -108,6 +109,7 @@ rum.stars = 1;
 rum.career = [{ from: '1973-07-01', club: 'kai', fee: 9000 }, { from: '1984-07-01', club: 'bre' }, { from: '1990-07-01', club: '-' }];
 const brw = legend(ds, 'breitwieser');
 brw.career = [{ from: '1970-07-01', club: 'muc' }, { from: '1974-07-01', club: 'ham', fee: 500000 }, { from: '1983-07-01', club: '-' }];
+brw.nickname = 'Testinho'; // Spitzname (engine/nickname.ts)
 const lit = legend(ds, 'littbaske'); // 1975 noch Jugend: Jugendverein über die Laufbahn
 lit.career = [{ from: '1972-07-01', club: 'bre', youth: true }, { from: '1978-07-01', club: 'kln' }, { from: '1997-07-01', club: '-' }];
 const mat = legend(ds, 'matthesius');
@@ -196,6 +198,7 @@ function checkClubBasics(g: Game, year: number) {
   check('Star: Verein nach Laufbahn', r?.clubId === 'kai', r?.clubId);
   const b = legendPlayer(g, 'breitwieser');
   check('Star: Laufbahn statt Ausland', b?.clubId === 'ham', `${b?.clubId}`);
+  check('Star: Spitzname ersetzt den Namen', b?.fullName === 'Testinho' && b?.lastName === 'Testinho' && b?.birthName === `${brw.firstName} ${brw.lastName}`, `${b?.fullName} / ${b?.birthName}`);
   const l = legendPlayer(g, 'littbaske');
   check('Star: Jugendverein nach Laufbahn', l?.clubId === 'bre', `${l?.clubId}`);
   const v = legendPlayer(g, 'vellmer');
@@ -350,7 +353,7 @@ function checkClubBasics(g: Game, year: number) {
   check('Verein: Trikot nach dem Laden', !!c && getClubKitDisplay(c, 'home').kit.primary.toLowerCase() === '#aa0000');
   check('Wettbewerb: Pokalname nach dem Laden', cupName() === 'Testpokal', cupName());
   check('Einrichtung nach dem Laden', FACILITY_BY_KEY[fac0]?.name === 'Testeinrichtung', FACILITY_BY_KEY[fac0]?.name);
-  check('Kein Hinweis „Datensatz nicht gefunden“', !back.messages.some((m) => m.subject === 'Datensatz nicht gefunden'));
+  check('Kein Hinweis „Datensatz nicht gefunden“', !personOf(back).messages.some((m) => m.subject === 'Datensatz nicht gefunden'));
   const m = legendPlayer(back, 'matthesius');
   check('Star nach dem Laden', m?.clubId === 'kln', m?.clubId);
 }

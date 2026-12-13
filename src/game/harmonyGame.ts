@@ -102,10 +102,13 @@ export interface LineupHarmony {
  * bleiben leer). KI-Vereine stellen zu jedem Spiel neu auf – für sie gilt die Elf, die sie heute aufstellen würden.
  */
 function lineupSpots(g: Game, club: Club, t: Tactics | undefined, own: boolean): { slot: string; id: string; x: number; y: number; gk: boolean }[] {
-  const map = own && t?.lineupMap && Object.keys(t.lineupMap).length ? t.lineupMap : null;
+  // Nur Spieler, die noch im Verein stehen (eine veraltete Aufstellung, z. B. nach dem Kader-Tausch beim Spielstart, fällt auf die Elf von heute zurück).
+  const here = (id?: string) => !!id && g.players[id]?.clubId === club.id;
+  const ids = Object.values(t?.lineupMap ?? {});
+  const map = own && t?.lineupMap && ids.filter(here).length * 2 >= ids.length && ids.some(here) ? t.lineupMap : null;
   if (t && map) {
     const f = withLayout(getFormation(t.formation), t.slotLayout);
-    return f.slots.filter((s) => map[s.id] && g.players[map[s.id]]).map((s) => ({ slot: s.id, id: map[s.id], x: s.x, y: s.y, gk: s.position === 'TW' }));
+    return f.slots.filter((s) => here(map[s.id])).map((s) => ({ slot: s.id, id: map[s.id], x: s.x, y: s.y, gk: s.position === 'TW' }));
   }
   const lu = resolveLineup(t ? { ...club, tactics: t } : club, g.players, false, 5, { year: seasonYearOf(g.calendar.currentDate) });
   const by = new Map((lu.slots ?? []).map((s) => [s.id, s]));

@@ -1,0 +1,209 @@
+/* =============================================================================
+   Bereich Training im Foto-Stil (Wahl Pascal 13.12.2026, training-mockups/):
+   Übersicht 01, Mannschaftstraining 03, Individuelle Spieler 01, Jugendspieler 03.
+   Bausteine views/training/trainingKit.tsx. Farben nur über Tokens.
+   ============================================================================= */
+/* ---- Liste (Variante 7) ---------------------------------------------------- */
+.tr4-rows { display: flex; flex-direction: column; min-width: 0; }
+.tr4-row { display: grid; align-items: center; gap: 14px; min-height: 50px; padding: 8px 14px; border-bottom: 1px solid var(--border-soft); font: 500 18px var(--font-ui); color: var(--text); }
+.tr4-row:nth-child(even) { background: rgba(var(--ink-rgb), 0.022); }
+.tr4-row:last-child { border-bottom: 0; }
+.tr4-row.click { cursor: pointer; }
+.tr4-row.click:hover { background: rgba(var(--ink-rgb), 0.05); }
+.tr4-row.tr4-head { min-height: 34px; padding-top: 4px; padding-bottom: 4px; background: transparent; font: 700 12.5px var(--font-ui); letter-spacing: .8px; text-transform: uppercase; color: var(--text-3); border-bottom: 1px solid var(--border); }
+.tr4-row.on { background: var(--pick-hl-bg) !important; color: var(--pick-on-ink);
+  --text: var(--pick-on-ink); --text-2: var(--pick-on-ink-2); --text-3: var(--pick-on-ink-3); --navy-mark: var(--pick-on-ink); --border: var(--navy-line-2); --icon-base: var(--pick-on-ink); }
+.tr4-cell { min-width: 0; }
+.tr4-r { display: block; text-align: right; }
+.tr4-dim { color: var(--text-3); }
+.tr4-note { font: 500 14.5px/1.45 var(--font-ui); color: var(--text-3); margin-top: 10px; }
+.tr4-sec { font: 700 13px var(--font-ui); letter-spacing: 1.1px; text-transform: uppercase; color: var(--text-3); margin: 14px 0 8px; }
+.tr4-inline { display: flex; align-items: center; gap: 16px; }
+.tr4-pl { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tr4-pl > span { min-width: 0; display: flex; flex-direction: column; }
+.tr4-pl b { font: 600 18px var(--font-ui); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr4-pl small { font: 500 14px var(--font-ui); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr4-st { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.tr4-big { font: 600 26px/1 var(--font-display); color: var(--text); }
+
+/* ---- Kästchen (monochrom Navy) --------------------------------------------- */
+.tr4-steps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; height: 14px; min-width: 0; width: 100%; }
+.tr4-steps i { border: 1px solid var(--border); border-radius: 2px; background: transparent; }
+.tr4-steps i.on { background: var(--navy-mark); border-color: var(--navy-mark); }
+.tr4-steps.tall { height: 22px; width: 160px; }
+.tr4-steps.short { width: 90px; }
+.pk-stage .tr4-steps i { border-color: var(--pk-line); }
+.pk-stage .tr4-steps i.on { background: var(--pk-ink); border-color: var(--pk-ink); }
+
+/* ---- Tage auf der Fotobühne ------------------------------------------------ */
+.tr4-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.tr4-day { border: 1px solid var(--pk-line); border-radius: 6px; background: var(--pk-tag); padding: 10px 10px 12px; display: flex; flex-direction: column; gap: 8px; color: var(--pk-ink); min-width: 0; text-align: left; font: inherit; cursor: pointer; }
+.tr4-day b { font: 600 20px var(--font-display); text-transform: uppercase; }
+.tr4-day b small { font: 500 13px var(--font-ui); opacity: .75; }
+.tr4-day-t, .tr4-day-m span { font: 500 13.5px/1.3 var(--font-ui); color: var(--pk-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr4-day-ico { display: flex; gap: 8px; }
+.tr4-day-m { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tr4-day.today { background: var(--pk-ink); color: var(--navy); border-color: var(--pk-ink); }
+.tr4-day.today .tr4-day-t, .tr4-day.today .tr4-day-m span { color: var(--navy); }
+.tr4-day.match { background: var(--navy); border-color: var(--navy); }
+.tr4-day:hover { border-color: var(--pk-ink); }
+
+/* ---- Phasen als Auswahl-Boxen ---------------------------------------------- */
+.tr4-picks { display: grid; gap: 12px; }
+.tr4-pick { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 6px; background: var(--paper-card); min-width: 0; text-align: left; font: inherit; color: var(--text); }
+.tr4-pick[onclick], button.tr4-pick { cursor: pointer; }
+.tr4-pick b { font: 600 22px/1.1 var(--font-display); text-transform: uppercase; letter-spacing: .3px; color: var(--text); }
+.tr4-pick span { font: 500 14.5px/1.35 var(--font-ui); color: var(--text-3); }
+.tr4-pick:hover:not(.on) { border-color: var(--navy-fg); }
+
+/* ---- Übersicht ------------------------------------------------------------- */
+.tr4-dash .pk-stage-in { gap: 18px; }
+.tr4-dash .pk-title { font-size: 44px; }
+.pk-actions .b3.b3-xl.tr4-ghost { background: var(--pk-tag); color: var(--pk-ink); border-color: var(--pk-line); min-width: 300px; }
+.pk-actions .b3.b3-xl.tr4-ghost:hover { border-color: var(--pk-ink); }
+
+/* ---- Reiter (Navy gefüllt) ------------------------------------------------- */
+.tr4-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tr4-tab { padding: 8px 16px; border: 1px solid var(--border); border-radius: 5px; font: 600 15px var(--font-ui); color: var(--text-2); background: var(--paper-card); white-space: nowrap; cursor: pointer; }
+.tr4-tab:hover:not(.on) { border-color: var(--navy-fg); color: var(--text); }
+.tr4-tab.on { background: var(--pick-on-bg); border-color: var(--pick-on-bg); color: var(--pick-on-ink); }
+.tr4-link { border: 0; background: none; padding: 0; font: 600 14px var(--font-ui); color: inherit; text-decoration: underline; cursor: pointer; }
+
+/* ---- Mannschaftstraining --------------------------------------------------- */
+.tr4-weekbox > .dbox-body { display: flex; flex-direction: column; gap: 12px; overflow: hidden !important; }
+.tr4-weekbar { display: flex; align-items: center; gap: 16px; flex: none; }
+.tr4-weeknote { flex: 1; min-width: 0; font: 500 14.5px var(--font-ui); display: flex; align-items: center; gap: 6px; }
+.tr4-tpl { width: 330px; flex: none; }
+.b3.tr4-clear { flex: none; }
+.tr4-week { flex: 1; min-height: 0; display: grid; grid-template-columns: 110px repeat(3, minmax(0, 1fr)) 120px; grid-template-rows: auto repeat(7, minmax(0, 1fr)); gap: 8px 10px; }
+.tr4-colh { align-self: end; font: 700 12.5px var(--font-ui); letter-spacing: .8px; text-transform: uppercase; color: var(--text-3); display: flex; align-items: center; gap: 4px; }
+.tr4-dh { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding-left: 4px; border-left: 3px solid transparent; }
+.tr4-dh b { font: 600 26px/1 var(--font-display); text-transform: uppercase; color: var(--text); }
+.tr4-dh small { font: 500 14.5px var(--font-ui); color: var(--text-3); }
+.tr4-dh.today b { color: var(--navy-fg); }
+.tr4-dh.today small { color: var(--navy-fg); font-weight: 700; }
+.tr4-slot { position: relative; display: flex; align-items: center; gap: 14px; padding: 8px 14px; min-height: 0; min-width: 0; border: 1px solid var(--border); border-radius: 6px; background: var(--paper-card); color: var(--navy-fg); cursor: pointer; user-select: none; }
+.tr4-slot:hover { border-color: var(--navy-fg); }
+.tr4-slot-t { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.tr4-slot-t b { font: 600 21px/1.1 var(--font-display); text-transform: uppercase; letter-spacing: .3px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr4-slot-t span { font: 500 14px var(--font-ui); color: var(--text-3); }
+.tr4-slot .tr4-k { position: absolute; right: 10px; bottom: 9px; width: 46px; height: 12px; }
+.tr4-slot.free { justify-content: center; border-style: dashed; color: var(--text-4); font: 500 15px var(--font-ui); }
+.tr4-slot.fixed { background: rgba(var(--ink-rgb), .03); cursor: default; }
+.tr4-slot.hover { border-color: var(--navy-fg); border-style: solid; box-shadow: inset 0 0 0 2px var(--navy-fg); }
+.tr4-slot.on { background: var(--pick-hl-bg); border-color: var(--pick-hl-bg); color: var(--pick-on-ink);
+  --text: var(--pick-on-ink); --text-3: var(--pick-on-ink-3); --text-4: var(--pick-on-ink-3); --navy-mark: var(--pick-on-ink); --border: var(--navy-line-2); }
+.tr4-slot.match { grid-column: span 3; background: var(--navy); border-color: var(--navy); color: var(--navy-ink); gap: 18px; cursor: default; }
+.tr4-slot.match b { font: 600 24px var(--font-display); text-transform: uppercase; letter-spacing: .3px; color: var(--navy-ink); }
+.tr4-slot.match > span { font: 500 15px var(--font-ui); color: var(--navy-ink-2); }
+.tr4-load { display: flex; align-items: center; gap: 10px; font: 600 14px var(--font-ui); color: var(--text-2); }
+.tr4-steps.tr4-vsteps { grid-auto-flow: row; grid-auto-rows: 1fr; width: 32px; height: 54px; flex: none; }
+.pk-stage .tr4-k.big { width: 90px; height: 22px; display: grid; margin-top: 12px; }
+
+/* rechte Spalte */
+.tr4-team .pk-stage-in { gap: 16px; }
+.tr4-team .pk-title { font-size: 44px; }
+.tr4-team .pk-actions .b3 { gap: 10px; }
+.tr4-choose > .dbox-body { display: flex; flex-direction: column; gap: 10px; }
+.tr4-lead { font: 500 14.5px var(--font-ui); }
+.tr4-palette { flex: 1; min-height: 0; overflow: auto; }
+.tr4-figs { display: flex; margin-bottom: 8px; }
+.tr4-figs > div { display: flex; flex-direction: column; gap: 6px; padding: 0 24px; border-left: 1px solid var(--border); }
+.tr4-figs > div:first-child { padding-left: 0; border-left: 0; }
+.tr4-figs span { font: 700 12.5px var(--font-ui); letter-spacing: .9px; text-transform: uppercase; color: var(--text-3); }
+.tr4-figs b { font: 600 38px/1 var(--font-display); color: var(--text); }
+.tr4-infobox > .dbox-body { overflow: auto; }
+.tr4-slot > svg, .tr4-day-ico svg, .tr4-team .pk-actions svg { flex: none; }
+.tr4-steps.tr4-vsteps { display: flex; flex-direction: column-reverse; gap: 4px; }
+.tr4-vsteps i { flex: 1; order: 0 !important; }
+.tr4-slot svg.game-icon, .tr4-day svg.game-icon, .tr4-team .pk-actions svg.game-icon { width: auto; height: auto; }
+.tr4-palette { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 76px; gap: 8px; align-content: start; }
+.tr4-tile { text-align: left; font: inherit; }
+.tr4-tile.fixed { opacity: .6; }
+
+/* ---- Individuelle Spieler -------------------------------------------------- */
+.tr4-ptable > .dbox-body { display: flex; flex-direction: column; gap: 10px; overflow: hidden !important; }
+.tr4-filter { flex: none; }
+.tr4-scroll { flex: 1; min-height: 0; overflow: auto; }
+.tr4-ptable .tr4-row { min-height: 46px; padding-top: 5px; padding-bottom: 5px; }
+.tr4-ptable .tr4-head { position: sticky; top: 0; z-index: 1; background: var(--paper-card); }
+.tr4-fbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 140px; height: 34px; border: 1px solid var(--border); border-radius: 5px; background: var(--paper-card); font: 600 14.5px var(--font-ui); color: var(--text); cursor: pointer; }
+.tr4-fbtn:hover:not(:disabled) { border-color: var(--navy-fg); }
+.tr4-fbtn:disabled { opacity: .45; cursor: default; }
+.tr4-fbtn.on { background: var(--pick-on-bg); border-color: var(--pick-on-bg); color: var(--pick-on-ink); }
+.tr4-row.on .tr4-fbtn { background: var(--pk-ink); color: var(--navy); border-color: var(--pk-ink); }
+.tr4-row.on .tr4-fbtn.on { background: transparent; color: var(--pick-on-ink); border-color: var(--navy-line-2); }
+.tr4-fbtn svg.game-icon { width: auto; height: auto; }
+.tr4-sel { width: 100%; }
+.tr4-row.on .sel3.tr4-sel { background: transparent; border-color: var(--navy-line-2); color: var(--pick-on-ink); }
+.tr4-row.on .sel3.tr4-sel .sel3-val, .tr4-row.on .sel3.tr4-sel .sel3-chev { color: var(--pick-on-ink); }
+.tr4-pstage { display: flex; align-items: flex-end; gap: 24px; }
+.tr4-pface { flex: none; cursor: pointer; border-radius: 6px; overflow: hidden; box-shadow: var(--pk-shadow); }
+.tr4-pstage-t { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.tr4-players .pk-title { font-size: 46px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr4-players .pk-stage-in { gap: 16px; }
+.tr4-pick-row { flex-direction: row; align-items: center; gap: 12px; }
+.tr4-pick-t { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.tr4-pick-row .tr4-k { width: 60px; height: 13px; flex: none; }
+.tr4-pick.on .tr4-steps i { border-color: var(--navy-line-2); }
+.tr4-pick.on .tr4-steps i.on { background: var(--pick-on-ink); border-color: var(--pick-on-ink); }
+.tr4-pick:disabled { opacity: .55; cursor: default; }
+.tr4-btnrow { display: flex; gap: 12px; margin-top: 14px; }
+.tr4-btnrow .b3-xl { gap: 10px; min-width: 240px; }
+.tr4-btnrow svg.game-icon { width: auto; height: auto; flex: none; }
+
+/* ---- Jugendspieler --------------------------------------------------------- */
+/* Links oben „Im Profitraining“, links unten Wirkung, rechts die Kandidaten (2 Spalten, 2 Zeilen). */
+.tr4-ycands > .dbox-body { display: flex; flex-direction: column; overflow: hidden !important; }
+.tr4-youth .tr4-head { position: sticky; top: 0; z-index: 1; background: var(--paper-card); }
+.tr4-plbtn { border: 0; background: none; padding: 0; font: inherit; text-align: left; cursor: pointer; }
+.tr4-gap8 { gap: 8px; }
+.tr4-fbtn.wide { width: 160px; }
+.tr4-emptyslot { margin-top: 14px; padding: 30px 16px; border: 1px dashed var(--border); border-radius: 6px; text-align: center; font: 500 15px var(--font-ui); color: var(--text-3); }
+.tr4-neg { color: var(--neg); }
+.tr4-youth .pk-stage-in { gap: 14px; }
+.tr4-youth .pk-title { font-size: 44px; }
+.tr4-inline.tr4-gap8 { white-space: nowrap; }
+.tr4-ell { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: 16px; }
+.tr4-focus { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; margin-top: 12px; }
+.tr4-focus .tr4-sec { margin: 0; display: flex; align-items: center; gap: 4px; }
+/* Belastung je Tag farbig (Wunsch Pascal 13.12.2026) */
+.tr4-vsteps.ld1 i.on { background: var(--load-low); border-color: var(--load-low); }
+.tr4-vsteps.ld2 i.on { background: var(--load-mid); border-color: var(--load-mid); }
+.tr4-vsteps.ld3 i.on { background: var(--load-high); border-color: var(--load-high); }
+/* Auswahlfeld in der gewählten (Navy-)Zeile: auch beim Hover lesbar */
+.tr4-row.on button.sel3.tr4-sel:hover:not(:disabled), .tr4-row.on .sel3.tr4-sel:hover { background: transparent; border-color: var(--pick-on-ink-3); color: var(--pick-on-ink); }
+.tr4-infobox .tr4-rows .tr4-row { min-height: 40px; padding-top: 4px; padding-bottom: 4px; }
+/* Trainingsziel: Reiter Position (gedrehtes Spielfeld der Aufstellung) / Fähigkeit (Wunsch Pascal 13.12.2026) */
+.tz-box > .dbox-body { display: flex; flex-direction: column; min-height: 0; }
+.tz-body { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; }
+.tz-tabs { align-items: center; flex-wrap: nowrap; }
+.tz-cur { margin-left: auto; font: 500 14.5px var(--font-ui); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tz-cur b { color: var(--hl-fg); font-weight: 600; }
+.tz-k.tr4-steps { width: 40px; height: 8px; gap: 2px; }
+.tz-pitch .tz-chip.on { box-shadow: 0 0 0 2px var(--hl-ink); }
+.tz-chip { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; min-width: 50px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 5px; background: var(--paper-card); cursor: pointer; font: inherit; }
+.tz-chip b { font: 600 17px/1 var(--font-display); color: var(--text); }
+.tz-chip:hover:not(:disabled):not(.on) { border-color: var(--navy-fg); }
+.tz-chip.nat:not(.on) { border-color: var(--navy-fg); }
+.tz-chip.on, .tz-sk.on { background: var(--hl); border-color: var(--hl); }
+.tz-chip.on b, .tz-sk.on span, .tz-sk.on b { color: var(--hl-ink); }
+.tz-chip.on .tr4-steps i { border-color: var(--pick-on-ink-3); }
+.tz-chip.on .tr4-steps i.on { background: var(--pick-on-ink); border-color: var(--pick-on-ink); }
+.tz-pitchrow { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 14px; flex: 1; min-height: 0; }
+.tz-gk { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-right: 14px; border-right: 1px solid var(--border); }
+.tz-gk .tr4-sec { margin-top: 0; }
+.tz-pitch { --lu-grass-a: var(--pitch-grass-a); --lu-grass-b: var(--pitch-grass-b); --lu-line: var(--pitch-line);
+  position: relative; container-type: size; min-height: 0; aspect-ratio: 2; max-height: 100%; border-radius: 6px; overflow: hidden; background: var(--pitch-grass-b); }
+.tz-rot { position: absolute; left: 50%; top: 50%; width: 100cqh; height: 100cqw; transform: translate(-50%, -50%) rotate(90deg); }
+.tz-rot .lu-pitch-svg { width: 100%; height: 100%; display: block; }
+.tz-at { position: absolute; transform: translate(-50%, -50%); }
+.tz-skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; flex: 1; min-height: 0; overflow: auto; align-content: start; }
+.tz-skills .tr4-sec { display: block; margin: 0 0 6px; }
+.tz-sk { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 5px 8px; border: 1px solid transparent; border-bottom-color: var(--border-soft); border-radius: 4px; background: transparent; font: 500 15px var(--font-ui); color: var(--text); cursor: pointer; }
+.tz-sk b { font-weight: 600; }
+.tz-sk:hover:not(.on) { border-color: var(--border); }
+.tz-info { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 0; }
+.tz-info b { color: var(--text); }
+.tz-chip.pick:not(.on), .tz-chip.pick:hover:not(.on), .tz-sk.pick:not(.on), .tz-sk.pick:hover:not(.on) { border: 2px dashed var(--navy-fg); background: var(--paper-card); }
+.tz-btns .b3-xl { min-width: 0; flex: 1; }

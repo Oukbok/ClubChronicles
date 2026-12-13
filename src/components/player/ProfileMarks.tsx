@@ -6,6 +6,7 @@
 // Zeigen/Fokus/Tippen sofort eine Erklärung (useFloatTip). Ersetzt die früheren Etiketten
 // „Jugend“/„Transferliste“/„Leihe“/„Leihliste“ in der Vereinszeile. CSS `.pmk*` in 28-profile2.css.
 // =============================================================================
+import { t, tr } from '../../i18n';
 import type { ReactNode } from 'react';
 import type { Club, Player } from '../../types';
 import { YOUTH_AGE_CLASS_LABEL, youthAgeClass } from '../../types';
@@ -58,7 +59,7 @@ export function profileMarks(p: Player, club: Club | undefined, g: Game | undefi
     const last = p.intl?.last ? Number(String(p.intl.last).slice(0, 4)) : NaN;
     const former = Number.isFinite(year) && Number.isFinite(last) && year - last >= 3;
     out.push({ key: 'intl', icon: 'international', tone: 'neutral', title: former ? 'Ehemaliger Nationalspieler' : 'Nationalspieler',
-      text: `${caps} ${caps === 1 ? 'Länderspiel' : 'Länderspiele'}, ${p.intl?.goals ?? 0} ${p.intl?.goals === 1 ? 'Tor' : 'Tore'}${p.intl?.last ? ` · zuletzt ${p.intl.last}` : ''}.` });
+      text: `${t(caps === 1 ? '{0} Länderspiel' : '{0} Länderspiele', caps)}, ${t(p.intl?.goals === 1 ? '{0} Tor' : '{0} Tore', p.intl?.goals ?? 0)}${p.intl?.last ? ` · ${t('zuletzt {0}', p.intl.last)}` : ''}.` });
   }
 
   if (p.injury) {

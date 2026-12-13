@@ -80,7 +80,7 @@ export function genDef(salt: string, year: number, n: number, century = false): 
   const types = TYPES[pos] ?? ['antreiber'];
   const foot = pos === 'LV' || pos === 'LA' || pos === 'LM' ? (r() < 0.8 ? 'left' : 'right') : r() < 0.2 ? 'left' : r() < 0.06 ? 'both' : 'right';
   const d: LegendDef = {
-    id, firstName: nf.firstName, lastName: nf.lastName, birth, country, face: nf.face, pos, foot, type: types[Math.floor(r() * types.length)],
+    id, firstName: nf.civil?.firstName ?? nf.firstName, lastName: nf.civil?.lastName ?? nf.lastName, nickname: nf.nickname ?? '-', birth, country, face: nf.face, pos, foot, type: types[Math.floor(r() * types.length)],
     // Datensatz-Skala nur zur Einordnung (Editor/Bericht); gerechnet wird mit `gamePot`.
     potential: gameToDataPot(Math.min(pot, 95)), gamePot: pot,
     height: pos === 'TW' ? roll(r, 184, 197) : pos === 'IV' ? roll(r, 180, 194) : roll(r, 168, 190),
@@ -159,7 +159,7 @@ export function replaceDef(salt: string, orig: LegendDef): LegendDef {
   const pot = legendGamePot(orig);
   const types = TYPES[orig.pos] ?? [orig.type];
   const d: LegendDef = {
-    ...base, id, firstName: nf.firstName, lastName: nf.lastName, face: nf.face, country: orig.country,
+    ...base, id, firstName: nf.civil?.firstName ?? nf.firstName, lastName: nf.civil?.lastName ?? nf.lastName, nickname: nf.nickname ?? '-', face: nf.face, country: orig.country,
     birth: `${born}${base.birth.slice(4)}`, pos: orig.pos, pos2: orig.pos2, foot: orig.foot,
     type: types[Math.floor(r() * types.length)], potential: orig.potential, gamePot: pot, stars: orig.stars ?? starsOf(orig),
     height: orig.height ?? base.height, maturity: orig.maturity, longevity: orig.longevity,

@@ -1,0 +1,116 @@
+// Testseite für tests/stadium3d-shots.mjs: zeigt Beispielstadien in der 3D-Ansicht (ohne Spiel).
+import type { BlockId, RoofType, SeatType, StadiumBlock } from '../src/types';
+import { StadiumViewer, stadiumStill } from '../src/stadium3d/viewer';
+
+type T = [SeatType, number][];
+const IDS: Record<string, BlockId[]> = {
+  main: ['main_n', 'main_m', 'main_s'], opp: ['opp_n', 'opp_m', 'opp_s'], north: ['north_w', 'north_e'], south: ['south_w', 'south_e'],
+  curve: ['curve_nw', 'curve_ne', 'curve_sw', 'curve_se'],
+};
+function make(parts: Record<string, [T, RoofType, number?]>): StadiumBlock[] {
+  return Object.entries(parts).flatMap(([k, [tiers, roof, lounges]]) => IDS[k].map((id) => ({
+    id, tiers: tiers.map(([seat, rows]) => ({ seat, rows })), roof, vip: false, lounges: lounges ?? 0,
+  })));
+}
+export const SAMPLES: Record<string, { blocks: StadiumBlock[]; track?: boolean; primary: string }> = {
+  // Dorfplatz: nur eine kleine Haupttribüne
+  small: { primary: '#1f5fa8', blocks: make({ main: [[['bank', 8]], 'partial'], opp: [[], 'none'], north: [[], 'none'], south: [[], 'none'], curve: [[], 'none'] }) },
+  // 1975: Stehränge, Haupttribüne mit Sitzen und Dach, offene Ecken niedrig
+  bowl: { primary: '#2e7d4f', blocks: make({ main: [[['bank', 26], ['bank', 16]], 'partial'], opp: [[['steh', 26]], 'none'], north: [[['steh', 26]], 'none'], south: [[['steh', 26]], 'none'], curve: [[['steh', 26]], 'none'] }) },
+  // 1995: zwei Ränge, Ecken offen, Dächer
+  boxes: { primary: '#c0392b', blocks: make({ main: [[['schale', 26], ['schale', 26]], 'full', 6], opp: [[['schale', 26], ['schale', 16]], 'full'], north: [[['steh', 26]], 'partial'], south: [[['schale', 26]], 'partial'], curve: [[], 'none'] }) },
+  // Große Arena: drei Ränge rundum, Logenband, volles Dach
+  arena: { primary: '#d4a017', blocks: make({ main: [[['schale', 36], ['business', 16], ['schale', 36]], 'full', 10], opp: [[['schale', 36], ['schale', 26], ['schale', 36]], 'full', 4], north: [[['schale', 36], ['schale', 26], ['schale', 26]], 'full'], south: [[['steh', 36], ['schale', 26], ['schale', 26]], 'full'], curve: [[['schale', 36], ['schale', 26], ['schale', 26]], 'full'] }) },
+  // Mit Laufbahn
+  track: { primary: '#5b3fa0', track: true, blocks: make({ main: [[['schale', 26], ['schale', 16]], 'full'], opp: [[['schale', 26]], 'partial'], north: [[['steh', 16]], 'none'], south: [[['steh', 16]], 'none'], curve: [[['steh', 16]], 'none'] }) },
+};
+// Umfeld: je Beispiel andere Ausbaustufen (0 = leerer Bauplatz)
+const VENUES = ['tickets', 'catering', 'merchandising', 'megastore', 'parking', 'transit', 'hospitality', 'vereinsheim', 'fanZone', 'museum'];
+const venuesOf = (lv: number) => VENUES.map((key, i) => ({ key, max: 4, level: key === 'tickets' ? 1 : Math.max(0, Math.min(4, lv + ((i * 7) % 3) - 1)) }));
+const LEVEL: Record<string, number> = { small: 0, bowl: 1, boxes: 2, arena: 4, track: 2 };
+// Ausstattung je Beispiel: von der Handtafel bis zum Videowürfel
+const EQUIP: Record<string, object> = {
+  small: { board: 'hand', spots: ['north'], ads: 'holz', floodlight: 0 },
+  bowl: { board: 'elektro', spots: ['north', 'sw'], ads: 'holz', floodlight: 2 },
+  boxes: { board: 'video', spots: ['ne', 'south'], ads: 'prisma', floodlight: 3 },
+  arena: { board: 'cube', spots: ['center'], ads: 'led', floodlight: 4 },
+  track: { board: 'led', spots: ['north'], ads: 'druck', floodlight: 3 },
+};
+const w = window as unknown as Record<string, unknown>;
+let viewer: StadiumViewer | null = null;
+w.show = (name: string, az?: number, el?: number, zoom?: number) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990, ao: true });
+  if (az != null) viewer.az = az;
+  if (el != null) viewer.el = el;
+  if (zoom != null) viewer.zoom = zoom;
+  viewer.resize();
+  viewer.set({ ...SAMPLES[name], venues: venuesOf(LEVEL[name]), equipment: EQUIP[name] });
+  // Hervorhebungen wie im Spiel: Auswahl einer ganzen Tribüne, geplante Blöcke, ein Block im Bau
+  viewer.setMarks(name === 'boxes' ? { selected: 'opp_m', group: ['opp_n', 'opp_m', 'opp_s'], ghost: ['curve_nw', 'curve_sw'], building: ['north_w', 'north_e'], venue: 'merchandising' } : {});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
+// Stilblatt: dasselbe Stadion in einer Stillinie und Epoche (z. B. „C3“); die Größe wächst mit der Epoche
+const STYLE_BASE = ['bowl', 'boxes', 'boxes', 'arena', 'arena'];
+w.showStyle = (key: string, az = 0.6, el = 0.5, zoom = 2.3) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990, ao: true });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom;
+  viewer.resize();
+  const ep = Number(key[1]), base = SAMPLES[STYLE_BASE[ep]];
+  const blocks = base.blocks.map((b) => (ep === 0 && b.tiers.length ? { ...b, roof: b.id.startsWith('main') ? 'full' as const : b.id.startsWith('opp') ? 'partial' as const : 'none' as const } : ep === 2 && !b.tiers.length ? { ...b, tiers: [{ seat: 'schale' as const, rows: 26 }], roof: 'full' as const } : ep === 2 ? { ...b, roof: 'full' as const } : b));
+  viewer.set({ blocks, primary: base.primary, styles: Object.fromEntries(blocks.map((b) => [b.id, key])), equipment: { ads: (['holz', 'druck', 'prisma', 'led', 'led'] as const)[ep], floodlight: 2 } });
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
+// Spieltag: Zuschauer nach Auslastung, Fankurve Nord, Gästeblock Südost; night = Abendspiel
+w.showCrowd = (rate: number, night: boolean, sample = 'boxes', az = 0.6, el = 0.5, zoom = 2.2) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990, ao: true });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom;
+  viewer.resize();
+  const base = SAMPLES[sample];
+  viewer.setNight(night);
+  viewer.set({ blocks: base.blocks, primary: base.primary, styles: Object.fromEntries(base.blocks.map((b) => [b.id, 'C2'])), equipment: { ads: 'prisma', floodlight: 2, board: 'elektro', spots: ['north'] },
+    crowd: { rate, home: base.primary, alt: '#f1f1ec', fanBlocks: ['north_w', 'north_e'], awayBlocks: ['curve_se'], away: '#2f6fb5' } });
+  viewer.setMarks({});
+  viewer.still();
+  const n = viewer.crowdCount;
+  return n;
+};
+w.showLand = (plots: number, az = 0.5, el = 0.75, zoom = 3.6) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990, ao: true });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom;
+  viewer.resize();
+  const base = SAMPLES.track;
+  viewer.set({ blocks: base.blocks, primary: base.primary, track: true, land: plots });
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
+w.dayAgain = () => { viewer?.setNight(false); };
+// Baustellen: Gerüst an der Gegengerade, Nordseite abgeräumt und im Rohbau (Fortschritt 0–1)
+w.showSite = (progress: number, az = 2.3, el = 0.55, zoom = 2.4) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990, ao: true });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom;
+  viewer.resize();
+  const base = SAMPLES.boxes;
+  const by = (id: string) => base.blocks.find((b) => b.id === id)!;
+  const grow = (id: string) => ({ ...by(id), tiers: [{ seat: 'schale' as const, rows: 26 }, { seat: 'schale' as const, rows: 26 }], roof: 'full' as const });
+  const sites = Object.fromEntries([
+    ...['opp_n', 'opp_m', 'opp_s'].map((id) => [id, { kind: 'scaffold', progress, target: by(id) }]),
+    ...['north_w', 'north_e', 'curve_nw', 'curve_ne'].map((id) => [id, { kind: 'rising', progress, target: grow(id) }]),
+  ]);
+  viewer.set({ blocks: base.blocks, primary: base.primary, sites: sites as never, styles: Object.fromEntries(base.blocks.map((b) => [b.id, 'C1'])), equipment: { ads: 'druck' } });
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
+w.screenOf = (t: { block?: string; venue?: string }) => viewer?.screenOf(t as never) ?? null;
+w.pick = (x: number, y: number) => viewer?.pick(x, y) ?? null;
+w.still = (name: string) => stadiumStill(SAMPLES[name], 640, 360).length;
+w.ready = true;

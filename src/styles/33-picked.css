@@ -7,12 +7,12 @@
    ============================================================================= */
 :is(
   .pl8-pick.on, .pl8-opp.on, .pl8-goal.on, .pl8-dc.on, .pl8-plan > .on,
-  .club-pick.sel, .toggle.on, .pp-posbtn.on, .pp-preset.on, .cp-focus-b.on,
+  .club-pick.sel, .pp-posbtn.on, .pp-preset.on, .cp-focus-b.on,
   .pv-choice.on, .pv-skill.on, .ptk-topic.on, .tp-tile.sel, .tr3-tpl.on,
-  .lp-reform.on, button.lp-reform.on, .sp3-scard.on, .sp3-tile.on, .sp3-orow.on
+  .lp-reform.on, button.lp-reform.on, .sp3-scard.on, .sp3-tile.on, .sp3-orow.on, .tr4-pick.on
 ) {
-  background: var(--pick-on-bg) !important;
-  border-color: var(--pick-on-bg) !important;
+  background: var(--pick-hl-bg) !important;
+  border-color: var(--pick-hl-bg) !important;
   box-shadow: none !important;
   color: var(--pick-on-ink) !important;
   border-radius: var(--r-s);
@@ -23,8 +23,10 @@
   --icon-base: var(--pick-on-ink);
 }
 :is(.pl8-pick.on, .pl8-opp.on, .pl8-goal.on, .pl8-dc.on, .pl8-plan > .on, .sp3-scard.on, .sp3-tile.on, .sp3-orow.on):hover:not(:disabled) {
-  background: var(--pick-on-hover) !important;
+  background: var(--pick-hl-hover) !important;
 }
 /* Listen mit Trennlinie: neben der gefüllten Zeile keine Linie */
 .pl8-pick.on, .pl8-pick.on + .pl8-pick, .pl8-plan > .on, .pl8-plan > .on + button { border-top-color: transparent !important; }
 .pl8-pick.on em { color: var(--pick-on-ink) !important; }
+/* Schalter (.toggle) sind Knöpfe: bleiben Navy (Regel Pascal 13.12.2026: Lila nur für Auswahl/Infos, nie Knöpfe) */
+.toggle.on { background: var(--pick-on-bg) !important; border-color: var(--pick-on-bg) !important; }

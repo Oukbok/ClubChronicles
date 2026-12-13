@@ -1,0 +1,84 @@
+// Bilder der 3D-Ansicht des Stadions (src/stadium3d) ohne Spiel: Beispielstadien aus mehreren Blickwinkeln.
+// Prüft, dass WebGL startet, kein JS-Fehler fällt, das Bild nicht leer ist und das Standbild entsteht.
+//   node tests/stadium3d-shots.mjs [ausgabeordner] [nur-dieses-beispiel]
+import * as esbuild from 'esbuild';
+import { createServer } from 'node:http';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { chromium } from 'playwright';
+
+const outDir = process.argv[2] || 'test-output/stadium3d';
+const only = process.argv[3];
+await mkdir(outDir, { recursive: true });
+await esbuild.build({ entryPoints: ['tests/stadium3d-page.ts'], bundle: true, format: 'esm', outfile: `${outDir}/page.js`, logLevel: 'error' });
+await writeFile(`${outDir}/index.html`, '<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%}canvas{width:100vw;height:100vh;display:block}</style><canvas id="cv"></canvas><script type="module" src="page.js"></script>');
+const server = createServer(async (req, res) => {
+  const path = new URL(req.url, 'http://x').pathname;
+  try { res.writeHead(200, { 'Content-Type': path.endsWith('.js') ? 'text/javascript' : 'text/html' }).end(await readFile(`${outDir}${path === '/' ? '/index.html' : path}`)); }
+  catch { res.writeHead(404).end(); }
+}).listen(0);
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+await page.goto(`http://127.0.0.1:${server.address().port}/`);
+await page.waitForFunction(() => window.ready, null, { timeout: 15000 }).catch(() => errors.push('Testseite startet nicht'));
+const VIEWS = [['a', 0.5, 0.62, 2.5], ['b', 2.4, 0.35, 1.9], ['c', -1.2, 1.1, 2.2]];
+for (const name of ['small', 'bowl', 'boxes', 'arena', 'track']) {
+  if (only && only !== name) continue;
+  for (const [tag, az, el, zoom] of VIEWS) {
+    const t0 = Date.now();
+    const frames = await page.evaluate(([n, a, e, z]) => window.show(n, a, e, z), [name, az, el, zoom]).catch((e) => { errors.push(`${name}: ${e.message}`); return 0; });
+    if (!frames) errors.push(`${name}/${tag}: kein Bild gezeichnet`);
+    const png = await page.screenshot({ path: `${outDir}/${name}_${tag}.png` });
+    if (png.length < 40000) errors.push(`${name}/${tag}: Bild wirkt leer (${png.length} Bytes)`);
+    console.log(`${name}_${tag}.png  ${Date.now() - t0} ms`);
+  }
+}
+// Stile: alle 25 Ausprägungen (fünf Linien, fünf Epochen) müssen sich zeichnen lassen
+for (const line of 'ABCDE') for (let ep = 0; ep < 5; ep++) {
+  const key = line + ep;
+  if (only && only !== 'styles' && only !== key) continue;
+  const frames = await page.evaluate((k) => window.showStyle(k), key).catch((e) => { errors.push(`Stil ${key}: ${e.message}`); return 0; });
+  if (!frames) errors.push(`Stil ${key}: kein Bild gezeichnet`);
+  const png = await page.screenshot({ path: `${outDir}/style_${key}.png` });
+  if (png.length < 40000) errors.push(`Stil ${key}: Bild wirkt leer`);
+}
+// Spieltag: halb voll am Tag, voll am Abend, großes Stadion am Abend
+for (const [tag, rate, night, sample] of [['tag', 0.5, false, 'boxes'], ['abend', 0.95, true, 'boxes'], ['gross', 0.9, true, 'arena']]) {
+  if (only && only !== 'crowd') continue;
+  const n = await page.evaluate(([r, nt, s]) => window.showCrowd(r, nt, s), [rate, night, sample]).catch((e) => { errors.push(`Spieltag: ${e.message}`); return 0; });
+  if (!n) errors.push(`Spieltag ${tag}: keine Zuschauer`);
+  await page.screenshot({ path: `${outDir}/crowd_${tag}.png` });
+}
+await page.evaluate(() => window.dayAgain());
+// Grundstück: Grenze ohne Zukauf, mit vier und mit zwölf Grundstücken
+for (const n of [0, 4, 12]) {
+  if (only && only !== 'land') continue;
+  if (!(await page.evaluate((x) => window.showLand(x), n).catch((e) => { errors.push(`Grundstück: ${e.message}`); return 0; }))) errors.push('Grundstück: kein Bild');
+  await page.screenshot({ path: `${outDir}/land_${n}.png` });
+}
+// Baustellen in drei Bauständen
+for (const [tag, p] of [['a', 0.1], ['b', 0.5], ['c', 0.9]]) {
+  if (only && only !== 'sites') continue;
+  const frames = await page.evaluate((x) => window.showSite(x), p).catch((e) => { errors.push(`Baustelle: ${e.message}`); return 0; });
+  if (!frames) errors.push('Baustelle: kein Bild gezeichnet');
+  await page.screenshot({ path: `${outDir}/site_${tag}.png` });
+}
+// Anklicken: Jeder Block und jeder Platz hat einen sichtbaren Punkt, an dem er getroffen wird (auch leere Bauplätze)
+if (!only) {
+  await page.evaluate(() => window.show('boxes', 0.5, 0.75, 2.6));
+  for (const t of [{ block: 'main_m' }, { block: 'opp_s' }, { block: 'north_e' }, { block: 'curve_se' }, { venue: 'parking' }, { venue: 'catering' }, { venue: 'museum' }]) {
+    const p = await page.evaluate((x) => window.screenOf(x), t);
+    if (!p) { errors.push(`Nicht anklickbar: ${JSON.stringify(t)}`); continue; }
+    const hit = await page.evaluate(([x, y]) => window.pick(x, y), [p.x, p.y]);
+    if (JSON.stringify(hit) !== JSON.stringify(t)) errors.push(`Klick auf ${JSON.stringify(t)} trifft ${JSON.stringify(hit)}`);
+  }
+}
+if (!only) {
+  const len = await page.evaluate(() => window.still('boxes')).catch((e) => { errors.push(`Standbild: ${e.message}`); return 0; });
+  if (len < 20000) errors.push(`Standbild zu klein (${len} Zeichen)`);
+}
+console.log(errors.length ? 'FEHLER:\n' + errors.join('\n') : 'ok, keine JS-Fehler');
+await browser.close(); server.close();
+process.exit(errors.length ? 1 : 0);

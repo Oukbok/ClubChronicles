@@ -104,7 +104,7 @@ export const TRAINING_BLOCKS: TrainingBlock[] = [
     category: 'technique',
     intensity: 'medium',
     load: 3,
-    attributes: { technique: 1.0, firstTouch: 1.0, dribbling: 0.6 },
+    attributes: { technique: 1.0, firstTouch: 1.0, ballControl: 0.8, dribbling: 0.6 },
     description: 'Ballführung und Annahme unter Druck.',
   },
   {
@@ -114,7 +114,7 @@ export const TRAINING_BLOCKS: TrainingBlock[] = [
     category: 'technique',
     intensity: 'medium',
     load: 3,
-    attributes: { dribbling: 1.0, firstTouch: 0.4, flair: 0.5, agility: 0.3 },
+    attributes: { dribbling: 1.0, ballControl: 0.6, firstTouch: 0.4, flair: 0.5, agility: 0.3 },
     description: 'Eins-gegen-eins, Finten und enge Ballführung.',
   },
   {
@@ -154,7 +154,8 @@ export const TRAINING_BLOCKS: TrainingBlock[] = [
     category: 'heading',
     intensity: 'medium',
     load: 3.5,
-    attributes: { heading: 1.0, jumping: 0.7, aggression: 0.3 },
+    // Kopfball zählt in der Wochenwirkung halb Offensive, halb Defensive (engine/trainingPlan.ts AREA_SHARE).
+    attributes: { heading: 1.0, jumping: 0.4, marking: 0.25, offTheBall: 0.25 },
     description: 'Kopfbälle in Offensive und Defensive, Timing der Sprünge.',
   },
   {
@@ -174,7 +175,7 @@ export const TRAINING_BLOCKS: TrainingBlock[] = [
     category: 'tactics',
     intensity: 'low',
     load: 2,
-    attributes: { positioning: 0.9, decisions: 0.8, concentration: 0.6, teamwork: 0.6, vision: 0.3 },
+    attributes: { positioning: 0.8, offTheBall: 0.4, decisions: 0.8, teamwork: 0.7, concentration: 0.5 },
     description: 'Verschieben im Verbund, Laufwege und Entscheidungsfindung.',
   },
   {
@@ -260,7 +261,7 @@ export const TRAINING_BLOCKS: TrainingBlock[] = [
     category: 'tactics',
     intensity: 'high',
     load: 5,
-    attributes: { workRate: 0.8, teamwork: 0.7, positioning: 0.5, stamina: 0.4, decisions: 0.4 },
+    attributes: { workRate: 0.7, teamwork: 0.5, interceptions: 0.4, tackling: 0.2, positioning: 0.3, stamina: 0.3, offTheBall: 0.2, decisions: 0.2 },
     description: 'Gemeinsames Anlaufen, Ballgewinn und schnelles Umschalten in die Spitze.',
   },
   {
@@ -284,7 +285,7 @@ export const TRAINING_BLOCKS: TrainingBlock[] = [
     category: 'athletics',
     intensity: 'medium',
     load: 3.5,
-    attributes: { strength: 0.6, balance: 0.7, agility: 0.5, acceleration: 0.4, stamina: 0.3 },
+    attributes: { strength: 0.6, balance: 0.7, jumping: 0.4, agility: 0.3, acceleration: 0.2, stamina: 0.3 },
     description: 'Rumpf, Stabilität und Sprungkraft – beugt Verletzungen vor.',
   },
 ];

@@ -20,7 +20,7 @@ const MAIN = 17.6;
 /** Nicht anheben: dichte Raster mit fest berechneter Zeilenhöhe (Fähigkeiten im Spielerprofil,
  *  `--sk-lh` passt die Zeilen in die feste Box) – größer überlappen die Zeilen. Dazu SVG-Text im
  *  Taktikfeld (`.shp-*`, Größen in viewBox-Einheiten: das Feld wächst als Ganzes mit). */
-const NO_LIFT = /\.pp2-s(row|val)\b|\.pp-attr-lbl\b|\.shp-(pos|name|cap)\b/;
+const NO_LIFT = /\.pp2-s(row|val)\b|\.pp-attr-lbl\b|\.shp-(pos|name|cap)\b|\.cov\b/;
 /** Ganz auf die Lesegrenze statt +4 px: Regeln, die Positionsetiketten treffen (`.pos-badge`, auch
  *  kompakt und an besonderen Stellen) – sie tragen Information und standen sonst bei ≈ 9 px
  *  Bildschirmgröße. Breite/Höhe wachsen über `[data-fs]` mit (29-look.css, 28-dash2.css). */

@@ -116,7 +116,9 @@ export class Speaker {
 /** Leerzeichen, doppelte Satzzeichen und Großschreibung am Satzanfang aufräumen. */
 export function tidy(s: string): string {
   let t = s.replace(/\s+/g, ' ').replace(/\s+([,.!?:;])/g, '$1').replace(/([.!?])\1+/g, '$1').replace(/,\./g, '.').trim();
-  // Nach Ordnungszahlen („der Tabellen-5. empfängt“) keine Großschreibung.
-  t = t.replace(/(^|(?:(?<!\d)\.|[!?])\s+)([a-zäöü])/g, (_m, a: string, b: string) => a + b.toUpperCase());
+  // Nach Ordnungszahlen („der Tabellen-5. empfängt“) keine Großschreibung; \p{Ll} auch für é, á, ç …
+  t = t.replace(/(^|(?:(?<!\d)\.|[!?])\s+)(\p{Ll})/gu, (_m, a: string, b: string) => a + b.toUpperCase());
+  // Französisch: schmales geschütztes Leerzeichen vor ; ! ?, geschütztes vor : (nicht in Uhrzeit/Spielstand).
+  if (getLang() === 'fr') t = t.replace(/([^\s;!?:(«])([;!?]+)/g, '$1\u202f$2').replace(/([^\s;!?:\d(«])(:)(?!\d)/g, '$1\u00a0$2');
   return t;
 }

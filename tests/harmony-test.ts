@@ -11,7 +11,7 @@ import { MatchSim } from '../src/engine/match/sim';
 import { FORMATIONS, getFormation } from '../src/data/formations';
 import { lineupLinks, neighborsOf } from '../src/engine/lineupLinks';
 import {
-  GRADE_LABEL, addPairMinutes, dayNo, emptyHarmony, gradeOf, harmonyOf, linkBoost, pairTuple, playSaturation, playerBoosts, pruneHarmony, validHarmony,
+  GRADE_LABEL, addPairMinutes, dayNo, effectiveGames, emptyHarmony, gradeOf, harmonyOf, linkBoost, pairTuple, playSaturation, playerBoosts, pruneHarmony, validHarmony,
 } from '../src/engine/harmony';
 import { personalFactors, personalValue, speaks } from '../src/engine/harmonyPersonal';
 import { addHarmonyEvent, harmonyTeamEvent, lineupHarmony, migrateHarmony, pairHarmony, playerHarmonyBoost } from '../src/game/harmonyGame';
@@ -73,11 +73,15 @@ const newGame = (): Game => {
 // 2) Sättigung, Abbau, Stufen, Wirkung
 // ---------------------------------------------------------------------------
 {
-  const s10 = playSaturation(10), s30 = playSaturation(30), s60 = playSaturation(60);
-  check(s10 > 35 && s10 < 45 && s60 > 93 && s60 < 97 && s30 - s10 > s60 - s30, `Sättigung: 10 Spiele ${s10.toFixed(0)}, 30 ${s30.toFixed(0)}, 60 ${s60.toFixed(0)} – die ersten bringen am meisten`);
-  check(gradeOf(85, false) === 'blind' && gradeOf(84, false) === 'gut' && gradeOf(65, false) === 'gut' && gradeOf(64, false) === 'okay' && gradeOf(45, false) === 'okay' && gradeOf(44, false) === 'fremd' && gradeOf(95, true) === 'reibung', 'Stufen: Blind ab 85, Gut ab 65, Okay ab 45, sonst Fremd; Reibung schlägt alles');
+  const s10 = playSaturation(10), s30 = playSaturation(30), s90 = playSaturation(90);
+  check(s10 > 25 && s10 < 32 && s30 > 60 && s30 < 66 && s90 > 93 && s30 - s10 > s90 - s30, `Sättigung: 10 Spiele ${s10.toFixed(0)}, 30 ${s30.toFixed(0)}, 90 ${s90.toFixed(0)} – die ersten bringen am meisten`);
+  check(effectiveGames(100, 100) === 10 && Math.abs(effectiveGames(100, 0) - 3.5) < 1e-9, 'nebeneinander zählt voll, sonst ein gutes Drittel');
+  check(gradeOf(78, false) === 'blind' && gradeOf(77, false) === 'gut' && gradeOf(62, false) === 'gut' && gradeOf(61, false) === 'okay' && gradeOf(36, false) === 'okay' && gradeOf(35, false) === 'fremd' && gradeOf(95, true) === 'reibung', 'Stufen: Blind ab 78, Gut ab 62, Okay ab 36, sonst Fremd; Reibung schlägt alles');
+  check(gradeOf(90, false, 80, 70) === 'gut' && gradeOf(90, false, 95, 52) === 'gut' && gradeOf(90, false, 95, 45) === 'okay' && gradeOf(70, false, 50, 70) === 'okay' && gradeOf(90, false, 95, 60) === 'blind',
+    'Gut/Blind nur mit genug Spielen nebeneinander und ohne menschliche Hürde; Blind braucht eine persönliche Bindung');
   check(Object.values(GRADE_LABEL).join() === 'Blind,Gut,Okay,Fremd,Reibung', 'Stufen heißen Blind, Gut, Okay, Fremd, Reibung');
-  check(linkBoost(95, false) === 0.03 && Math.abs(linkBoost(75, false) - 0.015) < 1e-9 && linkBoost(55, false) === 0 && linkBoost(20, false) === -0.01 && linkBoost(90, true) === -0.03, 'Wirkung je Verbindung: Blind +3 %, Gut +1,5 %, Okay 0, Fremd −1 %, Reibung −3 %');
+  check(linkBoost(95, false) === 0.03 && linkBoost(78, false) === 0.025 && linkBoost(62, false) === 0.01 && Math.abs(linkBoost(77, false) - 0.02) < 1e-9 && Math.abs(linkBoost(50, false)) < 0.001 && linkBoost(20, false) === -0.01 && linkBoost(90, true) === -0.03, 'Wirkung je Verbindung: Blind bis +3 %, Gut +1…+2 %, Okay ≈ 0, Fremd bis −1 %, Reibung −3 %');
+  check(Math.abs(linkBoost(90, false, 'okay') - 0.004) < 1e-9, 'gedeckelte Stufe wirkt wie das obere Ende ihrer Stufe');
   let mono = true; for (let v = 1; v <= 100; v++) if (linkBoost(v, false) < linkBoost(v - 1, false)) mono = false;
   check(mono, 'Wirkung steigt stetig mit dem Wert');
   const pb = playerBoosts([{ a: 'x', b: 'y', boost: 0.03 }, { a: 'x', b: 'z', boost: -0.01 }, { a: 'y', b: 'z', boost: -0.03 }]);
@@ -87,7 +91,7 @@ const newGame = (): Game => {
   const d0 = dayNo('1975-08-01');
   for (let i = 0; i < 10; i++) { addPairMinutes(st, 'a', 'b', 90, 90, d0 + i * 7); addPairMinutes(st, 'a', 'c', 90, 0, d0 + i * 7); }
   const ab = pairTuple(st, 'a', 'b')!, ac = pairTuple(st, 'a', 'c')!;
-  check(ab[0] === 100 && ab[1] === 100 && ac[0] === 100 && ac[1] === 0, 'zehn Spiele: Nachbarn zählen doppelt (10 + 10), Nicht-Nachbarn einfach');
+  check(ab[0] === 100 && ab[1] === 100 && ac[0] === 100 && ac[1] === 0, 'zehn Spiele: Speicher hält alle gemeinsamen Spiele und davon die nebeneinander');
   addPairMinutes(st, 'a', 'c', 90, 0, d0 + 63 + 150 + 900);
   check(pairTuple(st, 'a', 'c')![0] < 50 && pairTuple(st, 'a', 'c')![0] > 40, 'lange Pause: gemeinsame Spiele verblassen (≈ ein Drittel je Jahr), neue kommen dazu');
   pruneHarmony(st, ['a', 'b'], d0 + 2000);
@@ -115,7 +119,7 @@ const P = g.players;
   check(Object.keys(pb).length === 11 && Object.values(pb).every((v) => v >= 0.97 && v <= 1.03), 'playerHarmonyBoost: elf Spieler, Faktor zwischen 0,97 und 1,03');
   const [x, y] = [lh.pairs[0].a, lh.pairs[0].b];
   const p1 = pairHarmony(g, x, y)!, p2 = pairHarmony(g, y, x)!;
-  check(p1.value === p2.value && p1.grade === p2.grade && p1.value === Math.round(0.5 * p1.parts.play + 0.2 * p1.parts.past + 0.3 * p1.parts.personal) || Math.abs(p1.value - (0.5 * p1.parts.play + 0.2 * p1.parts.past + 0.3 * p1.parts.personal)) <= 1.5, 'pairHarmony: symmetrisch, Wert = 50 % Zusammenspiel + 20 % Vergangenheit + 30 % Persönliches');
+  check(p1.value === p2.value && p1.grade === p2.grade && Math.abs(p1.value - (0.55 * p1.parts.play + 0.15 * p1.parts.past + 0.3 * p1.parts.personal)) <= 1.5, 'pairHarmony: symmetrisch, Wert = 55 % Zusammenspiel + 15 % Vergangenheit + 30 % Persönliches');
   check(pairHarmony(g, x, Object.values(g.clubs).find((c) => c.id !== 'mgl' && c.playerIds?.length)!.playerIds[0]) === null, 'pairHarmony: Spieler verschiedener Vereine → null');
   const before = JSON.stringify(me.harmony);
   lineupHarmony(g, 'mgl'); pairHarmony(g, x, y);
@@ -143,7 +147,18 @@ const P = g.players;
   r1.persona = { ...(clone(A, {}).persona as any), v: 1, ehrgeiz: 70, loyalitaet: 50, geld: 50, heimat: 50, abenteuer: 50, rampenlicht: 50, familie: 50 };
   r2.persona = { ...r1.persona! };
   check(personalFactors({ ...base, a: r1, b: r2 }).some((f) => f.key === 'konkurrenz') && !personalFactors({ ...base, a: r1, b: r2, bothPlay: true }).some((f) => f.key === 'konkurrenz'), 'Konkurrenz um denselben Platz – nicht, wenn beide spielen');
-  check(personalValue([]) === 60 && personalValue([{ key: 'x', pts: -80, text: '' }]) === 0, 'Persönliches: Grundwert 60, begrenzt auf 0–100');
+  {
+    const ids = me.playerIds;
+    let found: [string, string] | null = null, n = 0, tot = 0;
+    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+      const f = personalFactors({ ...base, a: P[ids[i]], b: P[ids[j]] }); tot++;
+      if (f.some((x) => x.key === 'draht')) { n++; found ??= [ids[i], ids[j]]; }
+    }
+    const ph0 = found && pairHarmony(g, found[0], found[1]);
+    check(!!ph0 && ph0.parts.play >= 80 && (ph0.grade === 'gut' || ph0.grade === 'blind' || ph0.grade === 'okay') && /Draht/.test(ph0.reasons[0]) && n / tot > 0.01 && n / tot < 0.12,
+      `Sofort-Draht: ${n} von ${tot} Paaren (${(100 * n / tot).toFixed(1)} %), harmonieren sofort (${ph0 ? GRADE_LABEL[ph0.grade] : '–'}), Grund zuerst`);
+  }
+  check(personalValue([]) === 50 && personalValue([{ key: 'x', pts: -80, text: '' }]) === 0, 'Persönliches: Grundwert 50 (neutral), begrenzt auf 0–100');
   // Streit → Reibung, Nachricht, Schlichten
   const [s1, s2] = [P[x], P[y]];
   const msgs0 = personOf(g).messages.length;
@@ -172,14 +187,15 @@ const P = g.players;
   const same = sim.home.players.filter((m) => m.started).every((m) => Math.abs((m.hf ?? 1) - (want[m.id] ?? 1)) < 0.004);
   check(hfs.length === 11 && hfs.every((v) => v >= 0.97 && v <= 1.03) && hfs.some((v) => v !== 1), `Engine: jeder Startspieler trägt seinen Harmonie-Faktor (${Math.min(...hfs).toFixed(3)} … ${Math.max(...hfs).toFixed(3)})`);
   check(same, 'Engine und playerHarmonyBoost liefern denselben Faktor');
-  // Blind gegen Fremd: dieselben zwei Mannschaften, einmal mit vollem, einmal mit leerem Speicher der Heimelf
+  // Blind gegen Fremd: dieselben zwei Mannschaften, einmal mit vollem Speicher und lauter Freundschaften (Blind
+  // verlangt seit 12/2026 auch eine persönliche Bindung), einmal mit leerem Speicher der Heimelf
   const run = (mode: 'blind' | 'fremd' | 'echt', n: number) => {
     const keep = opp.harmony;
     let pts = 0, gf = 0, ga = 0;
     for (let i = 0; i < n; i++) {
       if (mode !== 'echt') {
         const st = emptyHarmony(mode === 'blind' ? '1960-01-01' : '1975-09-06');
-        if (mode === 'blind') for (const a of opp.playerIds) for (const b of opp.playerIds) if (a < b) addPairMinutes(st, a, b, 90 * 300, 90 * 300, dayNo('1975-09-01'));
+        if (mode === 'blind') for (const a of opp.playerIds) for (const b of opp.playerIds) if (a < b) { addPairMinutes(st, a, b, 90 * 300, 90 * 300, dayNo('1975-09-01')); (st.e ??= []).push({ a, b, k: 'f', c: 'erfolg', d: dayNo('1975-08-01') }); }
         opp.harmony = st;
       }
       const s = new MatchSim(opp, others[1], P, { year: 1975, seed: 1000 + i, date: '1975-09-06' });

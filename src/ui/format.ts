@@ -1,5 +1,5 @@
 import { currencyAt, economyScale, formatMoney, formatMoneyShort } from '../engine/economy';
-import { isGerman, tr } from '../i18n';
+import { getLang, isGerman, numLocale, tr } from '../i18n';
 
 // -----------------------------------------------------------------------------
 // Währung ära-gerecht: bis 2001 DM, ab 2002 EUR (1 EUR = 1,95583 DM). Damit die
@@ -39,18 +39,28 @@ export const fmtPriceAuto = (base: number) => (Math.abs(base * economyScale(_dis
 // -----------------------------------------------------------------------------
 // GEHÄLTER — intern immer Wochengehalt in 1975-Basis (`contract.weeklyWage`,
 // Gehaltsbudget). Angezeigt wird auf die Einserstelle, je nach Einstellung
-// „pro Jahr“ (Standard, × 52) oder „pro Woche“. Die Einstellung setzt App.tsx
-// bei jedem Render (`setWagePeriod`), wie `setDisplayYear`.
+// „pro Jahr“ (× 52), „pro Monat“ (× 52/12) oder „pro Woche“; Standard „landesüblich“ je Sprache. Die
+// Einstellung setzt App.tsx bei jedem Render (`setWagePeriod`), wie `setDisplayYear`.
 // -----------------------------------------------------------------------------
-export type WagePeriod = 'jahr' | 'woche';
-let _wagePeriod: WagePeriod = 'jahr';
-export function setWagePeriod(p: WagePeriod | undefined): void { _wagePeriod = p === 'woche' ? 'woche' : 'jahr'; }
-export const wagePeriod = (): WagePeriod => _wagePeriod;
-/** „Jahr“ bzw. „Woche“ – für Beschriftungen wie „Gehalt / Jahr“. */
-export const wageUnit = () => (_wagePeriod === 'woche' ? 'Woche' : 'Jahr');
-/** Kurzform für Spaltenköpfe („Gehalt/Jahr“). */
-export const wageHead = (label = 'Gehalt') => `${label}/${_wagePeriod === 'woche' ? 'Wo.' : 'Jahr'}`;
-const periodFactor = () => (_wagePeriod === 'woche' ? 1 : 52);
+export type WagePeriod = 'jahr' | 'monat' | 'woche';
+/** „Landesüblich“ (Standard, Wunsch Pascal 13.12.2026): Zeitraum, wie Gehälter in der Sprache des Spiels
+ *  üblich genannt werden – Deutsch/Spanisch pro Jahr, Englisch (UK) pro Woche, Französisch/Portugiesisch (BR) pro Monat. */
+export type WagePeriodSetting = WagePeriod | 'auto';
+const LANG_WAGE_PERIOD: Record<string, WagePeriod> = { de: 'jahr', es: 'jahr', en: 'woche', fr: 'monat', pt: 'monat' };
+/** Landesüblicher Zeitraum einer Sprache. */
+export const wagePeriodForLang = (lang: string): WagePeriod => LANG_WAGE_PERIOD[lang] ?? 'jahr';
+let _wageSetting: WagePeriodSetting = 'auto';
+export function setWagePeriod(p: WagePeriodSetting | undefined): void { _wageSetting = p === 'woche' || p === 'monat' || p === 'jahr' ? p : 'auto'; }
+// Bei „Landesüblich“ zählt die Sprache im Moment der Anzeige (Sprachwechsel greift ohne Neustart).
+const curPeriod = (): WagePeriod => (_wageSetting === 'auto' ? wagePeriodForLang(getLang()) : _wageSetting);
+export const wagePeriod = (): WagePeriod => curPeriod();
+/** „Jahr“, „Monat“ bzw. „Woche“ – für Beschriftungen wie „Gehalt / Jahr“. */
+export const wageUnit = () => (curPeriod() === 'woche' ? 'Woche' : curPeriod() === 'monat' ? 'Monat' : 'Jahr');
+/** Kurzform des Zeitraums für Spaltenköpfe und kurze Beträge. */
+const wageAbbr = (short: boolean) => (curPeriod() === 'woche' ? 'Wo.' : curPeriod() === 'monat' ? 'Mon.' : short ? 'J.' : 'Jahr');
+/** Kurzform für Spaltenköpfe („Gehalt/Jahr“, „Gehalt/Mon.“, „Gehalt/Wo.“). */
+export const wageHead = (label = 'Gehalt') => `${label}/${wageAbbr(false)}`;
+const periodFactor = () => (curPeriod() === 'woche' ? 1 : curPeriod() === 'monat' ? 52 / 12 : 52);
 const currencyDiv = () => 1 / currencyAt(_displayYear).perDM;
 const unitNow = () => currencyAt(_displayYear).unit;
 /** Wochengehalt (1975-Basis) → angezeigter Betrag in der Währung der Epoche je Zeitraum (ungerundet). */
@@ -65,14 +75,17 @@ export function fmtWage(weeklyBase: number, opts: { unit?: boolean } = {}): stri
 }
 /** Wochengehalt (1975-Basis) kurz im gewählten Zeitraum, z. B. „2,57 Mio. € / J.“ (Zentrale › Gehaltsbudget). */
 export function fmtWageShort(weeklyBase: number): string {
-  return `${formatMoneyShort(weeklyBase * economyScale(_displayYear) * periodFactor(), _displayYear)} / ${_wagePeriod === 'woche' ? 'Wo.' : 'J.'}`;
+  return `${formatMoneyShort(weeklyBase * economyScale(_displayYear) * periodFactor(), _displayYear)} / ${wageAbbr(true)}`;
 }
+const staffFactor = () => (curPeriod() === 'woche' ? 12 / 52 : curPeriod() === 'monat' ? 1 : 12);
 /** Mitarbeitergehalt (nominal pro Monat, engine/staffPeople.ts) im gewählten Zeitraum, auf die Einserstelle. */
 export function fmtStaffWage(monthlyNominal: number, opts: { unit?: boolean } = {}): string {
-  const v = Math.round((monthlyNominal * (_wagePeriod === 'woche' ? 12 / 52 : 12)) / currencyDiv());
+  const v = Math.round((monthlyNominal * staffFactor()) / currencyDiv());
   const s = `${v.toLocaleString('de-DE')} ${unitNow()}`;
   return opts.unit === false ? s : `${s} / ${wageUnit()}`;
 }
+/** Mitarbeitergehalt (nominal pro Monat) kurz im gewählten Zeitraum, z. B. „84 Tsd. DM / Jahr“. */
+export const fmtStaffWageShort = (monthlyNominal: number) => `${formatMoneyShort(monthlyNominal * staffFactor(), _displayYear)} / ${wageUnit()}`;
 /** Schrittweite für Gehalts-Schieberegler in Anzeige-Einheiten (≈ 1 % des Höchstwerts, glatte Zahl). */
 export function wageStep(maxDisplay: number): number {
   return Math.max(1, 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, maxDisplay))) - 2));
@@ -101,7 +114,7 @@ export const CAL_MONTHS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Au
 /** Zerlegt ein ISO-Datum (UTC) in Tag/Monatskürzel/Wochentag. */
 export function calParts(iso: string): { day: number; mon: string; wd: string } {
   const d = new Date(iso + 'T00:00:00Z');
-  return { day: d.getUTCDate(), mon: CAL_MONTHS[d.getUTCMonth()], wd: CAL_DAYS[d.getUTCDay()] };
+  return { day: d.getUTCDate(), mon: tr(CAL_MONTHS[d.getUTCMonth()]), wd: tr(CAL_DAYS[d.getUTCDay()]) };
 }
 
 export const WD_FULL = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
@@ -112,7 +125,12 @@ export const WD_SHORT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 
 export function fmtDateFull(iso: string): string {
   const d = new Date(iso + 'T00:00:00Z');
-  if (!isGerman()) return `${tr(WD_FULL[d.getUTCDay()])} ${d.getUTCDate()} ${tr(MON_FULL[d.getUTCMonth()])} ${d.getUTCFullYear()}`;
+  if (!isGerman()) {
+    // Gebietsschema der Sprache („Tuesday 1 July 1975“, „martes, 1 de julio de 1975“); Französisch „1er“.
+    let s = d.toLocaleDateString(numLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    if (getLang() === 'fr' && d.getUTCDate() === 1) s = s.replace(/(^|\s)1(?=\s)/, '$11er');
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
   return `${WD_FULL[d.getUTCDay()]}, ${d.getUTCDate()}. ${MON_FULL[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 

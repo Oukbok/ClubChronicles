@@ -121,9 +121,9 @@ In der ersten Saison meldet sich dein **Co-Trainer** mit kurzen Hinweisen unten 
     id: 'core-overview',
     category: 'core',
     title: 'Spielüberblick',
-    keywords: ['bundesliga', '1975', 'saison', 'punkte', 'weiter', 'epoche', 'chronik', 'menü', 'reiter', 'drittes menü'],
+    keywords: ['1975', 'startjahr', 'saison', 'punkte', 'weiter', 'epoche', 'chronik', 'menü', 'reiter', 'drittes menü'],
     body: `## Pitchside Legacy
-Deutsche Retro-Fußballmanager-Simulation. Der Spielstand startet in der **Saison 1975/76** (18 Vereine, 34 Spieltage) im Libero-Zeitalter und lässt sich über Jahrzehnte fortführen — Saison für Saison. Startdatum: **1. Juli 1975** (UTC).
+Ein Fußballmanager über Jahrzehnte: Du bist Trainer und Sportlicher Leiter in einer Person und führst deinen Verein Saison für Saison durch eine Welt, deren Regeln sich mit der Zeit ändern. Du beginnst in einem Startjahr zwischen **1975** und **2027**, immer am **1. Juli** (UTC), in einem Land deiner Wahl – 1975 etwa im Libero-Zeitalter mit 18 Vereinen und 34 Spieltagen in der 1. Liga, 2025 mit den echten Kadern der Gegenwart. Alle Länder und alle Vereine der Welt spielen mit.
 
 ## Zeitfortschritt
 - Der Kalender läuft tageweise. Mit dem **Weiter**-Button oben rechts (oder der **Leertaste**) startest/stoppst du den Auto-Advance.
@@ -189,10 +189,10 @@ Den Datensatz-Editor öffnest du im Hauptmenü mit **Datensatz-Editor**: Er ersc
 - **Amateur-Pool je Land:** Orte, aus denen erfundene Amateurvereine entstehen – in Deutschland als Nachrücker, wenn der Pool unter der untersten Liga zu klein wird, in allen Ländern für die tieferen Ligen und den Nachschub, wenn Ligen wachsen. Jedes Land hat eine eigene Liste mit landestypischen Orten, so groß wie sein Ligasystem es braucht; im Editor zeigt jedes Land, ob die Orte reichen.
 - **Spielerbild (Porträt)** (Spieler › Spielerbilder & Fotos, und in der Karteikarte jedes Starspielers unter Bilder): ein eigenes Bild je Spieler bzw. Legende, das im Spiel **überall das Gesicht ersetzt** – im Spielerprofil, in allen Listen und Tabellen und im Newscenter. Bild wählen oder in das Feld ziehen; die Vorschau zeigt den Ausschnitt im Kopf-Format der Gesichter (512 × 600), automatisch zentriert – Ziehen verschiebt, Mausrad oder Regler zoomt, **Übernehmen** speichert verkleinert als WebP (sonst JPEG). Zuordnung wie bei den Fotos (Name bzw. Legenden-ID). Im selben Eintrag wählst du auf Wunsch die **Ethnie** des Spielers (Mitteleuropa, Westafrika …) – sie bestimmt, welche Gesichtsbilder er im Spiel bekommt; leer = automatisch.
 - **Spielerfotos** (Spieler): eigene Fotos zu Spielern und Starspielern, die das **Newscenter** zeigt, wenn der Spieler erwähnt wird. Beliebig viele Fotos je Spieler (verkleinert auf 720 px, als WebP/JPEG im Datensatz). Je Foto wählst du die **Art**: **Allgemein** passt immer, eine **Pose** (Torjubel, Torschuss, Kopfball, Zweikampf, Torwart-Parade, Abpfiff, Verletzung, Vertrag, Training) nur zum passenden Anlass – z. B. Torjubel nach einem Sieg, Verletzung bei einer Verletzungsmeldung, Vertrag bei Transfer und Verlängerung. Gibt es keine passende Pose, nimmt das Spiel ein allgemeines Foto, sonst das übliche Pressefoto. Spieler entstehen erst im Spiel – deshalb trägst du den **vollen Namen** ein, wie er im Spiel steht (bei Gleichnamigen mit Geburtsjahr oder aktuellem Verein). Starspieler ordnest du über ihre **Legenden-ID** zu oder lädst die Fotos direkt in der Karteikarte des Starspielers (Reiter **Bilder**) hoch – das hält auch, wenn das Talent erst Jahre später erscheint. Bitte nur eigene oder rechtefreie Bilder verwenden.
-- **Prüfen** zeigt Fehler (z. B. doppelte IDs, unbekannte Vereine, fehlende Starter) und Hinweise. Ein Klick auf einen Eintrag springt in den Bereich und hebt die betroffene Zeile hervor.
+- **Prüfen** führt in drei Schritten zum fertigen Datensatz: prüfen, Fehler beheben, speichern. Darunter stehen die Fehler (z. B. doppelte IDs, unbekannte Vereine, fehlende Starter) und Hinweise je Eintrag – meldet die Prüfung denselben Verein mehrfach, steht er nur einmal da. Ein Klick springt in den Bereich und hebt die betroffene Zeile hervor. Fehler verhindern das Speichern, Hinweise nicht.
 - **Rückgängig / Wiederholen** (Strg+Z, Strg+Umschalt+Z oder Strg+Y) über die letzten 40 Schritte; schnelles Tippen zählt als ein Schritt.
 - **Suche** im Kopf (Strg+K oder Strg+F) durchsucht alle Namen, IDs und Texte des Datensatzes; Enter oder Klick springt zum Eintrag – auch zu Vereinen im Ausland (Land und Liga werden passend gewählt).
-- **Änderungen** listet alles, was vom Standard abweicht (geändert, neu, entfernt), je Bereich gefiltert, mit **Zeigen** und **Zurücksetzen** einzeln oder für einen ganzen Bereich.
+- **Änderungen** zeigt links den Baum **Wo wurde geändert?** (Bereich › Land › Liga › Verein › Eintrag, je mit der Zahl geänderter Felder) – so bleiben auch Tausende Änderungen einer ganzen Liga übersichtlich. Rechts stehen zum gewählten Knoten die Zahl der Felder, **Im Editor öffnen**, **Eintrag zurücksetzen** und **Ganze Gruppe zurücksetzen**, darunter der **Vergleich** Feld / Original / Dein Datensatz mit Zurücksetzen je Feld. Gespiegelte Startvereine (Vereine und Weltdaten) zählen nur einmal.
 - **Tabellen:** Häkchen markieren Zeilen (Umschalt-Klick = Bereich, Häkchen im Kopf = alle sichtbaren). Für markierte Zeilen setzt du eine Spalte auf einen Wert (Zahlen auch relativ: \`+5\`, \`-3\`, \`*1,1\`), duplizierst oder löschst sie. **Kopie** dupliziert eine Zeile mit freier ID (\`…-2\`). **CSV-Export/-Import** je Tabelle (Semikolon, Kopfzeile = Feldnamen): Zeilen mit bekannter ID werden geändert, neue angehängt, ungültige Werte gemeldet.
 - **Vereins-IDs** in den Ligalisten je Saison lassen sich per Vorschlagsliste anhängen; unbekannte IDs sind rot markiert.
 - **Exportieren** lädt die Datei herunter (zum Sichern oder Teilen – alle Daten und Bilder in einer Datei), **Speichern** legt den Datensatz in die Bibliothek, die auch das Spiel benutzt.
@@ -316,7 +316,7 @@ Steht zur neuen Saison eine noch nicht angewandte Reform an, führt die Engine �
 
 **Dein Verein ist geschützt:** Auch bei einer Reform, die Vereine aus der Simulation entfernt, fällt dein eigener Verein nie heraus – er wird notfalls in die unterste Ebene übernommen.
 
-## Reform 1981/82 – Eingleisige 2. 1. Liga
+## Reform 1981/82 – Eingleisige 2. Liga
 Die beiden Staffeln **Nord und Süd** der 2. Liga werden zu **einer eingleisigen 2. Liga mit 20 Vereinen** (38 Spieltage) zusammengeführt.
 - **Qualifikation:** die **besten 10** jeder Staffel (Nord + Süd) der Saison 1980/81, abzüglich der Aufsteiger in die 1. Liga, ergänzt um die 3 Erstliga-Absteiger.
 - Alle übrigen 2.-Liga-Vereine steigen in die **Oberliga ihrer Region** ab; in diesem Jahr steigt aus den Oberligen niemand auf. Zu volle Oberligen geben ihre Letzten an die Amateurligen ab.
@@ -578,7 +578,7 @@ Ehemalige Vereine der 1. Liga, die 1975 nur noch in den Amateurligen spielen, ex
     id: 'squad-names-faces',
     category: 'squad',
     title: 'Namen, Herkunft & Gesichter',
-    keywords: ['name', 'namen', 'vorname', 'herkunft', 'nationalität', 'gesicht', 'porträt', 'foto', 'jahrgang', 'ddr', 'ausländer', 'ethnie', 'aussehen', 'migration'],
+    keywords: ['name', 'namen', 'vorname', 'spitzname', 'rufname', 'herkunft', 'nationalität', 'gesicht', 'porträt', 'foto', 'jahrgang', 'ddr', 'ausländer', 'ethnie', 'aussehen', 'migration'],
     body: `## Namen nach Herkunft und Jahrgang
 Jeder neu erzeugte Spieler, Trainer und Mitarbeiter bekommt eine **Herkunft** (z. B. deutsch, ostdeutsch, Deutsch-Türke, Deutsch-Italiener, jugoslawisch, niederländisch, skandinavisch, polnisch, westafrikanisch, südamerikanisch). Welche Herkünfte wie oft vorkommen, ändert sich mit den Jahrzehnten – 1975 sind über 90 % der Neuen Deutsche, heute rund die Hälfte. Ostdeutsche Spieler kommen erst nach der Wiedervereinigung in größerer Zahl dazu.
 
@@ -592,6 +592,13 @@ Jeder Spieler hat eine **verdeckte Ethnie**, die nur sein Aussehen bestimmt und 
 Der **Name passt zum Aussehen**: Der Nachname stammt aus der Herkunft der Familie, der Vorname bei älteren Jahrgängen meist auch, bei jüngeren immer öfter aus dem Land, in dem der Spieler aufgewachsen ist. Die Nationalität bleibt die des Landes. In manchen Ländern sieht man die Herkunft am Namen nicht – ein afro-brasilianischer Spieler heißt wie jeder Brasilianer.
 
 Bei älteren Spielständen bleiben alle Namen, wie sie sind; einmalig wird nur das Aussehen eines Spielers angepasst, wenn sein Nachname eindeutig zu einer anderen Herkunft gehört.
+
+## Spitznamen
+Viele **Brasilianer** spielen nicht unter ihrem bürgerlichen Namen, sondern unter einem **Spitznamen** – oft eine Verkleinerung des Vornamens (Fabinho aus Fábio), eine Vergrößerung (Rodrigão), eine Kurzform, der Vorname mit der Herkunftsregion (Paulo Baiano) oder einfach der Vorname. Das Spiel vergibt solche Spitznamen an neu erzeugte Spieler aus **Brasilien** (in den 1970ern etwa drei von fünf, heute etwa zwei von fünf), **Portugal** (etwa jeder Achte) und **Spanien** (selten, heute etwas häufiger). Alle Spitznamen sind erfunden.
+
+Der Spitzname **ersetzt den Namen** überall: in Tabellen, Aufstellung, Liveticker, Presse und Nachrichten. Das **Spielerprofil** zeigt neben dem Spitznamen den **bürgerlichen Namen**; die Suche findet den Spieler unter beiden. Söhne von Vereinslegenden tragen den Familiennamen, nicht den Spitznamen des Vaters. Spieler älterer Spielstände behalten ihren Namen.
+
+Auch **Star- und Kaderspieler** (echte Kader) aus diesen Ländern tragen Spitznamen im üblichen Anteil. Im **Datensatz-Editor** hat jeder von ihnen das Feld **Spitzname** (Karteikarte › Person, in der Datei \`nickname\`): eigener Spitzname, leer = automatisch wie bei erzeugten Spielern, „-“ = keiner.
 
 ## Gesichter
 Jedes Gesicht wird fest aus der Spieler-ID bestimmt: derselbe Spieler sieht immer gleich aus. Liegt ein **Porträtfoto** passend zur Herkunftsgruppe und zum Jahrzehnt seiner aktiven Zeit vor, zeigt das Spiel das Foto (mit Trikot in Vereinsfarben, wo eine Trikotmaske vorliegt) und lässt den Spieler über die Altersstufen 18/25/32/38 altern. Sonst erscheint das gezeichnete Gesicht – der Hautton passt dabei zur Herkunft. Trainer, Berater und Manager nutzen eigene Porträts der jeweiligen Zeit.
@@ -969,33 +976,83 @@ Kategorien: transfer, injury, match, board, contract, training, media, general.
   {
     id: 'save-system',
     category: 'save',
-    title: 'Speichern, Laden & Startbildschirm',
-    keywords: ['speichern', 'laden', 'save', 'load', 'slot', 'startbildschirm', 'menü', 'einstellungen', 'manager', 'neues spiel', 'vereinswahl', 'liga wählen'],
+    title: 'Startbildschirm, Spielstart & Speicherstände',
+    keywords: ['speichern', 'laden', 'save', 'load', 'slot', 'startbildschirm', 'menü', 'manager', 'neues spiel', 'spielstart', 'vereinswahl', 'liga wählen', 'gesicht', 'profilbild', 'mann', 'frau', 'werdegang', 'schwierigkeit', 'datensatz', 'kombinieren', 'weiterspielen'],
     body: `## Startbildschirm
-Beim Start erscheint ein Menü mit:
-- **Neues Spiel** – Spielstart in sieben Schritten: Epoche (zuerst das Startjahr mit Regeln der Zeit – danach richten sich Geburtsjahr und Vereinsauswahl), Charakter, Realismus, Land, Verein (mit Karrieremodus, optional Nationalteam oder nur Nationaltrainer ohne Verein), Feinschliff, Anpfiff. Das Spieltempo (800 ms je Tag) stellst du im Spiel unter Einstellungen ein.
-- **Spiel laden** – vorhandene Speicherstände mit Vorschau (Verein, Manager, Datum).
-- **Einstellungen** – ein Fenster mit vier Reitern: **Spielablauf** (Spieltempo, automatisch speichern, Zufallsereignisse, Gehälter, Hallen-Qualifikation), **Fenster & Shows** (Briefing, Vorschau, Spielbericht, Auslosung, Halle, Ehrungen, Bewertungsrunde samt Tempo), **Textmodus** (Lesetempo, Spannung, automatische Wechsel, wann das Spiel anhält) und **Anzeige & Ton** (Darstellung Hell/Dunkel, Tischplatte, Auflösung, Skalierung, Schrift, Klickgeräusch). **Darstellung Dunkel** („Nachtholz“) schont abends die Augen: dieselbe Tischplatte stark abgedunkelt, Boxen in Graphit, Köpfe und markierte Zeilen in Navy; Papier-Gegenstände wie Kalender, Karriere-Mappe und Zeitungen bleiben Papier, nur gedimmt. Standard ist Hell; der Datensatz-Editor übernimmt die Wahl. „Standardwerte“ setzt alles zurück, gespeichert wird erst mit „Speichern“.
-- **Spiel verlassen** – schließt/entkoppelt die laufende Partie.
+Beim Start erscheint das Hauptmenü. Hast du schon gespielt, steht daneben die Karte **Weiterspielen** mit dem zuletzt gespeicherten Stand.
+- **Neues Spiel** – der Spielstart in acht Schritten (unten).
+- **Multiplayer** – zwei bis vier Manager an einem Rechner (Artikel *Multiplayer (Hot Seat)*).
+- **Spiel laden** – alle Spielstände mit Verein, Manager, Datum im Spiel und Zeitpunkt der Speicherung.
+- **Einstellungen** – Spielablauf, Shows, Textmodus, Anzeige, Sprache und Ton (Artikel *Einstellungen und Sprache*).
+- **Datensatz-Editor** – Ligen, Vereine, Starspieler und Chronik ändern (Artikel *Datensätze & Datensatz-Editor*).
+- **Erfolge** – alle Erfolge und dein Fortschritt.
+- **Beenden** – schließt das Spiel.
 
-## Neues Spiel in sieben Schritten
-1. **Charakter:** Vor- und Nachname, Geburtsdatum (Alter am 1. Juli des Startjahres), Herkunft (Nationalität, optional eine zweite), **Aussehen** (Gesicht würfeln, mit Pfeilen zu früheren Gesichtern zurück – ein Charakter-Editor folgt), **Werdegang** mit deinen zusätzlichen Fähigkeitspunkten (Trainer-Legende, Ex-Profi und Taktik-Fuchs je 4, Newcomer 3 und mehr Erfahrung, alle frei verteilbar; Artikel Manager-Fähigkeiten) und deine Spielidee. **Herzensverein** und **„Niemals trainieren würde ich“** sind Profilangaben; den „Niemals“-Verein bietet dir im Karrieremodus keiner an.
-2. **Realismus:** Historisch, **Lebendige Geschichte** (Standard) oder Frei – und ob nur die Ligen oder Ligen und Vereine der Geschichte folgen (Artikel „Realismus: Historisch, Lebendige Geschichte, Frei“).
-3. **Epoche:** das Startjahr (1975–2027) mit Bild und Text der Epoche, den Regeln der Saison im Heimatland (Punkte je Sieg, Auswechslungen, Ausländerregel, Vertragsende mit/ohne Ablöse, Rückpassregel, Währung, geteiltes Deutschland) und „Was dich erwartet“ aus der Chronik. Oben rechts in der Regel-Box wählst du ein anderes Land (mit Flagge), um dessen Regeln und Chronik anzusehen; das Heimatland legst du erst im Schritt Land fest. Unten wählst du den **Spielmodus**: Normal oder **Ironman** (ein Spielstand, kein Neuladen, Artikel „Ironman-Modus“).
-4. **Land:** alle spielbaren Länder des Startjahres nach Ligaruf; rechts das gewählte Land mit Ligaruf, Ligensystem, Währung und Regeln (bei mehreren Datensätzen auch die Wahl des Datensatzes). Eine Simulationstiefe gibt es nicht: Alle Länder spielen Spieltag für Spieltag, deine Liga Minute für Minute – das kostet auch auf schwachen Rechnern nur Millisekunden je Tag.
-5. **Verein:** oben **Verein wählen** (du suchst ihn selbst aus), **Karriere von unten** (drei Angebote schwächerer Vereine: einer aus dem unteren Drittel der 1. Liga und zwei Zweitligisten aus der oberen Hälfte – bis 1980 je einer aus Nord und Süd; ohne wählbare 2. Liga drei Vereine der 1. Liga) oder **Nur Nationaltrainer** (ohne Verein: du betreust nur eine Nationalmannschaft – Menü Zentrale, Nationalteam, Beobachten, Wettbewerbe, Privat; der Vereinsfußball läuft ohne dich weiter, ein Saison-Briefing gibt es dann nicht; endet deine Amtszeit, meldet sich nach zwei Wochen ein anderer Verband), daneben der Schalter **Zusätzlich Nationaltrainer**. Darunter Liga (in Deutschland je nach Epoche auch Oberliga Nordost, Regionalligen und 3. Liga, im Ausland bei den stärksten Ländern die 3. und 4. Ebene – dort bekommen beim Start alle Vereine der Liga volle Kader), Vereine der Liga (sortierbar nach Stärke, Name, Region) und die große Vorschau mit Wappen, Trikots, Stadion, Ansehen, Finanzkraft, geschätzter Kaderstärke, Ziel des Vorstands und Rivalen. Kaderstärke und Ziel sind **Einschätzungen** – die echten Kader entstehen beim Start. Mit Nationaltrainer folgt der Schritt **Nationalteam**.
-6. **Feinschliff:** Schwierigkeit (gilt nur für die Startbedingungen deines Vereins: Leicht 25 % mehr Startguthaben und +10 Vertrauen des Vorstands, Schwer 20 % weniger und −10 – auf den weiteren Spielverlauf hat sie keinen Einfluss), Starspieler (alle, die meisten, manche oder keine vorgefertigten – Fehlende ersetzt ein erfundener Star gleicher Stärke), Verletzungen, Privatleben, Saison-Briefing und Auftakt-Animation. Das **Spieltempo** ist nicht wählbar – jedes Spiel beginnt mit 800 ms je Tag, ändern kannst du es im Spiel unter Einstellungen.
-7. **Anpfiff:** Die Spielwelt wird schon erzeugt; du siehst Wappen und Trikots, Liga, Saisonziel und Stadion, Kader, Stärke der ersten Elf, den besten Spieler, Mediendruck, Vertrauen des Vorstands und Stimmung der Fans (als Nationaltrainer: Flagge, Weltrangliste, Ziel und Vertrag, deinen Kandidatenkreis und das Vertrauen des Verbands). „Karriere starten“ übernimmt genau diese Welt, danach folgt das Saison-Briefing.
+## Neues Spiel in acht Schritten
+1. **Epoche:** das Startjahr (1975–2027) mit Bild und Text der Epoche, den Regeln der Saison (Punkte je Sieg, Auswechslungen, Ausländerregel, Vertragsende mit oder ohne Ablöse, Rückpassregel, Währung, geteiltes Deutschland) und „Was dich erwartet“ aus der Chronik. Oben rechts in der Regel-Box wählst du ein anderes Land aus einer Liste mit Flaggen, um dessen Regeln anzusehen; dein Heimatland legst du erst im Schritt Land fest. Unten wählst du den **Spielmodus**: Normal oder **Ironman** (ein Spielstand, kein Neuladen, Artikel *Ironman-Modus*). Das Startjahr kommt zuerst, weil sich Geburtsjahr und Vereinsauswahl danach richten.
+2. **Charakter:** Vor- und Nachname, Geburtsdatum (Alter am 1. Juli des Startjahres), Herkunft (Nationalität, optional eine zweite), dein **Gesicht**, dein **Werdegang** und deine Spielidee. **Herzensverein** und **„Niemals trainieren würde ich“** sind Profilangaben; den „Niemals“-Verein bietet dir im Karrieremodus keiner an.
+3. **Fähigkeiten:** Hier wählst du die **Schwierigkeit** und verteilst deine Fähigkeitspunkte auf acht Karten (Leicht 26, Normal 20, Schwer 14 Punkte, dazu die Punkte aus dem Werdegang). Alle Fähigkeiten beginnen auf Stufe 1, beim Start darfst du jede bis Stufe 10 heben. Was du nicht verteilst, bleibt auf dem Konto (Artikel *Manager-Fähigkeiten*). Als reiner Nationaltrainer entfällt der Schritt.
+4. **Realismus:** Historisch, **Lebendige Geschichte** (Standard) oder Frei – und ob nur die Ligen oder Ligen und Vereine der Geschichte folgen (Artikel *Realismus: Historisch, Lebendige Geschichte, Frei*).
+5. **Land:** alle spielbaren Länder des Startjahres nach Ligaruf; rechts das gewählte Land mit Ligaruf, Ligensystem, Währung und Regeln. Gibt es mehrere Datensätze, wählst du hier den Datensatz; mit **Kombinieren …** stellst du aus Bereichen mehrerer Datensätze einen neuen zusammen. Eine Simulationstiefe gibt es nicht: Alle Länder spielen Spieltag für Spieltag, deine Liga Minute für Minute.
+6. **Verein:** oben **Verein wählen** (du suchst ihn selbst aus), **Karriere von unten** (drei Angebote schwächerer Vereine: einer aus dem unteren Drittel der 1. Liga und zwei Zweitligisten aus der oberen Hälfte – bis 1980 je einer aus Nord und Süd; ohne wählbare 2. Liga drei Vereine der 1. Liga) oder **Nur Nationaltrainer** (du betreust nur eine Nationalmannschaft; der Vereinsfußball läuft ohne dich weiter, ein Saison-Briefing gibt es dann nicht; endet deine Amtszeit, meldet sich nach zwei Wochen ein anderer Verband), daneben der Schalter **Zusätzlich Nationaltrainer**. Darunter Liga, Vereine der Liga (sortierbar nach Stärke, Name, Region) und die große Vorschau mit Wappen, Trikots, Stadion, Ansehen, Finanzkraft, geschätzter Kaderstärke, Ziel des Vorstands und Rivalen. Kaderstärke und Ziel sind **Einschätzungen** – die echten Kader entstehen beim Start. Mit Nationaltrainer folgt der Schritt **Nationalteam**.
+7. **Feinschliff:** noch einmal die Schwierigkeit (sie gilt nur für die Startbedingungen: Leicht 25 % mehr Startguthaben und mehr Vertrauen des Vorstands, Schwer 20 % weniger und ein skeptischer Vorstand, dazu die Startpunkte für Fähigkeiten – auf den weiteren Spielverlauf hat sie keinen Einfluss), Verletzungen, Privatleben, zukünftige Regeländerungen, Hallenturniere (historisch, halb historisch oder durchgängig), **Starspieler** (alle, die meisten, manche oder keine – Fehlende ersetzt ein erfundener Star gleicher Stärke) und der **Einstieg** mit Saison-Briefing, Auftakt-Animation und begleiteter erster Saison.
+8. **Anpfiff:** Die Spielwelt wird schon erzeugt; du siehst Wappen und Trikots, Liga, Saisonziel und Stadion, Kader, Stärke der ersten Elf, den besten Spieler, Mediendruck, Vertrauen des Vorstands und Stimmung der Fans (als Nationaltrainer: Flagge, Weltrangliste, Ziel und Vertrag, deinen Kandidatenkreis und das Vertrauen des Verbands). „Karriere starten“ übernimmt genau diese Welt, danach folgt das Saison-Briefing.
 
-Über die Schrittleiste oben springst du jederzeit zu einem früheren Schritt zurück. Das **Punktesystem ist historisch automatisch** (2 Punkte bis 1994/95, ab 1995/96 automatisch 3 Punkte) und nicht wählbar.
+Über die Schrittleiste oben springst du jederzeit zu einem früheren Schritt zurück. Senkst du dabei die Schwierigkeit, kürzt das Spiel deine Verteilung der Fähigkeitspunkte. Das **Spieltempo** ist beim Start nicht wählbar – jedes Spiel beginnt mit 800 ms je Tag, ändern kannst du es im Spiel unter Einstellungen. Das **Punktesystem ist historisch automatisch** (2 Punkte bis 1994/95, ab 1995/96 3 Punkte).
+
+## Dein Gesicht
+Im Schritt Charakter wählst du zuerst **Mann** oder **Frau**, darunter stehen je 20 Gesichter. **Zufall** würfelt eines. Du kannst auch ein **eigenes Bild** hochladen; es wird mittig im Kopfformat zugeschnitten.
+- **Frisur und Bart gehen mit der Zeit:** Jedes Gesicht gibt es in einer Fassung je Jahrzehnt. Bis 2029 folgt dein Bild dem laufenden Jahrzehnt, Frisur und Bart passen also immer zur Zeit.
+- **Ab 2030 wirst du älter:** Dann bleibt der Look von heute, aber das Bild folgt deinem Alter in Stufen (etwa 45, 55, 65 und 75 Jahre).
+- Ein eigenes Bild bleibt, wie es ist.
+
+## Werdegang
+Der Werdegang gibt dir **Fähigkeitspunkte** zusätzlich zur Schwierigkeit, in sechs Stufen zu je 5 Punkten: **Trainer-Legende** +20, **Ex-Profi** +15, **Taktik-Fuchs** +10, **Jugendtrainer** +5, **Newcomer** 0 (dafür 25 % mehr Erfahrung aus Spielen) und **Quereinsteiger** −5 (Abzug von den Startpunkten). Alle Punkte sind frei verteilbar. Dein Ruf hängt nicht am Werdegang: Er beginnt mit der Größe deines Vereins und entsteht danach im Spiel.
 
 ## Speicherstände
-- Gespeichert wird im **Browser (localStorage)**. Der Spielzustand ist ein reines Datenobjekt und damit direkt als JSON serialisierbar.
-- Jeder Slot führt **Metadaten** (Verein, Manager, In-Game-Datum, Zeitstempel) für die Vorschau.
-- Funktionen: \`saveGame\`, \`loadGame\`, \`listSaves\`, \`deleteSave\`, \`nextFreeSlot\` (\`engine/save.ts\`).
-- Globale Einstellungen werden getrennt vom Spielstand gespeichert.`,
+- **Spiel laden** und **Spiel speichern** sind ein und dasselbe Fenster, im Hauptmenü wie im Spiel (Zahnrad). Oben steht der aktuelle Stand, darunter **Eigene Spielstände**. Speichern legt einen **neuen Spielstand** an oder **überschreibt** einen vorhandenen (mit Rückfrage), Löschen fragt ebenfalls nach.
+- Ironman-Stände tragen das Etikett **Ironman** und lassen sich nur löschen, nicht überschreiben.
+- Der Laden-Knopf bleibt gesperrt und zeigt einen Ladekreis, bis das Spiel wirklich geladen ist.
+- **Automatisch speichern** (Einstellungen › Spielablauf) sichert am Saisonende und bei wichtigen Meilensteinen.
+- **Wo die Stände liegen:** Im Browser speichert das Spiel in der Datenbank des Browsers (auch sehr lange Karrieren passen hinein). Die Desktop-Fassung legt jeden Stand als Datei im Benutzerordner ab; **Spielstand-Ordner öffnen** im Hauptmenü zeigt ihn.
+- Spielstände älterer Versionen werden beim Laden automatisch auf den neuen Stand gebracht. Einstellungen werden getrennt vom Spielstand gespeichert und gelten für alle Partien.`,
   },
 
+  {
+    id: 'settings',
+    category: 'save',
+    title: 'Einstellungen und Sprache',
+    keywords: ['einstellungen', 'optionen', 'sprache', 'english', 'englisch', 'deutsch', 'übersetzung', 'dark mode', 'dunkel', 'nachtholz', 'hell', 'tischplatte', 'holz', 'auflösung', 'skalierung', 'schrift', 'ton', 'klick', 'spieltempo', 'autosave', 'shows'],
+    body: `## Ein Fenster, vier Reiter
+Die **Einstellungen** öffnest du im Hauptmenü oder im Spiel über das Zahnrad. Das Fenster hat vier Reiter. Gespeichert wird erst mit **Speichern**; **Standardwerte** setzt alles zurück. Die Einstellungen gelten für alle Spielstände.
+
+## Spielablauf
+- **Zeit & Speichern:** **Spieltempo** (wie lange ein Tag dauert, wenn die Zeit läuft; Start 800 ms) und **Automatisch speichern** (am Saisonende und bei wichtigen Meilensteinen).
+- **Spielwelt:** **Zufallsereignisse** (Heimweh, Disziplinfälle, Mäzen, Fanprotest, Grippewelle …), **Gehälter anzeigen** (pro Jahr oder pro Woche – nur Anzeige und Eingabe, gerechnet wird gleich) und die **Qualifikation zum Hallenfinale** (1988–2001: Schnitt der Punkte je Spiel wie damals oder Platzierungspunkte je Turnier).
+
+## Fenster & Shows
+- **Saison & Spieltag:** Saison-Briefing, Auftakt-Animation, Vorschau „Nächstes Spiel“, **Gegnerbericht** vor dem Spiel, Spielbericht nach dem Spiel, Interviews & Pressekonferenzen, **Co-Trainer-Hinweise** (begleitete erste Saison) und der Transferfenster-Rückblick.
+- **Wettbewerbe:** Pokalauslosung als Show (mit Tempo), Hallenturniere als Show oder im Hintergrund (mit Tempo) und die **Ehrungen** (Die Besten der Saison, Gala zum Kristallstern).
+- **Kader:** die **Bewertungsrunde** als Show, ihr Tempo und ob sie nach jedem Spieler wartet.
+Was du hier abschaltest, geht nicht verloren: Eine Nachricht kommt immer, und Spielbericht, Auslosung und Bewertung lassen sich später auf ihren Seiten nachlesen.
+
+## Textmodus
+- **Ablauf:** Lesetempo des Tickers, **Spannungsmoment** (bei Großchancen löst sich der Text erst spät auf) und **Automatische Wechsel** durch den Co-Trainer.
+- **Anhalten:** zur Halbzeit (mit Halbzeitansprache), wenn ein Wechsel ansteht (Verletzung, Platzverweis, Erschöpfung oder Vorschlag des Co-Trainers), zur Schlussphase (75. Minute) und bei Rückstand.
+
+## Anzeige & Ton
+- **Darstellung Hell oder Dunkel:** Hell ist Standard. **Dunkel** („Nachtholz“) schont abends die Augen: dieselbe Tischplatte stark abgedunkelt, Boxen in Graphit, Köpfe und markierte Zeilen in Navy; Papier-Gegenstände wie Kalender, Karriere-Mappe und Zeitungen bleiben Papier, nur gedimmt. Der Datensatz-Editor übernimmt die Wahl.
+- **Tischplatte:** sechs Hölzer für den Hintergrund, Standard ist Nussbaum.
+- **Bildschirm:** **Auflösung** (das Spiel ist für 4K gestaltet und wird 1:1 verkleinert), Anzeige-Modus (Fenster, Randlos oder Vollbild), **UI-Skalierung** (größere Elemente, weniger Inhalt je Seite) und **Schrift vergrößern** (für Laptop und Steam Deck; Spalten werden dann enger).
+- **Ton:** Klickgeräusch bei Knöpfen und Reitern mit Lautstärke und Probeklick.
+
+## Sprache
+Unter **Anzeige & Ton › Sprache** wählst du die Sprache aller Texte im Spiel. Der Wechsel gilt, sobald du **Speichern** klickst, auch mitten in einer Partie – ein Neustart oder Neuladen ist nicht nötig. Die Sprachen stehen in ihrem eigenen Namen in der Liste (**Deutsch**, **English**, **Español**, **Français**, **Português (Brasil)**).
+- **Übersetzt wird alles, was du liest:** Seiten, Fenster, Nachrichten, Spielticker, Pressekonferenzen, Saison-Briefings, Auslosung, Hallenturniere, dieses Handbuch und der Datensatz-Editor.
+- **Namen bleiben:** Spieler, Vereine, Städte und Stadien heißen in jeder Sprache gleich. Vereinsnamen sind schon in der Sprache ihres Landes erfunden („Milano Rossa“).
+- **Datensätze** können eigene Texte je Sprache mitbringen (Chronik, Ligen, Einrichtungen, Pressefragen). Fehlt eine Fassung, gilt die eingebaute Übersetzung.
+- Der Spielstand selbst ist von der Sprache unabhängig: Du kannst eine Partie auf Deutsch beginnen und auf Englisch weiterspielen.`,
+  },
   {
     id: 'ironman',
     category: 'save',
@@ -1126,16 +1183,17 @@ Im Datensatz-Editor sind alle Länder – auch Deutschland – gleich bearbeitba
     title: 'Trainingsplan: Bausteine ziehen',
     keywords: ['training', 'trainingsplan', 'wochenplan', 'baustein', 'block', 'einheit', 'ziehen', 'vorlage', 'spieltag', 'regeneration', 'anreise', 'videoanalyse', 'pressing', 'athletik', 'hallentraining'],
     body: `## Trainingsplan
-Unter **Training › Trainingsplan** legst du die Trainingswoche fest: **7 Tage** mit je **drei Feldern** – **Vormittag**, **Nachmittag** und **Abend / Zusatz** (die Zusatzeinheit belastet ×1,3, bringt aber auch etwas mehr Lernreiz). Die Seite hat vier Reiter:
-- **Mannschaftstraining:** die Woche als **Raster** (Zeilen Vormittag/Nachmittag/Abend, Spalten Montag bis Sonntag) mit einem Feld je Einheit; Spieltage erscheinen als dunkle Säule mit dem Gegner, darunter die **Belastung** je Tag. Rechts die Bausteine als Liste in Reitern (**Fitness, Technik, Taktik, Sonstiges** – nach dem Fachgebiet im Trainerteam, das sie anleitet; die zarte Tönung des Feldes zeigt die Gruppe, drei Striche die Intensität) und die **Trainingsinfo** (Ø Fitness/Frische/Form/Moral, Fitness je Tag, Verletzungsrisiko, Entwicklung, Schwerpunkte). Unter dem Raster: freie Felder und die **Intensität** der Woche.
-- **Individuelle Spieler:** je Spieler das **Trainingsziel** – Mannschaftstraining oder eine **Zusatzposition** (Positionstraining) – mit **Fortschritt** bis zur Trainingsgrenze 85, dazu Fitness, Frische und die Wahl der **Förderspieler** (höchstens drei).
+Unter **Training › Trainingsplan** legst du die Trainingswoche fest: **7 Tage** mit je **drei Feldern** – **Vormittag**, **Nachmittag** und **Abend / Zusatz** (die Zusatzeinheit belastet ×1,3, bringt aber auch etwas mehr Lernreiz). Die Seite hat fünf Reiter:
+- **Mannschaftstraining:** die Woche in **Zeilen** (je Tag Vormittag, Nachmittag, Abend) mit einem Feld je Einheit; Spieltage erscheinen als dunkle Zeile mit dem Gegner, rechts die **Belastung** je Tag als Kästchen. Rechts oben das **gewählte Feld** als Foto mit Beschreibung, Leitung im Trainerteam, Intensität (Kästchen), Belastung und dem Bereich, auf den der Baustein am stärksten wirkt; darunter die **Wirkung der Woche** (Fitness je Tag, Verletzungsrisiko, Entwicklung als Wort von „sehr schlecht“ bis „stark“, Bereiche als Kästchen von „gering“ über „mittel“ bis „sehr stark“).
+- **Individuelle Spieler:** der Kader als Liste mit **Förderung**, **Trainingsziel** – Mannschaftstraining oder eine **Zusatzposition** (Positionstraining) – und **Fortschritt** (fünf Kästchen bis zur Trainingsgrenze 85), dazu Fitness und Frische. Ein Klick auf eine Zeile zeigt den Spieler rechts groß; darunter wählst du in der Box **Trainingsziel** unter **Position** jede Position auf dem Spielfeld (Torwart getrennt) oder unter **Fähigkeit** einen **Schwerpunkt** und startest ihn mit **Ziel trainieren**: Ein gewählter Wert steigt deutlich schneller, alle übrigen Werte zusammen um genau so viel langsamer – der Spieler lernt nicht mehr, nur gezielter. Höchstens drei **Förderspieler**.
+- **Jugendspieler:** links, wer aus der Jugend bei den Profis trainiert, und die Wirkung (alle lernen gleich viel schneller; der **Abzug Profis** als Wort: bis zum dritten „Keiner“, ab dem vierten „Minimal“); rechts alle Kandidaten ab 15 Jahren mit „Mittrainieren“.
 - **Trainingsgruppen:** dein Kader nach dem, wie er gerade trainiert: Feldspieler, Torhüter, Förderspieler, Positionstraining, **Angeschlagen** (Fitness unter 50 – doppeltes Verletzungsrisiko bei harten Einheiten) und Verletzte (trainieren nicht). Die Gruppen ergeben sich von selbst; daneben, wie gut dein Trainerteam jedes Fach anleitet.
 - **Langfristig:** der **Saisonverlauf** Woche für Woche bis zum 30. Juni – mit den echten Spielterminen, Einheiten, Fitness je Tag, Risiko, Schwerpunkt, Trainingslagern und Winterpause. Wähle eine Woche und eine Vorlage: **ab diesem Montag lädt der Trainerstab die Vorlage** in deinen Wochenplan (die laufende Woche sofort). Darunter die **Philosophie** je Saisonabschnitt.
 
 ### Bedienung
-- **Ziehen:** Baustein aus den Reitern rechts in ein Feld ziehen. Ein belegtes Feld auf ein anderes ziehen **tauscht** beide.
-- **Leeren:** Feld zurück nach rechts ziehen, auf „Frei“ (Reiter Sonstiges) setzen, **doppelklicken** oder **rechtsklicken**; „Woche leeren“ leert alle Felder.
-- **Ohne Ziehen:** Baustein anklicken (er wird markiert), dann Felder anklicken.
+- **Feld wählen:** Feld anklicken – rechts erscheint die Einheit. **Tauschen** (bzw. **Baustein wählen** bei einem freien Feld) zeigt die Bausteine in Reitern (Fitness, Technik, Taktik, Sonstiges); ein Klick setzt den Baustein ins gewählte Feld, Ziehen legt ihn in ein beliebiges Feld.
+- **Ziehen:** Ein belegtes Feld auf ein anderes ziehen **tauscht** beide.
+- **Leeren:** **Feld leeren**, auf „Frei“ (Reiter Sonstiges) setzen, **doppelklicken** oder **rechtsklicken**; „Woche leeren“ leert alle Felder.
 - **Vorlagen („Trainingswoche laden“):** Ausgewogen, Vorbereitung, Englische Woche, Taktikwoche, Abschluss & Technik, Schonung.
 - **Diese Woche / Nächste Woche:** Der Plan ist eine Wochenvorlage; die Ansicht zeigt, wie die echten Spiele ihn verändern.
 
@@ -1153,6 +1211,33 @@ Jeder Baustein hat ein Symbol, eine Intensität (Striche oben rechts), eine Bela
 | Mentaltraining | 2003 | Sportpsychologie wird Teil des Profialltags |
 | Athletik & Stabilisation | 2004 | funktionelles Athletiktraining, senkt das Verletzungsrisiko |
 | Hallentraining | 1976–2004 | Hallenfußball im Winter: leicht Technik/Ballgefühl/Wendigkeit, Nov.–Jan. volle Wirkung und Hallenform fürs nächste Turnier (Artikel „Hallenfußball & Hallenfinale“) |
+
+### Was welcher Baustein trainiert
+Jeder Baustein stärkt bestimmte Werte; die Bereiche der **Wirkung der Woche** fassen sie zusammen, und genau dieser Reiz geht jede Woche auf die Werte deiner Spieler. „Wirkt auf“ nennt den stärksten Bereich eines Bausteins und einen zweiten, wenn er mindestens 60 % davon erreicht. **Kopfball** zählt je zur Hälfte zu Offensive und Defensive, weil er vorn und hinten gebraucht wird.
+| Baustein | Wirkt auf |
+|---|---|
+| Ausdauerlauf | Ausdauer |
+| Konditionszirkel | Ausdauer |
+| Sprinttraining | Schnelligkeit |
+| Beweglichkeit & Balance | Schnelligkeit |
+| Krafttraining | Kraft |
+| Technikschulung | Technik |
+| Dribbling & Finten | Technik |
+| Passspiel | Passspiel |
+| Flankentraining | Passspiel |
+| Abschlusstraining | Offensive |
+| Kopfballtraining | Offensive + Defensive |
+| Zweikampf & Verteidigung | Defensive |
+| Taktik & Positionsspiel | Spielverständnis |
+| Spielform (Match Practice) | Spielverständnis |
+| Torwarttraining | Torwart |
+| Standardsituationen | Standards |
+| Mentaltraining | Spielverständnis |
+| Regeneration | – |
+| Hallentraining | Technik |
+| Pressing & Umschalten | Ausdauer + Defensive |
+| Videoanalyse | Spielverständnis |
+| Athletik & Stabilisation | Schnelligkeit + Kraft |
 
 ### Wochenwirkung
 - **Schwerpunkte:** Balken je Bereich (Ausdauer, Schnelligkeit, Kraft, Technik, Passspiel, Offensive, Defensive, Spielverständnis, Standards, Torwart). Sie lenken, **welche** Attribute bei den nächsten Bewertungen wachsen.
@@ -1442,7 +1527,7 @@ Für dich heißt das: Ein 85er ist ein echter Unterschiedsspieler – teuer, beg
     body: `## Aufstellung & Formationen
 Unter **Aufstellung › Aufstellung** stellst du deine Mannschaft – aufgebaut wie in modernen Fußballmanagern:
 
-- **Links – Kaderliste:** drei Abschnitte *Startelf*, *Ersatzbank* und *Reserve*, aufgebaut wie die Tabelle im Transfermarkt. Oben wählst du die **Ansicht**: *Übersicht* (Alter, Zustand aus Frische, Fitness und Moral, Saisonnote, Stärke und Potenzial-Sterne), *Leistung* (Einsätze in der Saison – Startelf + eingewechselt –, Spielanteil als Balken im Vergleich zum Spieler mit den meisten Minuten, Tore/Vorlagen bzw. beim Torwart Spiele zu null, Durchschnittsnote) und *Karriere* (Pflichtspiele, Tore, Vorlagen, Länderspiele und Note der Laufbahn). Unter dem Namen stehen Flagge, Rückennummer und Stammposition. Die **Stärke** gilt in der Startelf für die aufgestellte Position; kommt der Spieler auf die Bank oder in die Reserve, zeigt sie wieder seine volle Stärke. Ein Klick auf eine Spaltenüberschrift sortiert innerhalb der Abschnitte; die Liste scrollt in ihrer Box.
+- **Links – Kaderliste:** drei Abschnitte *Startelf*, *Ersatzbank* und *Reserve*, aufgebaut wie die Tabelle im Transfermarkt. Oben wählst du die **Ansicht**: *Übersicht* (Alter, Zustand aus Frische, Fitness und Moral, Saisonnote, Potenzial-Sterne und Stärke), *Leistung* (Einsätze in der Saison – Startelf + eingewechselt –, Spielanteil als Balken im Vergleich zum Spieler mit den meisten Minuten, Tore/Vorlagen bzw. beim Torwart Spiele zu null, Durchschnittsnote) und *Karriere* (Pflichtspiele, Tore, Vorlagen, Länderspiele und Note der Laufbahn). Unter dem Namen stehen Flagge, Rückennummer und Stammposition. Die **Stärke** gilt in der Startelf für die aufgestellte Position; kommt der Spieler auf die Bank oder in die Reserve, zeigt sie wieder seine volle Stärke. Beim Wechsel der Ansicht bleiben Position, Name, Alter und Stärke an ihrem Platz stehen. Ein Klick auf eine Spaltenüberschrift sortiert innerhalb der Abschnitte; die Liste scrollt in ihrer Box.
 - **Mitte – Spielfeld:** maßstabsgetreu nach Regeln des Weltverbands (105 × 68 m) mit Spielerkarten auf den Positionen: Position, Eignung, Name und Frischebalken; der farbige Rand zeigt, wie gut der Spieler auf diese Position passt. Darunter die **Ersatzbank** mit so vielen Plätzen, wie die Epoche erlaubt (bis 1994 fünf, ab 1995 sieben, ab 2020 neun).
 - **Rechts:** Mentalität und Teamanweisungen im Überblick, Ø Stärke, Ø Eignung und **vertraute Positionen** (wie viele Spieler auf Stamm- oder Nebenposition stehen), darunter Kapitän, Standardschützen und **Hinweise** (Spieler außerhalb seiner Position, Verletzte/Gesperrte, müde Spieler, unausgewogene Formation, fehlender Ersatztorwart).
 
@@ -1696,9 +1781,9 @@ Beim Laden werden die früheren Kürzel umgerechnet: VS → IV, AV → RV/LV, FL
     body: `## Die Taktik-Seite
 Unter **Aufstellung › Taktik** steht alles auf einen Blick, in drei Spalten:
 - **Oben** drei Karten über den Spalten: links die Formationen *Offensiv* (mit Ball) und *Defensiv* (gegen den Ball), in der Mitte deine **Grundidee** mit *Neue Taktik erstellen*, rechts *Taktik speichern* und *Taktik laden*.
-- **Links** das Feld mit deiner Elf als Punkte, umschaltbar mit den großen Knöpfen **Offensiv** (mit Ball) und **Defensiv** (gegen den Ball). Defensiv siehst du die Form gegen den Ball: Pressing und Abwehrlinie schieben sie hoch oder tief, dünne Linien zeigen, wohin jeder Spieler rückt. Ein Klick auf einen Spieler öffnet sein Fenster mit dem großen Feld (Zeichensprache siehe unten), seiner **Rolle**, seinen **Einzelanweisungen** und der **Harmonie** mit den Nachbarn.
+- **Links** das Feld mit deiner Elf als Punkte, umschaltbar mit den großen Knöpfen **Offensiv** (mit Ball) und **Defensiv** (gegen den Ball). Defensiv siehst du die Form gegen den Ball: Pressing und Abwehrlinie schieben sie hoch oder tief; jeder Spieler steht mit Namen dort, wo er gegen den Ball verteidigt. Fährst du mit der Maus über einen Spieler, erscheint seine Infokarte. **Abwehr-Karte** (nur Defensiv, wenn ein Gegner feststeht): Rot sind die Räume, die der Gegner mit seiner Aufstellung und Taktik bespielen wird – je stärker seine Angreifer und je breiter er spielt, desto kräftiger. Deine Elf färbt die Räume grün, die sie abdeckt; starke Verteidiger decken etwas mehr Raum. Was rot bleibt, ist offen: Läuft ein Angriff über eine solche Seite oder die Mitte, hat der Gegner dort einen Vorteil (Flanken laufen außen, Kurzpässe und Steilpässe eher durch die Mitte). Ist ein Raum gut genug abgedeckt, ist er ganz grün und der Gegner hat dort keinen Vorteil mehr: Mit einer passenden Form gegen den Ball und guten Verteidigern bekommst du das Rot fast ganz weg, meist aber nicht überall zugleich. **Pressing ist eine Abwägung:** Je höher du presst, desto weiter rücken deine vorderen Spieler heraus und desto mehr Raum öffnet sich hinter ihnen (mehr Rot). Dafür zeigt eine **blaue Zone** vorn, wo du den Ball schon im Aufbau des Gegners eroberst – ein Teil seiner Angriffe endet dort früh, oft mit einem schnellen Gegenangriff von dir. Wie oft, hängt von Lauffreude, Ausdauer, Aggressivität und Antritt deiner Presser ab; spielt der Gegner lange Bälle oder ist er am Ball sicher, greift dein Pressing seltener. Gute KI-Trainer stellen ihre Form gegen den Ball vor dem Spiel auf dich ein, schwache nicht. Ein Klick auf einen Spieler öffnet sein Fenster mit dem großen Feld (Zeichensprache siehe unten), seiner **Rolle**, seinen **Einzelanweisungen** und der **Harmonie** mit den Nachbarn.
 - **In der Mitte** die Anweisungen der Mannschaft als **Kacheln mit großen Symbolen** in drei Gruppen: *Mit Ball* (Mentalität, Aufbau, Tempo, Breite, Flanken), *Gegen den Ball* (Mentalität, Pressing, Abwehrlinie, Zweikampf, Deckung) und *Umschalten und Kraft* (Ballverlust, Abseitsfalle, Einsatz). Das Symbol ändert sich mit der Stufe. Die Pfeile unter einer Kachel verstellen sie um eine Stufe; ein Klick auf die Kachel öffnet ihr Fenster.
-- **Rechts** die **Übersicht nach Dritteln** (Angriffsdrittel, mittleres Drittel, Aufbaudrittel), darunter **Eingespielt**, **Energieverlust** in Worten (*Gering*, *Mittel*, *Hoch*, *Sehr hoch* – wie viel Kraft die Elf in 90 Minuten verliert) und ab welcher Minute der Erste müde wird. Dann der **nächste Gegner** mit seiner Spielweise und dem *Gegenspieler im Fokus*, zuletzt **Kapitän und Standards**.
+- **Rechts** die **Wirkung deiner Taktik** je Drittel (Angriffsdrittel, mittleres Drittel, Aufbaudrittel): was sie dir bringt (grüne Kästchen) und was sie riskiert (rote Kästchen), daneben klein die Anweisungen, die das auslösen. Darunter **Eingespielt**, **Energieverlust** in Worten (*Gering*, *Mittel*, *Hoch*, *Sehr hoch* – wie viel Kraft die Elf in 90 Minuten verliert), ab welcher Minute der Erste müde wird und die **Kraftkurve**: die durchschnittliche Energie der Feldspieler über 90 Minuten, gestrichelt der Spieler, der zuerst müde wird. Dann der **nächste Gegner** mit seiner Spielweise und dem *Gegenspieler im Fokus*, zuletzt **Kapitän und Standards**.
 
 ### Fenster je Anweisung
 Links alle Stufen mit Symbol und Text; Stufen außerhalb deines Spielraums oder die die Zeit noch nicht kennt sind gesperrt und sagen warum, etwa „Gesperrt: Grundidee Normal, erlaubt ist eine Stufe daneben“. In der Mitte die gewählte Stufe groß, dein **Spielraum**, was der **Co-Trainer** dazu sagt (Plus und Minus mit Blick auf deine Elf), die **Wirkung** als Kästchen (grün hilft dir, rot schadet dir) und womit die Anweisung zusammenwirkt – samt Energieverlust. Rechts das Feld mit der Wirkung. Unten springst du zu den anderen Anweisungen der Gruppe. Erst *Übernehmen* ändert die Taktik.
@@ -1720,9 +1805,9 @@ Mit einer eigenen Form gegen den Ball stellt sich die Mannschaft bei Ballbesitz 
 Eine Taktik wird nicht von Spiel zu Spiel neu erfunden. Nach der Taktikerstellung (oder dem Laden einer Taktik oder Vorlage) gilt: **Mentalität** (mit und gegen den Ball) und **Einsatz** stellst du je Spiel frei ein. Jede andere Anweisung darf **eine Stufe** von der Grundidee abweichen. Auf den Kacheln siehst du das direkt: **Pfeile** erscheinen nur, wohin du noch verstellen darfst, die hellen Striche zeigen die erreichbaren Stufen, der dunkle die gewählte. **Deckung**, **Abseitsfalle** und **Gegenpressing** tragen ein **Schloss**: fest bis zur nächsten neuen Taktik. Formation, Rollen und Einzelanweisungen bleiben frei, ebenso alles während eines Spiels. Ohne Grundidee (ältere Spielstände) ist alles frei.
 
 ### Zeichensprache auf dem Feld
-- **Weiß = Mannschaft.** Die weißen Zeichen folgen nur aus deinen Anweisungen, nicht aus der Formation – sie sehen in jedem System gleich aus. Alle Linien sind dünn und durchgezogen, die Beschriftung steht direkt am Weg und sucht sich eine Stelle, an der keine Karte liegt. Mit Ball: **Klammern** an beiden Seiten zeigen die *Breite* (je weiter außen, desto mehr über die Flügel), ein **Pfeil in der Mitte** das *Tempo* (je länger, desto schneller; ab „schnell“ mit Tempostrichen). Der **Aufbau**: kurze Wege aus dem Torraum nach außen (kurz), ein langer Bogen auf den Flügel (lang) oder beides (gemischt). **Flanken** von den Flügeln in den Strafraum, nur wenn nicht ganz durch die Mitte gespielt wird: gerade = flach, flacher Bogen = gemischt, hoher Bogen = hoch. Gegen den Ball: die durchgezogene **Pressinglinie**, die gestrichelte **Abwehrlinie** (mit Hinweis auf die *Abseitsfalle*) und dazwischen der **Block** als helle Fläche; am linken Rand steht, wie tief der Block ist (in Metern). *Manndeckung* zeigt Verbindungen zu Gegenspieler-Punkten, der *Gegenspieler im Fokus* ein Fadenkreuz mit Namen und einer Linie zu seinem Bewacher.
+- **Weiß = Mannschaft.** Die weißen Zeichen folgen nur aus deinen Anweisungen, nicht aus der Formation – sie sehen in jedem System gleich aus. Alle Linien sind dünn und durchgezogen, die Beschriftung steht direkt am Weg und sucht sich eine Stelle, an der keine Karte liegt. Mit Ball: **Klammern** an beiden Seiten zeigen die *Breite* (je weiter außen, desto mehr über die Flügel), ein **Pfeil in der Mitte** das *Tempo* (je länger, desto schneller; ab „schnell“ mit Tempostrichen). Der **Aufbau**: kurze Wege aus dem Torraum nach außen (kurz), ein langer Bogen auf den Flügel (lang) oder beides (gemischt). **Flanken** von den Flügeln in den Strafraum, nur wenn nicht ganz durch die Mitte gespielt wird: gerade = flach, flacher Bogen = gemischt, hoher Bogen = hoch. Gegen den Ball: die durchgezogene **Pressinglinie**, die gestrichelte **Abwehrlinie** (mit Hinweis auf die *Abseitsfalle*) und dazwischen der **Block** als helle Fläche; am linken Rand steht, wie tief der Block ist (in Metern). Die Deckungsart (*Manndeckung* oder *Raumdeckung*) steht als Beschriftung im Feld, der *Gegenspieler im Fokus* zeigt ein Fadenkreuz mit Namen und einer Linie zu seinem Bewacher.
 - **Co-Trainer erkennt:** Das Spiel liest deine Anweisungen zusammen mit den Werten deiner Startelf und markiert bis zu drei Stellen auf dem Feld – **grün** = passt (etwa ein schneller Stürmer für lange Bälle oder ein kopfballstarker Mann für Flanken), **rot** = Risiko (etwa ein langsamer Innenverteidiger hinter einer hohen Linie, ein unsicherer Innenverteidiger im kurzen Aufbau oder Raum hinter dem aufrückenden Außenverteidiger). Unten rechts erklärt der Kasten jede Nummer in einem Satz. Die Hinweise folgen festen Regeln, ohne Zufall.
-- **Orange = gewählter Spieler**, aus seinen Einzelanweisungen bzw. den Vorgaben seiner Rolle: **durchgezogener Pfeil** = Laufweg (*Läufe in die Tiefe*: Normal kurz, Oft lang, Selten keiner), **gestrichelter Pfeil** = Pass (*Sicher*: kurz zu den Nachbarn, *Riskant*: lang in die Tiefe und auf den anderen Flügel), **Wellenlinie** = Dribbling (bei *Oft*), **Doppelpfeil** = Fernschuss (*Oft* kräftig, *Normal* dünner und kürzer, *Selten* keiner). Gegen den Ball: Pfeil nach vorn = *Anlaufen: Mehr*, Linie zu einem Punkt = er deckt seinen direkten Gegenspieler (*Deckung: Mann*). Außenspieler laufen die Linie entlang, zentrale Spieler durch die Mitte oder den Halbraum, Verteidiger kürzer – die Richtung folgt aus seinem Platz.
+- **Orange = gewählter Spieler**, aus seinen Einzelanweisungen bzw. den Vorgaben seiner Rolle: **durchgezogener Pfeil** = Laufweg (*Läufe in die Tiefe*: Normal kurz, Oft lang, Selten keiner), **gestrichelter Pfeil** = Pass (*Sicher*: kurz zu den Nachbarn, *Riskant*: lang in die Tiefe und auf den anderen Flügel), **Wellenlinie** = Dribbling (bei *Oft*), **Doppelpfeil** = Fernschuss (*Oft* kräftig, *Normal* dünner und kürzer, *Selten* keiner). Gegen den Ball: Pfeil nach vorn = *Anlaufen: Mehr*. Außenspieler laufen die Linie entlang, zentrale Spieler durch die Mitte oder den Halbraum, Verteidiger kürzer – die Richtung folgt aus seinem Platz.
 - **Grün = Harmonie:** dünne Linien vom gewählten Spieler zu seinen Nachbarn, auf der Linie die Stufe (Blind, Gut, Okay, Fremd); **rot** bei Reibung.
 - Unten links erklärt eine Legende die gerade gezeigten Linien des Spielers. Unten rechts stehen die Hinweise des Co-Trainers; gibt es keine, steht dort, welche Farbe wofür steht.
 
@@ -1924,7 +2009,7 @@ Den vollen Ticker behält der Spielstand für die **letzten zehn eigenen Spiele*
 - **Kopf:** beide Wappen, Leiste „(Platz) Heim – Gast (Platz)“ mit Ergebnis und darunter dem Halbzeitstand, Trainer und **Mannschaftsstärke** beider Teams, die Spieluhr als Kreis.
 - **Chancen-Spielfeld:** Unter der Uhr zeigt ein kleines Spielfeld (schräg von der Tribüne gesehen), wer gerade angreift und wie gefährlich es wird. Die Heimmannschaft spielt nach rechts, die Gastmannschaft nach links. Jede Angriffshälfte hat drei Zonen, die sich Richtung Tor nacheinander füllen: Grün (Aufbau), Gelb (gefährlich), Rot im Strafraum (Großchance, das Tor leuchtet mit). Je weiter es zum Tor ausschlägt, desto größer die Chance. Danach leert sich das Feld wieder.
 - **Zeitleiste 0–90** (bzw. 120): Tore, Karten, Wechsel und Verletzungen beider Teams in eigenen Spuren (oben Heim, unten Gast, darunter die Minuten), Druckphasen als feine Balken und der Ball als Fortschritt. Liegen mehrere Ereignisse dicht beieinander, rücken die Symbole nebeneinander statt sich zu überdecken.
-- **Ereignisliste:** Tabelle Min. | Erg. | Symbol | Wappen | Ereignis, neueste oben. Jede Szene ist ein Block – Aufbau, Verlauf und Abschluss stehen untereinander. Spielernamen erscheinen mit Position, deine in Bernstein, die des Gegners hellblau; ein Klick öffnet das Spielerprofil. Tore stehen fett mit „1:0 Name (n. Tor in dieser Saison)“. Reiter filtern: **Alles, Highlights, Tore, Wechsel, Karten**.
+- **Ereignisliste:** Tabelle Min. | Erg. | Symbol | Wappen | Ereignis, neueste oben. Jede Szene ist ein Block – Aufbau, Verlauf und Abschluss stehen untereinander. Spielernamen erscheinen mit Position, deine in deiner Vereinsfarbe, die des Gegners hellblau; ein Klick öffnet das Spielerprofil. Tore stehen fett mit „1:0 Name (n. Tor in dieser Saison)“. Reiter filtern: **Alles, Highlights, Tore, Wechsel, Karten**.
 - **Angriffsstufen:** Jede Szene ist als kleine Leiter gegliedert – **Aufbau** (grüner Punkt), **Gefahr** (gelb) und **Chance** (rot), verbunden durch eine feine Linie. Je Stufe stehen ein bis drei kurze Zeilen, so siehst du auf einen Blick, wie weit ein Angriff gekommen ist. Dieselbe Leiter zeigt auch der Spielbericht.
 - **Bedienung unten:** links groß **Pause** und die drei Tempostufen **Normal**, **Schnell** und **Rasant** (ein, zwei oder drei Pfeile); eine Tempostufe setzt ein angehaltenes Spiel fort. Rechts daneben **Anweisungen**, **Aufstellung**, **Taktik** und **Einstellungen**. Leertaste = Pause/Weiter, **Ende**-Taste = bis zur Halbzeit bzw. zum Abpfiff vorspulen.
 - **Spannungsmoment:** Bei Großchancen, Elfmetern und direkten Freistößen flimmert im Block zuerst unleserlicher Text, der sich erst dann zu **TOR!**, **GEHALTEN!**, **DANEBEN!** oder **LATTE!** auflöst.
@@ -1940,7 +2025,7 @@ Wechsel, Umstellungen und Ansprachen laufen über einen eigenen Bildschirm. Er �
 - **Spielergespräche:** ein kurzes Wort an einzelne Spieler, einmal je Halbzeit. **Loben** stärkt Spieler, die gut spielen; **Mehr fordern** weckt schwache, kränkt aber starke; **Beruhigen** hilft Verwarnten und Nervösen; **Mut machen** hilft Verunsicherten. Die Wirkung ist klein (rund ±1–2 % Tagesleistung).
 
 ## Aufwärmen
-Ein Klick auf das Lauf-Symbol in der Bank schickt einen Ersatzspieler zum Aufwärmen („Alle Spieler aufwärmen“, „Aufwärmen abbrechen“). Nach **drei Minuten** ist er warm: Eingewechselt bringt er etwas mehr Kraft mit (+4) und kommt schneller ins Spiel (+1 % Tagesleistung). Wer länger als zehn Minuten an der Linie läuft, verliert langsam etwas Kraft.
+Ersatzspieler machen sich vor jeder Einwechslung von selbst warm; der Ticker meldet es. Mit **Automatischen Auswechslungen** schickt der Co-Trainer einen Ersatz schon ein paar Minuten vorher an die Linie. Auf Energie oder Leistung wirkt das Aufwärmen nicht.
 
 ## Optionen (Knopf „Einstellungen“)
 - **Automatische Auswechslungen:** Dein Co-Trainer wärmt bei nachlassender Energie einen Ersatz auf (unter Energie 65, ausgewechselt wird unter 55) und wechselt Erschöpfte und Verletzte selbst aus; den letzten Wechsel hebt er bis zur Schlussphase auf. Ausrichtung und Taktik bleiben deine Sache.
@@ -2047,7 +2132,7 @@ Gezählt wird jede Aktion: Schüsse und Schüsse aufs Tor, Pässe (angekommen), 
 - **Torschnitt** (echte Erstliga-Daten): 3,4 Tore pro Spiel 1975–84, 2,9 von 1985 bis 2014, 3,05 in 2015–23, heute knapp 3,2; 0:0 in 5–8 % der Spiele, gut 55 % der Tore fallen nach der Pause.
 - **Auslandsligen:** Sie rechnen schlanker nach Vereinsstärke, haben aber ihr eigenes Torniveau je Land und Jahrzehnt nach echten Zahlen: Italiens 1. Liga in den 70ern und 80ern rund 2,1 Tore pro Spiel (viele 0:0 und Remis), England und Spanien gut 2,5, die Niederlande über 3; seit den 90ern rücken die Ligen auf 2,5–3 Tore zusammen.
 - **Torarten heute:** etwa 16 % Kopfballtore, ein Viertel nach Standards (Ecken ~10 %, Freistöße ~7 %, Elfmeter ~6 %), ~13–15 % nach Kontern, ~12 % aus der Distanz. In den Siebzigern mehr Flanken, Kopfbälle, lange Bälle und Fernschüsse, weniger Pressing und Konter, weniger Pässe (gut 70 % Passquote statt heute über 80 %).
-- **Heimvorteil:** in den Siebzigern deutlich stärker (rund 57 % Heimsiege), 1985–2004 knapp 50 %, heute gut 40 %. Remis: 24 %, 1985–94 sogar 29 % (Zwei-Punkte-Regel – bei Gleichstand gehen beide in der Schlussphase weniger Risiko).
+- **Heimvorteil:** in den Siebzigern deutlich stärker (rund 57 % Heimsiege, die Gastgeber schießen 1,7-mal so viele Tore wie die Gäste), 1985–2004 knapp 50 %, 2005–2023 rund 45 %, zuletzt gut 40 %. Remis: 24 %, 1985–94 sogar 29 % (Zwei-Punkte-Regel – bei Gleichstand gehen beide in der Schlussphase weniger Risiko).
 - **Fouls:** bis etwa 2010 35–40 je Spiel (damalige Zählweise), heute rund 21; Gelb je Foul entsprechend seltener.
 - **Karten, Wechsel, Videobeweis:** Gelb-Rot ab 1991/92, Gelbsperre ab 1979/80; **Notbremse** (Foul als letzter Mann): bis 1989 keine feste Strafe, die Karte richtet sich nach der Härte, ab 1990 Rot – im Strafraum also Elfmeter **und** Rot („Doppelbestrafung“), ab 2016/17 im Strafraum meist nur noch Gelb, wenn der Verteidiger den Ball spielen wollte; 2 Wechsel bis 1994, 3 ab 1995/96, 5 ab 2020/21; Videobeweis ab 2017/18. Regeln gelten ab dem **Saisonstart (1. Juli)**.
 
@@ -2167,6 +2252,9 @@ Tor, Innenverteidigung, Außenverteidigung, Mittelfeld, Flügel, Sturm. Die Form
 Bei jedem Kauf muss der Spieler **selbst wollen** (Vereinsgröße, Liga, Aussicht auf Spielzeit, Heimat, Rivalität, Ehrgeiz), und seine Gehaltsforderung muss in den **Gehaltsrahmen** des Vereins passen. Die Ablöse kommt aus dem **Transferbudget** (Kontostand über der Reserve, gemessen am Umsatz). So stellt jeder Verein einen Kader zusammen, der zu seinen Mitteln und seinem Anspruch passt: Große Vereine holen Stars, kleine finden ihre Spieler eher bei Zweitligisten.
 
 Die Wechsel stehen in der Nachricht zum Fensterschluss.
+
+### Aufsteiger
+Ein Aufsteiger in deine Liga rüstet in seiner ersten Saison kräftig auf, vor allem im Sommer: Er rechnet schon mit dem höheren Fernsehgeld der neuen Liga (ein Fünftel des erwarteten Umsatzes zusätzlich im Transferbudget), misst seinen Bedarf am Mittelfeld der neuen Liga statt am eigenen Kader, holt bis zu vier Spieler mehr als üblich (im Winter einen mehr) und lockt mit der neuen Liga auch Spieler, die sonst nicht zu ihm kämen. So steigen Aufsteiger nicht mehr fast immer sofort wieder ab, bleiben aber meist im unteren Tabellendrittel.
 
 ### Kadergröße je Epoche und Verein
 Wie groß ein Profikader ist, hängt von der Zeit ab. In den 70ern reichten 20 bis 22 Spieler (1979/80 in der 1. Liga meist 20 bis 25), Ende der 80er waren es um 25, um 2000 schon bis über 30, heute stehen in den großen Ligen meist 25 bis 30 Spieler im Kader. Jeder KI-Verein hält eine **Zielgröße**, die das Spiel aus der Epoche rechnet (Mittelwert 1975 etwa 21–22, 1985 23–24, 1995 25, ab 2005 27–28) und nach dem Verein abwandelt. Zwischen dem kleinsten und dem größten Kader einer Liga liegen so meist 4 bis 7 Spieler; in den 1. Ligen ab 2010 haben alle Vereine **25 bis 30** Spieler:
@@ -2593,7 +2681,7 @@ bis **2030 ≈ 130×**. Die Erlösarten wachsen unterschiedlich schnell (siehe *
 - **Kontostand:** wird real fortgeschrieben (rot bei Minus, türkis bei Plus).
 - **Transferbudget:** verfügbares Geld für Spielerkäufe.
 - **Gehaltsbudget:** Sollwert für die Spielergehälter; ein Balken zeigt die aktuelle Auslastung (Summe der Kadergehälter ÷ Gehaltsbudget), farbcodiert.
-- **Gehälter pro Jahr oder pro Woche:** Alle Gehälter (Kader, Verträge, Verhandlungen, Mitarbeiter) stehen standardmäßig **pro Jahr** und auf die Mark bzw. den Euro genau da, z. B. „312.457 DM / Jahr“. In den **Einstellungen › Spielablauf › Gehälter anzeigen** kannst du auf **pro Woche** umstellen – Anzeige und Eingabe in Verhandlungen folgen der Einstellung, gerechnet wird intern unverändert (Jahr = 52 Wochen).
+- **Gehälter pro Jahr, Monat oder Woche:** Alle Gehälter (Kader, Verträge, Verhandlungen, Mitarbeiter) stehen auf die Mark bzw. den Euro genau da, z. B. „312.457 DM / Jahr“. Standard ist **landesüblich**: der Zeitraum richtet sich nach der Sprache des Spiels (Deutsch und Spanisch pro Jahr, Englisch pro Woche, Französisch und Portugiesisch pro Monat) und wechselt mit ihr. In den **Einstellungen › Spielablauf › Gehälter anzeigen** kannst du fest **pro Jahr**, **pro Monat** oder **pro Woche** wählen – Anzeige und Eingabe in Verhandlungen folgen der Einstellung, gerechnet wird intern unverändert (Jahr = 12 Monate = 52 Wochen).
 
 ## Saldo
 - **Saldo Saison:** Gesamteinnahmen − Gesamtausgaben seit Saisonbeginn.
@@ -3262,11 +3350,12 @@ Jugendspieler ab **15 Jahren** können bei den Profis **mittrainieren, ohne spie
 **Mit den Profis trainieren** (unter dem Mindestalter, 1/2/4 Wochen) oder **Dauerhaft mit den Profis trainieren** (bis du es
 beendest) – bzw. in **Training › Trainingsplan › Jugendspieler**. Sie bleiben in ihrer Jugendmannschaft und spielen dort weiter,
 stehen nicht in der Aufstellung der Profis und tragen in Jugend und Training die Marke **Profitraining**.
-- **Zuschlag** auf die Jugendentwicklung: etwas kleiner als bei „Verfügbar machen“ (keine Spielpraxis); am meisten, wenn die
-  Profis etwas besser sind, sehr junge und weit schwächere Spieler lernen kaum mit. Gemessen über 8 Wochen: etwa **+6 %** mehr
-  Attributpunkte bei Talenten zwischen 15 und 18. Die altersgemäße Reife-Grenze bleibt – schneller hin, nicht höher hinaus.
-- **Zu viele Jugendspieler** bremsen das Training der Profis: bis **3** (mittrainierende und abgestellte zusammen) ohne Folgen,
-  je weiterem **−2 %**, höchstens **−8 %** (Trainingsplan „Entwicklung“, Begründung in den Bewertungsrunden).
+- **Zuschlag** auf die Jugendentwicklung: etwas kleiner als bei „Verfügbar machen“ (keine Spielpraxis) und für **alle gleich** –
+  ganz gleich, wie weit ein Talent noch von den Profis entfernt ist. Die altersgemäße Reife-Grenze bleibt – schneller hin,
+  nicht höher hinaus.
+- **Zu viele Jugendspieler** bremsen das Training der Profis. Die Seite zeigt den **Abzug Profis** als Wort: bis zum dritten
+  Jugendspieler (mittrainierende und abgestellte zusammen) **Keiner**, ab dem vierten **Minimal**, dann **Gering**,
+  **Spürbar** und höchstens **Deutlich** (Begründung in den Bewertungsrunden).
 - Höchstens **8** Jugendspieler zugleich im Profitraining (inkl. abgestellter).
 
 ## Computer-Vereine
@@ -3664,6 +3753,9 @@ Jedes Kind hat verdeckte Anlagen: **Fußballlust** (wächst mit gemeinsamer Zeit
 ## Nachfolge und Generationen
 Ab 18 kann ein Kind **den Verein übernehmen** (Privat › Familie). Dann **wechselst du die Person**: Du spielst mit deinem Sohn oder deiner Tochter weiter – eigenes Alter, eigenes Privatleben, eigene Familie. Die Hälfte des Vermögens geht mit, das Haus bleibt bei den Eltern; spielt das Kind noch, endet seine Spielerkarriere. Das Startansehen hängt von Führungsstärke und Studium ab. Ab 68 fragt der Vorstand nach dem Ruhestand, spätestens mit 78 übergibst du – ohne Kind an einen Nachfolger von außen, mit dem eine neue Familie beginnt. Der **Stammbaum** (links auf Privat › Familie, über die ganze Höhe) zeigt alle Generationen als Porträtkarten und wer wann Manager war; die Karten deiner Kinder tragen ihre Einschätzung (Lust auf Fußball, Talent, Führung, Bindung) und die Knöpfe „In die Jugend“ und „Geschenk“. Rechts stehen Partnerschaft und Nachfolge.
 
+## Vermächtnis
+Unter **Privat › Karriere › Vermächtnis** steht der **Vermächtnis-Wert** deiner Amtszeit mit seiner Rechnung: **Saisons im Amt × 3**, **Wert der Erinnerungsstücke** im Vereinsmuseum **× 5** und **Spieler in deinem Sammelalbum × 1**. Übergibst du den Verein, wird der Wert festgehalten, und dein Nachfolger startet mit mehr Ansehen (je 60 Punkte +1, höchstens +8). Darunter zeigt die **Vitrine** in zwei Reihen jeden Titel deiner Amtszeit einmal mit Anzahl und Jahren, rechts daneben die Bilanz. Die **Nachfolge** zeigt schon vor dem Mindestalter, wer infrage käme (Co-Trainer, Vereinslegenden, dein Kind); übergeben kannst du ab 60.
+
 ## Vermögen
 Dein **Gehalt** richtet sich nach Größe des Vereins und deinem Ruf (Fußballgehälter wachsen mit der Zeit stark). **Kosten** für Leben, Wohnen, Auto, Hobby und Kinder folgen den Verbraucherpreisen; Häuser wurden 2010–2022 zusätzlich teurer. Geld liegt auf dem **Konto**, dem **Sparbuch** (Zins der Zeit) oder im **Aktienfonds** (Boom und Crash wie an den großen Börsen, z. B. 1987, 2000–2002, 2008). Vom Mietwohnung bis zum Landsitz und vom Kleinwagen bis zum Sportwagen; ein schöneres Zuhause hebt Laune und Beziehung. Mit **Verein unterstützen** gibst du Privatgeld als Zuschuss an den Verein – der Vorstand rechnet es dir an.`,
   },
@@ -3703,10 +3795,10 @@ Im Alter: Hat ein Führungsspieler **10 % seiner höchsten jemals erreichten St�
 Der Hauptmenüpunkt heißt **Aufstellung** (früher Spieltag) mit Aufstellung, Taktik, **Gegner** und Spielplan. Die Seite Gegner zeigt immer das nächste eigene Pflichtspiel – Liga, Landespokal, Europapokal oder Gipfelpokal, je nachdem, was zuerst kommt.
 
 ## Aufbau
-Oben steht die Leiste **Nächstes Spiel** mit Paarung, Datum und Wettbewerb. Darunter drei Boxen:
-- **Nächstes Spiel:** beide Wappen, Datum, Stadion, Heim- oder Auswärtsspiel und der **direkte Vergleich** aus allen gespeicherten Pflichtspielen – als Balken Siege (grün), Remis (grau), Niederlagen (rot) und die letzten vier Duelle.
-- **Gegner-Analyse:** Tabellenplatz, Stärke und Tore des Gegners, dazu ein **Netzdiagramm der Mannschaftsteile** (Ø der Besten je Teil: Torwart 1, Abwehr 4, Mittelfeld 4, Angriff 2) – deine Elf in deiner Vereinsfarbe, der Gegner dunkelblau. Unten die drei gefährlichsten Spieler mit Trikot, Position, Stärke und dem Hinweis, wenn einer verletzt oder gesperrt ist.
-- **So spielt der Gegner:** Trainer, Ausrichtung, Grundordnung mit der voraussichtlichen Elf auf dem Feld (Rückennummern) sowie Tempo, Pressing und Abwehrlinie.
+Oben zeigt ein **Stadionbild** die Paarung mit beiden Wappen, Datum, Stadion und Heim- oder Auswärtsspiel. Rechts stehen Tabellenplatz (aus der Liga des Gegners, auch im Ausland), Ø Stärke der Elf, Tore, der **direkte Vergleich** aus deiner Sicht und die Form der letzten fünf Spiele. Darunter drei Boxen:
+- **Kräftevergleich:** die Mannschaftsteile (Ø der Besten je Teil: Torwart 1, Abwehr 4, Mittelfeld 4, Angriff 2) als Balken – deine Elf grau links, der Gegner dunkelblau rechts, in der Mitte der Abstand. Darunter die letzten vier Duelle.
+- **Grundordnung:** die voraussichtliche Elf des Gegners auf einem liegenden Feld – gleiche Farben und Punkte wie deine eigene Taktik, die gefährlichsten Spieler mit Ring. Darunter Ausrichtung, Tempo, Pressing und Abwehrlinie als Kästchen.
+- **Gefährlichste Spieler:** die drei stärksten Feldspieler mit Gesicht, Position, Stärke und Saisonwerten, darunter alle Ausfälle (verletzt, gesperrt, auf Länderspielreise).
 
 Gegen Vereine ohne vollen Kader (Amateure im Pokal, Auslandsvereine) gibt es nur die geschätzte Stärke.`,
   },
@@ -3813,6 +3905,7 @@ Liga (1. und 2. Ebene), Landespokal, Europapokal und Nachholspiele werden nie in
 
 ## WM und EM
 Gastgeber, Termine und Teilnehmerzahl wie historisch: EM 1976 mit 4 Teams, 1980–1992 mit 8, 1996–2012 mit 16, ab 2016 mit 24; WM 1978 mit 16, 1982–1994 mit 24, 1998–2022 mit 32, ab 2026 mit 48. Der **Modus** folgt der Geschichte: WM 1978 mit einer Zwischenrunde in zwei Vierergruppen (Sieger ins Finale, Zweite um Platz 3), WM 1982 mit vier Dreiergruppen und Halbfinale, ab 1986 K.-o. ab dem Achtelfinale (mit den besten Dritten). Die K.-o.-Runden folgen dem festen **Turnierbaum** der Verbände (1A gegen 2B, die besten Dritten nach den damaligen Tabellen), gelost wird mit **Töpfen** (Gastgeber und Gesetzte in Topf 1, bei der WM höchstens ein Team je Kontinent in einer Gruppe, aus Europa zwei). Ein **Spiel um Platz 3** gibt es bei jeder WM und bei der EM bis 1980. Bei Gleichstand nach 90 Minuten: Verlängerung und Elfmeterschießen, bei EM 1996/2000 und WM 1998/2002 mit **Golden Goal** (das erste Tor entscheidet), bei der EM 2004 mit **Silver Goal**. Ab 1994 zählt ein Sieg drei Punkte. Die Teilnehmer kommen aus der Qualifikation (siehe unten), bei der WM mit den historischen Plätzen je Kontinent; der Weltmeister ist bis 2002 ohne Qualifikation dabei. Kader: 22 Spieler bis 2000, 23 bis 2020, 26 ab 2021. Die WM 2022 in Katar läuft im Winter – die Liga pausiert dafür.
+**Wer gewinnt?** Die Stärke der Mannschaften zählt bei Turnieren deutlich: Die vier stärksten Nationen holen etwa die Hälfte der Titel, Außenseiter kommen manchmal weit, gewinnen aber selten. Der Gastgeber hat Heimvorteil, alle anderen spielen auf neutralem Platz. Jeder Spielstand hat seinen eigenen Turnierverlauf: Dieselbe WM kann in zwei Spielständen verschiedene Sieger haben.
 **25 Tage vor dem Anpfiff** stehen die Aufgebote fest; eine Woche vorher reisen die Spieler ins Quartier und bleiben weg, bis ihre Mannschaft ausscheidet. Danach kommen sie weniger frisch zur Vorbereitung.
 
 ## Kontinentalturniere
@@ -4139,7 +4232,7 @@ Unzufriedene Spieler fordern mehr, verlängern ungern, sinken in der Moral und z
 Zu **Spielbeginn** und nach jedem **Saisonwechsel** öffnet sich automatisch das Saison-Briefing als großes Papierfenster: links eine dunkelblaue Leiste mit Wappen, Saison, den Reitern und der Epoche, rechts der Inhalt. Solange es offen ist, steht die Zeit. „Los geht’s“ bzw. „Saison starten“ schließt es. Abschalten kannst du das unter **Einstellungen → Saison-Briefing automatisch anzeigen**; das Briefing liegt trotzdem als Nachricht im Posteingang. Beim Laden eines Spielstands öffnet es sich nicht.
 
 ## Auftakt
-Vor dem Briefing läuft ein kurzer Auftakt (etwa 6 Sekunden): Mittelkreis und Mittellinie zeichnen sich, die Saisonzahl rollt ein, dann folgen Schlagzeile der Saison, Epoche, dein Wappen, Liga und Saisonziel. Der Bernstein-Bogen läuft dabei einmal um den Mittelkreis. Die Anmutung wechselt mit der Zeit – bis Mitte der Achtziger als Fallblatt-Anzeigetafel mit Fernsehzeilen, später Video-, Neunziger- und digitale Optik. Der Auftakt bleibt stehen, bis du unten rechts auf **Los geht’s** klickst. Abschalten: **Einstellungen → Auftakt-Animation vor dem Saison-Briefing zeigen**; bei „Bewegung reduzieren“ im Betriebssystem entfällt er automatisch.
+Vor dem Briefing läuft ein kurzer Auftakt (etwa 6 Sekunden): Mittelkreis und Mittellinie zeichnen sich, die Saisonzahl rollt ein, dann folgen Schlagzeile der Saison, Epoche, dein Wappen, Liga und Saisonziel. Ein Bogen in deiner Vereinsfarbe läuft dabei einmal um den Mittelkreis. Die Anmutung wechselt mit der Zeit – bis Mitte der Achtziger als Fallblatt-Anzeigetafel mit Fernsehzeilen, später Video-, Neunziger- und digitale Optik. Der Auftakt bleibt stehen, bis du unten rechts auf **Los geht’s** klickst. Abschalten: **Einstellungen → Auftakt-Animation vor dem Saison-Briefing zeigen**; bei „Bewegung reduzieren“ im Betriebssystem entfällt er automatisch.
 
 ## Aufbau
 - **Überblick:** oben **deine Ausgangslage** als Kennzahlen-Leiste (Saisonziel des Vorstands und Liga, Kaderstärke im Ligavergleich, Vertrauen, Transferbudget und Kontostand, bester Spieler), darunter die 3–5 wichtigsten Punkte der Saison mit Foto und rechts deine Aufgaben samt den Tipps der Epoche.
@@ -4259,44 +4352,49 @@ Früher gab es fiktive „Legenden“ mit festen Jahrgängen. Dieses System ist 
     title: 'Stadion: Blöcke, Ränge und Dächer',
     keywords: ['stadion', 'ausbauen', 'planung', 'entwurf', 'neubau', 'baujahr', 'komfort', 'anspruch', 'bauweise', 'look', 'block', 'tribüne', 'haupttribüne', 'gegengerade', 'kurve', 'ecke', 'nordtribüne', 'südtribüne', 'schüssel', 'rang', 'oberrang', 'sitzplätze', 'stehplätze', 'dach', 'vip', 'logen', 'lounge', 'anzeigetafel', 'videowand', 'umbau', 'all-seater'],
     body: `## 14 Blöcke
-Unter **Verein → Stadion** siehst du dein Stadion als Modell von schräg oben, über der Haupttribüne – mit Zuschauern nach der letzten Auslastung (Knopf **Zuschauer** in der Leiste blendet sie aus), dem Park und den Gebäuden ringsum. Es besteht aus **14 Blöcken**:
+Unter **Verein → Stadion** siehst du dein Stadion als **3D-Modell** mit dem Vorplatz und den Gebäuden ringsum. Mit gedrückter **linker Maustaste** drehst du es, mit dem **Mausrad** holst du es näher oder weiter weg. Es besteht aus **14 Blöcken**:
 - **Haupttribüne** (West) und **Gegengerade** (Ost) mit je drei Blöcken: Nord, Mitte, Süd.
 - **Nord- und Südtribüne** hinter den Toren mit je zwei Blöcken: West und Ost.
 - **Vier Kurven** in den Ecken (Nordwest, Nordost, Südwest, Südost), gebogen um die Eckfahne. Sie schließen das Stadion zur Schüssel.
 
-Gezeichnet werden Stufen, Sitzreihen in Vereinsfarben, Wellenbrecher, Mundlöcher, Dächer und Logen. Das Dach der Haupttribüne ist durchscheinend, damit das Spielfeld sichtbar bleibt. Das **Stadiongelände** liegt fest außerhalb der größtmöglichen Tribünen: Um das Stadion bleibt ein gepflasterter Ring frei, in den alle drei Ränge vollständig hineinpassen – beim Ausbau wachsen nur die Tribünen, nichts verschiebt sich. Das Gelände ist größer als der Bildausschnitt: Mit gedrückter **linker Maustaste** verschiebst du die Szene, mit dem **Mausrad** zoomst du, „Zentrieren“ stellt die Ausgangslage her. **Zugekaufte Grundstücke** (Vereinsgelände › Nachbargrundstücke) erscheinen als eingezäunte Flächen neben dem Gelände. Der Knopf **„Stadion ausbauen“** unten links (oder ein Klick auf einen Block) öffnet den **Planungsmodus** – siehe *Stadion ausbauen: planen, dann bauen*. Rund ums Stadion stehen **Würstchenbuden, Fanshop, Megastore, Kassen, Parkplatz, ÖPNV-Haltestelle, Hospitality, Vereinsheim, Fan-Zone und Museum** – anklicken und direkt ausbauen (dieselben Regeln wie auf dem Vereinsgelände). Die Leiste unten filtert, was anklickbar ist (Tribünen, Gastronomie, Handel, Anreise, Hospitality); die **Kassen** bzw. der Knopf „Kartenverkauf“ führen zur Seite *Kartenverkauf* (Preise je Tribüne, Preiskategorie je Spiel, Prognose-Spannen).
+Das Modell zeigt Stufen, Sitzreihen in Vereinsfarbe, das Logenband, Außenwände und Dächer; Stehränge bleiben grau. Beton, Ziegel, Blech und Pflaster haben eine sichtbare Struktur, in den Sitzreihen erkennst du einzelne Sitze; dazu kommen Geländer, Zugänge in den Rängen, Trainerbänke und der Spielertunnel. Rund um dein Grundstück liegen eine Ringstraße und ein Wohnviertel – reine Kulisse ohne Wirkung auf das Spiel. Ein Block ohne Rang (offene Ecke, fehlende Tribüne) ist ein flacher Bauplatz, den du anklicken kannst. Der gewählte Block leuchtet hell, geplante Blöcke blau, Blöcke im Bau orange. Jeder Block ist in einem **Stil** gebaut: Es gibt fünf Linien – Backstein & Giebel, Sichtbeton, Stahl, Geschwungene Schale und Glaskasten –, die je Epoche (bis 1987, ab 1988, ab 2003, ab 2022, 2030er) anders aussehen und mit der Zeit aufwendiger werden, vom Giebeldach auf Stützen bis zum geschwungenen Gründach. Im Bau-Fenster eines Blocks und beim Neubau wählst du die Linie; ältere Epochen gibt es nur, solange noch Teile aus dieser Zeit stehen. Der Stil ist reine Optik und ändert weder Komfort noch Plätze. Am Rand des Geländes zeigt ein Zaun die **Grundstücksgrenze**; jedes unter Verein › Vereinsgelände zugekaufte Nachbargrundstück liegt als eingezäunte Fläche außerhalb der Baumreihe. Über **Veranstaltungen** vermietest du das Stadion in der Sommerpause: ein **Leichtathletik-Sportfest** (nur mit Laufbahn, kleine Miete, der Rasen bleibt heil) und **Konzerte** (ab 1978 und ab 20.000 Plätzen; ein Abend je Sommer, ab 1990 zwei, ab 2005 drei; hohe Miete, dafür ein Fünftel davon für neuen Rollrasen und Fanstimmung −1). Abgerechnet wird einmal im Jahr im Juli, während eines Umbaus fällt der Sommer aus. Der Schalter **Spieltag** in der Leiste unten füllt das Stadion mit Zuschauern, so voll wie deine letzten Heimspiele im Schnitt waren: in der Fankurve fast nur Vereinsfarben, im Gästeblock die Farbe der Gäste. Hat dein Stadion Flutlicht, siehst du ein Abendspiel. Beim Planen und im Neubau bleibt das Stadion leer. Ein laufender Umbau ist als **Baustelle** zu sehen: eingerüstete Blöcke mit Bauzaun und Turmdrehkran; beim Abriss und beim Neubau wächst der Rohbau Rang für Rang aus dem abgeräumten Baugrund (beim Neubau erst die eine Hälfte des Stadions, dann die andere). Auch die **Ausstattung** siehst du: die Banden rund ums Feld in ihrer Art (Holz, Kunststoff, Prismenwender, leuchtende LED-Banden), die Anzeigetafeln an ihren Orten, den Videowürfel unter dem Dach und das Flutlicht – als vier Masten in den Ecken oder, wenn beide Geraden voll überdacht sind, als Lichtband an der Dachkante. Das **Stadiongelände** liegt fest außerhalb der größtmöglichen Tribünen: Um das Stadion bleibt ein gepflasterter Ring frei, in den alle drei Ränge vollständig hineinpassen – beim Ausbau wachsen nur die Tribünen, nichts verschiebt sich. Der Knopf **„Stadion ausbauen“** unten links (oder ein Klick auf einen Block) öffnet den **Planungsmodus** – siehe *Stadion ausbauen: planen, dann bauen*. Rund ums Stadion stehen **Würstchenbuden, Fanshop, Megastore, Kassen, Parkplatz, ÖPNV-Haltestelle, Hospitality, Vereinsheim, Fan-Zone und Museum** – anklicken und direkt ausbauen (dieselben Regeln wie auf dem Vereinsgelände). Die Leiste unten filtert, was anklickbar ist (Tribünen, Gastronomie, Handel, Anreise, Hospitality); die **Kassen** bzw. der Knopf „Kartenverkauf“ führen zur Seite *Kartenverkauf* (Preise je Tribüne, Preiskategorie je Spiel, Prognose-Spannen).
 
-Ältere Spielstände mit vier Blöcken werden beim Laden umgewandelt: Die Kurven übernehmen den Aufbau der Hintertor-Tribünen, Kapazität, Logen und VIP-Bereich bleiben erhalten.
+Spielstände aus der Zeit vor den festen Größen (freie Reihenzahlen, 12/2026) werden einmalig umgestellt: Jede Tribüne bekommt die Größen, die ihrer bisherigen Höhe am nächsten kommen, die Kapazität bleibt ungefähr gleich, Platzarten, Dächer und Logen bleiben. Ältere Spielstände mit vier Blöcken werden beim Laden umgewandelt: Die Kurven übernehmen den Aufbau der Hintertor-Tribünen, Kapazität, Logen und VIP-Bereich bleiben erhalten.
 
 ## Was du planst
-- **Ränge:** bis zu drei (Unter-, Mittel-, Oberrang), je 3–36 Reihen. Ein neuer Rang kostet 30 % Aufschlag, Abriss 15 DM je Platz. Baukosten je Platz (1975): Stehplatz 35 DM, Holzbank 65, Schalensitz 120, Komfortsitz 210, Business-Seat 550; Teildach 22, volles Dach 55 DM; VIP-Tribüne 125.000, Loge 55.000 DM.
+- **Ränge:** bis zu drei (Unter-, Mittel-, Oberrang). Jeder Rang hat **vier feste Größen**: 8, 16, 26 oder 36 Reihen. Die Ränge gelten immer für die **ganze Tribüne** (Haupttribüne, Gegengerade, Nord, Süd) – ihre Blöcke sind gleich hoch, nur Platzart, Dach, Logen und Platzangebot wählst du je Block. Ein **weiterer Rang** ist erst möglich, wenn der Rang darunter Größe 3 oder 4 hat. Außer der Haupttribüne darf eine Tribüne auch ganz fehlen.
+- **Ecken:** drei Zustände – **offen** (keine Plätze), **niedrig** (so hoch wie die niedrigere der beiden Nachbartribünen) oder **voll** (so hoch wie die höhere). Eine Ecke ist nie höher als ihre Nachbarn; wird eine Tribüne niedriger, kürzt der Entwurf die Ecke mit.
+- **Platzangebot je Block:** **eng** (10 % mehr Plätze, weniger Komfort), **normal** oder **großzügig** (10 % weniger Plätze, mehr Komfort). Ein Wechsel kostet ein Viertel der Sitzkosten.
+- **Logenband:** Logen und VIP-Bereich liegen als Band zwischen Unter- und Mittelrang; mit Band beginnt der Mittelrang der Tribüne höher.
+- **Kosten:** Ein neuer Rang kostet 30 % Aufschlag, Abriss 15 DM je Platz. Baukosten je Platz (1975): Stehplatz 35 DM, Holzbank 65, Schalensitz 120, Komfortsitz 210, Business-Seat 550; Teildach 22, volles Dach 55 DM; VIP-Tribüne 125.000, Loge 55.000 DM.
 - **Platzart je Rang:** Stehplätze (fassen doppelt so viele Menschen wie Sitze), Holzbänke (bis 1999) und Schalensitze (offen oder überdacht je nach Dach), Komfortsitze als **Premium** (ab 1988), Business-Seats (ab 1992, nur auf Haupttribüne und Gegengerade, höchstens ein Business-Rang je Block, wenig Platz). Jede Platzart wird als eigene **Platzkategorie** mit eigenem Preis und eigener Nachfrage verkauft (siehe *Platzkategorien, Ticketpreise und Nachfrage*).
 - **Dach:** keins, Teildach oder volles Dach. Überdachte Plätze locken bei Regen bis zu 7 % mehr Zuschauer an, im Winter 3,5 %. Ein neues Dach hebt die Fan-Stimmung um 2 Punkte.
 - **VIP-Bereich** (ab 1980, nicht in den Kurven): Business-Club mit rund 200 Business-Seats (Gerade). **Logen** (ab 1985; je Block: Haupttribüne Mitte bis 6, sonst auf den Geraden bis 3 bzw. 4 in der Gegengerade Mitte, hinter dem Tor bis 2, Kurven bis 1) brauchen einen zweiten Rang oder ein volles Dach. Logen werden je Heimspiel vermietet – so viele, wie der Hospitality-Markt des Vereins hergibt.
 - **VIP und Logen für eine ganze Seite:** Mit „Ganze Haupttribüne“ (bzw. Gegengerade, Nord-, Südtribüne, „Alle 4 Kurven“) schaltet der VIP-Schalter den VIP-Bereich auf allen Blöcken der Seite, und jeder Klick auf „+“ bei den Logen setzt **eine Loge mehr je Block**.
 
 ## Ausstattung: Anzeigetafel, Banden, Laufbahn
-Im Entwurf links unter **Ausstattung** – vier Karten mit Auswahl-Kacheln (Bild, Zeitraum, Preis), den Ort der Anzeigetafel klickst du auf einem Stadionplan an (gebaut wird mit dem übrigen Entwurf):
-- **Anzeigetafel** – Art je Epoche: Handanzeigetafel (bis 1995), Elektronische Tafel (1965–2012), Videowand (ab 1994), LED-Videowand (ab 2004), **Videowürfel** über dem Mittelkreis (ab 2005, braucht ein volles Dach über Haupttribüne und Gegengerade). Ort: hinter dem Tor Nord/Süd oder in einer der vier Ecken, höchstens zwei Tafeln. Kosten je Tafel (1975-Basis): 8.000 / 20.000 / 250.000 / 320.000 DM, Würfel 900.000 DM. Bessere Tafeln an zwei Orten heben den Komfortteil „Anzeigetafel“.
+Im Planer im Schritt **Ausstattung** – vier Karten mit Auswahl-Kacheln (Bild, Zeitraum, Preis), den Ort der Anzeigetafel klickst du auf einem Stadionplan an (gebaut wird mit dem übrigen Entwurf):
+- **Anzeigetafel** – Art je Epoche: Handanzeigetafel (bis 1995), Elektronische Tafel (1965–2012), Videowand (ab 1994), LED-Videowand (ab 2004), **Videowürfel** über dem Mittelkreis (ab 2005, braucht ein volles Dach über Haupttribüne und Gegengerade). Ort: hinter dem Tor Nord/Süd oder in einer der vier Ecken, höchstens zwei Tafeln. Kosten je Tafel (1975-Basis): 8.000 / 20.000 / 250.000 / 320.000 DM, Würfel 900.000 DM. Bessere Tafeln an zwei Orten heben den Komfortteil „Anzeigetafel“. Die Tafel steht immer **im Stadion** in Blickrichtung der Ränge: ohne Dach auf Pfosten hinter der letzten Reihe, unter einem Dach hängt sie flach und breit an der Rückwand unter der Dachkante.
 - **Banden** – Holz (bis 2005), Kunststoff (ab 1978), Prismenwender (1990–2015), LED (ab 2006). Sie bestimmen den Wert der Bandenwerbung (×0,95 / ×1,0 / ×1,08 / ×1,2); ohne eigene Wahl gilt die Bande der Epoche.
 - **Laufbahn** – rückt die Zuschauer vom Feld weg: weniger Komfort („Nähe zum Feld“) und −2 Stimmung beim Bau, +2 beim Rückbau.
 
 ## Fans im Stadion: Gästeblock und Fankurve
 Ebenfalls im Entwurf, aber **sofort wirksam** (kein Bau): Du legst die Tribüne für den **Gästeblock** fest (ab 1984; das Gästekontingent – in Deutschland 10 % der Plätze – wird zuerst von dieser Tribüne genommen; auf der Haupttribüne kostet das teure Plätze) und die **Fankurve** deiner eigenen harten Fans – auf einem Tribünenplan: oben wählst du „Fankurve“ oder „Gästeblock“, dann klickst du Tribünen an. Die Fankurve darf mehrere Tribünen umfassen (z. B. Hintertor und Ecke), der Gästeblock genau eine. Sind die Stehplätze dort günstig (unter dem Richtpreis), sind die Fans zufrieden: bis **+6 Stimmung je Monat**; teure Stehplätze kosten bis −6, eine Kurve fast ohne Stehplätze −3. Gästeblock und Fankurve gibt es in allen Ländern (England: „Home End“, Italien: „Curva“, Spanien: „Grada de Animación“). Wo in den oberen Ligen nur Sitzplätze erlaubt sind (England 1994–2021, Spanien ab 1998, Italien ab 1990), zählen die günstigsten Sitzplätze der Kurve – mit halber Wirkung. Die Preise je Tribüne setzt du unter *Kartenverkauf*.
 
-## Stadion ausbauen: planen, dann bauen
-Im Planungsmodus baust du das Stadion erst auf dem Papier um: Klicke nacheinander beliebig viele Blöcke an und stelle im Bau-Popover rechts Ränge, Platzarten, Dach, Ausstattung und Bauweise ein – mit **„Nur dieser Block“** oder für die ganze Seite. Gebaut oder bezahlt wird dabei nichts. Die Szene zeigt sofort das **Stadion nach allen geplanten Umbauten**; geplante Blöcke sind gestrichelt umrandet. Links steht der **Entwurf**:
-- die geplanten Blöcke mit Plätzen ± und Kosten (anklicken = weiter bearbeiten, × = herausnehmen),
-- **Plätze je Kategorie** vorher → nachher (Steh, Sitz offen/überdacht, Premium, Business, Logen, Gästeblock) und die **Zuschauer eines Durchschnittsspiels** je Kategorie nach dem Umbau (Gegner mit durchschnittlichem Ruf der Liga); darunter, wie viel % mehr gegen den Topgegner und wie viel weniger gegen den schwächsten Gegner kämen,
-- Ausstattung und Fans im Stadion (siehe oben),
-- die Wirkung: Zuschauer, Eintritt je Spiel, **Stadion-Komfort** (nur das Stadion; Gesamtkomfort mit Umfeld unter *Vereinsgelände*), Fanstimmung,
-- der **Bauablauf** mit gesperrten Plätzen und Kapazität im Bau,
-- die **Prüfung**: Genehmigung (Regeln der Epoche, höchstens 90.000 Plätze), Baustelle frei, Kasse und Saisonbudget (Infrastruktur) bei Barzahlung bzw. die Bank beim Kredit.
+## Stadion planen: Schritt für Schritt
+**„Stadion planen“** unten links (oder ein Klick auf eine Tribüne im Modell) öffnet den Planer: ein festes Fenster mit nummerierten Schritten. Unten stehen immer Kosten, Plätze, Bauzeit und Fertigstellung sowie **Zurück** und **Weiter**; über die Schrittleiste oben springst du frei. Gebaut oder bezahlt wird erst im letzten Schritt, das Modell zeigt die ganze Zeit den Entwurf.
+1. **Vorhaben:** *Stadion umbauen* (einzelne Tribünen ändern, der Rest bleibt stehen) oder *Neues Stadion bauen*. Beim Neubau gibst du Plätze, Stehplätze hinter den Toren, Dach und Stil vor und bekommst einen runden Entwurf, den du im nächsten Schritt anpasst. Ein Neubau hat nur drei Schritte: Ausstattung und Bauablauf entfallen, gespielt wird bis zur Eröffnung im alten Stadion.
+2. **Tribünen:** fünf Zeilen – Haupttribüne, Gegengerade, Nordtribüne, Südtribüne, Ecken. Du planst immer die **ganze Tribüne**, nicht einzelne Blöcke. Die **Größe** ist ein einziger Regler mit zwölf Stufen: vier Größen je Rang (8, 16, 26, 36 Reihen), und der nächste Rang beginnt automatisch, wenn der Rang darunter voll ausgebaut ist (höchstens drei Ränge). Dazu Plätze im Unterrang und in den Rängen darüber, Platzangebot, Dach, VIP-Bereich (Mittelblock oder ganze Tribüne), Logen und Stil. Die **Ecken** stellst du gemeinsam ein: offen, niedrig oder voll. „Zurücksetzen“ nimmt eine Tribüne wieder aus dem Entwurf.
+3. **Ausstattung:** Anzeigetafel, Banden, Laufbahn sowie Fankurve und Gästeblock (siehe oben).
+4. **Bauablauf:** in Etappen, Abriss mit Ausweichstadion oder alles gleichzeitig (siehe unten), mit gesperrten Plätzen und Kapazität im Bau.
+5. **Prüfen:** **Plätze je Kategorie** vorher und nachher mit den **Zuschauern eines Durchschnittsspiels** (Gegner mit durchschnittlichem Ruf; darunter, wie viel mehr gegen den Topgegner und wie viel weniger gegen den schwächsten Gegner kämen), die Wirkung auf Eintritt, **Stadion-Komfort** und Fanstimmung, und die **Prüfung**: Genehmigung (Regeln der Epoche, höchstens 90.000 Plätze), Baustelle frei, Kasse und Saisonbudget (Infrastruktur) bei Barzahlung bzw. die Bank beim Kredit. Was nicht passt, steht dort rot mit dem Grund.
+
+Ältere Stadien können Tribünen mit eigenem Zuschnitt haben, der auf keiner Stufe liegt; Minus oder Plus bringt sie auf die nächste feste Stufe.
 
 Unten wählst du die Finanzierung und klickst **„Bauen“** (zur Sicherheit ein zweites Mal): Alle geplanten Blöcke und die Ausstattung werden in **einem** Bauprojekt umgebaut – auf eine von drei Arten (**Bauablauf**):
 - **In Etappen:** eine Seite nach der anderen (Nordseite mit den Nordkurven, Südseite, Gegengerade, Haupttribüne); gesperrt ist nur die laufende Etappe, die übrigen bleiben offen. Jede fertige Etappe öffnet sofort. Dauert am längsten (Summe der Etappen), 4 % teurer.
-- **Abriss & Ausweichstadion:** alles auf einmal; die Heimspiele finden bis zur Fertigstellung im größten Stadion eines anderen Vereins der Region statt (sonst in einem städtischen Stadion) – mit dessen Plätzen und Miete je Monat. Am schnellsten (¾ der Bauzeit), 8 % günstiger, die Fans murren beim Auszug (−3) und freuen sich über die Rückkehr (+2).
-- **Alles gleichzeitig:** wie bisher, je Block ist die Hälfte gesperrt. **„Verwerfen“** löscht den Entwurf, **×** schließt die Planung und behält ihn (bis du ihn verwirfst oder baust; er wird je Spielstand im Browser gemerkt).
+- **Abriss & Ausweichstadion:** alles auf einmal; die Heimspiele finden bis zur Fertigstellung in einem **Ausweichstadion** statt, das du aus den Angeboten wählst: das **städtische Stadion** (klein, günstig, mit Laufbahn), bis zu zwei Stadien von **Nachbarvereinen** der Region (viele Plätze, höchste Miete) und ein **Partnerverein** in einer anderen Stadt (viele Plätze für wenig Miete, aber die weite Anfahrt drückt die Fanstimmung um weitere 2 Punkte). Jedes Angebot zeigt ein Bild, die Plätze und die Miete je Monat. Am schnellsten (¾ der Bauzeit), 8 % günstiger, die Fans murren beim Auszug (−3) und freuen sich über die Rückkehr (+2).
+- **Alles gleichzeitig:** wie bisher, je Block ist die Hälfte gesperrt. **„Entwurf verwerfen“** (im ersten Schritt) löscht den Entwurf, **×** schließt die Planung und behält ihn (bis du ihn verwirfst oder baust; er wird je Spielstand im Browser gemerkt).
 
 ## Bauen
 Jeder Umbau ist ein Bauprojekt: 2–18 Monate Bauzeit, in der die Hälfte des Blocks gesperrt ist. Die Kosten sind ein Preisschild in 1975-Basis × Wirtschaftsskala. Du zahlst bar (Kontostand und Infrastruktur-Budget müssen reichen) oder per Kredit über 10 oder 20 Jahre; die Bank lehnt ab, wenn alle Raten zusammen mehr als 12 % des Jahresumsatzes kosten. Es läuft immer nur ein Umbau, der aber beliebig viele Blöcke umfassen kann (Planungsmodus) – auch eine ganze Seite: Mit **„Ganze Haupttribüne“** (bzw. Gegengerade, Nord-, Südtribüne oder **„Alle 4 Kurven“**) gelten Ränge und Dach für alle Blöcke der Seite. Gemeinsam gebaut ist es 5 % günstiger; die Bauzeit ist die des längsten Blocks plus ein Monat je weiterem Block (höchstens 24 Monate). Mehr als 90.000 Plätze genehmigt die Stadt nicht.
@@ -4954,7 +5052,7 @@ müde und überlastete Spieler trifft es häufiger.`,
 Jeder Verein trägt ein Heim- und ein Auswärtstrikot mit Licht, Falten und Stoff. Auf der Brust sitzt immer das **Wappen des Vereins**. Die Trikots sind rein kosmetisch – sie wirken nicht auf Spiele, Finanzen oder Sponsoren.
 
 ## Selbst gestalten
-Öffne unter **Verein › Verein** in der Box „Vereinsprofil“ **Trikots & Wappen gestalten**. Oben wählst du den Verein, rechts die Reiter **Wappen**, **Heimtrikot** und **Auswärtstrikot**:
+Öffne unter **Verein › Verein** im **Vereinsausweis** **Trikots & Wappen gestalten**. Oben wählst du den Verein, rechts die Reiter **Wappen**, **Heimtrikot** und **Auswärtstrikot**:
 - **Vorlagen:** 20 fertige Trikots als Ausgangspunkt (ohne deren Wappen).
 - **Schnitt:** Rundhals, V-Ausschnitt oder Polokragen.
 - **Muster:** 21 Muster von Einfarbig, Streifen und Ringel über Schärpe, Brustring und Chevron bis Rauten, Farbverlauf und Abstrakt.
@@ -4977,7 +5075,7 @@ Im Datensatz-Editor (Vereine › Trikots) gestaltest du die Trikots jedes Verein
     title: 'Werbung — Kanäle, Werbeziele & Wirkung',
     keywords: ['marketing', 'werbung', 'werbeziel', 'regler', 'sättigung', 'kosten', 'nutzen', 'marke', 'zuschauer', 'mitglieder', 'fanartikel', 'sponsoring', 'kampagne', 'lohnt'],
     body: `## Werbung
-Unter **Finanzen › Werbung** stellst du je Werbekanal die Stufe per **Schieberegler** ein. Neue Kanäle kommen mit der Zeit dazu: **1975** (Stadionaktionen, Lokale Presse & Plakate), **1984** (Fernsehwerbung), **1993** (überregionale Kampagnen, Merchandising-Kampagne), **2000** (Online), **2010** (Social Media), **2020** (Influencer & Content, internationale Digitalkampagnen).
+Unter **Finanzen › Marketing** steht jeder Werbekanal der Epoche als Fotokarte mit seiner Stufe. Unter der Stufenleiste zeigt die Karte, was die **nächste Stufe** bringt und was sie im Monat zusätzlich kostet; **Ausbauen auf Stufe …** schaltet sie, das kleine **−** nimmt eine Stufe zurück. Kanäle späterer Epochen erscheinen erst, wenn es sie gibt. Neue Kanäle kommen mit der Zeit dazu: **1975** (Stadionaktionen, Lokale Presse & Plakate), **1984** (Fernsehwerbung), **1993** (überregionale Kampagnen, Merchandising-Kampagne), **2000** (Online), **2010** (Social Media), **2020** (Influencer & Content, internationale Digitalkampagnen).
 
 ## Werbeziele: worauf Werbung wirkt
 Jeder Kanal zahlt auf bestimmte **Werbeziele** ein – sie stehen unter dem Kanalnamen:
@@ -5029,7 +5127,7 @@ Unter den Werbereglern zeigt der Bereich drei zusätzliche Karten des Finanzsyst
     body: `## Kalenderstreifen während des Zeitlaufs
 Einen festen Kalenderstreifen oben auf den Seiten gibt es nicht mehr – die Seiten nutzen die volle Höhe. Sobald du
 **Weiter** drückst (oder die **Leertaste**), blendet sich in der Bildschirmmitte ein Streifen mit **11 Tagen** ein:
-**3 vergangene Tage**, **heute** im festen Bernstein-Rahmen und die **7 kommenden Tage**. Mit jedem Tageswechsel
+**3 vergangene Tage**, **heute** im festen Rahmen in deiner Vereinsfarbe und die **7 kommenden Tage**. Mit jedem Tageswechsel
 gleitet der Streifen einen Tag weiter (so schnell wie dein Spieltempo); die äußeren Tage blenden zum Rand hin aus.
 
 Je Tag siehst du das wichtigste Ereignis und bis zu zwei weitere: **eigene Spiele** mit Wappen des Gegners,
@@ -5743,6 +5841,9 @@ Jedes Europapokalspiel kostet Frische und bewegt die Form – bei dir wie bei de
 ## Nachrichten
 - **Auslosung, Hinspiel, Rückspiel, Gruppenspiel und Gruppen-Abschluss** melden sich nur, wenn dein Verein beteiligt ist; europäische Titelträger erscheinen als Chronik-Notiz.
 
+## Europapokal-Plätze in der Tabelle
+Die Tabelle der 1. Liga markiert die Plätze, die in den Europapokal führen: oben der Meister für den Landesmeister-Pokal bzw. die Meisterliga, darunter die weiteren Startplätze. Wie viele es sind, hängt von der Fünfjahreswertung deines Landes ab (siehe *Qualifikation & Startplätze*). Der **Pokalsieger-Pokal** hängt am **Landespokal**, nicht an der Ligatabelle — dafür gibt es keine eigene Tabellenzone.
+
 ## Alte Spielstände
 Ein laufender Europapokal aus einer älteren Version spielt bis Saisonende im alten Modus (ein Spiel je Runde); ab der nächsten Saison gilt das historische Format.`,
   },
@@ -5757,6 +5858,7 @@ Alle Länder Europas mit je **1. und 2. Liga** laufen mit. Jeder Auslandsverein 
 ## Spieltag für Spieltag
 - Jede Auslandsliga spielt **Hin- und Rückrunde, jeder gegen jeden**, an festen Spieltagen von Mitte August bis Ende Mai (sonntags; lange Ligen zusätzlich mittwochs).
 - Jedes Spiel wird einzeln entschieden: Tore nach **Vereinsstärke mit Heimvorteil** und Zufall. Die Tabelle zählt nach der **Punkteregel des Landes** (2 oder 3 Punkte je Sieg), dann Tordifferenz und Tore.
+- Der **Heimvorteil** folgt dem Land und dem Jahrzehnt (echte Erstligaspiele seit 1970): In Spanien und Frankreich gewannen die Gastgeber in den Siebzigern fast 60 % ihrer Spiele, heute sind es überall rund 40–45 %.
 - Vereinfacht gegenüber deiner Liga: keine Kader, keine Spielereignisse – deshalb keine Torschützen oder Karten, aber volle Tabellen (gesamt, heim, auswärts, Form), Stand nach jedem Spieltag und alle Begegnungen unter **Wettbewerbe › Liga**.
 - Die Endtabelle entscheidet über **Meister, Europapokal-Starter, Auf- und Abstieg**.
 - **Auf- und Abstieg:** 3 Vereine je Richtung (2 in kleinen Ligen).
@@ -5776,43 +5878,6 @@ Alle Länder Europas mit je **1. und 2. Liga** laufen mit. Jeder Auslandsverein 
 - **Sperre englischer Vereine** 1985/86 bis 1989/90.
 - **Staatenteilungen:** 1992 zerfallen die Sowjetunion (Russland, Ukraine) und Jugoslawien (Serbien, Kroatien), 1993 die Tschechoslowakei (Tschechien, Slowakei). Vereine wechseln anhand ihrer Stadt in die neuen Ligen, fehlende Plätze füllen neue Vereine auf.
 - Alle Vereinsnamen sind erfunden (Stadt, ggf. mit Farbe).`,
-  },
-  {
-    id: 'euro-simulation',
-    category: 'euro',
-    title: 'Europapokal — Simulation, Preisgeld & Tabellen-Markierung',
-    keywords: ['simulation', 'lazy', 'kader', 'stärke', 'preisgeld', 'prämie', 'tabelle', 'zone', 'matchengine'],
-    body: `## Wie Begegnungen simuliert werden
-- **Dein Verein beteiligt:** die Partie läuft über die **volle Match-Engine** (wie beim Landespokal, inkl. Verlängerung/Elfmeterschießen im Textticker). Ist der Gegner ein ausländischer Verein, wird **einmalig** ein voller Kader passend zur Stärke des Klubs erzeugt (**Lazy-Kader**, ohne Jugendstamm) und dem Spielstand hinzugefügt — nur beim ersten Aufeinandertreffen. So bleibt der Spielstand klein.
-- **Neutrale Begegnungen** (dein Verein nicht dabei): reine, **deterministische Stärke-Simulation** (Zufall aus einem Seed der Begegnung). Es wird kein Match-Objekt erzeugt; Ergebnis, ggf. Verlängerung/Elfmeterschießen und Sieger werden direkt gesetzt.
-- **Stärke-Basis:** ausländische Vereine nutzen ihren festen Stärkewert; deutsche Vereine den **Kader-Schnitt** (bzw. den Ruf als Rückfall).
-
-## Nachrichten
-- **Auslosungs- und Ergebnis-Nachrichten** bekommst du nur, wenn **dein Verein beteiligt** ist (wie beim Landespokal).
-- Europäische Titelträger tauchen sonst als dezente **Chronik-/Info-Notiz** auf.
-
-## Preisgeld je gewonnener Begegnung (DM)
-Das Preisgeld ist ära-gerecht gestaffelt (Landesmeister-Pokal > Pokalsieger-Pokal > Europa-Pokal) und wird **pro gewonnener Begegnung** verbucht:
-
-| Runde | Landesmeister-Pokal | Pokalsieger-Pokal | Europa-Pokal |
-|---|---|---|---|
-| 1. Runde (nur Europa-Verband) | — | — | 6.000 |
-| Achtelfinale | 15.000 | 12.000 | 12.000 |
-| Viertelfinale | 30.000 | 24.000 | 24.000 |
-| Halbfinale | 60.000 | 48.000 | 48.000 |
-| Finale | 120.000 | 96.000 | 96.000 |
-
-Werte in DM von 1975 (später × Wirtschaftsskala, ab 1992 im Landesmeister-Wettbewerb bis zum Fünffachen). Das große Geld brachten 1975 die ausverkauften Heimspiele.
-
-## Ligatabelle — Europapokal-Zonen (1. Liga)
-Die Tabellen-Markierung der 1. Liga zeigt die europäische Qualifikation:
-- **Platz 1** → **Landesmeister-Pokal** (Meister-Zone).
-- **Platz 2–4** → **Europa-Pokal**.
-- Der **Pokalsieger-Pokal** hängt am **Landespokal**, nicht an der Ligatabelle — dafür gibt es keine eigene Tabellenzone (nur ein Legenden-Hinweis).
-- Die Abstiegszone unten bleibt unverändert.
-
-## Persistenz
-- Die Europapokale sind Teil des Spielstands. **Ältere Spielstände** ohne diese Felder werden beim Laden **automatisch nachgerüstet** (Teilnehmerfeld und Runden ab dem aktuellen Datum), ohne den Spielstand zu beschädigen.`,
   },
   // ---------------------------------------------------------------------------
   // CHRONIK & EPOCHEN

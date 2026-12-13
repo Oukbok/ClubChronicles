@@ -68,6 +68,10 @@ import './28-camp.css';
 import './28-camp2.css';
 import './28-camp3.css'; // Trainingslager-Planer: Prüfliste, Kalender mit Terminen, Reisegruppe
 import './28-photo.css'; // Foto-Stil: Fotobühne, Fotokarten (ui/photo/PhotoKit.tsx)
+import './28-marketing-cards.css'; // Finanzen › Marketing: Werbekanäle als Fotokarten
+import './28-club-overview.css'; // Verein › Verein im Foto-Stil
+import './28-training4.css'; // Training im Foto-Stil (views/training/trainingKit.tsx)
+import './28-training-staff.css'; // Training › Trainerteam + Mitarbeitermarkt (views/training/staff/)
 import './28-youthcomp.css';
 import './28-euro2.css';
 import './28-status2.css';
@@ -84,6 +88,7 @@ import './28-rows.css';
 import './28-ratings.css';
 import './28-dash2.css';
 import './28-profile2.css';
+import './28-profile-tabs.css'; // Spielerprofil-Reiter im Foto-Stil (components/player/TabStage.tsx)
 import './28-retired.css'; // Ehemalige Spieler mit Eckdaten (components/player/RetiredStubModal.tsx)
 import './28-stepboxes.css';
 import './28-playercard.css'; // Spieler-Infokarte (components/playerCard/)
@@ -146,4 +151,5 @@ import './33-compact.css'; // kleine Flächen (Steam Deck, 1366×768) über [dat
 import './33-hotseat.css'; // Hot Seat: Übergabe-Bildschirm + „Am Zug“ (shell/HotSeatHandoff.tsx)
 import './33-tables.css'; // Tabellen einpassen: enge Zellen, Kurzköpfe, Spalten nach data-pri (ui/stableTables.ts)
 import './35-dark.css'; // Dark Mode „Nachtholz“, nur mit data-theme="dark" an <html> (ui/theme.ts)
+import './36-form-marks.css'; // Form-Marken S/U/N einheitlich (Wahl Pascal 13.12.2026, Mockup 04)
 import './34-compact-fonts.css'; // zuletzt, erzeugt: node scripts/compact-fonts.mjs (läuft im Build)

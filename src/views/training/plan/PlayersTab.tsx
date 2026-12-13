@@ -1,134 +1,146 @@
 // =============================================================================
-// Training › Trainingsplan › Individuelle Spieler (Vorbild EA FM): je Spieler das
-// aktuelle Trainingsziel (Mannschaftstraining oder eine Zusatzposition), der
-// Fortschritt dorthin (Vertrautheit bis zur Trainingsgrenze 85), Fitness/Frische
-// und Förderspieler. Logik: engine/positionSkill.ts (Positionstraining),
-// game/staffGame.ts (Förderspieler) – hier nur Anzeige und Auswahl.
+// Training › Trainingsplan › Individuelle Spieler (Wahl Pascal 13.12.2026, Mockup
+// training-mockups/3-individuelle-spieler/01 „Tabelle mit Spielerbühne“): links der Kader
+// als Liste (Förderung, Trainingsziel, Fortschritt als Kästchen, Fitness/Frische), rechts
+// der gewählte Spieler als Fotobühne und darunter sein Trainingsziel als Auswahl-Boxen.
+// Logik: engine/positionSkill.ts (Positionstraining), game/staffGame.ts (Förderspieler).
 // =============================================================================
 import { LeaderName } from '../../../components/player/LeaderMark';
 import { useState } from 'react';
+import FaceThumb from '../../../components/FaceThumb';
 import PlayerModal from '../../../components/PlayerModal';
 import { PlayerFitness, PlayerFreshness } from '../../../components/status';
 import { POSITION_GROUPS, Player, Position, PositionGroup } from '../../../types';
 import { positionSuitability, POSITION_NAMES_DE } from '../../../engine/positions';
-import { rankedPositions, setTrainingPosition, skillOf, skillTier, TIER_DE, TRAIN_CAP } from '../../../engine/positionSkill';
+import { rankedPositions, setTrainingPosition, skillOf, skillTier, TIER_DE, TRAIN_CAP, type SkillTier } from '../../../engine/positionSkill';
+import { yearOf } from '../../../engine/economy';
 import { Game } from '../../../game/state';
 import { MAX_FOERDER, setFoerder } from '../../../game/staffGame';
 import { trainingTargets } from '../../../components/player/profileData';
 import { DashBox, DashPage } from '../../../ui/DashPage';
 import { InfoTip } from '../../../ui/InfoTip';
-import { ScoutStarBar, ScoutStars, squadOf } from '../../shared';
+import { PhotoFigure, PhotoStage, photoFor } from '../../../ui/photo/PhotoKit';
+import { ScoutStarBar, squadOf } from '../../shared';
 import Icon from '../../../components/Icon';
 import { byPosition } from './model';
 import PosBadge from '../../../components/PosBadge';
 import Select from '../../../ui/Select';
 import { clubMgmt } from '../../../game/clubMgmt';
 import { attrLabel } from '../../../data/attrNames';
+import { focusKeys } from '../../../engine/attrTraining';
+import type { AttributeKey } from '../../../types';
+import { Steps, TrRows } from '../trainingKit';
+import { TargetBox } from './TargetBox';
 
-const GROUPS: { id: PositionGroup | 'all'; label: string }[] = [
-  { id: 'all', label: 'Alle Spieler' }, { id: 'GK', label: 'Torhüter' }, { id: 'DEF', label: 'Abwehr' },
-  { id: 'MID', label: 'Mittelfeld' }, { id: 'ATT', label: 'Angriff' },
+type Filter = PositionGroup | 'all' | 'target' | 'foerder';
+const FILTERS: { id: Filter; label: string }[] = [
+  { id: 'all', label: 'Alle Spieler' }, { id: 'target', label: 'Mit Trainingsziel' }, { id: 'foerder', label: 'Förderspieler' },
+  { id: 'GK', label: 'Torhüter' }, { id: 'DEF', label: 'Abwehr' }, { id: 'MID', label: 'Mittelfeld' }, { id: 'ATT', label: 'Angriff' },
 ];
-let lastGroup: PositionGroup | 'all' = 'all';
+const TIER_STEPS: Record<SkillTier, number> = { natural: 4, good: 3, ok: 2, emergency: 1, none: 0 };
+let lastFilter: Filter = 'all';
 
 export function PlayersTab({ g, refresh }: { g: Game; refresh: () => void }) {
-  const [grp, setGrpState] = useState<PositionGroup | 'all'>(lastGroup);
+  const [flt, setFltState] = useState<Filter>(lastFilter);
   const [sel, setSel] = useState<string | null>(null);
-  const setGrp = (v: PositionGroup | 'all') => { lastGroup = v; setGrpState(v); };
+  const [profile, setProfile] = useState<string | null>(null);
+  const setFlt = (v: Filter) => { lastFilter = v; setFltState(v); };
   const today = g.calendar.currentDate;
-  const squad = squadOf(g).filter((p) => grp === 'all' || POSITION_GROUPS[p.naturalPosition] === grp).sort(byPosition);
+  const year = yearOf(today);
   const all = squadOf(g);
   const foerder = clubMgmt(g).foerderSpieler ?? [];
-  const training = all.filter((p) => p.positionSkill?.train);
-  const focus = all[0] ? [...trainingTargets(g, all.find((p) => p.naturalPosition !== 'TW') ?? all[0])].slice(0, 6).map((k) => attrLabel(k)) : [];
+  const squad = all.filter((p) => flt === 'all' || (flt === 'target' ? !!p.positionSkill?.train : flt === 'foerder' ? foerder.includes(p.id) : POSITION_GROUPS[p.naturalPosition] === flt)).sort(byPosition);
 
+  const setFocus = (p: Player, v: string) => { if (v) p.development.tF = v as AttributeKey; else delete p.development.tF; refresh(); };
   const setTarget = (p: Player, v: string) => { setTrainingPosition(p, v ? (v as Position) : null, today); refresh(); };
   const toggleFoerder = (id: string) => {
     setFoerder(g, foerder.includes(id) ? foerder.filter((x) => x !== id) : [...foerder, id]);
     refresh();
   };
-  const stopAll = () => { for (const p of training) setTrainingPosition(p, null, today); refresh(); };
-  const selP = sel ? g.players[sel] : null;
+  const cur = (sel ? g.players[sel] : null) ?? all.find((p) => p.positionSkill?.train) ?? squad[0] ?? all[0] ?? null;
+  const progress = (p: Player) => {
+    const t = p.positionSkill?.train ?? null;
+    return t ? Math.min(5, Math.floor((skillOf(p, t) / TRAIN_CAP) * 5)) : 0;
+  };
 
   return (
-    <DashPage rows={1} className="tr3-players">
-      <DashBox title="Individuelle Spieler" icon="squad" span={3} flush info="positionstraining"
-        right={<span className="tp-weeknav">
-          <Select className="tt-select" value={grp} onChange={(v) => setGrp(v as PositionGroup | 'all')}>
-            {GROUPS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
-          </Select>
-        </span>}>
-        <div className="tr3-tablewrap">
-          <table className="dtable rl-players tr3-ptable">
-            <thead>
-              <tr>
-                <th>Pos.</th><th>Name</th><th className="r">Alter</th><th className="r">Stärke</th><th>Talent</th>
-                <th title="Förderspieler">Förderung<InfoTip k="foerderspieler" /></th>
-                <th>Aktuelles Trainingsziel</th><th>Fortschritt</th>
-                <th className="c">Fitness</th><th className="c">Frische</th>
-              </tr>
-            </thead>
-            <tbody>
-              {squad.map((p) => {
-                const t = p.positionSkill?.train ?? null;
-                const v = t ? skillOf(p, t) : 0;
-                const pct = t ? Math.min(100, Math.round((v / TRAIN_CAP) * 100)) : 0;
-                const isF = foerder.includes(p.id);
-                const options = rankedPositions(p, positionSuitability).map((r) => r.pos).filter((pos) => pos !== p.naturalPosition);
-                return (
-                  <tr key={p.id} data-pid={p.id} className={p.injury ? 'tr3-inj' : ''}>
-                    <td><PosBadge p={p} /></td>
-                    <td className="rl-name"><button className="tr3-namebtn" onClick={() => setSel(p.id)}><LeaderName p={p}>{p.fullName}</LeaderName></button></td>
-                    <td className="r muted">{p.age}</td>
-                    <td className="r">{Math.round(p.overall)}</td>
-                    <td><ScoutStarBar p={p} /></td>
-                    <td>
-                      <button className={`tr3-star ${isF ? 'on' : ''}`} disabled={!isF && foerder.length >= MAX_FOERDER}
-                        onClick={() => toggleFoerder(p.id)} title={isF ? 'Förderung beenden' : 'Als Förderspieler wählen'}>
-                        <Icon name="trendUp" size={16} />{isF ? 'Gefördert' : 'Fördern'}
-                      </button>
-                    </td>
-                    <td>
-                      {p.injury ? <span className="tr3-injtxt">verletzt · noch {p.injury.daysRemaining} Tage</span> : (
-                        <Select className="tt-select tr3-target" value={t ?? ''} onChange={(v) => setTarget(p, v)}>
-                          <option value="">Mannschaftstraining</option>
-                          {options.map((pos) => <option key={pos} value={pos}>{POSITION_NAMES_DE[pos]} ({Math.round(skillOf(p, pos))})</option>)}
-                        </Select>
-                      )}
-                    </td>
-                    <td>
-                      {t ? (
-                        <span className="tr3-prog" title={`Vertrautheit als ${POSITION_NAMES_DE[t]}: ${Math.round(v)} – Training allein bis ${TRAIN_CAP}`}>
-                          <span className="tr3-prog-bar"><i style={{ width: `${pct}%` }} /></span>
-                          <span className="tr3-prog-txt">{pct} % · {TIER_DE[skillTier(v)]}</span>
-                        </span>
-                      ) : <span className="muted">Wochenplan</span>}
-                    </td>
-                    <td className="c"><PlayerFitness p={p} showValue /></td>
-                    <td className="c"><PlayerFreshness p={p} showValue /></td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+    <DashPage className="tr4-players">
+      <DashBox title="Individuelle Spieler" span={2} rows={2} info="positionstraining" className="tr4-ptable"
+        right={`${all.length} Spieler · ${foerder.length} / ${MAX_FOERDER} Förderspieler`}>
+        <div className="tr4-tabs tr4-filter">
+          {FILTERS.map((f) => <button key={f.id} type="button" className={`tr4-tab ${flt === f.id ? 'on' : ''}`} onClick={() => setFlt(f.id)}>{f.label}</button>)}
         </div>
-        <div className="tr3-pfoot">
-          <div className="tr3-pfoot-col">
-            <span className="tr3-sec">Trainingsziele</span>
-            <span className="tr3-ptext">{training.length ? `${training.length === 1 ? 'Ein Spieler lernt' : `${training.length} Spieler lernen`} eine Zusatzposition.` : 'Niemand trainiert eine Zusatzposition.'} Training allein bringt die Vertrautheit bis {TRAIN_CAP}, den Rest holt sich der Spieler mit Einsätzen.</span>
-            <button className="b3" disabled={!training.length} onClick={stopAll}>Positionstraining für alle beenden</button>
-          </div>
-          <div className="tr3-pfoot-col">
-            <span className="tr3-sec">Förderspieler {foerder.length}/{MAX_FOERDER}</span>
-            <span className="tr3-ptext">Bekommen +25 % Entwicklungstempo, der übrige Kader etwas weniger Aufmerksamkeit (−3 %).</span>
-          </div>
-          <div className="tr3-pfoot-col">
-            <span className="tr3-sec">Mannschaftstraining fördert diese Woche</span>
-            <span className="tr3-ptext">{focus.length ? focus.join(', ') : '—'}</span>
-          </div>
+        <div className="tr4-scroll">
+          <TrRows cols="96px minmax(0,1.5fr) 56px 66px 120px 150px minmax(0,1.2fr) 110px minmax(0,0.8fr) 76px 76px"
+            head={['Pos.', 'Spieler', <span className="tr4-r">Alter</span>, <span className="tr4-r">Stärke</span>, 'Potenzial',
+              <span>Förderung<InfoTip k="foerderspieler" /></span>, 'Trainingsziel', 'Fortschritt', <span>Schwerpunkt<InfoTip k="trainingSchwerpunkt" /></span>, 'Fitness', 'Frische']}
+            rows={squad.map((p) => {
+              const t = p.positionSkill?.train ?? null;
+              const isF = foerder.includes(p.id);
+              const options = rankedPositions(p, positionSuitability).map((r) => r.pos).filter((pos) => pos !== p.naturalPosition);
+              return {
+                key: p.id, on: cur?.id === p.id, onClick: () => setSel(p.id),
+                cells: [
+                  <PosBadge p={p} />,
+                  <span className="tr4-pl" data-pid={p.id}><FaceThumb p={p} size={34} /><span><b><LeaderName p={p}>{p.fullName}</LeaderName></b><small>{POSITION_NAMES_DE[p.naturalPosition]}</small></span></span>,
+                  <span className="tr4-r">{p.age}</span>,
+                  <b className="tr4-r">{Math.round(p.overall)}</b>,
+                  <ScoutStarBar p={p} />,
+                  <button type="button" className={`tr4-fbtn ${isF ? 'on' : ''}`} disabled={!isF && foerder.length >= MAX_FOERDER}
+                    onClick={(e) => { e.stopPropagation(); toggleFoerder(p.id); }} title={isF ? 'Förderung beenden' : 'Als Förderspieler wählen'}>
+                    <Icon name="trendUp" size={16} />{isF ? 'Förderspieler' : 'Fördern'}
+                  </button>,
+                  p.injury ? <span className="tr4-dim">verletzt · noch {p.injury.daysRemaining} Tage</span> : (
+                    <span onClick={(e) => e.stopPropagation()}>
+                      <Select className="tr4-sel" value={t ?? ''} onChange={(v) => setTarget(p, v)}>
+                        <option value="">Mannschaftstraining</option>
+                        {options.map((pos) => <option key={pos} value={pos}>{POSITION_NAMES_DE[pos]} ({Math.round(skillOf(p, pos))})</option>)}
+                      </Select>
+                    </span>
+                  ),
+                  t ? <Steps n={progress(p)} of={5} title={`Vertrautheit als ${POSITION_NAMES_DE[t]}: ${Math.round(skillOf(p, t))} – Training allein bis ${TRAIN_CAP}`} /> : <span className="tr4-dim">Wochenplan</span>,
+                  p.development.tF ? <b className="tr4-ell">{attrLabel(p.development.tF)}</b> : <span className="tr4-dim">–</span>,
+                  <PlayerFitness p={p} showValue />,
+                  <PlayerFreshness p={p} showValue />,
+                ],
+              };
+            })} />
         </div>
       </DashBox>
-      {selP && <PlayerModal player={selP} club={g.clubs[g.managedClubId]} squad={all} today={today} season={g.season} onClose={() => { setSel(null); refresh(); }} />}
+
+      <DashBox title="Spieler" bare className="pk-box">
+        {cur ? <PlayerStage g={g} p={cur} year={year} progress={progress(cur)} onProfile={() => setProfile(cur.id)} /> : null}
+      </DashBox>
+
+      <DashBox title="Trainingsziel" right={cur ? <span translate="no">{cur.fullName}</span> : undefined} className="tz-box">
+        {cur && <TargetBox key={cur.id} p={cur} onPos={(v) => setTarget(cur, v)} onFocus={(v) => setFocus(cur, v)} />}
+      </DashBox>
+      {profile && g.players[profile] && <PlayerModal player={g.players[profile]} club={g.clubs[g.managedClubId]} squad={all} today={today} season={g.season} onClose={() => { setProfile(null); refresh(); }} />}
     </DashPage>
+  );
+}
+
+function PlayerStage({ g, p, year, progress, onProfile }: { g: Game; p: Player; year: number; progress: number; onProfile: () => void }) {
+  const t = p.positionSkill?.train ?? null;
+  const focus = [...trainingTargets(g, p)].slice(0, 4).map((k) => attrLabel(k));
+  const text = p.injury ? `Verletzt, noch ${p.injury.daysRemaining} Tage – trainiert nicht, nur Reha.`
+    : t ? `Lernt die Position ${POSITION_NAMES_DE[t]}. Training allein bringt die Vertrautheit bis „gut“, den Rest holt er sich in Spielen auf der Position.`
+      : null;
+  return (
+    <PhotoStage src={photoFor(year, { press: ['training'] }, `tr-player|${p.id}`)} pos="center 30%">
+      <div className="tr4-pstage">
+        <span className="tr4-pface" onClick={onProfile} title="Spielerprofil öffnen"><FaceThumb p={p} size={190} /></span>
+        <div className="tr4-pstage-t">
+          <span className="pk-cap">{POSITION_NAMES_DE[p.naturalPosition]}</span>
+          <span className="pk-title" translate="no">{p.fullName}</span>
+          <div className="pk-figs">
+            <PhotoFigure label="Stärke" value={Math.round(p.overall)} />
+            <PhotoFigure label="Alter" value={p.age} />
+            <PhotoFigure label="Ziel" value={t ? POSITION_NAMES_DE[t] : 'Team'} sub={t ? `Fortschritt ${progress} / 5` : 'Wochenplan'} />
+          </div>
+        </div>
+      </div>
+      <span className="pk-sub">{text ?? <><span>Trainiert nach dem Wochenplan.</span>{focus.length > 0 && <> <span>{`Diese Woche fördert das Training vor allem ${focus.join(', ')}.`}</span></>}</>}</span>
+    </PhotoStage>
   );
 }

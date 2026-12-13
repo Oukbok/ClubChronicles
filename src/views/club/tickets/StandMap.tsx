@@ -3,7 +3,7 @@
 // (Haupttribüne unten, Gegentribüne oben, Hinter dem Tor 1/2 links/rechts, vier
 // Ecken). Gleichmäßiges Oval, Füllstärke nach Plätzen; Hover zeigt Kapazität und Bauzustand,
 // Klick wählt die Tribüne (hebt die Zeile in der Preistabelle hervor).
-// Eigene, schlichte Zeichnung – unabhängig von der Stadion-Szene (stadium/geo.tsx).
+// Eigene, schlichte Zeichnung – unabhängig vom 3D-Modell der Stadionseite (src/stadium3d).
 // =============================================================================
 import { useState } from 'react';
 import { STANDS } from '../../../data/seatingCatalog';
