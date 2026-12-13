@@ -21,6 +21,8 @@ import { GROUND, LIGHT, Mat, SKY } from './palette';
 import { Surfaces, skyEnvironment, skyTexture } from './look';
 import type { BlockId } from '../types';
 import type { Object3D } from 'three';
+import { plotAt } from './neighbourhood';
+import { BoxGeometry, Group } from 'three';
 
 export type { StadiumInput } from './build';
 
@@ -65,13 +67,15 @@ function pitchTexture(dim: Dim, year: number): CanvasTexture {
 }
 
 /** Angeklicktes oder überfahrenes Ziel: Block oder Platz im Umfeld. */
-export interface Target { block?: BlockId; venue?: string }
+export interface Target { block?: BlockId; venue?: string; plot?: string }
 /** Hervorhebungen: Auswahl, ganze Tribüne, geplante Blöcke, Blöcke im Bau, gewählter Platz; was anklickbar ist. */
 export interface Marks {
   selected?: BlockId | null; group?: BlockId[]; ghost?: BlockId[]; building?: BlockId[]; venue?: string | null;
   blocksActive?: boolean;
   /** Anklickbare Plätze (fehlt = alle). */
   venuesActive?: string[] | null;
+  /** Gewähltes Grundstück der Nachbarschaft (Rahmen in Vereinsfarbe) und ob Grundstücke anklickbar sind. */
+  plot?: string | null; plotsActive?: boolean;
 }
 export interface ViewerOptions {
   year?: number;
@@ -359,10 +363,16 @@ export class StadiumViewer {
     this.place(); this.camera.updateMatrixWorld();
     this.ray.setFromCamera(new Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1), this.camera);
     const hit = this.ray.intersectObject(this.model.group, true)[0];
-    return hit ? this.targetOf(hit.object) : null;
+    const t = hit ? this.targetOf(hit.object) : null;
+    if (t || !this.marks.plotsActive || !this.model.plots.length) return t;
+    // Grundstück der Nachbarschaft: Treffpunkt im Modell, sonst Schnitt des Strahls mit dem Boden
+    const o = this.ray.ray.origin, d = this.ray.ray.direction;
+    const pt = hit ? hit.point : d.y < -1e-4 ? o.clone().addScaledVector(d, -o.y / d.y) : null;
+    const id = pt ? plotAt(this.model.plots, pt.x, pt.z) : null;
+    return id ? { plot: id } : null;
   }
   private setHover(t: Target | null) {
-    if ((t?.block ?? null) === (this.hover?.block ?? null) && (t?.venue ?? null) === (this.hover?.venue ?? null)) return;
+    if ((t?.block ?? null) === (this.hover?.block ?? null) && (t?.venue ?? null) === (this.hover?.venue ?? null) && (t?.plot ?? null) === (this.hover?.plot ?? null)) return;
     this.hover = t;
     this.canvas.style.cursor = t ? 'pointer' : '';
     this.applyMarks();
@@ -383,8 +393,30 @@ export class StadiumViewer {
     }
     return v;
   }
+  /** Rahmen um das gewählte bzw. überfahrene Grundstück. */
+  private plotFrame() {
+    if (this.frame) { this.scene.remove(this.frame); this.frame.traverse((o) => (o as Mesh).geometry?.dispose()); this.frame = null; }
+    const ids = [this.marks.plot, this.hover?.plot].filter((x, i, a): x is string => !!x && a.indexOf(x) === i);
+    if (!this.model || !ids.length) return;
+    const g = new Group();
+    for (const id of ids) {
+      const r = this.model.plots.find((x) => x.id === id);
+      if (!r) continue;
+      const t = id === this.marks.plot ? 1.4 : 0.7, h = id === this.marks.plot ? 0.9 : 0.5;
+      const at = (u: number, v: number): [number, number] => [r.f.x + r.f.nx * v - r.f.ny * u, r.f.y + r.f.ny * v + r.f.nx * u];
+      // su/sv = Maße entlang der Seite und in die Tiefe; die Seiten liegen achsparallel
+      const bar = (u: number, v: number, su: number, sv: number) => {
+        const m = new Mesh(Math.abs(r.f.ny) > 0.5 ? new BoxGeometry(su, h, sv) : new BoxGeometry(sv, h, su), this.model!.mats.awning);
+        const [x, y] = at(u, v); m.position.set(x, h / 2 + 0.2, y); g.add(m);
+      };
+      bar(0, 0, r.w * 2 + t, t); bar(0, r.d, r.w * 2 + t, t); bar(-r.w, r.d / 2, t, r.d); bar(r.w, r.d / 2, t, r.d);
+    }
+    this.frame = g; this.scene.add(g);
+  }
+  private frame: Group | null = null;
   private applyMarks() {
     if (!this.model) return;
+    this.plotFrame();
     const m = this.marks;
     for (const g of this.model.group.children) {
       const b = g.userData.blockId as BlockId | undefined, vk = g.userData.venueKey as string | undefined;
@@ -398,6 +430,19 @@ export class StadiumViewer {
   /** Für Tests: ein sichtbarer, anklickbarer Bildschirmpunkt (Fensterkoordinaten) eines Blocks oder Platzes. */
   screenOf(t: Target): { x: number; y: number } | null {
     if (!this.model) return null;
+    if (t.plot) {
+      const rc = this.model.plots.find((x) => x.id === t.plot), cr = this.canvas.getBoundingClientRect();
+      if (!rc) return null;
+      this.place(); this.camera.updateMatrixWorld();
+      for (const fu of [0, -0.5, 0.5, -0.8, 0.8]) for (const fv of [0.5, 0.2, 0.8]) {
+        const u = fu * rc.w, vv = fv * rc.d;
+        const v = new Vector3(rc.f.x + rc.f.nx * vv - rc.f.ny * u, 0.3, rc.f.y + rc.f.ny * vv + rc.f.nx * u).project(this.camera);
+        if (v.z > 1 || Math.abs(v.x) > 0.96 || Math.abs(v.y) > 0.8) continue;
+        const x = cr.left + ((v.x + 1) / 2) * cr.width, y = cr.top + ((1 - v.y) / 2) * cr.height;
+        if (this.pick(x, y)?.plot === t.plot) return { x, y };
+      }
+      return null;
+    }
     const g = this.model.group.children.find((c) => (t.block && c.userData.blockId === t.block) || (t.venue && c.userData.venueKey === t.venue));
     if (!g) return null;
     const r = this.canvas.getBoundingClientRect();

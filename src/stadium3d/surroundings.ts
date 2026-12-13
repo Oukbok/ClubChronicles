@@ -10,7 +10,7 @@ import { Acc, V } from './acc';
 import type { Dim, Frame } from './layout';
 import type { Mat } from './palette';
 import { hash, tree } from './plants';
-import { buildNeighbourhood, PlotView } from './neighbourhood';
+import { buildNeighbourhood, PlotRect, PlotView } from './neighbourhood';
 
 /** Abstand der Ringstraße von der Grundstücksgrenze (dahinter liegen die Grundstücke bis 42 m). */
 const RING = 50, ROAD = 8;
@@ -63,7 +63,7 @@ function lot(acc: Acc, f: Frame, u: number, w: number, v: number, depth: number,
 }
 
 /** Straßen, Häuser und Bäume rund um das Grundstück. `o` = Abstand der Grundstücksgrenze vom Spielfeldrand. */
-export function buildSurroundings(acc: Acc, dim: Dim, o: number, plots?: PlotView[]) {
+export function buildSurroundings(acc: Acc, dim: Dim, o: number, plots?: PlotView[]): PlotRect[] {
   const hx = dim.fx + o, hy = dim.fy + o;
   const sides: [Frame, number][] = [
     [{ x: 0, y: hy, nx: 0, ny: 1 }, hx], [{ x: 0, y: -hy, nx: 0, ny: -1 }, hx],
@@ -120,5 +120,5 @@ export function buildSurroundings(acc: Acc, dim: Dim, o: number, plots?: PlotVie
       tree(acc, x, y, 0.8 + hash(k + 2) * 0.8);
     }
   });
-  if (plots) buildNeighbourhood(acc, sides, RING + ROAD + 1.8, (half) => half + RING + ROAD, plots);
+  return plots ? buildNeighbourhood(acc, sides, RING + ROAD + 1.8, (half) => half + RING + ROAD, plots) : [];
 }

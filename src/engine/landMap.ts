@@ -158,6 +158,8 @@ export interface LandHolding {
   clearEnd?: string;
   /** Der Wald steht noch (nur Art `wald`): kein Bauland, bis gerodet ist. */
   wooded?: boolean;
+  /** Die Fläche ist bereits zu `grounds.area` gezählt (game/landGame.ts). */
+  counted?: boolean;
 }
 /** Besitz des Vereins: Grundstücke und wie viele Parzellen jedes Gebäude worauf belegt. */
 export interface LandState {

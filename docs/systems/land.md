@@ -24,6 +24,13 @@ Test: `npm run test:land` (`tests/land-test.ts`).
 - Kamera: rechte Maustaste oder Umschalt + Ziehen verschiebt den Blickpunkt (`StadiumViewer.px/pz`).
 - Bilder: `node tests/stadium3d-shots.mjs test-output/stadium3d plots`.
 
+## Etappe 2b: Besitz, Kauf und Rodung
+
+- Spielstand: `club.grounds.land?: LandState` (optional, fehlt = nichts gekauft; keine Migration nötig).
+- Ablauf `game/landGame.ts`: `buyLandPlot`, `clearLandWood`, `sellLandPlot` (Saisonbudget „infra“, Buchung unter Einrichtungen), `landDailyClub` in `groundsDaily`: ein geräumtes Grundstück erhöht `grounds.area` um seine Größe (`LandHolding.counted`), der Mensch bekommt eine Nachricht.
+- Modell: Grundstücke sind anklickbar (`Target.plot`, Treffer über die Lage `StadiumModel.plots`, Rahmen in Vereinsfarbe), Fenster `views/club/stadium/PlotPanel.tsx`.
+- Übergang: Die zwölf inneren Grundstücke der alten Karte (`engine/groundsPlots.ts`, Verein › Vereinsgelände) bleiben bis Etappe 6 daneben bestehen; beide erhöhen `grounds.area`. KI-Vereine kaufen weiter abstrakt.
+
 ## Folgende Etappen
 
-2b Besitz im Spielstand, Migration, Kauf und Rodung im Modell · 3 Gebäude in Ausbaustufen · 4 Verkehr (Bus, Straßenbahn, U-Bahn, Regionalbahnhof) · 5 Animationen · 6 Menü zusammenlegen, alte Ansicht entfernen.
+3 Gebäude in Ausbaustufen · 4 Verkehr (Bus, Straßenbahn, U-Bahn, Regionalbahnhof) · 5 Animationen · 6 Menü zusammenlegen, alte Ansicht entfernen.

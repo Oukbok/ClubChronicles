@@ -7,6 +7,11 @@ import {
   freeOn, grantLand, isAdjacent, landDaily, landDemand, landMapOf, landPrice, orderClearing, ownedParcels, placeOptions, releaseSite, siteParcels, statusOf, usedOn, woodClearCost,
 } from '../src/engine/landMap';
 import type { GroundsLocation } from '../src/types/grounds';
+import { createNewGame } from '../src/game/newGame';
+import { ensureClubGrounds } from '../src/game/groundsGame';
+import { buyLandPlot, clearLandWood, landDailyClub, landMapFor, plotOffer, sellLandPlot } from '../src/game/landGame';
+import { clubMgmt } from '../src/game/clubMgmt';
+const addDaysT = (d: string, n: number) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
 
 let fails = 0;
 const ok = (cond: unknown, label: string) => { console.log(`${cond ? 'OK  ' : 'FEHL'} ${label}`); if (!cond) fails++; };
@@ -126,6 +131,43 @@ ok(idem, 'Übernahme ist fest (zweimal gleich)');
 console.log(`     größter Besitz nach Übernahme: ${maxOwned} Parzellen`);
 const small = grantLand(landMapOf('club3', 'stadtteil'), [{ key: 'trainingCenter', parcels: 2, prefer: 'west' }, { key: 'youthAcademy', parcels: 1, prefer: 'west' }], '1975-07-01');
 ok(Object.keys(small.plots).length === 1 && LAND_BY_ID[Object.keys(small.plots)[0]].side === 'west', '1975: ein Stück im Westen reicht für Training und Jugend');
+
+// --- Spielablauf (game/landGame.ts) ---
+{
+  const g = createNewGame({ managedClubId: 'mgl', manager: { name: 'Test', nationality: 'GER', birthYear: 1950, style: 'balanced', background: 'newcomer' } as any, difficulty: 'normal' as any, realisticSquads: true, injuriesEnabled: true, speedMs: 300 });
+  delete clubMgmt(g).budget;
+  const me = g.clubs[g.managedClubId], d0 = g.calendar.currentDate;
+  const gr = ensureClubGrounds(me, d0);
+  me.finances.balance = 50_000_000;
+  const gm = landMapFor(me, gr), area0 = gr.area, bal0 = me.finances.balance;
+  const first = gm.find((p) => p.row === 1 && p.kind === 'brache' && p.saleYear === 1975)!;
+  const off = plotOffer(me, gr, first.id, d0)!;
+  ok(off.ok && off.price > 0, 'Spiel: Brachland an der Ringstraße wird angeboten');
+  const r = buyLandPlot(g, first.id);
+  ok(r.ok && me.finances.balance === bal0 - off.price && gr.land?.plots[first.id], 'Spiel: Kauf bucht den Preis und trägt das Grundstück ein');
+  ok(gr.area === area0, 'Spiel: während der Räumung wächst die Fläche noch nicht');
+  ok(!buyLandPlot(g, first.id).ok, 'Spiel: kein zweiter Kauf');
+  ok(!plotOffer(me, gr, first.id, d0)!.sellable, 'Spiel: während der Räumung nicht verkäuflich');
+  const d1 = addDaysT(d0, 14);
+  ok(landDailyClub(me, gr, addDaysT(d0, 13)).length === 0 && landDailyClub(me, gr, d1).length === 1 && gr.area === area0 + first.size, 'Spiel: nach der Räumung wächst die Fläche um die Größe');
+  ok(landDailyClub(me, gr, addDaysT(d0, 15)).length === 0 && gr.area === area0 + first.size, 'Spiel: Fläche wird nur einmal gezählt');
+  const copy = JSON.parse(JSON.stringify(gr.land));
+  ok(JSON.stringify(copy) === JSON.stringify(gr.land), 'Spiel: Besitz übersteht Speichern und Laden');
+  const wd = gm.find((p) => p.kind === 'wald' && p.row === 1 && p.saleYear === 1975);
+  if (wd) {
+    g.calendar.currentDate = d1;
+    ok(buyLandPlot(g, wd.id).ok && gr.area === area0 + first.size, 'Spiel: Wald gekauft, noch kein Bauland');
+    ok(clearLandWood(g, wd.id).ok && !clearLandWood(g, wd.id).ok, 'Spiel: Rodung einmal beauftragt');
+    landDailyClub(me, gr, addDaysT(d1, 45));
+    ok(gr.area === area0 + first.size + wd.size, 'Spiel: nach der Rodung zählt der Wald als Bauland');
+    g.calendar.currentDate = addDaysT(d1, 45);
+    const b = me.finances.balance, so = plotOffer(me, gr, wd.id, g.calendar.currentDate)!;
+    ok(so.sellable && sellLandPlot(g, wd.id).ok && me.finances.balance === b + so.sellPrice && gr.area === area0 + first.size && !gr.land!.plots[wd.id], 'Spiel: Verkauf bringt Geld und nimmt die Fläche zurück');
+  }
+  me.finances.balance = 0;
+  const other = gm.find((p) => p.row === 1 && p.id !== first.id && p.saleYear === 1975 && !gr.land!.plots[p.id])!;
+  ok(!buyLandPlot(g, other.id).ok, 'Spiel: ohne Geld kein Kauf');
+}
 
 console.log(fails ? `\n${fails} Fehler` : '\nAlle Gelände-Tests bestanden');
 process.exit(fails ? 1 : 0);

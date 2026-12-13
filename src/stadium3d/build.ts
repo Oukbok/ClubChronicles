@@ -15,7 +15,7 @@ import { CrowdInput, buildCrowd } from './crowd';
 import { buildLand } from './land';
 import { buildBlockDetails, buildPitchDetails } from './details';
 import { buildSurroundings } from './surroundings';
-import type { PlotView } from './neighbourhood';
+import type { PlotRect, PlotView } from './neighbourhood';
 import { buildColumns, buildCrane, buildGround, buildScaffold } from './sites';
 import { StyleSpec, buildFacade, buildRoof, framesOf, specOf } from './styleParts';
 import type { BlockId, BlockSide, StadiumBlock } from '../types';
@@ -120,6 +120,8 @@ export interface StadiumModel {
   /** Grundmaterialien (für die Hervorhebungen in viewer.ts). */
   mats: Record<Mat, MeshStandardMaterial>;
   pal: Palette;
+  /** Grundstücke der Nachbarschaft mit ihrer Lage (leer ohne Gelände-Karte). */
+  plots: PlotRect[];
   triangles: number;
   /** Gezeichnete Zuschauer. */
   crowd: number;
@@ -200,14 +202,15 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   for (const g of env.groups) group.add(g);
   Object.assign(anchors, env.anchors);
   triangles += env.triangles;
+  let plotRects: PlotRect[] = [];
   if (input.land != null) {
     const la = new Acc();
     buildLand(la, dim, MAX_DEPTH + 64, input.land);
-    buildSurroundings(la, dim, MAX_DEPTH + 64, input.plots);
+    plotRects = buildSurroundings(la, dim, MAX_DEPTH + 64, input.plots);
     group.add(la.group(mats)); triangles += la.tris;
   }
   return {
-    group, dim, height, depth, triangles, plaza, anchors, mats, pal, crowd, profiles,
+    group, dim, height, depth, triangles, plaza, anchors, mats, pal, crowd, profiles, plots: plotRects,
     // fester Bezug für die Kamera: Feld plus mittlere Tribünen – unabhängig vom Ausbau
     radius: Math.hypot(dim.fx + 45, dim.fy + 45),
     dispose: () => {

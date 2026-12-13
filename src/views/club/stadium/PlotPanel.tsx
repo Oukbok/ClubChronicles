@@ -1,0 +1,78 @@
+// =============================================================================
+// GRUNDSTÜCK DER NACHBARSCHAFT (Popover der Stadionseite, Plan „Ein Gelände für
+// alles“ Etappe 2b): was dort steht, Größe, Preis und Zustand; Kaufen, Rodung
+// beauftragen, Verkaufen. Regeln: engine/landMap.ts, Ablauf: game/landGame.ts.
+// =============================================================================
+import { useState } from 'react';
+import { LAND_KINDS, PREMIUM, SIDE_NAME, clearProgress, statusOf } from '../../../engine/landMap';
+import { areaUsed } from '../../../engine/grounds';
+import { ensureClubGrounds } from '../../../game/groundsGame';
+import { buyLandPlot, clearLandWood, landMapFor, landOf, plotOffer, sellLandPlot } from '../../../game/landGame';
+import type { Game } from '../../../game/state';
+import { fmtDM } from '../../../ui/format';
+import { InfoTip } from '../../../ui/InfoTip';
+
+const STATE_TEXT = { foreign: 'Gehört nicht dem Verein', clearing: 'Räumung läuft', wood: 'Eigener Wald, noch nicht gerodet', ready: 'Bauland, frei', built: 'Bebaut' } as const;
+const dayDE = (iso: string) => `${Number(iso.slice(8, 10))}.${Number(iso.slice(5, 7))}.${iso.slice(0, 4)}`;
+
+export function PlotPanel({ g, id, onClose, onChange }: { g: Game; id: string; onClose: () => void; onChange: () => void }) {
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const club = g.clubs[g.managedClubId];
+  const today = g.calendar.currentDate;
+  const gr = ensureClubGrounds(club, today);
+  const o = plotOffer(club, gr, id, today);
+  if (!o) return null;
+  const st = landOf(gr), state = statusOf(st, id, today), kind = LAND_KINDS[o.plot.kind];
+  const act = (r: { ok: boolean; text: string }) => { setNote(r); if (r.ok) onChange(); };
+  const hold = st.plots[id];
+  const prog = state === 'clearing' ? Math.round(clearProgress(landMapFor(club, gr), st, id, today) * 100) : 0;
+  const free = gr.area - areaUsed(club, gr);
+  return (
+    <div className="bc">
+      <header className="bc-head">
+        <div className="bc-title"><b>{kind.name}</b><span>Seite {SIDE_NAME[o.plot.side]} · {o.plot.row === 1 ? 'an der Ringstraße' : 'zweite Reihe'} · {o.plot.size} Parzellen</span></div>
+        <button className="bc-x" onClick={onClose} aria-label="Schließen">×</button>
+      </header>
+      <div className="bc-scroll">
+        <section className="bc-sec">
+          <div className="bc-sec-h"><span>Grundstück<InfoTip k="gelaendeGrundstueck" /></span></div>
+          <div className="bc-opt sv-ev sv-ev-col">
+            <span>
+              <b>{STATE_TEXT[state]}</b>
+              <small>{state === 'foreign' ? kind.desc : state === 'clearing' ? `${o.plot.kind === 'wald' ? 'Die Bäume werden gefällt und abgefahren.' : kind.clear} Fertig am ${dayDE(hold!.clearEnd!)} (${prog} %).`
+                : state === 'wood' ? 'Der Wald gehört dem Verein und bleibt stehen. Als Bauland zählt die Fläche erst nach der Rodung.'
+                : state === 'ready' ? 'Geräumt und eingeebnet. Die Fläche zählt zum bebaubaren Gelände des Vereins.' : 'Hier steht ein Gebäude des Vereins.'}</small>
+            </span>
+          </div>
+        </section>
+        {state === 'foreign' && <section className="bc-sec">
+          <div className="bc-sec-h"><span>Kaufen</span></div>
+          <div className="bc-opt sv-ev sv-ev-col">
+            <span>
+              <b>{fmtDM(o.price)}</b>
+              <small>{o.premium ? `Steht nicht zum Verkauf. Der Eigentümer gibt es nur mit ${Math.round((PREMIUM - 1) * 100)} % Aufpreis ab${o.plot.saleYear ? `, ab ${o.plot.saleYear} zum normalen Preis` : ''}.` : 'Steht zum Verkauf.'}
+                {o.plot.kind === 'wald' ? ` Die Rodung kostet später ${fmtDM(o.clearCost)} und dauert ${kind.days} Tage.` : ` Räumung ${kind.days} Tage, im Preis enthalten.`}</small>
+              {!o.ok && <small className="sv-ev-num">{o.reason}</small>}
+            </span>
+            <button className="b3 b3-primary" disabled={!o.ok} onClick={() => act(buyLandPlot(g, id))}>Grundstück kaufen</button>
+          </div>
+        </section>}
+        {state === 'wood' && <section className="bc-sec">
+          <div className="bc-sec-h"><span>Roden</span></div>
+          <div className="bc-opt sv-ev sv-ev-col">
+            <span><b>{fmtDM(o.clearCost)}</b><small>Fällen, Abfahren und Einebnen dauern {kind.days} Tage. Danach ist das Grundstück Bauland mit {o.plot.size} Parzellen.</small></span>
+            <button className="b3 b3-primary" onClick={() => act(clearLandWood(g, id))}>Rodung beauftragen</button>
+          </div>
+        </section>}
+        {(state === 'ready' || state === 'wood') && <section className="bc-sec">
+          <div className="bc-sec-h"><span>Verkaufen</span></div>
+          <div className="bc-opt sv-ev sv-ev-col">
+            <span><b>{fmtDM(o.sellPrice)}</b><small>{o.sellable ? 'Ein leeres Grundstück nimmt die Stadt zu 70 % des heutigen Preises zurück.' : 'Nicht verkäuflich: Die Fläche wird gebraucht oder ein Grundstück dahinter wäre nicht mehr erreichbar.'}</small></span>
+            <button className="b3" disabled={!o.sellable} onClick={() => act(sellLandPlot(g, id))}>Verkaufen</button>
+          </div>
+        </section>}
+        <div className={`bc-note sv-plot-note ${note && !note.ok ? 'neg' : ''}`}>{note ? note.text : `Bebaubare Fläche des Vereins: ${gr.area} Parzellen, davon ${Math.max(0, free)} frei.`}</div>
+      </div>
+    </div>
+  );
+}
