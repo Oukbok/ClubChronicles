@@ -54,6 +54,32 @@ function pruneOld(st: WorldTransferStore, year: number): void {
   }
 }
 
+// Namen im Protokoll nur mit Zeichen bis U+00FF (Leistung Runde 3, 12/2026): Ein einziges „ć“ machte die ganze
+// Saison-Zeichenkette (≈ 1 MB) zweibytig – das Protokoll belegte doppelt so viel Speicher (Vorlage 2030: 16,7 statt 8,4 MB).
+// Zeichen darüber (und das Fluchtzeichen selbst) stehen als „¦“ + vier Hex-Ziffern; gebaut über `String.fromCharCode`,
+// damit die Zeichenkette auch im Speicher einbytig ist. Lesen: `decName`. Alte Spielstände: `migrateWorldTransferNames`.
+const ESC = 0xa6; // ¦
+const HEX = '0123456789abcdef';
+/** `s` einbytig, Zeichen über U+00FF als „¦xxxx“. */
+function oneByte(s: string): string {
+  const parts: string[] = [];
+  let codes: number[] = [];
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c > 0xff || c === ESC) codes.push(ESC, HEX.charCodeAt((c >> 12) & 15), HEX.charCodeAt((c >> 8) & 15), HEX.charCodeAt((c >> 4) & 15), HEX.charCodeAt(c & 15));
+    else codes.push(c);
+    if (codes.length >= 8192) { parts.push(String.fromCharCode.apply(null, codes)); codes = []; }
+  }
+  if (codes.length) parts.push(String.fromCharCode.apply(null, codes));
+  return parts.join('');
+}
+/** Name aus einer Protokollzeile (Gegenstück zu `oneByte`). */
+const decName = (s: string) => (s.includes('\u00a6') ? s.replace(/\u00a6([0-9a-f]{4})/g, (_, h: string) => String.fromCharCode(parseInt(h, 16))) : s);
+/** Alte Spielstände: Protokoll mit Zeichen über U+00FF einbytig ablegen (idempotent). */
+export function migrateWorldTransferNames(g: Game): void {
+  for (const e of Object.values(g.worldTransfers?.s ?? {})) if (e.r && /[^\x00-\xff]/.test(e.r)) e.r = oneByte(e.r);
+}
+
 const b36 = (n: number) => Math.max(0, Math.round(n)).toString(36);
 const DAY = 86_400_000;
 
@@ -72,7 +98,7 @@ function log(g: Game, date: string, w: Tup, year: number, from: string, to: stri
   const e = (st.s[season] ??= { r: '' });
   const idx = (id: string) => { let i = st.c.indexOf(id); if (i < 0) { st.c.push(id); i = st.c.length - 1; } return i; };
   const day = Math.round((Date.parse(`${date}T00:00:00Z`) - seasonStart(season)) / DAY);
-  const name = `${w[F.first]} ${w[F.last]}`.trim().replace(/[|;]/g, ' ');
+  const name = oneByte(`${w[F.first]} ${w[F.last]}`.trim().replace(/[|;]/g, ' '));
   const row = [b36(day), w[F.id], name, w[F.pos], b36(w[F.ov] as number), b36(year - (w[F.born] as number)), b36(idx(from)), b36(idx(to)), b36(fee / 1000), kind].join('|');
   e.r = e.r ? `${e.r};${row}` : row;
 }
@@ -385,7 +411,7 @@ export function worldTransfersOf(g: Game, clubId: string, season: string, out: C
     const toMe = f[7] === me;
     const kind = f[9] === 'l' ? 'loan' : f[9] === 'b' ? 'back' : undefined;
     const r: ClubTransferRow = {
-      date, pid: f[1], name: f[2], pos: f[3], ov: parseInt(f[4], 36), age: parseInt(f[5], 36),
+      date, pid: f[1], name: decName(f[2]), pos: f[3], ov: parseInt(f[4], 36), age: parseInt(f[5], 36),
       other: st!.c[parseInt(toMe ? f[6] : f[7], 36)] ?? '', fee: parseInt(f[8], 36) * 1000, kind,
     };
     if (kind === 'loan') (toMe ? out.loanedIn : out.loanedOut).push(r);

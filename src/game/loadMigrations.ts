@@ -114,6 +114,7 @@ import { ensureNationalOnly } from './national/nationalOnly';
 import { migrateWorldPlaces } from './worldPlacesSeed';
 import { migrateLeagueResults } from './leagueResults';
 import { migrateWorldStats } from './worldScorers';
+import { migrateWorldTransferNames } from './worldTransfers';
 import { worldLiveDaily } from './worldLeagues';
 import { retireFullCountries } from './fullCountries';
 import { ensureCountryPools } from '../engine/world';
@@ -493,6 +494,7 @@ function prepareLoadedGameInner(g: Game): void {
   try { migrateWorldPlaces(g); } catch (err) { console.error('Platzierungs-Historie-Nachrüstung fehlgeschlagen:', err); }
   try { migrateLeagueResults(g); } catch (err) { console.error('Ergebnis-Archiv-Umstellung fehlgeschlagen:', err); } // Ergebnisse je Spieltag kompakt (game/leagueResults.ts)
   try { migrateWorldStats(g); } catch (err) { console.error('Auslandsstatistik-Umstellung fehlgeschlagen:', err); } // Bestenlisten der Welt-Historie kompakt (game/worldScorers.ts)
+  try { migrateWorldTransferNames(g); } catch (err) { console.error('Welt-Transferprotokoll-Umstellung fehlgeschlagen:', err); } // Namen einbytig, halber Speicher (game/worldTransfers.ts)
   ensureNationalOnly(g); // nur Nationaltrainer: Platzhalter-Verein bleibt bei der KI (game/national/nationalOnly.ts)
   try { ensureRanking(g); } catch (err) { console.error('Weltranglisten-Nachrüstung fehlgeschlagen:', err); } // Elo-Weltrangliste (game/national/ranking.ts)
   try { ensureContinents(g); } catch (err) { console.error('Kontinente-Nachrüstung fehlgeschlagen:', err); } // andere Kontinente (game/continents.ts)

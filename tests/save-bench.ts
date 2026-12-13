@@ -65,7 +65,8 @@ console.log(`DAYS ${days} → ${g.calendar.currentDate}  sum ${(sum / 1000).toFi
 if (process.env.TOPDAYS) console.log('SLOWEST', times.map((t, i) => [t, dates[i]] as const).sort((a, b) => b[0] - a[0]).slice(0, Number(process.env.TOPDAYS)).map(([t, d]) => `${d} ${t.toFixed(0)}`).join(', '));
 console.log(`HEAP end ${heap().toFixed(0)} MB`);
 if (process.env.HEAPSNAP) { const { writeHeapSnapshot } = await import('node:v8'); console.log('SNAP', writeHeapSnapshot(process.env.HEAPSNAP)); }
-if (process.env.HASH === '1') console.log('HASH', createHash('sha1').update(JSON.stringify(g)).digest('hex').slice(0, 12));
+// Namen im Welt-Transferprotokoll stehen seit Runde 3 als „¦xxxx“ (game/worldTransfers.ts): für den Vergleich mit älteren Ständen zurückgewandelt.
+if (process.env.HASH === '1') console.log('HASH', createHash('sha1').update(JSON.stringify(g).replace(/\u00a6([0-9a-f]{4})/g, (_, h: string) => String.fromCharCode(parseInt(h, 16)))).digest('hex').slice(0, 12));
 
 if (session) {
   const { profile } = await session.post('Profiler.stop') as any;
