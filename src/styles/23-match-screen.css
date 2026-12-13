@@ -58,7 +58,7 @@
 .ms-pens { font-size: 20px; font-weight: 700; color: var(--text-2); margin-top: 2px; }
 .ms-clock {
   display: inline-block; margin-top: 8px; padding: 4px 18px; border-radius: var(--r-l);
-  background: var(--accent-soft); color: var(--accent); font-size: var(--fs-3xl); font-weight: 800; font-variant-numeric: tabular-nums;
+  background: var(--accent-soft); color: var(--accent-fg); font-size: var(--fs-3xl); font-weight: 800; font-variant-numeric: tabular-nums;
 }
 
 /* --- Druckphasen --- */

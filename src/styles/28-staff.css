@@ -83,7 +83,7 @@
 .sf-filters .seg3 { flex-wrap: nowrap; column-gap: 10px; }
 .sf-table-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; }
 .sf-table { width: 100%; border-collapse: collapse; font-size: 17px; }
-.sf-table thead th { position: sticky; top: 0; z-index: 1; padding: 9px 10px 8px; text-align: left; font-family: var(--font-ui); font-size: var(--fs-s); font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--text-3); background: var(--panel); border-bottom: 1px solid var(--border); white-space: nowrap; }
+.sf-table thead th { position: sticky; top: 0; z-index: 1; padding: 9px 10px 8px; text-align: left; font-family: var(--font-ui); font-size: var(--fs-s); font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--text-3); background: var(--thead-bg, var(--panel)); border-bottom: 1px solid var(--border); white-space: nowrap; }
 .sf-table thead th:first-child, .sf-table td:first-child { padding-left: 18px; }
 .sf-table td { height: 50px; padding: 4px 10px; border-bottom: 1px solid var(--border-soft); white-space: nowrap; vertical-align: middle; }
 .sf-table tbody tr { cursor: pointer; }

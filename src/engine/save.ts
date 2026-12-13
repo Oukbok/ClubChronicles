@@ -397,8 +397,10 @@ export interface AppSettings {
   ratingSpeed?: 'langsam' | 'normal' | 'schnell' | 'rasant';
   /** Bewertungsrunde: nach jedem Spieler auf „Spieler vor“ warten. */
   ratingStepwise?: boolean;
-  /** Gehälter pro Jahr (Standard), pro Monat oder pro Woche anzeigen und eingeben (ui/format.ts `fmtWage`). */
-  wagePeriod?: 'jahr' | 'monat' | 'woche';
+  /** Gehälter landesüblich je Sprache (Standard 'auto'), pro Jahr, pro Monat oder pro Woche anzeigen und eingeben (ui/format.ts `fmtWage`). */
+  wagePeriod?: 'auto' | 'jahr' | 'monat' | 'woche';
+  /** Version der Gehaltsanzeige-Einstellung (1 = „landesüblich“ eingeführt). */
+  wagePeriodV?: number;
   /** Top-Transfers + Transferbilanz nach jedem Fensterschluss zeigen (views/transfers/window/, Standard an). */
   transferWindowShow?: boolean;
   /** Vorschau „Nächstes Spiel“ vor jedem eigenen Spiel (screens/prematch/; Standard an). */
@@ -449,7 +451,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   drawSpeed: 'normal',
   ratingShow: 'an',
   ratingSpeed: 'normal',
-  wagePeriod: 'jahr',
+  wagePeriod: 'auto',
 };
 
 export function loadSettings(): AppSettings {
@@ -461,6 +463,8 @@ export function loadSettings(): AppSettings {
   if ((s.soundV ?? 0) < 1) { s.soundEnabled = true; s.soundV = 1; }
   // Spieltempo (Wunsch Pascal): jeder Tag dauert 0,8 Sekunden – einmalig auf 800 ms setzen.
   if ((s.speedV ?? 0) < 1) { s.speedMs = 800; s.speedV = 1; }
+  // Gehaltsanzeige (Wunsch Pascal 13.12.2026): alter Standard „pro Jahr“ einmalig auf „landesüblich“.
+  if ((s.wagePeriodV ?? 0) < 1) { if (s.wagePeriod === 'jahr') s.wagePeriod = 'auto'; s.wagePeriodV = 1; }
   return s;
 }
 

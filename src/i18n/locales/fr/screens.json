@@ -1524,7 +1524,7 @@
  "Schrift vergrößern": "Agrandir le texte",
  "Für Laptop und Steam Deck. Spalten werden dann enger.": "Pour ordinateur portable et Steam Deck. Les colonnes deviennent alors plus étroites.",
  "Sprache": "Langue",
- "Sprache aller Texte im Spiel. Wechselt sofort.": "Langue de tous les textes du jeu. Changement immédiat.",
+ "Sprache aller Texte im Spiel. Gilt, sobald du „Speichern“ klickst.": "Langue de tous les textes du jeu. S'applique dès que vous cliquez sur « Enregistrer ».",
  "Ton": "Son",
  "Klickgeräusch": "Bruit de clic",
  "Bei jedem Klick auf Knöpfe und Reiter.": "À chaque clic sur les boutons et les onglets.",
@@ -1615,5 +1615,7 @@
  "{0} / Woche": "{0} / semaine",
  "{0} / J.": "{0} / an",
  "{0} / Mon.": "{0} / mois",
- "{0} / Wo.": "{0} / sem."
+ "{0} / Wo.": "{0} / sem.",
+ "Landesüblich": "Usage local",
+ "Landesüblich: je Sprache wie üblich (Deutsch und Spanisch pro Jahr, Englisch pro Woche, Französisch und Portugiesisch pro Monat). Gilt auch für Eingaben in Verhandlungen.": "Usage local : selon la langue (allemand et espagnol par an, anglais par semaine, français et portugais par mois). S’applique aussi à la saisie dans les négociations."
 }

@@ -258,7 +258,8 @@ for (const view of VIEWS) {
       await nav('Aufstellung', 'Taktik');
       await page.locator('.tsp-pitch .shp-dot').nth(4).click({ timeout: 3000 });
     }, { steps: [
-      ['Harmonie', () => page.locator('.tpp-modal .tax-tab[data-tab="harmonie"]').click({ timeout: 1500 })],
+      ['Gegen den Ball', () => page.locator('.tpp-modal .tpp-phase-b[data-phase="gegen"]').click({ timeout: 1500 })],
+      ['Anderer Spieler', () => page.locator('.tpp-modal .tax-slot').nth(2).click({ timeout: 1500 })],
     ] }],
     ['stadion-umfeld', '.sv-pop', async () => {
       await nav('Verein', 'Stadion');

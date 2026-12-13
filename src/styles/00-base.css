@@ -373,6 +373,7 @@
   --pp-pitch-a: #3f7d55; --pp-pitch-b: #3a744f; --pp-pitch-line: rgba(255, 255, 255, 0.5); --pp-pitch-text: #ffffff; --pp-pitch-lbl: rgba(10, 30, 18, 0.74); --pp-pitch-tag: #122a1b; --pp-pitch-sep: #4f7a5e; --pp-pitch-faint: #2a5238;
   --trait-bg: #6b4fd8; --trait-text: #ffffff; /* Merkmal-Marken im Spielerprofil (Wunsch Pascal: Lila kräftig) */
   --char-bg: #d9822b; --char-text: #ffffff; /* Charakter-Marken im Profilkopf (Wunsch Pascal: Orange, Antriebe) */
+  --on-signal: #ffffff; /* Schrift auf Grün/Rot/Gelb-Marken (Dunkel: dunkle Schrift, 35-dark.css) */
   --fam-on: #ffffff; /* Schrift auf natürlich/gut (Positionstabelle im Profilkopf) */
   --bg-rgb: 12, 15, 21;
   --panel-rgb: 28, 32, 40;
@@ -828,7 +829,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 button.active {
   background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .btn-continue {
@@ -971,7 +972,7 @@ button.active {
 }
 .nav-item .nav-ico { font-size: 19px; line-height: 1; }
 .nav-item:hover { background: var(--panel-2); color: var(--text-2); }
-.nav-item.active { color: var(--accent); background: var(--accent-soft); }
+.nav-item.active { color: var(--accent-fg); background: var(--accent-soft); }
 .nav-item.active::after {
   content: '';
   position: absolute;
@@ -1017,7 +1018,7 @@ tr.me:hover { background: rgba(var(--accent-rgb), 0.16); }
   background: var(--panel-2);
 }
 .zone-cl { background: rgba(var(--green-rgb), 0.18); color: var(--green); }
-.zone-eu { background: rgba(var(--accent-rgb), 0.16); color: var(--accent); }
+.zone-eu { background: rgba(var(--accent-rgb), 0.16); color: var(--accent-fg); }
 .zone-rel { background: rgba(var(--red-rgb), 0.16); color: var(--red); }
 /* Relegationsplatz (Entscheidungsspiele zwischen zwei Ligen, game/relegationView.ts) */
 .zone-rg { background: rgba(var(--yellow-rgb), 0.18); color: var(--yellow); }

@@ -7,15 +7,16 @@ import { myYouthStandings, type YcSnapshot } from '../../../game/youthComps/view
 import { isLowKey } from '../../../data/youthLowerLeagues';
 import { DashBox, KV } from '../../../ui/DashPage';
 import { TeamName } from '../../stats/competition/parts';
+import { t, tr } from '../../../i18n';
 
 /** Kurzbeschreibung des Modus (Quellen: data/youthCompetitions.ts). */
 function modeText(snap: YcSnapshot): string {
   const y0 = Number(snap.season.slice(0, 4));
-  if (snap.fest) return `Spielfeste statt Meisterschaft (${snap.play ?? ''}). Keine Tabelle, keine Ergebnisse.`;
+  if (snap.fest) return t('Spielfeste statt Meisterschaft ({0}). Keine Tabelle, keine Ergebnisse.', tr(snap.play ?? ''));
   if (isLowKey(snap.compKey)) {
     const own = 'Gezeigt wird die Staffel deiner Mannschaft; die übrigen Staffeln werden nicht simuliert.';
     const move = snap.lowLevel === 1 ? 'Der Erste steigt auf.' : snap.zones?.includes('zone-rel') ? 'Der Erste ist Meister, die Letzten steigen ab.' : 'Der Erste ist Meister.';
-    return `Doppelrunde, ${snap.play ?? '11 gegen 11'}. ${move} ${own}`;
+    return [t('Doppelrunde, {0}.', tr(snap.play ?? '11 gegen 11')), tr(move), tr(own)].join(' ');
   }
   switch (snap.compKey) {
     case 'u19': case 'u17': {

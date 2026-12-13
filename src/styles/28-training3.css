@@ -151,7 +151,7 @@
 /* =============================== Individuelle Spieler =============================== */
 .tr3-players .dbox-body.flush { display: flex; flex-direction: column; min-height: 0; }
 .tr3-tablewrap { flex: 1 1 auto; min-height: 0; overflow: auto; }
-.tr3-tablewrap thead th { position: sticky; top: 0; z-index: 1; background: var(--panel); text-align: left; }
+.tr3-tablewrap thead th { position: sticky; top: 0; z-index: 1; background: var(--thead-bg, var(--panel)); text-align: left; }
 .tr3-tablewrap .r { text-align: right; }
 .tr3-tablewrap .c { text-align: center; }
 .tr3-ptable td { white-space: nowrap; }
@@ -222,3 +222,4 @@
 .ycall-tag.ptrain svg { color: var(--text-2); }
 .tr3-youth .rl-name { max-width: 0; width: 22%; }
 .tr3-youth .rl-name .tr3-namebtn { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.tr3-wrow.sel .tr3-task { color: inherit; }

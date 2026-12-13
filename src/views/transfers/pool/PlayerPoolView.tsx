@@ -11,9 +11,10 @@
 // game/poolMarket.ts (im Leerlauf vorgerechnet, gilt bis Tageswechsel/Transfer/Kenntnis-Änderung).
 // =============================================================================
 import { ScoutBulkButton } from '../../../components/scouting/ScoutBulkButton';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import PlayerModal from '../../../components/PlayerModal';
-import { poolByValue, poolMarket, poolSorted } from '../../../game/poolMarket';
+import { clearPoolMarket, poolByValue, poolMarket, poolSorted } from '../../../game/poolMarket';
+import { isLowMemoryDevice } from '../../../ui/lowMemory';
 import { activeJob } from '../../../game/scoutingGame';
 import { homeCountryOf, type Game } from '../../../game/state';
 import { countryName, worldPreviewPlayer } from '../../../game/worldPool';
@@ -40,6 +41,8 @@ export function PlayerPoolView({ g, onChange = () => {} }: { g: Game; onChange?:
   const [profile, setProfile] = useState<string | null>(null);
   const today = g.calendar.currentDate;
   const { all, info, sig } = poolMarket(g);
+  // Sparmodus (ui/lowMemory.ts): Marktdaten der ganzen Welt beim Verlassen der Seite freigeben.
+  useEffect(() => () => { if (isLowMemoryDevice()) clearPoolMarket(); }, []);
 
   const key: MarketSort = sort ?? { k: PRESET_SORT[preset], dir: -1 };
   const list = useMemo(() => poolSorted(g, `${preset}|${key.k}|${key.dir}|${JSON.stringify(f)}`, () => {

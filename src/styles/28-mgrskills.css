@@ -51,3 +51,23 @@
 .skp-area h5 { margin: 0; font: 600 13px var(--font-ui); letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); padding-bottom: 6px; border-bottom: 1px solid var(--border-soft); }
 .skp-foot { align-items: center; }
 .skp-left-n { margin-right: auto; font: 600 18px var(--font-display); color: var(--text); }
+
+/* Foto-Stil (Seiten-Check Runde 3, Mockup 02/01, Wahl Pascal 13.12.2026): acht Fotokarten, Punkte als Bühne,
+   Meilensteine als Raster. Kästchen auf Fotos: jede Stufe in ihrer Farbe, leere Kästchen als helle Linie. */
+.msk-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.msk-of { font-size: 22px; color: var(--pk-ink-2); }
+.msk-card .pk-card-t > span:not(.pk-big) { font-size: 14px; }
+.msk-card-ctl { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.msk-card-ctl .stepbox { --sb-size: 14px; gap: 4px; flex: 1; }
+.msk-card-ctl .stepbox i { border-color: var(--pk-line); }
+.msk-card-ctl .stepbox i.pend { border-color: var(--pk-ink-2); }
+.msk-card-plus { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 30px; height: 30px; border-radius: var(--r-s); border: 1px solid var(--pk-line); background: var(--pk-tag); color: var(--pk-ink); cursor: pointer; }
+.msk-card-plus:disabled { opacity: 0.35; cursor: default; }
+.msk-card-plus:not(:disabled):hover { background: var(--pk-ink); color: var(--navy); }
+.msk-xp-photo { display: flex; flex-direction: column; gap: 6px; max-width: 640px; }
+.msk-ms-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.msk-ms-tile { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-s); }
+.msk-ms-tile:not(.on) { opacity: 0.55; }
+.msk-ms-tile .msk-ms-rank { align-self: flex-start; padding: 2px 7px; border: 1px solid var(--border); border-radius: 3px; }
+.msk-ms-tile b { margin-top: 4px; font: 600 18px var(--font-display); text-transform: uppercase; letter-spacing: 0.3px; color: var(--text); }
+.msk-ms-tile small { font-size: 13.5px; color: var(--text-2); line-height: 1.3; }

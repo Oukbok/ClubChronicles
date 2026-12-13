@@ -4,6 +4,7 @@
 // um Talente, Akademien der Liga. Rechnung: engine/youthAcademy.ts,
 // Spielablauf: game/youthInvest.ts.
 // =============================================================================
+import { t, tr } from '../../i18n';
 import { playerLevel } from '../../game/state';
 import Icon from '../../components/Icon';
 import { ClubLink } from '../../components/club/ClubLink';
@@ -72,7 +73,7 @@ export function AcademyView({ g, onChange }: { g: Game; onChange: () => void }) 
     const q = quoteUpgrade(club, key, year);
     const nextIdx = (pending?.target ?? lvl) + 1;
     const next = nextIdx <= avail ? def.levels[nextIdx] : undefined;
-    const label = `${def.levels[lvl].name}${key === 'coaches' ? ` · ${inv.coachCount} Trainer` : ''}`;
+    const label = tr(def.levels[lvl].name) + (key === 'coaches' ? ' · ' + t('{0} Trainer', inv.coachCount) : '');
     return (
       <div key={key} className="ac-card" title={def.what}>
         <span className="ac-ico"><Icon name={def.icon} size={18} /></span>
@@ -80,7 +81,7 @@ export function AcademyView({ g, onChange }: { g: Game; onChange: () => void }) 
           <div className="ac-name"><b>{def.name}</b> <Pips n={lvl} max={max} pending={pending?.target} /></div>
           <div className="dnote">{label}</div>
           <div className="dnote ac-next">
-            {pending ? <>→ {def.levels[pending.target].name} ab {fmtDay(pending.done)}</> : next ? (q.ok ? <>→ {next.name}{q.build > 0 ? ` · Bau ${fmtPrice(q.build)}` : ''}{q.months > 0 ? ` · ${q.months} Mon.` : ''} · +{fmtPrice(q.upkeepDelta)}/J.</>
+            {pending ? <>→ {def.levels[pending.target].name} ab {fmtDay(pending.done)}</> : next ? (q.ok ? <>{['→ ' + tr(next.name), q.build > 0 ? t('Bau {0}', fmtPrice(q.build)) : '', q.months > 0 ? t('{0} Mon.', q.months) : '', t('+{0}/J.', fmtPrice(q.upkeepDelta))].filter(Boolean).join(' · ')}</>
               : <>→ {next.name}: {q.reason}</>) : <>höchste Stufe</>}
           </div>
         </div>
@@ -170,7 +171,7 @@ export function AcademyView({ g, onChange }: { g: Game; onChange: () => void }) 
         ))}
         {MILESTONES.some((m) => m.year >= year - 2) && <div className="dsec">Meilensteine</div>}
         {MILESTONES.filter((m) => m.year >= year - 2).slice(0, 3).map((m) => (
-          <KV key={m.year} k={<span style={{ color: m.year <= year ? 'var(--text-3)' : 'var(--accent)' }}>{m.year}</span>} v={<span className="dnote">{m.text}</span>} />
+          <KV key={m.year} k={<span style={{ color: m.year <= year ? 'var(--text-3)' : 'var(--accent-fg)' }}>{m.year}</span>} v={<span className="dnote">{m.text}</span>} />
         ))}
       </DashBox>
     </DashPage>
