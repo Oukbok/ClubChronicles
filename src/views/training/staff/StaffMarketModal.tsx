@@ -31,6 +31,20 @@ import { StaffFace } from './TeamStaffView';
 const MAX_ROWS = 80;
 interface F { role: string; skill: '' | CoachSkill; min: number; age: number; club: string; nat: string; free: boolean; exPro: boolean }
 const RESET = (role: string): F => ({ role, skill: '', min: 70, age: 0, club: '', nat: '', free: true, exPro: false });
+// Sortierbare Spalten (Wunsch Pascal 13.12.2026). Texte zuerst aufsteigend, Zahlen absteigend.
+type SortKey = 'name' | 'age' | 'nat' | 'club' | 'role' | 'fit' | 'skills' | 'growth' | 'demand';
+const TEXT_KEYS: SortKey[] = ['name', 'nat', 'club', 'role', 'growth'];
+
+/** Spaltenkopf zum Sortieren; der Pfeil hält immer seinen Platz (nichts verschiebt sich). */
+function SortHead({ k, sort, desc, onSort, right, children }: { k: SortKey; sort: SortKey; desc: boolean; onSort: (k: SortKey) => void; right?: boolean; children: string }) {
+  const on = sort === k;
+  return (
+    <button type="button" className={`ts-sort${on ? ' on' : ''}${right ? ' tr4-r' : ''}`} onClick={() => onSort(k)}
+      aria-sort={on ? (desc ? 'descending' : 'ascending') : undefined}>
+      {children}<span className="ts-sdir" aria-hidden="true">{on && !desc ? '▴' : '▾'}</span>
+    </button>
+  );
+}
 
 export function StaffMarketModal({ g, role0, onClose }: { g: Game; role0: string; onClose: () => void }) {
   const [f, setF] = useState<F>(() => RESET(role0));
@@ -44,10 +58,34 @@ export function StaffMarketModal({ g, role0, onClose }: { g: Game; role0: string
   });
   const nats = [...new Set(all.map((r) => r.m.nat).filter((n): n is string => !!n))].sort();
   const rows = f.nat ? all.filter((r) => r.m.nat === f.nat) : all;
-  const shown = rows.slice(0, MAX_ROWS);
-  const cur: MarketRow | undefined = shown.find((r) => r.m.id === sel) ?? shown[0];
+  const [sort, setSort] = useState<{ k: SortKey; desc: boolean }>({ k: 'fit', desc: true });
+  const onSort = (k: SortKey) => setSort((x) => (x.k === k ? { k, desc: !x.desc } : { k, desc: !TEXT_KEYS.includes(k) }));
   const natName = (n?: string) => { const k = n ? countryOfNat(n) : null; return k ? countryInfo(k).name : n ?? ''; };
-  const demand = (r: MarketRow) => fmtStaffWage(memberMonthlySalary({ ...r.m, roleId: r.role, salaryFactor: demandOf(g, r.m, r.role) }, scale), { unit: false });
+  const wageOf = (r: MarketRow) => memberMonthlySalary({ ...r.m, roleId: r.role, salaryFactor: demandOf(g, r.m, r.role) }, scale);
+  function sortRows(list: MarketRow[]): MarketRow[] {
+    const val = (r: MarketRow): string | number => {
+      switch (sort.k) {
+        case 'name': return r.m.name;
+        case 'age': return r.m.age;
+        case 'nat': return natName(r.m.nat);
+        case 'club': return r.m.clubId ? anyClubName(g, r.m.clubId, true) : '';
+        case 'role': return roleName(r.role);
+        case 'fit': return r.fit;
+        case 'skills': return topSkills(r.m, 1)[0]?.v ?? 0;
+        case 'growth': return growthWord(r.m, r.role);
+        case 'demand': return wageOf(r);
+      }
+    };
+    const keyed = list.map((r) => ({ r, v: val(r) }));
+    keyed.sort((a, b) => {
+      const c = typeof a.v === 'number' && typeof b.v === 'number' ? a.v - b.v : String(a.v).localeCompare(String(b.v), 'de');
+      return (sort.desc ? -c : c) || b.r.fit - a.r.fit;
+    });
+    return keyed.map((x) => x.r);
+  }
+  const demand = (r: MarketRow) => fmtStaffWage(wageOf(r), { unit: false });
+  const shown = sortRows(rows.slice(0, MAX_ROWS));
+  const cur: MarketRow | undefined = shown.find((r) => r.m.id === sel) ?? shown[0];
 
   // Vergleich mit dem besten eigenen Mann auf der Stelle.
   const holder = cur ? ensureStaff(g).filter((m) => m.roleId === cur.role).sort((a, b) => fitLevel(b, cur.role) - fitLevel(a, cur.role))[0] : undefined;
@@ -110,7 +148,8 @@ export function StaffMarketModal({ g, role0, onClose }: { g: Game; role0: string
             <div className="ts-mtable">
               {shown.length ? (
                 <TrRows cols="minmax(0,1.5fr) 52px 44px minmax(0,1.1fr) minmax(0,0.9fr) 84px minmax(0,1.3fr) minmax(0,0.9fr) 130px"
-                  head={['Name', <span className="tr4-r">Alter</span>, 'Nat.', 'Verein', 'Stelle', <span className="tr4-r">Eignung</span>, 'Stärken', 'Aussicht', <span className="tr4-r">Forderung</span>]}
+                  head={([['name', 'Name'], ['age', 'Alter', 1], ['nat', 'Nat.'], ['club', 'Verein'], ['role', 'Stelle'], ['fit', 'Eignung', 1], ['skills', 'Stärken'], ['growth', 'Aussicht'], ['demand', 'Forderung', 1]] as [SortKey, string, number?][])
+                    .map(([k, label, r]) => <SortHead key={k} k={k} sort={sort.k} desc={sort.desc} onSort={onSort} right={!!r}>{label}</SortHead>)}
                   rows={shown.map((r) => ({
                     key: r.m.id, on: cur?.m.id === r.m.id, onClick: () => setSel(r.m.id), cells: [
                       <span className="ts-pl"><StaffFace m={r.m} size={34} year={year} /><span className="ts-who"><b translate="no">{r.m.name}</b><small>{originText(r.m)}</small></span></span>,
