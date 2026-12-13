@@ -1,7 +1,8 @@
-// Reiter „Vertrag“ (Vorbild EA Fussball Manager): Vertragsparameter, zusätzliche Vertragsparameter
-// (Prämien, Klauseln, Leihe, Vorvertrag – nur, was es gibt), Zusagen, Einordnung im Kader, Vertragsgespräch.
+// Reiter „Vertrag“ (Wahl Pascal 13.12.2026, Mockup Runde 2 „Marktwert und Kosten“): Fotokopf mit Laufzeit, Gehalt,
+// Marktwert, Klausel; darunter Marktwertverlauf und Restkosten (ContractValue.tsx). Darunter (Reiter scrollt):
+// Vertragsparameter, zusätzliche Vertragsparameter (nur, was es gibt), Vertragsgespräch, Zusagen, Einordnung im Kader.
 import { Player } from '../../types';
-import { condColor, fmtPrice, fmtWage, wageUnit } from '../../ui/format';
+import { condColor, fmtPrice, fmtWage, fmtWageShort, wageUnit } from '../../ui/format';
 import Icon from '../Icon';
 import { type ReactNode } from 'react';
 import { openContractScreen } from '../../screens/contract/contractOpen';
@@ -49,6 +50,8 @@ import { loanStats, termsLines } from '../../engine/loanDeal';
 import { InfoTip } from '../../ui/InfoTip';
 import { valueSpan, wageSpan } from '../../game/knownMoney';
 import { EstMoney } from '../EstMoney';
+import { KV, Sec, TabFirst, TabStage } from './TabStage';
+import { ContractCosts, MarketValueChart } from './ContractValue';
 
 function monthsLeft(expiry: string, today?: string): number | null {
   if (!expiry) return null;
@@ -113,7 +116,21 @@ export default function ContractTab({ p, squad, today, negotiation }: { p: Playe
   const avgWage = inSquad ? inSquad.reduce((s, x) => s + x.contract.weeklyWage, 0) / inSquad.length : 0;
   const extra = extraParams(g, p);
   const promises = p.promises ?? [];
+  const clubName = g?.clubs[p.clubId]?.name ?? '';
+  const own = !!g && p.clubId === g.managedClubId;
+  const restText = left === null ? '—' : left >= 12 ? `${Math.floor(left / 12)} J. ${left % 12} M.` : `${left} Mon.`;
+  // Fotokopf + Marktwert und Kosten (Wahl Pascal 13.12.2026, Mockup Runde 2 „Vertrag 02“); Details darunter.
+  const stage = (
+    <TabStage p={p} motif="vertrag" pos="center 40%" cap={`Vertrag${clubName ? ` · ${clubName}` : ''}`} title={k.expiryDate ? `bis ${utcDate(k.expiryDate)}` : undefined}
+      figs={[
+        { l: 'Restlaufzeit', v: restText },
+        { l: `Gehalt / ${wageUnit()}`, v: wageSpan(g, p).exact ? fmtWageShort(wageSpan(g, p).mid).replace(/ \/ .*$/, '') : <EstMoney s={wageSpan(g, p)} kind="wage" unit={false} /> },
+        { l: 'Marktwert', v: <EstMoney s={valueSpan(g, p)} kind="price" /> },
+        { l: 'Ausstiegsklausel', v: typeof k.releaseClause === 'number' ? fmtPrice(k.releaseClause) : 'keine' },
+      ]} />
+  );
   return (
+    <TabFirst stage={stage} cols="minmax(0,1.2fr) minmax(0,1fr)" more={
     <div className="pp3-contract">
       <div className="pp3-two">
       <Section title="Vertragsparameter">
@@ -156,5 +173,25 @@ export default function ContractTab({ p, squad, today, negotiation }: { p: Playe
         </Section>
       )}
     </div>
+  
+    }>
+      {own ? <MarketValueChart p={p} g={g} /> : (
+        <div className="ptb-col">
+          <Sec t="Vertragsparameter" />
+          <KV rows={[
+            ['Vertragsende', utcDate(k.expiryDate)],
+            ['Grundgehalt', <EstMoney key="w" s={wageSpan(g, p)} kind="wage" />],
+            ['Marktwert', <EstMoney key="v" s={valueSpan(g, p)} kind="price" />],
+            ['Transferliste', p.transferListed ? 'Ja' : 'Nein'],
+          ]} />
+        </div>
+      )}
+      {own ? <ContractCosts p={p} g={g} negotiation={negotiation} /> : (
+        <div className="ptb-col">
+          <Sec t="Zusatzvereinbarungen" />
+          {extra.length ? <KV rows={extra.slice(0, 6)} /> : <div className="ptb-note">Keine bekannten Zusatzvereinbarungen.</div>}
+        </div>
+      )}
+    </TabFirst>
   );
 }

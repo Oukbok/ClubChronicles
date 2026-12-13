@@ -84,6 +84,7 @@ import './28-rows.css';
 import './28-ratings.css';
 import './28-dash2.css';
 import './28-profile2.css';
+import './28-profile-tabs.css'; // Spielerprofil-Reiter im Foto-Stil (components/player/TabStage.tsx)
 import './28-retired.css'; // Ehemalige Spieler mit Eckdaten (components/player/RetiredStubModal.tsx)
 import './28-stepboxes.css';
 import './28-playercard.css'; // Spieler-Infokarte (components/playerCard/)

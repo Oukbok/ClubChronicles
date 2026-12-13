@@ -54,7 +54,7 @@ const OPTIONS: SelectOption[] = [
 const ts = (d: string) => Date.parse(d.slice(0, 10) + 'T00:00:00Z');
 
 /** Attribut-Verlauf aus Monatspunkten, Bewertungs-Momentaufnahmen und dem heutigen Wert. */
-function attrSeries(p: Player, g: Game | undefined, keys: AttrKey[], today: string): Pnt[] {
+export function attrSeries(p: Player, g: Game | undefined, keys: AttrKey[], today: string): Pnt[] {
   const by = new Map<string, number>();
   const put = (d: string, get: (k: AttrKey) => number | undefined) => {
     let s = 0, n = 0;
@@ -69,7 +69,7 @@ function attrSeries(p: Player, g: Game | undefined, keys: AttrKey[], today: stri
 }
 
 /** Stärke über die gesamte Zeit: Bewertungsrunden, Monats- und Wochenpunkte, heute. */
-function ovSeries(p: Player, today: string): Pnt[] {
+export function ovSeries(p: Player, today: string): Pnt[] {
   const by = new Map<string, number>();
   for (const h of p.development.abilityHistory) by.set(h.date.slice(0, 10), Math.round(h.ability));
   for (const x of ovPoints(p.history?.ovm)) by.set(x.d, x.ov);

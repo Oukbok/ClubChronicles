@@ -23,7 +23,7 @@
 :is(
   .sb-out, .dbox-body, .ticker,
   .dr-ggrid, .dr-ov-groups, .pm-about-txt,
-  .pp2-skill-cols, .pp2-tabbody,
+  .pp2-skill-cols, .pp2-tabbody, .ptb-col, .ptb-vals,
   .tr3-tablewrap, .tr3-tpls,
   .tm-pad, .tm-tk-body, .tm-lt-body, .tm-table, .tm-cs-list, .tm-tac, .tm-conf-list, .tm-qbody, .tm-qstat,
   .lp-rows, .lp-stage,
@@ -88,7 +88,7 @@
 .dbox-body:has(:is(
   .sb-out, .dbox-body, .ticker,
   .dr-ggrid, .dr-ov-groups, .pm-about-txt,
-  .pp2-skill-cols, .pp2-tabbody,
+  .pp2-skill-cols, .pp2-tabbody, .ptb-col, .ptb-vals,
   .tr3-tablewrap, .tr3-tpls,
   .tm-pad, .tm-tk-body, .tm-lt-body, .tm-table, .tm-cs-list, .tm-tac, .tm-conf-list, .tm-qbody, .tm-qstat,
   .lp-rows, .lp-stage,
