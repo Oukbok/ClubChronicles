@@ -11,19 +11,48 @@ export interface Edge { a: P; b: P; m: Mat }
 /** Sammelt Dreiecke je Material. Spiel-Koordinaten (z oben) → three.js (y oben). */
 export class Acc {
   parts = new Map<Mat, number[]>();
+  /** Textur-Koordinaten in Metern (zwei je Ecke); die Texturen wiederholen sich über `repeat` (look.ts). */
+  uvs = new Map<Mat, number[]>();
   tris = 0;
-  tri(m: Mat, a: V, b: V, c: V) {
-    let p = this.parts.get(m);
+  /** Dreieck; ohne `uv` wird die Fläche eben abgewickelt (u waagerecht entlang der Fläche, v die Falllinie). */
+  tri(m: Mat, a: V, b: V, c: V, uv?: [P, P, P]) {
+    let p = this.parts.get(m), t = this.uvs.get(m);
     if (!p) this.parts.set(m, (p = []));
+    if (!t) this.uvs.set(m, (t = []));
     p.push(a[0], a[2], a[1], b[0], b[2], b[1], c[0], c[2], c[1]);
+    if (uv) t.push(uv[0][0], uv[0][1], uv[1][0], uv[1][1], uv[2][0], uv[2][1]);
+    else {
+      // Flächennormale (Spiel-Koordinaten, z oben)
+      const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      let nx = e1[1] * e2[2] - e1[2] * e2[1], ny = e1[2] * e2[0] - e1[0] * e2[2], nz = e1[0] * e2[1] - e1[1] * e2[0];
+      const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+      // u: waagerechte Richtung in der Fläche (bei liegenden Flächen die x-Achse), v: senkrecht dazu in der Fläche
+      const hl = Math.hypot(nx, ny);
+      const tx = hl > 0.05 ? -ny / hl : 1, ty = hl > 0.05 ? nx / hl : 0;
+      const bx = ny * 0 - nz * ty, by = nz * tx - nx * 0, bz = nx * ty - ny * tx;
+      for (const q of [a, b, c]) t.push(q[0] * tx + q[1] * ty, q[0] * bx + q[1] * by + q[2] * bz);
+    }
     this.tris++;
   }
-  quad(m: Mat, a: V, b: V, c: V, d: V) { this.tri(m, a, b, c); this.tri(m, a, c, d); }
+  quad(m: Mat, a: V, b: V, c: V, d: V, uv?: [P, P, P, P]) {
+    this.tri(m, a, b, c, uv && [uv[0], uv[1], uv[2]]); this.tri(m, a, c, d, uv && [uv[0], uv[2], uv[3]]);
+  }
   /** Zieht Kanten eines Querschnitts an den Rahmen entlang; `cap` schließt beide Enden mit dem Vieleck. */
   sweep(edges: Edge[], frames: Frame[], cap?: { poly: P[]; m: Mat }) {
+    // u läuft entlang der Rahmen (Meter, je Kante an ihrer eigenen Tiefe gemessen), v über die Kante des Querschnitts
+    const along = edges.map(() => 0);
     for (let i = 0; i + 1 < frames.length; i++) {
       const f0 = frames[i], f1 = frames[i + 1];
-      for (const e of edges) this.quad(e.m, pointAt(f0, e.a[0], e.a[1]), pointAt(f0, e.b[0], e.b[1]), pointAt(f1, e.b[0], e.b[1]), pointAt(f1, e.a[0], e.a[1]));
+      edges.forEach((e, k) => {
+        const a0 = pointAt(f0, e.a[0], e.a[1]), b0 = pointAt(f0, e.b[0], e.b[1]), b1 = pointAt(f1, e.b[0], e.b[1]), a1 = pointAt(f1, e.a[0], e.a[1]);
+        const u0 = along[k], u1 = u0 + Math.hypot(a1[0] - a0[0], a1[1] - a0[1], a1[2] - a0[2]);
+        const v = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]);
+        // v beginnt bei senkrechten Kanten auf der wahren Höhe: Fugen und Ziegellagen laufen über Ränge hinweg durch
+        const v0 = Math.abs(e.b[0] - e.a[0]) < 1e-6 ? Math.min(e.a[1], e.b[1]) : 0, up = e.b[1] >= e.a[1];
+        const va = Math.abs(e.b[0] - e.a[0]) < 1e-6 ? (up ? v0 : v0 + v) : 0, vb = Math.abs(e.b[0] - e.a[0]) < 1e-6 ? (up ? v0 + v : v0) : v;
+        this.quad(e.m, a0, b0, b1, a1, [[u0, va], [u0, vb], [u1, vb], [u1, va]]);
+        along[k] = u1;
+      });
     }
     if (cap) {
       const idx = ShapeUtils.triangulateShape(cap.poly.map((p) => new Vector2(p[0], p[1])), []);
@@ -55,6 +84,7 @@ export class Acc {
     for (const [m, pos] of this.parts) {
       const geo = new BufferGeometry();
       geo.setAttribute('position', new Float32BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new Float32BufferAttribute(this.uvs.get(m)!, 2));
       const mesh = new Mesh(geo, mats[m]);
       mesh.castShadow = m !== 'glass' && m !== 'pad' && m !== 'asphalt';
       mesh.userData.mat = m;

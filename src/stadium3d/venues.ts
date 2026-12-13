@@ -7,6 +7,7 @@
 // sie können: views/club/stadium/venues.ts, engine/grounds.ts.
 // =============================================================================
 import type { Group, MeshStandardMaterial } from 'three';
+import { tree } from './plants';
 import { Acc, V } from './acc';
 import type { Dim, Frame } from './layout';
 import type { Mat } from './palette';
@@ -46,14 +47,6 @@ function gable(acc: Acc, m: Mat, f: Frame, u0: number, u1: number, v0: number, v
   acc.tri('plaster', p(u0, v0, z), p(u0, v1, z), p(u0, vm, z + h));
   acc.tri('plaster', p(u1, v0, z), p(u1, v1, z), p(u1, vm, z + h));
 }
-/** Baum: Stamm und zwei Kronenstufen. */
-function tree(acc: Acc, x: number, y: number, s: number) {
-  const f: Frame = { x, y, nx: 0, ny: 1 };
-  acc.box('trunk', f, -0.3 * s, 0.3 * s, -0.3 * s, 0.3 * s, 0, 2.4 * s);
-  acc.box('tree', f, -2 * s, 2 * s, -2 * s, 2 * s, 2.2 * s, 5 * s);
-  acc.box('tree', f, -1.3 * s, 1.3 * s, -1.3 * s, 1.3 * s, 5 * s, 7 * s);
-}
-
 function venue(acc: Acc, key: string, lv: number, f: Frame): number {
   // Leerer Bauplatz
   if (lv <= 0) { acc.box('pad', f, -7, 7, 0, 10, 0, 0.12); return 3; }
@@ -152,6 +145,20 @@ export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats:
   };
   for (let x = -hx; x <= hx; x += 13) { put(x, -hy); put(x, hy); put(x + 6, -hy - 14); put(x + 6, hy + 14); }
   for (let y = -hy + 13; y < hy; y += 13) { put(-hx, y); put(hx, y); put(-hx - 14, y + 6); put(hx + 14, y + 6); }
+  // Pflanzbeete auf dem Vorplatz: Rasen mit Einfassung, Hecke und Bäumen – lockern die Pflasterfläche auf
+  const bo = depth + 25, bx = dim.fx + bo, by = dim.fy + bo;
+  const bed = (f: Frame, u: number) => {
+    const x = f.x - f.ny * u, y = f.y + f.nx * u;
+    if (taken.some(([a, b]) => Math.hypot(a - x, b - y) < 27)) return;
+    k++;
+    const w = 6 + hash(k * 2.3) * 4;
+    trees.box('curb', f, u - w - 0.3, u + w + 0.3, -3.3, 3.3, 0, 0.22);
+    trees.box('lawn', f, u - w, u + w, -3, 3, 0.2, 0.26);
+    if (hash(k * 3.1) < 0.6) trees.box('hedge', f, u - w + 0.6, u + w - 0.6, -2.6, -1.8, 0.2, 1.1);
+    for (const du of w > 8 ? [-w * 0.5, w * 0.5] : [0]) tree(trees, x - f.ny * du + f.nx * 0.8, y + f.nx * du + f.ny * 0.8, 0.6 + hash(k + du) * 0.3);
+  };
+  for (let u = -bx + 22; u <= bx - 22; u += 27) { bed({ x: 0, y: by, nx: 0, ny: 1 }, u); bed({ x: 0, y: -by, nx: 0, ny: -1 }, u); }
+  for (let u = -by + 22; u <= by - 22; u += 27) { bed({ x: -bx, y: 0, nx: -1, ny: 0 }, u); bed({ x: bx, y: 0, nx: 1, ny: 0 }, u); }
   groups.push(trees.group(mats));
   triangles += trees.tris;
   return { groups, anchors, triangles };

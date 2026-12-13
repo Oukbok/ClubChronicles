@@ -123,3 +123,27 @@ Wunsch Pascal: Neubau und Umbau Schritt für Schritt, nicht mehr „fummelig“ 
   Neubau 42.000 und 85.000) und prüft in jedem Schritt: Fenster ganz im Bild, feste Größe, nichts abgeschnitten,
   Knöpfe unten erreichbar. `VIEW=1366x768`, `SAVE=public/saves/test-1980.txt`, `BUILD=1` baut den Neubau wirklich.
 
+## Look (12/2026, Wunsch Pascal: „weniger Minecraft, realistischer“)
+Keine Bilddateien, alles wird beim Öffnen gezeichnet oder gebaut.
+- **Oberflächen** (`stadium3d/look.ts`): kleine helle Kacheln auf einem Canvas (Ortbeton mit Schalungsfugen, Fertigteilplatten,
+  Ziegelverband, Trapezblech, Dachbahnen, Dachziegel, einzelne Sitze, Bohlen, Glasband mit Pfosten, Asphalt, Pflaster, Wiese,
+  Laub), multipliziert mit der Materialfarbe aus `palette.ts` (Farben bleiben dort). `TILE_OF` ordnet Materialien zu.
+  Dafür trägt jede Fläche Textur-Koordinaten in Metern: `Acc.sweep` legt u entlang der Tribüne und v über den Querschnitt
+  (Sitze und Fugen laufen mit der Reihe, auch in den Kurven), alle anderen Flächen werden eben abgewickelt (`Acc.tri`).
+  `build.ts` bleibt ohne DOM; `viewer.ts` hängt die Kacheln nach dem Bauen an (`Surfaces.apply`).
+- **Licht** (`viewer.ts`, Werte `LIGHT`/`SKY` in `palette.ts`): Himmel als Verlauf, Dunst (`Fog`) schluckt den Rand der
+  Landschaft, Umgebungslicht aus dem Himmel (`skyEnvironment`, gibt Glas und Blech etwas zu spiegeln), farbtreue
+  Tonwertkurve (`NeutralToneMapping`), Schattenkarte 4096. Flutlicht hat eine begrenzte Reichweite.
+- **Weiche Schatten in Ecken und Fugen** (Umgebungsverdeckung, `GTAOPass` aus three): nur im Stand, beim Drehen und
+  Zoomen wird ohne gezeichnet und 140 ms später nachgezogen. Nur mit echter Grafikkarte (Software-Renderer brauchen
+  Sekunden je Bild und lassen sie aus, deshalb auch die meisten Tests); Schalter `localStorage fm_stadium_quality` =
+  `high` | `low`, im Code `ViewerOptions.ao`.
+- **Kleinteile** (`details.ts`): Geländer an jeder Rangkante, Zugänge (Mundlöcher) in Rängen ab 16 Reihen,
+  Trainerbänke, Spielertunnel, Eckfahnen. **Pflanzen** (`plants.ts`): Laubbäume aus unregelmäßigen Ballen, Nadelbäume aus
+  Kegeln, drei Grüntöne; Pflanzbeete auf dem Vorplatz (`venues.ts`).
+- **Umgebung** (`surroundings.ts`, nur mit Grundstücksgrenze, also auf der Stadionseite): Ringstraße mit Gehwegen,
+  Laternen und vier Zufahrten zu den Toren, zwei Reihen Wohnhäuser mit Gärten und einzelnen Wohnblöcken, Baumbestand.
+  Fest je Lage, keine echten Orte. Standbilder (Ausweichstadion, Vorschauen) bleiben ohne Umgebung.
+- Bilder in voller Güte: `node tests/stadium-look-shots.mjs [ordner]` (Übersicht, nah, Abend); Beispielstadien
+  `node tests/stadium3d-shots.mjs` (dort ist die Nachbearbeitung fest an).
+

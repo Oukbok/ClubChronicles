@@ -1,0 +1,69 @@
+// =============================================================================
+// STADION IN 3D – KLEINTEILE, die aus Klötzen ein Stadion machen (Wunsch Pascal
+// 12/2026): Geländer an jeder Rangkante, Mundlöcher (Zugänge) in den Rängen,
+// Trainerbänke und Spielertunnel an der Haupttribüne, Eckfahnen. Alles nur
+// Zierde: nicht anklickbar, ohne Einfluss auf Plätze oder Kosten.
+// =============================================================================
+import type { StadiumBlock } from '../types';
+import { BLOCK_SIDE } from '../engine/stadiumBlocks';
+import { Acc, Edge, P } from './acc';
+import { Dim, Frame, PITCH_X, PITCH_Y, Profile, TREAD, frameOf, lengthOf, sectionsOf } from './layout';
+import { framesOf } from './styleParts';
+
+const bar = (d: number, z: number, w = 0.07): Edge[] => {
+  const p: P[] = [[d - w, z], [d - w, z + w * 2], [d + w, z + w * 2], [d + w, z]];
+  return p.map((a, i) => ({ a, b: p[(i + 1) % 4], m: 'steel' as const }));
+};
+
+/** Geländer und Mundlöcher eines Blocks. */
+export function buildBlockDetails(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile) {
+  if (!prof.tiers.length) return;
+  const all = framesOf(dim, b.id), curve = BLOCK_SIDE[b.id] === 'curve';
+  prof.tiers.forEach((t, i) => {
+    // Geländer an der Vorderkante jedes Rangs (zwei Holme), am Unterrang auf der Mauer
+    const d = i === 0 ? 0.05 : t.d0 + 0.05, z = t.z0;
+    acc.sweep([...bar(d, z + 1.0), ...bar(d, z + 0.55, 0.04)], all);
+    // Geländer am oberen Umgang
+    acc.sweep(bar(t.d1 - 0.1, t.z1 + 1.0), all);
+    // Mundlöcher: ab 16 Reihen ein Zugang je Abschnitt auf knapp halber Höhe (nicht in den Ecken)
+    if (curve || t.rows < 16) return;
+    const row = Math.floor(t.rows * 0.42), vd = t.d0 + row * TREAD, vz = t.z0 + row * t.rise, top = vz + 3 * t.rise + 1.05;
+    const secs = sectionsOf(lengthOf(dim, b.id, (t.d0 + t.d1) / 2));
+    secs.forEach(([t0, t1], k) => {
+      if (secs.length > 2 && k % 2 === 1) return;
+      const f = frameOf(dim, b.id, (t0 + t1) / 2);
+      acc.box('concrete', f, -1.7, 1.7, vd, vd + 3 * TREAD, vz, top);
+      // dunkle Öffnung zum Feld hin, darüber ein Geländer
+      acc.box('dark', f, -1.25, 1.25, vd - 0.04, vd + 0.02, vz + 0.05, top - 0.35);
+      acc.box('steel', f, -1.7, 1.7, vd - 0.04, vd + 0.04, top + 0.5, top + 0.58);
+    });
+  });
+}
+
+/** Trainerbänke, Spielertunnel und Eckfahnen (einmal je Stadion). */
+export function buildPitchDetails(acc: Acc, dim: Dim, blocks: StadiumBlock[]) {
+  const main = blocks.find((b) => b.id === 'main_m');
+  const f: Frame = frameOf(dim, 'main_m', 0.5);
+  // Abstand der Vorderkante zur Seitenlinie (mit Laufbahn größer)
+  const gap = Math.abs(f.y) - PITCH_Y / 2;
+  const d1 = -gap + 3.6, d0 = -gap + 2;
+  for (const s of [-1, 1]) {
+    const u = s > 0 ? 7 : -16, w = 9;
+    acc.box('glassClear', f, u, u + w, d1 - 0.08, d1, 0, 1.9);
+    acc.box('glassClear', f, u, u + w, d0 - 0.3, d1, 1.9, 2.0);
+    acc.box('glassClear', f, u - 0.06, u, d0, d1, 0, 1.9); acc.box('glassClear', f, u + w, u + w + 0.06, d0, d1, 0, 1.9);
+    acc.box('bench', f, u + 0.3, u + w - 0.3, d1 - 0.75, d1 - 0.3, 0.38, 0.48);
+    acc.box('steel', f, u, u + w, d0 - 0.3, d0 - 0.22, 1.86, 1.94);
+  }
+  // Spielertunnel: Vordach von der Tribüne bis kurz vor die Seitenlinie
+  if (main?.tiers.length) {
+    acc.box('glassClear', f, -2.2, 2.2, -gap + 1.2, 0.2, 2.35, 2.45);
+    for (const u of [-2.2, 2.2]) for (let d = -gap + 1.4; d < 0; d += 2.4) acc.box('steel', f, u - 0.05, u + 0.05, d - 0.05, d + 0.05, 0, 2.35);
+    acc.box('dark', f, -1.9, 1.9, -0.02, 0.06, 0, 2.2);
+  }
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    const x = (sx * PITCH_X) / 2, y = (sy * PITCH_Y) / 2;
+    acc.beam('goal', [x, y, 0], [x, y, 1.6], 0.06);
+    acc.tri('adClub', [x, y, 1.6], [x, y, 1.2], [x - sx * 0.55, y, 1.4]);
+  }
+}
