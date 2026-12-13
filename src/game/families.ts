@@ -25,6 +25,7 @@ import { personaOf } from '../engine/persona';
 import { LEGEND_APPS, LEGEND_APPS_STAR } from '../data/legacyRules';
 import { addLegendShirt } from './legacy/museum';
 import { personOf } from './person';
+import { civilLast } from '../engine/nickname';
 
 /** Letztes Alter, in dem der Sohn noch in die Jugend kommt. */
 const LATEST_JOIN = 15;
@@ -113,7 +114,7 @@ export function noteLegendRetired(g: Game, p: Player, date: string, notify = tru
   const pos = r() < 0.6 ? p.naturalPosition : near[Math.floor(r() * near.length)];
   const kid: FamilyKid = {
     f: p.id, fn: p.fullName, a: apps, pk: peak, c: clubId,
-    first, last: p.lastName, b: born, pos, nat: p.nationality, o: p.origin, face: p.face,
+    first, last: civilLast(p), b: born, pos, nat: p.nationality, o: p.origin, face: p.face,
     h: Math.round(p.height + (r() - 0.5) * 10), foot: p.preferredFoot,
     ch: fatherCharacter(p),
   };
@@ -179,7 +180,7 @@ function joinKid(g: Game, k: FamilyKid, today: string, age: number): void {
   // Talent: Spitzenstärke des Vaters schiebt das Potenzial leicht (Gene sind kein Versprechen).
   const potBias = k.pk >= 88 ? 0.6 : k.pk >= 84 ? 0.4 : k.pk >= 80 ? 0.25 : 0.1;
   const p = generateYouthPlayer(club.id, `fam_${k.f}`, today, level, Math.max(YOUTH_ENTRY_AGE, age), { positions: [k.pos], potBias, pool: 'talent' });
-  p.firstName = k.first; p.lastName = k.last; p.fullName = `${k.first} ${k.last}`;
+  p.firstName = k.first; p.lastName = k.last; p.fullName = `${k.first} ${k.last}`.trim(); delete p.birthName;
   p.dateOfBirth = `${k.b}${p.dateOfBirth.slice(4)}`;
   p.nationality = k.nat; if (k.o) p.origin = k.o; if (k.face) p.face = k.face;
   p.height = Math.max(160, Math.min(200, k.h)); p.preferredFoot = k.foot;

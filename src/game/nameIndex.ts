@@ -36,7 +36,7 @@ export function nameIndex(g: Game): Map<string, NameRef | null> {
   for (const p of Object.values(g.youthPlayers ?? {})) players(p);
   // Weltspieler nur, wo kein voller Spieler gleich heißt (Wechsel lassen manchmal einen Doppelgänger im Pool).
   for (const w of g.worldPool?.p ?? []) {
-    const k = `${w[WP_FIELD.first]} ${w[WP_FIELD.last]}`;
+    const k = `${w[WP_FIELD.first]} ${w[WP_FIELD.last]}`.trim();
     const old = map.get(k);
     if (old && old.kind === 'player' && !old.id.startsWith('wp')) continue;
     add(map, k, { kind: 'player', id: String(w[WP_FIELD.id]) });

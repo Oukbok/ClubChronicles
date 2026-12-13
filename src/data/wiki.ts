@@ -578,7 +578,7 @@ Ehemalige Vereine der 1. Liga, die 1975 nur noch in den Amateurligen spielen, ex
     id: 'squad-names-faces',
     category: 'squad',
     title: 'Namen, Herkunft & Gesichter',
-    keywords: ['name', 'namen', 'vorname', 'herkunft', 'nationalität', 'gesicht', 'porträt', 'foto', 'jahrgang', 'ddr', 'ausländer', 'ethnie', 'aussehen', 'migration'],
+    keywords: ['name', 'namen', 'vorname', 'spitzname', 'rufname', 'herkunft', 'nationalität', 'gesicht', 'porträt', 'foto', 'jahrgang', 'ddr', 'ausländer', 'ethnie', 'aussehen', 'migration'],
     body: `## Namen nach Herkunft und Jahrgang
 Jeder neu erzeugte Spieler, Trainer und Mitarbeiter bekommt eine **Herkunft** (z. B. deutsch, ostdeutsch, Deutsch-Türke, Deutsch-Italiener, jugoslawisch, niederländisch, skandinavisch, polnisch, westafrikanisch, südamerikanisch). Welche Herkünfte wie oft vorkommen, ändert sich mit den Jahrzehnten – 1975 sind über 90 % der Neuen Deutsche, heute rund die Hälfte. Ostdeutsche Spieler kommen erst nach der Wiedervereinigung in größerer Zahl dazu.
 
@@ -592,6 +592,13 @@ Jeder Spieler hat eine **verdeckte Ethnie**, die nur sein Aussehen bestimmt und 
 Der **Name passt zum Aussehen**: Der Nachname stammt aus der Herkunft der Familie, der Vorname bei älteren Jahrgängen meist auch, bei jüngeren immer öfter aus dem Land, in dem der Spieler aufgewachsen ist. Die Nationalität bleibt die des Landes. In manchen Ländern sieht man die Herkunft am Namen nicht – ein afro-brasilianischer Spieler heißt wie jeder Brasilianer.
 
 Bei älteren Spielständen bleiben alle Namen, wie sie sind; einmalig wird nur das Aussehen eines Spielers angepasst, wenn sein Nachname eindeutig zu einer anderen Herkunft gehört.
+
+## Spitznamen
+Viele **Brasilianer** spielen nicht unter ihrem bürgerlichen Namen, sondern unter einem **Spitznamen** – oft eine Verkleinerung des Vornamens (Fabinho aus Fábio), eine Vergrößerung (Rodrigão), eine Kurzform, der Vorname mit der Herkunftsregion (Paulo Baiano) oder einfach der Vorname. Das Spiel vergibt solche Spitznamen an neu erzeugte Spieler aus **Brasilien** (in den 1970ern etwa drei von fünf, heute etwa zwei von fünf), **Portugal** (etwa jeder Achte) und **Spanien** (selten, heute etwas häufiger). Alle Spitznamen sind erfunden.
+
+Der Spitzname **ersetzt den Namen** überall: in Tabellen, Aufstellung, Liveticker, Presse und Nachrichten. Das **Spielerprofil** zeigt neben dem Spitznamen den **bürgerlichen Namen**; die Suche findet den Spieler unter beiden. Söhne von Vereinslegenden tragen den Familiennamen, nicht den Spitznamen des Vaters. Spieler älterer Spielstände behalten ihren Namen.
+
+Im **Datensatz-Editor** hat jeder Starspieler und Kaderspieler das Feld **Spitzname** (Karteikarte › Person, in der Datei \`nickname\`): leer = Vor- und Nachname.
 
 ## Gesichter
 Jedes Gesicht wird fest aus der Spieler-ID bestimmt: derselbe Spieler sieht immer gleich aus. Liegt ein **Porträtfoto** passend zur Herkunftsgruppe und zum Jahrzehnt seiner aktiven Zeit vor, zeigt das Spiel das Foto (mit Trikot in Vereinsfarben, wo eine Trikotmaske vorliegt) und lässt den Spieler über die Altersstufen 18/25/32/38 altern. Sonst erscheint das gezeichnete Gesicht – der Hautton passt dabei zur Herkunft. Trainer, Berater und Manager nutzen eigene Porträts der jeweiligen Zeit.
@@ -1748,7 +1755,7 @@ Unter **Aufstellung › Taktik** steht alles auf einen Blick, in drei Spalten:
 - **Oben** drei Karten über den Spalten: links die Formationen *Offensiv* (mit Ball) und *Defensiv* (gegen den Ball), in der Mitte deine **Grundidee** mit *Neue Taktik erstellen*, rechts *Taktik speichern* und *Taktik laden*.
 - **Links** das Feld mit deiner Elf als Punkte, umschaltbar mit den großen Knöpfen **Offensiv** (mit Ball) und **Defensiv** (gegen den Ball). Defensiv siehst du die Form gegen den Ball: Pressing und Abwehrlinie schieben sie hoch oder tief; jeder Spieler steht mit Namen dort, wo er gegen den Ball verteidigt. Fährst du mit der Maus über einen Spieler, erscheint seine Infokarte. Ein Klick auf einen Spieler öffnet sein Fenster mit dem großen Feld (Zeichensprache siehe unten), seiner **Rolle**, seinen **Einzelanweisungen** und der **Harmonie** mit den Nachbarn.
 - **In der Mitte** die Anweisungen der Mannschaft als **Kacheln mit großen Symbolen** in drei Gruppen: *Mit Ball* (Mentalität, Aufbau, Tempo, Breite, Flanken), *Gegen den Ball* (Mentalität, Pressing, Abwehrlinie, Zweikampf, Deckung) und *Umschalten und Kraft* (Ballverlust, Abseitsfalle, Einsatz). Das Symbol ändert sich mit der Stufe. Die Pfeile unter einer Kachel verstellen sie um eine Stufe; ein Klick auf die Kachel öffnet ihr Fenster.
-- **Rechts** die **Übersicht nach Dritteln** (Angriffsdrittel, mittleres Drittel, Aufbaudrittel), darunter **Eingespielt**, **Energieverlust** in Worten (*Gering*, *Mittel*, *Hoch*, *Sehr hoch* – wie viel Kraft die Elf in 90 Minuten verliert) und ab welcher Minute der Erste müde wird. Dann der **nächste Gegner** mit seiner Spielweise und dem *Gegenspieler im Fokus*, zuletzt **Kapitän und Standards**.
+- **Rechts** die **Wirkung deiner Taktik** je Drittel (Angriffsdrittel, mittleres Drittel, Aufbaudrittel): was sie dir bringt (grüne Kästchen) und was sie riskiert (rote Kästchen), daneben klein die Anweisungen, die das auslösen. Darunter **Eingespielt**, **Energieverlust** in Worten (*Gering*, *Mittel*, *Hoch*, *Sehr hoch* – wie viel Kraft die Elf in 90 Minuten verliert), ab welcher Minute der Erste müde wird und die **Kraftkurve**: die durchschnittliche Energie der Feldspieler über 90 Minuten, gestrichelt der Spieler, der zuerst müde wird. Dann der **nächste Gegner** mit seiner Spielweise und dem *Gegenspieler im Fokus*, zuletzt **Kapitän und Standards**.
 
 ### Fenster je Anweisung
 Links alle Stufen mit Symbol und Text; Stufen außerhalb deines Spielraums oder die die Zeit noch nicht kennt sind gesperrt und sagen warum, etwa „Gesperrt: Grundidee Normal, erlaubt ist eine Stufe daneben“. In der Mitte die gewählte Stufe groß, dein **Spielraum**, was der **Co-Trainer** dazu sagt (Plus und Minus mit Blick auf deine Elf), die **Wirkung** als Kästchen (grün hilft dir, rot schadet dir) und womit die Anweisung zusammenwirkt – samt Energieverlust. Rechts das Feld mit der Wirkung. Unten springst du zu den anderen Anweisungen der Gruppe. Erst *Übernehmen* ändert die Taktik.

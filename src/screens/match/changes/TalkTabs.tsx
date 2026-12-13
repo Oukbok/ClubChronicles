@@ -47,7 +47,7 @@ export function PlayerTalks({ sim, side, d, onChange }: { sim: MatchSim; side: S
           return (
             <div key={m.id} className={`tm-pt-row ${done ? 'done' : ''}`}>
               <span className={`tm-pos ${posGroupClass(m.pos)}`}>{m.pos}</span>
-              <span className="tm-name">{m.p.firstName?.[0]}. {m.p.lastName}{m.yellow > 0 && <i className="ms-card y" />}</span>
+              <span className="tm-name">{m.p.firstName ? `${m.p.firstName[0]}. ` : ''}{m.p.lastName}{m.yellow > 0 && <i className="ms-card y" />}</span>
               <span className={early ? 'tm-dim' : `ms-grade ${gradeCls(g)}`}>{early ? '–' : fmtGrade(g)}</span>
               <MoraleIcon value={playerMorale100(m.p)} size={20} />
               <div className="tm-pt-btns">

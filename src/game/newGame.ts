@@ -1,3 +1,4 @@
+import { MANAGER_FACE_SET } from '../components/faces/managerFaces';
 import { NEUTRAL_NAMES_V } from './neutralNamesMigration';
 import { worldPoolBusy } from './worldPool';
 import { settleWorldStart } from './worldStartSettle';
@@ -294,7 +295,8 @@ function createNewGameInner(opts: NewGameOptions): Game {
     clubs: world.clubs, players: world.players, youthPlayers: world.youthPlayers,
     fixtures, table, calendar,
     pointSystem, managedClubId: opts.managedClubId, season,
-    manager: opts.manager, difficulty: opts.difficulty, injuriesEnabled: opts.injuriesEnabled,
+    // Neues Spiel: Gesicht immer aus der aktuellen Galerie (sonst setzt migrateManagerFaceSet es erst beim Laden).
+    manager: { ...opts.manager, faceSet: opts.manager.faceSet ?? MANAGER_FACE_SET }, difficulty: opts.difficulty, injuriesEnabled: opts.injuriesEnabled,
     historyMode: isGer ? opts.historyMode ?? 'off' : 'off',
     ...(opts.leagueRepMode ? { leagueRepMode: opts.leagueRepMode } : {}),
     ...(opts.realism ? { realism: opts.realism } : {}),
