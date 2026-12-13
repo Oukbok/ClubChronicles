@@ -1212,6 +1212,33 @@ Jeder Baustein hat ein Symbol, eine Intensität (Striche oben rechts), eine Bela
 | Athletik & Stabilisation | 2004 | funktionelles Athletiktraining, senkt das Verletzungsrisiko |
 | Hallentraining | 1976–2004 | Hallenfußball im Winter: leicht Technik/Ballgefühl/Wendigkeit, Nov.–Jan. volle Wirkung und Hallenform fürs nächste Turnier (Artikel „Hallenfußball & Hallenfinale“) |
 
+### Was welcher Baustein trainiert
+Jeder Baustein stärkt bestimmte Werte; die Bereiche der **Wirkung der Woche** fassen sie zusammen, und genau dieser Reiz geht jede Woche auf die Werte deiner Spieler. „Wirkt auf“ nennt den stärksten Bereich eines Bausteins und einen zweiten, wenn er mindestens 60 % davon erreicht. **Kopfball** zählt je zur Hälfte zu Offensive und Defensive, weil er vorn und hinten gebraucht wird.
+| Baustein | Wirkt auf |
+|---|---|
+| Ausdauerlauf | Ausdauer |
+| Konditionszirkel | Ausdauer |
+| Sprinttraining | Schnelligkeit |
+| Beweglichkeit & Balance | Schnelligkeit |
+| Krafttraining | Kraft |
+| Technikschulung | Technik |
+| Dribbling & Finten | Technik |
+| Passspiel | Passspiel |
+| Flankentraining | Passspiel |
+| Abschlusstraining | Offensive |
+| Kopfballtraining | Offensive + Defensive |
+| Zweikampf & Verteidigung | Defensive |
+| Taktik & Positionsspiel | Spielverständnis |
+| Spielform (Match Practice) | Spielverständnis |
+| Torwarttraining | Torwart |
+| Standardsituationen | Standards |
+| Mentaltraining | Spielverständnis |
+| Regeneration | – |
+| Hallentraining | Technik |
+| Pressing & Umschalten | Ausdauer + Defensive |
+| Videoanalyse | Spielverständnis |
+| Athletik & Stabilisation | Schnelligkeit + Kraft |
+
 ### Wochenwirkung
 - **Schwerpunkte:** Balken je Bereich (Ausdauer, Schnelligkeit, Kraft, Technik, Passspiel, Offensive, Defensive, Spielverständnis, Standards, Torwart). Sie lenken, **welche** Attribute bei den nächsten Bewertungen wachsen.
 - **Fitness je Tag:** Grund-Regeneration 10 minus Belastung.

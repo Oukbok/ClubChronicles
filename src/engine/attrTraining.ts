@@ -43,8 +43,6 @@ export const FOCUS_SHARE = 0.3;
 export const FOREIGN_ROOM = 5;
 
 const INT: Record<string, number> = { low: 0.7, medium: 1, high: 1.3 };
-/** Ballkontrolle steckt in Technik- und Dribbling-Einheiten. */
-const EXTRA: Record<string, Partial<Record<AttributeKey, number>>> = { technik: { ballControl: 0.8 }, dribbling: { ballControl: 0.6 } };
 const GK_KEYS = new Set<AttributeKey>(['reflexes', 'handling', 'kicking', 'aerialReach', 'oneOnOnes', 'communication', 'rushingOut']);
 const SKIP = new Set<AttributeKey>(['fitness', 'experience']);
 
@@ -67,7 +65,7 @@ export function dayReiz(day: DaySlots, out: Reiz = {}, blockFactor?: (b: Trainin
     const b = id ? BLOCKS_BY_ID[id] : null;
     if (!b) return;
     const f = (INT[b.intensity] ?? 1) * (i === 2 ? 1.15 : 1) * (blockFactor ? blockFactor(b) : 1);
-    for (const [k, v] of Object.entries({ ...b.attributes, ...(EXTRA[b.id] ?? {}) }) as [AttributeKey, number][]) {
+    for (const [k, v] of Object.entries(b.attributes) as [AttributeKey, number][]) {
       if (SKIP.has(k)) continue;
       out[k] = (out[k] ?? 0) + v * f;
     }
