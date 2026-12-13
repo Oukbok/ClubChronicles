@@ -364,3 +364,51 @@
 .bc-opt.sv-ev-col { display: flex; flex-direction: column; gap: 8px; }
 .sv-ev-col .b3 { align-self: flex-start; }
 .sv-ev .sv-ev-num { color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+/* ---------- Stadion-Planer (stadium/Planner.tsx, PlannerStands.tsx) ---------- */
+.pln-steps { flex: none; display: flex; gap: 4px; padding: 0 18px 12px; }
+.pln-steps button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 4px 6px; border-radius: var(--r-l); border: 1px solid var(--border-soft); background: transparent; color: var(--text-3); font: 600 12.5px var(--font-ui); cursor: pointer; text-align: left; }
+.pln-steps button i { flex: none; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border); font-style: normal; font-size: var(--fs-xs); font-weight: 700; }
+.pln-steps button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pln-steps button.done { color: var(--text-2); }
+.pln-steps button.done i { background: var(--panel); }
+.pln-steps button.on { color: var(--text); border-color: var(--navy, var(--text)); box-shadow: inset 0 0 0 1px var(--navy, var(--text)); background: var(--panel); }
+.pln-steps button.on i { background: var(--navy, var(--text)); border-color: var(--navy, var(--text)); color: var(--on-navy, #fff); }
+.pln-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pln-kinds button { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-height: 132px; padding: 12px 14px; border-radius: var(--r-l); border: 1px solid var(--border); background: transparent; cursor: pointer; text-align: left; }
+.pln-kinds button b { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 600; color: var(--text); }
+.pln-kinds button small { font-size: var(--fs-s); color: var(--text-3); line-height: 1.4; }
+.pln-kinds button.on { border-color: var(--navy, var(--text)); box-shadow: inset 0 0 0 1px var(--navy, var(--text)); background: var(--panel); }
+.pln-kinds button:disabled { opacity: .55; cursor: not-allowed; }
+.pln-intro { margin: 0; font-size: var(--fs-s); color: var(--text-3); line-height: 1.45; }
+.pln-stands { display: flex; flex-direction: column; gap: 6px; }
+.pln-stand { border: 1px solid var(--border-soft); border-radius: var(--r-l); }
+.pln-stand.open { border-color: var(--navy, var(--text)); }
+.pln-stand-head { width: 100%; display: grid; grid-template-columns: 132px 1fr auto 20px; align-items: center; gap: 10px; padding: 9px 12px; background: transparent; border: 0; cursor: pointer; text-align: left; }
+.pln-stand-head b { font-size: var(--fs-m); color: var(--text); }
+.pln-stand-head span { min-width: 0; font-size: var(--fs-s); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pln-stand-head em { font-style: normal; font-size: var(--fs-s); font-weight: 700; font-variant-numeric: tabular-nums; }
+.pln-stand-head em.pos { color: var(--pos); }
+.pln-stand-head em.neg { color: var(--neg); }
+.pln-stand-head i { font-style: normal; font-size: var(--fs-l); color: var(--text-3); text-align: center; }
+.pln-stand.changed .pln-stand-head b::after { content: ' · geändert'; font-weight: 500; color: var(--text-3); font-size: var(--fs-xs); }
+.pln-stand-body { display: flex; flex-direction: column; gap: 12px; padding: 4px 12px 12px; border-top: 1px solid var(--border-soft); }
+.pln-field { display: grid; grid-template-columns: 132px 1fr; align-items: center; gap: 4px 10px; }
+.pln-field.off .pln-label { color: var(--text-3); }
+.pln-label { font-size: var(--fs-s); font-weight: 600; color: var(--text-2); }
+.pln-hint { grid-column: 2; font-size: var(--fs-xs); color: var(--text-3); line-height: 1.4; min-height: 1.4em; }
+.pln-field .bc-chips button:disabled { opacity: .4; cursor: not-allowed; }
+.pln-size { display: grid; grid-template-columns: 30px 1fr 30px; align-items: center; gap: 8px; }
+.pln-size button { width: 30px; height: 30px; border-radius: var(--r-l); border: 1px solid var(--border); background: transparent; color: var(--text); font-size: var(--fs-l); line-height: 1; cursor: pointer; }
+.pln-size button:disabled { opacity: .35; cursor: not-allowed; }
+.pln-ladder { display: flex; gap: 2px; height: 14px; }
+.pln-ladder i { flex: 1 1 0; border-radius: 2px; background: rgba(var(--ink-rgb), 0.1); }
+.pln-ladder i.first { margin-left: 5px; }
+.pln-ladder i.first:first-child { margin-left: 0; }
+.pln-ladder i.on { background: var(--navy, var(--text)); }
+.pln-reset { align-self: flex-start; }
+.pln-go .pln-next, .pln-go .bc-build { min-width: 250px; }
+.spl.pln .bc-build { min-width: 250px; }
+.pln .bc-range { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; font-size: var(--fs-s); color: var(--text-3); }
+.pln .bc-range b { font-family: var(--font-display); font-size: var(--fs-l); color: var(--text); min-width: 64px; text-align: right; }
+.pln-list { margin-top: 2px; }

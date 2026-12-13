@@ -42,7 +42,7 @@ Grundstücke (Etappe 8).
   als HTML über das Canvas.
 
 ## Im Spiel
-Verein › Stadion zeigt das Modell. Block anklicken öffnet den Planungsmodus mit dem Bau-Fenster, ein Platz im Umfeld sein
+Verein › Stadion zeigt das Modell. Tribüne anklicken öffnet den Planer bei dieser Tribüne, ein Platz im Umfeld sein
 Ausbau-Fenster, die Kassen den Kartenverkauf. Die Leiste unten filtert, was anklickbar ist.
 
 ## Stile (Etappe 5)
@@ -103,3 +103,23 @@ three.js 0.187.0 (MIT-Lizenz, Weitergabe mit einem verkauften Spiel erlaubt), Ty
 - Oberflächentests klicken über `tests/stadium3d-click.mjs` (`clickStadium(page, { block })`, nutzt `canvas.stadium.screenOf`).
 - Der Virenschutz von Windows hat am 13.12.2026 ein Stück des verkleinerten Builds fälschlich gelöscht
   (`youthRecruitEvents`). Lokal hilft `DEBUG_BUILD=1 npm run build` (unverkleinert).
+
+## Planer (12/2026, ersetzt Block-Popover, Entwurfs-Box und Neubau-Fenster)
+Wunsch Pascal: Neubau und Umbau Schritt für Schritt, nicht mehr „fummelig“ je Block. Ein festes Fenster links
+(`views/club/stadium/Planner.tsx`, CSS `.pln-*`), Zustand in `usePlanner.ts` (localStorage `fm_stadium_plan`).
+- Schritte Umbau: Vorhaben → Tribünen → Ausstattung → Bauablauf → Prüfen. Neubau: Vorhaben (mit Vorgabe) → Tribünen → Prüfen.
+- Geplant wird je Tribüne (`engine/stadiumStands.ts`, reine Funktionen Blöcke → Blöcke): Größe auf einer Leiter mit
+  zwölf Stufen (`LADDER`, `setStandStep`), Plätze unten/oben, Platzangebot, Dach, VIP (`none|mid|all`), Logen
+  (Mittelblock zuerst), Stil; Ecken gemeinsam (`setCorners`). Jede Bedienung ergibt ein Stadion nach den Bauregeln
+  (Test in `tests/stadium-test.ts`, Abschnitt „Planer je Tribüne“).
+- Umbau: Entwurf = `putInPlan(blocks, {}, design)`, gebaut über `startStadiumBuild`. Neubau: Vorgabe aus
+  `rebuildBlocks` (Platzarten, Dach, VIP, Stil) + `templateBlocks` (rundes Stadion nahe der Wunschzahl), danach frei
+  je Tribüne; gebaut über `startRebuild(g, spec, financing, years, custom)`, Rechnung `summarizeNew` in `planModel.ts`.
+- Klick auf einen Block im Modell = `openStand(standOf(id))`; die offene Tribüne ist im Modell hervorgehoben (`group`).
+- `RebuildPanel` ist nur noch die Info „Bausubstanz“ (Klick auf die Kennzahl Stadion-Komfort) mit „Neubau planen“.
+- Anzeigetafeln stehen im Stadion: ohne Dach auf Pfosten hinter der letzten Reihe, unter einem Dach flach an der
+  Rückwand unter der Dachkante (`stadium3d/equipment.ts` `board(…, under)`), nie auf dem Dach.
+- Durchgang wie ein Spieler: `node tests/stadium-planner.mjs [ordner]` plant mehrere Stadien (Umbau, Klick im Modell,
+  Neubau 42.000 und 85.000) und prüft in jedem Schritt: Fenster ganz im Bild, feste Größe, nichts abgeschnitten,
+  Knöpfe unten erreichbar. `VIEW=1366x768`, `SAVE=public/saves/test-1980.txt`, `BUILD=1` baut den Neubau wirklich.
+

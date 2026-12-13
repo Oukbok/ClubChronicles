@@ -1,0 +1,95 @@
+// =============================================================================
+// Zustand des Stadion-Planers (nur Oberfläche): ein Entwurf des ganzen Stadions
+// (14 Blöcke), bearbeitet je Tribüne (engine/stadiumStands.ts). Zwei Vorhaben:
+// `remodel` = Umbau des Bestands (Entwurf startet beim heutigen Stadion, gebaut
+// werden nur die geänderten Blöcke) und `new` = Neubau (Entwurf startet bei einer
+// Vorgabe aus Plätzen, Stehplätzen, Dach und Stil und lässt sich je Tribüne
+// anpassen). Gemerkt je Spielstand im localStorage; der Spielstand selbst ändert
+// sich erst mit „Bauen“.
+// =============================================================================
+import { useEffect, useState } from 'react';
+import { yearOf } from '../../../engine/economy';
+import { vipAvailable } from '../../../engine/stadiumBlocks';
+import { extrasOf, type StadiumExtras } from '../../../engine/stadiumExtras';
+import { followsRules } from '../../../engine/stadiumRules';
+import { templateBlocks, type StandKey } from '../../../engine/stadiumStands';
+import { REBUILD_MIN, rebuildBlocks, type RebuildSpec } from '../../../engine/stadiumStandard';
+import { stadiumStyle } from '../../../engine/stadiumStyles';
+import type { BuildMode } from '../../../game/stadiumBuild';
+import { personOf } from '../../../game/person';
+import type { Game } from '../../../game/state';
+import type { StadiumBlock } from '../../../types';
+import { PlanMap, applyPlan, cleanPlan, planList, putInPlan } from './planModel';
+
+export type PlanKind = 'remodel' | 'new';
+export type StepId = 'start' | 'stands' | 'extras' | 'build' | 'check';
+export const STEPS: Record<PlanKind, { id: StepId; name: string }[]> = {
+  remodel: [{ id: 'start', name: 'Vorhaben' }, { id: 'stands', name: 'Tribünen' }, { id: 'extras', name: 'Ausstattung' }, { id: 'build', name: 'Bauablauf' }, { id: 'check', name: 'Prüfen' }],
+  new: [{ id: 'start', name: 'Vorhaben' }, { id: 'stands', name: 'Tribünen' }, { id: 'check', name: 'Prüfen' }],
+};
+
+const KEY = 'fm_stadium_plan';
+const fingerprint = (g: Game) => `${g.managedClubId}|${personOf(g).manager?.name ?? ''}|${(g as unknown as { startYear?: number }).startYear ?? 1975}`;
+const sameX = (a: StadiumExtras, b: StadiumExtras) => a.board === b.board && a.ads === b.ads && a.track === b.track
+  && JSON.stringify([...a.spots].sort()) === JSON.stringify([...b.spots].sort());
+
+interface Stored { fp?: string; plan?: PlanMap; extras?: StadiumExtras | null; mode?: BuildMode; kind?: PlanKind; spec?: RebuildSpec; fresh?: StadiumBlock[] }
+function load(g: Game, blocks: StadiumBlock[]): Stored {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return {};
+    const d = JSON.parse(raw) as Stored;
+    if (d.fp !== fingerprint(g)) return {};
+    const plan = d.plan ? cleanPlan(blocks, d.plan) : {};
+    return { ...d, plan: followsRules(applyPlan(blocks, plan)) ? plan : {}, fresh: d.fresh && followsRules(d.fresh) ? d.fresh : undefined };
+  } catch { return {}; }
+}
+
+export function usePlanner(g: Game, blocks: StadiumBlock[], editable: boolean) {
+  const club = g.clubs[g.managedClubId];
+  const year = yearOf(g.calendar.currentDate);
+  const curX = extrasOf(club, year);
+  const [stored] = useState<Stored>(() => (editable ? load(g, blocks) : {}));
+  const [kind, setKindRaw] = useState<PlanKind>(stored.kind ?? 'remodel');
+  const [step, setStep] = useState<StepId>('start');
+  const [plan, setPlan] = useState<PlanMap>(stored.plan ?? {});
+  const defaultSpec = (): RebuildSpec => ({
+    capacity: Math.max(REBUILD_MIN, Math.round((club.stadium.capacity + (club.stadium.blockProject?.capacityLoss ?? 0)) / 1000) * 1000),
+    standing: year < 1995 ? 2 : 1, roof: year < 1990 ? 'partial' : 'full', lounges: 0, vip: vipAvailable(year), style: stadiumStyle(club.stadium).line,
+  });
+  /** Vorgabe: Platzarten, Dach, VIP und Stil aus rebuildBlocks, Größe als rundes Stadion (templateBlocks). */
+  const template = (sp: RebuildSpec) => templateBlocks(rebuildBlocks(sp, year), sp.capacity, year);
+  const [spec, setSpecRaw] = useState<RebuildSpec>(stored.spec ?? defaultSpec);
+  const [fresh, setFresh] = useState<StadiumBlock[]>(() => stored.fresh ?? template(stored.spec ?? defaultSpec()));
+  const [extrasRaw, setExtras] = useState<StadiumExtras | null>(stored.extras ?? null);
+  const [mode, setMode] = useState<BuildMode>(stored.mode ?? 'stages');
+  const [open, setOpen] = useState<StandKey | null>(null);
+  const extras = kind === 'remodel' && extrasRaw && !sameX(extrasRaw, curX) ? extrasRaw : null;
+  const list = planList(blocks, plan);
+  useEffect(() => {
+    try {
+      if (list.length || extras || kind === 'new') localStorage.setItem(KEY, JSON.stringify({ fp: fingerprint(g), plan, extras, mode, kind, spec, fresh: kind === 'new' ? fresh : undefined }));
+      else localStorage.removeItem(KEY);
+    } catch { /* ohne Speicher */ }
+  }, [plan, extras, mode, kind, spec, fresh]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Entwurf des ganzen Stadions und der Weg, ihn zu ändern (je nach Vorhaben). */
+  const design = kind === 'new' ? fresh : applyPlan(blocks, plan);
+  const setDesign = (next: StadiumBlock[]) => { if (kind === 'new') setFresh(next); else setPlan(putInPlan(blocks, {}, next)); };
+  const setSpec = (patch: Partial<RebuildSpec>) => { const s = { ...spec, ...patch }; setSpecRaw(s); setFresh(template(s)); };
+  const setKind = (k: PlanKind) => { setKindRaw(k); setOpen(null); };
+  const steps = STEPS[kind];
+  const at = Math.max(0, steps.findIndex((s) => s.id === step));
+  const discard = () => { setPlan({}); setExtras(null); setOpen(null); setKindRaw('remodel'); const s = defaultSpec(); setSpecRaw(s); setFresh(template(s)); setStep('start'); };
+  /** Tribüne im Modell angeklickt: Schritt „Tribünen“ mit dieser Tribüne offen. */
+  const openStand = (k: StandKey | null) => { setOpen(k); if (k) setStep('stands'); };
+
+  return {
+    kind, setKind, step: steps[at].id, steps, at, setStep, next: () => setStep(steps[Math.min(steps.length - 1, at + 1)].id), back: () => setStep(steps[Math.max(0, at - 1)].id),
+    plan, list, design, setDesign, spec, setSpec, open, setOpen, openStand,
+    extras, curExtras: curX, shownExtras: extras ?? curX, setExtras, mode, setMode, discard,
+    /** Etwas geplant? (Zähler am Knopf „Stadion planen“) */
+    count: kind === 'new' ? 1 : list.length + (extras ? 1 : 0),
+  };
+}
+export type PlannerState = ReturnType<typeof usePlanner>;

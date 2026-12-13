@@ -47,11 +47,16 @@ function ads(acc: Acc, kind: NonNullable<EquipmentInput['ads']>, track: boolean)
   for (const s of [-1, 1]) run({ x: s * (PITCH_X / 4 + 9), y: PITCH_Y / 2 + off, nx: 0, ny: 1 }, PITCH_X / 4 - 11, 4 + s);
 }
 
-/** Anzeigetafel: Platte auf zwei Pfosten, Bildfläche zum Feld. */
-function board(acc: Acc, kind: string, f: Frame, d: number, z0: number) {
-  const [w, h] = kind === 'hand' ? [7, 3.2] : kind === 'elektro' ? [11, 5] : kind === 'video' ? [14, 8] : [18, 10];
-  const zb = z0 + (kind === 'hand' ? 1.2 : 2);
-  for (const u of [-w * 0.35, w * 0.35]) acc.box('steel', f, u - 0.2, u + 0.2, d + 0.1, d + 0.5, z0, zb + h * 0.5);
+/**
+ * Anzeigetafel, Bildfläche zum Feld. Ohne Dach steht sie auf zwei Pfosten hinter der letzten Reihe. Unter einem Dach
+ * (`under`) hängt sie flacher und breiter an der Rückwand über der letzten Reihe – nie auf dem Dach, dort sähe sie
+ * im Stadion niemand (Hinweis Pascal 12/2026).
+ */
+function board(acc: Acc, kind: string, f: Frame, d: number, z0: number, under = false) {
+  const [w0, h0] = kind === 'hand' ? [7, 3.2] : kind === 'elektro' ? [11, 5] : kind === 'video' ? [14, 8] : [18, 10];
+  const h = under ? Math.min(h0, 4.2) : h0, w = under ? Math.round(w0 * h0 / h * 0.8) : w0;
+  const zb = under ? z0 : z0 + (kind === 'hand' ? 1.2 : 2);
+  if (!under) for (const u of [-w * 0.35, w * 0.35]) acc.box('steel', f, u - 0.2, u + 0.2, d + 0.1, d + 0.5, z0, zb + h * 0.5);
   acc.box('boardCase', f, -w / 2, w / 2, d - 0.3, d + 0.3, zb, zb + h);
   // Bildfläche auf der Seite zum Feld (v kleiner = näher am Feld)
   if (kind === 'hand') {
@@ -110,8 +115,9 @@ export function buildEquipment(dim: Dim, blocks: StadiumBlock[], profiles: Recor
     const p = profiles[sp.ids[0]];
     const f = frameOf(dim, sp.ids[0], sp.t);
     const roofed = sp.ids.some((id) => by[id]?.roof !== 'none' && by[id]?.tiers.length);
-    // ohne Tribüne frei auf dem Bauplatz, sonst über der Rückwand; unter einem Dach steht sie auf der Dachkante hinten
-    board(acc, eq.board, f, p && p.depth ? p.depth + 0.4 : 6, p && p.depth ? p.height + (roofed ? 6.2 : 0) : 0);
+    // ohne Tribüne frei auf dem Bauplatz, sonst hinter der letzten Reihe; unter einem Dach an der Rückwand unter dem Dach
+    if (p && p.depth && roofed) board(acc, eq.board, f, p.depth - 0.5, p.height + 1.1, true);
+    else board(acc, eq.board, f, p && p.depth ? p.depth + 0.4 : 6, p && p.depth ? p.height : 0);
   }
   const roofTop = Math.max(0, ...blocks.filter((b) => b.roof === 'full').map((b) => profiles[b.id].height + 7));
   if (eq.board === 'cube' && roofTop > 0) cube(acc, roofTop, PITCH_Y / 2 + 4);

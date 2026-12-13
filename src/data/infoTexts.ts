@@ -1067,8 +1067,8 @@ export const INFO_TEXTS = {
     wiki: 'stadium-blocks',
   },
   stadionAusbau: {
-    title: 'Stadion ausbauen',
-    text: 'Im Planungsmodus stellst du für beliebig viele Blöcke ein, wie sie werden sollen – gebaut oder bezahlt wird noch nichts, die Szene zeigt das fertige Stadion. Mit „Bauen“ beginnt ein gemeinsames Bauprojekt: Bauzeit des längsten Blocks plus ein Monat je weiterem Block, zusammen 5 % günstiger.',
+    title: 'Stadion planen',
+    text: 'Der Planer führt in Schritten durch Umbau oder Neubau: Vorhaben, Tribünen, Ausstattung, Bauablauf, Prüfen. Du planst je Tribüne, das Modell zeigt sofort den Entwurf. Gebaut und bezahlt wird erst im letzten Schritt mit „Bauen“.',
     wiki: 'stadium-blocks',
   },
   stadionKomfortInnen: {
