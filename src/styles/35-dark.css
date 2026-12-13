@@ -160,3 +160,4 @@
 :root[data-theme="dark"] .hon-tier.t1.on .hon-tier-txt b { color: var(--hon-silber-2); }
 :root[data-theme="dark"] .hon-tier.t2.on .hon-tier-txt b { color: var(--hon-gold-2); }
 :root[data-theme="dark"] .sp3-hint { color: var(--navy-ink-2); }
+:root[data-theme="dark"] .gl-win:not(.era-heft) { --gala-lamp-rgb: var(--ink-rgb); --navy-ink: var(--text); --navy-ink-2: var(--text-2); }
