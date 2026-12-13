@@ -52,6 +52,8 @@ button.pc-ibtn::after { content: ''; position: absolute; inset: -4px; }
   letter-spacing: 0.8px; text-transform: uppercase; color: inherit; white-space: nowrap;
 }
 .pc-no { opacity: 0.55; margin-right: 10px; }
+.pc-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pc-civil { margin-left: 12px; font-family: var(--font-ui); font-size: 16px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--navy-ink-2); }
 .pc-bar-right { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--navy-ink-2); white-space: nowrap; }
 .pc-tag { font-size: var(--fs-s); font-weight: 700; padding: 1px 6px; border: 1px solid currentColor; border-radius: var(--r-s); }
 

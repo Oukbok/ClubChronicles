@@ -1,7 +1,7 @@
 // =============================================================================
 // Spieler-Infokarte (Wunsch Pascal; Aufbau seit 13.12.2026 Variante C „Kennzahlenband“ aus
 // playercard-mockups/): feste Größe, sieht für jeden Spieler gleich aus.
-//   Kopf        dunkelblaue Leiste: Nummer + Name, rechts Ausfall (rot) · Kaderstatus · Verein
+//   Kopf        dunkelblaue Leiste: Nummer + Name (Spitzname, daneben klein der bürgerliche Name), rechts Ausfall (rot) · Kaderstatus · Verein
 //   Steckbrief  Wappen hinter dem Gesicht, Stärke/Potenzial/Alter/Nation, daneben drei feste
 //               Positionsplätze (freie Plätze gestrichelt)
 //   Band        Kaderstatus, Fuß, Größe, Einsätze, Tore (TW: zu null), Ø-Note, Status
@@ -85,7 +85,9 @@ export default function PlayerInfoCard({ p: real, g }: { p: Player; g?: Game }) 
   return (
     <div className="pc-card">
       <header className="pc-bar">
-        <h2 className="pc-name">{p.shirtNumber ? <span className="pc-no">{p.shirtNumber}</span> : null}<LeaderName p={p}>{p.fullName}</LeaderName></h2>
+        <h2 className="pc-name">{p.shirtNumber ? <span className="pc-no">{p.shirtNumber}</span> : null}<LeaderName p={p}>{p.fullName}</LeaderName>
+          {/* Spitzname (engine/nickname.ts): fullName ist der Spitzname, bürgerlicher Name klein daneben wie im Profil */}
+          {p.birthName && <span className="pc-civil" translate="no">{p.birthName}</span>}</h2>
         <span className="pc-bar-right">
           {!av.ok && <span className="pc-bad"><Icon name="medCross" size={14} />{av.word}</span>}
           {p.transferListed && <span className="pc-tag">Transferliste</span>}
