@@ -3505,6 +3505,7 @@
 [data-fs] .kt-val { font-size: var(--fs-m); }
 [data-fs] .kt-note { font-size: var(--fs-s); }
 [data-fs] .kt-modal-head b { font-size: var(--fs-l); }
+[data-fs] .kb-year { font-size: var(--fs-s); }
 
 /* 31-dossier.css */
 [data-fs] .hd-nav-item { font-size: 17.6px; }

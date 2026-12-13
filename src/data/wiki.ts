@@ -5061,7 +5061,7 @@ müde und überlastete Spieler trifft es häufiger.`,
     id: 'core-kits',
     category: 'core',
     title: 'Trikots & Wappen',
-    keywords: ['trikot', 'trikots', 'heimtrikot', 'auswärtstrikot', 'wappen', 'editor', 'vereins-editor', 'muster', 'schnitt', 'polokragen', 'v-ausschnitt', 'rundhals', 'vorlage', 'design', 'kosmetisch'],
+    keywords: ['trikot', 'trikots', 'baukasten', 'ausrüster', 'torwarttrikot', 'rückennummer', '3d', 'heimtrikot', 'auswärtstrikot', 'wappen', 'editor', 'vereins-editor', 'muster', 'schnitt', 'polokragen', 'v-ausschnitt', 'rundhals', 'vorlage', 'design', 'kosmetisch'],
     body: `## Trikots aus dem Trikot-Studio
 Jeder Verein trägt ein Heim- und ein Auswärtstrikot mit Licht, Falten und Stoff. Auf der Brust sitzt immer das **Wappen des Vereins**. Die Trikots sind rein kosmetisch – sie wirken nicht auf Spiele, Finanzen oder Sponsoren.
 
@@ -5081,7 +5081,18 @@ Jeder Verein trägt ein Heim- und ein Auswärtstrikot mit Licht, Falten und Stof
 Vereine ohne eigenes Trikot bekommen es aus ihren **Vereinsfarben** – fest für jeden Verein, passend zur Epoche: in den 70ern Polokragen und Rundhals mit klassischen Mustern, ab den 80ern auch V-Ausschnitt, Nadelstreifen und Schulterkeile, ab den 90ern auch kühnere Muster. Alle drei bis vier Jahre gibt es neue Trikots; das klassische Muster eines Vereins bleibt meist erhalten. Das Auswärtstrikot ist hell oder dunkel, damit es sich klar vom Heimtrikot abhebt.
 
 ## Datensatz-Editor
-Im Datensatz-Editor (Vereine › Trikots) gestaltest du die Trikots jedes Vereins mit derselben Steuerung. Sie gelten für neue Spiele mit diesem Datensatz.`,
+Im Datensatz-Editor (Vereine › Trikots) gestaltest du die Trikots jedes Vereins mit derselben Steuerung. Sie gelten für neue Spiele mit diesem Datensatz.
+
+## Trikot-Baukasten je Jahrzehnt
+Unter **Verein › Trikots** siehst du die Ausrüstung deines Vereins in 3D an einer Puppe: Heim, Auswärts und Torwart, von vorn und hinten (mit der Maus drehen). Zu jedem Trikot gehört, was seine Epoche ausmacht:
+| Epoche | Passform | Stoff | Rückennummer |
+|---|---|---|---|
+| 1970er | eng, kurze Hosen | Baumwolle | schlichte Blockziffern |
+| 1980er | eng, sehr kurze Hosen | glänzender Kunststoff mit Schattenmuster | Ziffern mit Kontur |
+| 1990er | weit, lange Hosen | Polyester | breite Ziffern, ab 1994 mit Namen |
+| 2000er | normal, knielang | Netzstoff | schmale Ziffern mit Kontur |
+| ab 2010 | schmal geschnitten | gestrickter Kunststoff | schmale Ligaschrift |
+Dazu kommt ein **Ausrüster** (erfundene Firmen mit eigenem Zeichen), der alle vier bis sechs Jahre wechselt und eine typische Zierde mitbringt: Paspeln in den 70ern, Bänder über den Schultern in den 80ern und 90ern, Einsätze an den Seiten ab den 2000ern. Hose und Stutzen passen zum Trikot, der Torwart trägt eine Farbe der Epoche, die sich von beiden Vereinsfarben abhebt. Unter **Im Lauf der Zeit** schaust du dir die Trikots früherer Jahrzehnte an. Der Brustsponsor ist dein aktueller Trikotsponsor. Alles ist rein kosmetisch.`,
   },
   {
     id: 'marketing-overview',
