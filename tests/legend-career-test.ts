@@ -20,10 +20,10 @@ const opts = (extra: object = {}) => ({ managedClubId: 'fra', manager: { name: '
 
 // --- 1) Kurzform --------------------------------------------------------------
 {
-  const c = parseCareer('1964 muc J|1965 muc|1977-05-15 ham 1.75m >1980-06-30|1979 kln L|1980 ham B|1982 -');
+  const c = parseCareer('1964 muc J|1965 muc|1977-05-15 ham 1.75m >1980-06-30 w1.2m|1979 kln L|1980 ham B|1982 -');
   if (c.length !== 6) fail(`Parser: ${c.length} Stationen`);
   if (c[0].from !== '1964-07-01' || !c[0].youth) fail('Parser: Jahr allein / Jugend');
-  if (c[2].fee !== 1750000 || c[2].to !== '1980-06-30' || c[2].from !== '1977-05-15') fail('Parser: Ablöse/Vertrag/Datum');
+  if (c[2].fee !== 1750000 || c[2].to !== '1980-06-30' || c[2].wage !== 1200000 || c[2].from !== '1977-05-15') fail('Parser: Ablöse/Vertrag/Datum');
   if (c[3].kind !== 'loan' || c[4].kind !== 'back') fail('Parser: Leihe/Rückkehr');
   if (stationAt(c, '1978-01-01')?.club !== 'ham' || stationAt(c, '1960-01-01')) fail('stationAt');
   if (checkCareer(c, '1950-01-01', (id) => ['muc', 'ham', 'kln'].includes(id)).length) fail('checkCareer meldet Fehler bei gültiger Laufbahn');
@@ -41,7 +41,7 @@ const saved = new Map<string, LegendDef['career']>();
 const setCareer = (id: string, src: string) => { saved.set(id, def(id).career); def(id).career = parseCareer(src); };
 try {
   // Erwachsener (geb. 1955) 1980 beim eigenen Verein, mit früheren Wechseln und Vertrag.
-  setCareer('rummenhoff', '1970 kln J|1974 kln|1976-07-01 ham 400k|1979-07-01 fra 1.2m >1984-06-30|1985 muc 3m');
+  setCareer('rummenhoff', '1970 kln J|1974 kln|1976-07-01 ham 400k|1979-07-01 fra 1.2m >1984-06-30 w250k|1985 muc 3m');
   // Karriere schon beendet.
   setCareer('muellner', '1963 muc|1979-02-01 -');
   // Jugendlicher (geb. 1965) 1980 in der Jugend seines Vereins.
@@ -59,6 +59,7 @@ try {
     }
     if (p.clubSince !== '1970-07-01') fail(`clubSince ${p.clubSince}`);
     if (p.contract.expiryDate !== '1984-06-30') fail(`Vertrag ${p.contract.expiryDate}`);
+    if (Math.abs(p.contract.weeklyWage - Math.round(250000 * 1.95583 / 52)) > 1) fail(`Gehalt ${p.contract.weeklyWage}`);
     ok(`Station am Stichtag (eigener Verein), ${tr.length} frühere Wechsel, Vertrag bis ${p.contract.expiryDate}`);
   }
   if (g.legends2?.done.muellner !== '-') fail(`Karriereende: ${g.legends2?.done.muellner}`);

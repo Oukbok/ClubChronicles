@@ -83,6 +83,8 @@ export function applyCareerContract(g: Game, p: Player, def: LegendDef, date: st
   const st = stationAt(def.career, date);
   if (!st) return;
   if (st.to && stationDate(st.to) > date) p.contract.expiryDate = stationDate(st.to);
+  // Echtes Gehalt der Station (Euro brutto je Jahr) ersetzt das berechnete; Spielwährung wie bei Ablösen.
+  if (st.wage != null && st.wage > 0) p.contract.weeklyWage = Math.max(1, Math.round(careerFee(st.wage) / 52));
   if (st.kind !== 'loan') return;
   const parent = parentOf(def.career, date);
   const pc = parent ? g.clubs[parent.club] ?? g.clubs[`w_${parent.club}`] : undefined;

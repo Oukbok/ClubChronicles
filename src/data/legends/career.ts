@@ -13,6 +13,8 @@
 //         fehlt = ablösefrei bzw. unbekannt
 //   kind  'loan' = Leihe zu diesem Verein, 'back' = Rückkehr vom Leihverein
 //   to    Vertrag bis (JJJJ-MM-TT), optional
+//   wage  Gehalt in Euro brutto je Jahr bei diesem Verein (Wunsch Pascal 12/2026), optional;
+//         fehlt = aus der Stärke berechnet (engine/wageModel.ts)
 //   youth Jugendstation (vor dem ersten Profivertrag)
 // Eingebaute Laufbahnen stehen kompakt in `careers*.ts` (Kurzform siehe `parseCareer`).
 // Logik im Spiel: game/legendCareer.ts.
@@ -24,6 +26,8 @@ export interface LegendStation {
   fee?: number;
   kind?: 'loan' | 'back';
   to?: string;
+  /** Jahresgehalt brutto in Euro; fehlt = berechnet. */
+  wage?: number;
   youth?: boolean;
 }
 
@@ -44,7 +48,8 @@ export function stationDate(s: string): string {
  * Kurzform der eingebauten Laufbahnen: Stationen mit „|“ getrennt, Felder mit Leerzeichen:
  *   `Datum Verein [Ablöse] [Merkmale]`
  * Ablöse in Mio. Euro mit „m“ (`2.5m`) oder in Tausend mit „k“ (`300k`); Merkmale:
- * `L` = Leihe, `B` = Rückkehr von der Leihe, `J` = Jugend, `>JJJJ-MM-TT` = Vertrag bis.
+ * `L` = Leihe, `B` = Rückkehr von der Leihe, `J` = Jugend, `>JJJJ-MM-TT` = Vertrag bis,
+ * `w` + Betrag = Jahresgehalt in Euro (`w4.5m`, `w800k`).
  * Beispiel: `1959 ger-muenchen J|1964 ger-muenchen|1977-05 usa-new-york 1.75m|1983 -`
  */
 export function parseCareer(src: string): LegendStation[] {
@@ -55,7 +60,9 @@ export function parseCareer(src: string): LegendStation[] {
     const st: LegendStation = { from: stationDate(f[0]), club: f[1] };
     for (const x of f.slice(2)) {
       const m = /^(\d+(?:\.\d+)?)([mk])$/i.exec(x);
-      if (m) st.fee = Math.round(Number(m[1]) * (m[2].toLowerCase() === 'm' ? 1e6 : 1e3));
+      const w = /^w(\d+(?:\.\d+)?)([mk])$/i.exec(x);
+      if (w) st.wage = Math.round(Number(w[1]) * (w[2].toLowerCase() === 'm' ? 1e6 : 1e3));
+      else if (m) st.fee = Math.round(Number(m[1]) * (m[2].toLowerCase() === 'm' ? 1e6 : 1e3));
       else if (x === 'L') st.kind = 'loan';
       else if (x === 'B') st.kind = 'back';
       else if (x === 'J') st.youth = true;
