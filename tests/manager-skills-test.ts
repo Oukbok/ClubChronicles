@@ -13,11 +13,12 @@ import { findOwnMatchDue, quickSimOwnMatch } from '../src/game/ownMatch';
 import { CalendarEngine } from '../src/engine/calendar';
 import { book } from '../src/engine/financeBook';
 import { bindGameIds } from '../src/game/resetModuleState';
-import { migrateManagerSkills, xpForResult } from '../src/game/managerSkills/apply';
+import { migrateManagerSkills, xpForResult, xpNeed } from '../src/game/managerSkills/apply';
+import { spendUse, useBlock } from '../src/game/managerSkills/uses';
 import { mgrFeeFactor, mgrIncomeFactor, mgrTrainFactor, mgrYouthPotBonus } from '../src/game/managerSkills/effects';
-import { MGR_BASE, MGR_MAX, MGR_SKILLS, RANK_CAP, START_POINTS } from '../src/game/managerSkills/skills';
+import { levelCost, MGR_BASE, MGR_MAX, MGR_SKILLS, RANK_CAP, START_POINTS } from '../src/game/managerSkills/skills';
 import { MILESTONES } from '../src/game/managerSkills/milestones';
-import { ensureMgrSkills, mgrSkillsPeek, sanitizeStart, spendPoint, spentOf, startBonusFor, startBudget, startCanRaise } from '../src/game/managerSkills/state';
+import { ensureMgrSkills, mgrSkillsPeek, reachLevel, sanitizeStart, spendPoint, spentOf, startBonusFor, startBudget, startCanRaise } from '../src/game/managerSkills/state';
 import { Game } from '../src/game/state';
 import { personOf } from '../src/game/person';
 
@@ -102,6 +103,7 @@ ok(personOf(g).messages.some((m) => m.category === 'milestone' && /Fähigkeitspu
 for (const id of Object.keys(s2.ms)) ok(s2.bank.filter((p) => p.src === id).length <= 1, `Meilenstein ${id} nur einmal vergeben`);
 
 // --- Grenzen beim Setzen ------------------------------------------------------------------------
+const d00 = g.calendar.currentDate;
 s2.bank = [{ rank: 'xp', src: 'xp', date: g.calendar.currentDate }, { rank: 'bronze', area: 'business', src: 't', date: g.calendar.currentDate }];
 s2.lv.angriff = 6;
 ok(!spendPoint(g, 'angriff'), 'Erfahrungspunkt reicht nicht über Stufe 6');
@@ -112,34 +114,68 @@ ensureMgrSkills(g);
 ok(s2.bank.every((p) => !p.area), 'Bereichsbindung alter Stände entfernt');
 s2.bank = [{ rank: 'platinum', src: 'ec1', date: g.calendar.currentDate }];
 s2.lv.angriff = 9;
-ok(spendPoint(g, 'angriff') && s2.lv.angriff === 10, 'Platin hebt bis Stufe 10');
+ok(!spendPoint(g, 'angriff') && s2.lv.angriff === 9, 'Stufe 10 kostet zwei Punkte (ein Platin allein reicht nicht)');
+s2.bank.push({ rank: 'xp', src: 'xp', date: g.calendar.currentDate });
+ok(spendPoint(g, 'angriff') && s2.lv.angriff === 10 && s2.bank.length === 0, 'Platin + Erfahrungspunkt heben auf Stufe 10');
+// Kosten je Stufe (Wunsch Pascal 13.12.2026): bis 6 ein Punkt, ab 7 zwei; ein Schlüsselpunkt mit Rang, der Rest beliebig.
+ok([2, 3, 4, 5, 6, 7, 8, 9, 10].map(levelCost).join('') === '111112222', 'Kosten 1 bis Stufe 6, ab Stufe 7 zwei');
+s2.lv.abwehr = 6;
+s2.bank = [{ rank: 'xp', src: 'xp', date: d00 }, { rank: 'xp', src: 'xp', date: d00 }];
+ok(!spendPoint(g, 'abwehr'), 'Zwei Erfahrungspunkte reichen nicht für Stufe 7 (kein Schlüsselpunkt)');
+s2.bank.push({ rank: 'gold', src: 'meister1', date: d00 });
+ok(spendPoint(g, 'abwehr') && s2.lv.abwehr === 7 && s2.bank.length === 1 && s2.bank[0].rank === 'xp', 'Gold als Schlüssel + Erfahrungspunkt; ein Erfahrungspunkt bleibt');
+s2.bank = [{ rank: 'gold', src: 'a', date: d00 }, { rank: 'gold', src: 'b', date: d00 }, { rank: 'xp', src: 'xp', date: d00 }, { rank: 'xp', src: 'xp', date: d00 }];
+ok(reachLevel(s2, 'abwehr') === 9, `Erreichbar mit 2 Gold + 2 Erfahrung: Stufe 9 (${reachLevel(s2, 'abwehr')})`);
+// Erfahrung wird teurer (200 + 250 je Punkt).
+ok(xpNeed({ xpPts: 0 }) === 200 && xpNeed({ xpPts: 10 }) === 2700, 'Erfahrungsbalken wird je Punkt um 250 länger');
+
+// --- Punkte einsetzen (übrige Punkte, Wunsch Pascal 13.12.2026) ----------------------------------------
+{
+  const club = g.clubs[g.managedClubId];
+  s2.bank = Array.from({ length: 9 }, () => ({ rank: 'xp' as const, src: 'xp', date: d00 }));
+  s2.bank.push({ rank: 'platinum', src: 'ec1', date: d00 });
+  delete s2.uses;
+  const conf0 = club.boardConfidence = 50;
+  ok(spendUse(g, 'board') && club.boardConfidence === conf0 + 5 && s2.bank.length === 8, `Vorstand überzeugen: +5 Vertrauen, 2 Punkte (${club.boardConfidence})`);
+  ok(s2.bank.some((p) => p.rank === 'platinum'), 'Einsatz nimmt die niedrigsten Punkte (Platin bleibt)');
+  ok(!spendUse(g, 'board') && useBlock(g, s2, 'board') === 'season', 'Jeder Einsatz einmal je Saison');
+  const bal0 = club.finances.balance;
+  ok(spendUse(g, 'sponsor') && club.finances.balance > bal0, `Sponsorenabend bringt Geld (+${club.finances.balance - bal0})`);
+  const pl = club.playerIds.map((id) => g.players[id]).find((p) => p && !p.isYouth)!;
+  pl.moraleScore = 50;
+  ok(spendUse(g, 'team') && Math.round(pl.moraleScore!) === 55, `Mannschaft einschwören: +5 Moral (${pl.moraleScore})`);
+  ok(spendUse(g, 'fans') && s2.bank.length === 2, 'Fans mitnehmen');
+  s2.bank = [{ rank: 'xp', src: 'xp', date: d00 }];
+  delete s2.uses;
+  ok(useBlock(g, s2, 'team') === 'points' && !spendUse(g, 'team'), 'Ein Punkt reicht nicht für einen Einsatz');
+}
 
 // --- Fenster beim Punktgewinn ----------------------------------------------------------------------
 ok((s2.news?.length ?? 0) > 0 && s2.news!.some((x) => x.src === 'xp'), `Vormerkung fürs Fenster (${s2.news?.map((x) => `${x.src}×${x.n}`).join(', ')})`);
 ok((s2.news ?? []).filter((x) => x.src === 'xp').length <= 1, 'Erfahrung im Fenster zusammengefasst');
 
 // --- Maximalstufe erreichbar (Wunsch Pascal 12.12.2026) ----------------------------------------------
-// Alle Meilensteine + 30 Erfahrungspunkte + normale Startpunkte: jede Fähigkeit muss auf 10 kommen.
+// Ausnahmekarriere: alle Meilensteine + 20 Erfahrungspunkte + Startpunkte Normal mit Legende (20 + 20): alles auf 10 (104 Punkte nötig).
 const cnt = (r: string) => MILESTONES.filter((m) => m.rank === r).length;
 console.log(`     Meilensteine: ${MILESTONES.length} (Platin ${cnt('platinum')}, Gold ${cnt('gold')}, Silber ${cnt('silver')}, Bronze ${cnt('bronze')})`);
 ok(cnt('platinum') >= MGR_SKILLS.length, `Genug Platin für alle Fähigkeiten auf 10 (${cnt('platinum')})`);
 const d0 = g.calendar.currentDate;
 s2.lv = Object.fromEntries(MGR_SKILLS.map((k) => [k, MGR_BASE])) as any;
 s2.bank = [
-  ...Array.from({ length: START_POINTS.normal }, () => ({ rank: 'start' as const, src: 'start', date: d0 })),
-  ...Array.from({ length: 30 }, () => ({ rank: 'xp' as const, src: 'xp', date: d0 })),
+  ...Array.from({ length: START_POINTS.normal + 20 }, () => ({ rank: 'start' as const, src: 'start', date: d0 })),
+  ...Array.from({ length: 20 }, () => ({ rank: 'xp' as const, src: 'xp', date: d0 })),
   ...MILESTONES.map((m) => ({ rank: m.rank, area: m.area, src: m.id, date: d0 })),
 ];
 for (let L = MGR_BASE + 1; L <= MGR_MAX; L++) for (const k of MGR_SKILLS) if (s2.lv[k] < L) spendPoint(g, k);
-ok(MGR_SKILLS.every((k) => s2.lv[k] === MGR_MAX), `Alle Fähigkeiten auf 10 erreichbar (${MGR_SKILLS.map((k) => s2.lv[k]).join(' ')})`);
+ok(MGR_SKILLS.every((k) => s2.lv[k] === MGR_MAX), `Ausnahmekarriere: alle Fähigkeiten auf 10 erreichbar (${MGR_SKILLS.map((k) => s2.lv[k]).join(' ')})`);
 // Ohne die Erfolge einer Ausnahmekarriere (verborgene Meilensteine) nicht alles auf 10.
 s2.lv = Object.fromEntries(MGR_SKILLS.map((k) => [k, MGR_BASE])) as any;
 s2.bank = [
-  ...Array.from({ length: START_POINTS.normal + 30 }, () => ({ rank: 'xp' as const, src: 'xp', date: d0 })),
+  ...Array.from({ length: START_POINTS.normal + 15 + 10 }, () => ({ rank: 'xp' as const, src: 'xp', date: d0 })),
   ...MILESTONES.filter((m) => !m.hidden).map((m) => ({ rank: m.rank, area: m.area, src: m.id, date: d0 })),
 ];
 for (let L = MGR_BASE + 1; L <= MGR_MAX; L++) for (const k of MGR_SKILLS) if (s2.lv[k] < L) spendPoint(g, k);
-ok(!MGR_SKILLS.every((k) => s2.lv[k] === MGR_MAX), `Ohne verborgene Meilensteine nicht alles auf 10 (${MGR_SKILLS.map((k) => s2.lv[k]).join(' ')})`);
+ok(!MGR_SKILLS.every((k) => s2.lv[k] === MGR_MAX), `Alle sichtbaren Meilensteine + Ex-Profi + 10 Erfahrungspunkte: nicht alles auf 10 (${MGR_SKILLS.map((k) => s2.lv[k]).join(' ')})`);
 
 // --- Alter Spielstand -----------------------------------------------------------------------------
 delete (g as any).humans.h1.skills;
