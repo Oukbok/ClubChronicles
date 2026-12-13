@@ -30,6 +30,7 @@ import { attrLabel } from '../../../data/attrNames';
 import { focusKeys } from '../../../engine/attrTraining';
 import type { AttributeKey } from '../../../types';
 import { Steps, TrRows } from '../trainingKit';
+import { TargetBox } from './TargetBox';
 
 type Filter = PositionGroup | 'all' | 'target' | 'foerder';
 const FILTERS: { id: Filter; label: string }[] = [
@@ -113,38 +114,8 @@ export function PlayersTab({ g, refresh }: { g: Game; refresh: () => void }) {
         {cur ? <PlayerStage g={g} p={cur} year={year} progress={progress(cur)} onProfile={() => setProfile(cur.id)} /> : null}
       </DashBox>
 
-      <DashBox title="Trainingsziel" info="positionstraining" right={cur ? <span translate="no">{cur.fullName}</span> : undefined}>
-        {cur && (
-          <>
-            <div className="tr4-picks" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-              {rankedPositions(cur, positionSuitability).slice(0, 6).map(({ pos }) => {
-                const nat = pos === cur.naturalPosition;
-                const on = nat ? !cur.positionSkill?.train : cur.positionSkill?.train === pos;
-                const tier = skillTier(skillOf(cur, pos));
-                return (
-                  <button type="button" key={pos} className={`tr4-pick tr4-pick-row ${on ? 'on' : ''}`} disabled={!!cur.injury}
-                    onClick={() => setTarget(cur, nat ? '' : pos)} title={nat ? 'Mannschaftstraining auf der Stammposition' : `${POSITION_NAMES_DE[pos]} als Trainingsziel`}>
-                    <span className="tr4-pick-t"><b>{POSITION_NAMES_DE[pos]}</b><span>{nat ? 'Stammposition' : TIER_DE[tier]}</span></span>
-                    <Steps n={TIER_STEPS[tier]} of={4} className="tr4-k" />
-                  </button>
-                );
-              })}
-            </div>
-            <div className="tr4-focus">
-              <span className="tr4-sec">Schwerpunkt<InfoTip k="trainingSchwerpunkt" /></span>
-              <Select className="tr4-sel" value={cur.development.tF ?? ''} onChange={(v) => setFocus(cur, v)}>
-                <option value="">Kein Schwerpunkt</option>
-                {focusKeys(cur).map((k) => <option key={k} value={k}>{attrLabel(k)} ({Math.round(cur.attributes[k] ?? 0)})</option>)}
-              </Select>
-            </div>
-            <div className="tr4-note"><span>{`Training allein bringt die Vertrautheit bis ${TRAIN_CAP} („gut“), den Rest holt sich der Spieler mit Einsätzen.`}</span>{' '}
-              {training.length > 0 && <span>{training.length === 1 ? 'Ein Spieler lernt gerade eine Zusatzposition.' : `${training.length} Spieler lernen gerade eine Zusatzposition.`}</span>}</div>
-            <div className="tr4-btnrow">
-              <button type="button" className="b3 b3-xl" disabled={!cur.positionSkill?.train} onClick={() => setTarget(cur, '')}><Icon name="close" size={18} />Ziel beenden</button>
-              <button type="button" className="b3 b3-xl" disabled={!training.length} onClick={stopAll}>Alle Ziele beenden</button>
-            </div>
-          </>
-        )}
+      <DashBox title="Trainingsziel" right={cur ? <span translate="no">{cur.fullName}</span> : undefined} className="tz-box">
+        {cur && <TargetBox p={cur} trainingCount={training.length} onPos={(v) => setTarget(cur, v)} onFocus={(v) => setFocus(cur, v)} onStopAll={stopAll} />}
       </DashBox>
       {profile && g.players[profile] && <PlayerModal player={g.players[profile]} club={g.clubs[g.managedClubId]} squad={all} today={today} season={g.season} onClose={() => { setProfile(null); refresh(); }} />}
     </DashPage>

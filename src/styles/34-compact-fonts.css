@@ -1792,6 +1792,9 @@
 [data-fs] .tr4-emptyslot { font-size: 17.6px; }
 [data-fs] .tr4-youth .pk-title { font-size: 44px; }
 [data-fs] .tr4-ell { font-size: 17.6px; }
+[data-fs] .tz-cur { font-size: 17.6px; }
+[data-fs] .tz-chip b { font-size: 17.6px; }
+[data-fs] .tz-sk { font-size: 17.6px; }
 
 /* 28-training-staff.css */
 [data-fs] .ts-who b { font-size: 18px; }

@@ -265,5 +265,10 @@
  "fehlt": "falta",
  "unbesetzt": "vacante",
  "egal": "cualquiera",
- "alle": "todas"
+ "alle": "todas",
+"Position:": "Posición:",
+"Fähigkeit:": "Atributo:",
+"Stammposition – Mannschaftstraining nach dem Wochenplan.": "Posición habitual: entrenamiento de equipo según el plan semanal.",
+"Wähle einen Wert.": "Elige un atributo.",
+"Der gewählte Wert steigt deutlich schneller, alle übrigen zusammen um genau so viel langsamer.": "El atributo elegido sube mucho más rápido; todos los demás juntos, exactamente eso más despacio."
 }
