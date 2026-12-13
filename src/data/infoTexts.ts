@@ -1063,7 +1063,7 @@ export const INFO_TEXTS = {
   // ---------------------------------------------------------------- Stadion
   stadionBloecke: {
     title: 'Stadion-Blöcke',
-    text: 'Das Stadion besteht aus 14 Blöcken, die du einzeln umbauen kannst – Stehplätze, Sitzplätze, Überdachung, später Logen. Während eines Umbaus fehlen die Plätze.',
+    text: 'Das Stadion besteht aus vier Tribünen und vier Ecken, zusammen 14 Blöcke. Jeder Rang hat vier feste Größen, die Blöcke einer Tribüne sind immer gleich hoch. Platzart, Dach und Logen wählst du je Block. Während eines Umbaus fehlen die Plätze.',
     wiki: 'stadium-blocks',
   },
   stadionAusbau: {
@@ -1104,6 +1104,11 @@ export const INFO_TEXTS = {
   stadionBauweise: {
     title: 'Bauweise',
     text: 'Jeder Block sieht so aus, wie man zu seiner Zeit gebaut hat. Beim Umbau wählst du: wie der Bestand oder in der aktuellen Bauweise. Das ist nur Optik – ein Block im neuen Look passt aber nicht mehr zu den Nachbarn. Ein Wechsel der Bauweise kostet 25 DM je Platz (1975-Basis).',
+    wiki: 'stadium-blocks',
+  },
+  stadionPlatzangebot: {
+    title: 'Platzangebot',
+    text: 'Eng bringt 10 % mehr Plätze in dieselben Reihen, kostet aber Komfort. Großzügig nimmt 10 % der Plätze und hebt den Komfort. Die Wahl gilt für alle Ränge des Blocks.',
     wiki: 'stadium-blocks',
   },
   platzarten: {

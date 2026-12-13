@@ -62,6 +62,7 @@ import { migrateIndoorDates } from './indoorGame';
 import { syncIndoorMode } from './indoorMode';
 import { migrateGrounds } from './groundsGame';
 import { migrateSeating } from './seatingGame';
+import { migrateStadiumRules } from './stadiumGame';
 import { migrateLeaguePool } from './clubPool';
 import { migrateYouthInvest } from './youthInvest';
 import { migrateSponsorship } from './sponsorGame';
@@ -430,6 +431,7 @@ function prepareLoadedGameInner(g: Game): void {
   // Hallentermine nur in der Winterpause (Wunsch Pascal): künftige Termine in Pflichtspielzeit verlegen/absagen.
   try { migrateIndoorDates(g); } catch (err) { console.error('Hallentermine-Abgleich fehlgeschlagen:', err); }
   // Stadionumfeld (v11-Sammel-Update): Lage, Fläche, epochentypische Ausstattung nachrüsten.
+  try { migrateStadiumRules(g); } catch (err) { console.error('Stadion-Bauregeln-Nachrüstung fehlgeschlagen:', err); }
   try { migrateGrounds(g); } catch (err) { console.error('Umfeld-Nachrüstung fehlgeschlagen:', err); }
   try { migrateSeating(g); } catch (err) { console.error('Platzkategorien-Nachrüstung fehlgeschlagen:', err); }
   // Vereins-Pool (Amateurligen) + Historie 1963–1975 (game/clubPool.ts).

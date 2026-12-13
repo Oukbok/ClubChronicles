@@ -86,7 +86,7 @@ export function buildPlanFor(g: Game, targets: StadiumBlock[], extras: StadiumEx
   for (const t of live) { const k = stageKey(t.id); byStage.set(k, [...(byStage.get(k) ?? []), t]); }
   const stages = STAGE_ORDER.filter((k) => byStage.has(k)).map((k) => {
     const ts = byStage.get(k)!;
-    const p = groupPlanFor(g, ts);
+    const p = groupPlanFor(g, ts, { part: true });
     return { key: k, name: STAGE_NAME[k], ids: ts.map((t) => t.id), months: p.plan.months, loss: ts.reduce((s, t) => s + blockCapacity(blockOf(g, t.id) ?? t), 0), costBase: p.plan.costBase };
   });
   const blockBase = live.length ? grp!.plan.costBase : 0;

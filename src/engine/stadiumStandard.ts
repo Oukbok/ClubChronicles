@@ -20,6 +20,7 @@ import {
 } from './stadiumBlocks';
 import { clubTier } from './economy';
 import { boardComfort, extrasOf, sightComfort } from './stadiumExtras';
+import { spaceOf } from './stadiumRules';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -60,6 +61,8 @@ export function fanExpectation(year: number, tier = 1): number {
   return Math.round((standardCap(year - 14) * 0.76 - (tier >= 100 ? 4 : Math.max(0, tier - 1) * 5)) * 10) / 10;
 }
 const SEAT_SCORE: Record<SeatType, number> = { steh: 0.25, bank: 0.5, schale: 0.8, komfort: 1, business: 1 };
+/** Platzangebot: großzügig hebt die Sitzqualität leicht, eng senkt sie (engine/stadiumRules.ts). */
+const SPACE_SCORE = { tight: -0.1, normal: 0, wide: 0.1 } as const;
 
 export interface ComfortPart { key: 'seats' | 'roof' | 'amen' | 'board' | 'cond' | 'sight'; name: string; value: number; max: number; /** Teil des Umfelds (nicht des Stadions selbst). */ outside?: boolean }
 export interface StadiumComfort {
@@ -81,7 +84,7 @@ export interface StadiumComfort {
 function equipment(club: Club, year: number): { equip: number; parts: ComfortPart[] } {
   const blocks = club.stadium.blocks ?? [];
   let cap = 0, seat = 0;
-  for (const b of blocks) for (const t of b.tiers) { const c = tierCapacity(b.id, t); cap += c; seat += c * SEAT_SCORE[t.seat]; }
+  for (const b of blocks) for (const t of b.tiers) { const c = tierCapacity(b.id, t); cap += c; seat += c * clamp(SEAT_SCORE[t.seat] + SPACE_SCORE[spaceOf(t)], 0, 1); }
   const inf = club.infrastructure as unknown as Record<string, number> | undefined;
   const gm = club.grounds?.modules as unknown as Record<string, { level?: number }> | undefined;
   const amen = clamp(((inf?.catering ?? 1) / 5) * 0.5 + ((gm?.transit?.level ?? 0) / 4) * 0.2 + ((gm?.parking?.level ?? 0) / 4) * 0.15 + ((gm?.fanZone?.level ?? 0) / 2) * 0.15, 0, 1);
@@ -152,7 +155,7 @@ export const REBUILD_MIN = 8000;
 /** Blöcke eines neuen Stadions nach Vorgabe (Bauweise = aktuelles Jahr). */
 export function rebuildBlocks(spec: RebuildSpec, year: number): StadiumBlock[] {
   const seat: SeatType = seatAvailable('schale', year) && year >= 1985 ? 'schale' : 'bank';
-  const t = (s: SeatType, rows = 18): StadiumTier => ({ seat: s, rows });
+  const t = (s: SeatType, rows = 16): StadiumTier => ({ seat: s, rows });
   const standOn = (id: BlockId) => {
     const side = BLOCK_SIDE[id];
     if (spec.standing === 0 || side === 'main' || side === 'opposite') return false;

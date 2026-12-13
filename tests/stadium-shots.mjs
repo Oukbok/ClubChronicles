@@ -54,7 +54,11 @@ const spl0 = await page.locator('.spl').boundingBox();
 await blk('main_m').click({ force: true }); await page.waitForTimeout(300);
 await page.screenshot({ path: `${outDir}/${tag}_3_block.png` });
 const pop0 = await page.locator('.sv-pop').boundingBox();
-const add = page.locator('.sv-pop button[title="Rang aufstocken"]');
+const add = page.locator('.sv-pop .bc-sec-acts button:has-text("+ Rang")');
+// Bauregeln: ein weiterer Rang erst ab Größe 3 – obersten Rang zuerst auf Größe 3 bringen
+const size3 = () => page.locator('.sv-pop .bc-tier').first().locator('.bc-sizes button').nth(2).click();
+await size3(); await page.waitForTimeout(150);
+if (!(await add.isEnabled())) errors.push('„+ Rang“ bleibt gesperrt, obwohl der oberste Rang Größe 3 hat');
 if (await add.isVisible() && await add.isEnabled()) await add.click();
 const roof = page.locator('.sv-pop .bc-roofs button:has-text("volles Dach")');
 if (await roof.count()) await roof.first().click();
@@ -62,10 +66,16 @@ await page.waitForTimeout(200);
 // 2) Nordtribüne West: ganze Seite, Rang aufstocken
 await blk('north_w').click({ force: true }); await page.waitForTimeout(300);
 await page.locator('.sv-pop .bc-scope button').nth(1).click();
+await size3(); await page.waitForTimeout(150);
 if (await add.isVisible() && await add.isEnabled()) await add.click();
 await page.waitForTimeout(200);
-// 3) Kurve Südost: Dach
+// 3) Kurve Südost: Ecke niedrig/voll/offen (drei Zustände), dann Dach
 await blk('curve_se').click({ force: true }); await page.waitForTimeout(300);
+if ((await page.locator('.sv-pop .bc-corner button').count()) !== 3) errors.push('Ecke zeigt nicht die drei Zustände offen/niedrig/voll');
+await page.locator('.sv-pop .bc-corner button:has-text("Offen")').click(); await page.waitForTimeout(150);
+await page.screenshot({ path: `${outDir}/${tag}_4a_ecke_offen.png` });
+await page.locator('.sv-pop .bc-corner button:has-text("Voll")').click(); await page.waitForTimeout(150);
+await page.locator('.sv-pop .bc-space button:has-text("Großzügig")').click(); await page.waitForTimeout(150);
 const half = page.locator('.sv-pop .bc-roofs button:has-text("Teildach")');
 if (await half.count()) await half.first().click();
 await page.waitForTimeout(300);

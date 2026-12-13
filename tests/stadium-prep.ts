@@ -17,12 +17,12 @@ if (mode === 'modern') {
     const side = BLOCK_SIDE[b.id as keyof typeof BLOCK_SIDE];
     b.look = look[side];
     if (side !== 'curve') b.roof = side === 'south' ? 'partial' : 'full';
-    if (side === 'main' || side === 'opposite') b.tiers = [{ seat: 'schale', rows: 22 }, { seat: 'schale', rows: 16 }];
+    if (side === 'main' || side === 'opposite') b.tiers = [{ seat: 'schale', rows: 26 }, { seat: 'schale', rows: 16 }];
   }
   st.built = 1970;
 }
 // CURVE=small: hohe Geraden, flache Kurven (Verdeckung der Kurve durch die Nachbartribüne prüfen)
-if (process.env.CURVE === 'small') for (const b of st.blocks) b.tiers = /^(main|opp|north|south)/.test(b.id) ? [{ seat: 'schale', rows: 34 }, { seat: 'schale', rows: 28 }] : [{ seat: 'steh', rows: 10 }];
+if (process.env.CURVE === 'small') for (const b of st.blocks) b.tiers = /^(main|opp|north|south)/.test(b.id) ? [{ seat: 'schale', rows: 36 }, { seat: 'schale', rows: 26 }] : [{ seat: 'steh', rows: 8 }];
 // LAND=n: zugekaufte Grundstücke (sichtbar am Stadion- und Vereinsgelände)
 if (process.env.LAND && g.clubs[g.managedClubId].grounds) { const gr = g.clubs[g.managedClubId].grounds; gr.landBought = Number(process.env.LAND); gr.area += 2 * gr.landBought; }
 // FREI=vereinsheim,parking: diese Umfeld-Module entfernen (Bauen auf einem gekauften Grundstück prüfen, tests/grounds-shots.mjs)

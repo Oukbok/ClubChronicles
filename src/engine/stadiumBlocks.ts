@@ -13,8 +13,10 @@
 //   Nachfrage und eigenem Preis; Ticket-Faktor und Logen-Pauschale sind abgelöst.
 // Ab 1998 gilt im Europapokal: nur Sitzplätze.
 // Alle Preise in 1975-Basis (DM), gebucht × economyScale.
+// Bauregeln (vier Ausbaugrößen je Rang, Bau je Tribüne, Ecken, Platzangebot): engine/stadiumRules.ts.
 // =============================================================================
 import { BlockId, BlockSide, Club, RoofType, SeatType, StadiumBlock, StadiumTier } from '../types';
+import { SPACE_FACTOR, fitStructure, followsRules, spaceOf, tierErrors } from './stadiumRules';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -75,7 +77,7 @@ export const videoWall = (year: number) => year >= 1994;
 export const allSeaterEuro = (year: number) => year >= 1998;
 
 export function tierCapacity(id: BlockId, t: StadiumTier): number {
-  return Math.round((SEATS_PER_ROW * LENGTH(id) * t.rows * DENSITY[t.seat]) / 50) * 50;
+  return Math.round((SEATS_PER_ROW * LENGTH(id) * t.rows * DENSITY[t.seat] * SPACE_FACTOR[spaceOf(t)]) / 50) * 50;
 }
 export function blockCapacity(b: StadiumBlock): number {
   return b.tiers.reduce((s, t) => s + tierCapacity(b.id, t), 0);
@@ -133,15 +135,8 @@ type Legacy = Omit<StadiumBlock, 'id'> & { id: string };
 const LEGACY_IDS = ['main', 'opposite', 'north', 'south'];
 export const isLegacyBlocks = (blocks: { id: string }[] | undefined) => !!blocks?.some((b) => LEGACY_IDS.includes(b.id));
 
-/** Reihen aller Blöcke so skalieren, dass die Kapazität ungefähr `target` ergibt. */
-function fitRows(blocks: StadiumBlock[], target: number): void {
-  for (let i = 0; i < 8; i++) {
-    const cap = blocksCapacity(blocks);
-    if (!cap || Math.abs(cap - target) / target < 0.015) break;
-    const f = target / cap;
-    for (const b of blocks) for (const tr of b.tiers) tr.rows = clamp(Math.round(tr.rows * f), 3, 36);
-  }
-}
+/** Platzart für einen neuen Rang: wie der oberste Rang des Blocks. */
+const topSeat = (b: StadiumBlock): SeatType => b.tiers[b.tiers.length - 1]?.seat ?? 'steh';
 
 /** Vier alte Seiten-Blöcke → 14 Blöcke (Kurven übernehmen die Hintertor-Tribüne). */
 export function splitLegacyBlocks(old: Legacy[]): StadiumBlock[] {
@@ -185,8 +180,9 @@ export function convertLegacyBlocks(club: Club): boolean {
   const oldCap = legacyCapacity(old);
   const factor = st.priceBase ? priceMixLegacy(old) / st.priceBase : 1;
   const blocks = splitLegacyBlocks(old);
-  fitRows(blocks, oldCap);
+  fitStructure(blocks, oldCap, topSeat);
   st.blocks = blocks;
+  st.rules = 2;
   st.capacity = blocksCapacity(blocks);
   st.vipBoxes = blocks.reduce((s, b) => s + b.lounges, 0);
   st.priceBase = priceMix(blocks) / (factor || 1);
@@ -225,20 +221,32 @@ export function migrateBlocks(club: Club, year: number): StadiumBlock[] {
     { id: 'south', tiers: L >= 5 ? [t(modern ? 'schale' : 'steh'), t(modern ? 'schale' : 'steh', 14)] : [t(modern ? 'schale' : 'steh')], roof: roofOther, vip: false, lounges: 0 },
   ];
   const blocks = splitLegacyBlocks(legacy);
-  growToCapacity(blocks, club.stadium.capacity, (b) => b.tiers[b.tiers.length - 1].seat);
+  growToCapacity(blocks, club.stadium.capacity, topSeat);
   return blocks;
 }
 
-/** Reihen anpassen; reichen 36 Reihen nicht, kommt seitenweise ein weiterer Rang dazu (Platzart aus `seatFor`). */
+/** Ausbaugrößen je Tribüne und Ecken so wählen, dass die Kapazität ungefähr `target` ergibt (neue Ränge: Platzart aus `seatFor`; engine/stadiumRules.ts). */
 export function growToCapacity(blocks: StadiumBlock[], target: number, seatFor: (b: StadiumBlock) => SeatType): void {
-  fitRows(blocks, target);
-  const sides: BlockSide[] = ['main', 'opposite', 'north', 'south', 'curve'];
-  for (let k = 0; k < 10 && blocksCapacity(blocks) < target * 0.97; k++) {
-    const side = sides.map((sd) => ({ sd, n: blocks.find((b) => BLOCK_SIDE[b.id] === sd)!.tiers.length })).sort((a, b) => a.n - b.n)[0];
-    if (side.n >= 3) break;
-    for (const b of blocks) if (BLOCK_SIDE[b.id] === side.sd) b.tiers.push({ seat: seatFor(b), rows: 14 });
-    fitRows(blocks, target);
+  fitStructure(blocks, target, seatFor);
+}
+
+/**
+ * Alte Spielstände (freie Reihen 3–36, ungleich hohe Blöcke): Stadion auf die Bauregeln umstellen.
+ * Kapazität bleibt ungefähr gleich, Platzarten, Dächer, Logen und der Ticketfaktor bleiben. Idempotent;
+ * wartet, solange ein Umbau läuft.
+ */
+export function convertToRules(club: Club): boolean {
+  const st = club.stadium;
+  if (!st.blocks?.length || st.rules === 2 || st.blockProject || isLegacyBlocks(st.blocks)) return false;
+  if (!followsRules(st.blocks)) {
+    const factor = st.priceBase ? priceMix(st.blocks) / st.priceBase : 1;
+    fitStructure(st.blocks, blocksCapacity(st.blocks), topSeat);
+    st.capacity = blocksCapacity(st.blocks);
+    st.vipBoxes = st.blocks.reduce((s, b) => s + b.lounges, 0);
+    if (st.priceBase) st.priceBase = priceMix(st.blocks) / (factor || 1);
   }
+  st.rules = 2;
+  return true;
 }
 
 // -----------------------------------------------------------------------------
@@ -262,11 +270,9 @@ export function planBlock(cur: StadiumBlock, target: StadiumBlock, year: number,
   age?: { built?: number; lookChanged?: boolean; maxLounges?: number }): BlockPlan {
   const errors: string[] = [], notes: string[] = [];
   let cost = 0, demolish = 0, converted = 0, addedStanding = 0;
-  if (!target.tiers.length) errors.push('Ein Block braucht mindestens einen Rang.');
-  if (target.tiers.length > 3) errors.push('Höchstens drei Ränge.');
+  errors.push(...tierErrors(target));
   target.tiers.forEach((t, i) => {
     if (!seatAvailable(t.seat, year) && cur.tiers[i]?.seat !== t.seat) errors.push(`${SEAT_NAME[t.seat]} gibt es ${t.seat === 'bank' ? 'nicht mehr' : 'noch nicht'}.`);
-    if (t.rows < 3 || t.rows > 36) errors.push('Ein Rang hat 3 bis 36 Reihen.');
     const old = cur.tiers[i];
     const cap = tierCapacity(target.id, t);
     const rare = t.seat === 'schale' && year < 1985 ? 1.4 : 1;
@@ -279,6 +285,8 @@ export function planBlock(cur: StadiumBlock, target: StadiumBlock, year: number,
     }
     if (t.rows > old.rows) cost += (t.rows - old.rows) / t.rows * cap * SEAT_COST[t.seat] * rare;
     if (t.rows < old.rows) demolish += Math.max(0, oldCap - cap);
+    // Anderes Platzangebot bei gleicher Platzart: Reihen neu bestuhlen.
+    if (old.seat === t.seat && spaceOf(old) !== spaceOf(t)) cost += cap * SEAT_COST[t.seat] * rare * 0.25;
   });
   for (let i = target.tiers.length; i < cur.tiers.length; i++) demolish += tierCapacity(cur.id, cur.tiers[i]);
   cost += demolish * 15;
@@ -300,7 +308,7 @@ export function planBlock(cur: StadiumBlock, target: StadiumBlock, year: number,
   if (target.lounges > maxL && target.lounges > cur.lounges) errors.push(`Höchstens ${maxL} Logen in diesem Block.`);
   if (target.vip && !cur.vip && !vipAllowed(target.id)) errors.push('In den Kurven gibt es keinen VIP-Bereich.');
   if (target.scoreboard && !cur.scoreboard && !scoreboardAllowed(target.id)) errors.push('Anzeigetafeln stehen hinter dem Tor oder in den Kurven.');
-  if (target.lounges > 0 && target.tiers.length < 2 && target.roof !== 'full') errors.push('Logen brauchen einen zweiten Rang oder ein volles Dach.');
+  if (target.lounges > 0 && target.tiers.length > 0 && target.tiers.length < 2 && target.roof !== 'full') errors.push('Logen brauchen einen zweiten Rang oder ein volles Dach.');
   if (target.scoreboard && !cur.scoreboard) cost += videoWall(year) ? 250000 : 20000;
   if (totalCapacity - oldCap + newCap > MAX_CAPACITY) errors.push(`Mehr als ${MAX_CAPACITY.toLocaleString('de-DE')} Plätze genehmigt die Stadt nicht.`);
 

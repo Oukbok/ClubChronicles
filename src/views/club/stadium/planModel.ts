@@ -101,7 +101,7 @@ export function summarize(g: Game, blocks: StadiumBlock[], plan: PlanMap, fin: P
   const curX = extrasOf(club, year);
   const xAfter = extras ?? curX;
   const bp = buildPlanFor(g, targets, extras, mode);
-  const rows = targets.map((t) => { const one = groupPlanFor(g, [t]); return { t, add: one.plan.addCapacity, cost: one.cost, months: one.plan.months, bad: !one.plan.ok }; });
+  const rows = targets.map((t) => { const one = groupPlanFor(g, [t], { part: true }); return { t, add: one.plan.addCapacity, cost: one.cost, months: one.plan.months, bad: !one.plan.ok }; });
   const capsOf = (bl: StadiumBlock[]) => blockCaps(bl).caps as Required<SeatNums>;
   const withSt = (bl: StadiumBlock[], x: StadiumExtras) => ({ ...club, stadium: { ...st, blocks: bl, capacity: blocksCapacity(bl), extras: x } } as Club);
   const cB = stadiumComfort(withSt(blocks, curX), year), cA = stadiumComfort(withSt(planned, xAfter), year);

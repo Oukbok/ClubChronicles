@@ -861,6 +861,8 @@ export interface Stadium {
   seating?: StadiumSeating;
   /** Baujahr der Bausubstanz (eigener Verein): bestimmt die Komfort-Obergrenze, neu gesetzt nur durch einen Neubau. */
   built?: number;
+  /** Stand der Bauregeln der Blöcke (2 = vier Ausbaugrößen je Rang, Bau je Tribüne; engine/stadiumRules.ts). */
+  rules?: number;
   /** Jahr des letzten Hinweises „Stadion veraltet“. */
   agedNote?: number;
   /** Ausstattung: Anzeigetafel, Banden, Laufbahn (eigener Verein; fehlt = abgeleitet, engine/stadiumExtras.ts). */
@@ -946,8 +948,10 @@ export type BlockSide = 'main' | 'opposite' | 'north' | 'south' | 'curve';
 /** Ein Rang (Unter-, Mittel-, Oberrang) eines Blocks. */
 export interface StadiumTier {
   seat: SeatType;
-  /** Reihen (Tiefe des Rangs, 3–36). */
+  /** Reihen (Tiefe des Rangs): eine der vier Ausbaugrößen 8/16/26/36 (engine/stadiumRules.ts; alte Spielstände 3–36 bis zur Umstellung). */
   rows: number;
+  /** Platzangebot: eng (+10 % Plätze) oder großzügig (−10 %, mehr Komfort); fehlt = normal. */
+  space?: 'tight' | 'wide';
 }
 
 /** Ein Tribünenblock (Haupttribüne, Gegengerade, Kurven). */
