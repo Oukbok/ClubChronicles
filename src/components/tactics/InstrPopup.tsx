@@ -25,7 +25,7 @@ import { TacticSymbol } from './TacticSymbol';
 function previewDots(t: Tactics, year: number, k: InstrKey): Dot[] {
   const f = getFormation(t.formation);
   if (INSTR_BY_KEY[k].section === 'gegen' || k === 'effort') {
-    return againstSpots(t, year, f.slots).map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'against', pos: s.position }));
+    return againstSpots(t, year, f.slots).map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'with', pos: s.position }));
   }
   const st = instructionState(t, year);
   const spread = 1 + (st.width.i - 2) * 0.06, push = [5, 4, 0, -5, -9][st.style.i] ?? 0;
