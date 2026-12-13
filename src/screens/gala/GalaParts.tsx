@@ -14,14 +14,17 @@ import PosBadge from '../../components/PosBadge';
 import { NatFlag } from '../../components/competition/CountryFlag';
 import { awardPerson } from '../../views/stats/awards/AwardParts';
 import { CrystalStarTrophy } from '../../components/awards/CrystalStarTrophy';
+import { Trophy3D } from '../../components/trophy3d/Trophy3D';
 import { POS_NAME } from '../../game/press/context';
 import { juryPoints } from './galaSteps';
 
 import { decSep } from '../../i18n';
 export const fmtNote = (v: number) => v.toFixed(2).replace('.', decSep());
 
-/** Der Kristallstern: Foto mit gezeichnetem Rückfall (components/awards/CrystalStarTrophy.tsx). */
-export function GoldenBallTrophy({ size = 180 }: { size?: number }) {
+/** Der Kristallstern: Foto mit gezeichnetem Rückfall (components/awards/CrystalStarTrophy.tsx);
+ *  `live` = drehbar in 3D (Bühne der Gala, trophy3d/), Foto bis zum Laden und ohne WebGL. */
+export function GoldenBallTrophy({ size = 180, live = false, year = 2007 }: { size?: number; live?: boolean; year?: number }) {
+  if (live) return <Trophy3D className="gl-t3d" design="stern" year={year} fallback={<CrystalStarTrophy size={size} />} />;
   return <CrystalStarTrophy size={size} />;
 }
 
