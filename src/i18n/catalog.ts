@@ -7,5 +7,6 @@ export async function loadDicts(l: Lang): Promise<Dict[]> {
   if (l === 'es') return (await import('./locales/es')).default;
   if (l === 'fr') return (await import('./locales/fr')).default;
   if (l === 'pt') return (await import('./locales/pt')).default;
+  if (l === 'it') return (await import('./locales/it')).default;
   return [];
 }

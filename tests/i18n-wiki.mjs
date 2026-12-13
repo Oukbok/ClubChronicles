@@ -1,5 +1,6 @@
 // Wiki auf Englisch: jeden Artikel öffnen und deutsch wirkende Absätze sammeln.
 //   node tests/i18n-wiki.mjs   (vorher npm run build) → test-output/i18n/wiki-missing.json
+//   I18N_LANG=es|fr|pt|it: andere Zielsprache (Datei wiki-missing-<sprache>.json)
 import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
@@ -7,6 +8,7 @@ import { chromium } from 'playwright';
 import { startNewGame } from './newgame-flow.mjs';
 
 const outDir = 'test-output/i18n';
+const LANG = process.env.I18N_LANG ?? 'en';
 
 await mkdir(outDir, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.webp': 'image/webp' };
@@ -38,7 +40,7 @@ if (process.env.SAVE) {
   await startNewGame(page);
   await page.waitForTimeout(800);
 }
-await page.evaluate(async () => { await window.__setLang?.('en'); });
+await page.evaluate(async (l) => { await window.__setLang?.(l); }, LANG);
 
 const GERMAN = /[äöüßÄÖÜ]|\b(und|der|die|das|nicht|mit|für|ein|eine|ist|von|auf|noch|keine?|Spieler|Verein|Saison|Spiel|wird|werden|nach|über|unter|seit)\b/;
 await page.locator('.hd-gear').click();
@@ -58,7 +60,7 @@ for (;;) {
   await next.click();
 }
 await page.screenshot({ path: `${outDir}/wiki-last.png` });
-await writeFile(`${outDir}/wiki-missing.json`, JSON.stringify(missing, null, 1));
+await writeFile(`${outDir}/wiki-missing${LANG === 'en' ? '' : '-' + LANG}.json`, JSON.stringify(missing, null, 1));
 console.log(`Artikel: ${count}, deutsch wirkende Absätze: ${missing.length}`);
 if (errors.length) console.log(errors.join('\n')); else console.log('Keine JS-Fehler.');
 await browser.close();
