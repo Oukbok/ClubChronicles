@@ -13,7 +13,7 @@ import { LEGENDS_J } from './list10';
 import { starsOf, type LegendDef } from './types';
 import { BUILTIN_CAREERS } from './careers';
 import { parseCareer } from './career';
-import { SQUAD_LEGENDS, SQUAD_PATCH } from './squads';
+import { SQUAD_LEGENDS, SQUAD_PATCH, withBundesliga } from './squads';
 import { patchDef } from './squads/format';
 
 export * from './types';
@@ -24,7 +24,9 @@ export const BUILTIN_LEGENDS: LegendDef[] = [...LEGENDS_A, ...LEGENDS_B, ...LEGE
   .map((d) => (BUILTIN_CAREERS[d.id] && !d.career ? { ...d, career: parseCareer(BUILTIN_CAREERS[d.id]) } : d))
   // Echte Kader ab 2022: bestehende Starspieler ergänzen, neue Kaderspieler anhängen (squads/).
   .map((d) => (SQUAD_PATCH[d.id] ? patchDef(d, SQUAD_PATCH[d.id]) : d))
-  .concat(SQUAD_LEGENDS);
+  .concat(SQUAD_LEGENDS)
+  // Bundesliga 2025/26 und 2026/27: Abgleich mit den echten Kadern (Vertrag, Gehalt, Stärke, Stärken) gilt zuletzt.
+  .map(withBundesliga);
 
 /**
  * Die im laufenden Spiel gültige Liste (wird beim Anwenden eines Datensatzes ersetzt). Bis dahin teilt sie

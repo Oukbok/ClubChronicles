@@ -6,7 +6,7 @@ import { SQUAD_HIST_LINES } from './hist';
 import { SQUAD_HIST_PATCH_LINES } from './histPatch';
 import { SQUAD_EUROPE_LINES } from './europe';
 import { SQUAD_EU_PATCH_LINES } from './europePatch';
-import type { LegendDef } from '../types';
+import { fitPotentialToStars, legendGamePot, type LegendDef } from '../types';
 import { SQUAD_PATCH_LINES } from './patch';
 import { SQUAD_GERMANY_1 } from './germany-1';
 import { SQUAD_GERMANY_2 } from './germany-2';
@@ -51,8 +51,10 @@ import { SQUAD_WORLD_4 } from './world-4';
 import { SQUAD_WORLD_5 } from './world-5';
 import { SQUAD_WORLD_6 } from './world-6';
 import { SQUAD_WORLD_7 } from './world-7';
+import { SQUAD_BUNDESLIGA } from './bundesliga';
+import { SQUAD_BL_PATCH_LINES } from './bundesligaPatch';
 
-const FILES: string[][] = [SQUAD_GERMANY_1, SQUAD_GERMANY_2, SQUAD_SPAIN_1, SQUAD_SPAIN_2, SQUAD_SPAIN_3, SQUAD_ITALY_1, SQUAD_ITALY_2, SQUAD_FRANCE_1, SQUAD_FRANCE_2, SQUAD_ENGLAND_1, SQUAD_ENGLAND_2, SQUAD_NETHERLANDS, SQUAD_PORTUGAL, SQUAD_BELGIUM, SQUAD_TURKEY, SQUAD_SCOTLAND, SQUAD_AUSTRIA, SQUAD_SWITZERLAND, SQUAD_GREECE, SQUAD_DENMARK, SQUAD_SWEDEN, SQUAD_NORWAY, SQUAD_POLAND, SQUAD_CZECHIA, SQUAD_CROATIA, SQUAD_SERBIA, SQUAD_UKRAINE, SQUAD_ROMANIA, SQUAD_HUNGARY, SQUAD_RUSSIA, SQUAD_BRAZIL_1, SQUAD_BRAZIL_2, SQUAD_ARGENTINA_1, SQUAD_ARGENTINA_2, SQUAD_USA, SQUAD_SAUDI_ARABIA, SQUAD_WORLD_1, SQUAD_WORLD_2, SQUAD_WORLD_3, SQUAD_WORLD_4, SQUAD_WORLD_5, SQUAD_WORLD_6, SQUAD_WORLD_7];
+const FILES: string[][] = [SQUAD_GERMANY_1, SQUAD_GERMANY_2, SQUAD_SPAIN_1, SQUAD_SPAIN_2, SQUAD_SPAIN_3, SQUAD_ITALY_1, SQUAD_ITALY_2, SQUAD_FRANCE_1, SQUAD_FRANCE_2, SQUAD_ENGLAND_1, SQUAD_ENGLAND_2, SQUAD_NETHERLANDS, SQUAD_PORTUGAL, SQUAD_BELGIUM, SQUAD_TURKEY, SQUAD_SCOTLAND, SQUAD_AUSTRIA, SQUAD_SWITZERLAND, SQUAD_GREECE, SQUAD_DENMARK, SQUAD_SWEDEN, SQUAD_NORWAY, SQUAD_POLAND, SQUAD_CZECHIA, SQUAD_CROATIA, SQUAD_SERBIA, SQUAD_UKRAINE, SQUAD_ROMANIA, SQUAD_HUNGARY, SQUAD_RUSSIA, SQUAD_BRAZIL_1, SQUAD_BRAZIL_2, SQUAD_ARGENTINA_1, SQUAD_ARGENTINA_2, SQUAD_USA, SQUAD_SAUDI_ARABIA, SQUAD_WORLD_1, SQUAD_WORLD_2, SQUAD_WORLD_3, SQUAD_WORLD_4, SQUAD_WORLD_5, SQUAD_WORLD_6, SQUAD_WORLD_7, SQUAD_BUNDESLIGA];
 
 /** Stärke je Saison 1975–2021 für Kaderspieler, die schon ab 2022 im Datensatz stehen (echte Kader der Top-100-Vereine). */
 const HIST_RATINGS: Record<string, string> = Object.fromEntries(SQUAD_HIST_PATCH_LINES.map((l) => [l.slice(0, l.indexOf(';')), l.slice(l.indexOf(';') + 1)]));
@@ -75,3 +77,25 @@ export const SQUAD_LEGENDS: LegendDef[] = FILES.flat().map(squadDef).map(withHis
 
 /** Ergänzungen bestehender Starspieler: Kennung → Zeile. */
 export const SQUAD_PATCH: Record<string, string> = Object.fromEntries(SQUAD_PATCH_LINES.map((l) => [l.slice(0, l.indexOf(';')), l]));
+
+/**
+ * Bundesliga 2025/26 und 2026/27 (Wunsch Pascal 12/2026): Abgleich mit den echten Kadern, gilt zuletzt für alle Spieler –
+ * Stärke der geänderten Jahre, Laufbahn mit Vertragsende und Gehalt, Stärken und Schwächen, bei jungen Spielern Sterne (bundesligaPatch.ts).
+ */
+const BL_PATCH: Record<string, string> = Object.fromEntries(SQUAD_BL_PATCH_LINES.map((l) => [l.slice(0, l.indexOf(';')), l]));
+export function withBundesliga(d: LegendDef): LegendDef {
+  const l = BL_PATCH[d.id];
+  if (!l) return d;
+  const [, ratings, career, strong, weak, stars] = l.split(';');
+  const r = parseRatings(ratings);
+  const w = (s: string | undefined) => (s ?? '').split(/\s+/).filter(Boolean);
+  const out: LegendDef = { ...d };
+  if (r) out.ratings = { ...(d.ratings ?? {}), ...r };
+  if (career?.trim()) out.career = parseCareer(career);
+  if (w(strong).length || w(weak).length) { out.strengths = w(strong); out.weaknesses = w(weak); }
+  // Junge Spieler (Feld „Sterne:Ziel“): Luft nach oben, Potenzial nie unter das Ziel der Spielskala.
+  const [st, goal] = (stars ?? '').split(':').map(Number);
+  if (st > 0) { out.stars = Math.max(st, d.stars ?? 0); fitPotentialToStars(out); }
+  if (goal > 0) out.gamePot = Math.max(legendGamePot(out), goal);
+  return out;
+}
