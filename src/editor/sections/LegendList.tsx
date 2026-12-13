@@ -21,7 +21,7 @@ import { ClubLabel } from '../ClubPicker';
 import { SortTh, useSort } from '../TableEditor';
 import { clubRef } from '../clubRef';
 import { BulkBar, useMarks, type BulkField } from '../BulkBar';
-import { clubAtStart, legendCountry, LegendFace, LegendFlag, starNum } from './legendBits';
+import { clubAtStart, legendCountry, LegendFace, LegendFlag, shownNick, starNum } from './legendBits';
 
 import { decSep } from '../../i18n';
 /** Zeilenhöhe vor der ersten Messung (records.css `.ed-rows td` 44 px) und Puffer über/unter dem Ausschnitt. */
@@ -96,7 +96,7 @@ export function LegendList({ ds, rows, rev, kind, sel, onSelect, startYear, filt
     // Schlüssel einmal je Zeile (nicht je Vergleich), dann stabil sortieren.
     const key = (l: LegendDef): number | string => {
       const k = sort.key;
-      if (k === 'name') return norm(l.nickname?.trim() || `${l.lastName} ${l.firstName}`);
+      if (k === 'name') return norm(shownNick(l) || `${l.lastName} ${l.firstName}`);
       if (k === 'country') return norm(legendCountry(l.country));
       if (k === 'stars') return l.stars == null || (l.stars as unknown) === '' ? '' : starNum(l.stars);
       if (k === 'club') return norm(clubName(l));
@@ -187,7 +187,7 @@ export function LegendList({ ds, rows, rev, kind, sel, onSelect, startYear, filt
               return (
                 <tr key={`${l.id}-${i}`} data-rowid={l.id} data-squad={l.squad ? 1 : undefined} data-stars={l.stars ?? ''} className={`${i === sel ? 'sel' : ''} ${marks.has(l.id) ? 'marked' : ''}`} onClick={() => onSelect(i)}>
                   <td className="ed-mk" onClick={(e) => { e.stopPropagation(); mark(l.id, e.shiftKey); }}><button type="button" className={`chk ${marks.has(l.id) ? 'on' : ''}`} aria-label="markieren" data-act="mark" /></td>
-                  <td><span className="ed-nm"><LegendFace ds={ds} l={l} size={30} /><span className="ed-nm-t">{l.nickname?.trim() || `${l.firstName} ${l.lastName}`}{l.nickname?.trim() && <span className="ed-nm-civil">{l.firstName} {l.lastName}</span>}</span></span></td>
+                  <td><span className="ed-nm"><LegendFace ds={ds} l={l} size={30} /><span className="ed-nm-t">{shownNick(l) || `${l.firstName} ${l.lastName}`}{shownNick(l) && <span className="ed-nm-civil">{l.firstName} {l.lastName}</span>}</span></span></td>
                   <td><PosTag pos={l.pos} compact /></td>
                   <td title={legendCountry(l.country)}><span className="ed-land"><LegendFlag code={l.country} /><span className="ed-land-n">{legendCountry(l.country)}</span><span className="ed-land-c">{l.country}</span></span></td>
                   <td className="num">{l.birth?.slice(0, 4)}</td>

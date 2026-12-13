@@ -598,7 +598,7 @@ Viele **Brasilianer** spielen nicht unter ihrem bürgerlichen Namen, sondern unt
 
 Der Spitzname **ersetzt den Namen** überall: in Tabellen, Aufstellung, Liveticker, Presse und Nachrichten. Das **Spielerprofil** zeigt neben dem Spitznamen den **bürgerlichen Namen**; die Suche findet den Spieler unter beiden. Söhne von Vereinslegenden tragen den Familiennamen, nicht den Spitznamen des Vaters. Spieler älterer Spielstände behalten ihren Namen.
 
-Im **Datensatz-Editor** hat jeder Starspieler und Kaderspieler das Feld **Spitzname** (Karteikarte › Person, in der Datei \`nickname\`): leer = Vor- und Nachname.
+Auch **Star- und Kaderspieler** (echte Kader) aus diesen Ländern tragen Spitznamen im üblichen Anteil. Im **Datensatz-Editor** hat jeder von ihnen das Feld **Spitzname** (Karteikarte › Person, in der Datei \`nickname\`): eigener Spitzname, leer = automatisch wie bei erzeugten Spielern, „-“ = keiner.
 
 ## Gesichter
 Jedes Gesicht wird fest aus der Spieler-ID bestimmt: derselbe Spieler sieht immer gleich aus. Liegt ein **Porträtfoto** passend zur Herkunftsgruppe und zum Jahrzehnt seiner aktiven Zeit vor, zeigt das Spiel das Foto (mit Trikot in Vereinsfarben, wo eine Trikotmaske vorliegt) und lässt den Spieler über die Altersstufen 18/25/32/38 altern. Sonst erscheint das gezeichnete Gesicht – der Hautton passt dabei zur Herkunft. Trainer, Berater und Manager nutzen eigene Porträts der jeweiligen Zeit.
