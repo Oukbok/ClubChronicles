@@ -106,7 +106,7 @@ Künftige Spielerlisten nach `views/transfers/MarketTable.tsx` (Bausteine `compo
 - Klickgeräusch: `ui/clickSound.ts` (globaler pointerdown-Hörer auf Klickbares, Web Audio, Datei `images/sound/click.wav`; Einstellung `soundEnabled` + `clickVolume`, Regler mit Probeklick in `SettingsScreen.tsx`; `installClickSound()` in App.tsx).
 - Kontostand in der Kopfleiste (Wunsch Pascal): feste Breite `.hd-balance-val` (18-header.css) bis „-999.999.999 Lire“, ab 1 Mrd. in der Heimatwährung „… Mrd.“ über `fmtBalance` (ui/format.ts).
 - Weiter-Knopf `shell/HeaderBar.tsx`: offene Entscheidung sperrt „Weiter“. Details → `docs/systems/workflow.md`.
-- Vor dem Commit: `npm run check` (0 Fehler) und `npm run build`; bei UI-Änderungen zusätzlich `npm run test:ui`, bei neuen/geänderten Fenstern `npm run test:popups`.
+- Vor dem Commit: `npm run check` (0 Fehler) und `npm run build`; bei UI-Änderungen zusätzlich `npm run test:ui`, bei neuen/geänderten Fenstern `npm run test:popups`. Push-Hook `.githooks/pre-push` (aktiv nach `npm ci`) bricht den Push bei Konfliktmarken oder Typfehlern ab.
 - **Spielstandformat ändern** (Pflicht): neue Felder nur optional, jede Umstellung als idempotente `migrate…` in `game/loadMigrations.ts`; danach `npm run test:savecompat` + `npm run test:season`. Details → `docs/systems/workflow.md`.
 - **Fenster haben feste Größe** (kein `height: auto`, Inhalt scrollt intern); prüfen mit `npm run test:popups`. Details → `docs/systems/workflow.md`.
 - **Fensterkette** (`shell/usePopupQueue.ts`): immer nur ein Pausen-Fenster; Durchgang `npm run test:walk`. Details → `docs/systems/workflow.md`.

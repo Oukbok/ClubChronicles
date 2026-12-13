@@ -1,0 +1,4 @@
+#!/bin/sh
+# Prüfung vor jedem Push (aktiviert über "prepare" in package.json → scripts/install-hooks.mjs).
+# Überspringen im Notfall: git push --no-verify
+exec node scripts/pre-push.mjs
