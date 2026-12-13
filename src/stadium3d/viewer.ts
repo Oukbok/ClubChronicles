@@ -13,6 +13,7 @@ import {
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { StadiumInput, StadiumModel, buildStadium } from './build';
 import { Dim, PITCH_X, PITCH_Y } from './layout';
@@ -74,8 +75,9 @@ export interface Marks {
 }
 export interface ViewerOptions {
   year?: number;
-  /** false = ohne Nachbearbeitung (Schatten in Ecken und Fugen). */
-  ao?: boolean;
+  /** Grafikstufe. `high` (Desktop mit Grafikkarte): einzelne Sitze, rundere Zuschauer, schärfere Oberflächen, weiche Schatten in
+   *  Ecken und Fugen, Lichtschein am Abend. `low`: Rückfall für schwache Rechner. Fehlt: nach Grafikkarte und Einstellung. */
+  quality?: 'high' | 'low';
   onFrame?: () => void;
   onPick?: (t: Target | null, at: { clientX: number; clientY: number }) => void;
   onHover?: (t: Target | null) => void;
@@ -103,6 +105,11 @@ export class StadiumViewer {
   /** Nachbearbeitung: Schatten in Ecken und Fugen (Umgebungsverdeckung). Beim Drehen aus, im Stand an. */
   private composer: EffectComposer | null = null;
   private idle = 0;
+  private bloom: UnrealBloomPass | null = null;
+  readonly high: boolean;
+  /** Die Nachbearbeitung ist beim Drehen zu langsam (schwache Grafikkarte): dann erst im Stand. */
+  private slow = false;
+  private last = 0; private lag = 0;
   /** Flutlicht der Abendansicht: vier Strahler aus den Ecken auf das Feld. */
   private floods: SpotLight[] = [];
   private night = false;
@@ -129,7 +136,9 @@ export class StadiumViewer {
     // Farbtreue Tonwertkurve: Vereinsfarben bleiben, helle Dächer brennen nicht aus
     this.renderer.toneMapping = NeutralToneMapping;
     this.renderer.toneMappingExposure = 0.98;
-    this.surfaces = new Surfaces(this.renderer.capabilities.getMaxAnisotropy());
+    this.high = (this.opts.quality ?? this.autoQuality()) === 'high';
+    this.canvas.dataset.quality = this.high ? 'high' : 'low';
+    this.surfaces = new Surfaces(this.renderer.capabilities.getMaxAnisotropy(), this.high ? 2 : 1, this.high ? ['seat', 'seatComfort', 'seatBusiness'] : []);
     this.skies = { day: skyTexture(false), night: skyTexture(true) };
     this.scene.background = this.skies.day;
     this.scene.fog = this.fog;
@@ -147,7 +156,7 @@ export class StadiumViewer {
     this.ground.position.y = -0.05;
     this.ground.receiveShadow = true;
     this.scene.add(this.ground);
-    if (this.opts.ao ?? this.autoAo()) this.initPost();
+    if (this.high) this.initPost();
     this.bind();
   }
 
@@ -179,7 +188,7 @@ export class StadiumViewer {
   set(input: StadiumInput) {
     if (this.model) { this.scene.remove(this.model.group); this.model.dispose(); }
     const trackChanged = !this.field || this.model?.dim.track !== !!input.track;
-    this.model = buildStadium(input);
+    this.model = buildStadium({ ...input, detail: this.high ? 'high' : 'low' });
     this.surfaces.apply(this.model.mats);
     this.scene.add(this.model.group);
     for (const m of this.variants.values()) m.dispose();
@@ -228,6 +237,9 @@ export class StadiumViewer {
     this.scene.environmentIntensity = L.env;
     this.hemi.intensity = L.hemi; this.ambient.intensity = L.ambient;
     this.sun.intensity = L.sun; this.sun.color.set(n ? LIGHT.moon : LIGHT.sun);
+    if (this.bloom) this.bloom.enabled = n;
+    // am Abend leuchten Lampen, Tafeln und Banden kräftiger (hohe Stufe: mit Lichtschein)
+    if (this.model) for (const [k, v] of Object.entries(this.model.pal.glow) as [Mat, number][]) this.model.mats[k].emissiveIntensity = v * (n && this.high ? (k === 'lamp' ? 9 : 2.6) : 1);
     for (const f of this.floods) { this.scene.remove(f, f.target); f.dispose(); }
     this.floods = [];
     if (!n || !this.model) return;
@@ -258,8 +270,11 @@ export class StadiumViewer {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   }
-  /** Nachbearbeitung nur mit echter Grafikkarte (Software-Renderer brauchen dafür Sekunden je Bild). Schalter: localStorage `fm_stadium_quality` = high | low. */
-  private autoAo(): boolean {
+  /** Hohe Stufe mit echter Grafikkarte (Software-Renderer brauchen dafür Sekunden je Bild). Schalter: localStorage `fm_stadium_quality` = high | low. */
+  private autoQuality(): 'high' | 'low' {
+    return this.hasGpu() ? 'high' : 'low';
+  }
+  private hasGpu(): boolean {
     try {
       const q = localStorage.getItem('fm_stadium_quality');
       if (q === 'high' || q === 'low') return q === 'high';
@@ -279,6 +294,10 @@ export class StadiumViewer {
       // Die Netze haben keine Normalen und beliebige Umlaufrichtung: flach und beidseitig rechnen
       ao.normalMaterial.flatShading = true; ao.normalMaterial.side = DoubleSide;
       composer.addPass(ao);
+      // Lichtschein um alles, was heller als weißes Papier im Flutlicht ist (Lampen, Tafeln, LED-Banden) – nur am Abend
+      this.bloom = new UnrealBloomPass(new Vector2(4, 4), 0.55, 0.7, 1.9);
+      this.bloom.enabled = false;
+      composer.addPass(this.bloom);
       composer.addPass(new OutputPass());
       this.composer = composer;
     } catch { this.composer = null; /* ohne Nachbearbeitung weiter */ }
@@ -295,9 +314,14 @@ export class StadiumViewer {
   private draw(fast = false) {
     this.place();
     clearTimeout(this.idle);
-    if (fast || !this.composer) this.renderer.render(this.scene, this.camera); else this.composer.render();
+    // Beim Drehen messen, ob die Nachbearbeitung mitkommt: fünf Bilder in Folge über 55 ms = ab jetzt erst im Stand
+    const now = performance.now();
+    if (fast && this.composer && !this.slow) { this.lag = now - this.last < 200 && now - this.last > 55 ? this.lag + 1 : 0; if (this.lag >= 5) this.slow = true; }
+    this.last = now;
+    const quick = fast && this.slow;
+    if (quick || !this.composer) this.renderer.render(this.scene, this.camera); else this.composer.render();
     // nach dem Drehen oder Zoomen einmal in voller Güte nachzeichnen
-    if (fast && this.composer) this.idle = window.setTimeout(() => this.render(), 140); this.frames++; this.canvas.dataset.frames = String(this.frames);
+    if (quick && this.composer) this.idle = window.setTimeout(() => this.render(), 140); this.frames++; this.canvas.dataset.frames = String(this.frames);
     if (this.opts.onLabels && this.model) {
       const out: Record<string, { x: number; y: number } | null> = {};
       for (const [k, a] of Object.entries(this.model.anchors)) out[k] = this.project(a);

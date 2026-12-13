@@ -147,3 +147,18 @@ Keine Bilddateien, alles wird beim Öffnen gezeichnet oder gebaut.
 - Bilder in voller Güte: `node tests/stadium-look-shots.mjs [ordner]` (Übersicht, nah, Abend); Beispielstadien
   `node tests/stadium3d-shots.mjs` (dort ist die Nachbearbeitung fest an).
 
+## Grafikstufen (12/2026, Vorgabe Pascal: „der Browser soll kein Hindernis sein, am Ende läuft das Spiel als Programm“)
+Ausgelegt wird für den Desktop-PC mit Grafikkarte; die einfache Stufe ist nur der Rückfall.
+- **Wahl:** `ViewerOptions.quality` (`high` | `low`); fehlt sie, entscheidet `viewer.ts` selbst: echte Grafikkarte = `high`,
+  Software-Renderer = `low`. Schalter für Tests und Notfälle: `localStorage fm_stadium_quality`. Das Canvas trägt `data-quality`.
+  Der Viewer gibt die Stufe als `StadiumInput.detail` an `build.ts` weiter (Node-Tests bauen ohne Angabe die einfache Stufe).
+- **Hoch:** jeder Sitz einzeln mit Sitzfläche und Lehne (`seats.ts`, ein Instanz-Netz je Block und Sitzart, nicht anklickbar –
+  der Klick trifft die Stufe dahinter), Zuschauer mit Schultern und rundem Kopf und bis 130.000 statt 70.000 Figuren (`crowd.ts`),
+  Kacheln in doppelter Auflösung, weiche Schatten in Ecken und Fugen dauerhaft, am Abend Lichtschein um Flutlicht, Tafeln und
+  LED-Banden (`UnrealBloomPass`, Leuchtstärken werden abends angehoben). Kommt die Grafikkarte beim Drehen nicht mit
+  (fünf Bilder in Folge über 55 ms), zeichnet der Viewer beim Bewegen ohne Nachbearbeitung und zieht im Stand nach.
+- **Einfach:** Farbband je Sitzreihe, Quader-Figuren, keine Nachbearbeitung.
+- Stufen unter Sitzen haben ein eigenes, dunkleres Material (`deck`), damit die Sitzfarbe aus der Ferne kräftig bleibt.
+- Offen: Einstellung im Spiel (Einstellungen › Anzeige), WebGPU, feinere Dachtragwerke, beleuchtete Fenster am Abend.
+- Bilder aus der Nähe: `node tests/stadium3d-shots.mjs <ordner> near`.
+

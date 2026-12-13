@@ -22,13 +22,14 @@ import { BLOCK_SIDE } from '../engine/stadiumBlocks';
 import { loungeBand } from '../engine/stadiumRules';
 import { Dim, Frame, MAX_DEPTH, PITCH_X, Profile, SLAB, TREAD, TierProfile, dimOf, frameOf, lengthOf, pointAt, profileOf, sectionsOf } from './layout';
 import { Mat, Palette, paletteOf } from './palette';
+import { buildSeats } from './seats';
 
 const SEAT_MAT: Record<string, Mat | null> = { steh: null, bank: 'bench', schale: 'seat', komfort: 'seatComfort', business: 'seatBusiness' };
 
 /** Stufenkörper eines Rangs: Kanten mit Material und Umriss für die Stirnseiten. */
 function tierSolid(t: TierProfile, first: boolean): { edges: Edge[]; poly: P[] } {
   const edges: Edge[] = [], poly: P[] = [];
-  const step: Mat = t.seat === 'steh' ? 'terrace' : 'concrete';
+  const step: Mat = t.seat === 'steh' ? 'terrace' : t.seat === 'bank' ? 'concrete' : 'deck';
   const add = (p: P, m?: Mat) => { if (m && poly.length) edges.push({ a: poly[poly.length - 1], b: p, m }); poly.push(p); };
   if (first) { add([0, 0]); add([0, t.z0], 'wall'); }
   else { add([t.d0, t.z0 - SLAB]); add([t.d0, t.z0], 'fascia'); }
@@ -47,7 +48,7 @@ function tierSolid(t: TierProfile, first: boolean): { edges: Edge[]; poly: P[] }
   return { edges, poly };
 }
 
-function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: StyleSpec | null) {
+function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: StyleSpec | null, high = false) {
   if (!prof.tiers.length) {
     // Kein Rang (offene Ecke, fehlende Tribüne): flacher Bauplatz – so bleibt der Block anklickbar
     const pad: P[] = [[0.6, 0], [0.6, 0.12], [9, 0.12], [9, 0]];
@@ -60,7 +61,8 @@ function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: Styl
     acc.sweep(s.edges, all, { poly: s.poly, m: 'facade' });
     // Sitzreihen: Farbband je Reihe, unterbrochen von den Treppen
     const m = SEAT_MAT[t.seat];
-    if (!m) return;
+    // hohe Grafikstufe: einzelne Sitze (seats.ts) statt der Bänder; Bänke bleiben Bohlen
+    if (!m || (high && t.seat !== 'bank')) return;
     const h = t.seat === 'bank' ? 0.2 : 0.42;
     for (const [t0, t1] of sectionsOf(lengthOf(dim, b.id, (t.d0 + t.d1) / 2))) {
       const fr = framesOf(dim, b.id, t0, t1);
@@ -99,7 +101,9 @@ export interface StadiumInput { blocks: StadiumBlock[]; track?: boolean; primary
   /** Baustellen je Block (engine/stadiumSites.ts): Gerüst am Bestand oder wachsender Rohbau. */
   sites?: Partial<Record<BlockId, BlockSite>>;
   /** Stil je Block als Kurzform Linie + Epoche, z. B. „C3“ (engine/stadiumStyles.ts styleKey); fehlt = schlichter Sichtbeton. */
-  styles?: Partial<Record<BlockId, string>> }
+  styles?: Partial<Record<BlockId, string>>;
+  /** Grafikstufe: `high` = einzelne Sitze und feinere Zuschauer (Desktop mit Grafikkarte); fehlt = einfache Stufe. */
+  detail?: 'high' | 'low' }
 export interface StadiumModel {
   /** Alles zusammen; Kinder mit `userData.blockId` sind die Blöcke. */
   group: Group;
@@ -112,6 +116,7 @@ export interface StadiumModel {
   anchors: Record<string, V>;
   /** Grundmaterialien (für die Hervorhebungen in viewer.ts). */
   mats: Record<Mat, MeshStandardMaterial>;
+  pal: Palette;
   triangles: number;
   /** Gezeichnete Zuschauer. */
   crowd: number;
@@ -130,7 +135,9 @@ export function materialsOf(pal: Palette): Record<Mat, MeshStandardMaterial> {
 
 export function buildStadium(input: StadiumInput): StadiumModel {
   const dim = dimOf(!!input.track);
-  const mats = materialsOf(paletteOf(input.primary));
+  const high = input.detail === 'high';
+  const pal = paletteOf(input.primary);
+  const mats = materialsOf(pal);
   const group = new Group();
   let depth = 0, height = 0, triangles = 0;
   const band = new Map<BlockSide, boolean>();
@@ -155,9 +162,9 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     if (bare) {
       const goal = profileOf(site!.target, withBand);
       buildGround(acc, dim, b.id, goal.depth);
-      if (shown.tiers.length) buildBlock(acc, dim, shown, prof, null);
+      if (shown.tiers.length) buildBlock(acc, dim, shown, prof, null, high);
       if (shown.tiers.length < site!.target.tiers.length) buildColumns(acc, dim, b.id, prof.depth, goal.tiers[shown.tiers.length].d1, goal.tiers[shown.tiers.length].z1 * Math.min(1, 0.3 + site!.progress));
-    } else buildBlock(acc, dim, b, prof, specOf(input.styles?.[b.id]));
+    } else buildBlock(acc, dim, b, prof, specOf(input.styles?.[b.id]), high);
     if (site) {
       const goal = profileOf(site.target, withBand);
       buildScaffold(acc, dim, b.id, Math.max(prof.depth, bare ? 0 : goal.depth), Math.max(prof.height, bare ? 0 : goal.height));
@@ -166,6 +173,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     }
     const g = acc.group(mats);
     g.userData.blockId = b.id;
+    if (high) { const s = buildSeats(dim, shown, prof, mats); for (const m of s.meshes) g.add(m); triangles += s.triangles; }
     group.add(g);
     anchors[b.id] = pointAt(frameOf(dim, b.id, 0.5), Math.max(4, prof.depth * 0.5), prof.height + (b.roof !== 'none' ? 9 : 3));
     depth = Math.max(depth, prof.depth); height = Math.max(height, prof.height + (shown.roof !== 'none' ? 12 : 0));
@@ -181,7 +189,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   triangles += eq.tris;
   let crowd = 0;
   if (input.crowd) {
-    const cr = buildCrowd(dim, input.blocks, profiles, input.crowd, (id) => !!input.sites?.[id]);
+    const cr = buildCrowd(dim, input.blocks, profiles, input.crowd, (id) => !!input.sites?.[id], high);
     group.add(cr.group); triangles += cr.triangles; crowd = cr.count;
   }
   const plaza = MAX_DEPTH + 42;
@@ -196,7 +204,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     group.add(la.group(mats)); triangles += la.tris;
   }
   return {
-    group, dim, height, depth, triangles, plaza, anchors, mats, crowd, profiles,
+    group, dim, height, depth, triangles, plaza, anchors, mats, pal, crowd, profiles,
     // fester Bezug für die Kamera: Feld plus mittlere Tribünen – unabhängig vom Ausbau
     radius: Math.hypot(dim.fx + 45, dim.fy + 45),
     dispose: () => {
