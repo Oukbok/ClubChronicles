@@ -5392,7 +5392,7 @@ dorthin. Erst wenn alles erledigt ist, lässt sich buchen (häufigster Grund: no
    Lager ab diesem Tag als Vorschau; ein **Klick auf den Anreisetag** springt direkt zu den Zielen.
 2. **Ziel & Unterkunft:** Karte mit Umschalter **Deutschland & Alpen, Europa & Mittelmeer, Afrika, Asien & Naher Osten,
    Amerika, Welt**. Gezeigt werden nur die Ziele, die für dieses Fenster und Jahr **in Frage kommen** (buchbar); gesperrte
-   (Ansehen, Sponsor-Pflicht, Corona) blendest du mit **gesperrte zeigen** gedimmt ein. Über jedem Punkt zeigen **Sonne**
+   (Ansehen, Jahr, Corona) blendest du mit **gesperrte zeigen** gedimmt ein. Über jedem Punkt zeigen **Sonne**
    und **Schneeflocke**, ob der Ort im Sommer, im Winter oder in beiden Fenstern gebucht werden kann. Überfahren zeigt eine
    Kurzinfo (Ort, Jahreszeiten, Klima im Monat), ein Klick **Vor- und Nachteile** (Klima im gewählten Monat, Reise und Jetlag,
    Anlage, Höhe, Ablenkung, Sponsor- und Image-Folgen, andere Vereine vor Ort) und die Unterkünfte mit Gesamtpreis.
@@ -5472,8 +5472,12 @@ Feste Schwerpunkte (KI-Vereine und Lager aus älteren Spielständen):
 - Kosten = (Reise + Tagessatz der Unterkunft × Tage × Schwerpunkt-Faktor) × Tross-Faktor (Ansehen) × Wirtschaftsindex – auf dem
   Zielniveau (Verein der 1. Liga 1975 ≈ 4,5 Mio. DM Umsatz): Sportschule eine Woche ≈ 9.000–12.000 DM (1975), Luxushotel am See ≈ das Dreifache.
 - Das Lager darf nicht mit Pflichtspielen oder **zugesagten Hallenturnieren** kollidieren; offene Hallen-Einladungen im Zeitraum werden abgesagt.
-- **Sponsor-Klausel:** Schreibt ein Sponsorvertrag ein Pflicht-Trainingslager vor (z. B. im Herkunftsland des Sponsors), ist für
-  dieses Fenster nur dieses Ziel buchbar – auch ohne das sonst nötige Ansehen. KI-Vereine halten sich ebenfalls daran.
+- **Sponsor-Klausel:** Schreibt ein Sponsorvertrag ein Pflicht-Trainingslager vor (z. B. im Herkunftsland des Sponsors), gilt sie
+  nur für ihr Fenster (Sommer oder Winter). Das Pflichtziel ist dann auch ohne das sonst nötige Ansehen buchbar und steht vorn.
+  Du kannst trotzdem selbst ein anderes Ziel planen – dann kostet es nach dem Fenster **25 % des Jahreswerts** Vertragsstrafe
+  (Planer und Seite nennen den Betrag). KI-Vereine halten sich an die Pflicht.
+- **Fenster wählen:** In der Box **Planen** wählst du per Klick Sommervorbereitung oder Winterpause (gewählt = Navy); die
+  Fotokarten zeigen die Ziele dieses Fensters, gesperrte (Ansehen, Jahr, Corona) gedimmt mit Grund dahinter.
 
 ## Wirkung (bei Rückkehr)
 - **Kondition:** Fitness ≈ Tage × 1,6 (Sommer) bzw. 1,3 (Winter) × Platzqualität × Schwerpunkt × Ausstattung, minus Wetterausfälle. Die Vorschau zeigt die Spanne je nach Wetter.

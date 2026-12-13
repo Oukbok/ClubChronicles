@@ -1731,6 +1731,8 @@
 [data-fs] .cp-sum-list { font-size: var(--fs-m); }
 [data-fs] .pp-step button { font-size: 19px; }
 [data-fs] .cp-pl .pb-more-n { font-size: 14.5px; }
+[data-fs] .cpd-note { font-size: 17.6px; }
+[data-fs] .cpd-tag { font-size: 17.6px; }
 [data-fs] .cpd-text b { font-size: 26px; }
 [data-fs] .cpd-text span { font-size: 17.6px; }
 [data-fs] .cpd-price { font-size: 17.6px; }
