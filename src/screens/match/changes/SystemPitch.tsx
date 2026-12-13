@@ -20,6 +20,7 @@ import { vColor } from '../../../ui/format';
 import { draftPlayers, draftStrength, type Draft } from './draft';
 import { posGroupClass } from '../../../ui/positionBadges';
 import Select from '../../../ui/Select';
+import { CaptainMark } from '../../../components/lineup/CaptainMark';
 
 /** Formationswahl (rechts in „System & Aufstellung“, wie im Menü). */
 export function FormationPick({ sim, d, onFormation }: { sim: MatchSim; d: Draft; onFormation: (id: string) => void }) {
@@ -51,7 +52,7 @@ export function SystemPitch({ sim, side, d, sel, drag, down, onPick }: {
       <div className={`lu-card ${small ? 'sm' : ''} ${tag}`}>
         <div className="lu-card-top">
           <span className={`lu-card-pos ${posGroupClass(pos)}`}>{pos}</span>
-          {t.captainId === m.id && <span className="lu-cap" title="Kapitän">K</span>}
+          {t.captainId === m.id && <CaptainMark />}
           <span className="lu-card-suit" title="Stärke auf dieser Position" style={{ color: vColor(st) }}>{st}</span>
         </div>
         {!small && <FaceThumb p={m.p} size={40} className="lu-card-head" />}

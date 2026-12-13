@@ -9,6 +9,7 @@ import { familiarity, positionSuitability } from '../../engine/positions';
 import { posGroupClass } from '../../ui/positionBadges';
 import FaceThumb from '../FaceThumb';
 import { LeaderName } from '../player/LeaderMark';
+import { CaptainMark } from './CaptainMark';
 
 const isOut = (p: Player) => p.availability !== 'available' || !!p.injury || p.suspensionMatches > 0;
 
@@ -27,7 +28,7 @@ export function LineupCard({ p, pos, captain, small, sub, face = 50 }: {
     <div className={`lu-card ${small ? 'sm' : ''} ${isOut(p) ? 'out' : ''}`}>
       <div className="lu-card-top">
         <span className={`lu-card-pos ${posGroupClass(pos)}`}>{pos}</span>
-        {captain && <span className="lu-cap" title="Kapitän">K</span>}
+        {captain && <CaptainMark />}
         <span className={`lu-card-suit ${famCls}`} title={`Stärke auf dieser Position ${suit} · Vertrautheit ${fam} %`}>{suit}</span>
       </div>
       {!small && <FaceThumb p={p} size={face} className="lu-card-head" />}

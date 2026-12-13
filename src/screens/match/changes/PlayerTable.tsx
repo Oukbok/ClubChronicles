@@ -23,6 +23,7 @@ import type { Position } from '../../../types';
 import type { PointerEvent as RPE } from 'react';
 import type { DndState } from '../useDnd';
 import { fitProps, listFit } from '../../../components/lineup/FitGlow';
+import { CaptainMark } from '../../../components/lineup/CaptainMark';
 
 export function PlayerTable({ sim, side, d, sel, drag, down, onPick, onPlayer }: {
   sim: MatchSim; side: Side; d: Draft; sel: string | null; drag: DndState; down: (e: RPE, key: string) => void;
@@ -56,7 +57,7 @@ export function PlayerTable({ sim, side, d, sel, drag, down, onPick, onPlayer }:
               <span className="pl-name">
                 <PlayerInfoButton p={m.p} />
                 <button type="button" className="tm-plink tm-name pl-pname" onClick={(e) => { e.stopPropagation(); onPlayer(m.id); }}><LeaderName p={m.p}>{m.p.fullName}</LeaderName></button>
-                {t.captainId === m.id && <span className="lu-cap" title="Kapitän">K</span>}
+                {t.captainId === m.id && <CaptainMark />}
                 {tag && <span className={`tm-tag ${tag}`}>{tag}</span>}
                 {m.injured && <span className="lu-flag neg">verletzt</span>}
                 {m.yellow > 0 && <i className="ms-card y" />}

@@ -63,7 +63,7 @@
   .fx-rivals .fx-riv-row.on, .ix-pick-t tbody tr.on, .rgm-p.on, .dmsg.sel, .srch-row.on,
   .tr3-wrow.sel, .sf-table tbody tr.sel, .tro-row.sel, .aw-years tbody tr.sel
 ):not(.tm-pl *, .ms-root *) .lu-cap {
-  background: var(--primary); color: var(--primary-ink);
+  color: var(--primary-ink);
 }
 
 /* Weiterkommende (Wunsch Pascal 12.12.2026, Mockup Turnierbäume 02): Sieger einer Begegnung im
