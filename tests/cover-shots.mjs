@@ -1,4 +1,4 @@
-// Screenshots der Abwehr-Karte (Taktik › Defensiv) je Variante:  node tests/cover-shots.mjs [ordner]  (SAVE=public/saves/test-1980.txt)
+// Screenshots der Abwehr-Karte (Taktik › Defensiv, Wärmebild):  node tests/cover-shots.mjs [ordner]  (SAVE=public/saves/test-1980.txt)
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
@@ -8,7 +8,6 @@ const out = process.argv[2] || 'test-output/cover';
 await mkdir(out, { recursive: true });
 const [vw, vh] = (process.env.VIEW || '1920x1080').split('x').map(Number);
 const SAVE = process.env.SAVE || 'public/saves/test-1980.txt';
-const STYLES = (process.env.STYLES || 'heat,lanes,zones,steps').split(',');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.json': 'application/json', '.txt': 'text/plain' };
 const server = createServer(async (req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -29,27 +28,19 @@ await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Lad
 await page.waitForTimeout(1500);
 const bf = page.locator('.bfw .bf-continue');
 if (await bf.isVisible().catch(() => false)) await bf.click();
-let n = 0;
-for (const st of STYLES) {
-  await page.evaluate((s) => localStorage.setItem('coverMock', s), st);
-  await page.locator('.hd-nav-item:has-text("Zentrale")').click();
-  await page.waitForTimeout(300);
-  await page.locator('.hd-nav-item:has-text("Aufstellung")').click();
-  await page.waitForTimeout(200);
-  await page.locator('.tn-sub-item:has-text("Taktik")').click();
-  await page.waitForTimeout(700);
-  await page.locator('.tpb-b:has-text("Defensiv")').click();
-  await page.waitForTimeout(500);
-  if (st === 'steps') {
-    await page.locator('.tsp-box label:has-text("1 · Gegner"), .tsp-box button:has-text("1 · Gegner")').first().click();
-    await page.waitForTimeout(300);
-    await page.locator('.tsp-box').screenshot({ path: `${out}/${String(++n).padStart(2, '0')}-${st}-1.png` });
-    await page.locator('.tsp-box label:has-text("2 · Mit"), .tsp-box button:has-text("2 · Mit")').first().click();
-    await page.waitForTimeout(300);
-  }
-  await page.locator('.tsp-box').screenshot({ path: `${out}/${String(++n).padStart(2, '0')}-${st}.png` });
-}
-await page.screenshot({ path: `${out}/${String(++n).padStart(2, '0')}-seite.png` });
-await page.evaluate(() => localStorage.removeItem('coverMock'));
+await page.locator('.hd-nav-item:has-text("Aufstellung")').click();
+await page.waitForTimeout(200);
+await page.locator('.tn-sub-item:has-text("Taktik")').click();
+await page.waitForTimeout(700);
+await page.locator('.tpb-b:has-text("Defensiv")').click();
+await page.waitForTimeout(500);
+const cells = await page.locator('.tsp-pitch .cov rect').count();
+console.log('Felder der Abwehr-Karte:', cells);
+if (!cells) errors.push('Abwehr-Karte fehlt');
+await page.locator('.tsp-box').screenshot({ path: `${out}/1-defensiv.png` });
+await page.screenshot({ path: `${out}/2-seite.png` });
+await page.locator('.tpb-b:has-text("Offensiv")').click();
+await page.waitForTimeout(300);
+if (await page.locator('.tsp-pitch .cov').count()) errors.push('Abwehr-Karte auch offensiv sichtbar');
 console.log('JS-Fehler:', errors.length ? errors : 'keine');
 await browser.close(); server.close();
