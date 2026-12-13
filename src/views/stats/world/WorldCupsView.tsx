@@ -151,7 +151,7 @@ export function WorldCupsView({ g, onWatch }: { g: Game; onWatch?: (matchId: str
           ) : <Empty icon="trophy">Noch kein Sieger.</Empty>}
         </DashBox>
 
-        <DashBox title="Weitere Weltpokale" className="wcx-side" right="Klick wechselt">
+        <DashBox title="Weitere Weltwettbewerbe" className="wcx-side" right="Klick wechselt">
           <div className="wcx-others">
             {others.map(({ o, last }) => (
               <button key={o.key} type="button" className="wcx-other" onClick={() => { setKey(o.key); setSeason(null); }}>
