@@ -2352,6 +2352,7 @@
 [data-fs] .pc-sh { font-size: var(--fs-s); }
 [data-fs] .pc-boxhead { font-size: 21px; }
 [data-fs] .pc-name { font-size: 26px; }
+[data-fs] .pc-civil { font-size: 17.6px; }
 [data-fs] .pc-bar-right { font-size: 17.6px; }
 [data-fs] .pc-tag { font-size: var(--fs-s); }
 [data-fs] .pc-bar-right .pc-bad { font-size: var(--fs-s); }
