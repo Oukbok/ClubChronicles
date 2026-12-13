@@ -1183,16 +1183,17 @@ Im Datensatz-Editor sind alle Länder – auch Deutschland – gleich bearbeitba
     title: 'Trainingsplan: Bausteine ziehen',
     keywords: ['training', 'trainingsplan', 'wochenplan', 'baustein', 'block', 'einheit', 'ziehen', 'vorlage', 'spieltag', 'regeneration', 'anreise', 'videoanalyse', 'pressing', 'athletik', 'hallentraining'],
     body: `## Trainingsplan
-Unter **Training › Trainingsplan** legst du die Trainingswoche fest: **7 Tage** mit je **drei Feldern** – **Vormittag**, **Nachmittag** und **Abend / Zusatz** (die Zusatzeinheit belastet ×1,3, bringt aber auch etwas mehr Lernreiz). Die Seite hat vier Reiter:
-- **Mannschaftstraining:** die Woche als **Raster** (Zeilen Vormittag/Nachmittag/Abend, Spalten Montag bis Sonntag) mit einem Feld je Einheit; Spieltage erscheinen als dunkle Säule mit dem Gegner, darunter die **Belastung** je Tag. Rechts die Bausteine als Liste in Reitern (**Fitness, Technik, Taktik, Sonstiges** – nach dem Fachgebiet im Trainerteam, das sie anleitet; die zarte Tönung des Feldes zeigt die Gruppe, drei Striche die Intensität) und die **Trainingsinfo** (Ø Fitness/Frische/Form/Moral, Fitness je Tag, Verletzungsrisiko, Entwicklung, Schwerpunkte). Unter dem Raster: freie Felder und die **Intensität** der Woche.
-- **Individuelle Spieler:** je Spieler das **Trainingsziel** – Mannschaftstraining oder eine **Zusatzposition** (Positionstraining) – mit **Fortschritt** bis zur Trainingsgrenze 85, dazu Fitness, Frische und die Wahl der **Förderspieler** (höchstens drei).
+Unter **Training › Trainingsplan** legst du die Trainingswoche fest: **7 Tage** mit je **drei Feldern** – **Vormittag**, **Nachmittag** und **Abend / Zusatz** (die Zusatzeinheit belastet ×1,3, bringt aber auch etwas mehr Lernreiz). Die Seite hat fünf Reiter:
+- **Mannschaftstraining:** die Woche in **Zeilen** (je Tag Vormittag, Nachmittag, Abend) mit einem Feld je Einheit; Spieltage erscheinen als dunkle Zeile mit dem Gegner, rechts die **Belastung** je Tag als Kästchen. Rechts oben das **gewählte Feld** als Foto mit Beschreibung, Leitung im Trainerteam, Intensität (Kästchen), Belastung und dem Bereich, auf den der Baustein am stärksten wirkt; darunter die **Wirkung der Woche** (Fitness je Tag, Verletzungsrisiko, Entwicklung, Schwerpunkte als Kästchen).
+- **Individuelle Spieler:** der Kader als Liste mit **Förderung**, **Trainingsziel** – Mannschaftstraining oder eine **Zusatzposition** (Positionstraining) – und **Fortschritt** (fünf Kästchen bis zur Trainingsgrenze 85), dazu Fitness und Frische. Ein Klick auf eine Zeile zeigt den Spieler rechts groß; darunter wählst du sein Ziel aus seinen besten Positionen. Höchstens drei **Förderspieler**.
+- **Jugendspieler:** links, wer aus der Jugend bei den Profis trainiert, und die Wirkung (Lernreiz, Abzug am Profitraining); rechts alle Kandidaten ab 15 Jahren mit „Mittrainieren“.
 - **Trainingsgruppen:** dein Kader nach dem, wie er gerade trainiert: Feldspieler, Torhüter, Förderspieler, Positionstraining, **Angeschlagen** (Fitness unter 50 – doppeltes Verletzungsrisiko bei harten Einheiten) und Verletzte (trainieren nicht). Die Gruppen ergeben sich von selbst; daneben, wie gut dein Trainerteam jedes Fach anleitet.
 - **Langfristig:** der **Saisonverlauf** Woche für Woche bis zum 30. Juni – mit den echten Spielterminen, Einheiten, Fitness je Tag, Risiko, Schwerpunkt, Trainingslagern und Winterpause. Wähle eine Woche und eine Vorlage: **ab diesem Montag lädt der Trainerstab die Vorlage** in deinen Wochenplan (die laufende Woche sofort). Darunter die **Philosophie** je Saisonabschnitt.
 
 ### Bedienung
-- **Ziehen:** Baustein aus den Reitern rechts in ein Feld ziehen. Ein belegtes Feld auf ein anderes ziehen **tauscht** beide.
-- **Leeren:** Feld zurück nach rechts ziehen, auf „Frei“ (Reiter Sonstiges) setzen, **doppelklicken** oder **rechtsklicken**; „Woche leeren“ leert alle Felder.
-- **Ohne Ziehen:** Baustein anklicken (er wird markiert), dann Felder anklicken.
+- **Feld wählen:** Feld anklicken – rechts erscheint die Einheit. **Tauschen** (bzw. **Baustein wählen** bei einem freien Feld) zeigt die Bausteine in Reitern (Fitness, Technik, Taktik, Sonstiges); ein Klick setzt den Baustein ins gewählte Feld, Ziehen legt ihn in ein beliebiges Feld.
+- **Ziehen:** Ein belegtes Feld auf ein anderes ziehen **tauscht** beide.
+- **Leeren:** **Feld leeren**, auf „Frei“ (Reiter Sonstiges) setzen, **doppelklicken** oder **rechtsklicken**; „Woche leeren“ leert alle Felder.
 - **Vorlagen („Trainingswoche laden“):** Ausgewogen, Vorbereitung, Englische Woche, Taktikwoche, Abschluss & Technik, Schonung.
 - **Diese Woche / Nächste Woche:** Der Plan ist eine Wochenvorlage; die Ansicht zeigt, wie die echten Spiele ihn verändern.
 
