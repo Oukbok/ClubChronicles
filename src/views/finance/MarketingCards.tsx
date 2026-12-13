@@ -8,17 +8,18 @@ import { GOAL_LABEL, MARKETING_GOALS, areaMonthlyCostBase, channelGoals, type Ma
 import { marketingPreview } from '../../game/marketingGame';
 import type { Game } from '../../game/state';
 import { PhotoCard, photoFor } from '../../ui/photo/PhotoKit';
+import type { ClubMotif } from '../../data/clubPhotos';
 import type { NewsKind } from '../../data/newsPhotos';
 import type { PressMotif } from '../../data/pressPhotos';
 import { fmtDM } from '../../ui/format';
 import { t as tt, decSep } from '../../i18n';
 
-const PHOTO: Record<string, { press?: PressMotif[]; news?: NewsKind[] }> = {
+const PHOTO: Record<string, { press?: PressMotif[]; news?: NewsKind[]; club?: ClubMotif[] }> = {
   stadionwerbung: { news: ['marketing'], press: ['stadion'] },
   lokalpresse: { news: ['private'] },
   fernsehwerbung: { news: ['office'] },
   ueberregional: { news: ['marketing'] },
-  merchandising_kampagne: { news: ['marketing'] },
+  merchandising_kampagne: { club: ['shop'], news: ['marketing'] },
   online: { news: ['inbox'] },
   socialmedia: { news: ['fan-relations'] },
   influencer: { press: ['fans'] },

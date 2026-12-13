@@ -26,6 +26,7 @@ import type { Screen } from '../../shell/navigation';
 import { DashBox, DashPage } from '../../ui/DashPage';
 import { fmtDMfull, fmtRep, fmtStaffWageShort } from '../../ui/format';
 import { PhotoCard, PhotoFigure, PhotoStage, photoFor } from '../../ui/photo/PhotoKit';
+import type { ClubMotif } from '../../data/clubPhotos';
 import { CorporateBox } from '../finance/businessBoxes';
 import { t as tt } from '../../i18n';
 
@@ -33,9 +34,9 @@ const FAC_SHORT: Record<string, string> = {
   stadium: 'Stadion', trainingCenter: 'Training', youthAcademy: 'Akademie', medical: 'Medizin', merchandising: 'Fanshop',
   catering: 'Catering', rehaCenter: 'Reha', nlz: 'Nachwuchs', performanceCenter: 'Leistung', dataCenter: 'Daten',
 };
-const FAC_PHOTO: Record<string, { press?: PressMotif[]; news?: NewsKind[] }> = {
-  stadium: { news: ['construction'], press: ['stadion'] }, trainingCenter: { press: ['training'] }, youthAcademy: { news: ['academy'] },
-  medical: { news: ['medical'] }, merchandising: { news: ['marketing'] }, catering: { news: ['fan-relations'] },
+const FAC_PHOTO: Record<string, { press?: PressMotif[]; news?: NewsKind[]; club?: ClubMotif[] }> = {
+  stadium: { news: ['construction'], press: ['stadion'] }, trainingCenter: { press: ['training'] }, youthAcademy: { club: ['youth'], news: ['academy'] },
+  medical: { news: ['medical'] }, merchandising: { club: ['shop'], news: ['marketing'] }, catering: { news: ['fan-relations'] },
   rehaCenter: { press: ['verletzung'] }, nlz: { press: ['nachwuchs'] }, performanceCenter: { press: ['training'] }, dataCenter: { news: ['scouting'] },
 };
 

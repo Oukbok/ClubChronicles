@@ -21,6 +21,7 @@ import { setEventFrequency } from '../engine/randomEvents';
 import { setWikiOpener } from '../ui/InfoTip';
 import { setScreenOpener } from '../ui/screenOpener';
 import { applyClubAccent } from '../ui/clubAccent';
+import { setPhotoClubColors } from '../data/clubPhotos';
 import { setCrestDate } from '../data/dataset/apply';
 import { setPortraitGame } from '../game/playerPortraits';
 import { warmSquadFaces } from './warmImages';
@@ -125,6 +126,8 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
   // Nationalteam-Sicht: Landesfarbe statt Vereinsfarbe als Akzent.
   const accentNat = job?.nat ?? (natOnly ? nationalJob(g)?.nat : undefined);
   useEffect(() => { applyClubAccent(view === 'national' && accentNat ? nationAccent(accentNat) : myClub?.colors); }, [view, accentNat, myClub?.colors?.primary, myClub?.colors?.secondary]);
+  // Vereinsfarben-Fotos (data/clubPhotos.ts): eigener Verein, in der Ansicht Nationalteam keiner.
+  setPhotoClubColors(view === 'national' ? null : myClub?.colors);
   const q = usePopupQueue(g, settings, rerender, setRunning);
   // Seite gehört zur anderen Ansicht (Sprung aus Kalender/Nachricht) → Ansicht mitnehmen.
   useEffect(() => {

@@ -9,11 +9,22 @@
 // CSS: styles/28-photo.css, Farben über Tokens `--pk-*` (00-base.css).
 // =============================================================================
 import type { ReactNode } from 'react';
-import { pickPhoto, PRESS_FILES, type PressMotif } from '../../data/pressPhotos';
+import { hashStr, pickPhoto, PRESS_FILES, type PressMotif } from '../../data/pressPhotos';
+import { CLUB_MOTIF_OF, clubPhoto, photoClubColors, type ClubMotif, type PhotoColors } from '../../data/clubPhotos';
 import type { NewsKind } from '../../data/newsPhotos';
 
-/** Pressefoto (Motive) oder Nachrichtenbild (Absender-Art) der Epoche zum Jahr; fest je `seed`. */
-export function photoFor(year: number, src: { press?: PressMotif[]; news?: NewsKind[] }, seed: string): string | null {
+/** Pressefoto (Motive) oder Nachrichtenbild (Absender-Art) der Epoche zum Jahr; fest je `seed`.
+ *  Motive, die es in Vereinsfarben gibt (data/clubPhotos.ts), kommen als Foto in den Farben von
+ *  `colors` (Standard: eigener Verein, `null` = keine); `club` nennt Vereinsfarben-Motive ohne Pressemotiv. */
+export function photoFor(year: number, src: { press?: PressMotif[]; news?: NewsKind[]; club?: ClubMotif[] }, seed: string,
+  colors: PhotoColors | null = photoClubColors()): string | null {
+  if (colors) {
+    // Gleiche Chance je genanntem Motiv; fällt die Wahl auf ein Motiv in Vereinsfarben, gilt dessen Foto.
+    const all: (ClubMotif | null)[] = [...(src.club ?? []), ...(src.press ?? []).map((m) => CLUB_MOTIF_OF[m] ?? null)];
+    const m = all.length ? all[hashStr(`club|${seed}`) % all.length] : null;
+    const c = m ? clubPhoto(year, colors, m) : null;
+    if (c) return c;
+  }
   if (src.press?.length) {
     const p = pickPhoto('press', 'press', year, src.press.map((m) => PRESS_FILES[m]), seed);
     if (p) return p;

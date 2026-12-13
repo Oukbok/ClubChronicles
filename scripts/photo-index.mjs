@@ -7,6 +7,7 @@
 //   images/briefing/diff/<titel>.webp (Anders als heute), images/briefing/tips/<titel>.webp (Epochen-Tipps)
 //   images/prematch/stadium/<epoche>-<typ>.webp (Bühne „Nächstes Spiel“), images/prematch/maps/<land>.webp (Länderkarten),
 //   images/prematch/cities/<stadt-slug>.webp (Stadtbild „Über die Stadt“), images/prematch/regions/<region>-NN.webp (Regionsbilder für Städte ohne eigenes Bild)
+//   images/club/<epoche>/<farbpaar>/<motiv>.webp (Vereinsfarben-Fotos, data/clubPhotos.ts)
 // Nur Eingetragenes wird geladen (keine 404-Anfragen).
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -47,7 +48,23 @@ const index = {
   prematchCities: webps(img('prematch', 'cities')).map((f) => f.slice(0, -5)),
   prematchRegions: webps(img('prematch', 'regions')).map((f) => f.slice(0, -5)),
   worldMap: webps(img('world-map')).map((f) => f.slice(0, -5)),
+  club: clubIndex(),
 };
+
+/** Vereinsfarben-Fotos: { epoche: { farbpaar: [motive] } } aus images/club/<epoche>/<farbpaar>/<motiv>.webp */
+function clubIndex() {
+  const base = img('club'), out = {};
+  if (!fs.existsSync(base)) return out;
+  for (const era of fs.readdirSync(base).filter((d) => /^\d{4}$/.test(d)).sort()) {
+    const m = {};
+    for (const pair of fs.readdirSync(path.join(base, era)).sort()) {
+      const fs_ = webps(path.join(base, era, pair)).map((f) => f.slice(0, -5));
+      if (fs_.length) m[pair] = fs_;
+    }
+    if (Object.keys(m).length) out[era] = m;
+  }
+  return out;
+}
 
 function worldMapVersion() {
   const h = crypto.createHash('sha1');
@@ -65,6 +82,7 @@ export type VariantIndex = Record<string, Record<string, number[]>>;
 export const PHOTO_INDEX: {
   press: VariantIndex; news: VariantIndex; topics: VariantIndex; briefing: string[]; briefingNew: string[]; briefingDiff: string[]; briefingTips: string[];
   prematchStadium: string[]; prematchMaps: string[]; prematchCities: string[]; prematchRegions: string[]; worldMap: string[];
+  club: Record<string, Record<string, string[]>>;
 } = ${JSON.stringify(index)};
 
 /** Inhaltsstand der Weltkarten-Bilder: hängt als ?v= an den Adressen, damit ersetzte Kacheln (gleicher Name)
@@ -73,4 +91,4 @@ export const WORLD_MAP_VERSION = '${worldMapVersion()}';
 `;
 fs.writeFileSync(path.join(ROOT, 'src', 'data', 'photoIndex.ts'), ts);
 const n = (v) => Object.values(v).reduce((s, e) => s + Object.values(e).reduce((t, a) => t + a.length, 0), 0);
-console.log(`photoIndex: press ${n(index.press)}, news ${n(index.news)}, topics ${n(index.topics)}, briefing ${index.briefing.length}, new ${index.briefingNew.length}, diff ${index.briefingDiff.length}, tips ${index.briefingTips.length}, prematch ${index.prematchStadium.length}/${index.prematchMaps.length}/${index.prematchCities.length}`);
+console.log(`photoIndex: press ${n(index.press)}, news ${n(index.news)}, topics ${n(index.topics)}, briefing ${index.briefing.length}, new ${index.briefingNew.length}, diff ${index.briefingDiff.length}, tips ${index.briefingTips.length}, club ${Object.values(index.club).reduce((t, e) => t + Object.values(e).reduce((u, a) => u + a.length, 0), 0)}, prematch ${index.prematchStadium.length}/${index.prematchMaps.length}/${index.prematchCities.length}`);

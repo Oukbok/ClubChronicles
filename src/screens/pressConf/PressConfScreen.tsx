@@ -13,6 +13,7 @@ import type { IconName } from '../../components/iconPaths';
 import PlayerAvatar from '../../components/PlayerAvatar';
 import { MEDIA_LABEL, TONE_LABEL } from '../../data/pressConf/media';
 import { pressPhoto } from '../../data/pressPhotos';
+import { clubPhoto } from '../../data/clubPhotos';
 import { yearOf } from '../../engine/economy';
 import { applyAnswer, finishConference, headlineOf, riskOf } from '../../game/pressConf/apply';
 import type { PcTone, PressConference } from '../../game/pressConf/types';
@@ -31,7 +32,8 @@ export function PressConfScreen({ g, c, onClose }: { g: Game; c: PressConference
   const year = yearOf(c.date);
   const me = g.clubs[g.managedClubId];
   const opp = c.oppId ? g.clubs[c.oppId] : undefined;
-  const photo = useMemo(() => pressPhoto(year, ['pressekonferenz'], c.id), [year, c.id]);
+  // Podium vor der Wand in den Farben des eigenen Vereins (data/clubPhotos.ts), sonst Pressefoto.
+  const photo = useMemo(() => clubPhoto(year, me?.colors, 'press') ?? pressPhoto(year, ['pressekonferenz'], c.id), [year, c.id, me?.colors]);
   const [qi, setQi] = useState(0);
   const [picks, setPicks] = useState<(number | null)[]>(() => c.questions.map(() => null));
   const [done, setDone] = useState(false);
