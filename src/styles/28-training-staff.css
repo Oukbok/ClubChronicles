@@ -67,3 +67,7 @@
 .ts-pnote { min-height: 20px; font: 500 13.5px var(--font-ui); color: var(--neg); }
 .ts-pfoot .b3-xl { width: 100%; }
 .ts-mtable .tr4-row.tr4-head { font-size: 11.5px; min-height: 30px; position: sticky; top: 0; z-index: 1; background: var(--paper-card); }
+/* Vereinswappen in der Spalte „Verein“ (Mitarbeitermarkt): feste Fläche, auch leer bei vereinslos */
+.ts-crest { flex: none; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; }
+.ts-crest.sm { width: 22px; height: 22px; }
+.sf-club { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }

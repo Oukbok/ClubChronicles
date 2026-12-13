@@ -11,6 +11,7 @@ import type { MarketRow } from '../../game/staffWorld';
 import { demandOf, moveBlocker } from '../../game/trainerTeam';
 import { poachFee } from '../../game/staffPoach';
 import { anyClubName, isAbroad } from '../../game/staffLean';
+import { AnyCrest } from '../transfers/window/parts';
 import { ClubLink } from '../../components/club/ClubLink';
 import { Empty } from '../../ui/DashPage';
 import { fmtDM, fmtStaffWage } from '../../ui/format';
@@ -104,7 +105,7 @@ export function MarketTable({ g, rows, role, selId, onSelect, onTalk, employed }
                 <td className="sf-td-fit"><Level v={lvl} /><LevelBar v={lvl} /></td>
                 <td className="sf-td-skills">{topSkills(m, 2).map((x) => <span key={x.k}>{SKILL_LABEL[x.k]} <b>{x.v}</b></span>)}</td>
                 {!employed && <td className="dim sf-c-grow">{growthWord(m, r)}</td>}
-                <td>{m.clubId ? <ClubLink id={m.clubId}>{anyClubName(g, m.clubId, true)}</ClubLink> : <span className="dim">vereinslos</span>}</td>
+                <td>{m.clubId ? <ClubLink id={m.clubId}><span className="sf-club"><span className="ts-crest sm"><AnyCrest g={g} id={m.clubId} size={22} /></span>{anyClubName(g, m.clubId, true)}</span></ClubLink> : <span className="dim">vereinslos</span>}</td>
                 {employed && <>
                   <td className="c">{m.clubId ? m.contractEnd?.slice(0, 4) ?? '–' : '–'}</td>
                   <td className="r">{m.clubId ? fmtDM(poachFee(g, m)) : '–'}</td>
