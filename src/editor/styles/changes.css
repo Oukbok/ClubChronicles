@@ -1,0 +1,33 @@
+/* =============================================================================
+   DATENSATZ-EDITOR › Übersicht › Änderungen (sections/Changes.tsx, Wahl Pascal 13.12.2026: Mockup 09/02)
+   Links Baum „Wo wurde geändert?“, rechts Kopf des gewählten Knotens und Vergleich.
+   ============================================================================= */
+.ed-section.ed-chg { display: grid; grid-template-columns: minmax(360px, 30%) minmax(0, 1fr); gap: 20px; height: 100%; min-height: 0; }
+.ed-chg .ed-box-r { font: 600 13px var(--font-ui); padding-right: 8px; }
+.ed-chg-tree .ed-box-b { padding: 12px 16px; overflow-y: auto; flex: 1; min-height: 0; }
+.ed-tree-row { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 6px; align-items: center; width: 100%; min-height: 44px; padding: 6px 12px; border: 0; border-bottom: 1px solid var(--border-soft); border-radius: 0; background: transparent; color: var(--text); text-align: left; font: 500 15px var(--font-ui); cursor: pointer; transition: none; }
+.ed-tree-row:nth-child(even) { background: rgba(var(--ink-rgb), 0.022); }
+.ed-chg .ed-tree-row:hover { background: rgba(var(--ink-rgb), 0.06); }
+.ed-chg .ed-tree-row.sel, .ed-chg .ed-tree-row.sel:hover { background: var(--pick-on-bg); color: var(--pick-on-ink); }
+.ed-chg .ed-tree-row.sel * { color: var(--pick-on-ink); }
+.ed-tree-arrow { font-size: 12px; color: inherit; opacity: .8; }
+.ed-tree-l { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ed-tree-l.top { font-weight: 700; }
+.ed-tree-row b { font-weight: 600; }
+.ed-chg-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; min-height: 0; }
+.ed-chg-head { flex: none; }
+.ed-chg-figs { display: flex; flex-direction: row; flex: none; align-items: center; gap: 0; padding: 16px 18px; }
+.ed-chg-figs > div:not(.ed-chg-btns) { display: flex; flex-direction: column; gap: 2px; padding: 0 24px; border-left: 1px solid var(--border-soft); min-width: 0; }
+.ed-chg-figs > div:first-child { padding-left: 0; border-left: 0; }
+.ed-chg-figs span { font: 700 11.5px var(--font-ui); letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
+.ed-chg-figs b { font: 600 40px/1.05 var(--font-display); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 420px; }
+.ed-chg-figs small { font-size: 12.5px; color: var(--text-3); }
+.ed-chg-btns { display: flex; gap: 10px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+.ed-chg-cmp { flex: 1; min-height: 0; }
+.ed-chg-cmp .ed-box-b { padding: 12px 16px; overflow-y: auto; flex: 1; min-height: 0; }
+.ed-chg .ed-changes td { padding: 9px 12px; }
+.ed-chg .ed-chg-path { color: var(--text-2); }
+.ed-chg .ed-chg-path .ed-badge { margin-left: 8px; }
+.ed-chg .ed-chg-old { color: var(--text-3); text-decoration: line-through; }
+.ed-chg .ed-chg-new { font-weight: 600; color: var(--text); }
+.ed-chg .ed-chg-act { text-align: right; }

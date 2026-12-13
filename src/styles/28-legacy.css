@@ -89,6 +89,38 @@
 .alb-gl svg { width: 26px; height: 26px; }
 
 /* Privat › Karriere › Vermächtnis (views/office/career/LegacyTab.tsx) */
-.leg-score { font-family: var(--font-display); font-size: 48px; font-weight: 600; color: var(--text); line-height: 1; padding: 4px 0 12px; }
-.leg-heir .pv-sub { white-space: normal; }
-.leg-fb { min-height: 22px; padding: 6px 0; color: var(--text-2); }
+
+/* Privat › Karriere › Vermächtnis im Foto-Stil (views/office/career/LegacyTab.tsx, Wahl Pascal 13.12.2026 Mockup 01) */
+.leg2-stage .pk-title { font-size: 104px; line-height: 1; }
+.leg2-stage .pk-figs { margin-top: 10px; }
+.leg2-why { display: block; max-width: 980px; margin-top: 14px; font-size: 17px !important; line-height: 1.45; }
+.leg2-rec > .dbox-body, .leg2-succ > .dbox-body { display: flex; flex-direction: column; }
+.leg2-rows { flex: 1 0 auto; display: grid; grid-auto-rows: minmax(40px, 1fr); }
+.leg2-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 0 12px; border-bottom: 1px solid var(--border-soft); }
+.leg2-rows .leg2-row:nth-child(even) { background: var(--row-zebra); }
+.leg2-row > span { color: var(--text-2); }
+.leg2-row > b { font-weight: 600; color: var(--text); }
+/* Vitrine: Navy mit Muster, zwei Reihen Pokale (Wunsch Pascal: Platz für mehr Pokale) */
+.leg2-vitrine.dbox { background: var(--navy); background-image: var(--pk-drawn); }
+.leg2-vitrine > .dbox-body { padding: 18px 22px !important; overflow: hidden !important; }
+.leg2-shelf { display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px 14px; height: 100%; }
+.leg2-trophy { padding-bottom: 8px; border-bottom: 3px solid var(--pk-line); display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; gap: 2px; min-height: 0; text-align: center; color: var(--pk-ink); }
+.leg2-img { display: flex; align-items: flex-end; justify-content: center; width: 100%; min-height: 0; height: 100%; }
+.leg2-img img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(var(--pk-shadow)); }
+.leg2-trophy > b { font: 600 32px/1 var(--font-display); }
+.leg2-trophy > span { font-size: 13.5px; line-height: 1.25; color: var(--pk-ink-2); }
+.leg2-trophy em { display: block; font-style: normal; font-weight: 600; color: var(--pk-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.leg2-empty { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--pk-ink-2); font-size: 18px; }
+/* Nachfolge: vier gleich große Plätze, Gesichter ganz (nicht beschnitten) */
+.leg2-faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; flex: none; }
+.leg2-face { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--text); text-align: center; font: inherit; cursor: pointer; min-width: 0; }
+.leg2-face:disabled { cursor: default; opacity: 1; color: var(--text); }
+.leg2-face:not(:disabled):hover { border-color: var(--border); }
+.leg2-face.on { background: var(--navy); border-color: var(--navy); color: var(--pk-ink); }
+.leg2-face.on i { color: var(--pk-ink-2); }
+.leg2-pic, .leg2-ph { display: flex; align-items: flex-end; justify-content: center; width: 96px; height: 96px; flex: none; }
+.leg2-ph { border: 2px dashed var(--border); border-radius: 50%; box-sizing: border-box; }
+.leg2-face b { font-weight: 600; font-size: 14.5px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.leg2-face i { font-style: normal; font-size: var(--fs-s); color: var(--text-3); }
+.leg2-act { display: flex; justify-content: center; margin: 10px 0 4px; flex: none; }
+.leg2-gens { margin-top: 10px; display: grid; grid-auto-rows: 34px; }

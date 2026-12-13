@@ -1,0 +1,41 @@
+/* Verein › Verein im Foto-Stil (views/club/ClubOverview.tsx, Wahl Pascal 13.12.2026 Mockup Verein 02) */
+.cov-id > .dbox-body { display: flex; flex-direction: column; }
+.cov-head { display: flex; align-items: center; gap: 22px; padding: 4px 0 14px; border-bottom: 1px solid var(--border-soft); flex: none; }
+.cov-head b { display: block; font: 700 38px/1.05 var(--font-display); text-transform: uppercase; color: var(--text); }
+.cov-head b * { font: inherit; color: inherit; text-transform: inherit; }
+.cov-head > div > span { font-size: var(--fs-m); color: var(--text-3); }
+/* Zeilen füllen den freien Platz (Wunsch Pascal: Box komplett füllen) */
+.cov-rows { flex: 1 0 auto; display: grid; grid-auto-rows: minmax(44px, 1fr); }
+.cov-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 0 12px; border-bottom: 1px solid var(--border-soft); }
+.cov-rows .cov-row:nth-child(even) { background: var(--row-zebra); }
+.cov-row > span { color: var(--text-2); }
+.cov-row > b { font-weight: 600; color: var(--text); text-align: right; }
+.cov-id .corp-inline { flex: none; }
+.cov-btns { display: flex; gap: 12px; margin-top: 12px; flex: none; }
+/* Vereinsgelände: Fotokacheln in zwei Reihen */
+.cov-tiles { display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 8px; height: 100%; }
+.cov-tile .pk-card-t { padding: 10px 12px; }
+.cov-tile .pk-card-t b { font-size: 21px; }
+.cov-tile.dim { filter: none; }
+.cov-tile.dim::after { backdrop-filter: grayscale(.85) brightness(.85); }
+.cov-steps { display: grid !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; height: 11px; margin-top: 6px; }
+.cov-steps i { border: 1px solid var(--pk-line); border-radius: 2px; background: var(--pk-btn-2); }
+.cov-steps i.on { background: var(--pk-ink); border-color: var(--pk-ink); }
+/* Fans */
+.cov-fans > .dbox-body { display: flex; flex-direction: column; }
+.cov-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: none; }
+.cov-figs > div { display: flex; flex-direction: column; gap: 2px; padding: 0 16px; border-left: 1px solid var(--border-soft); }
+.cov-figs > div:first-child { padding-left: 0; border-left: 0; }
+.cov-figs span { font: 700 12px var(--font-ui); letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
+.cov-figs b { font: 600 36px/1.05 var(--font-display); color: var(--text); white-space: nowrap; }
+.cov-figs i { font-style: normal; font-size: var(--fs-s); color: var(--text-3); }
+.cov-top { flex: 1 0 auto; display: grid; grid-auto-rows: minmax(34px, 1fr); }
+.cov-top-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px 80px; gap: 14px; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--border-soft); }
+.cov-top-row:nth-child(even) { background: var(--row-zebra); }
+.cov-top-row b { text-align: right; font-weight: 600; }
+.cov-club { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cov-club span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cov-bar { height: 6px; border-radius: 2px; background: var(--border-soft); overflow: hidden; }
+.cov-bar i { display: block; height: 100%; background: var(--navy-mark); }
+.cov-fans > .dbox-body > .cov-row { flex: none; min-height: 40px; }
+.cov-stadium { cursor: pointer; }

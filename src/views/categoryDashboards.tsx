@@ -2,17 +2,11 @@ import ClubCrest from '../components/ClubCrest';
 import { recentForm } from '../game/clubProfile';
 import { ClubLink } from '../components/club/ClubLink';
 
-import { STAFF_BY_ID, staffMonthlyTotal } from '../data/staff';
-import { economyScale, yearOf } from '../engine/economy';
-import { expectedAttendanceRate } from '../engine/finances';
-import { CorporateBox } from './finance/businessBoxes';
-import { priceOf, seatPriceScale } from '../engine/seating';
-import { FACILITIES, facilityAvailable, MAX_LEVEL } from '../engine/infrastructure';
 import { getFormation } from '../data/formations';
 import { Game } from '../game/state';
 import { Screen } from '../shell/navigation';
 import { DashBox, DashPage, Empty, KV, Kpi, Meter } from '../ui/DashPage';
-import { fmtDMfull, fmtDateShort, condBar, fmtRep, fmtStaffWageShort } from '../ui/format';
+import { fmtDateShort } from '../ui/format';
 import {
   FormDots, MatchRow, PlayerRow, avg, ownLeagueMatches, squadOf, tableRow,
 } from './shared';
@@ -20,8 +14,6 @@ import { smoothArea, smoothPath, type Pt } from '../ui/smoothPath';
 import { bestEleven } from '../game/knownMoney';
 import { EstAvg, EstValue } from '../components/EstValue';
 import { ovSpan, shownPlayer } from '../game/knowledge';
-import { LevelBoxes } from '../ui/StepBoxes';
-import { clubMgmt } from '../game/clubMgmt';
 
 // =============================================================================
 // KATEGORIE-ÜBERSICHTEN (Verein; Spieltag nur noch als Altbestand)
@@ -127,65 +119,5 @@ export function Sparkline({ values, height = 120 }: { values: number[]; height?:
       <path d={smoothArea(pts, H)} style={{ fill: "rgba(var(--ink-rgb), 0.07)" }} />
       <path d={path} fill="none" stroke="var(--text-2)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
     </svg>
-  );
-}
-
-// --- VEREIN -----------------------------------------------------------------
-export function VereinDashboard({ g, onGoto, onChange, onOpenKits }: { g: Game; onGoto: (s: Screen) => void; onChange: () => void; onOpenKits?: () => void }) {
-  const myClub = g.clubs[g.managedClubId];
-  const infra = myClub.infrastructure as unknown as Record<string, number>;
-  const year = yearOf(g.calendar.currentDate);
-  const staff = (clubMgmt(g).hiredStaff ?? []).map((id) => STAFF_BY_ID[id]).filter(Boolean);
-  const staffCost = staffMonthlyTotal(clubMgmt(g).hiredStaff ?? [], economyScale(year));
-  const facs = FACILITIES.filter((f) => facilityAvailable(f, year));
-  const homeGames = g.fixtures.filter((m) => m.homeClubId === myClub.id && m.result).slice(-6);
-  const avgAtt = homeGames.length ? Math.round(avg(homeGames.map((m) => m.result!.attendance))) : 0;
-  return (
-    <DashPage>
-      <CorporateBox g={g} onChange={onChange} />
-
-      <DashBox title="Vereinsprofil" info="ansehen" icon="stadium">
-        <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 8 }}>
-          <ClubCrest club={myClub} size={84} />
-          <div><div style={{ fontSize: 22, fontWeight: 900 }}><ClubLink id={myClub.id}>{myClub.name}</ClubLink></div><div className="dnote">gegründet {myClub.founded} · {myClub.city}</div></div>
-        </div>
-        <Meter label="Ansehen" value={myClub.reputation} text={fmtRep(myClub.reputation)} />
-        <KV k="Vereinsfarben" v={<span className="dswatch"><i style={{ background: myClub.colors.primary }} /><i style={{ background: myClub.colors.secondary }} /></span>} />
-        {/* Trikots & Wappen gestalten (Wunsch Pascal 6.12.2026: hier statt „Editor“ im Zahnrad-Menü) */}
-        {onOpenKits && <div className="vd-kits"><button type="button" className="b3 b3-xl b3-wide vd-kits-btn" onClick={onOpenKits}>Trikots & Wappen gestalten</button></div>}
-      </DashBox>
-
-      <DashBox title="Mitarbeiter" info="mitarbeiter" icon="staff" onClick={() => onGoto('staff')} right={fmtStaffWageShort(staffCost)}>
-        {staff.length ? staff.slice(0, 8).map((s) => (
-          <div key={s.id} className="dlist-row"><span className="grow">{s.name}</span><span className="meta">{s.effect}</span></div>
-        )) : <Empty icon="staff">Noch keine Mitarbeiter angestellt.</Empty>}
-      </DashBox>
-
-      <DashBox title="Vereinsgelände" info="einrichtungen" icon="facilities" onClick={() => onGoto('facilities')}>
-        {facs.slice(0, 8).map((f) => (
-          <div key={f.key} className="dlist-row">
-            <span className="grow">{f.name}</span>
-            <LevelBoxes level={infra[f.key] ?? 0} of={MAX_LEVEL} size="s" title={`Stufe ${infra[f.key] ?? 0} von ${MAX_LEVEL}`} />
-          </div>
-        ))}
-      </DashBox>
-
-      <DashBox title="Stadion" info="auslastung" icon="stadium" onClick={() => onGoto('stadium')} right={myClub.stadium.name}>
-        <div className="dkpis">
-          <Kpi value={myClub.stadium.capacity.toLocaleString('de-DE')} label="Plätze" />
-          <Kpi value={`${Math.round(expectedAttendanceRate(myClub, undefined, yearOf(g.calendar.currentDate)) * 100)} %`} label="Auslastung" />
-        </div>
-        <KV k="Stehplatz" v={fmtDMfull(priceOf(myClub, 'steh', yearOf(g.calendar.currentDate)) * seatPriceScale(myClub, yearOf(g.calendar.currentDate)))} />
-        <Meter label="Zustand" value={myClub.stadium.condition} color={condBar(myClub.stadium.condition)} />
-      </DashBox>
-
-      <DashBox title="Fans" info="fanStimmung" icon="fans" onClick={() => onGoto('fans')}>
-        <KV k="Ø Zuschauer (letzte Heimspiele)" v={avgAtt ? avgAtt.toLocaleString('de-DE') : '–'} />
-        {homeGames.slice(-5).reverse().map((m) => (
-          <Meter key={m.id} label={g.clubs[m.awayClubId]?.name ?? '—'} value={m.result!.attendance} max={myClub.stadium.capacity} text={m.result!.attendance.toLocaleString('de-DE')} />
-        ))}
-        {!homeGames.length && <Empty icon="fans">Noch kein Heimspiel.</Empty>}
-      </DashBox>
-    </DashPage>
   );
 }

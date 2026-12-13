@@ -1,4 +1,5 @@
-import { GOAL_LABEL, MARKETING_AREAS, MARKETING_BY_ID, MARKETING_GOALS, areaMonthlyCostBase, areaSaturation, channelGoals, marketingAvailable, type MarketingGoal } from '../../data/marketing';
+import { GOAL_LABEL, MARKETING_AREAS, MARKETING_BY_ID, marketingAvailable, type MarketingGoal } from '../../data/marketing';
+import { MarketingCards } from './MarketingCards';
 import { marketingPrice, marketingView } from '../../game/marketingGame';
 import { cateringDealNow, cateringExpectation, cateringOffers, cateringOpen, chooseCatering } from '../../game/cateringGame';
 import { economyScale, yearOf } from '../../engine/economy';
@@ -61,33 +62,11 @@ export function MarketingView({ g, onChange }: { g: Game; onChange: () => void }
 
   return (
     <DashPage>
-      <DashBox title="Werbekanäle" info="werbekanaele" icon="marketing" span={2} right={future.length ? tt('{0} verfügbar · nächster ab {1}', areas.length, future[0].unlockYear) : tt('{0} verfügbar', areas.length)}>
-        {areas.map((a) => {
-          const avail = marketingAvailable(a, curYear);
-          const units = budgets[a.id] ?? 0;
-          const cost = Math.round(areaMonthlyCostBase(a, units) * price * scale);
-          const benefitPct = Math.round(areaSaturation(a, units) * 100);
-          const goals = MARKETING_GOALS.filter((k) => channelGoals(a.id)[k]).sort((x, y) => (channelGoals(a.id)[y] ?? 0) - (channelGoals(a.id)[x] ?? 0));
-          return (
-            <div key={a.id} className={`dmkt ${avail ? '' : 'locked'}`}>
-              <div className="dmkt-main">
-                <b>{a.name}</b>
-                <span className="dnote">{a.desc}</span>
-                <span className="dmkt-goals">{goals.map((k) => <i key={k}>{GOAL_LABEL[k]}</i>)}</span>
-              </div>
-              {avail ? (
-                <div className="dmkt-ctrl">
-                  <input type="range" min={0} max={a.maxUnits} step={1} value={units} onChange={(e) => setUnits(a.id, Number(e.target.value))} />
-                  <span className="dnote">Stufe {units}/{a.maxUnits} · {fmtDM(cost)}/Monat · ausgeschöpft {benefitPct} %</span>
-                </div>
-              ) : <span className="dchip">ab {a.unlockYear}</span>}
-            </div>
-          );
-        })}
-        <div className="dnote mt8">Kosten steigen linear mit der Stufe, die Wirkung flacht ab – die ersten Stufen bringen am meisten. Eine Kampagne braucht rund ein halbes Jahr, bis sie voll wirkt, und klingt ebenso langsam ab. Markenwerbung bleibt als Wert erhalten.</div>
+      <DashBox title="Werbekanäle" bare span={3} className="pk-box">
+        <MarketingCards g={g} areas={areas} budgets={budgets} price={price} scale={scale} year={curYear} setUnits={setUnits} />
       </DashBox>
 
-      <DashBox title="Wirkung der Werbung" info="werbewirkung" icon="finances">
+      <DashBox title="Wirkung der Werbung" info="werbewirkung" right={mv.costYear ? tt('{0} / Jahr', fmtDM(mv.costYear)) : undefined}>
         <div className="dkpis">
           <Kpi value={fmtDM(mv.costYear)} label="Kosten / Jahr" color={mv.costYear ? 'var(--red)' : undefined} />
           <Kpi value={mv.costYear ? `${net >= 0 ? '+' : '−'}${fmtDM(Math.abs(net))}` : '–'} label="Überschuss geschätzt / Jahr" color={!mv.costYear ? undefined : net >= 0 ? 'var(--green)' : 'var(--red)'} />
@@ -113,7 +92,7 @@ export function MarketingView({ g, onChange }: { g: Game; onChange: () => void }
         <div className="dmkt-legend"><span><i className="dmkt-fx-arrow now" />jetzt</span><span><i className="dmkt-fx-arrow goal" />Ziel mit diesen Einstellungen</span></div>
       </DashBox>
 
-      <DashBox title="Zugkraft & Empfehlung" info="werbewirkung" icon="trendUp">
+      <DashBox title="Zugkraft & Spieltag" info="werbewirkung" right={future.length ? tt('nächster Kanal ab {0}', future[0].unlockYear) : undefined}>
         <div className="dmkt-pull" title={mv.pull.why}>
           <span>Zugkraft des Vereins</span><b className={mv.pull.factor >= 1.07 ? 'up' : mv.pull.factor <= 0.93 ? 'down' : ''}><SignBoxes value={mv.pull.factor >= 1.2 ? 2 : mv.pull.factor >= 1.07 ? 1 : mv.pull.factor > 0.93 ? 0 : mv.pull.factor > 0.82 ? -1 : -2} title={mv.pull.word} /> {mv.pull.word} · ×{mv.pull.factor.toFixed(2).replace('.', decSep())}</b>
           <i>{mv.pull.why}</i>
@@ -125,24 +104,19 @@ export function MarketingView({ g, onChange }: { g: Game; onChange: () => void }
                 : 'Du triffst gerade den einträglichsten Einsatz. Er verschiebt sich mit der Zugkraft – läuft es sportlich, lohnt mehr Werbung; in der Krise weniger.'}
           {mv.costYear > 0 && mv.progress < 0.85 ? ` Die Kampagnen laufen noch an (${Math.round(mv.progress * 100)} % der Zielwirkung).` : ''}
         </div>
-        <KV k="Mitgliedsbeiträge / Monat" info="mitglieder" v={`+${fmtDM(membershipMonth)}`} color="var(--green)" />
-        {future.length > 0 && <KV k="Nächster Werbekanal" v={`${future[0].name} · ab ${future[0].unlockYear}`} />}
-      </DashBox>
-
-      <DashBox title="Stadion & Spieltag" info="reichweite" icon="stadium">
-        <div className="dsec">Werbeflächen</div>
+        <div className="dsec">Spieltag & Werbeflächen</div>
         <KV k="Bandenpartner" v={bandenDeal ? `${bandenDeal.partner} · ${fmtDM(monthly.advertising * 12)}/Jahr` : 'frei – siehe Sponsoring'} />
         <KV k="Banden" v={curYear >= LED_YEAR ? 'LED, wechselnde Motive' : 'statisch'} />
         <KV k="Wert (Zuschauer × TV)" info="reichweite" v={`${Math.round(bandenFactor(club, curYear) * 100)} %`} />
         <KV k="TV-Präsenz" v={`${Math.round(presence * 100)} %`} />
+        <KV k="Zuschauer je Heimspiel" v={expAtt.toLocaleString('de-DE')} />
+        <KV k="Catering je Heimspiel" v={cDeal ? `${fmtDM(Math.round(cDeal.annual / 12))}/Monat fest` : fmtDM(expCatering)} />
+        <KV k="Programmhefte je Heimspiel" v={fmtDM(expProgramme)} />
+        <KV k="Mitgliedsbeiträge / Monat" info="mitglieder" v={`+${fmtDM(membershipMonth)}`} color="var(--green)" />
         <div className="dnote mt8">{tvEraText(curYear)}.</div>
-        <div className="dsec">Pro Heimspiel (erwartet)</div>
-        <KV k="Zuschauer" v={expAtt.toLocaleString('de-DE')} />
-        <KV k="Catering" v={cDeal ? `${fmtDM(Math.round(cDeal.annual / 12))}/Monat fest` : fmtDM(expCatering)} />
-        <KV k="Programmhefte" v={fmtDM(expProgramme)} />
       </DashBox>
 
-      <DashBox title="Catering & Spieltag" info="catering" icon="catering" right={`Stufe ${cateringLevel}`}>
+      <DashBox title="Catering & Spieltag" info="catering" right={`Stufe ${cateringLevel}`}>
         {/* Wunsch Pascal: Jahresentscheidung statt fester Betriebsform (game/cateringGame.ts) */}
         <div className="dmkt-cat-exp">
           <span>Eigenbetrieb erwartet / Saison</span>

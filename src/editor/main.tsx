@@ -27,6 +27,7 @@ import './styles/press.css';
 import './styles/start.css';
 import './styles/pick.css';
 import './styles/check.css';
+import './styles/changes.css';
 import '../styles/35-dark.css';
 import EditorApp from './EditorApp';
 import { initI18n } from '../i18n';
