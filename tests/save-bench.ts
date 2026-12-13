@@ -38,12 +38,14 @@ if (session) { session.connect(); await session.post('Profiler.enable'); await s
 
 // PROFDAYS=2031-07-01,… CPU-Profil nur dieser Tage → /tmp/perf/day-<datum>.cpuprofile
 const PROFDAYS = new Set((process.env.PROFDAYS ?? '').split(',').filter(Boolean));
-const daySession = PROFDAYS.size ? new Session() : null;
+const daySession = PROFDAYS.size || process.env.PROFSEASON ? new Session() : null; // PROFSEASON=1: Saisonwechsel → /tmp/perf/season.cpuprofile
 if (daySession) { daySession.connect(); await daySession.post('Profiler.enable'); await daySession.post('Profiler.setSamplingInterval', { interval: 200 }); }
 const times: number[] = []; const dates: string[] = []; let seasonMs = 0; let seasonDate = '';
 for (let d = 1; d <= days; d++) {
   if (CalendarEngine.isSeasonOver(g.calendar)) {
+    if (process.env.PROFSEASON && daySession) await daySession.post('Profiler.start');
     const s = performance.now(); startNextSeason(g); seasonMs = performance.now() - s; seasonDate = g.calendar.currentDate;
+    if (process.env.PROFSEASON && daySession) { const { profile } = await daySession.post('Profiler.stop') as any; writeFileSync('/tmp/perf/season.cpuprofile', JSON.stringify(profile)); }
     console.log(`\nSEASON → ${seasonDate} ${seasonMs.toFixed(0)} ms`);
   }
   const profDay = PROFDAYS.has(g.calendar.currentDate);

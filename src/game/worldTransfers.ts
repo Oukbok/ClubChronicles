@@ -92,11 +92,30 @@ const seasonOf = (date: string) => {
 };
 const seasonStart = (season: string) => Date.UTC(Number(season.slice(0, 4)), 6, 1);
 
+// Stelle eines Vereins in der Vereinsliste (Leistung Runde 3: vorher `indexOf` über alle Vereine, zweimal je Wechsel).
+// Verzeichnis je Liste, fortgeschrieben, solange nur angehängt wird; jede andere Änderung → neu aufbauen.
+const clubIdx = new WeakMap<string[], { n: number; last: string | undefined; m: Map<string, number> }>();
+function clubIndex(list: string[], id: string): number {
+  let c = clubIdx.get(list);
+  if (!c || c.n > list.length || (c.n > 0 && list[c.n - 1] !== c.last)) {
+    const m = new Map<string, number>();
+    list.forEach((x, i) => { if (!m.has(x)) m.set(x, i); });
+    c = { n: list.length, last: list[list.length - 1], m };
+    clubIdx.set(list, c);
+  } else if (c.n < list.length) {
+    for (let i = c.n; i < list.length; i++) if (!c.m.has(list[i])) c.m.set(list[i], i);
+    c.n = list.length; c.last = list[list.length - 1];
+  }
+  let i = c.m.get(id);
+  if (i === undefined) { list.push(id); i = list.length - 1; c.m.set(id, i); c.n = list.length; c.last = id; }
+  return i;
+}
+
 function log(g: Game, date: string, w: Tup, year: number, from: string, to: string, fee: number, kind: '' | 'l' | 'b'): void {
   const season = seasonOf(date);
   const st = storeOf(g);
   const e = (st.s[season] ??= { r: '' });
-  const idx = (id: string) => { let i = st.c.indexOf(id); if (i < 0) { st.c.push(id); i = st.c.length - 1; } return i; };
+  const idx = (id: string) => clubIndex(st.c, id);
   const day = Math.round((Date.parse(`${date}T00:00:00Z`) - seasonStart(season)) / DAY);
   const name = oneByte(`${w[F.first]} ${w[F.last]}`.trim().replace(/[|;]/g, ' '));
   const row = [b36(day), w[F.id], name, w[F.pos], b36(w[F.ov] as number), b36(year - (w[F.born] as number)), b36(idx(from)), b36(idx(to)), b36(fee / 1000), kind].join('|');
@@ -147,6 +166,9 @@ interface Ctx {
   memo: Map<string, [ClubLite[], ClubLite[]]>;
   /** Stärken der Profis je Verein absteigend (`atLeast`; `relocate` verwirft die Einträge beider Vereine). */
   ovsOf: Map<string, number[]>;
+  /** `pickRoomy`: Kaufkraft^1,3 je Kaufkraft und (1 + 0,6·k)² je k (einmal gerechnet). */
+  pow13: Map<number, number>;
+  crowd: number[];
 }
 const powerOf = (c: Ctx, id: string) => c.pw.get(id) ?? 0.6;
 
@@ -195,7 +217,12 @@ function pickRoomy(c: Ctx, xs: ClubLite[], ov: number): ClubLite | undefined {
     const k = atLeast(c, x.id, ov - 3);
     const p = powerOf(c, x.id);
     const cap = Math.round(2 + 3 * Math.min(2, p));
-    return Math.pow(p, 1.3) / Math.pow(1 + 0.6 * k, 2) * (k >= cap ? 0.08 : 1);
+    // Leistung (Runde 3): Potenzen je Verein bzw. je Zahl k einmal je Fenster (gleiche Rechnung, gleiche Werte).
+    let pp = c.pow13.get(p);
+    if (pp === undefined) { pp = Math.pow(p, 1.3); c.pow13.set(p, pp); }
+    let kk = c.crowd[k];
+    if (kk === undefined) { kk = Math.pow(1 + 0.6 * k, 2); c.crowd[k] = kk; }
+    return pp / kk * (k >= cap ? 0.08 : 1);
   });
   let r = c.r() * ws.reduce((a, b) => a + b, 0);
   for (let i = 0; i < xs.length; i++) { r -= ws[i]; if (r <= 0) return xs[i]; }
@@ -224,8 +251,9 @@ function clubsIn(c: Ctx, from: ClubLite, lo: number, hi: number, homeShare: numb
     m = [all, all.filter((x) => x.country === from.country)];
     c.memo.set(key, m);
   }
-  const cands = m[0].filter((x) => x.id !== from.id);
-  const home = m[1].filter((x) => x.id !== from.id);
+  // Ohne `from` in der Liste dieselbe Liste (gleicher Inhalt, keine Kopie je Aufruf; niemand ändert sie).
+  const cands = m[0].some((x) => x.id === from.id) ? m[0].filter((x) => x.id !== from.id) : m[0];
+  const home = m[1].some((x) => x.id === from.id) ? m[1].filter((x) => x.id !== from.id) : m[1];
   return home.length && c.r() < homeShare ? home : cands;
 }
 
@@ -349,7 +377,7 @@ function context(g: Game, pool: Tup[], clubs: Map<string, ClubLite>, year: numbe
   const pw = new Map<string, number>();
   for (const x of clubs.values()) pw.set(x.id, clubPower(g, x, year));
   const ovs = new Set(Object.values(g.world?.countries ?? {}).filter((x) => x.ovs).map((x) => x.name));
-  return { g, year, r, clubs, list: [...clubs.values()].sort((a, b) => b.strength - a.strength), byClub, date, moved: new Set(), pw, ovs, memo: new Map(), ovsOf: new Map() };
+  return { g, year, r, clubs, list: [...clubs.values()].sort((a, b) => b.strength - a.strength), byClub, date, moved: new Set(), pw, ovs, memo: new Map(), ovsOf: new Map(), pow13: new Map(), crowd: [] };
 }
 
 /** Sommerfenster (aus `worldPoolSeason`, nach Entwicklung/Karriereende, vor dem Nachführen der Kader). */
