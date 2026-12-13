@@ -366,7 +366,7 @@ export const INFO_TEXTS = {
   },
   harmonie: {
     title: 'Harmonie',
-    text: 'Wie gut zwei Nachbarn in der Aufstellung zusammenpassen: Blind, Gut, Okay, Fremd oder Reibung. Sie wächst vor allem durch gemeinsame Spiele nebeneinander, dazu zählen gemeinsame Jahre und ob die beiden sich persönlich verstehen. Gute Harmonie stärkt beide Spieler um bis zu 3 %, Reibung schwächt sie.',
+    text: 'Wie gut zwei Nachbarn in der Aufstellung zusammenpassen: Blind, Gut, Okay, Fremd oder Reibung. Meist sind es Okay oder Fremd. Gut und Blind gibt es nur nach vielen Spielen nebeneinander und wenn die beiden sich auch persönlich verstehen. Gute Harmonie stärkt beide Spieler um bis zu 3 %, Reibung schwächt sie.',
     wiki: 'harmony',
   },
   harmonieReibung: {
