@@ -4,7 +4,7 @@ Plan in acht Etappen (Wunsch Pascal 13.12.2026): Die gezeichnete Stadionansicht 
 Stand: Etappe 1 (Bauregeln, `engine/stadiumRules.ts`), Etappe 2 (3D-Grundlage) und Etappe 3 (Ausbau im Modell) sind
 eingebaut. Die gezeichnete Stadionansicht ist entfernt (kein Rückfall, Entscheidung Pascal); übrig sind nur
 `views/club/stadium/tierGeometry.ts` für das kleine Stadion im Geländebild und `venues.ts` (Plätze im Umfeld als Daten).
-Etappe 4 (Ausstattung sichtbar) und Etappe 5 (Stile) sind ebenfalls eingebaut. Noch nicht im Modell: Zuschauer (Etappe 7), zugekaufte
+Etappe 4 (Ausstattung sichtbar), Etappe 5 (Stile) und Etappe 6 (Baustellen, Ausweichstadion) sind ebenfalls eingebaut. Noch nicht im Modell: Zuschauer (Etappe 7), zugekaufte
 Grundstücke (Etappe 8).
 
 ## Aufbau (`src/stadium3d/`)
@@ -54,6 +54,20 @@ oder Plätze; ein Stilwechsel kostet wie bisher der Wechsel der Bauweise 25 DM j
 das ganze Stadion (`RebuildSpec.style`, Wahl im Neubau-Fenster); beim Umbau darf jede Tribüne abweichen; ältere
 Epochen sind nur wählbar, solange noch Teile aus dieser Zeit stehen (`epochChoices`). Die vier „Bauweisen“ in
 `engine/stadiumStandard.ts` (`LOOKS`) bleiben für den Bestand der Logik (Komfort-Obergrenze hängt am Baujahr, nicht am Stil).
+
+## Baustellen und Ausweichstadion (Etappe 6)
+- `engine/stadiumSites.ts` `siteView(blocks, blockProject, heute)`: je Block der Stand der Baustelle. `scaffold` = Bestand
+  eingerüstet (alles gleichzeitig; in Etappen nur die laufende Etappe), `rising` = abgeräumt, der Zielblock wächst Rang
+  für Rang (Abriss & Ausweichstadion; Neubau in zwei Hälften, die fertige erste Hälfte wird schon im Zielzustand
+  gezeigt). Reine Anzeige, keine Wirkung auf das Spiel.
+- `stadium3d/sites.ts`: Gerüst mit Schutznetz, Bauzaun, Turmdrehkran, Baugrund, Stützen des nächsten Rangs.
+  `StadiumInput.sites` reicht die Baustellen an `buildStadium`.
+- Ausweichstadion (`game/stadiumBuild.ts` `awayVenues`): Angebote städtisches Stadion (55 % der eigenen Plätze, Miete 0,30 DM
+  je Platz und Monat in 1975-Basis), bis zu zwei Nachbarvereine der Region (höchstens 85 % der eigenen Plätze, 0,50 DM)
+  und ein Partnerverein außerhalb der Region im selben Land (höchstens die eigenen Plätze, 0,35 DM, Fanstimmung −2
+  zusätzlich). Wahl im Entwurf unter Bauablauf; gespeichert in `BlockProject.away` (`rentBase`, `kind` optional – alte
+  Projekte rechnen mit der alten Formel). Das Bild je Angebot ist ein Standbild aus dem Modell
+  (`views/club/stadium/VenueStill.tsx`): ein Stadion passender Größe, kein Abbild eines bestimmten Stadions.
 
 ## Bibliothek
 three.js 0.187.0 (MIT-Lizenz, Weitergabe mit einem verkauften Spiel erlaubt), Typen `@types/three` nur für die Prüfung.

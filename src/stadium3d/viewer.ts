@@ -77,7 +77,7 @@ export interface ViewerOptions {
 }
 type State = 'sel' | 'hover' | 'ghost' | 'build' | 'dim';
 const TINT: Record<State, { emissive: string; k: number; opacity?: number }> = {
-  sel: { emissive: '#ffffff', k: 0.2 }, hover: { emissive: '#ffffff', k: 0.1 }, ghost: { emissive: '#4aa3ff', k: 0.32 }, build: { emissive: '#e0a23a', k: 0.4 }, dim: { emissive: '#000000', k: 0, opacity: 0.35 },
+  sel: { emissive: '#ffffff', k: 0.2 }, hover: { emissive: '#ffffff', k: 0.1 }, ghost: { emissive: '#4aa3ff', k: 0.32 }, build: { emissive: '#e0a23a', k: 0.16 }, dim: { emissive: '#000000', k: 0, opacity: 0.35 },
 };
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 

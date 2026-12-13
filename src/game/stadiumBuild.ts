@@ -39,18 +39,54 @@ const STAGE_ORDER = ['north', 'south', 'opposite', 'main'];
 const STAGE_NAME: Record<string, string> = { north: 'Nordseite', south: 'Südseite', opposite: 'Gegengerade', main: 'Haupttribüne' };
 const stageKey = (id: BlockId) => STAGE_OF[BLOCK_SIDE[id]] || CURVE_STAGE[id] || 'north';
 
-export interface AwayVenue { name: string; capacity: number; rentBase: number }
-/** Ausweichstadion: größtes Stadion eines anderen Vereins der Region (sonst ein städtisches Stadion). */
-export function awayVenue(g: Game): AwayVenue {
+export interface AwayVenue {
+  id: string; kind: 'city' | 'neighbour' | 'partner';
+  name: string; capacity: number;
+  /** Miete je Monat in 1975-Basis. */
+  rentBase: number;
+  /** Zusätzliche Wirkung auf die Fanstimmung (weite Anfahrt). */
+  mood: number;
+  text: string;
+  /** Für das Bild: Laufbahn, Vereinsfarbe. */
+  track?: boolean; color?: string;
+}
+type PoolClub = { id: string; city?: string; name: string; country?: string; colors?: { primary?: string }; stadium?: { name?: string; capacity?: number } };
+const r500 = (v: number) => Math.round(v / 500) * 500;
+const r100 = (v: number) => Math.round(v / 100) * 100;
+/**
+ * Angebote für das Ausweichstadion (Wunsch Pascal 12/2026: echte Wahl): das städtische Stadion (klein, günstig),
+ * bis zu zwei Stadien von Nachbarvereinen der Region (groß, teuer) und ein Partnerverein in einer anderen
+ * Stadt (viele Plätze für wenig Miete, aber weite Anfahrt – die Fans murren mehr).
+ */
+export function awayVenues(g: Game): AwayVenue[] {
   const club = g.clubs[g.managedClubId];
-  const cap = club.stadium.capacity;
+  const cap = club.stadium.capacity + (club.stadium.blockProject?.capacityLoss ?? 0);
   const reg = regionOf(club.city ?? '');
-  const pool = [...Object.values(g.clubs), ...Object.values(g.simClubs ?? {})] as { id: string; city?: string; name: string; stadium?: { name?: string; capacity?: number } }[];
-  const near = pool.filter((c) => c.id !== club.id && c.stadium?.capacity && reg !== 'Sonstige' && regionOf(c.city ?? '') === reg)
-    .sort((a, b) => (b.stadium!.capacity ?? 0) - (a.stadium!.capacity ?? 0))[0];
-  const capacity = Math.round(clamp(near ? Math.min(near.stadium!.capacity!, cap * 0.85) : cap * 0.55, 6000, 50000) / 500) * 500;
-  const name = near ? `${near.stadium!.name ?? 'Stadion'} (${near.name})` : `Städtisches Stadion ${club.city ?? ''}`.trim();
-  return { name, capacity, rentBase: Math.round(capacity * 0.5 / 100) * 100 };
+  const pool = ([...Object.values(g.clubs), ...Object.values(g.simClubs ?? {})] as PoolClub[]).filter((c) => c.id !== club.id && (c.stadium?.capacity ?? 0) > 0);
+  const out: AwayVenue[] = [];
+  const near = pool.filter((c) => reg !== 'Sonstige' && regionOf(c.city ?? '') === reg).sort((a, b) => (b.stadium!.capacity ?? 0) - (a.stadium!.capacity ?? 0) || a.id.localeCompare(b.id));
+  for (const c of near.slice(0, 2)) {
+    const capacity = r500(clamp(Math.min(c.stadium!.capacity!, cap * 0.85), 6000, 50000));
+    out.push({ id: `club:${c.id}`, kind: 'neighbour', name: `${c.stadium!.name ?? 'Stadion'} (${c.name})`, capacity, rentBase: r100(capacity * 0.5), mood: 0, color: c.colors?.primary,
+      text: 'Stadion eines Nachbarvereins: kurze Wege für die Fans, aber die höchste Miete.' });
+  }
+  const cityCap = r500(clamp(cap * 0.55, 6000, 50000));
+  out.push({ id: 'city', kind: 'city', name: `Städtisches Stadion ${club.city ?? ''}`.trim(), capacity: cityCap, rentBase: r100(cityCap * 0.3), mood: 0, track: true,
+    text: 'Städtisches Stadion mit Laufbahn: günstig und vor der Haustür, aber klein.' });
+  // Partnerverein: anderes Stadion im selben Land außerhalb der Region, das der eigenen Größe am nächsten kommt
+  const far = pool.filter((c) => !near.includes(c) && (c.country ?? '') === ((club as PoolClub).country ?? '') && c.stadium!.capacity! >= cap * 0.6)
+    .sort((a, b) => Math.abs(a.stadium!.capacity! - cap) - Math.abs(b.stadium!.capacity! - cap) || a.id.localeCompare(b.id))[0];
+  if (far) {
+    const capacity = r500(clamp(Math.min(far.stadium!.capacity!, cap), 6000, 60000));
+    out.push({ id: `club:${far.id}`, kind: 'partner', name: `${far.stadium!.name ?? 'Stadion'} (${far.name})`, capacity, rentBase: r100(capacity * 0.35), mood: -2, color: far.colors?.primary,
+      text: 'Partnerverein in einer anderen Stadt: viele Plätze für wenig Miete, aber eine weite Anfahrt, die den Fans nicht gefällt.' });
+  }
+  return out;
+}
+/** Gewähltes Ausweichstadion (ohne Wahl: das erste Angebot – Nachbarverein, sonst das städtische Stadion). */
+export function awayVenue(g: Game, id?: string): AwayVenue {
+  const all = awayVenues(g);
+  return all.find((v) => v.id === id) ?? all[0];
 }
 
 export interface BuildPlan {
@@ -68,7 +104,7 @@ export interface BuildPlan {
 }
 
 /** Planung eines Ausbaus mit Ausstattung und Bauablauf. */
-export function buildPlanFor(g: Game, targets: StadiumBlock[], extras: StadiumExtras | null, mode: BuildMode): BuildPlan {
+export function buildPlanFor(g: Game, targets: StadiumBlock[], extras: StadiumExtras | null, mode: BuildMode, awayId?: string): BuildPlan {
   const club = g.clubs[g.managedClubId];
   const st = club.stadium;
   const year = yearOf(g.calendar.currentDate);
@@ -100,11 +136,11 @@ export function buildPlanFor(g: Game, targets: StadiumBlock[], extras: StadiumEx
     months = Math.max(exMonths, stages.reduce((s, x) => s + x.months, 0));
     loss = Math.max(...stages.map((x) => x.loss));
   } else if (mode === 'away' && changed) {
-    away = awayVenue(g);
+    away = awayVenue(g, awayId);
     costBase = blockBase * 0.92;
     months = Math.max(1, Math.ceil(Math.max(blockMonths, exMonths) * 0.75));
     loss = Math.max(0, st.capacity - away.capacity);
-    mood -= 3;
+    mood -= 3 - away.mood;
     notes.push(`Heimspiele bis zur Fertigstellung im Ausweichstadion: ${away.name}, ${away.capacity.toLocaleString('de-DE')} Plätze.`);
   }
   costBase += exLive?.costBase ?? 0;
@@ -120,14 +156,14 @@ export function buildPlanFor(g: Game, targets: StadiumBlock[], extras: StadiumEx
 }
 
 /** Bau beauftragen (Blöcke und/oder Ausstattung, mit Bauablauf). */
-export function startStadiumBuild(g: Game, targets: StadiumBlock[], extras: StadiumExtras | null, mode: BuildMode, financing: 'cash' | 'loan', years: number): { ok: boolean; text: string } {
+export function startStadiumBuild(g: Game, targets: StadiumBlock[], extras: StadiumExtras | null, mode: BuildMode, financing: 'cash' | 'loan', years: number, awayId?: string): { ok: boolean; text: string } {
   const club = g.clubs[g.managedClubId];
   const st = club.stadium;
   const today = g.calendar.currentDate;
   const year = yearOf(today);
   if (st.blockProject || club.stadiumProject) return { ok: false, text: 'Es läuft bereits ein Umbau im Stadion.' };
   if (!st.blocks?.length) return { ok: false, text: 'Das Stadion ist noch nicht in Blöcke eingeteilt.' };
-  const bp = buildPlanFor(g, targets, extras, mode);
+  const bp = buildPlanFor(g, targets, extras, mode, awayId);
   if (bp.errors.length) return { ok: false, text: bp.errors[0] };
   const blocker = buildBlocker(g, bp.cost, financing, years);
   if (blocker) return { ok: false, text: blocker };
@@ -154,9 +190,9 @@ export function startStadiumBuild(g: Game, targets: StadiumBlock[], extras: Stad
   st.blockProject = {
     blockId: first.id, target: first, more: rest.length ? rest : undefined, startDate: today,
     finishDate: addMonths(today, bp.months), cost: bp.cost, financing, capacityLoss: loss,
-    extras: bp.extras ?? undefined, mode, stages, away: bp.away ? { name: bp.away.name, capacity: bp.away.capacity } : undefined,
+    extras: bp.extras ?? undefined, mode, stages, away: bp.away ? { name: bp.away.name, capacity: bp.away.capacity, rentBase: bp.away.rentBase, kind: bp.away.kind } : undefined,
   };
-  if (mode === 'away') { const env = ensureEnvironment(g); env.fanMood = clamp(env.fanMood - 3, 0, 100); }
+  if (mode === 'away') { const env = ensureEnvironment(g); env.fanMood = clamp(env.fanMood - 3 + (bp.away?.mood ?? 0), 0, 100); }
   const fin = st.blockProject.finishDate;
   const text = `Baubeginn ${name}: fertig zum ${fin.slice(8, 10)}.${fin.slice(5, 7)}.${fin.slice(0, 4)}.`;
   const how = mode === 'stages' && stages ? `In ${stages.length} Etappen: ${bp.stages.map((s) => s.name).join(' → ')}. Gesperrt ist jeweils nur die laufende Etappe.`
@@ -175,7 +211,7 @@ export function stadiumBuildDaily(g: Game, today: string): void {
   const p = club?.stadium.blockProject;
   if (!p || !club.stadium.blocks) return;
   if (p.mode === 'away' && p.away && today.slice(8) === '01' && today > p.startDate) {
-    const rent = Math.round(Math.round(p.away.capacity * 0.5 / 100) * 100 * economyScale(yearOf(today)));
+    const rent = Math.round((p.away.rentBase ?? Math.round(p.away.capacity * 0.5 / 100) * 100) * economyScale(yearOf(today)));
     book(club.finances, today, -rent, 'facilities', `Miete Ausweichstadion (${p.away.name})`, true);
   }
   if (p.mode !== 'stages' || !p.stages) return;

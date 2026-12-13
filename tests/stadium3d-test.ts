@@ -81,6 +81,16 @@ for (const track of [false, true]) {
     }
   }
   ok(seen.size >= 20, `Stile unterscheiden sich kaum (${seen.size} verschiedene Netze)`);
+  // Baustellen: Gerüst und Kran kommen dazu; ein abgeräumter Block wächst mit dem Fortschritt
+  {
+    const bl = all([26, 26]);
+    const base = buildStadium({ blocks: bl }); const n0 = base.triangles; base.dispose();
+    const sc = buildStadium({ blocks: bl, sites: { main_m: { kind: 'scaffold', progress: 0.5, target: bl.find((b) => b.id === 'main_m')! } } });
+    ok(sc.triangles > n0 + 200 && bounds(sc).hi > 30, 'Gerüst oder Kran fehlen');
+    sc.dispose();
+    const rise = (p: number) => { const m = buildStadium({ blocks: bl, sites: Object.fromEntries(bl.map((b) => [b.id, { kind: 'rising', progress: p, target: b }])) }); const r = { n: m.triangles, lo: bounds(m).lo }; m.dispose(); return r; };
+    ok(rise(0.05).n < rise(0.5).n && rise(0.5).n < rise(0.95).n && rise(0.05).lo > -0.1, 'Rohbau wächst nicht mit dem Fortschritt');
+  }
   // Ausstattung: Banden, Tafeln, Flutlicht kommen dazu; Würfel nur unter vollem Dach; Masten nur ohne Dach über den Geraden
   const count = (eq: object, blocks = all([26])) => { const m = buildStadium({ blocks, equipment: eq }); const n = m.triangles; m.dispose(); return n; };
   const bare = count({});

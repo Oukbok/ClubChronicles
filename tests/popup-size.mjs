@@ -198,7 +198,7 @@ for (const view of VIEWS) {
       ['Block 1', () => clickStadium(page, { block: 'main_m' })],
       // „+ Rang“ ist gesperrt, wenn der Block schon die größte Höhe hat (je nach Spielstand).
       ['Rang aufstocken', () => soft('.sv-pop button[title="Rang aufstocken"]')],
-      ['Block 2 Seite', async () => { await clickStadium(page, { block: 'north_w' }); await page.locator('.sv-pop .bc-scope button').nth(1).click({ timeout: 1500 }); }],
+      ['Block 2 Seite', async () => { await clickStadium(page, { block: 'north_w' }); await page.locator('.sv-pop .bc-scope button').nth(1).click({ timeout: 1500 }); await soft('.sv-pop button[title="Rang aufstocken"]'); }],
       ['Kredit', () => page.locator('.spl .bc-fin button').nth(2).click({ timeout: 1500 })],
       ['Block entfernen', () => page.locator('.spl .spl-del').first().click({ timeout: 1500 })],
     ] }],

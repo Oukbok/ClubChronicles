@@ -847,6 +847,8 @@
 [data-fs] .spf-mood small { font-size: var(--fs-xs); }
 [data-fs] .spl-modes button b { font-size: var(--fs-s); }
 [data-fs] .spl-modes button small { font-size: var(--fs-xs); }
+[data-fs] .spl-venues button b { font-size: var(--fs-s); }
+[data-fs] .spl-venues button small { font-size: var(--fs-xs); }
 [data-fs] .spx-cat-h > span { font-size: var(--fs-l); }
 [data-fs] .spx-cat-h > b { font-size: var(--fs-s); }
 [data-fs] .spx-tile b { font-size: var(--fs-s); }

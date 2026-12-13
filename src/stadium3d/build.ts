@@ -10,6 +10,8 @@ import { DoubleSide, Group, Mesh, MeshStandardMaterial } from 'three';
 import { Acc, Edge, P, V } from './acc';
 import { VenueInput, buildVenues } from './venues';
 import { EquipmentInput, buildEquipment } from './equipment';
+import type { BlockSite } from '../engine/stadiumSites';
+import { buildColumns, buildCrane, buildGround, buildScaffold } from './sites';
 import { StyleSpec, buildFacade, buildRoof, framesOf, specOf } from './styleParts';
 import type { BlockId, BlockSide, StadiumBlock } from '../types';
 import { BLOCK_SIDE } from '../engine/stadiumBlocks';
@@ -41,7 +43,7 @@ function tierSolid(t: TierProfile, first: boolean): { edges: Edge[]; poly: P[] }
   return { edges, poly };
 }
 
-function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: StyleSpec) {
+function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: StyleSpec | null) {
   if (!prof.tiers.length) {
     // Kein Rang (offene Ecke, fehlende Tribüne): flacher Bauplatz – so bleibt der Block anklickbar
     const pad: P[] = [[0.6, 0], [0.6, 0.12], [9, 0.12], [9, 0]];
@@ -67,6 +69,8 @@ function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: Styl
       acc.sweep(edges, fr);
     }
   });
+  // Rohbau (st = null): ohne Fassade und Dach
+  if (!st) return;
   buildFacade(acc, dim, b, prof, st);
   if (b.roof !== 'none') buildRoof(acc, dim, b, prof, st);
 }
@@ -83,6 +87,8 @@ function buildGoals(acc: Acc) {
 }
 
 export interface StadiumInput { blocks: StadiumBlock[]; track?: boolean; primary?: string; venues?: VenueInput[]; equipment?: EquipmentInput;
+  /** Baustellen je Block (engine/stadiumSites.ts): Gerüst am Bestand oder wachsender Rohbau. */
+  sites?: Partial<Record<BlockId, BlockSite>>;
   /** Stil je Block als Kurzform Linie + Epoche, z. B. „C3“ (engine/stadiumStyles.ts styleKey); fehlt = schlichter Sichtbeton. */
   styles?: Partial<Record<BlockId, string>> }
 export interface StadiumModel {
@@ -121,15 +127,35 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     const side = BLOCK_SIDE[b.id];
     // Logenband gilt je Tribüne; Ecken richten sich nach den eigenen Logen
     if (!band.has(side)) band.set(side, side !== 'curve' && loungeBand(input.blocks, side));
-    const prof = profileOf(b, side === 'curve' ? b.lounges > 0 || b.vip : band.get(side)!);
+    const withBand = side === 'curve' ? b.lounges > 0 || b.vip : band.get(side)!;
+    const site = input.sites?.[b.id];
+    let shown = b, bare = false;
+    if (site?.kind === 'rising') {
+      // Abgeräumt: vom Ziel stehen so viele Ränge, wie der Fortschritt hergibt – ohne Dach und Fassade
+      const n = site.target.tiers.length;
+      shown = { ...site.target, tiers: site.target.tiers.slice(0, Math.min(n, Math.floor(site.progress * (n + 1)))), roof: 'none' };
+      bare = true;
+    }
+    const prof = profileOf(shown, withBand);
     profiles[b.id] = prof;
     const acc = new Acc();
-    buildBlock(acc, dim, b, prof, specOf(input.styles?.[b.id]));
+    if (bare) {
+      const goal = profileOf(site!.target, withBand);
+      buildGround(acc, dim, b.id, goal.depth);
+      if (shown.tiers.length) buildBlock(acc, dim, shown, prof, null);
+      if (shown.tiers.length < site!.target.tiers.length) buildColumns(acc, dim, b.id, prof.depth, goal.tiers[shown.tiers.length].d1, goal.tiers[shown.tiers.length].z1 * Math.min(1, 0.3 + site!.progress));
+    } else buildBlock(acc, dim, b, prof, specOf(input.styles?.[b.id]));
+    if (site) {
+      const goal = profileOf(site.target, withBand);
+      buildScaffold(acc, dim, b.id, Math.max(prof.depth, bare ? 0 : goal.depth), Math.max(prof.height, bare ? 0 : goal.height));
+      // ein Kran je Tribünenmitte und Ecke – nicht an jedem Block
+      if (/_m$|_w$|^curve/.test(b.id) || Object.keys(input.sites!).length < 3) buildCrane(acc, dim, b.id, Math.max(prof.depth, goal.depth), Math.max(prof.height, goal.height), (b.id.length % 3 - 1) * 0.5 + site.progress * 1.2);
+    }
     const g = acc.group(mats);
     g.userData.blockId = b.id;
     group.add(g);
     anchors[b.id] = pointAt(frameOf(dim, b.id, 0.5), Math.max(4, prof.depth * 0.5), prof.height + (b.roof !== 'none' ? 9 : 3));
-    depth = Math.max(depth, prof.depth); height = Math.max(height, prof.height + (b.roof !== 'none' ? 12 : 0));
+    depth = Math.max(depth, prof.depth); height = Math.max(height, prof.height + (shown.roof !== 'none' ? 12 : 0));
     triangles += acc.tris;
   }
   const extra = new Acc();
