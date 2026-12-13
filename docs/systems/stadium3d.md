@@ -167,3 +167,24 @@ Ausgelegt wird für den Desktop-PC mit Grafikkarte; die einfache Stufe ist nur d
 gleich (bevorzugt geschlossen); nur wenn es über 1,5 % genauer ist, weichen die Geraden im obersten Rang um eine Größe ab.
 Im Modell (`build.ts`): haben alle 14 Blöcke dieselben Reihen (`ring`), läuft das Logenband rundum (`ringBand`) und Dach und
 Fassade stehen auf der Höhe der höchsten Tribüne (`ringTop`; Stehränge sind flacher als Sitzränge). Bild: `node tests/stadium3d-shots.mjs <ordner> neubau`.
+
+## Fertige Modelle (13.12.2026, Wunsch Pascal: realistische Strukturen)
+Sieben Modelle liegen als kleine GLB-Dateien in `images/stadium3d/models/` (im Spiel `assets/stadium3d/models/`, zusammen ≈ 3,6 MB):
+`train`, `tram`, `bus` (ersetzen die gerechneten Fahrzeuge in `actors.ts`, `RIG_MODEL`), `floodlight` (Masten in `equipment.ts`),
+`gate` (Eingang in jedem Tor des Zauns, `land.ts`), `car` (Stellflächen, `land.ts`), `dugout` (Trainerbänke, `details.ts`).
+- **Ablauf:** `props.ts` lädt sie einmal (`loadModels`, nur hohe Grafikstufe; `viewer.ts` baut danach neu auf). Bauteile fragen
+  `available.has(name)` und melden dann ein `Prop` (`acc.props`, Ort, Drehung, Maßstab) statt ihrer gerechneten Fassung; fehlt eine
+  Datei oder WebGL, bleibt alles wie bisher. `buildProps` zeichnet je Modell ein `InstancedMesh`.
+- **Herkunft:** mit Tripo3D aus Textvorgaben erzeugt (bezahlter Tarif, Konto Pascal; für Steam als KI-erzeugter Inhalt anzugeben).
+  Rohdateien außerhalb des Repos unter `C:\Legacy FC\stadium-assets\raw\`.
+- **Aufbereitung:** `blender -b -P scripts/stadium3d/prep_model.py -- <roh.glb> <ziel.glb> <länge m> [dreiecke] [textur] [farbton]`
+  (Dreiecke verringern, Textur 512 px, echte Maße, lange Seite entlang y, Boden auf 0; `farbton` dreht die Farbe – der Zug ist
+  damit von Rot auf Türkis gedreht, damit er keiner echten Bahngesellschaft gleicht).
+- **Nicht übernommen:** Linde, Kiosk, Anzeigetafel und Bagger – dünne oder durchsichtige Teile zerfallen beim Verkleinern und
+  sahen schlechter aus als die gerechneten Fassungen (der gerechnete Bagger schwenkt außerdem).
+- Testseite: `tests/stadium3d-shots.mjs` liefert die Modelle unter `/models/`, `window.cam(az, el, zoom, px, pz)` für Nahaufnahmen.
+
+## Kamera (Wunsch Pascal 13.12.2026)
+- Linke Maustaste gedrückt verschiebt den Blickpunkt, rechte Maustaste (oder Umschalt + Ziehen) dreht, das Mausrad zoomt.
+- Der Zoom reicht bis ins Stadion (`ZOOM_IN` in `viewer.ts`, rund 12 m Abstand): nah herangezoomt sinkt der Blickpunkt auf Augenhöhe, der Höhenwinkel geht bis fast waagerecht. Das gilt auch im Planer, das Modell zeigt dort den Entwurf.
+- Bilder: `node tests/stadium3d-shots.mjs test-output/stadium3d innen`.

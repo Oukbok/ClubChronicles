@@ -13,7 +13,10 @@ await esbuild.build({ entryPoints: ['tests/stadium3d-page.ts'], bundle: true, fo
 await writeFile(`${outDir}/index.html`, '<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%}canvas{width:100vw;height:100vh;display:block}</style><canvas id="cv"></canvas><script type="module" src="page.js"></script>');
 const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://x').pathname;
-  try { res.writeHead(200, { 'Content-Type': path.endsWith('.js') ? 'text/javascript' : 'text/html' }).end(await readFile(`${outDir}${path === '/' ? '/index.html' : path}`)); }
+  try {
+    if (path.startsWith('/models/')) { const glb = await readFile(`images/stadium3d${path}`); res.writeHead(200, { 'Content-Type': 'model/gltf-binary' }).end(glb); return; }
+    res.writeHead(200, { 'Content-Type': path.endsWith('.js') ? 'text/javascript' : 'text/html' }).end(await readFile(`${outDir}${path === '/' ? '/index.html' : path}`));
+  }
   catch { res.writeHead(404).end(); }
 }).listen(0);
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -51,6 +54,15 @@ for (const line of 'ABCDE') for (let ep = 0; ep < 5; ep++) {
   if (!frames) errors.push(`Stil ${key}: kein Bild gezeichnet`);
   const png = await page.screenshot({ path: `${outDir}/style_${key}.png` });
   if (png.length < 40000) errors.push(`Stil ${key}: Bild wirkt leer`);
+}
+// Von innen: weit hineingezoomt, Blick vom Rasen auf die Tribünen (leer und am Spieltag)
+if (!only || only === 'innen') {
+  await page.evaluate(() => window.show('arena', 0.4, 0.12, 0.2));
+  await page.screenshot({ path: `${outDir}/innen_leer.png` });
+  await page.evaluate(() => window.showCrowd(0.9, false, 'boxes', 2.2, 0.08, 0.12));
+  const png = await page.screenshot({ path: `${outDir}/innen_spieltag.png` });
+  if (png.length < 40000) errors.push('Innenansicht: Bild wirkt leer');
+  await page.evaluate(() => window.dayAgain());
 }
 // Neubau aus einem Guss: rundum dieselben Ränge
 for (const [cap, standing] of [[49500, 2], [30000, 0]]) {

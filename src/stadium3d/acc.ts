@@ -12,7 +12,11 @@ export interface Edge { a: P; b: P; m: Mat }
  * mit `speed` m/s; `phase` 0–1 versetzt den Start, `pause` = Anteil des Halts an den Enden. Ein Bagger bleibt bei `a`
  * stehen, blickt nach `b` und schwenkt.
  */
-export interface Actor { kind: 'person' | 'truck' | 'digger' | 'tram' | 'train' | 'bus' | 'ball'; a: P; b: P; speed: number; phase: number; tint: Mat; scale?: number; pause?: number; /** Höhe über dem Boden (Züge auf dem Damm). */ lift?: number }
+/** Fertiges Modell an einem Ort (props.ts): Spiel-Koordinaten, `rot` = Drehung um die Hochachse (0 = lange Seite entlang y). */
+export interface Prop { model: string; x: number; y: number; z?: number; rot?: number; scale?: number }
+export interface Actor { kind: 'person' | 'truck' | 'digger' | 'tram' | 'train' | 'bus' | 'ball'; a: P; b: P; speed: number; phase: number; tint: Mat; scale?: number; pause?: number;
+  /** Einbahn-Fahrt (Wunsch Pascal 13.12.2026: je Fahrbahn und Gleis nur eine Richtung): von a nach b, dann wieder bei a. `stop` = Halt bei diesem Anteil der Strecke (Dauer `pause` als Anteil des Umlaufs). */
+  oneWay?: boolean; stop?: number; /** Höhe über dem Boden (Züge auf dem Damm). */ lift?: number }
 
 /** Sammelt Dreiecke je Material. Spiel-Koordinaten (z oben) → three.js (y oben). */
 export class Acc {
@@ -22,6 +26,8 @@ export class Acc {
   tris = 0;
   /** Darsteller, die die Bauteile melden (Spiel-Koordinaten x, y; `group()` lässt sie unberührt). */
   actors: Actor[] = [];
+  /** Fertige Modelle, die die Bauteile melden (props.ts). */
+  props: Prop[] = [];
   /** Dreieck; ohne `uv` wird die Fläche eben abgewickelt (u waagerecht entlang der Fläche, v die Falllinie). */
   tri(m: Mat, a: V, b: V, c: V, uv?: [P, P, P]) {
     let p = this.parts.get(m), t = this.uvs.get(m);

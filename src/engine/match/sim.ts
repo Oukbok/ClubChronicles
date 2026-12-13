@@ -473,7 +473,10 @@ export class MatchSim {
     if (A.dirty || this.minute % 10 === 0) refresh(A, this.minute);
     if (again) this.relink();
     if (changed) this.coverLanes();
-    if (this.minute % 5 === 0) { this.drain(H); this.drain(A); }
+    // Energie: Takt alle fünf Minuten; in der Nachspielzeit bleibt die Uhr auf 45/90 stehen, dort kostet jede
+    // Minute ein Fünftel (vorher zog jede Nachspielminute einen vollen Fünf-Minuten-Takt ab: Knick vor der Pause).
+    if (this.stoppage > 0) { this.drain(H, 0.2); this.drain(A, 0.2); }
+    else if (this.minute % 5 === 0) { this.drain(H); this.drain(A); }
     for (const t of [H, A]) if (t.shout && this.minute === t.shoutUntil) { t.shout = null; t.dirty = true; }
 
     // --- Ballbesitz aus der Spielkontrolle ---
@@ -525,10 +528,10 @@ export class MatchSim {
     }
   }
 
-  private drain(t: TeamState): void {
+  private drain(t: TeamState, part = 1): void {
     const heat = this.weather === 'hitze' ? 1.18 : 1;
     const et = this.period >= 3 ? 1.15 : 1;
-    for (const m of t.players) if (m.onPitch) m.energy = Math.max(ENERGY_FLOOR, m.energy - energyDrain(m, t.mods.drain, heat, et));
+    for (const m of t.players) if (m.onPitch) m.energy = Math.max(ENERGY_FLOOR, m.energy - part * energyDrain(m, t.mods.drain, heat, et));
   }
 
   private passStats(t: TeamState, share: number): void {

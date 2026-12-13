@@ -16,6 +16,9 @@ import type { Frame } from './layout';
 const world = (f: Frame, u: number, v: number): [number, number] => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u];
 
 /** `f` = Rahmen der Südseite (Ursprung Seitenmitte an der Grundstücksgrenze), `ext` = halbe Länge der Ringstraße, `v0` = Abstand der Hauptstraße von der Grenze. */
+/** Phase, bei der ein Wagen zur Zeit 0 gerade an seinem Halt steht (Standbilder zeigen ihn dort). */
+const stopPhase = (stop: number, pause: number) => (1 - pause) * stop + pause / 2;
+
 export function buildTransit(acc: Acc, f: Frame, ext: number, v0: number, level: number, back = 130) {
   const L = ext + 260, road0 = v0, road1 = v0 + 16, mid = (road0 + road1) / 2;
   // Hauptstraße mit Gehwegen und Mittelstreifen
@@ -29,7 +32,10 @@ export function buildTransit(acc: Acc, f: Frame, ext: number, v0: number, level:
     acc.box('steel', f, 30, 30.12, road0 - 7.4, road0 - 7.28, 0, 2.6); acc.box('steel', f, 44, 44.12, road0 - 7.4, road0 - 7.28, 0, 2.6);
     acc.box('glassClear', f, 30, 44, road0 - 7.5, road0 - 7.4, 0.3, 2.4); acc.box('roofDark', f, 29.5, 44.5, road0 - 8, road0 - 5.6, 2.6, 2.75);
     acc.box('adYellow', f, 46, 46.1, road0 - 6.3, road0 - 5.7, 2, 2.8); acc.box('steel', f, 46, 46.1, road0 - 6.05, road0 - 5.95, 0, 2);
-    for (let i = 0; i < Math.min(3, level + 1); i++) acc.actors.push({ kind: 'bus', a: world(f, 36 + i * 3, road0 + 2.6), b: world(f, L - 20 - i * 40, road0 + 2.6), speed: 9, phase: i / 3 + 0.05, tint: i % 2 ? 'plaster' : 'adBlue', pause: 0.14 });
+    // Rechtsverkehr: auf der Spur an der Haltebucht in Richtung −u (mit Halt), auf der Gegenspur in Richtung +u
+    const n = Math.min(3, level + 1), halt = (L - 40) / (2 * L);
+    for (let i = 0; i < n; i++) acc.actors.push({ kind: 'bus', a: world(f, L, road0 + 2.6), b: world(f, -L, road0 + 2.6), speed: 9, phase: stopPhase(halt, 0.1) + i / n, tint: i % 2 ? 'plaster' : 'adBlue', pause: 0.1, oneWay: true, stop: halt });
+    for (let i = 0; i < Math.max(1, n - 1); i++) acc.actors.push({ kind: 'bus', a: world(f, -L, road1 - 2.6), b: world(f, L, road1 - 2.6), speed: 10, phase: 0.3 + i / 2, tint: i % 2 ? 'adBlue' : 'plaster', oneWay: true });
   }
   if (level >= 2) { // Straßenbahn in Straßenmitte
     for (const v of [mid - 2.2, mid - 0.8, mid + 0.8, mid + 2.2]) acc.box('steel', f, -L, L, v - 0.05, v + 0.05, 0.07, 0.1);
@@ -37,8 +43,9 @@ export function buildTransit(acc: Acc, f: Frame, ext: number, v0: number, level:
     for (const v of [mid - 1.5, mid + 1.5]) acc.box('dark', f, -L, L, v - 0.02, v + 0.02, 5.7, 5.74);
     const plat = (v: number) => { acc.box('curb', f, -52, -18, v - 1.3, v + 1.3, 0.07, 0.3); acc.box('glassClear', f, -44, -30, v - 0.05, v + 0.05, 0.4, 2.5); acc.box('roofDark', f, -44.5, -29.5, v - 1.2, v + 1.2, 2.6, 2.75); for (const u of [-44, -30]) acc.box('steel', f, u - 0.06, u + 0.06, v - 0.06, v + 0.06, 0.3, 2.6); };
     plat(mid - 4.2);
-    acc.actors.push({ kind: 'tram', a: world(f, -35, mid - 1.5), b: world(f, L - 30, mid - 1.5), speed: 11, phase: 0.02, tint: 'adYellow', pause: 0.16 });
-    if (level >= 3) { plat(mid + 4.2); acc.actors.push({ kind: 'tram', a: world(f, -35, mid + 1.5), b: world(f, -L + 30, mid + 1.5), speed: 11, phase: 0.4, tint: 'adYellow', pause: 0.16 }); }
+    // je Gleis eine Richtung: unteres Gleis −u, oberes +u; Halt am Bahnsteig (u = −35)
+    acc.actors.push({ kind: 'tram', a: world(f, L, mid - 1.5), b: world(f, -L, mid - 1.5), speed: 11, phase: stopPhase((L + 35) / (2 * L), 0.12), tint: 'adYellow', pause: 0.12, oneWay: true, stop: (L + 35) / (2 * L) });
+    if (level >= 3) { plat(mid + 4.2); acc.actors.push({ kind: 'tram', a: world(f, -L, mid + 1.5), b: world(f, L, mid + 1.5), speed: 11, phase: stopPhase((L - 35) / (2 * L), 0.12) + 0.45, tint: 'adYellow', pause: 0.12, oneWay: true, stop: (L - 35) / (2 * L) }); }
   }
   // Bahndamm mit zwei Gleisen, Böschung und Masten
   const d0 = road1 + 14, d1 = d0 + 14, h = 3, tv = [d0 + 4.2, d0 + 9.8];
@@ -56,6 +63,8 @@ export function buildTransit(acc: Acc, f: Frame, ext: number, v0: number, level:
     acc.box('pad', f, -40, 30, road1 + 2, d0 - 11, 0.02, 0.1);
   }
   // Züge: ohne Bahnhof fahren sie durch (lange Strecke, selten), mit Bahnhof hält einer am Bahnsteig
-  if (level >= 4) acc.actors.push({ kind: 'train', a: world(f, 0, tv[0]), b: world(f, L + 520, tv[0]), speed: 22, phase: 0.03, tint: 'adRed', pause: 0.2, lift: h + 0.26 });
-  acc.actors.push({ kind: 'train', a: world(f, -L - 560, tv[1]), b: world(f, L + 560, tv[1]), speed: 30, phase: 0.6, tint: level >= 4 ? 'plaster' : 'adRed', pause: 0.3, lift: h + 0.26 });
+  // je Gleis eine Richtung: Gleis am Bahnsteig −u (hält dort), das andere +u
+  const far = L + 560;
+  if (level >= 4) acc.actors.push({ kind: 'train', a: world(f, far, tv[0]), b: world(f, -far, tv[0]), speed: 24, phase: stopPhase(0.5, 0.18), tint: 'adRed', pause: 0.18, lift: h + 0.26, oneWay: true, stop: 0.5 });
+  acc.actors.push({ kind: 'train', a: world(f, -far, tv[1]), b: world(f, far, tv[1]), speed: 30, phase: 0.6, tint: level >= 4 ? 'plaster' : 'adRed', lift: h + 0.26, oneWay: true });
 }

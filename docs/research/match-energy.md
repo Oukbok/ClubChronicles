@@ -122,3 +122,15 @@ Samstag danach Ø 95,3 (min 89), nach einer normalen Woche Ø 99,8; Vorlage „E
 nachher 3 (Flanken 2005, Tore 2005 3,00 an der Grenze, Rot 2015 0,20 an der Grenze); Tore 2. Halbzeit
 55,2/53,3/55,0/55,3/55,0/55,9 %. Verletzungen je Saison im Sim-Bericht (`BAL=1 node scripts/sim.mjs 3`, 1. Liga inkl.
 Training): vorher 166/181/189, nachher 159/154/189.
+
+## Nachspielzeit (Dez. 2026)
+
+Pascal sah in der Kraftkurve der Taktikseite einen Knick kurz vor der Halbzeit. Ursache: Die Engine zog Energie
+in jeder Minute ab, deren Uhr auf einem Vielfachen von 5 stand – in der Nachspielzeit bleibt die Uhr auf 45/90
+stehen, also kostete **jede Nachspielminute einen vollen Fünf-Minuten-Takt** (bei 2 Minuten Nachspielzeit
+15 Minuten Verlust in 7 Minuten). Jetzt kostet eine Nachspielminute ein Fünftel des Takts (`sim.ts`), die
+Vorschau rechnet genauso (`lineupFacts.ts`). Damit das Spielende gleich müde bleibt: `ENERGY_FIELD_K` 2,62 → 2,83,
+`ENERGY_GK_K` 1,1 → 1,21. Energybench 200 Spiele, Vereinstaktik 1995 nach 90 Min.: Feld 60–74 53,5 → 53,6,
+< 60 46,7 → 46,6, ≥ 75 58,1 → 58,2, Torwart ≈ 84. Nach 60 Minuten liegt die Kraft etwas tiefer als vorher
+(Verlust gleichmäßig statt gebündelt in der Nachspielzeit), Epochen mit langer Nachspielzeit (2025) verlieren
+nicht mehr zusätzlich.

@@ -4,6 +4,7 @@
 // beauftragen, Verkaufen. Regeln: engine/landMap.ts, Ablauf: game/landGame.ts.
 // =============================================================================
 import { useState } from 'react';
+import { INFRA_AREA } from '../../../data/groundsCatalog';
 import { LAND_KINDS, PREMIUM, SIDE_NAME, clearProgress, statusOf } from '../../../engine/landMap';
 import { areaUsed } from '../../../engine/grounds';
 import { ensureClubGrounds } from '../../../game/groundsGame';
@@ -31,6 +32,14 @@ export function PlotPanel({ g, id, onClose, onChange, onFacility }: { g: Game; i
   const free = gr.area - areaUsed(club, gr);
   const here = Object.entries(st.sites).filter(([, s]) => s[id] > 0).map(([key, s]) => ({ key: key as FacilityKey, parcels: s[id], total: Object.values(s).reduce((a, n) => a + n, 0) }));
   const used = here.reduce((a, s) => a + s.parcels, 0);
+  // Was auf diesem Grundstück Platz hätte (Wunsch Pascal 13.12.2026): je Einrichtung die höchste Stufe, die auf die freien Parzellen passt
+  const room = o.plot.size - used;
+  const fits = Object.entries(INFRA_AREA).map(([key, arr]) => {
+    let lv = 0;
+    arr.forEach((n, i) => { if (n > 0 && n <= room) lv = i; });
+    const first = arr.findIndex((n) => n > 0);
+    return { key, name: (FACILITY_BY_KEY[key as FacilityKey]?.name ?? key).split(' / ')[0], lv, max: arr.length - 1, need: lv ? arr[lv] : arr[first] };
+  });
   return (
     <div className="bc">
       <header className="bc-head">
@@ -71,6 +80,17 @@ export function PlotPanel({ g, id, onClose, onChange, onFacility }: { g: Game; i
               {!o.ok && <small className="sv-ev-num">{o.reason}</small>}
             </span>
             <button className="b3 b3-primary" disabled={!o.ok} onClick={() => act(buyLandPlot(g, id))}>Grundstück kaufen</button>
+          </div>
+        </section>}
+        {state !== 'built' && room > 0 && <section className="bc-sec">
+          <div className="bc-sec-h"><span>Hier könnte stehen<InfoTip k="gelaendeMoeglich" /></span><span>{room} {room === 1 ? 'Parzelle' : 'Parzellen'} frei</span></div>
+          <div className="bc-opt sv-fit">
+            {fits.map((x) => (
+              <div key={x.key} className={x.lv ? '' : 'off'}>
+                <b>{x.name}</b>
+                <span>{x.lv ? (x.lv === x.max ? 'alle Stufen' : `bis Stufe ${x.lv}`) : `braucht ${x.need} Parzellen`}</span>
+              </div>
+            ))}
           </div>
         </section>}
         {state === 'wood' && <section className="bc-sec">

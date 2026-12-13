@@ -5,6 +5,7 @@
 // Zierde: nicht anklickbar, ohne Einfluss auf Plätze oder Kosten.
 // =============================================================================
 import type { StadiumBlock } from '../types';
+import { available } from './props';
 import { BLOCK_SIDE } from '../engine/stadiumBlocks';
 import { Acc, Edge, P } from './acc';
 import { Dim, Frame, PITCH_X, PITCH_Y, Profile, TREAD, frameOf, lengthOf, sectionsOf } from './layout';
@@ -49,6 +50,8 @@ export function buildPitchDetails(acc: Acc, dim: Dim, blocks: StadiumBlock[]) {
   const d1 = -gap + 3.6, d0 = -gap + 2;
   for (const s of [-1, 1]) {
     const u = s > 0 ? 7 : -16, w = 9;
+    // fertiges Modell (6 m lang, offene Seite nach −y im Modell): Rücken zur Tribüne
+    if (available.has('dugout')) { const [x, y] = [f.x - f.ny * (u + w / 2), f.y + f.ny * ((d0 + d1) / 2)]; acc.props.push({ model: 'dugout', x, y, rot: Math.PI / 2, scale: 1.4 }); continue; }
     acc.box('glassClear', f, u, u + w, d1 - 0.08, d1, 0, 1.9);
     acc.box('glassClear', f, u, u + w, d0 - 0.3, d1, 1.9, 2.0);
     acc.box('glassClear', f, u - 0.06, u, d0, d1, 0, 1.9); acc.box('glassClear', f, u + w, u + w + 0.06, d0, d1, 0, 1.9);

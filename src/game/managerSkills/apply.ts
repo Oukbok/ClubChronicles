@@ -19,9 +19,13 @@ import { ensureMgrSkills, grantPoint, mgrLog, mgrSkillsPeek, type MgrSkillState 
 import { bgPointsOf, RANK_CAP, RANK_LABEL } from './skills';
 import { personOf } from '../person';
 
-/** Erfahrung für den nächsten Punkt (wächst mit jedem Erfahrungspunkt). */
+/**
+ * Erfahrung für den nächsten Punkt (wächst mit jedem Erfahrungspunkt). Seit 13.12.2026 steiler
+ * (vorher 200 + 40 je Punkt): ein Spitzenverein sammelt ≈ 700 Erfahrung je Saison und kam so auf
+ * fast 40 Erfahrungspunkte in 50 Jahren; jetzt ≈ 10 nach 20 und ≈ 16 nach 50 Jahren.
+ */
 export function xpNeed(st: Pick<MgrSkillState, 'xpPts'>): number {
-  return 200 + 40 * st.xpPts;
+  return 200 + 250 * st.xpPts;
 }
 
 /** Erfahrung für ein Ergebnis (Sieg/Remis), ohne Gegnerzuschlag. */

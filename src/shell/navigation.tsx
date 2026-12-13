@@ -104,8 +104,8 @@ export const MENU_STRUCTURE: MainCat[] = [
   { key: 'verein', label: 'Verein', icon: 'stadium', dash: 'cat-verein', subs: [
     { screen: 'cat-verein', label: 'Verein', icon: 'stadium' },
     { screen: 'staff', label: 'Mitarbeiter', icon: 'staff' },
-    { screen: 'facilities', label: 'Vereinsgelände', icon: 'facilities' },
-    { screen: 'stadium', label: 'Stadion', icon: 'stadium' },
+    // Stadion und Vereinsgelände sind eine Seite (Wunsch Pascal 13.12.2026); der Bildschirm 'facilities' leitet dorthin (ScreenRouter)
+    { screen: 'stadium', label: 'Stadion & Gelände', icon: 'stadium' },
     { screen: 'kartenverkauf', label: 'Kartenverkauf', icon: 'ticket' },
     { screen: 'fans', label: 'Fans', icon: 'fans' },
     { screen: 'ruhmeshalle', label: 'Erfolge', icon: 'trophy' },

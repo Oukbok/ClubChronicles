@@ -19,14 +19,25 @@ import { MILESTONES } from '../../game/managerSkills/milestones';
 import {
   AREA_OF, effectLine, MGR_AREAS, MGR_SKILLS, MGR_LABEL, MGR_MAX, MGR_TEXT, RANK_CAP, RANK_LABEL, type MgrArea, type MgrSkill, type PointRank,
 } from '../../game/managerSkills/skills';
-import { ensureMgrSkills, fittingPoints, spendPoint, type MgrSkillState } from '../../game/managerSkills/state';
+import { ensureMgrSkills, fittingPoints, nextCost, reachLevel, spendPoint, type MgrSkillState } from '../../game/managerSkills/state';
+import { SkillUses } from './SkillUses';
 
 export const AREA_DE: Record<MgrArea, string> = { training: 'Training', team: 'Mannschaft', business: 'Geschäft' };
 const RANKS: PointRank[] = ['platinum', 'gold', 'silver', 'bronze', 'xp', 'start'];
 
 /** Höchste Stufe, die mit den vorhandenen Punkten erreichbar wäre (gestrichelte Kästchen). */
 function reach(st: MgrSkillState, k: MgrSkill): number {
-  return Math.min(MGR_MAX, st.lv[k] + fittingPoints(st, k));
+  return reachLevel(st, k);
+}
+
+/** Hinweis am Knopf „+“: Kosten der nächsten Stufe (ab Stufe 7 mehrere Punkte) oder warum es nicht geht. */
+export function plusTitle(st: MgrSkillState, k: MgrSkill): string {
+  const lv = st.lv[k];
+  if (lv >= MGR_MAX) return 'Höchste Stufe erreicht';
+  const cost = nextCost(st, k);
+  if (fittingPoints(st, k) > 0) return cost > 1 ? `${cost} Punkte auf ${MGR_LABEL[k]} setzen (Stufe ${lv + 1})` : `Einen Punkt auf ${MGR_LABEL[k]} setzen (Stufe ${lv + 1})`;
+  if (st.bank.length < cost) return `Stufe ${lv + 1} kostet ${cost} Punkte`;
+  return `Für Stufe ${lv + 1} fehlt ein Punkt, der so weit reicht`;
 }
 
 export function SkillRow({ st, k, onSpend }: { st: MgrSkillState; k: MgrSkill; onSpend: (k: MgrSkill) => void }) {
@@ -39,7 +50,7 @@ export function SkillRow({ st, k, onSpend }: { st: MgrSkillState; k: MgrSkill; o
         <LevelBoxes level={lv} of={10} size="m" pending={reach(st, k)} label={`${MGR_LABEL[k]}: Stufe ${lv} von 10`} />
         <span className="msk-lv">{lv}</span>
         <button type="button" className="msk-plus" disabled={!can} onClick={() => onSpend(k)} aria-label={`Punkt auf ${MGR_LABEL[k]} setzen`}
-          title={can ? `Einen Punkt auf ${MGR_LABEL[k]} setzen (Stufe ${lv + 1})` : 'Kein passender Punkt auf dem Konto'}>
+          title={plusTitle(st, k)}>
           <Icon name="plus" size={16} />
         </button>
       </div>
@@ -61,11 +72,11 @@ function SkillCard({ st, k, year, onSpend }: { st: MgrSkillState; k: MgrSkill; y
   return (
     <PhotoCard src={photoFor(year, SKILL_PHOTO[k], `skill|${k}`)} className="msk-card" tag={AREA_DE[AREA_OF[k]]}
       big={<>{lv}<small className="msk-of"> / {MGR_MAX}</small></>} title={MGR_LABEL[k]}
-      lines={[effectLine(k, lv), lv < MGR_MAX ? `nächste Stufe: ${effectLine(k, lv + 1)}` : 'höchste Stufe erreicht']}>
+      lines={[effectLine(k, lv), lv < MGR_MAX ? `nächste Stufe (${nextCost(st, k) === 1 ? '1 Punkt' : `${nextCost(st, k)} Punkte`}): ${effectLine(k, lv + 1)}` : 'höchste Stufe erreicht']}>
       <span className="msk-card-ctl" title={MGR_TEXT[k]}>
         <LevelBoxes level={lv} of={10} size="m" className="sb-wide" pending={reach(st, k)} label={`${MGR_LABEL[k]}: Stufe ${lv} von 10`} />
         <button type="button" className="msk-card-plus" disabled={!can} onClick={() => onSpend(k)} aria-label={`Punkt auf ${MGR_LABEL[k]} setzen`}
-          title={can ? `Einen Punkt auf ${MGR_LABEL[k]} setzen (Stufe ${lv + 1})` : 'Kein passender Punkt auf dem Konto'}>
+          title={plusTitle(st, k)}>
           <Icon name="plus" size={16} />
         </button>
       </span>
@@ -109,7 +120,11 @@ export function SkillsView({ g, onChange }: { g: Game; onChange: () => void }) {
           </div>
         </PhotoStage>
       </DashBox>
-      <DashBox title="Meilensteine" span={3} info="mgrMilestones" right={`${done.length} von ${MILESTONES.length} erreicht`}>
+      <DashBox title="Punkte einsetzen" info="mgrUses" className="msu-box">
+        <p className="msu-intro">Übrige Punkte für einen einmaligen Vorteil, jeder Einsatz einmal je Saison.</p>
+        <SkillUses g={g} onUse={() => { bump((n) => n + 1); onChange(); }} />
+      </DashBox>
+      <DashBox title="Meilensteine" span={2} info="mgrMilestones" right={`${done.length} von ${MILESTONES.length} erreicht`}>
         <div className="msk-ms-grid">
           {done.map((m) => (
             <div key={m.id} className="msk-ms-tile on" data-rank={m.rank}>

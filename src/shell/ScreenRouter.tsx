@@ -45,7 +45,8 @@ function page({ screen, g, rerender, setScreen, onWatch, onReplayDraw, onOpenEdi
     case 'budget': return <P.BudgetView g={g} onChange={ch} />;
     case 'youth': return <P.YouthView g={g} onChange={ch} />;
     case 'akademie': return <P.AcademyView g={g} onChange={ch} />;
-    case 'facilities': return <P.FacilitiesView g={g} onChange={ch} onGoto={setScreen} />;
+    // alter Reiter „Vereinsgelände“: dieselbe Seite wie das Stadion, mit offener Gelände-Übersicht
+    case 'facilities': return <P.StadiumView key="gelaende" g={g} onChange={ch} onGoto={setScreen} startGrounds />;
     case 'staff': return <P.StaffView g={g} onChange={ch} />;
     case 'marketing': return <P.MarketingView g={g} onChange={ch} />;
     case 'calendar': return <P.CalendarView g={g} onChange={ch} onGoto={setScreen} />;
