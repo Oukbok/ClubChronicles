@@ -39,7 +39,8 @@ for (const c of ai) {
   if (!['offensiv', 'ausgewogen', 'defensiv', 'konter'].includes(k.style)) fail('Stil unbekannt');
   if (getFormation(c.tactics.formation).id !== c.tactics.formation) fail(`${c.name}: Formation unbekannt (${c.tactics.formation})`);
   const want = { offensiv: 'attacking', ausgewogen: 'balanced', defensiv: 'defensive', konter: 'counter' }[k.style];
-  if (c.tactics.style !== want) fail(`${c.name}: Taktikstil ${c.tactics.style} passt nicht zum Trainer (${k.style})`);
+  // Offensive Trainer spielen zu einem Viertel „sehr offensiv“ (engine/aiManager.ts, Mentalität 5 Stufen, PR #421).
+  if (c.tactics.style !== want && !(k.style === 'offensiv' && c.tactics.style === 'veryAttacking')) fail(`${c.name}: Taktikstil ${c.tactics.style} passt nicht zum Trainer (${k.style})`);
   if (c.tactics.startingXI.length !== 11) fail(`${c.name}: keine volle Startelf`);
 }
 const nat = new Set(ai.map((c) => c.coach!.nationality));

@@ -159,27 +159,44 @@ export function leagueAnchor(game: Game): number {
  * @returns Anzahl erzeugter Spieler.
  */
 export function fillSquad(game: Game, club: Club, date: string, min = MIN_SQUAD, anchor = leagueAnchor(game)): number {
-  const year = Number(date.slice(0, 4));
   const level = clubLevel(game, club);
   let n = 0;
-  while (club.playerIds.length < min) {
-    const pos = neededPosition(game, club);
-    const age = 18 + Math.floor(Math.random() * 6);
-    // Nachrücker sind nie fertige Weltklasse (höchstens 82).
-    const strength = Math.round(Math.max(40, Math.min(82, level - 8 + (age - 18) * 1.5 + anchor + (Math.random() - 0.5) * 10)));
-    const p = createPlayer({
-      id: `${club.id}_r${year}_${n++}_${Math.floor(Math.random() * 1e6)}`, clubId: club.id, pos, age, strength,
-      year, date, rng: Math.random, shirt: 0, domestic: aiForeignFull(game, club) || undefined, // Ausländerregel (game/aiForeign.ts)
-    });
-    refreshOverall(p);
-    // Gehalt im Gefüge des Vereins (Nachrücker kosten, was der Kader im Schnitt verdient).
-    p.contract.weeklyWage = Math.max(Math.max(5, Math.round(80 * clubWageLevel(club, year))), Math.round(marketWage(p, year) * wageRatioOf(game, club)));
-    if (age <= 20) maybeMakeGem(p, GEM_CHANCE_YOUNG_PRO);
-    game.players[p.id] = p;
-    club.playerIds.push(p.id);
-  }
+  while (club.playerIds.length < min) addFiller(game, club, date, neededPosition(game, club), level, anchor, n++);
   if (n) assignShirtNumbers(club, game.players, shirtSeasonOf(date));
   return n;
+}
+
+/** Ein generierter Nachrücker auf Position `pos` (Notnagel, siehe `fillSquad`/`ensureKeeper`). */
+function addFiller(game: Game, club: Club, date: string, pos: Position, level: number, anchor: number, n: number): Player {
+  const year = Number(date.slice(0, 4));
+  const age = 18 + Math.floor(Math.random() * 6);
+  // Nachrücker sind nie fertige Weltklasse (höchstens 82).
+  const strength = Math.round(Math.max(40, Math.min(82, level - 8 + (age - 18) * 1.5 + anchor + (Math.random() - 0.5) * 10)));
+  const p = createPlayer({
+    id: `${club.id}_r${year}_${n}_${Math.floor(Math.random() * 1e6)}`, clubId: club.id, pos, age, strength,
+    year, date, rng: Math.random, shirt: 0, domestic: aiForeignFull(game, club) || undefined, // Ausländerregel (game/aiForeign.ts)
+  });
+  refreshOverall(p);
+  // Gehalt im Gefüge des Vereins (Nachrücker kosten, was der Kader im Schnitt verdient).
+  p.contract.weeklyWage = Math.max(Math.max(5, Math.round(80 * clubWageLevel(club, year))), Math.round(marketWage(p, year) * wageRatioOf(game, club)));
+  if (age <= 20) maybeMakeGem(p, GEM_CHANCE_YOUNG_PRO);
+  game.players[p.id] = p;
+  club.playerIds.push(p.id);
+  return p;
+}
+
+/**
+ * Notnagel Torwart (Langlauf der Test-Vorlagen 12/2026): Ein KI-Verein ohne Torwart im Kader – letzter
+ * Torwart verliehen, verkauft oder beide am 1.7. ablösefrei weg – holt sofort einen Nachrücker (`fillSquad`
+ * füllt nur bis zur Mindestgröße auf, ein voller Kader ohne Torwart blieb sonst bis zum Fensterschluss so).
+ * @returns der neue Torwart oder null.
+ */
+export function ensureKeeper(game: Game, club: Club, date: string): Player | null {
+  if (club.guest || !club.playerIds.length) return null;
+  if (club.playerIds.some((id) => game.players[id]?.naturalPosition === 'TW')) return null;
+  const p = addFiller(game, club, date, 'TW', clubLevel(game, club), leagueAnchor(game), 0);
+  assignShirtNumbers(club, game.players, shirtSeasonOf(date));
+  return p;
 }
 
 /** Torhüter im Kader des verwalteten Vereins. */
