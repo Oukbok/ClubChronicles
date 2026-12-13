@@ -527,5 +527,11 @@
   "Die Blöcke der {0} müssen gleich hoch sein – plane die ganze Tribüne.": "Os blocos da {0} têm de ter a mesma altura – planeia a bancada inteira.",
   "Die {0} darf nicht höher sein als ihre Nachbartribünen.": "A {0} não pode ser mais alta do que as bancadas vizinhas.",
   "Das Stadion besteht aus vier Tribünen und vier Ecken, zusammen 14 Blöcke. Jeder Rang hat vier feste Größen, die Blöcke einer Tribüne sind immer gleich hoch. Platzart, Dach und Logen wählst du je Block. Während eines Umbaus fehlen die Plätze.": "O estádio é composto por quatro bancadas e quatro cantos, 14 blocos ao todo. Cada anel tem quatro tamanhos fixos e os blocos de uma bancada têm sempre a mesma altura. Escolhes tipo de lugar, cobertura e camarotes por bloco. Durante uma obra os lugares faltam.",
-  "Eng bringt 10 % mehr Plätze in dieselben Reihen, kostet aber Komfort. Großzügig nimmt 10 % der Plätze und hebt den Komfort. Die Wahl gilt für alle Ränge des Blocks.": "Apertado põe mais 10 % de lugares nas mesmas filas, mas custa conforto. Amplo retira 10 % dos lugares e aumenta o conforto. A escolha vale para todos os anéis do bloco."
+  "Eng bringt 10 % mehr Plätze in dieselben Reihen, kostet aber Komfort. Großzügig nimmt 10 % der Plätze und hebt den Komfort. Die Wahl gilt für alle Ränge des Blocks.": "Apertado põe mais 10 % de lugares nas mesmas filas, mas custa conforto. Amplo retira 10 % dos lugares e aumenta o conforto. A escolha vale para todos os anéis do bloco.",
+  "3D-Vorschau": "Pré-visualização 3D",
+  "Das Stadion als drehbares 3D-Modell zeigen": "Mostrar o estádio como modelo 3D rotativo",
+  "3D-Vorschau: Block links in der Liste wählen – das Modell zeigt den Entwurf.": "Pré-visualização 3D: escolhe um bloco na lista à esquerda – o modelo mostra o projeto.",
+  "3D-Vorschau: Ziehen dreht das Stadion, das Mausrad zoomt.": "Pré-visualização 3D: arrasta para rodar o estádio, a roda do rato faz zoom.",
+  "3D-Ansicht wird geladen …": "A carregar a vista 3D …",
+  "Die 3D-Ansicht lässt sich auf diesem Gerät nicht starten.": "Não é possível iniciar a vista 3D neste dispositivo."
 }

@@ -1,0 +1,41 @@
+// Testseite für tests/stadium3d-shots.mjs: zeigt Beispielstadien in der 3D-Ansicht (ohne Spiel).
+import type { BlockId, RoofType, SeatType, StadiumBlock } from '../src/types';
+import { StadiumViewer, stadiumStill } from '../src/stadium3d/viewer';
+
+type T = [SeatType, number][];
+const IDS: Record<string, BlockId[]> = {
+  main: ['main_n', 'main_m', 'main_s'], opp: ['opp_n', 'opp_m', 'opp_s'], north: ['north_w', 'north_e'], south: ['south_w', 'south_e'],
+  curve: ['curve_nw', 'curve_ne', 'curve_sw', 'curve_se'],
+};
+function make(parts: Record<string, [T, RoofType, number?]>): StadiumBlock[] {
+  return Object.entries(parts).flatMap(([k, [tiers, roof, lounges]]) => IDS[k].map((id) => ({
+    id, tiers: tiers.map(([seat, rows]) => ({ seat, rows })), roof, vip: false, lounges: lounges ?? 0,
+  })));
+}
+export const SAMPLES: Record<string, { blocks: StadiumBlock[]; track?: boolean; primary: string }> = {
+  // Dorfplatz: nur eine kleine Haupttribüne
+  small: { primary: '#1f5fa8', blocks: make({ main: [[['bank', 8]], 'partial'], opp: [[], 'none'], north: [[], 'none'], south: [[], 'none'], curve: [[], 'none'] }) },
+  // 1975: Stehränge, Haupttribüne mit Sitzen und Dach, offene Ecken niedrig
+  bowl: { primary: '#2e7d4f', blocks: make({ main: [[['bank', 26], ['bank', 16]], 'partial'], opp: [[['steh', 26]], 'none'], north: [[['steh', 26]], 'none'], south: [[['steh', 26]], 'none'], curve: [[['steh', 26]], 'none'] }) },
+  // 1995: zwei Ränge, Ecken offen, Dächer
+  boxes: { primary: '#c0392b', blocks: make({ main: [[['schale', 26], ['schale', 26]], 'full', 6], opp: [[['schale', 26], ['schale', 16]], 'full'], north: [[['steh', 26]], 'partial'], south: [[['schale', 26]], 'partial'], curve: [[], 'none'] }) },
+  // Große Arena: drei Ränge rundum, Logenband, volles Dach
+  arena: { primary: '#d4a017', blocks: make({ main: [[['schale', 36], ['business', 16], ['schale', 36]], 'full', 10], opp: [[['schale', 36], ['schale', 26], ['schale', 36]], 'full', 4], north: [[['schale', 36], ['schale', 26], ['schale', 26]], 'full'], south: [[['steh', 36], ['schale', 26], ['schale', 26]], 'full'], curve: [[['schale', 36], ['schale', 26], ['schale', 26]], 'full'] }) },
+  // Mit Laufbahn
+  track: { primary: '#5b3fa0', track: true, blocks: make({ main: [[['schale', 26], ['schale', 16]], 'full'], opp: [[['schale', 26]], 'partial'], north: [[['steh', 16]], 'none'], south: [[['steh', 16]], 'none'], curve: [[['steh', 16]], 'none'] }) },
+};
+const w = window as unknown as Record<string, unknown>;
+let viewer: StadiumViewer | null = null;
+w.show = (name: string, az?: number, el?: number, zoom?: number) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990 });
+  if (az != null) viewer.az = az;
+  if (el != null) viewer.el = el;
+  if (zoom != null) viewer.zoom = zoom;
+  viewer.resize();
+  viewer.set(SAMPLES[name]);
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
+w.still = (name: string) => stadiumStill(SAMPLES[name], 640, 360).length;
+w.ready = true;

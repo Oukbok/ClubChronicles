@@ -49,6 +49,7 @@
     "test:youth": "node scripts/run-ts.mjs tests/youth-test.ts",
     "test:youthcall": "node scripts/run-ts.mjs tests/youthcall-test.ts",
     "test:stadium": "node scripts/run-ts.mjs tests/stadium-test.ts",
+    "test:stadium3d": "node scripts/run-ts.mjs tests/stadium3d-test.ts",
     "test:ai": "node scripts/run-ts.mjs tests/ai-test.ts",
     "test:career": "node scripts/run-ts.mjs tests/career-test.ts",
     "test:relegation": "node scripts/run-ts.mjs tests/relegation-test.ts",
@@ -161,11 +162,13 @@
     "fflate": "^0.8.2",
     "lz-string": "1.5.0",
     "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react-dom": "18.3.1",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@types/react": "18.3.31",
     "@types/react-dom": "18.3.7",
+    "@types/three": "0.187.0",
     "esbuild": "0.21.5",
     "typescript": "5.9.3"
   }
