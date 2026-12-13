@@ -25,6 +25,8 @@ Die Harmonie gilt immer für **ein Paar**. Sie ist etwas anderes als die *Einges
 
 **Gut** und **Blind** muss man sich verdienen. In einer normalen Elf sind die meisten Verbindungen **Okay**, Neuzugänge und Spieler, die selten zusammen auflaufen, sind **Fremd**. **Gut** gibt es erst nach rund einer Saison direkt nebeneinander – und nur, wenn die beiden sich menschlich nicht im Weg stehen. **Blind** verlangt mehrere Jahre Seite an Seite und eine echte persönliche Bindung, etwa Landsleute, Freunde oder Mentor und Schützling. Wer sich privat nicht grün ist, bleibt bei **Okay**, auch nach hundert gemeinsamen Spielen.
 
+Manchmal klickt es aber sofort: Selten haben zwei Spieler vom ersten Training an einen **Draht** zueinander. Sie sind ohne gemeinsame Spiele gleich **Gut**, nebeneinander werden sie mit der Zeit **Blind**. Landsleute in der Fremde und echte Mannschaftsspieler finden öfter so zueinander, zwei Alphatiere oder Hitzköpfe nie. Nur eine fehlende gemeinsame Sprache bremst auch sie.
+
 ### Wer ist Nachbar?
 Nachbarn sind die Spieler, zwischen denen kein Dritter steht – egal in welcher Formation und auch, wenn du Spieler frei auf dem Feld verschiebst. Der Torwart hängt an seinen Innenverteidigern bzw. am Libero, nie am Sturm. Jeder Feldspieler hat zwei bis sechs Nachbarn.
 
