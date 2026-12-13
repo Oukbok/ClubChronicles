@@ -15,13 +15,15 @@ Wählst du auf der Taktik-Seite (**Aufstellung › Taktik**) einen Spieler aus, 
 
 | Stufe | Bedeutung | Wirkung auf beide Spieler |
 | --- | --- | --- |
-| **Blind** | Die beiden verstehen sich ohne hinzusehen. | bis +3 % Stärke |
-| **Gut** | Gut aufeinander abgestimmt. | etwa +1,5 % |
-| **Okay** | Sie kommen miteinander zurecht. | keine |
-| **Fremd** | Sie kennen die Laufwege des anderen noch nicht. | etwa −1 % |
+| **Blind** | Die beiden verstehen sich ohne hinzusehen. | +2,5 bis +3 % Stärke |
+| **Gut** | Gut aufeinander abgestimmt. | +1 bis +2 % |
+| **Okay** | Sie kommen miteinander zurecht. | kaum (höchstens ±0,4 %) |
+| **Fremd** | Sie kennen die Laufwege des anderen noch nicht. | −0,5 bis −1 % |
 | **Reibung** | Zwischen den beiden knirscht es. | −3 %, dazu mehr Fehlpässe untereinander |
 
 Die Harmonie gilt immer für **ein Paar**. Sie ist etwas anderes als die *Eingespieltheit*, die misst, wie gut die ganze Mannschaft deine Taktik beherrscht.
+
+**Gut** und **Blind** muss man sich verdienen. In einer normalen Elf sind die meisten Verbindungen **Okay**, Neuzugänge und Spieler, die selten zusammen auflaufen, sind **Fremd**. **Gut** gibt es erst nach rund einer Saison direkt nebeneinander – und nur, wenn die beiden sich menschlich nicht im Weg stehen. **Blind** verlangt mehrere Jahre Seite an Seite und eine echte persönliche Bindung, etwa Landsleute, Freunde oder Mentor und Schützling. Wer sich privat nicht grün ist, bleibt bei **Okay**, auch nach hundert gemeinsamen Spielen.
 
 ### Wer ist Nachbar?
 Nachbarn sind die Spieler, zwischen denen kein Dritter steht – egal in welcher Formation und auch, wenn du Spieler frei auf dem Feld verschiebst. Der Torwart hängt an seinen Innenverteidigern bzw. am Libero, nie am Sturm. Jeder Feldspieler hat zwei bis sechs Nachbarn.
@@ -29,8 +31,8 @@ Nachbarn sind die Spieler, zwischen denen kein Dritter steht – egal in welcher
 ### Woraus die Harmonie entsteht
 Drei Dinge zählen, das erste am meisten:
 
-- **Zusammenspiel (die Hälfte).** Gemeinsame Minuten in Pflichtspielen für deinen Verein. Minuten **direkt nebeneinander** zählen doppelt. Die ersten zehn gemeinsamen Spiele bringen am meisten, nach etwa sechzig Spielen ist fast alles erreicht – als Nachbarn schon nach einer Saison. Gemeinsames Training bringt wenig, aber stetig. Ein **Trainingslager** gibt einen kleinen Schub.
-- **Gemeinsame Vergangenheit (ein Fünftel).** Jahre im selben Verein – auch bei **früheren Vereinen** –, dieselbe Jugend und gemeinsame Länderspiele. Holst du zwei Spieler, die sich von früher kennen, fangen sie nicht bei null an.
+- **Zusammenspiel (gut die Hälfte).** Gemeinsame Minuten in Pflichtspielen für deinen Verein. Es zählen vor allem Spiele **direkt nebeneinander** – stehen die beiden weiter auseinander, zählt ein gemeinsames Spiel nur zu einem Drittel. Nach etwa 30 Spielen nebeneinander sind knapp zwei Drittel erreicht, nach rund 90 fast alles. Gemeinsames Training bringt wenig. Ein **Trainingslager** gibt einen kleinen Schub.
+- **Gemeinsame Vergangenheit (ein Siebtel).** Jahre im selben Verein – auch bei **früheren Vereinen** –, dieselbe Jugend und gemeinsame Länderspiele. Holst du zwei Spieler, die sich von früher kennen, fangen sie nicht bei null an.
 - **Persönliches (knapp ein Drittel).** Ob zwei Spieler als Menschen miteinander können:
   - **Sprache:** Landsleute verstehen sich sofort. Ein Neuzugang aus dem Ausland braucht etwa **zwei Jahre**, bis die Sprache sitzt – so lange leidet die Abstimmung mit allen, die seine Sprache nicht sprechen. Anpassungsfähige Spieler und verwandte Sprachen lernen schneller. Es zählt nur die Sprache, nichts sonst an der Herkunft.
   - **Mentor:** Ein Erfahrener ab 30 und ein Junger bis 22 auf verwandter Position passen gut zusammen, wenn der Ältere ein Vorbild ist.
@@ -49,15 +51,16 @@ Selten passiert etwas zwischen zwei Spielern:
 Ein Streit legt sich nach einigen Monaten von selbst. Ein **Teamevent** (Kader › Kabine) beendet ihn oft früher, ebenso ein beruhigendes **Einzelgespräch** mit einem der beiden. Ein Streit aus der Kabine zählt genauso. Über Streit und Freundschaft zwischen Stammspielern informiert dich der Co-Trainer – höchstens ein paar Mal je Saison.
 
 ### Wenn Spieler lange nicht zusammen spielen
-Nach etwa fünf Monaten ohne gemeinsamen Einsatz lässt das Zusammenspiel langsam nach. Es fällt aber nie unter das, was die gemeinsamen Jahre hergeben: Zwei, die lange zusammen gespielt haben, finden schnell wieder zueinander.
+Nach etwa fünf Monaten ohne gemeinsamen Einsatz lässt das Zusammenspiel langsam nach, um etwa ein Drittel je Jahr. Ein kleiner Rest aus den gemeinsamen Jahren bleibt immer.
 
 ### Wirkung im Spiel
-Jede Verbindung gibt **beiden** Spielern einen kleinen Zuschlag oder Abzug auf ihre Stärke (Tabelle oben, dazwischen fließend). Für einen Spieler zählt der **Durchschnitt** seiner Verbindungen, höchstens ±3 %. Der Wert wirkt auf alles, was er im Spiel tut. Nach einer Auswechslung wird neu gerechnet. Das gilt für alle Vereine gleich.
+Jede Verbindung gibt **beiden** Spielern einen kleinen Zuschlag oder Abzug auf ihre Stärke (Tabelle oben, innerhalb einer Stufe fließend). Für einen Spieler zählt der **Durchschnitt** seiner Verbindungen, höchstens ±3 %. Der Wert wirkt auf alles, was er im Spiel tut. Nach einer Auswechslung wird neu gerechnet. Das gilt für alle Vereine gleich.
 
 ### So förderst du die Harmonie
 - **Lass Paare zusammen spielen** – am besten nebeneinander. Wer ständig rotiert, hat lauter fremde Nachbarn.
 - Stelle einen Neuzugang neben Spieler, die seine **Sprache** sprechen oder ihn von früher kennen.
 - Fahr ins **Trainingslager**: Der ganze Kader rückt zusammen.
 - Stelle Spieler mit **Reibung** nicht nebeneinander, bis der Streit beigelegt ist – oder schlichte ihn.
+- Achte auf die **Menschen**: Zwei, die sich nicht riechen können, werden auch nach vielen Spielen nebeneinander nicht mehr als **Okay**.
 - Halte eine eingespielte Achse zusammen. Jeder Verkauf reißt mehrere Verbindungen auf einmal ab.`,
 };
