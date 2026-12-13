@@ -71,3 +71,12 @@
 .ts-crest { flex: none; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; }
 .ts-crest.sm { width: 22px; height: 22px; }
 .sf-club { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+/* Sortierbare Spaltenköpfe im Mitarbeitermarkt (Wunsch Pascal 13.12.2026); Pfeil hält immer seinen Platz. */
+.ts-sort { all: unset; display: inline-flex; align-items: center; gap: 3px; cursor: pointer; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; white-space: nowrap; }
+.ts-sort.tr4-r { justify-content: flex-end; width: 100%; }
+.ts-mtable .ts-sort.ts-sort:hover { color: var(--text); background: transparent; box-shadow: none; }
+.ts-mtable .ts-sort.ts-sort.on:hover { color: var(--hl-fg); }
+.ts-sort.on { color: var(--hl-fg); }
+.ts-sort:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.ts-sdir { display: inline-block; width: 0.9em; font-size: 0.9em; text-align: center; visibility: hidden; }
+.ts-sort.on .ts-sdir { visibility: visible; }

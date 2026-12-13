@@ -207,3 +207,7 @@
 .tz-info b { color: var(--text); }
 .tz-chip.pick:not(.on), .tz-chip.pick:hover:not(.on), .tz-sk.pick:not(.on), .tz-sk.pick:hover:not(.on) { border: 2px dashed var(--navy-fg); background: var(--paper-card); }
 .tz-btns .b3-xl { min-width: 0; flex: 1; }
+/* Mitarbeitermarkt: Filter-Schalter („Nur vereinslos“, „Nur Ex-Profis“) lila (Hervorhebung --hl), wenn an (Wunsch Pascal 13.12.2026). */
+.ts-mbar .tr4-tab.on { background: var(--hl); border-color: var(--hl); color: var(--hl-ink); }
+.ts-mbar .tr4-tab:hover:not(.on) { border-color: var(--hl-fg); }
+.ts-mbar .tr4-tab.on:hover { background: var(--hl-hover); border-color: var(--hl-hover); }
