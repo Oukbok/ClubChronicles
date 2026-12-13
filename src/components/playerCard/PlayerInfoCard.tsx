@@ -28,6 +28,7 @@ import { ovSpan, shownPlayer } from '../../game/knowledge';
 import { EstValue } from '../EstValue';
 import { valueSpan, wageSpan } from '../../game/knownMoney';
 import { EstMoney } from '../EstMoney';
+import PlayerCardMock from './PlayerCardMock';
 
 // Größe: so groß wie der Inhalt (Wunsch Pascal), Schrift in derselben Größe wie die Seite
 // dahinter – die Karte wächst nur mit der UI-Skalierung (kein eigener Zoom mehr).
@@ -46,6 +47,8 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 }
 
 export default function PlayerInfoCard({ p: real, g }: { p: Player; g?: Game }) {
+  const mv = (() => { try { return localStorage.getItem('pcMock'); } catch { return null; } })();
+  if (mv === 'a' || mv === 'b' || mv === 'c' || mv === 'd') return <PlayerCardMock p={real} g={g} v={mv} />;
   // Fremde Spieler: Schätzung (game/knowledge.ts `shownPlayer`) – Stärke/Attribute/Eignung als Spanne.
   const p = shownPlayer(g, real);
   const club: Club | undefined = g?.clubs[p.clubId];

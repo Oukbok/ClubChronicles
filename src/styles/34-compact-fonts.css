@@ -2288,6 +2288,14 @@
 [data-fs] .pc-tile > b.pc-sat { font-size: 24px; }
 [data-fs] .pc-tile > em { font-size: var(--fs-m); }
 
+/* 28-playercard-mock.css */
+[data-fs] .pcm-nick { font-size: 17.6px; }
+[data-fs] .pcm-bad-tag { font-size: var(--fs-s); }
+[data-fs] .pcm-slot > b { font-size: 20px; }
+[data-fs] .pcm-slot > span { font-size: var(--fs-m); }
+[data-fs] .pcm-cell > span { font-size: var(--fs-s); }
+[data-fs] .pcm-cell > b { font-size: 19px; }
+
 /* 28-transfer3.css */
 [data-fs] .tw-title { font-size: 32px; }
 [data-fs] .tw-head-sub { font-size: 17.6px; }

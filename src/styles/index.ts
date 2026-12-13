@@ -87,6 +87,7 @@ import './28-profile2.css';
 import './28-retired.css'; // Ehemalige Spieler mit Eckdaten (components/player/RetiredStubModal.tsx)
 import './28-stepboxes.css';
 import './28-playercard.css'; // Spieler-Infokarte (components/playerCard/)
+import './28-playercard-mock.css';
 import './28-transfer3.css';
 import './28-prematch.css';
 import './28-pressconf.css'; // Pressekonferenz (screens/pressConf/)
