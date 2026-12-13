@@ -30,6 +30,16 @@ export interface PlotView {
 const world = (f: Frame, u: number, v: number): [number, number] => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u];
 /** Rahmen eines Grundstücks: Ursprung vorn in der Mitte, u ∈ [−w, w], v ∈ [0, d]. */
 interface Lot { f: Frame; w: number; d: number; k: number }
+/** Lage eines Grundstücks im Modell (für Anklicken und Markierung): Rahmen vorn in der Mitte, halbe Breite, Tiefe. */
+export interface PlotRect { id: string; f: Frame; w: number; d: number }
+/** Grundstück unter einem Punkt (Spiel-Koordinaten). */
+export function plotAt(rects: PlotRect[], x: number, y: number): string | null {
+  for (const r of rects) {
+    const dx = x - r.f.x, dy = y - r.f.y, v = dx * r.f.nx + dy * r.f.ny, u = -dx * r.f.ny + dy * r.f.nx;
+    if (Math.abs(u) <= r.w && v >= 0 && v <= r.d) return r.id;
+  }
+  return null;
+}
 
 function fenceRing(acc: Acc, l: Lot, m: Mat, h: number, step = 4) {
   const { f, w, d } = l;
@@ -182,12 +192,14 @@ function ready(acc: Acc, l: Lot, built: boolean) {
 }
 
 /** Alle Grundstücke zeichnen. `sides` = Rahmen der vier Seiten (Ursprung Seitenmitte auf der Grundstücksgrenze) mit halber Länge, `ring` = Abstand der Außenkante der Ringstraße. */
-export function buildNeighbourhood(acc: Acc, sides: [Frame, number][], ring: number, ext: (half: number) => number, plots: PlotView[]) {
+export function buildNeighbourhood(acc: Acc, sides: [Frame, number][], ring: number, ext: (half: number) => number, plots: PlotView[]): PlotRect[] {
+  const rects: PlotRect[] = [];
   for (const p of plots) {
     const [sf, half] = sides[p.side] ?? sides[0];
     const e = ext(half), ua = p.u0 * e + 1.5, ub = p.u1 * e - 1.5, va = ring + p.v0, vb = ring + p.v1;
     const [ox, oy] = world(sf, (ua + ub) / 2, va);
     const l: Lot = { f: { x: ox, y: oy, nx: sf.nx, ny: sf.ny }, w: (ub - ua) / 2, d: vb - va, k: p.side * 1000 + Math.round((p.u0 + 1) * 50) * 13 + p.v0 * 3.1 };
+    rects.push({ id: p.id, f: l.f, w: l.w, d: l.d });
     if (p.state === 'clearing') clearing(acc, l, p.kind, p.progress ?? 0);
     else if (p.state === 'ready' || p.state === 'built') ready(acc, l, p.state === 'built');
     else {
@@ -197,4 +209,5 @@ export function buildNeighbourhood(acc: Acc, sides: [Frame, number][], ring: num
       }
     }
   }
+  return rects;
 }

@@ -37,8 +37,10 @@ import { STANDS } from '../../data/seatingCatalog';
 import type { StandId } from '../../types';
 import { levelOf } from '../../engine/grounds';
 import { Stadium3D } from './stadium/Stadium3D';
-import { emptyLand, landMapOf } from '../../engine/landMap';
+import { landMapOf } from '../../engine/landMap';
 import { plotViews } from './stadium/plotViews';
+import { PlotPanel } from './stadium/PlotPanel';
+import { landOf } from '../../game/landGame';
 import { VENUE_GROUPS, Venue, VenueGroup, venuesOf } from './stadium/venues';
 import { InfoTip } from '../../ui/InfoTip';
 
@@ -65,6 +67,7 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
   // Bausubstanz/Neubau (Popover rechts) und Vorschau des geplanten Neubaus in der Szene
   const [rebuild, setRebuild] = useState(false);
   const [events, setEvents] = useState(false);
+  const [plot, setPlot] = useState<string | null>(null);
   const blocks = st.blocks?.length ? st.blocks : migrateBlocks(club, year); // altes Projekt läuft: nur Vorschau
   const editable = !!st.blocks?.length;
   const pd = usePlanner(g, blocks, editable);
@@ -89,7 +92,7 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
   const shown = planOn ? pd.design : site.blocks;
   const gr = ensureClubGrounds(club, today);
   // Nachbarschaft aus der Gelände-Karte (engine/landMap.ts); Besitz folgt mit dem Kauf im Modell
-  const hood = plotViews(landMapOf(club.id, gr.location), emptyLand(), today);
+  const hood = plotViews(landMapOf(club.id, gr.location), landOf(gr), today);
   const venues = venuesOf(club, year);
 
   const place = (e?: { clientX: number; clientY: number }) => {
@@ -97,19 +100,19 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
     setAnchor(r && e ? { x: e.clientX - r.left, y: e.clientY - r.top } : null);
   };
   // Klick ins Leere schließt nur das Block-Popover; der Planungsmodus bleibt offen.
-  const close = () => { setOldSel(null); setVenue(null); setRebuild(false); setEvents(false); };
+  const close = () => { setOldSel(null); setVenue(null); setRebuild(false); setEvents(false); setPlot(null); };
   const exitPlan = () => { pd.setOpen(null); setPlanOn(false); };
   const openPlan = () => { close(); setNotice(null); setMode('alles'); setPlanOn(true); };
   // Klick auf eine Tribüne im Modell: Planer öffnen, Schritt „Tribünen“, diese Tribüne aufgeklappt.
   const selectBlock = (id: BlockId | null, e?: { clientX: number; clientY: number }) => {
-    setVenue(null); setRebuild(false); setEvents(false); place(e);
+    setVenue(null); setRebuild(false); setEvents(false); setPlot(null); place(e);
     if (!id) return;
     if (!editable) { setOldSel(id); return; }
     setNotice(null); setMode('alles'); setPlanOn(true); pd.openStand(standOf(id));
   };
   const selectVenue = (v: Venue, e: { clientX: number; clientY: number }) => {
     if (v.kind === 'tickets') { close(); onGoto?.('kartenverkauf'); return; }
-    setRebuild(false); setEvents(false); setVenue(v.key); place(e);
+    setRebuild(false); setEvents(false); setPlot(null); setVenue(v.key); place(e);
   };
   const blocksActive = planOn || mode === 'alles' || mode === 'tribuenen' || mode === 'vip';
   // Ausstattung im Modell: im Planungsmodus der Entwurf, in der Neubau-Vorschau nur die Banden
@@ -133,11 +136,11 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
   // Umfeld-Popover direkt neben dem Gebäude; eine Führungslinie zeigt aufs Objekt.
   const W = wrap.current?.clientWidth ?? 1600, H = wrap.current?.clientHeight ?? 800;
   // Planungsmodus: Entwurfs-Box links, Block-Popover immer rechts.
-  const popLeft = rebuild || events ? W - POP_W - 16 : anchor ? (oldSel ? (anchor.x < W / 2 ? W - POP_W - 16 : 16)
+  const popLeft = rebuild || events || plot ? W - POP_W - 16 : anchor ? (oldSel ? (anchor.x < W / 2 ? W - POP_W - 16 : 16)
     : (anchor.x + 28 + POP_W < W - 12 ? anchor.x + 28 : Math.max(12, anchor.x - 28 - POP_W))) : W - POP_W - 16;
-  const popTop = oldSel || rebuild || events ? 64 : Math.max(64, Math.min((anchor?.y ?? 64) - 140, H - 520));
+  const popTop = oldSel || rebuild || events || plot ? 64 : Math.max(64, Math.min((anchor?.y ?? 64) - 140, H - 520));
   // Feste Größe (Wunsch Pascal): Planen/Umschalten im Popover darf es nicht wachsen lassen – Inhalt scrollt intern.
-  const popH = oldSel || rebuild || events ? H - popTop - 70 : Math.min(H - popTop - 70, 620);
+  const popH = oldSel || rebuild || events || plot ? H - popTop - 70 : Math.min(H - popTop - 70, 620);
   const popStyle = { left: popLeft, top: popTop, width: POP_W, height: popH, maxHeight: H - popTop - 70 };
   const lead = anchor && (oldSel || venue) ? (() => {
     const edgeX = popLeft > anchor.x ? popLeft : popLeft + POP_W;
@@ -151,7 +154,7 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
     // Szenen-Seite: kein Rahmen, kein Kalender – Stadion und Umfeld füllen die Fläche (shell-scene in GameShell).
     <div className="scene-page">
         <div className="gr-wrap st-wrap sv-wrap" ref={wrap} onClick={() => close()}>
-          <Stadium3D blocks={shown} primary={primary} year={year} built={isNew ? year : club.stadium.built} sites={sitesOn ? site.sites : undefined} crowd={crowdOf()} night={nightOn} land={gr.plots?.length ?? 0} plots={hood} track={shownX?.track}
+          <Stadium3D blocks={shown} primary={primary} year={year} built={isNew ? year : club.stadium.built} sites={sitesOn ? site.sites : undefined} crowd={crowdOf()} night={nightOn} land={gr.plots?.length ?? 0} plots={hood} plotsActive={!planOn && !mdOn} selectedPlot={plot} onPlot={(id) => { close(); setPlot(id); }} track={shownX?.track}
             equipment={{ board: shownX?.board, spots: shownX?.spots, ads: shownX?.ads ?? extrasOf(club, year).ads, floodlight: levelOf(club.grounds, 'floodlight') }}
             selected={oldSel} building={planOn ? [] : bp ? (bp.rebuild ? blocks.map((b) => b.id) : [bp.blockId, ...(bp.more ?? []).map((t) => t.id)]) : []}
             group={openIds} ghost={isNew ? [] : planOn ? pd.list.map((t) => t.id) : []}
@@ -179,8 +182,9 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
               <circle cx={lead.x1} cy={lead.y1} r={4} />
             </svg>
           )}
-          {(oldSel || vdef || rebuild || events) && (
+          {(oldSel || vdef || rebuild || events || plot) && (
             <div className="sv-pop" style={popStyle} onClick={(e) => e.stopPropagation()}>
+              {plot && <PlotPanel key={plot} g={g} id={plot} onClose={close} onChange={onChange} />}
               {events && <EventsPanel g={g} onClose={close} onChange={onChange} onGoto={onGoto} />}
               {rebuild && <RebuildPanel g={g} onClose={close} onPlanNew={editable ? () => { close(); setNotice(null); setMode('alles'); pd.setKind('new'); pd.setStep('start'); setPlanOn(true); } : undefined} />}
               {oldSel && !editable && <div className="sv-pop-body">
@@ -205,7 +209,7 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
             <button className={`chk sv-matchday ${mdOn ? 'on' : ''}`} aria-pressed={mdOn} disabled={!sitesOn} onClick={toggleMatchday} title="Stadion am Spieltag zeigen: Zuschauer nach der Auslastung der letzten Heimspiele, mit Flutlicht als Abendspiel">Spieltag</button>
             <button className={`b3 b3-xl sv-big sv-events ${events ? 'on' : ''}`} onClick={() => { const o = !events; close(); exitPlan(); setEvents(o); }}>Veranstaltungen</button>
             <span className={`sv-hint ${notice ? 'acc' : ''}`}>{notice ?? (planOn ? 'Planer: Tribüne im Stadion anklicken oder links wählen – das Modell zeigt den Entwurf. Gebaut wird erst im letzten Schritt.'
-              : vdef || rebuild || events ? 'Außerhalb klicken schließt das Fenster.' : 'Ziehen dreht das Stadion, das Mausrad zoomt, die rechte Maustaste verschiebt den Blick über das Gelände. Tribüne anklicken zum Planen, Gebäude anklicken zum Ausbauen – die Kassen öffnen den Kartenverkauf.')}</span>
+              : vdef || rebuild || events || plot ? 'Außerhalb klicken schließt das Fenster.' : 'Ziehen dreht das Stadion, das Mausrad zoomt, die rechte Maustaste verschiebt den Blick über das Gelände. Grundstück der Nachbarschaft anklicken zum Kaufen. Tribüne anklicken zum Planen, Gebäude anklicken zum Ausbauen – die Kassen öffnen den Kartenverkauf.')}</span>
           </div>
         </div>
     </div>

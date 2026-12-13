@@ -1,0 +1,59 @@
+// Gelände im Spiel: Verein › Stadion, Grundstück der Nachbarschaft anklicken, Fenster prüfen, kaufen.
+// Prüft: jedes Grundstück der ersten Reihe ist anklickbar und öffnet sein Fenster; ein Kauf trägt das
+// Grundstück ein und das Modell zeigt die Räumung. Bilder in test-output/land/.
+//   node tests/land-click.mjs [ordner]
+import { chromium } from 'playwright';
+import { mkdir } from 'node:fs/promises';
+import { serveDist } from './popup-probe.mjs';
+import { startNewGame } from './newgame-flow.mjs';
+import { waitStadium } from './stadium3d-click.mjs';
+
+const outDir = process.argv[2] || 'test-output/land';
+await mkdir(outDir, { recursive: true });
+const { server, url } = serveDist();
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+await page.goto(url());
+await startNewGame(page); await page.waitForTimeout(800);
+await page.locator('.hd-nav-item:has-text("Verein")').first().click(); await page.waitForTimeout(250);
+await page.locator('.tn-sub-item:has-text("Stadion")').first().click();
+await waitStadium(page).catch(() => errors.push('3D-Modell startet nicht'));
+await page.waitForTimeout(1500);
+const view = (az, zoom) => page.evaluate(([a, z]) => { const v = document.querySelector('.s3d-canvas').stadium; v.az = a; v.el = 0.9; v.zoom = z; v.render(); }, [az, zoom]);
+const ids = await page.evaluate(() => document.querySelector('.s3d-canvas').stadium.model.plots.map((p) => p.id));
+if (ids.length !== 28) errors.push(`Modell kennt ${ids.length} statt 28 Grundstücke`);
+await view(0.5, 5.4);
+let opened = 0, bought = null, refused = 0;
+const find = async (id) => { for (const az of [0.5, 2.07, 3.64, 5.21]) { await view(az, 5.4); const p = await page.evaluate((x) => document.querySelector('.s3d-canvas').stadium.screenOf({ plot: x }), id); if (p) return p; } return null; };
+for (const id of ids.filter((x) => x[1] === '1')) {
+  const p = await find(id);
+  if (!p) { errors.push(`Grundstück ${id} nicht anklickbar`); continue; }
+  await page.mouse.click(p.x, p.y); await page.waitForTimeout(350);
+  const title = await page.locator('.sv-pop .bc-title b').first().textContent().catch(() => null);
+  if (!title) { errors.push(`Grundstück ${id}: kein Fenster`); continue; }
+  opened++;
+  const buy = page.locator('.sv-pop button:has-text("Grundstück kaufen")');
+  if (!bought && title === 'Brachland' && await buy.count() && await buy.isEnabled()) {
+    await page.screenshot({ path: `${outDir}/plot_offer.png` });
+    await buy.click(); await page.waitForTimeout(600);
+    const note = await page.locator('.sv-plot-note').textContent();
+    // Das Saisonbudget darf den Kauf ablehnen (Finanzen › Budget); den Kauf selbst prüft npm run test:land
+    if (/gekauft/.test(note ?? '')) bought = id; else if (/Budget/.test(note ?? '')) refused++; else errors.push(`Kauf ${id}: ${note}`);
+    await page.screenshot({ path: `${outDir}/plot_bought.png` });
+  }
+  await page.locator('.sv-pop .bc-x').click(); await page.waitForTimeout(150);
+}
+if (!bought && !refused) errors.push('Kein Kaufversuch möglich');
+if (bought) {
+  const p = await find(bought);
+  if (p) { await page.mouse.click(p.x, p.y); await page.waitForTimeout(350); }
+  const state = await page.locator('.sv-pop .bc-opt b').first().textContent().catch(() => '');
+  if (!/Räumung/.test(state ?? '')) errors.push(`Nach dem Kauf zeigt das Fenster „${state}“ statt der Räumung`);
+  await page.screenshot({ path: `${outDir}/plot_clearing.png` });
+}
+console.log(errors.length ? 'FEHLER:\n' + errors.join('\n') : `ok, ${opened} Fenster geöffnet, ${bought ? bought + ' gekauft' : 'Kauf vom Saisonbudget abgelehnt'}`);
+await browser.close(); server.close();
+process.exit(errors.length ? 1 : 0);

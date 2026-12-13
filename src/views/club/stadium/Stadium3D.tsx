@@ -32,6 +32,8 @@ interface Props {
   /** Baustellen des laufenden Umbaus (engine/stadiumSites.ts). */
   sites?: Partial<Record<BlockId, BlockSite>>;
   venues?: Venue[]; venueActive?: (v: Venue) => boolean; selectedVenue?: string | null;
+  /** Grundstücke der Nachbarschaft anklickbar; gewähltes Grundstück; Klick meldet die ID. */
+  plotsActive?: boolean; selectedPlot?: string | null; onPlot?: (id: string, at: Pt) => void;
   selected?: BlockId | null; group?: BlockId[]; ghost?: BlockId[]; building?: BlockId[]; blocksActive?: boolean;
   onSelect?: (id: BlockId | null, at?: Pt) => void;
   onVenue?: (v: Venue, at: Pt) => void;
@@ -51,7 +53,7 @@ export function Stadium3D(p: Props) {
   const key = JSON.stringify([p.blocks.map((b) => [b.id, b.tiers.map((t) => [t.seat, t.rows]), b.roof, b.lounges, b.vip]), p.primary, !!p.track, p.crowd ?? null, p.land ?? null, (p.plots ?? []).map((x) => [x.id, x.kind, x.state, Math.round((x.progress ?? 0) * 10)]), Object.entries(p.sites ?? {}).map(([id, s]) => [id, s!.kind, Math.round(s!.progress * 20)]), p.blocks.map((b) => styleKey(blockStyle(b, { built: p.built }))), venues.map((v) => [v.key, v.level]), p.equipment]);
   const input = () => ({ blocks: props.current.blocks, primary: props.current.primary, track: props.current.track, crowd: props.current.crowd, land: props.current.land, plots: props.current.plots, sites: props.current.sites, styles: Object.fromEntries(props.current.blocks.map((b) => [b.id, styleKey(blockStyle(b, { built: props.current.built }))])), equipment: props.current.equipment, venues: (props.current.venues ?? []).map((v) => ({ key: v.key, level: v.level, max: v.max })) });
   const active = venues.filter((v) => (p.venueActive ? p.venueActive(v) : true)).map((v) => v.key);
-  const marks: Marks = { selected: p.selected, group: p.group, ghost: p.ghost, building: p.building, venue: p.selectedVenue, blocksActive: p.blocksActive !== false, venuesActive: active };
+  const marks: Marks = { selected: p.selected, group: p.group, ghost: p.ghost, building: p.building, venue: p.selectedVenue, blocksActive: p.blocksActive !== false, venuesActive: active, plot: p.selectedPlot ?? null, plotsActive: !!p.plotsActive };
   const marksKey = JSON.stringify(marks);
 
   useEffect(() => {
@@ -66,6 +68,7 @@ export function Stadium3D(p: Props) {
           const c = props.current;
           if (t?.block) c.onSelect?.(t.block, at);
           else if (t?.venue) { const ven = (c.venues ?? []).find((x) => x.key === t.venue); if (ven) c.onVenue?.(ven, at); }
+          else if (t?.plot) c.onPlot?.(t.plot, at);
           else c.onSelect?.(null);
         },
         onHover: (t) => { setHover(t?.block ?? null); props.current.onHover?.(t?.block ?? null); },

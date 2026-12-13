@@ -27,6 +27,8 @@ import { isRivalOfMine } from './rivalryGame';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { PLOT_BY_ID, PLOT_KINDS, canSite, cleanSites, isOwned, migratePlots, plotPrice, plotsOf } from '../engine/groundsPlots';
 import { clubMgmt } from './clubMgmt';
+import { landDailyClub } from './landGame';
+import { LAND_KINDS, SIDE_NAME } from '../engine/landMap';
 import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -84,6 +86,9 @@ export function groundsDaily(g: Game, today: string): void {
   let sizeRep: Map<string, number> | null = null;
   for (const club of league) {
     const gr = ensureClubGrounds(club, today);
+    if (gr.land) for (const p of landDailyClub(club, gr, today)) {
+      if (isMine(g, club)) msg(g, today, 'Geschäftsstelle', 'Grundstück ist Bauland', `Die Räumung ist abgeschlossen: ${LAND_KINDS[p.kind].name} mit ${p.size} Parzellen auf der Seite ${SIDE_NAME[p.side]} gehört jetzt zur bebaubaren Fläche des Vereins.`);
+    }
     if (gr.lastSeason !== season) {
       gr.lastSeason = season;
       if (!sizeRep) {

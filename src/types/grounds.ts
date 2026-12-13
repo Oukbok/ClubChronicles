@@ -106,6 +106,8 @@ export interface ClubGrounds {
   /** Saisons in Folge mit verfehlter Lizenzauflage. */
   licenseStrikes?: number;
   log: GroundsLogEntry[];
+  /** Gekaufte Grundstücke der Gelände-Karte (engine/landMap.ts, game/landGame.ts). Fehlt = noch nichts gekauft. */
+  land?: import('../engine/landMap').LandState;
   stats?: GroundsSeasonStats;
   prevStats?: GroundsSeasonStats;
 }
