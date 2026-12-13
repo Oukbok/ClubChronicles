@@ -1945,11 +1945,19 @@
 [data-fs] .tix-room-ex { font-size: 17.6px; }
 [data-fs] .tov-h { font-size: 18px; }
 [data-fs] .tov-t { font-size: 19px; }
-[data-fs] .tov-kpis span { font-size: 17.6px; }
-[data-fs] .tov-kpis b { font-size: 30px; }
-[data-fs] .tov-kv { font-size: 17.6px; }
-[data-fs] .tov .twz-ul li { font-size: 17.6px; }
-[data-fs] .tov .twz-note { font-size: 17.6px; }
+[data-fs] .tov-legend { font-size: 17.6px; }
+[data-fs] .tov-fx b { font-size: 17.6px; }
+[data-fs] .tov-fx > span:not(.stepbox) { font-size: 17.6px; }
+[data-fs] .tov-kpis > div > span:first-child { font-size: 15px; }
+[data-fs] .tov-kpis b { font-size: 22px; }
+[data-fs] .tov-kpis em { font-size: 17.6px; }
+[data-fs] .tov-ec .ax { font-size: 14.5px; }
+[data-fs] .tov-ec .lab { font-size: 14.5px; }
+[data-fs] .tov-ec .lab.strong { font-size: 15.5px; }
+[data-fs] .tov-opp b { font-size: 17.6px; }
+[data-fs] .tov-opp span { font-size: 17.6px; }
+[data-fs] .tov-takers b { font-size: 17.6px; }
+[data-fs] .tov-takers span { font-size: 14.5px; }
 [data-fs] .tip-modal .mx-head h2,
 [data-fs] .tpp-modal .mx-head h2 { font-size: 28px; }
 [data-fs] .tip-opt .nm { font-size: 19px; }

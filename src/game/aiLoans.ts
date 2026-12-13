@@ -69,7 +69,10 @@ export function loanCandidates(g: Game, club: Club, today: string, ai = false): 
   // KI ab 1995: bis 23 Jahre; ab 2005 werden auch Ergänzungsspieler bis 26 ohne Stammplatz „geparkt“ (Rang ≥ 18).
   const year = yearOf(today);
   const maxAge = ai && year >= 1995 ? 23 : 22;
+  // KI verleiht keinen Torwart, wenn danach weniger als zwei im Kader stehen (Langlauf 12/2026: sonst Verein ohne Torwart).
+  const keepers = squad.filter((p) => p.naturalPosition === 'TW').length;
   return squad.filter((p) => {
+    if (ai && p.naturalPosition === 'TW' && keepers <= 2) return false;
     if (p.loan || p.contract.preContractClubId || p.injury || p.age < 18 || monthsLeftOf(p, today) < 14) return false;
     const rank = byOv.indexOf(p);
     if (p.age <= maxAge) return rank >= 15 && p.overall < level - 4 && (p.development.potentialAbility - p.overall >= 6 || p.potentialStars >= 3);

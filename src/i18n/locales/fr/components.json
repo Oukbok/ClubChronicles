@@ -1981,5 +1981,13 @@
  "Durchschnittsnote der Laufbahn": "Note moyenne en carrière",
  "Stärke – in der Startelf auf der aufgestellten Position, sonst die volle Stärke": "Note – dans le onze de départ, au poste occupé, sinon la note complète",
  "Name (darunter Nationalität, Rückennummer und Stammposition)": "Nom (en dessous : nationalité, numéro de maillot et poste habituel)",
+"Wirkung deiner Taktik": "Effet de votre tactique",
+"hilft dir": "vous aide",
+"Alles ausgewogen, keine besondere Wirkung.": "Tout est équilibré, aucun effet particulier.",
+"Kraft über 90 Minuten": "Énergie sur 90 minutes",
+"Energie der Elf über 90 Minuten (Durchschnitt der Feldspieler)": "Énergie du onze sur 90 minutes (moyenne des joueurs de champ)",
+"Energie der Elf über 90 Minuten (Durchschnitt der Feldspieler). Gestrichelt: {0}, wird als Erster müde.": "Énergie du onze sur 90 minutes (moyenne des joueurs de champ). En pointillés : {0}, le premier à fatiguer.",
+"{0}: hilft dir – durch {1}": "{0} : vous aide – via {1}",
+"{0}: Risiko – durch {1}": "{0} : risque – via {1}",
  "bürgerlich": "nom civil"
 }

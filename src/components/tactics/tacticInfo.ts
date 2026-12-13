@@ -201,5 +201,44 @@ export function thirdsOf(t: Tactics, year: number, show: (k: InstrKey) => boolea
   return out;
 }
 
+/** Eine Wirkung in der Übersicht: −2 … +2 aus deiner Sicht (grün = hilft dir), mit den Wahlen, die sie auslösen. */
+export interface ThirdEffect { label: string; v: number; why: string[] }
+/**
+ * Wirkung je Drittel (Box „Übersicht“, Wahl Pascal 13.12.2026: Mockup 05): die Wirkungen der Anweisungen
+ * des Drittels wie im Fenster je Anweisung (EFFECTS), gleiche Wirkungen zusammengezählt (gedeckelt auf ±2),
+ * die stärksten zuerst. Kraftverbrauch steht nicht hier, sondern bei Energieverlust/Müde ab.
+ */
+export function thirdEffects(t: Tactics, year: number, show: (k: InstrKey) => boolean, max = 3): Record<'att' | 'mid' | 'def', ThirdEffect[]> {
+  const st = instructionState(effectiveTactics(t, year)!, year);
+  const out = { att: [] as ThirdEffect[], mid: [] as ThirdEffect[], def: [] as ThirdEffect[] };
+  // Gleiche Wirkung aus zwei Dritteln (z. B. „Konter des Gegners“ aus beiden Mentalitäten) nur einmal, im ersten Drittel.
+  const seen = new Map<string, { v: number; why: string[]; order: number }>();
+  const maps = { att: new Map(), mid: new Map(), def: new Map() } as Record<'att' | 'mid' | 'def', Map<string, { v: number; why: string[]; order: number }>>;
+  for (const z of ['att', 'mid', 'def'] as const) {
+    const by = maps[z];
+    THIRD[z].forEach(([k], order) => {
+      if (!show(k)) return;
+      const d = INSTR_BY_KEY[k], i = st[k].i;
+      for (const e of EFFECTS[k]) {
+        if (e.label === 'Kraftverbrauch') continue;
+        const v = effectGood(e, i);
+        if (!v) continue;
+        const why = `${d.section === 'gegen' && d.label === 'Mentalität' ? 'Gegen den Ball' : d.label}: ${d.opts[i]?.label ?? ''}`;
+        const cur = seen.get(e.label);
+        if (cur) { cur.v += v; if (!cur.why.includes(why)) cur.why.push(why); }
+        else { const x = { v, why: [why], order }; seen.set(e.label, x); by.set(e.label, x); }
+      }
+    });
+  }
+  for (const z of ['att', 'mid', 'def'] as const) {
+    const by = maps[z];
+    out[z] = [...by.entries()].map(([label, x]) => ({ label, v: Math.max(-2, Math.min(2, x.v)), why: x.why, order: x.order }))
+      .filter((x) => x.v !== 0)
+      .sort((a, b) => Math.abs(b.v) - Math.abs(a.v) || a.order - b.order)
+      .slice(0, max).map(({ label, v, why }) => ({ label, v, why }));
+  }
+  return out;
+}
+
 /** Kurztitel „Mentalität mit/gegen den Ball“ für Kacheln. */
 export const tileLabel = (k: InstrKey): string => INSTR_BY_KEY[k].label;
