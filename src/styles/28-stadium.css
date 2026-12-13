@@ -412,3 +412,11 @@
 .pln .bc-range { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; font-size: var(--fs-s); color: var(--text-3); }
 .pln .bc-range b { font-family: var(--font-display); font-size: var(--fs-l); color: var(--text); min-width: 64px; text-align: right; }
 .pln-list { margin-top: 2px; }
+/* Prüfung „Saisonbudget“: umschichten / Sonderbudget (PlanBudgetFix.tsx) – feste Höhe, Antwortzeile vorgehalten */
+.spl-check:has(.spl-fix) small { min-height: calc(var(--fs-s) * 2.7); }
+.spl-fix { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.spl-fix-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.spl-fix-btns .b3 { min-width: 0; padding: 0 8px; }
+.spl-fix-note { min-height: calc(var(--fs-s) * 2.7); font-size: var(--fs-s); line-height: 1.35; color: var(--text-3); }
+.spl-check .spl-fix-note.ok { color: var(--pos); }
+.spl-check .spl-fix-note.bad { color: var(--neg); }

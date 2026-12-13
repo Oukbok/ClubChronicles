@@ -876,6 +876,7 @@
 [data-fs] .pln-size button { font-size: var(--fs-l); }
 [data-fs] .pln .bc-range { font-size: var(--fs-s); }
 [data-fs] .pln .bc-range b { font-size: var(--fs-l); }
+[data-fs] .spl-fix-note { font-size: var(--fs-s); }
 
 /* 28-fans.css */
 [data-fs] .fx-riv-lvl { font-size: var(--fs-m); }
