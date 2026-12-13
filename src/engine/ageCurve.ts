@@ -29,6 +29,8 @@ export function ripeness(age: number, m = 0): number {
 
 /** Torhüter altern später (Höhepunkt und Abbau um so viele Jahre verschoben). */
 export const GK_AGE_SHIFT = 2;
+/** Alter für Karriereende/Altstar-Regeln: Torhüter zählen um GK_AGE_SHIFT jünger (Realismus 12/2026). */
+export const careerAge = (age: number, pos: string): number => (pos === 'TW' ? age - GK_AGE_SHIFT : age);
 
 /** Epochenfaktoren: Sportwissenschaft beschleunigt Entwicklung und verschiebt den Abbau. */
 export function eraFactors(year: number): { growth: number; declineShift: number } {

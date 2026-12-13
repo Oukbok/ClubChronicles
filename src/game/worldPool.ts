@@ -18,6 +18,7 @@
 // - Verhandlung über einen Weltspieler: Er wird zum vollwertigen Spieler
 //   (`materializeWorldPlayer`), sein Eintrag bleibt bis zum Wechsel bestehen.
 // =============================================================================
+import { GK_AGE_SHIFT } from '../engine/ageCurve';
 import { COUNTRY_ORIGIN } from '../engine/euroLight';
 import { isForeignId, softClubStrength } from '../engine/world';
 import { POT_CAP, unfoldedPotential, youngTop } from '../engine/talent';
@@ -382,7 +383,8 @@ export function worldPoolSeason(g: Game): void {
   const stars = starIds?.(g);
   for (let s = 0; s < steps; s++) {
     for (const w of pool.p) {
-      const age = year - w[W.born];
+      // Torhüter altern zwei Jahre später (wie im Vereinsspiel, engine/ageCurve.ts GK_AGE_SHIFT)
+      const age = year - w[W.born] - (w[W.pos] === 'TW' && year - w[W.born] > 28 ? GK_AGE_SHIFT : 0);
       const gap = w[W.pot] - w[W.ov];
       let d: number;
       if (age <= 23) d = gap * (0.25 + r() * 0.3) + (r() - 0.4) * 2;
@@ -418,7 +420,7 @@ export function worldPoolSeason(g: Game): void {
       continue;
     }
     for (const w of list) {
-      const age = year - w[W.born];
+      const age = year - w[W.born] - (w[W.pos] === 'TW' ? GK_AGE_SHIFT : 0); // Torhüter spielen länger
       const retire = age >= 36 || (age >= 33 && (w[W.ov] < club.strength - 14 || r() < 0.35)) || (age >= 30 && w[W.ov] < club.strength - 20);
       if (!retire) { keep.push(w); continue; }
       left.push(w);
@@ -454,7 +456,11 @@ export function worldPoolSeason(g: Game): void {
     const shift = Math.round(clamp((club.strength - avg) * 0.6, -3, 3));
     // Jahrhunderttalente (Potenzial über dem Deckel `POT_CAP`) zieht das Nachführen nicht herunter – sonst
     // erreichte in der Welt keines seine Klasse; alle übrigen folgen weiter der Vereinsstärke (keine Inflation).
-    if (shift) for (const w of l) { if (shift < 0 && w[W.pot] > POT_CAP && w[W.ov] >= 88) continue; w[W.ov] = Math.round(clamp(w[W.ov] + shift, 25, Math.max(POT_CAP, shift > 0 ? 0 : w[W.ov]))); if (w[W.pot] < w[W.ov]) w[W.pot] = w[W.ov]; }
+    // Realismus 12/2026: auch herausragende Spieler eines schwächeren Vereins (mind. 6 über dem Kern, bis 31) bleiben
+    // stehen – vorher zog das Nachführen Starspieler wie den Stürmer eines Mittelklassevereins Saison für Saison
+    // auf das Vereinsmittel (Potenzial 92, mit 31 nur 76). Sie wechseln stattdessen über den Weltmarkt nach oben.
+    const standout = avg + 6;
+    if (shift) for (const w of l) { if (shift < 0 && ((w[W.pot] > POT_CAP && w[W.ov] >= 88) || (w[W.ov] >= standout && year - w[W.born] <= 31))) continue; w[W.ov] = Math.round(clamp(w[W.ov] + shift, 25, Math.max(POT_CAP, shift > 0 ? 0 : w[W.ov]))); if (w[W.pot] < w[W.ov]) w[W.pot] = w[W.ov]; }
     // Kadergröße halten: zu viele → schwächste Ergänzungsspieler gehen (Karriereende/unterklassig), zu wenige → auffüllen
     // Wer bleibt: Stärke, bei jungen Spielern auch das, was noch kommt (Talente aus der eigenen Jugend nicht gleich abgeben).
     const keepVal = (w: WP) => w[W.ov] + (year - w[W.born] <= 23 ? Math.max(0, w[W.pot] - w[W.ov]) * 0.6 : 0);

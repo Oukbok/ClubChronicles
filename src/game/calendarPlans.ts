@@ -8,6 +8,7 @@
 // Hier: Auswahllisten, Bedingungen, Schätzungen und das Einplanen. Wirkung am Termin: game/calendarPlanFinish.ts.
 // Neu dazu: Karriereende ankündigen (`retireAnnounceMonthly`) und Januar-Erinnerungen (`planRemindersMonthly`).
 // =============================================================================
+import { careerAge } from '../engine/ageCurve';
 import { ACTIVITY_DEFS, type ActivityType, type PlannedActivity, activityId, addDaysUTC, daysInRange } from '../data/activities';
 import { campPhoto } from '../data/campImages';
 import { leagueName } from '../data/leagueNames';
@@ -328,8 +329,10 @@ export function retireAnnounceMonthly(g: Game, today: string): void {
   for (const p of squadOf(g)) {
     // Verlängert: Ankündigung zurückgenommen.
     if (p.retireAnnounced && p.contract.expiryDate > seasonEnd) { delete p.retireAnnounced; continue; }
-    if (p.retireAnnounced || (mo > 4 && mo < 10) || p.contract.expiryDate > seasonEnd || p.contract.preContractClubId || p.age < 31) continue;
-    const base = p.age >= 35 ? 0.55 : p.age >= 33 ? (p.overall < 70 ? 0.3 : 0.14) : (p.overall < 60 ? 0.1 : 0.025);
+    if (p.retireAnnounced || (mo > 4 && mo < 10) || p.contract.expiryDate > seasonEnd || p.contract.preContractClubId) continue;
+    const age = careerAge(p.age, p.naturalPosition); // Torhüter hören später auf
+    if (age < 31) continue;
+    const base = age >= 35 ? 0.55 : age >= 33 ? (p.overall < 70 ? 0.3 : 0.14) : (p.overall < 60 ? 0.1 : 0.025);
     if (rngOf(`retire|${p.id}|${today}`)() >= base) continue;
     p.retireAnnounced = today;
     const { apps } = clubRecord(g, p);

@@ -132,6 +132,8 @@ export const FOREIGN_CURVES: Record<string, Curve> = {
   'Spanien|San Sebastián': [[1975, 1.0], [1979, 1.12], [1985, 1.0]],
   'Spanien|Valencia': [[1975, 1.0], [1999, 1.18], [2005, 1.1], [2015, 0.95]],
   'Spanien|Sevilla': [[1975, 1.0], [2005, 1.12]],
+  // Hércules Alicante: nie Meister, meist 2. Liga (Realismus-Prüfung 12/2026: im Spiel bis 18 Titel).
+  'Spanien|Alicante': [[1975, 0.88]],
   'Spanien|La Coruña': [[1975, 0.95], [1992, 1.08], [1999, 1.15], [2004, 1.0], [2011, 0.85]],
   // Italien: Juventus Serienmeister (1975–86, 1994–2003, 2012–2020), Zwangsabstieg 2006;
   // Milan unter Berlusconi ab 1986, Inter 2006–10 und 2021/24; Napoli 1987/90/2023/25.
@@ -144,6 +146,8 @@ export const FOREIGN_CURVES: Record<string, Curve> = {
   'Italien|Turin Granat': [[1975, 1.12], [1980, 0.98]],
   'Italien|Verona': [[1975, 1.0], [1984, 1.05], [1987, 0.95]],
   'Italien|Sampdoria-Genua': [[1975, 0.95], [1985, 1.08], [1990, 1.12], [1995, 0.95]],
+  // Cesena: nie Meister (Realismus-Prüfung 12/2026: im Spiel bis 12 Titel).
+  'Italien|Cesena': [[1975, 0.88]],
   'Italien|Parma': [[1975, 0.95], [1992, 1.1], [2003, 0.95]],
   // Frankreich: Saint-Étienne 70er, Bordeaux 80er, Marseille 1989–93, Lyon 2002–08, PSG ab 2012 (QSI).
   'Frankreich|Saint-Étienne': [[1975, 1.25], [1982, 0.95]],
@@ -154,6 +158,11 @@ export const FOREIGN_CURVES: Record<string, Curve> = {
   'Frankreich|Nantes': [[1975, 1.1], [1984, 1.0], [1994, 1.08], [2001, 1.0], [2008, 0.92]],
   'Frankreich|Monaco': [[1975, 1.0], [1977, 1.1], [1996, 1.12], [2004, 1.08], [2008, 0.95], [2013, 1.15]],
   'Frankreich|Lille': [[1975, 1.0], [2009, 1.08], [2020, 1.1]],
+  // Realismus-Prüfung 12/2026: ohne Kurve wurden Nizza (bis 23×), Metz und Reims Serienmeister – echt seit 1975 keiner.
+  // Nizza: Investor ab 2019 (data/worldInvestorsHistory.ts), sonst Mittelfeld.
+  'Frankreich|Nizza': [[1975, 0.92], [2019, 1.0]],
+  'Frankreich|Metz': [[1975, 0.9]],
+  'Frankreich|Reims': [[1975, 0.88], [2018, 0.95]],
   // Niederlande: Ajax, PSV (Landesmeister 1988, Serienmeister 1986–92 und 2000er), Feyenoord; AZ 1981/2009, Twente 2010.
   'Niederlande|Amsterdam': [[1975, 1.3], [1985, 1.25], [1995, 1.32], [2000, 1.2], [2010, 1.25], [2023, 1.1]],
   'Niederlande|Eindhoven': [[1975, 1.2], [1986, 1.3], [1992, 1.2], [2000, 1.28], [2009, 1.15], [2023, 1.25]],
