@@ -197,8 +197,9 @@ const SEAT_COST: Record<SeatType, number> = { steh: 35, bank: 65, schale: 120, k
 const ROOF_COST: Record<RoofType, number> = { none: 0, partial: 22, full: 55 };
 export interface RebuildPlan { blocks: StadiumBlock[]; capacity: number; costBase: number; months: number; capWhile: number; newCap: number; errors: string[] }
 /** Kosten (1975-Basis), Bauzeit und Wirkung eines Neubaus. Neu bauen kostet 20 % mehr als Aufstocken (Abriss, Fundamente, Erschließung). */
-export function planRebuild(club: Club, spec: RebuildSpec, year: number): RebuildPlan {
-  const blocks = rebuildBlocks(spec, year);
+export function planRebuild(club: Club, spec: RebuildSpec, year: number, custom?: StadiumBlock[]): RebuildPlan {
+  // `custom` = im Planer je Tribüne angepasster Entwurf (engine/stadiumStands.ts); sonst das Stadion nach Vorgabe
+  const blocks = custom ? custom.map((b) => ({ ...b, look: year })) : rebuildBlocks(spec, year);
   const capacity = blocksCapacity(blocks);
   let cost = 0;
   for (const b of blocks) {
@@ -208,7 +209,11 @@ export function planRebuild(club: Club, spec: RebuildSpec, year: number): Rebuil
   }
   cost = cost * 1.2 + blocksCapacity(club.stadium.blocks ?? []) * 15;
   const errors: string[] = [];
-  if (spec.capacity < REBUILD_MIN) errors.push(`Ein Neubau hat mindestens ${REBUILD_MIN.toLocaleString('de-DE')} Plätze.`);
+  if (custom) {
+    if (capacity < REBUILD_MIN) errors.push(`Ein Neubau hat mindestens ${REBUILD_MIN.toLocaleString('de-DE')} Plätze.`);
+    if (capacity > 90000) errors.push('Mehr als 90.000 Plätze genehmigt die Stadt nicht.');
+    for (const b of blocks) for (const t of b.tiers) if (!seatAvailable(t.seat, year)) { errors.push('Eine gewählte Platzart gibt es in diesem Jahr nicht.'); break; }
+  } else if (spec.capacity < REBUILD_MIN) errors.push(`Ein Neubau hat mindestens ${REBUILD_MIN.toLocaleString('de-DE')} Plätze.`);
   if (club.stadium.built != null && year - club.stadium.built < 10) errors.push('Das Stadion ist noch keine zehn Jahre alt – ein Neubau wird nicht genehmigt.');
   return {
     blocks, capacity, costBase: Math.round(cost / 10000) * 10000, months: clamp(Math.round(16 + capacity / 4000), 18, 36),

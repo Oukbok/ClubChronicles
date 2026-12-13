@@ -19,7 +19,7 @@ import { blockStyle, styleKey } from '../engine/stadiumStyles';
 import {
   BLOCK_NAME, BLOCK_SIDE, BlockPlan, MAX_CAPACITY, addMonths, blockCapacity, blocksCapacity, convertLegacyBlocks, convertToRules, derivedLevel, migrateBlocks, planBlock, priceMix, vipAreaBoxes,
 } from '../engine/stadiumBlocks';
-import { cornerBlock, cornerState, standTargets, structureErrors } from '../engine/stadiumRules';
+import { cornerBlock, cornerState, standTargets, structureErrors, tierErrors } from '../engine/stadiumRules';
 import { BlockId, StadiumBlock } from '../types';
 import { ensureEnvironment } from './environmentGame';
 import { checkBudget, noteBudgetSpend } from './budgetPlan';
@@ -212,24 +212,25 @@ export function projectName(p: { blockId: BlockId; more?: StadiumBlock[] }): str
 // -----------------------------------------------------------------------------
 // Neubau des ganzen Stadions (engine/stadiumStandard.ts)
 // -----------------------------------------------------------------------------
-export function rebuildPlanFor(g: Game, spec: RebuildSpec) {
+export function rebuildPlanFor(g: Game, spec: RebuildSpec, custom?: StadiumBlock[]) {
   const club = g.clubs[g.managedClubId];
   const year = yearOf(g.calendar.currentDate);
-  const plan = planRebuild(club, spec, year);
+  const plan = planRebuild(club, spec, year, custom);
+  if (custom) plan.errors.push(...structureErrors(plan.blocks), ...plan.blocks.flatMap((b) => tierErrors(b)));
   const cost = nominalCost(plan.costBase, year);
   const rate = Math.max(0.01, loanInterest(year, club.finances.balance < 0) - honourFx(club.id, 'interest'));
   return { plan, cost, rate, monthly: (years: number) => annuity(cost, rate, years * 12) };
 }
 
 /** Neubau beauftragen: gespielt wird während der Bauzeit im alten Stadion mit 60 % der Plätze. */
-export function startRebuild(g: Game, spec: RebuildSpec, financing: 'cash' | 'loan', years: number): { ok: boolean; text: string } {
+export function startRebuild(g: Game, spec: RebuildSpec, financing: 'cash' | 'loan', years: number, custom?: StadiumBlock[]): { ok: boolean; text: string } {
   const club = g.clubs[g.managedClubId];
   const today = g.calendar.currentDate;
   const year = yearOf(today);
   const st = club.stadium;
   if (st.blockProject || club.stadiumProject) return { ok: false, text: 'Es läuft bereits ein Umbau im Stadion.' };
   if (!st.blocks?.length) return { ok: false, text: 'Das Stadion ist noch nicht in Blöcke eingeteilt.' };
-  const { plan, cost } = rebuildPlanFor(g, spec);
+  const { plan, cost } = rebuildPlanFor(g, spec, custom);
   if (plan.errors.length) return { ok: false, text: plan.errors[0] };
   if (financing === 'cash') {
     if (club.finances.balance < cost) return { ok: false, text: 'Der Kontostand reicht für eine Barzahlung nicht.' };

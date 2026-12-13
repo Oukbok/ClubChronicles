@@ -178,38 +178,42 @@ for (const view of VIEWS) {
       ['Forderung übernehmen', () => soft('.vt-root button:has-text("Forderung übernehmen")')],
       ['Angebot machen 2', () => soft('.vt-root .vt-send')],
     ] }],
-    ['stadion-block', '.sv-pop', async () => {
-      await nav('Verein', 'Stadion');
-      // Ein Block, der noch einen Rang bekommen kann („+ Rang“ ist an Blöcken mit größter Höhe gesperrt).
-      for (let i = BLOCKS.length - 1; i >= 0; i--) {
-        if (!(await clickStadium(page, { block: BLOCKS[i] }))) continue;
-        if (await page.locator('.sv-pop button[title="Rang aufstocken"]:not([disabled])').count() || i === 0) break;
-      }
-    }, { steps: [
-      ['Rang aufstocken', () => soft('.sv-pop button[title="Rang aufstocken"]')],
-      ['volles Dach', () => page.locator('.sv-pop .bc-roofs button:has-text("volles Dach")').first().click({ timeout: 1500 })],
-      ['Seite ganz', () => page.locator('.sv-pop .bc-scope button').nth(1).click({ timeout: 1500 })],
-      ['Bauweise', () => page.locator('.sv-pop .bc-look button').last().click({ timeout: 1500 })],
-    ] }],
-    ['stadion-ausbau', '.spl', async () => {
+    ['stadion-planer', '.spl.pln', async () => {
       await nav('Verein', 'Stadion');
       await page.locator('.sv-bar .sv-plan-btn').click({ timeout: 3000 });
     }, { steps: [
-      ['Block 1', () => clickStadium(page, { block: 'main_m' })],
-      // „+ Rang“ ist gesperrt, wenn der Block schon die größte Höhe hat (je nach Spielstand).
-      ['Rang aufstocken', () => soft('.sv-pop button[title="Rang aufstocken"]')],
-      ['Block 2 Seite', async () => { await clickStadium(page, { block: 'north_w' }); await page.locator('.sv-pop .bc-scope button').nth(1).click({ timeout: 1500 }); await soft('.sv-pop button[title="Rang aufstocken"]'); }],
-      ['Kredit', () => page.locator('.spl .bc-fin button').nth(2).click({ timeout: 1500 })],
-      ['Block entfernen', () => page.locator('.spl .spl-del').first().click({ timeout: 1500 })],
+      ['Schritt Tribünen', () => page.locator('.spl.pln .pln-next').click({ timeout: 1500 })],
+      ['Gegengerade öffnen', () => page.locator('.spl.pln .pln-stand[data-stand="opposite"] .pln-stand-head').click({ timeout: 1500 })],
+      ['größer', () => soft('.spl.pln .pln-stand.open button[aria-label="Tribüne größer"]')],
+      ['volles Dach', () => page.locator('.spl.pln .pln-stand.open .bc-chips button:text-is("volles Dach")').click({ timeout: 1500 })],
+      ['Tribüne im Modell', () => clickStadium(page, { block: 'north_w' })],
+      ['größer 2', () => soft('.spl.pln .pln-stand.open button[aria-label="Tribüne größer"]')],
+      ['Ecken', async () => { await page.locator('.spl.pln .pln-stand[data-stand="corners"] .pln-stand-head').click({ timeout: 1500 }); await page.locator('.spl.pln .pln-stand.open .bc-chips button:text-is("Voll")').click({ timeout: 1500 }); }],
+      ['Schritt Ausstattung', () => page.locator('.spl.pln .pln-next').click({ timeout: 1500 })],
+      ['Schritt Bauablauf', () => page.locator('.spl.pln .pln-next').click({ timeout: 1500 })],
+      ['Ausweichstadion', () => page.locator('.spl.pln .spl-modes button').nth(1).click({ timeout: 1500 })],
+      ['Schritt Prüfen', () => page.locator('.spl.pln .pln-next').click({ timeout: 1500 })],
+      ['Kredit', () => page.locator('.spl.pln .bc-fin button').nth(2).click({ timeout: 1500 })],
+      ['zurück zum Anfang', () => page.locator('.spl.pln .pln-steps button').first().click({ timeout: 1500 })],
+      ['verwerfen', () => soft('.spl.pln .bc-reset')],
     ] }],
-    ['stadion-neubau', '.sv-pop', async () => {
+    ['stadion-neubau', '.spl.pln', async () => {
       await nav('Verein', 'Stadion');
-      await page.locator('.sv-bar .sv-rebuild').click({ timeout: 3000 });
+      await page.locator('.sv-bar .sv-plan-btn').click({ timeout: 3000 });
     }, { steps: [
-      ['Neubau planen', () => page.locator('.sv-pop button:has-text("Neubau planen")').first().click({ timeout: 1500 })],
-      ['Dach voll', () => page.locator('.sv-pop .bc-chips button:has-text("voll")').first().click({ timeout: 1500 })],
-      ['Stehplätze keine', () => page.locator('.sv-pop .bc-chips button:has-text("keine")').first().click({ timeout: 1500 })],
+      ['Neubau', () => soft('.spl.pln .pln-kinds button[data-kind="new"]')],
+      ['Volles Dach', () => soft('.spl.pln [data-sec="spec"] .bc-chips button:text-is("Volles Dach")')],
+      ['Schritt Tribünen', () => page.locator('.spl.pln .pln-next').click({ timeout: 1500 })],
+      ['Haupttribüne', () => page.locator('.spl.pln .pln-stand[data-stand="main"] .pln-stand-head').click({ timeout: 1500 })],
+      ['größer', () => soft('.spl.pln .pln-stand.open button[aria-label="Tribüne größer"]')],
+      ['Schritt Prüfen', () => page.locator('.spl.pln .pln-next').click({ timeout: 1500 })],
+      ['zurück zum Anfang', () => page.locator('.spl.pln .pln-steps button').first().click({ timeout: 1500 })],
+      ['verwerfen', () => soft('.spl.pln .bc-reset')],
     ] }],
+    ['stadion-bausubstanz', '.sv-pop', async () => {
+      await nav('Verein', 'Stadion');
+      await page.locator('.sv-kpi-comfort').click({ timeout: 3000 });
+    }, { steps: [] }],
     ['standards-reihenfolge', '.lu-takpop', async () => {
       await nav('Aufstellung', 'Aufstellung');
       await page.locator('button.lu-taker[data-taker="cornerL"]').click({ timeout: 3000 });

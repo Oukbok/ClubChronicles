@@ -460,5 +460,57 @@ ok(maxEuro <= seated + hosp && maxLiga > seated, `Europapokal max. ${maxEuro} �
   if (bal() !== b2) bad('während eines Umbaus fällt der Sommer aus');
   c.stadium.blockProject = keepProject; c.stadium.capacity = keepCap; c.stadium.extras = keepX; c.stadium.events = undefined;
 }
+
+// --- Planer je Tribüne (engine/stadiumStands.ts): jede Bedienung ergibt ein Stadion nach den Bauregeln ---
+{
+  console.log('Planer je Tribüne');
+  const S = await import('../src/engine/stadiumStands');
+  const { rebuildBlocks } = await import('../src/engine/stadiumStandard');
+  const { STAND_SIDES } = await import('../src/engine/stadiumRules');
+  const bad = (t: string) => { fails++; console.log('  FEHLER:', t); };
+  for (const year of [1975, 1990, 2010]) {
+    for (const base of [clone(g.clubs[g.managedClubId].stadium.blocks!), rebuildBlocks({ capacity: 30000, standing: 2, roof: 'partial', lounges: 0, vip: true }, year)]) {
+      if (!followsRules(base)) continue;
+      // jede Tribüne über die ganze Leiter, Ecken in allen Zuständen dazwischen
+      for (const side of STAND_SIDES) {
+        let b = base;
+        for (let step = S.standState(b, side, year).minStep; step <= S.LADDER_MAX; step++) {
+          b = S.setStandStep(b, side, step, year);
+          const st = S.standState(b, side, year);
+          if (st.step !== step || !st.exact) bad(`${year} ${side}: Stufe ${step} ergibt ${st.step}`);
+          const err = structureErrors(b);
+          if (err.length) { bad(`${year} ${side} Stufe ${step}: ${err[0]}`); break; }
+          for (const c of ['open', 'low', 'full'] as const) { const e2 = structureErrors(S.setCorners(b, c, year)); if (e2.length) { bad(`${year} ${side} Stufe ${step}, Ecken ${c}: ${e2[0]}`); break; } }
+        }
+        // Dach, Plätze, Platzangebot, VIP, Logen, Stil ändern nie die Struktur
+        let c = S.setStandRoof(b, side, 'full');
+        c = S.setStandSeat(c, side, 'lower', 'bank'); c = S.setStandSpace(c, side, 'wide'); c = S.setStandVip(c, side, 'all'); c = S.setStandLounges(c, side, 99, year); c = S.setStandStyle(c, side, 'C');
+        if (structureErrors(c).length) bad(`${year} ${side}: Ausstattung bricht die Bauregeln`);
+        const st = S.standState(c, side, year);
+        if (st.roof !== 'full' || st.lower !== 'bank' || st.space !== 'wide' || st.vip !== 'all') bad(`${year} ${side}: Ausstattung nicht übernommen`);
+        if (st.lounges > st.maxLounges) bad(`${year} ${side}: ${st.lounges} Logen über dem Limit ${st.maxLounges}`);
+        // Tribüne abreißen räumt Dach, VIP und Logen ab (Haupttribüne bleibt mindestens Stufe 1)
+        if (side !== 'main') { const z = S.setStandStep(c, side, 0, year); if (S.standState(z, side, year).capacity !== 0 || structureErrors(z).length) bad(`${year} ${side}: Abriss hinterlässt Reste`); }
+      }
+    }
+    // Vorgabe für den Neubau: rund, regelkonform, nah an der Wunschzahl
+    for (const target of [8000, 15000, 30000, 42000, 60000, 85000]) {
+      const t = S.templateBlocks(rebuildBlocks({ capacity: target, standing: 1, roof: 'full', lounges: 0, vip: true }, year), target, year);
+      const cap = blocksCapacity(t);
+      if (structureErrors(t).length) bad(`Vorgabe ${year}/${target}: ${structureErrors(t)[0]}`);
+      if (Math.abs(cap - target) > Math.max(3500, target * 0.12)) bad(`Vorgabe ${year}/${target}: ${cap} Plätze`);
+      const steps = STAND_SIDES.map((k) => S.standState(t, k, year).step);
+      if (Math.max(...steps) - Math.min(...steps) > 2) bad(`Vorgabe ${year}/${target}: Tribünen zu ungleich (${steps.join('/')})`);
+    }
+  }
+  // Neubau mit eigenem Entwurf: Plan übernimmt die Blöcke
+  const spec = { capacity: 30000, standing: 1 as const, roof: 'full' as const, lounges: 0, vip: false };
+  const custom = S.setStandStep(S.templateBlocks(rebuildBlocks(spec, 1975), 30000, 1975), 'main', 8, 1975);
+  const stx = g.clubs[g.managedClubId].stadium, keepBuilt = stx.built; stx.built = 1950;
+  const rp = rebuildPlanFor(g, spec, custom);
+  stx.built = keepBuilt;
+  if (rp.plan.capacity !== blocksCapacity(custom)) bad('Neubau mit eigenem Entwurf: Plätze weichen ab');
+  if (rp.plan.errors.length) bad('Neubau mit eigenem Entwurf: ' + rp.plan.errors[0]);
+}
 console.log(fails ? `\n${fails} Fehler` : '\nAlle Stadion-Tests bestanden.');
 process.exit(fails ? 1 : 0);

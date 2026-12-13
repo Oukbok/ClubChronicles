@@ -861,6 +861,21 @@
 [data-fs] .spf-map .stand-pick text { font-size: 13.5px; }
 [data-fs] .spf-list { font-size: var(--fs-s); }
 [data-fs] .spf-list b { font-size: var(--fs-s); }
+[data-fs] .pln-steps button { font-size: 17.6px; }
+[data-fs] .pln-steps button i { font-size: var(--fs-xs); }
+[data-fs] .pln-kinds button b { font-size: var(--fs-xl); }
+[data-fs] .pln-kinds button small { font-size: var(--fs-s); }
+[data-fs] .pln-intro { font-size: var(--fs-s); }
+[data-fs] .pln-stand-head b { font-size: var(--fs-m); }
+[data-fs] .pln-stand-head span { font-size: var(--fs-s); }
+[data-fs] .pln-stand-head em { font-size: var(--fs-s); }
+[data-fs] .pln-stand-head i { font-size: var(--fs-l); }
+[data-fs] .pln-stand.changed .pln-stand-head b::after { font-size: var(--fs-xs); }
+[data-fs] .pln-label { font-size: var(--fs-s); }
+[data-fs] .pln-hint { font-size: var(--fs-xs); }
+[data-fs] .pln-size button { font-size: var(--fs-l); }
+[data-fs] .pln .bc-range { font-size: var(--fs-s); }
+[data-fs] .pln .bc-range b { font-size: var(--fs-l); }
 
 /* 28-fans.css */
 [data-fs] .fx-riv-lvl { font-size: var(--fs-m); }
