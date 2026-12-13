@@ -118,7 +118,9 @@ export class StadiumViewer {
   private ground: Mesh;
   private plaza: Mesh | null = null;
   private raf = 0;
-  private drag: { x: number; y: number; moved: number } | null = null;
+  private drag: { x: number; y: number; moved: number; pan?: boolean } | null = null;
+  /** Blickpunkt auf dem Boden (three-Koordinaten): rechte Maustaste oder Umschalt + Ziehen verschiebt die Ansicht über das Gelände. */
+  px = 0; pz = 0;
   private marks: Marks = {};
   private hover: Target | null = null;
   private variants = new Map<string, MeshStandardMaterial>();
@@ -165,19 +167,26 @@ export class StadiumViewer {
     const on = <K extends keyof HTMLElementEventMap>(el: HTMLElement | Window, k: K, f: (e: HTMLElementEventMap[K]) => void, o?: AddEventListenerOptions) => {
       el.addEventListener(k, f as EventListener, o); this.off.push(() => el.removeEventListener(k, f as EventListener, o));
     };
-    on(cv, 'pointerdown', (e) => { if (e.button !== 0) return; this.drag = { x: e.clientX, y: e.clientY, moved: 0 }; cv.setPointerCapture(e.pointerId); });
+    on(cv, 'pointerdown', (e) => { if (e.button !== 0 && e.button !== 2) return; this.drag = { x: e.clientX, y: e.clientY, moved: 0, pan: e.button === 2 || e.shiftKey }; cv.setPointerCapture(e.pointerId); });
+    on(cv, 'contextmenu', (e) => e.preventDefault());
     on(cv, 'pointermove', (e) => {
       if (!this.drag) { this.setHover(this.pick(e.clientX, e.clientY)); return; }
       this.drag.moved += Math.abs(e.clientX - this.drag.x) + Math.abs(e.clientY - this.drag.y);
       if (this.drag.moved < 5) return;
-      this.az -= (e.clientX - this.drag.x) * 0.006;
-      this.el = clamp(this.el + (e.clientY - this.drag.y) * 0.005, 0.2, 1.4);
-      this.drag = { x: e.clientX, y: e.clientY, moved: this.drag.moved };
+      if (this.drag.pan) {
+        const k = ((this.model?.radius ?? 120) * this.zoom * 1.1) / Math.max(300, cv.clientHeight), dx = (e.clientX - this.drag.x) * k, dy = ((e.clientY - this.drag.y) * k) / Math.max(0.35, Math.sin(this.el));
+        this.px = clamp(this.px - Math.cos(this.az) * dx - Math.sin(this.az) * dy, -480, 480);
+        this.pz = clamp(this.pz + Math.sin(this.az) * dx - Math.cos(this.az) * dy, -480, 480);
+      } else {
+        this.az -= (e.clientX - this.drag.x) * 0.006;
+        this.el = clamp(this.el + (e.clientY - this.drag.y) * 0.005, 0.2, 1.4);
+      }
+      this.drag = { ...this.drag, x: e.clientX, y: e.clientY };
       this.render(true);
     });
     const up = (e: PointerEvent) => {
       // Klick (kaum bewegt) wählt aus, Ziehen dreht nur
-      if (this.drag && this.drag.moved < 5 && e.type === 'pointerup') this.opts.onPick?.(this.pick(e.clientX, e.clientY), { clientX: e.clientX, clientY: e.clientY });
+      if (this.drag && this.drag.moved < 5 && e.type === 'pointerup' && e.button === 0) this.opts.onPick?.(this.pick(e.clientX, e.clientY), { clientX: e.clientX, clientY: e.clientY });
       this.drag = null; try { cv.releasePointerCapture(e.pointerId); } catch { /* schon gelöst */ } };
     on(cv, 'pointerup', up); on(cv, 'pointercancel', up);
     on(cv, 'pointerleave', () => { if (!this.drag) this.setHover(null); });
@@ -306,8 +315,8 @@ export class StadiumViewer {
   private place() {
     const r = this.model?.radius ?? 120, dist = r * this.zoom;
     const ty = (this.model?.height ?? 10) * 0.25;
-    this.camera.position.set(Math.sin(this.az) * Math.cos(this.el) * dist, ty + Math.sin(this.el) * dist, Math.cos(this.az) * Math.cos(this.el) * dist);
-    this.camera.lookAt(0, ty, 0);
+    this.camera.position.set(this.px + Math.sin(this.az) * Math.cos(this.el) * dist, ty + Math.sin(this.el) * dist, this.pz + Math.cos(this.az) * Math.cos(this.el) * dist);
+    this.camera.lookAt(this.px, ty, this.pz);
     // Dunst beginnt hinter dem Stadion und schluckt den Rand der Landschaft
     this.fog.near = dist + r * 2.2; this.fog.far = dist + r * 9;
   }

@@ -66,6 +66,14 @@ for (const n of [0, 4, 12]) {
   if (!(await page.evaluate((x) => window.showLand(x), n).catch((e) => { errors.push(`Grundstück: ${e.message}`); return 0; }))) errors.push('Grundstück: kein Bild');
   await page.screenshot({ path: `${outDir}/land_${n}.png` });
 }
+// Gelände-Karte: Nachbarschaft je Lage, mit eigenen Grundstücken, und vier Nahansichten
+for (const [tag, loc, own, az, el, zoom, px = 0, pz = 0] of [['innenstadt', 'innenstadt', false, 0.5, 0.9, 6.5], ['stadtteil', 'stadtteil', false, 0.5, 0.9, 6.5], ['stadtrand', 'stadtrand', true, 0.5, 0.9, 6.5],
+  ['nah_a', 'stadtteil', true, 0, 0.4, 1.0, 0, -330], ['nah_b', 'stadtteil', true, 1.57, 0.4, 1.0, -330, 0], ['nah_c', 'stadtteil', true, 3.14, 0.4, 1.0, 0, 330], ['nah_d', 'stadtteil', true, 4.71, 0.4, 1.0, 330, 0], ['nah_e', 'innenstadt', false, 0.6, 0.35, 0.8, 0, -330]]) {
+  if (only && only !== 'plots') continue;
+  if (!(await page.evaluate((x) => window.showPlots(...x), [loc, own, az, el, zoom, px, pz]).catch((e) => { errors.push(`Gelände: ${e.message}`); return 0; }))) errors.push('Gelände: kein Bild');
+  await page.screenshot({ path: `${outDir}/plots_${tag}.png` });
+}
+await page.evaluate(() => window.dayAgain()); // Blickpunkt zurück in die Mitte
 // Baustellen in drei Bauständen
 for (const [tag, p] of [['a', 0.1], ['b', 0.5], ['c', 0.9]]) {
   if (only && only !== 'sites') continue;

@@ -15,6 +15,7 @@ import { CrowdInput, buildCrowd } from './crowd';
 import { buildLand } from './land';
 import { buildBlockDetails, buildPitchDetails } from './details';
 import { buildSurroundings } from './surroundings';
+import type { PlotView } from './neighbourhood';
 import { buildColumns, buildCrane, buildGround, buildScaffold } from './sites';
 import { StyleSpec, buildFacade, buildRoof, framesOf, specOf } from './styleParts';
 import type { BlockId, BlockSide, StadiumBlock } from '../types';
@@ -96,6 +97,8 @@ function buildGoals(acc: Acc) {
 export interface StadiumInput { blocks: StadiumBlock[]; track?: boolean; primary?: string; venues?: VenueInput[]; equipment?: EquipmentInput;
   /** Zugekaufte Nachbargrundstücke (Anzahl); `undefined` = ohne Grundstücksgrenze (Standbilder, Vorschauen). */
   land?: number;
+  /** Gelände-Karte (engine/landMap.ts): die 28 Grundstücke der Nachbarschaft mit Art und Zustand; fehlt = namenlose Häuserreihen. */
+  plots?: PlotView[];
   /** Zuschauer (Spieltagsansicht): Auslastung und Farben; fehlt = leeres Stadion. */
   crowd?: CrowdInput;
   /** Baustellen je Block (engine/stadiumSites.ts): Gerüst am Bestand oder wachsender Rohbau. */
@@ -200,7 +203,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   if (input.land != null) {
     const la = new Acc();
     buildLand(la, dim, MAX_DEPTH + 64, input.land);
-    buildSurroundings(la, dim, MAX_DEPTH + 64);
+    buildSurroundings(la, dim, MAX_DEPTH + 64, input.plots);
     group.add(la.group(mats)); triangles += la.tris;
   }
   return {

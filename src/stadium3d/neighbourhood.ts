@@ -1,0 +1,200 @@
+// =============================================================================
+// STADION IN 3D – NACHBARSCHAFT AUS DER GELÄNDE-KARTE (Plan „Ein Gelände für
+// alles“, Etappe 2). Jedes der 28 Grundstücke (engine/landMap.ts) wird nach
+// seiner Art gezeichnet: Wald, Brachland, Kleingärten, Wohnhäuser, Gewerbe,
+// Wohnblock. Eigene Grundstücke zeigen ihren Zustand: Räumung/Rodung als
+// Baustelle (Fortschritt), stehender Wald mit Grenzpfählen, Bauland, bebaut.
+// Fest je Grundstück (hash): jedes Öffnen zeigt dasselbe Bild. Keine echten Orte.
+// Läuft ohne DOM und ohne engine-Import (die Seite reicht `PlotView` herein).
+// =============================================================================
+import { Acc, V } from './acc';
+import type { Frame } from './layout';
+import type { Mat } from './palette';
+import { blob, hash, tree } from './plants';
+import { carAt, house, shed, tower } from './houses';
+
+export type PlotKind = 'wald' | 'brache' | 'garten' | 'haeuser' | 'gewerbe' | 'wohnblock';
+export type PlotState = 'foreign' | 'clearing' | 'wood' | 'ready' | 'built';
+export interface PlotView {
+  id: string;
+  /** Seite: 0 Süd, 1 Nord, 2 West, 3 Ost (wie land.ts). */
+  side: number;
+  /** Lage entlang der Seite als Anteil (−1 … 1) und Abstand von der Ringstraße in Metern. */
+  u0: number; u1: number; v0: number; v1: number;
+  kind: PlotKind;
+  state: PlotState;
+  /** Fortschritt der Räumung 0–1 (nur `clearing`). */
+  progress?: number;
+}
+
+const world = (f: Frame, u: number, v: number): [number, number] => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u];
+/** Rahmen eines Grundstücks: Ursprung vorn in der Mitte, u ∈ [−w, w], v ∈ [0, d]. */
+interface Lot { f: Frame; w: number; d: number; k: number }
+
+function fenceRing(acc: Acc, l: Lot, m: Mat, h: number, step = 4) {
+  const { f, w, d } = l;
+  for (const z of [h * 0.45, h - 0.1]) {
+    acc.box(m, f, -w, w, -0.04, 0.04, z, z + 0.1); acc.box(m, f, -w, w, d - 0.04, d + 0.04, z, z + 0.1);
+    acc.box(m, f, -w - 0.04, -w + 0.04, 0, d, z, z + 0.1); acc.box(m, f, w - 0.04, w + 0.04, 0, d, z, z + 0.1);
+  }
+  for (let u = -w; u <= w + 0.01; u += step) for (const v of [0, d]) acc.box('steel', f, u - 0.06, u + 0.06, v - 0.06, v + 0.06, 0, h + 0.1);
+  for (let v = step; v < d; v += step) for (const u of [-w, w]) acc.box('steel', f, u - 0.06, u + 0.06, v - 0.06, v + 0.06, 0, h + 0.1);
+}
+
+/** Wald: dichter Bestand; `keep` = Anteil, der noch steht (Rodung von vorn nach hinten). */
+function wood(acc: Acc, l: Lot, keep = 1) {
+  const { f, w, d, k } = l;
+  acc.box('bank', f, -w, w, 0, d, 0, 0.04);
+  for (let u = -w + 4, i = 0; u < w - 3; u += 8.5) for (let v = 4; v < d - 3; v += 8.5, i++) {
+    const [x, y] = world(f, u + (hash(k + i) - 0.5) * 6, v + (hash(k + i + 0.5) - 0.5) * 6);
+    if (v / d >= 1 - keep) tree(acc, x, y, 0.85 + hash(k + i * 1.7) * 0.75);
+    else if (hash(k + i * 2.3) < 0.6) acc.beam('trunk', [x, y, 0], [x, y, 0.45], 0.7); // Stumpf
+  }
+  // Unterholz am Rand
+  for (let i = 0; i < 10; i++) {
+    const [x, y] = world(f, (hash(k + i * 5.1) * 2 - 1) * (w - 2), hash(k + i * 6.3) < 0.5 ? 1.5 : d - 1.5);
+    if (keep > 0.5) blob(acc, 'hedge', [x, y, 0.8], 1.7, 1.1, k + i);
+  }
+}
+
+function waste(acc: Acc, l: Lot) {
+  const { f, w, d, k } = l;
+  acc.box('bank', f, -w, w, 0, d, 0, 0.04);
+  for (let i = 0; i < 7; i++) { // kahle Flecken, Schutt
+    const u = (hash(k + i) * 2 - 1) * (w - 8), v = 5 + hash(k + i + 9) * (d - 14), r = 3 + hash(k + i + 3) * 5;
+    acc.box('earth', f, u - r, u + r, v - r * 0.7, v + r * 0.7, 0.04, 0.07);
+    if (i % 2) acc.box('concrete', f, u - 1.2, u + 0.6, v - 0.8, v + 0.9, 0.05, 0.5 + hash(k + i) * 0.7);
+  }
+  for (let i = 0; i < 9; i++) { const [x, y] = world(f, (hash(k + i * 3.3) * 2 - 1) * (w - 3), 3 + hash(k + i * 4.1) * (d - 6)); blob(acc, i % 3 ? 'hedge' : 'treeLight', [x, y, 0.7], 1.3 + hash(k + i) * 1.2, 0.9, k + i * 7); }
+  shed(acc, f, -w + 6 + hash(k) * 10, d * 0.55, 3.2, 2.4, 'dark', 'roofDark', k);
+  // alter Bretterzaun zur Straße, mit Lücken
+  for (let u = -w + 1; u < w - 3; u += 2.6) if (hash(k + u) > 0.25) acc.box('trunk', f, u, u + 2.4, 0.3, 0.38, 0, 1.5 + hash(k + u * 2) * 0.3);
+}
+
+function allotments(acc: Acc, l: Lot) {
+  const { f, w, d, k } = l;
+  acc.box('lawn', f, -w, w, 0, d, 0, 0.05);
+  acc.box('curb', f, -w + 1, w - 1, d / 2 - 0.7, d / 2 + 0.7, 0.05, 0.08); // Mittelweg
+  const n = Math.max(3, Math.round((2 * w) / 13)), pw = (2 * w - 2) / n;
+  for (let i = 0; i < n; i++) for (const back of [0, 1]) {
+    const u0 = -w + 1 + i * pw, v0 = back ? d / 2 + 0.7 : 1, v1 = back ? d - 1 : d / 2 - 0.7, s = k + i * 11 + back * 5;
+    acc.box('hedge', f, u0, u0 + 0.5, v0, v1, 0, 1 + hash(s) * 0.3);
+    acc.box('hedge', f, u0, u0 + pw, back ? v1 - 0.5 : v0, back ? v1 : v0 + 0.5, 0, 1.1);
+    // Laube, Beete, Obstbaum
+    shed(acc, f, u0 + pw * (0.3 + hash(s + 1) * 0.4), back ? v1 - 4.5 : v0 + 4.5, 2.1, 1.7, hash(s + 2) < 0.5 ? 'house' : 'plaster', hash(s + 3) < 0.5 ? 'tile' : 'roofDark', s);
+    for (let b = 0; b < 3; b++) { const bv = (back ? v0 + 2 : v1 - 2 - 6) + b * 2.2; acc.box(b % 2 ? 'earth' : 'treeLight', f, u0 + 1.6, u0 + pw - 1.2, bv, bv + 1.4, 0.05, 0.16 + (b % 2 ? 0 : 0.25)); }
+    if (hash(s + 4) < 0.6) { const [x, y] = world(f, u0 + pw - 2.6, (v0 + v1) / 2 + (hash(s + 5) - 0.5) * 6); tree(acc, x, y, 0.38 + hash(s + 6) * 0.15); }
+  }
+}
+
+function homes(acc: Acc, l: Lot) {
+  const { f, w, d, k } = l;
+  acc.box('lawn', f, -w, w, 0, d, 0, 0.05);
+  // zwei Reihen: vorn zur Ringstraße, hinten zur Wohnstraße
+  for (const back of [0, 1]) {
+    let u = -w + 1, i = 0;
+    while (u < w - 13) {
+      const lw = Math.min(15 + Math.floor(hash(k + i * 7 + back) * 3) * 2.5, w - 1 - u);
+      house(acc, f, u, lw, back ? d : 0, back ? -1 : 1, d / 2 - 1, k + i * 23 + back * 500);
+      u += lw; i++;
+    }
+  }
+}
+
+function trade(acc: Acc, l: Lot) {
+  const { f, w, d, k } = l;
+  acc.box('asphalt', f, -w, w, 0, d, 0, 0.06);
+  // Halle mit flachem Satteldach und Toren, daneben Büro
+  const hw = Math.min(w * (0.5 + hash(k) * 0.15), 26 + hash(k) * 8), hv0 = d * 0.42, hv1 = d - 4, hu = -w + 5, h = 7 + hash(k + 1) * 3;
+  acc.box(hash(k + 2) < 0.5 ? 'clad' : 'brick', f, hu, hu + hw * 2 - 10, hv0, hv1, 0, h);
+  const p = (u: number, v: number, z: number): V => { const [x, y] = world(f, u, v); return [x, y, z]; };
+  const um = hu + hw - 5, u1 = hu + hw * 2 - 10;
+  acc.quad('roofDark', p(hu - 0.4, hv0 - 0.4, h), p(hu - 0.4, hv1 + 0.4, h), p(um, hv1 + 0.4, h + 2.2), p(um, hv0 - 0.4, h + 2.2));
+  acc.quad('roofDark', p(u1 + 0.4, hv0 - 0.4, h), p(u1 + 0.4, hv1 + 0.4, h), p(um, hv1 + 0.4, h + 2.2), p(um, hv0 - 0.4, h + 2.2));
+  for (const v of [hv0, hv1]) acc.tri('clad', p(hu, v, h), p(u1, v, h), p(um, v, h + 2.2));
+  for (let u = hu + 4; u < u1 - 6; u += 9) { acc.box('dark', f, u, u + 5, hv0 - 0.08, hv0, 0, 4.4); acc.box('glass', f, u, u + 5, hv0 - 0.06, hv0 + 0.02, 5.2, 6.2); }
+  const o1 = Math.min(w - 4, u1 + 20);
+  acc.box('plaster', f, u1 + 2, o1, hv0 + 4, hv1 - 3, 0, 6.2);
+  acc.box('roofDark', f, u1 + 1.7, o1 + 0.3, hv0 + 3.7, hv1 - 2.7, 6.2, 6.45);
+  for (const z of [1, 3.9]) for (let u = u1 + 3.2; u < o1 - 1.6; u += 2.6) { acc.box('curb', f, u - 0.1, u + 1.7, hv0 + 3.93, hv0 + 4, z - 0.1, z + 1.4); acc.box('glass', f, u, u + 1.6, hv0 + 3.9, hv0 + 3.96, z, z + 1.3); }
+  acc.box('dark', f, u1 + 2.4, u1 + 3.4, hv0 + 3.92, hv0 + 4, 0, 2.2);
+  // zweite, niedrige Halle oder Lagerplatz mit Aufliegern am freien Ende
+  if (w - o1 > 26) {
+    if (hash(k + 5) < 0.55) { acc.box('brick', f, o1 + 6, w - 5, hv0 + 6, hv1, 0, 5); acc.box('roofDark', f, o1 + 5.6, w - 4.6, hv0 + 5.6, hv1 + 0.4, 5, 5.3); for (let u = o1 + 9; u < w - 10; u += 7) acc.box('dark', f, u, u + 4, hv0 + 5.92, hv0 + 6, 0, 3.6); }
+    else for (let u = o1 + 7, i = 0; u < w - 8; u += 4.2, i++) if (hash(k + 30 + i) < 0.7) { acc.box(i % 2 ? 'plaster' : 'clad', f, u, u + 2.6, hv0 + 8, hv0 + 20, 1.2, 4); acc.box('dark', f, u + 0.2, u + 2.4, hv0 + 14, hv0 + 19.5, 0, 1.2); }
+  }
+  // Schornstein, Lagergut, Fahrzeuge, Zaun mit Tor
+  acc.box('brick', f, hu + 2, hu + 3.6, hv1 - 3, hv1 - 1.4, 0, h + 9 + hash(k + 3) * 5);
+  for (let i = 0; i < 5; i++) { const u = -w + 6 + i * 5.2, s = hash(k + 10 + i); acc.box(i % 2 ? 'trunk' : 'steel', f, u, u + 4, 7, 9.4, 0.06, 0.9 + s * 1.6); }
+  for (let i = 0; i < 4; i++) if (hash(k + 20 + i) < 0.75) carAt(acc, f, w - 8 - i * 3.4, 12, k + i, i === 0);
+  fenceRing(acc, l, 'steel', 1.9, 5);
+}
+
+function blocks(acc: Acc, l: Lot) {
+  const { f, w, d, k } = l;
+  acc.box('lawn', f, -w, w, 0, d, 0, 0.05);
+  const n = w > 40 ? 3 : 2, bw = (2 * w - 10) / n;
+  for (let i = 0; i < n; i++) {
+    const u0 = -w + 5 + i * bw + 3, fl = 4 + Math.floor(hash(k + i * 3) * 4);
+    tower(acc, f, u0, u0 + bw - 8, d * 0.38, d * 0.38 + 12.5, fl, k + i * 17);
+    acc.box('curb', f, u0 + (bw - 8) / 2 - 0.8, u0 + (bw - 8) / 2 + 0.8, 0, d * 0.38, 0.05, 0.08);
+  }
+  // Stellplätze hinten, Bäume und Wäschestangen auf der Wiese
+  acc.box('asphalt', f, -w + 4, w - 4, d - 13, d - 3, 0.05, 0.08);
+  for (let u = -w + 6; u < w - 7; u += 3) if (hash(k + u) < 0.6) carAt(acc, f, u, d - 9, k + u, false);
+  for (let i = 0; i < 6; i++) { const [x, y] = world(f, (hash(k + i * 2.9) * 2 - 1) * (w - 4), 4 + hash(k + i * 3.7) * (d * 0.3 - 6)); tree(acc, x, y, 0.6 + hash(k + i) * 0.4); }
+}
+
+/** Räumung: was vorher dort stand, verschwindet mit dem Fortschritt; Bauzaun, Bagger, Schutt, Stämme. */
+function clearing(acc: Acc, l: Lot, kind: PlotKind, t: number) {
+  const { f, w, d, k } = l;
+  if (kind === 'wald') wood(acc, l, 1 - t); else acc.box('earth', f, -w, w, 0, d, 0, 0.05);
+  const piles = kind === 'wald' ? 'trunk' : kind === 'garten' || kind === 'brache' ? 'earth' : 'concrete';
+  for (let i = 0; i < 6; i++) {
+    if (hash(k + i * 1.3) > 1.15 - t && kind !== 'wald') continue; // Schutt wird abgefahren
+    const u = (hash(k + i * 4.7) * 2 - 1) * (w - 8), v = 6 + hash(k + i * 5.9) * (d * (kind === 'wald' ? t : 1) - 10);
+    if (kind === 'wald') { for (let j = 0; j < 4; j++) acc.beam('trunk', world3(f, u - 4, v + j * 0.7, 0.4 + (j % 2) * 0.5), world3(f, u + 4, v + j * 0.7, 0.4 + (j % 2) * 0.5), 0.6); } else {
+      const [x, y] = world(f, u, v); blob(acc, piles, [x, y, 0.5], 3 + hash(k + i) * 2, 1.6, k + i * 3);
+    }
+  }
+  // Reste der Bebauung, solange die Räumung jung ist
+  if (kind === 'haeuser' || kind === 'gewerbe' || kind === 'wohnblock') {
+    const left = Math.ceil((1 - t) * 3);
+    for (let i = 0; i < left; i++) { const u = -w + 8 + i * ((2 * w - 30) / 3), hgt = (kind === 'wohnblock' ? 11 : 5) * (1 - t * 0.7); acc.box(kind === 'gewerbe' ? 'clad' : 'plaster', f, u, u + 11, d * 0.5, d * 0.5 + 9, 0, hgt); acc.box('siteNet', f, u - 0.3, u + 11.3, d * 0.5 - 0.3, d * 0.5 - 0.2, 0, hgt + 0.8); }
+  }
+  // Bagger und Kipper
+  const bu = (hash(k + 77) * 2 - 1) * (w - 12), bv = d * (kind === 'wald' ? Math.min(0.9, t + 0.08) : 0.3);
+  acc.box('crane', f, bu - 1.5, bu + 1.5, bv - 2.2, bv + 2.2, 0.6, 2.6); acc.box('dark', f, bu - 1.7, bu + 1.7, bv - 2.6, bv + 2.6, 0, 0.7);
+  acc.beam('crane', world3(f, bu, bv + 1.5, 2.4), world3(f, bu, bv + 6, 5), 0.45); acc.beam('crane', world3(f, bu, bv + 6, 5), world3(f, bu, bv + 8.5, 1.2), 0.4);
+  acc.box('car', f, bu + 6, bu + 8.6, bv - 3, bv - 0.4, 0.9, 3); acc.box('scaffold', f, bu + 6, bu + 8.6, bv - 0.2, bv + 5, 0.9, 2.3); acc.box('dark', f, bu + 6.1, bu + 8.5, bv - 2.6, bv + 4.6, 0, 0.9);
+  fenceRing(acc, l, 'siteFence', 2);
+}
+const world3 = (f: Frame, u: number, v: number, z: number): V => { const [x, y] = world(f, u, v); return [x, y, z]; };
+
+/** Bauland: eingeebnet, eingezäunt, Schild des Vereins an der Straße. */
+function ready(acc: Acc, l: Lot, built: boolean) {
+  const { f, w, d } = l;
+  acc.box(built ? 'pad' : 'lawn', f, -w, w, 0, d, 0, built ? 0.12 : 0.05);
+  if (!built) for (let v = 6; v < d - 4; v += 12) acc.box('bank', f, -w + 3, w - 3, v, v + 5, 0.05, 0.07); // Mähstreifen
+  fenceRing(acc, l, 'steel', 1.6);
+  acc.box('steel', f, -w + 4, -w + 4.15, 1, 1.15, 0, 3.2); acc.box('steel', f, -w + 8, -w + 8.15, 1, 1.15, 0, 3.2);
+  acc.box('awning', f, -w + 3.8, -w + 8.4, 0.95, 1.05, 1.9, 3.3);
+}
+
+/** Alle Grundstücke zeichnen. `sides` = Rahmen der vier Seiten (Ursprung Seitenmitte auf der Grundstücksgrenze) mit halber Länge, `ring` = Abstand der Außenkante der Ringstraße. */
+export function buildNeighbourhood(acc: Acc, sides: [Frame, number][], ring: number, ext: (half: number) => number, plots: PlotView[]) {
+  for (const p of plots) {
+    const [sf, half] = sides[p.side] ?? sides[0];
+    const e = ext(half), ua = p.u0 * e + 1.5, ub = p.u1 * e - 1.5, va = ring + p.v0, vb = ring + p.v1;
+    const [ox, oy] = world(sf, (ua + ub) / 2, va);
+    const l: Lot = { f: { x: ox, y: oy, nx: sf.nx, ny: sf.ny }, w: (ub - ua) / 2, d: vb - va, k: p.side * 1000 + Math.round((p.u0 + 1) * 50) * 13 + p.v0 * 3.1 };
+    if (p.state === 'clearing') clearing(acc, l, p.kind, p.progress ?? 0);
+    else if (p.state === 'ready' || p.state === 'built') ready(acc, l, p.state === 'built');
+    else {
+      ({ wald: wood, brache: waste, garten: allotments, haeuser: homes, gewerbe: trade, wohnblock: blocks })[p.kind](acc, l);
+      if (p.state === 'wood') { // eigener Wald: Grenzpfähle in Vereinsfarbe
+        for (let u = -l.w; u <= l.w + 0.01; u += l.w / 2) for (const v of [0, l.d]) { acc.box('trunk', l.f, u - 0.1, u + 0.1, v - 0.1, v + 0.1, 0, 1.6); acc.box('awning', l.f, u - 0.14, u + 0.14, v - 0.14, v + 0.14, 1.3, 1.6); }
+      }
+    }
+  }
+}

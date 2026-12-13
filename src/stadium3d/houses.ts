@@ -1,0 +1,120 @@
+// Häuser der Nachbarschaft im 3D-Stadion (Wunsch Pascal 12/2026: Häuser dürfen detaillierter aussehen):
+// Wohnhaus mit Satteldach, einzelnen Fenstern, Tür mit Vordach, Schornstein, Gaube, Garage, Auto,
+// Gartenzaun und Hecke; Wohnblock mit Fensterachsen, Balkonen und Treppenhaus; Schuppen und Lauben.
+// Fest je Standort (hash). Ohne DOM.
+import { Acc, V } from './acc';
+import type { Frame } from './layout';
+import type { Mat } from './palette';
+import { hash, tree } from './plants';
+
+const WALLS: Mat[] = ['plaster', 'house', 'brick', 'plaster', 'house'];
+const ROOFS: Mat[] = ['tile', 'slate', 'tile'];
+const world = (f: Frame, u: number, v: number): [number, number] => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u];
+const P = (f: Frame, u: number, v: number, z: number): V => { const [x, y] = world(f, u, v); return [x, y, z]; };
+
+/** Satteldach, First entlang u. */
+export function gable(acc: Acc, m: Mat, wall: Mat, f: Frame, u0: number, u1: number, v0: number, v1: number, z: number, h: number, o = 0.4) {
+  const a = Math.min(v0, v1), b = Math.max(v0, v1), vm = (a + b) / 2;
+  acc.quad(m, P(f, u0 - o, a - o, z - 0.15), P(f, u1 + o, a - o, z - 0.15), P(f, u1 + o, vm, z + h), P(f, u0 - o, vm, z + h));
+  acc.quad(m, P(f, u0 - o, b + o, z - 0.15), P(f, u1 + o, b + o, z - 0.15), P(f, u1 + o, vm, z + h), P(f, u0 - o, vm, z + h));
+  acc.tri(wall, P(f, u0, a, z), P(f, u0, b, z), P(f, u0, vm, z + h));
+  acc.tri(wall, P(f, u1, a, z), P(f, u1, b, z), P(f, u1, vm, z + h));
+}
+/** Einzelnes Fenster in der Wand bei v (Blick aus Richtung `dir`): Rahmen, Glas, Fensterbank. */
+function win(acc: Acc, f: Frame, u: number, v: number, dir: number, z: number, w = 1.1, h = 1.25) {
+  const a = Math.min(v, v - dir * 0.07), b = Math.max(v, v - dir * 0.07);
+  acc.box('curb', f, u - w / 2 - 0.09, u + w / 2 + 0.09, a, b, z - 0.09, z + h + 0.09);
+  const c = Math.min(v - dir * 0.07, v - dir * 0.1), e = Math.max(v - dir * 0.07, v - dir * 0.1);
+  acc.box('glass', f, u - w / 2, u + w / 2, c, e, z, z + h);
+}
+/** Kleines Auto, Front in −v; `van` = Lieferwagen. */
+export function carAt(acc: Acc, f: Frame, u: number, v: number, k: number, van: boolean) {
+  const m: Mat = (['car', 'dark', 'adRed', 'adBlue', 'plaster'] as Mat[])[Math.floor(hash(k + 0.7) * 5)];
+  acc.box('dark', f, u - 0.85, u + 0.85, v - 2, v + 2, 0.08, 0.4);
+  acc.box(m, f, u - 0.9, u + 0.9, v - 2.1, v + 2.1, 0.35, van ? 2.1 : 0.95);
+  if (!van) { acc.box('glass', f, u - 0.8, u + 0.8, v - 0.9, v + 1.2, 0.95, 1.45); acc.box(m, f, u - 0.78, u + 0.78, v - 0.7, v + 1, 1.45, 1.5); }
+}
+/** Schuppen oder Laube mit kleinem Satteldach, Mitte (u, v), halbe Breite/Tiefe. */
+export function shed(acc: Acc, f: Frame, u: number, v: number, hw: number, hd: number, wall: Mat, roof: Mat, k: number) {
+  const h = 2.1 + hash(k + 0.3) * 0.4;
+  acc.box(wall, f, u - hw, u + hw, v - hd, v + hd, 0, h);
+  gable(acc, roof, wall, f, u - hw, u + hw, v - hd, v + hd, h, 0.9, 0.25);
+  acc.box('dark', f, u - 0.45, u + 0.45, v - hd - 0.04, v - hd, 0, 1.9);
+}
+
+/**
+ * Wohnhaus auf einer Parzelle: `u`/`w` = linke Kante und Breite, `v` = Straßenkante,
+ * `dir` = +1 (Parzelle liegt in +v) oder −1, `depth` = Tiefe der Parzelle.
+ */
+export function house(acc: Acc, f: Frame, u: number, w: number, v: number, dir: number, depth: number, k: number) {
+  const at = (dv: number) => v + dir * dv;
+  const span = (d0: number, d1: number): [number, number] => [Math.min(at(d0), at(d1)), Math.max(at(d0), at(d1))];
+  // Vorgartenhecke oder Lattenzaun, Gartentor bleibt frei
+  const c = u + w / 2 + (hash(k + 6) - 0.5) * 2;
+  const [h0, h1] = span(0.3, 0.9);
+  if (hash(k + 1) < 0.55) { acc.box('hedge', f, u + 0.5, c - 1, h0, h1, 0, 1 + hash(k + 2) * 0.4); acc.box('hedge', f, c + 1, u + w - 0.5, h0, h1, 0, 1 + hash(k + 2) * 0.4); }
+  else for (let x = u + 0.6; x < u + w - 0.6; x += 0.45) if (Math.abs(x - c) > 1) acc.box('curb', f, x, x + 0.16, h0 + 0.2, h0 + 0.26, 0.1, 1.0);
+  const hw = 4.2 + hash(k + 5) * 1.6, fl = hash(k + 7) < 0.55 ? 2 : 1, h = fl * 2.8 + 0.3;
+  const d0 = 5 + hash(k + 8) * 3, d1 = d0 + 7.5 + hash(k + 9) * 2;
+  const [v0, v1] = span(d0, d1);
+  const wall = WALLS[Math.floor(hash(k + 10) * WALLS.length)], roof = ROOFS[Math.floor(hash(k + 11) * ROOFS.length)], rh = 2.4 + hash(k + 12) * 1.2;
+  acc.box('concrete', f, c - hw - 0.1, c + hw + 0.1, v0 - 0.1, v1 + 0.1, 0, 0.35); // Sockel
+  acc.box(wall, f, c - hw, c + hw, v0, v1, 0.35, h);
+  gable(acc, roof, wall, f, c - hw, c + hw, v0, v1, h, rh);
+  // Fenster einzeln: Straßen- und Gartenseite, je Geschoss
+  const front = at(d0), rear = at(d1), n = hw > 5 ? 3 : 2;
+  for (let s = 0; s < fl; s++) for (let i = 0; i < n; i++) {
+    const x = c - hw + ((i + 0.5) / n) * 2 * hw, z = 1.15 + s * 2.8;
+    if (!(s === 0 && i === Math.floor(n / 2) && n === 3)) win(acc, f, x + (n === 2 && s === 0 ? (i ? 0.6 : -0.6) : 0), front, dir, z);
+    win(acc, f, x, rear, -dir, z);
+  }
+  // Haustür mit Vordach und Stufe, Weg zum Tor
+  const [t0, t1] = span(d0 - 0.08, d0);
+  acc.box('dark', f, c - 0.5, c + 0.5, t0, t1, 0.35, 2.4);
+  const [s0, s1] = span(d0 - 1.1, d0);
+  acc.box('concrete', f, c - 0.9, c + 0.9, s0, s1, 0, 0.35);
+  acc.box(roof, f, c - 1, c + 1, s0, s1, 2.55, 2.67);
+  const [w0, w1] = span(0.9, d0 - 1.1);
+  acc.box('curb', f, c - 0.55, c + 0.55, w0, w1, 0.05, 0.08);
+  // Schornstein, manchmal Gaube
+  const vm = (v0 + v1) / 2;
+  acc.box('brick', f, c + hw * 0.45, c + hw * 0.45 + 0.6, vm - 0.3 + dir * 1.2, vm + 0.3 + dir * 1.2, h + rh * 0.5, h + rh + 0.7);
+  if (hash(k + 18) < 0.4 && fl === 1) {
+    const [g0, g1] = span(d0 + 0.6, d0 + 2.6);
+    acc.box(wall, f, c - 1.1, c + 1.1, g0, g1, h, h + 1.5); acc.box(roof, f, c - 1.3, c + 1.3, g0 - 0.15, g1 + 0.15, h + 1.5, h + 1.62);
+    win(acc, f, c, at(d0 + 0.6), dir, h + 0.25, 1.2, 1);
+  }
+  // Garage mit Einfahrt und Auto, sonst Baum; Terrasse und Schuppen im Garten
+  if (hash(k + 17) < 0.42 && c + hw + 4 < u + w) {
+    const [g0, g1] = span(d0 + 1, d0 + 6.5);
+    acc.box('plaster', f, c + hw + 0.4, c + hw + 3.6, g0, g1, 0, 2.4); acc.box('roofDark', f, c + hw + 0.2, c + hw + 3.8, g0 - 0.2, g1 + 0.2, 2.4, 2.55);
+    const [q0, q1] = span(d0 + 0.94, d0 + 1); acc.box('clad', f, c + hw + 0.8, c + hw + 3.2, q0, q1, 0, 2.05);
+    const [e0, e1] = span(0.3, d0 + 1); acc.box('asphalt', f, c + hw + 0.7, c + hw + 3.3, e0, e1, 0.05, 0.08);
+    if (hash(k + 19) < 0.6) carAt(acc, f, c + hw + 2, at(d0 - 2.2), k, false);
+  } else if (hash(k + 13) < 0.6) { const [x, y] = world(f, u + 2.5 + hash(k + 14) * 2, at(depth - 4 - hash(k + 15) * 4)); tree(acc, x, y, 0.5 + hash(k + 16) * 0.35); }
+  const [p0, p1] = span(d1, d1 + 3); acc.box('curb', f, c - hw + 0.5, c + hw * 0.4, p0, p1, 0.05, 0.1);
+  if (hash(k + 21) < 0.35 && depth > d1 + 7) shed(acc, f, u + 2.6, at(depth - 2.6), 1.5, 1.3, 'trunk', 'roofDark', k + 22);
+  // Hecke zum Nachbarn
+  const [n0, n1] = span(0.9, depth - 0.3); acc.box('hedge', f, u, u + 0.45, n0, n1, 0, 1.3 + hash(k + 23) * 0.5);
+}
+
+/** Wohnblock: Flachdach mit Attika, Fensterachsen, Balkone zur Straße, Treppenhaus mit Glasband, Eingang. */
+export function tower(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, floors: number, k: number) {
+  const wall = WALLS[Math.floor(hash(k + 4) * 3)], h = floors * 2.8 + 0.6;
+  acc.box('concrete', f, u0 - 0.1, u1 + 0.1, v0 - 0.1, v1 + 0.1, 0, 0.5);
+  acc.box(wall, f, u0, u1, v0, v1, 0.5, h);
+  acc.box('roofDark', f, u0 - 0.3, u1 + 0.3, v0 - 0.3, v1 + 0.3, h, h + 0.3);
+  acc.box('concrete', f, u0 + 2, u0 + 4.5, v0 + 3, v0 + 6, h + 0.3, h + 2.2); // Aufzugskopf
+  const n = Math.max(3, Math.round((u1 - u0) / 3.4)), st = Math.floor(n / 2);
+  for (let s = 0; s < floors; s++) for (let i = 0; i < n; i++) {
+    const x = u0 + ((i + 0.5) / n) * (u1 - u0), z = 1.3 + s * 2.8;
+    win(acc, f, x, v1, -1, z, 1.3, 1.3);
+    if (i === st) continue;
+    win(acc, f, x, v0, 1, z, 1.3, 1.3);
+    if (i % 2 === (k | 0) % 2 && s > 0) { acc.box('concrete', f, x - 1.3, x + 1.3, v0 - 1.2, v0, z - 0.55, z - 0.42); acc.box(hash(k + i) < 0.5 ? 'clad' : 'awning', f, x - 1.3, x + 1.3, v0 - 1.25, v0 - 1.18, z - 0.42, z + 0.5); }
+  }
+  const sx = u0 + ((st + 0.5) / n) * (u1 - u0);
+  acc.box('glass', f, sx - 0.9, sx + 0.9, v0 - 0.06, v0, 2.6, h - 0.6);
+  acc.box('dark', f, sx - 0.8, sx + 0.8, v0 - 0.08, v0, 0.5, 2.5);
+  acc.box('concrete', f, sx - 1.6, sx + 1.6, v0 - 1.6, v0, 2.55, 2.7);
+}
