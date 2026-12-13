@@ -1615,5 +1615,7 @@
  "{0} / Woche": "{0} / semaine",
  "{0} / J.": "{0} / an",
  "{0} / Mon.": "{0} / mois",
- "{0} / Wo.": "{0} / sem."
+ "{0} / Wo.": "{0} / sem.",
+ "Landesüblich": "Usage local",
+ "Landesüblich: je Sprache wie üblich (Deutsch und Spanisch pro Jahr, Englisch pro Woche, Französisch und Portugiesisch pro Monat). Gilt auch für Eingaben in Verhandlungen.": "Usage local : selon la langue (allemand et espagnol par an, anglais par semaine, français et portugais par mois). S’applique aussi à la saisie dans les négociations."
 }

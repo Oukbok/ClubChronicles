@@ -35,7 +35,7 @@ export function PairsOverview({ rec, clubs, myId }: { rec: DrawRecord; clubs: (i
   // Europapokal: Landesflagge statt Ländername (Name als Tooltip; Wunsch Pascal).
   const flagH = size === 'big' ? 18 : 15;
   const sub = (c: ShowClub): ReactNode => euro
-    ? <><LandFlag country={c.country} height={flagH} /> · Stärke {c.strength}</>
+    ? <><LandFlag country={c.country} height={flagH} /> · Stärke {Math.round(c.strength)}</>
     : `${c.amateur ? 'Amateurverein' : 'Profiverein'} · Stärke ${c.strength}`;
   return (
     <div className="dr-wide-body">

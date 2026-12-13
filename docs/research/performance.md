@@ -42,6 +42,30 @@ Verbleibende große Posten (nicht umgesetzt):
 - Saisonwechsel 50 Jahre ≈ 4–5 s (Sommerfenster der Welt 1,5 s, Weltjugend 0,7 s, Auslandsstatistik 0,8 s); Tag Ø ≈ 60–70 ms, p95 ≈ 200 ms.
 - `nameIndex` (verlinkte Namen in Texten) baut täglich einen Index über ≈ 80 000 Namen (≈ 0,3 s).
 
+## Runde 2 (Nacht 12./13.12.2026): Speicher im laufenden Spiel
+
+Messung wie oben (`tests/perf-browser.mjs`), neu: `RUN=ms` spielt jetzt über Auslosungen, Gala, Auf-/Abwertungsrunde hinweg (erster sichtbarer Treffer je Knopf), danach `runHeapMB`; `HEAPEVERY=ms` Heap/RSS zwischendurch, `HEAPPROF` bis Ende des Laufs, `HEAPSNAP=pfad` Heap-Schnappschuss (gestreamt), `MEMDUMP=1` Chromium-Speicher je Bereich (memory-infra), `IMGLIST=1` geladene Bilder mit Pixelgröße, `PAGEFILTER=regex` + `PASSES=n` einzelne Seiten wiederholt, `LOWMEM=1|0` Sparmodus erzwingen. Ohne UI: `tests/load-hash.ts` (Vorlage laden, n Tage, Hash des ganzen Stands). Heap-Stichproben mit Funktionsnamen: `DEBUG_BUILD=1 npm run build` (ohne Minify) und `DIST=` auf eine Kopie.
+
+| Vorlage (Heap nach GC) | main | neu | neu im Sparmodus |
+|---|---|---|---|
+| 2030: nach dem Laden | 298 MB | 226 MB | 195 MB |
+| 2030: nach 55 Unterseiten | 328 MB | 256 MB | 248 MB |
+| 2030: RSS Seitenprozess nach dem Laden | ≈ 860 MB | ≈ 815 MB | ≈ 725 MB |
+| 2000: nach dem Laden | 264 MB | 193 MB | – |
+| 2030: Dez. 2030 → Juli 2031 durchgespielt | 335 → 343 MB | 261 → 272 MB | – |
+
+Ladezeit und Seitenwechsel unverändert (Spielerpool einzeln gemessen: kalt ≈ 460 ms, warm ≈ 210–300 ms in beiden). Über eine halbe Saison wächst der Heap nur mit dem Spielstand (kein Leck).
+
+Geändert (Spielergebnisse unverändert: Hash des ganzen Spielstands gleich wie main für neues Spiel 120 Tage `tests/state-hash.ts` und Vorlage 2030 + 60 Tage; `test:savecompat` grün, `test:season` wie main):
+- **Starspieler nicht doppelt** (`data/dataset/apply.ts` `builtinLegendCopies`, `builtin.ts` `builtinDataset(shareLegends)`): Beim Laden/Spielstart legte `applyDataset` für den eingebauten Datensatz eine JSON-Kopie aller 46 705 Starspieler an (≈ 40 MB). Jetzt bleiben Einträge, an denen Ergänzen/Anpassen nichts ändert (alle), die eingebauten Objekte selbst; nur abweichende würden kopiert. Geprüft mit tief eingefrorenen Einträgen über `test:season` (kein Schreibzugriff im Spiel). Anwenden 0,5 → 0,16 s. Einziger Unterschied zur Kopie: `-0` statt `0` bei `maturity`/`longevity` von ≈ 1 100 Einträgen (rechnerisch gleich, Hash gleich).
+- **Marktdaten des Spielerpools gepackt** (`game/packedMarketInfo.ts`): ≈ 150 000 MarketInfo-Objekte (je ≈ 450 Byte) liegen als Float64Array + geteilte Verweise; `get` baut das Objekt bei Bedarf mit denselben Werten und derselben Feldreihenfolge (alle 150 290 Zeilen der Vorlage 2030 mit `isDeepStrictEqual` geprüft). `sortRows` (`views/transfers/MarketTable.tsx`) rechnet den Sortierwert einmal je Zeile (gleiche Reihenfolge, 16 Sortierungen geprüft). Der alte Zwischenspeicher wird freigegeben, bevor der neue entsteht.
+- **Sparmodus** (`ui/lowMemory.ts`, automatisch bei `navigator.deviceMemory` ≤ 4 und auf iPhone/iPad; von Hand `localStorage.fm1975_lowMemory` = '1'/'0'): kein Vorrechnen des Spielerpools im Leerlauf (erst beim Öffnen, beim Verlassen freigegeben), 24 statt 96 gehaltene Gesichter/Fotos, 120 statt 240 Miniaturen, nur die vier Papier-Texturen der Zentrale vorgeladen. Desktop/Steam unverändert.
+
+Verbleibende große Posten (2030, nach dem Laden):
+- **Spielstand selbst ≈ 112 MB Heap**: `world.history` ≈ 34 MB (Bestenlisten `pstats` je Saison), `worldPool.p` ≈ 27 MB, `clubTransfers.s` ≈ 18 MB, `worldTransfers.s` ≈ 17 MB, `former.p` ≈ 14 MB. Kleiner nur über ein anderes Format im Spielstand (Migration).
+- **Dekodierte Bilder** (Chromium `cc/image_memory` ≈ 270 MB nach dem Laden, nicht im JS-Heap): Papier-Texturen (13 Stück, ≈ 50 MB dekodiert, vom Hauptmenü vorgeladen), Gesichter/Pressefotos der LRU-Liste, Startbild. Auf dem Desktop bewusst gehalten (keine Ladezeiten); im Sparmodus reduziert.
+- Zeilen des Spielerpools selbst (`poolRows`, Weltjugend) ≈ 17 MB, Nationalteam-Kandidaten je Tag ≈ 6 MB.
+
 ## Ergebnis Rechenzeit
 
 Gleichzeitiger Lauf vorher/nachher, 25 Saisons ohne Profil (`PROF=0`):

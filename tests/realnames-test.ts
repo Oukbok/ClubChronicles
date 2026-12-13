@@ -32,7 +32,7 @@ const FILES = [
   'src/engine/sponsorship.ts', 'src/game/briefingChanges.ts', 'src/game/briefingStories.ts', 'src/game/seasonTasks.ts', 'src/game/indoorNews.ts',
   'src/data/indoorAbroad.ts', 'src/data/privateLife.ts', 'src/data/activities.ts', 'src/data/fanCulture.ts', 'src/data/superCups.ts',
   'src/data/scoutingProducts.ts', 'src/data/campImages.ts', 'src/data/history.ts', 'src/data/ddr.ts', 'src/data/transferRecords.ts',
-  'src/data/clubHonours.ts', 'src/data/sponsorTalkLines.ts',
+  'src/data/clubHonours.ts', 'src/data/sponsorTalkLines.ts', 'src/data/nicknames.ts',
 ];
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => {
   const p = join(d, f);

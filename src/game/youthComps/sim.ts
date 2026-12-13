@@ -144,7 +144,7 @@ export function virtualPerson(g: Game, pid: string): [string, string, string] {
   // Ohne Jahrgang: die Namen werden bei jedem Anzeigen neu aus der ID gebildet und
   // dürfen sich in bestehenden Spielständen nicht ändern.
   const n = makeName(o, rnd);
-  return [`${n.firstName} ${n.lastName}`, club, TEMPLATE[i] ?? 'ZM'];
+  return [`${n.firstName} ${n.lastName}`.trim(), club, TEMPLATE[i] ?? 'ZM'];
 }
 
 /** Elf eines Jugendteams; echte Spieler zuerst (Torhüter garantiert). */

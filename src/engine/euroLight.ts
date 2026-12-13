@@ -95,7 +95,7 @@ export function phantomRoster(cup: CupState, clubId: string, country: string, st
       const firsts = firstNamesFor(origin, year - 26);
       const first = firsts[Math.floor(r() * firsts.length)];
       const last = origin.last[Math.floor(r() * origin.last.length)];
-      people[id] = [`${first} ${last}`, clubId, pos];
+      people[id] = [`${first} ${last}`.trim(), clubId, pos];
     } else { r(); r(); }
     // Ein Platz je Kader ist der Star (Stürmer 13), sonst Streuung um die Vereinsstärke.
     const q = strength + (slot === 13 ? 5 : 0) + (r() - 0.5) * 8 - (slot === 1 ? 6 : 0);

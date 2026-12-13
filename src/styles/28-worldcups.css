@@ -1,16 +1,20 @@
 /* =============================================================================
    Wettbewerbe › International › Welt (views/stats/world/WorldCupsView.tsx)
-   Links groß Gruppen + Turnierbaum, rechts Modus/Teilnehmer und Siegerliste.
-   Unter der Reiterleiste: Spalten in fr (Regel 28-subtabs.css).
+   Seit 13.12.2026 wie die Pokalseiten (Mockup 01-welt-pokale/01): oben links Trophäe, rechts
+   (zwei Spalten) der Wettbewerb mit Finale bzw. Gruppen/Baum und Modus; unten Siegerliste,
+   Rekordsieger, weitere Weltpokale. Unter der Reiterleiste: Spalten in fr (Regel 28-subtabs.css).
    ========================================================================== */
 .sub3-page > .dpage.wcx-page {
-  grid-template-columns: minmax(0, 64fr) minmax(0, 30fr); column-gap: 1.5%;
+  grid-template-columns: repeat(3, minmax(0, 30fr)); column-gap: 2%;
   grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); padding: 14px 2.5% 24px; row-gap: 14px;
 }
-.wcx-page > .wcx-main { grid-column: 1 / 2 !important; grid-row: 1 / -1 !important; }
-.wcx-page > .wcx-side { grid-column: 2 / 3 !important; grid-row: auto / span 1 !important; }
+.wcx-page > .wcx-trophy { grid-column: 1 / 2 !important; grid-row: 1 / 2 !important; }
+.wcx-page > .wcx-main { grid-column: 2 / 4 !important; grid-row: 1 / 2 !important; }
+.wcx-page > .wcx-side { grid-column: auto / span 1 !important; grid-row: 2 / 3 !important; }
 .wcx-page .wcx-side .dbox-body { overflow-y: auto; }
-.wcx-scroll { display: flex; flex-direction: column; gap: 14px; }
+.wcx-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr); gap: 24px; height: 100%; min-height: 0; }
+.wcx-scroll { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; min-height: 0; }
+.wcx-facts { overflow-y: auto; min-height: 0; padding-left: 20px; border-left: 1px solid var(--border-soft); }
 .wcx-note { margin: 0; }
 .wcx-bracket { flex: 0 0 auto; min-height: 220px; }
 /* Gruppen nie zusammendrücken (Kontinentalpokale mit langer Qualifikation): der Bereich scrollt. */
@@ -18,8 +22,30 @@
 .wcx-teams { display: grid; grid-template-columns: 1fr; gap: 2px; }
 .wcx-team { min-height: 28px; display: flex; align-items: center; padding-left: 9px; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-m); }
 .wcx-team.me { background: var(--rl-me-bg); }
+/* Finale groß (Wettbewerbe mit nur einem Endspiel) */
+.wcx-final { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; height: 100%; min-height: 0; }
+.wcx-final-tag { padding: 3px 10px; border-radius: 3px; background: var(--navy); color: var(--navy-ink); font: 700 13px var(--font-ui); letter-spacing: 0.6px; text-transform: uppercase; }
+.wcx-final-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 30px; width: 100%; }
+.wcx-final-team { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; text-align: center; }
+.wcx-final-team .cmp-team { flex-direction: column; gap: 12px; font: 700 30px var(--font-display); text-transform: uppercase; color: var(--text); }
+.wcx-final-team small { font-size: var(--fs-m); color: var(--text-3); }
+.wcx-final-score { font: 700 110px/1 var(--font-display); color: var(--text); }
+/* Siegerliste */
 .wcx-winners .nt-arow { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; }
 .wcx-winners .nt-club { white-space: nowrap; max-width: none; overflow: visible; font-size: var(--fs-s); color: var(--text-3); }
 .wcx-winners .wcx-pre { color: var(--text-3); }
 .wcx-winners .nt-pname { min-width: 0; overflow: hidden; }
 .cnx-pre { color: var(--text-3); }
+/* Rekordsieger */
+.wcx-rec-row { display: grid; grid-template-columns: minmax(0, 1fr) 34% 34px; align-items: center; gap: 12px; min-height: 40px; padding: 0 10px; border-bottom: 1px solid var(--border-soft); }
+.wcx-rec-row:nth-child(even) { background: rgba(var(--ink-rgb), 0.022); }
+.wcx-rec-row.me { background: var(--rl-me-bg); }
+.wcx-rec-name { min-width: 0; overflow: hidden; }
+.wcx-rec-bar { height: 8px; border-radius: 2px; background: rgba(var(--ink-rgb), 0.08); overflow: hidden; }
+.wcx-rec-bar i { display: block; height: 100%; background: var(--navy-mark); }
+.wcx-rec-n { font: 600 22px var(--font-display); text-align: right; }
+/* Weitere Weltpokale */
+.wcx-other { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 40px; padding: 0 10px; border: 0; border-bottom: 1px solid var(--border-soft); background: transparent; color: var(--text); font: 600 var(--fs-m) var(--font-ui); text-align: left; cursor: pointer; }
+.wcx-other:nth-child(even) { background: rgba(var(--ink-rgb), 0.022); }
+.wcx-other:hover { background: rgba(var(--ink-rgb), 0.06); }
+.wcx-other-w { font-weight: 500; color: var(--text-2); }

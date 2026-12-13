@@ -47,8 +47,8 @@ function GameTab({ s, set }: P) {
         <SetRow title="Zufallsereignisse" note="Heimweh, Disziplinfälle, Mäzen, Fanprotest, Grippewelle …">
           <Seg value={s.eventFrequency ?? 'normal'} options={[['wenige', 'Wenige'], ['normal', 'Normal'], ['viele', 'Viele']]} onChange={(v) => set({ eventFrequency: v })} />
         </SetRow>
-        <SetRow title="Gehälter anzeigen" note="Anzeige und Eingabe in Verhandlungen. Gerechnet wird intern unverändert.">
-          <Seg value={s.wagePeriod ?? 'jahr'} options={[['jahr', 'Pro Jahr'], ['monat', 'Pro Monat'], ['woche', 'Pro Woche']]} onChange={(v) => set({ wagePeriod: v })} />
+        <SetRow title="Gehälter anzeigen" note="Landesüblich: je Sprache wie üblich (Deutsch und Spanisch pro Jahr, Englisch pro Woche, Französisch und Portugiesisch pro Monat). Gilt auch für Eingaben in Verhandlungen.">
+          <Seg value={s.wagePeriod ?? 'auto'} options={[['auto', 'Landesüblich'], ['jahr', 'Pro Jahr'], ['monat', 'Pro Monat'], ['woche', 'Pro Woche']]} onChange={(v) => set({ wagePeriod: v })} />
         </SetRow>
         <SetRow title="Qualifikation Hallenfinale" note="1988–2001: Schnitt (Ø Punkte je Spiel, wie damals) oder Platzierungspunkte je Turnier (Sieger 10, Zweiter 7, Dritter 5 …).">
           <Seg value={s.indoorScoring ?? 'schnitt'} options={[['schnitt', 'Schnitt'], ['platz', 'Platzierung']]} onChange={(v) => set({ indoorScoring: v })} />

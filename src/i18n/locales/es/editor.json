@@ -1300,5 +1300,10 @@
  "Kombination anlegen und verwenden": "Crear combinación y usarla",
  "Kombinieren …": "Combinar …",
  "Bereiche mehrerer Datensätze zu einem neuen Datensatz zusammenstellen": "Reunir secciones de varias bases de datos en una nueva base de datos",
- "Kombiniert aus: {0}": "Combinado de: {0}"
+ "Kombiniert aus: {0}": "Combinado de: {0}",
+ "Spitzname": "Apodo",
+ "keiner": "ninguno",
+ "ersetzt im Spiel Vor- und Nachname (Listen, Ticker, Presse); das Profil zeigt beide. Nur erfundene Spitznamen": "sustituye en el juego al nombre y al apellido (listas, narración, prensa); el perfil muestra ambos. Solo apodos inventados",
+ "{0}: Spitzname muss ein Text sein.": "{0}: el apodo debe ser un texto.",
+ "{0}: Spitzname „{1}“ ist sehr lang (höchstens 24 Zeichen passen in Listen).": "{0}: el apodo «{1}» es muy largo (en las listas caben como máximo 24 caracteres)."
 }

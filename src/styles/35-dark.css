@@ -60,6 +60,7 @@
   --fam-1: #3fae73; --fam-2: #2e8058; --fam-3: #2c4d3c;
   --cal-liga: #9aa3ae; --cal-cup: #d9b26a; --cal-euro: #79a4e8; --cal-winter: #5fb3a6; --cal-info: #6a737f;
   --rl-me-bg: rgba(var(--accent-rgb), 0.18); --rl-hover: rgba(255, 255, 255, 0.05); --row-zebra: rgba(255, 255, 255, 0.03);
+  --thead-bg: #2c2f34;                                  /* Tabellenkopf: eine Stufe heller als die Box */
   --today-bg: #355286; --today-text: #ffffff;
   --cal-tile: #355286; --cal-tile-past: #4a515b; --cal-crest-bg: #e9edf2;
   --primary-run: #3a3f47; --primary-run-ink: #e9edf2;

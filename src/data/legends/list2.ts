@@ -5,7 +5,7 @@ import { L, type LegendDef } from './types';
 export const LEGENDS_B: LegendDef[] = [
   // --- Italien ---
   L('baggiani', 'Rodolfo', 'Baggiani', '1967-02-18', 'ITA', 'HS', ['OM', 'MS'], 'R', 'kuenstler', 94, 174, [0.5, 0.4], [82, 80, 65, 80, 80, 80, 70], [60, 45, 70, 40, 55, 75]),
-  L('pierro', 'Alessio', 'Dal Pierotti', '1974-11-09', 'ITA', 'HS', ['LA', 'OM'], 'R', 'kuenstler', 91, 173, [0.4, 0.6], [85, 88, 40, 75, 90, 80, 75], [95, 45, 75, 40, 45, 80]),
+  L('pierro', 'Alessio', 'Del Piani', '1974-11-09', 'ITA', 'HS', ['LA', 'OM'], 'R', 'kuenstler', 91, 173, [0.4, 0.6], [85, 88, 40, 75, 90, 80, 75], [95, 45, 75, 40, 45, 80]),
   L('cannavelli', 'Flavio', 'Cannavelli', '1973-09-13', 'ITA', 'IV', [], 'R', 'vorstopper', 90, 176, [0.2, 0.4], [92, 92, 25, 70, 88, 85, 70], [60, 55, 70, 50, 45, 75]),
   L('pirlotti', 'Amedeo', 'Pirlanti', '1979-05-19', 'ITA', 'DM', ['ZM', 'OM'], 'R', 'regisseur', 92, 177, [-0.3, 0.6], [92, 95, 20, 60, 80, 70, 75], [65, 50, 60, 55, 35, 70]),
   L('buffari', 'Gianpaolo', 'Buffardi', '1978-01-28', 'ITA', 'TW', [], 'R', 'reflex', 93, 192, [0.6, 1.0], [94, 92, 20, 75, 90, 88, 70], [95, 50, 70, 35, 60, 75]),

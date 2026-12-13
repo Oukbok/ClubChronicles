@@ -25,9 +25,10 @@ export function LevelBoxes({ level, of = 5, tone = 'quality', size = 'm', label,
   pending?: number;
 }) {
   const lv = level == null ? null : Math.max(0, Math.min(of, Math.round(level)));
-  // Zehnerskala (Manager-Fähigkeiten): jede Stufe hat ihre eigene Farbe (--st10-1 … --st10-10).
+  // Zehnerskala (Manager-Fähigkeiten, Wunsch Pascal 13.12.2026): jedes Kästchen behält dauerhaft die Farbe
+  // seiner Stufe (Kästchen 1 dunkelrot … Kästchen 10 dunkelgrün, --st10-1 … --st10-10, CSS über nth-child).
   const ten = of === 10 && tone === 'quality';
-  const t = lv == null || tone === 'plain' ? 0 : ten ? lv : toneOf(lv, of, tone);
+  const t = lv == null || tone === 'plain' || ten ? 0 : toneOf(lv, of, tone);
   return (
     <span className={`stepbox sb-${size}${tone === 'plain' ? ' sb-plain' : ''}${lv == null ? ' unknown' : ''}${className ? ` ${className}` : ''}`} data-tone={t || undefined} data-scale={ten ? 10 : undefined}
       role="img" aria-label={label ?? title} title={title}>
