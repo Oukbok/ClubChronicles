@@ -57,12 +57,14 @@ export function startEnergy(p: Player): number {
  * Einsatz/Ausrichtung, `TacticMods.drain`) × Rolle × Wetter × Verlängerung. Kalibrierung
  * (90 Min. von 100, Pause +6, Vereinstaktik; Stufe 2, Nov. 2026: im Schnitt 10 Punkte mehr):
  * Ausdauer < 60 ≈ 45–48, 60–74 ≈ 53–55, ≥ 75 ≈ 60–62; hohe Intensität ≈ 8–10 Punkte weniger;
- * Torwart ≈ 84–85. Annahmen: docs/research/match-energy.md.
+ * Torwart ≈ 84–85. Annahmen: docs/research/match-energy.md. In der Nachspielzeit kostet jede Minute ein
+ * Fünftel des Takts (sim.ts); seit 12/2026 deshalb K 2,83 statt 2,62 und Torwart 1,21 statt 1,1, damit das
+ * Ende gleich bleibt.
  */
-export const ENERGY_FIELD_K = 2.62;
+export const ENERGY_FIELD_K = 2.83;
 /** Ausdauer-Achse des Feldverlusts: K × (ENERGY_FIELD_A − Ausdauer/100). */
 export const ENERGY_FIELD_A = 1.66;
-export const ENERGY_GK_K = 1.1;
+export const ENERGY_GK_K = 1.21;
 export const ENERGY_FLOOR = 20;
 export function energyDrain(m: MPlayer, teamDrain: number, heat: number, et: number): number {
   const st = m.p.attributes.stamina ?? 60;
