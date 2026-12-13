@@ -1741,6 +1741,42 @@
 [data-fs] .pk-steps span { font-size: 17.6px; }
 [data-fs] .dpage .dbox.pk-narrow .pk-empty .pk-title { font-size: 40px; }
 
+/* 28-training4.css */
+[data-fs] .tr4-row { font-size: 18px; }
+[data-fs] .tr4-row.tr4-head { font-size: 17.6px; }
+[data-fs] .tr4-note { font-size: 17.6px; }
+[data-fs] .tr4-sec { font-size: 17.6px; }
+[data-fs] .tr4-pl b { font-size: 18px; }
+[data-fs] .tr4-pl small { font-size: 17.6px; }
+[data-fs] .tr4-big { font-size: 26px; }
+[data-fs] .tr4-day b { font-size: 20px; }
+[data-fs] .tr4-day b small { font-size: 17.6px; }
+[data-fs] .tr4-day-t,
+[data-fs] .tr4-day-m span { font-size: 17.6px; }
+[data-fs] .tr4-pick b { font-size: 22px; }
+[data-fs] .tr4-pick span { font-size: 17.6px; }
+[data-fs] .tr4-dash .pk-title { font-size: 44px; }
+[data-fs] .tr4-tab { font-size: 17.6px; }
+[data-fs] .tr4-link { font-size: 17.6px; }
+[data-fs] .tr4-weeknote { font-size: 17.6px; }
+[data-fs] .tr4-colh { font-size: 17.6px; }
+[data-fs] .tr4-dh b { font-size: 26px; }
+[data-fs] .tr4-dh small { font-size: 17.6px; }
+[data-fs] .tr4-slot-t b { font-size: 21px; }
+[data-fs] .tr4-slot-t span { font-size: 17.6px; }
+[data-fs] .tr4-slot.free { font-size: 17.6px; }
+[data-fs] .tr4-slot.match b { font-size: 24px; }
+[data-fs] .tr4-slot.match > span { font-size: 17.6px; }
+[data-fs] .tr4-load { font-size: 17.6px; }
+[data-fs] .tr4-team .pk-title { font-size: 44px; }
+[data-fs] .tr4-lead { font-size: 17.6px; }
+[data-fs] .tr4-figs span { font-size: 17.6px; }
+[data-fs] .tr4-figs b { font-size: 38px; }
+[data-fs] .tr4-fbtn { font-size: 17.6px; }
+[data-fs] .tr4-players .pk-title { font-size: 46px; }
+[data-fs] .tr4-emptyslot { font-size: 17.6px; }
+[data-fs] .tr4-youth .pk-title { font-size: 44px; }
+
 /* 28-youthcomp.css */
 [data-fs] .yc-card-name { font-size: 24px; }
 [data-fs] .yc-fest-title { font-size: 17.6px; }
