@@ -27,6 +27,9 @@
 /* Wunsch Pascal: Köpfe senkrecht mittig – die Bilder haben oben ≈ 15 % leeren Rand (Kopf+Hals
    y 90–600 von 600), deshalb Bild und Trikotmaske um die Hälfte nach oben. */
 .pa-photo > img, .pa-kit { transform: translateY(var(--face-shift, -7.5%)); }
+/* Wunsch Pascal 13.12.2026: Mitarbeiterbilder (faces/staff/) sind enger zugeschnitten als die Spielerbilder
+   (Figur ≈ 410 statt 340 px breit, bis an den unteren Rand statt bis y 536) – auf 83 % verkleinert (unten bündig), damit Köpfe überall gleich groß wirken. */
+.pa-photo.staff > img, .pa-photo.staff > .pa-kit { transform-origin: center bottom; transform: translateY(var(--face-shift, -7.5%)) scale(var(--staff-face-scale, 0.83)); }
 .pa-kit {
   position: absolute; inset: 0; pointer-events: none; opacity: 0;
   mix-blend-mode: hard-light;
