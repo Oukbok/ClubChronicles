@@ -363,6 +363,13 @@
 .sv-ev small { line-height: 1.4; }
 .bc-opt.sv-ev-col { display: flex; flex-direction: column; gap: 8px; }
 .sv-ev-col .b3 { align-self: flex-start; }
+/* Grundstücks-Box: was auf dem Bauplatz Platz hätte */
+.bc-opt.sv-fit { display: flex; flex-direction: column; align-items: stretch; gap: 6px; font-size: 12.5px; }
+.sv-fit b, .sv-fit span { white-space: nowrap; }
+.sv-fit > div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.sv-fit b { font-weight: 600; color: var(--text); }
+.sv-fit span { color: var(--text-2); text-align: right; }
+.sv-fit .off b, .sv-fit .off span { color: var(--text-4); font-weight: 400; }
 .sv-ev .sv-ev-num { color: var(--text-2); font-variant-numeric: tabular-nums; }
 
 /* ---------- Stadion-Planer (stadium/Planner.tsx, PlannerStands.tsx) ---------- */

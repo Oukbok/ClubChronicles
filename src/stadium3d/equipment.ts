@@ -9,6 +9,7 @@
 // =============================================================================
 import type { BlockId, StadiumBlock } from '../types';
 import { BLOCK_SIDE } from '../engine/stadiumBlocks';
+import { available } from './props';
 import { Acc, V } from './acc';
 import { Dim, Frame, PITCH_X, PITCH_Y, Profile, frameOf, pointAt } from './layout';
 import type { Mat } from './palette';
@@ -85,6 +86,8 @@ function cube(acc: Acc, roofZ: number, reach: number) {
 /** Flutlichtmast in der Ecke: Gittermast mit Lampenfeld, zum Feld geneigt. */
 function mast(acc: Acc, x: number, y: number, hgt: number, lv: number) {
   const l = Math.hypot(x, y), nx = -x / l, ny = -y / l;
+  // fertiges Modell (31,6 m hoch, Lampenfeld quer zur langen Seite), zum Mittelpunkt gedreht
+  if (available.has('floodlight')) { acc.props.push({ model: 'floodlight', x, y, rot: Math.atan2(nx, ny) + Math.PI / 2, scale: hgt / 31.6 }); return; }
   acc.beam('steel', [x - 1, y - 1, 0], [x, y, hgt], 0.5); acc.beam('steel', [x + 1, y + 1, 0], [x, y, hgt], 0.5);
   acc.beam('steel', [x - 0.5, y - 0.5, hgt * 0.5], [x + 0.5, y + 0.5, hgt * 0.5], 0.3);
   const f: Frame = { x: x + nx * 0.6, y: y + ny * 0.6, nx, ny };
@@ -100,6 +103,8 @@ export function buildEquipment(dim: Dim, blocks: StadiumBlock[], profiles: Recor
   // Trainerbänke vor der Haupttribüne, Eckfahnen
   for (const s of [-1, 1]) {
     const f: Frame = { x: s * 9, y: PITCH_Y / 2 + 3.2, nx: 0, ny: 1 };
+    // mit fertigem Modell steht die Trainerbank in details.ts (eine je Seite des Tunnels)
+    if (available.has('dugout')) continue;
     acc.box('boardCase', f, -4, 4, 1.2, 1.5, 0, 1.9); acc.box('glassClear', f, -4, 4, -0.4, 1.5, 1.9, 2); acc.box('bench', f, -3.7, 3.7, 0.5, 1, 0.35, 0.5);
   }
   for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { acc.beam('goal', [sx * PITCH_X / 2, sy * PITCH_Y / 2, 0], [sx * PITCH_X / 2, sy * PITCH_Y / 2, 1.6], 0.07); acc.box('adClub', { x: sx * PITCH_X / 2, y: sy * PITCH_Y / 2, nx: 0, ny: 1 }, 0, 0.6, -0.02, 0.02, 1.15, 1.6); }

@@ -10,6 +10,10 @@ import { BoxGeometry, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, Qua
 import type { MeshStandardMaterial } from 'three';
 import type { Actor } from './acc';
 import type { Mat } from './palette';
+import { cloneModel } from './props';
+
+/** Fertige Modelle der Fahrzeuge (props.ts): Datei, Länge eines Wagens und Zahl der Wagen. */
+const RIG_MODEL: Partial<Record<Actor['kind'], [string, number, number]>> = { train: ['train', 17.5, 3], tram: ['tram', 12.5, 2], bus: ['bus', 9.6, 1] };
 
 const UP = new Vector3(0, 1, 0);
 /** Hin und zurück mit kurzem Halt an beiden Enden: 0 → 1 → 0, dazu die Laufrichtung (+1 hin, −1 zurück, 0 Halt). */
@@ -19,12 +23,23 @@ function sway(x: number, pause: number): [number, number] {
   return [u, u <= 0 || u >= 1 ? 0 : s < 0.5 ? 1 : -1];
 }
 
+/** Einbahn-Fahrt: 0 → 1, dann von vorn; mit `stop` bremst der Wagen dorthin, hält und fährt wieder an. */
+export function oneWay(x: number, stop: number | undefined, pause: number): number {
+  const s = x - Math.floor(x);
+  if (stop == null) return s;
+  const p1 = (1 - pause) * stop, p2 = p1 + pause;
+  if (s < p1) { const k = 1 - s / p1; return stop * (1 - k * k); }
+  if (s < p2) return stop;
+  const k = (s - p2) / (1 - p2);
+  return stop + (1 - stop) * k * k;
+}
+
 export class Actors {
   group = new Group();
   count = 0;
   private people: { parts: InstancedMesh[]; list: Actor[] }[] = [];
   private balls: { mesh: Mesh; a: Actor }[] = [];
-  private rigs: { a: Actor; g: Group; arm?: Group }[] = [];
+  private rigs: { a: Actor; g: Group; arm?: Group; shared?: boolean }[] = [];
   private m = new Matrix4(); private q = new Quaternion(); private p = new Vector3(); private s = new Vector3(); private l = new Matrix4();
 
   constructor(specs: Actor[], mats: Record<Mat, MeshStandardMaterial>) {
@@ -50,6 +65,12 @@ export class Actors {
       if (a.kind === 'person' || a.kind === 'ball') continue;
       const g = new Group();
       let arm: Group | undefined;
+      const rm = RIG_MODEL[a.kind], first = rm && cloneModel(rm[0]);
+      if (rm && first) {
+        for (let i = 0; i < rm[2]; i++) { const o = i ? cloneModel(rm[0])! : first; o.position.z = (i - (rm[2] - 1) / 2) * (rm[1] + 0.4); g.add(o); }
+        this.rigs.push({ a, g, shared: true }); this.group.add(g);
+        continue;
+      }
       if (a.kind === 'truck') { // Kipper, Front in +z
         box(g, 'dark', 2.3, 0.8, 7.4, 0, 0.5, 0); box(g, 'car', 2.5, 2.1, 2.4, 0, 1.95, 2.4); box(g, 'glass', 2.3, 0.8, 0.1, 0, 2.3, 3.62); box(g, 'scaffold', 2.5, 1.4, 4.6, 0, 1.6, -1.3);
         wheels(g, 2.3, [2.4, -1.2, -2.6]); for (const x of [-0.85, 0.85]) box(g, 'lamp', 0.4, 0.25, 0.06, x, 1.15, 3.62);
@@ -111,6 +132,11 @@ export class Actors {
         if (arm) arm.rotation.y = Math.sin(t * 0.45 + a.phase * 6) * 1.1;
         continue;
       }
+      if (a.oneWay) {
+        const w = oneWay((t * a.speed) / len + a.phase, a.stop, a.pause ?? 0.1);
+        g.position.set(a.a[0] + dx * w, a.lift ?? 0, a.a[1] + dy * w); g.rotation.y = yaw;
+        continue;
+      }
       const [u, dir] = sway((t * a.speed) / (2 * len) + a.phase, a.pause ?? 0.12);
       g.position.set(a.a[0] + dx * u, a.lift ?? 0, a.a[1] + dy * u);
       // Bahnen fahren vor und zurück ohne zu wenden, Lastwagen wenden am Ende
@@ -119,6 +145,9 @@ export class Actors {
   }
 
   dispose() {
-    this.group.traverse((o) => { const m = o as Mesh; if (m.geometry) m.geometry.dispose(); });
+    // Geometrie der fertigen Modelle gehört allen Kopien (props.ts) und bleibt
+    const keep = new Set<unknown>();
+    for (const r of this.rigs) if (r.shared) r.g.traverse((o) => keep.add(o));
+    this.group.traverse((o) => { const m = o as Mesh; if (m.geometry && !keep.has(o)) m.geometry.dispose(); });
   }
 }

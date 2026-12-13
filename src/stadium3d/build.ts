@@ -7,7 +7,7 @@
 // Maße und Querschnitte: layout.ts. Anzeige: viewer.ts.
 // =============================================================================
 import { DoubleSide, Group, Mesh, MeshStandardMaterial } from 'three';
-import { Acc, Actor, Edge, P, V } from './acc';
+import { Acc, Actor, Edge, P, Prop, V } from './acc';
 import { hash } from './plants';
 import { VenueInput, buildVenues } from './venues';
 import { EquipmentInput, buildEquipment } from './equipment';
@@ -127,6 +127,8 @@ export interface StadiumModel {
   plots: PlotRect[];
   /** Darsteller der kleinen Animationen (actors.ts baut daraus Figuren und Fahrzeuge). */
   actors: Actor[];
+  /** Fertige Modelle an ihren Orten (props.ts stellt sie auf). */
+  props: Prop[];
   triangles: number;
   /** Gezeichnete Zuschauer. */
   crowd: number;
@@ -203,6 +205,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   const eq = buildEquipment(dim, input.blocks, profiles, input.equipment ?? {});
   group.add(eq.group(mats));
   triangles += eq.tris;
+  const props: Prop[] = [...extra.props, ...eq.props];
   let crowd = 0;
   if (input.crowd) {
     const cr = buildCrowd(dim, input.blocks, profiles, input.crowd, (id) => !!input.sites?.[id], high);
@@ -220,7 +223,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     buildLand(la, dim, MAX_DEPTH + 64, input.land);
     plotRects = buildSurroundings(la, dim, MAX_DEPTH + 64, input.plots, (input.venues ?? []).find((v) => v.key === 'transit')?.level ?? 0);
     group.add(la.group(mats)); triangles += la.tris;
-    actors.push(...la.actors);
+    actors.push(...la.actors); props.push(...la.props);
     // Leute zwischen den Toren und den Läden, Buden und dem Museum auf dem Vorplatz
     const hx = dim.fx + MAX_DEPTH + 64, hy = dim.fy + MAX_DEPTH + 64, gates: [number, number][] = [[0, hy], [0, -hy], [-hx, 0], [hx, 0]];
     const TINTS: Mat[] = ['dark', 'adBlue', 'adRed', 'plaster', 'awning', 'car'];
@@ -235,7 +238,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     }
   }
   return {
-    group, dim, height, depth, triangles, plaza, anchors, mats, pal, crowd, profiles, plots: plotRects, actors,
+    group, dim, height, depth, triangles, plaza, anchors, mats, pal, crowd, profiles, plots: plotRects, actors, props,
     // fester Bezug für die Kamera: Feld plus mittlere Tribünen – unabhängig vom Ausbau
     radius: Math.hypot(dim.fx + 45, dim.fy + 45),
     dispose: () => {

@@ -23,6 +23,7 @@ import type { BlockId } from '../types';
 import type { Object3D } from 'three';
 import { plotAt } from './neighbourhood';
 import { Actors } from './actors';
+import { buildProps, loadModels } from './props';
 import { BoxGeometry, Group } from 'three';
 
 export type { StadiumInput } from './build';
@@ -207,12 +208,18 @@ export class StadiumViewer {
   set(input: StadiumInput) {
     if (this.model) { this.scene.remove(this.model.group); this.model.dispose(); }
     if (this.actors) { this.scene.remove(this.actors.group); this.actors.dispose(); this.actors = null; }
+    if (this.props) { this.scene.remove(this.props); this.props = null; }
+    this.input = input;
+    // fertige Modelle (nur hohe Grafikstufe): einmal laden, danach das Stadion mit ihnen neu aufbauen
+    if (this.high && !this.modelsAsked) { this.modelsAsked = true; void loadModels().then((got) => { if (got && this.input && !this.gone) { this.set(this.input); this.still(); } }); }
     const trackChanged = !this.field || this.model?.dim.track !== !!input.track;
     this.model = buildStadium({ ...input, detail: this.high ? 'high' : 'low' });
     this.surfaces.apply(this.model.mats);
     this.scene.add(this.model.group);
     if (this.model.actors.length) { this.actors = new Actors(this.model.actors, this.model.mats); this.scene.add(this.actors.group); }
+    if (this.model.props.length) { this.props = buildProps(this.model.props); this.scene.add(this.props); }
     this.canvas.dataset.actors = String(this.model.actors.length);
+    this.canvas.dataset.props = String(this.model.props.length);
     this.loop();
     for (const m of this.variants.values()) m.dispose();
     this.variants.clear();
@@ -341,6 +348,7 @@ export class StadiumViewer {
     this.anim = requestAnimationFrame(step);
   }
   private anim = 0; private actors: Actors | null = null; private animate = false;
+  private props: Group | null = null; private input: StadiumInput | null = null; private modelsAsked = false; private gone = false;
   /** Darsteller auf eine feste Zeit stellen und ein Bild zeichnen (Tests, Standbilder). */
   poseAt(t: number) { this.actors?.update(t); this.render(); }
   private place() {
@@ -494,6 +502,7 @@ export class StadiumViewer {
   still(type = 'image/jpeg', quality = 0.9): string { this.draw(); return this.canvas.toDataURL(type, quality); }
 
   dispose() {
+    this.gone = true;
     cancelAnimationFrame(this.raf); cancelAnimationFrame(this.anim); clearTimeout(this.idle);
     this.actors?.dispose();
     this.composer?.dispose();
