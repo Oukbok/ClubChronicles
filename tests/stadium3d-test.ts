@@ -81,6 +81,19 @@ for (const track of [false, true]) {
     }
   }
   ok(seen.size >= 20, `Stile unterscheiden sich kaum (${seen.size} verschiedene Netze)`);
+  // Spieltag: Zuschauer folgen der Auslastung, sitzen über den Stufen und werden bei sehr großen Stadien gedeckelt
+  {
+    const bl = all([26, 26]);
+    const cr = (rate: number) => { const m = buildStadium({ blocks: bl, crowd: { rate, home: '#c0392b' } }); const r = { n: m.crowd, lo: bounds(m).lo }; m.dispose(); return r; };
+    const half = cr(0.5), full = cr(1);
+    ok(cr(0).n === 0 && half.n > 2000 && full.n > half.n * 1.7 && full.n < half.n * 2.3, `Zuschauer folgen der Auslastung nicht (${half.n} / ${full.n})`);
+    const big = buildStadium({ blocks: all([36, 36, 36]), crowd: { rate: 1, home: '#c0392b' } });
+    ok(big.crowd > 0 && big.crowd <= 70000, `Deckel für Zuschauer greift nicht (${big.crowd})`);
+    big.dispose();
+    const st = buildStadium({ blocks: bl, crowd: { rate: 1, home: '#c0392b' }, sites: { main_m: { kind: 'scaffold', progress: 0.5, target: bl.find((b) => b.id === 'main_m')! } } });
+    ok(st.crowd < full.n, 'auf der Baustelle sitzt niemand');
+    st.dispose();
+  }
   // Baustellen: Gerüst und Kran kommen dazu; ein abgeräumter Block wächst mit dem Fortschritt
   {
     const bl = all([26, 26]);

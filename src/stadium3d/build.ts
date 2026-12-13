@@ -11,6 +11,7 @@ import { Acc, Edge, P, V } from './acc';
 import { VenueInput, buildVenues } from './venues';
 import { EquipmentInput, buildEquipment } from './equipment';
 import type { BlockSite } from '../engine/stadiumSites';
+import { CrowdInput, buildCrowd } from './crowd';
 import { buildColumns, buildCrane, buildGround, buildScaffold } from './sites';
 import { StyleSpec, buildFacade, buildRoof, framesOf, specOf } from './styleParts';
 import type { BlockId, BlockSide, StadiumBlock } from '../types';
@@ -87,6 +88,8 @@ function buildGoals(acc: Acc) {
 }
 
 export interface StadiumInput { blocks: StadiumBlock[]; track?: boolean; primary?: string; venues?: VenueInput[]; equipment?: EquipmentInput;
+  /** Zuschauer (Spieltagsansicht): Auslastung und Farben; fehlt = leeres Stadion. */
+  crowd?: CrowdInput;
   /** Baustellen je Block (engine/stadiumSites.ts): Gerüst am Bestand oder wachsender Rohbau. */
   sites?: Partial<Record<BlockId, BlockSite>>;
   /** Stil je Block als Kurzform Linie + Epoche, z. B. „C3“ (engine/stadiumStyles.ts styleKey); fehlt = schlichter Sichtbeton. */
@@ -104,6 +107,10 @@ export interface StadiumModel {
   /** Grundmaterialien (für die Hervorhebungen in viewer.ts). */
   mats: Record<Mat, MeshStandardMaterial>;
   triangles: number;
+  /** Gezeichnete Zuschauer. */
+  crowd: number;
+  /** Querschnitte je Block (für Flutlicht und Tests). */
+  profiles: Record<string, Profile>;
   dispose: () => void;
 }
 
@@ -165,17 +172,22 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   const eq = buildEquipment(dim, input.blocks, profiles, input.equipment ?? {});
   group.add(eq.group(mats));
   triangles += eq.tris;
+  let crowd = 0;
+  if (input.crowd) {
+    const cr = buildCrowd(dim, input.blocks, profiles, input.crowd, (id) => !!input.sites?.[id]);
+    group.add(cr.group); triangles += cr.triangles; crowd = cr.count;
+  }
   const plaza = MAX_DEPTH + 42;
   const env = buildVenues(dim, MAX_DEPTH, input.venues ?? [], mats);
   for (const g of env.groups) group.add(g);
   Object.assign(anchors, env.anchors);
   triangles += env.triangles;
   return {
-    group, dim, height, depth, triangles, plaza, anchors, mats,
+    group, dim, height, depth, triangles, plaza, anchors, mats, crowd, profiles,
     // fester Bezug für die Kamera: Feld plus mittlere Tribünen – unabhängig vom Ausbau
     radius: Math.hypot(dim.fx + 45, dim.fy + 45),
     dispose: () => {
-      group.traverse((o) => { if ((o as Mesh).isMesh) (o as Mesh).geometry.dispose(); });
+      group.traverse((o) => { if ((o as Mesh).isMesh) { (o as Mesh).geometry.dispose(); if (o.parent?.userData.crowd) ((o as Mesh).material as MeshStandardMaterial).dispose(); } });
       for (const m of Object.values(mats)) m.dispose();
     },
   };

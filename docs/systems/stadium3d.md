@@ -4,7 +4,7 @@ Plan in acht Etappen (Wunsch Pascal 13.12.2026): Die gezeichnete Stadionansicht 
 Stand: Etappe 1 (Bauregeln, `engine/stadiumRules.ts`), Etappe 2 (3D-Grundlage) und Etappe 3 (Ausbau im Modell) sind
 eingebaut. Die gezeichnete Stadionansicht ist entfernt (kein Rückfall, Entscheidung Pascal); übrig sind nur
 `views/club/stadium/tierGeometry.ts` für das kleine Stadion im Geländebild und `venues.ts` (Plätze im Umfeld als Daten).
-Etappe 4 (Ausstattung sichtbar), Etappe 5 (Stile) und Etappe 6 (Baustellen, Ausweichstadion) sind ebenfalls eingebaut. Noch nicht im Modell: Zuschauer (Etappe 7), zugekaufte
+Etappe 4 (Ausstattung sichtbar), Etappe 5 (Stile), Etappe 6 (Baustellen, Ausweichstadion) und Etappe 7 (Spieltagsansicht) sind ebenfalls eingebaut. Noch nicht im Modell: Zuschauer (Etappe 7), zugekaufte
 Grundstücke (Etappe 8).
 
 ## Aufbau (`src/stadium3d/`)
@@ -68,6 +68,17 @@ Epochen sind nur wählbar, solange noch Teile aus dieser Zeit stehen (`epochChoi
   zusätzlich). Wahl im Entwurf unter Bauablauf; gespeichert in `BlockProject.away` (`rentBase`, `kind` optional – alte
   Projekte rechnen mit der alten Formel). Das Bild je Angebot ist ein Standbild aus dem Modell
   (`views/club/stadium/VenueStill.tsx`): ein Stadion passender Größe, kein Abbild eines bestimmten Stadions.
+
+## Spieltagsansicht (Etappe 7)
+- `stadium3d/crowd.ts` `buildCrowd`: jeder Zuschauer zwei Quader (Rumpf, Kopf), alle zusammen zwei `InstancedMesh`
+  (zwei Zeichenaufrufe). Füllung je Block nach `CrowdInput.rate`/`byBlock`, Verteilung fest über eine Streufunktion
+  (kein Flackern beim Neuaufbau). Farben: Vereinsfarbe, Zweitfarbe, Alltagsfarben; `fanBlocks` fast nur Vereinsfarben,
+  `awayBlocks` Farbe der Gäste. Deckel `MAX_FIGURES` 70 000, darüber wird gleichmäßig ausgedünnt. Baustellen-Blöcke
+  bleiben leer. Zuschauer sind nicht anklickbar (der Block dahinter schon) und bekommen keine Markierung.
+- `StadiumViewer.setNight(true)`: dunkler Himmel, Sonne und Grundlicht fast aus, vier Strahler aus den Ecken auf das Feld.
+- Seite: Schalter „Spieltag“ (`.sv-matchday`, gemerkt in `fm_stadium_matchday`), Auslastung =
+  `stadium.averageAttendanceRate`, Fankurve/Gästeblock aus `stadium.fans`; Abend nur mit Flutlicht (Modul `floodlight`).
+  Aus beim Planen und im Neubau.
 
 ## Bibliothek
 three.js 0.187.0 (MIT-Lizenz, Weitergabe mit einem verkauften Spiel erlaubt), Typen `@types/three` nur für die Prüfung.

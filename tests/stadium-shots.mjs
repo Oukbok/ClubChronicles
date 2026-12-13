@@ -97,6 +97,7 @@ if (spl0 && spl1 && (Math.abs(spl0.height - spl1.height) > 1 || Math.abs(spl0.wi
 const over = await page.evaluate(() => { const e = document.querySelector('.spl-scroll'); return e && e.scrollWidth > e.clientWidth + 1 ? `${e.scrollWidth} > ${e.clientWidth}` : ''; });
 if (over) errors.push(`Entwurfs-Box: Inhalt läuft seitlich über (${over})`);
 await page.screenshot({ path: `${outDir}/${tag}_5_planung_summe.png` });
+
 // Bauablauf „Abriss & Ausweichstadion“: mehrere Angebote mit Bild, eines wählen, zurück zu „In Etappen“
 {
   await page.locator('.spl-modes button:has-text("Ausweichstadion")').click(); await page.waitForTimeout(400);
@@ -170,6 +171,22 @@ if (await nb.count()) {
   await page.mouse.move(900, 600); for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -300);
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${outDir}/${tag}_14_nah.png` });
+}
+// Spieltagsansicht: Schalter füllt das Stadion mit Zuschauern und leert es wieder
+{
+  const cnt = () => page.evaluate(() => document.querySelector('.s3d canvas')?.stadium?.crowdCount ?? -1);
+  if (await page.locator('.sv-planbox, .spl').count()) await page.locator('.sv-bar .sv-plan-btn').click().catch(() => {});
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  const btn = page.locator('.sv-bar .sv-matchday');
+  if (await btn.isEnabled().catch(() => false)) {
+    if ((await btn.getAttribute('aria-pressed')) === 'true') { await btn.click(); await page.waitForTimeout(400); }
+    if ((await cnt()) !== 0) errors.push('Spieltag aus: es sitzen trotzdem Zuschauer im Stadion');
+    await btn.click(); await page.waitForTimeout(900);
+    if (!((await cnt()) > 100)) errors.push('Spieltag an: keine Zuschauer (' + (await cnt()) + ')');
+    await page.screenshot({ path: `${outDir}/${tag}_9_spieltag.png` });
+    await btn.click(); await page.waitForTimeout(400);
+    if ((await cnt()) !== 0) errors.push('Spieltag wieder aus: Zuschauer bleiben sitzen');
+  } else errors.push('Schalter Spieltag fehlt oder ist gesperrt');
 }
 console.log(errors.length ? 'FEHLER:\n' + errors.join('\n') : 'ok, keine JS-Fehler');
 await browser.close(); server.close();

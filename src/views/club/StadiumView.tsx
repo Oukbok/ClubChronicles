@@ -33,6 +33,9 @@ import { RebuildPanel } from './stadium/RebuildPanel';
 import { stadiumComfort } from '../../engine/stadiumStandard';
 import { extrasOf } from '../../engine/stadiumExtras';
 import { siteView } from '../../engine/stadiumSites';
+import { fansOf, homeStands } from '../../engine/stadiumExtras';
+import { STANDS } from '../../data/seatingCatalog';
+import type { StandId } from '../../types';
 import { levelOf } from '../../engine/grounds';
 import { Stadium3D } from './stadium/Stadium3D';
 import { VENUE_GROUPS, Venue, VenueGroup, venuesOf } from './stadium/venues';
@@ -68,6 +71,18 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
   // Laufender Umbau: Baustellen im Modell (engine/stadiumSites.ts) – nicht im Planungsmodus und nicht in der Neubau-Vorschau
   const site = siteView(blocks, st.blockProject, today);
   const sitesOn = !rbPreview && !planOn;
+  // Spieltagsansicht (Etappe 7): Zuschauer nach der Auslastung der letzten Heimspiele, Fankurve und Gästeblock in ihren
+  // Farben, mit Flutlicht als Abendspiel. Nur in der normalen Ansicht – beim Planen und im Neubau bleibt das Stadion leer.
+  const [matchday, setMatchday] = useState(() => { try { return localStorage.getItem('fm_stadium_matchday') === '1'; } catch { return false; } });
+  const toggleMatchday = () => setMatchday((v) => { try { localStorage.setItem('fm_stadium_matchday', v ? '0' : '1'); } catch { /* ohne Speicher */ } return !v; });
+  const mdOn = matchday && sitesOn;
+  const fanSt = fansOf(club);
+  const standBlocks = (ids: StandId[]) => STANDS.filter((s) => ids.includes(s.id)).flatMap((s) => s.blocks);
+  const crowdOf = () => mdOn ? {
+    rate: Math.max(0.3, Math.min(1, st.averageAttendanceRate ?? 0.6)), home: primary, alt: secondary,
+    fanBlocks: standBlocks(homeStands(fanSt)), awayBlocks: fanSt.away ? standBlocks([fanSt.away]) : [],
+  } : undefined;
+  const nightOn = mdOn && levelOf(club.grounds, 'floodlight') > 0;
   const shown = rbPreview ?? (planOn ? pd.applied : site.blocks);
   const gr = ensureClubGrounds(club, today);
   const venues = venuesOf(club, year);
@@ -131,7 +146,7 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
     // Szenen-Seite: kein Rahmen, kein Kalender – Stadion und Umfeld füllen die Fläche (shell-scene in GameShell).
     <div className="scene-page">
         <div className="gr-wrap st-wrap sv-wrap" ref={wrap} onClick={() => close()}>
-          <Stadium3D blocks={shown} primary={primary} year={year} built={club.stadium.built} sites={sitesOn ? site.sites : undefined} track={shownX?.track}
+          <Stadium3D blocks={shown} primary={primary} year={year} built={club.stadium.built} sites={sitesOn ? site.sites : undefined} crowd={crowdOf()} night={nightOn} track={shownX?.track}
             equipment={{ board: shownX?.board, spots: shownX?.spots, ads: shownX?.ads ?? extrasOf(club, year).ads, floodlight: levelOf(club.grounds, 'floodlight') }}
             selected={sel ?? oldSel} building={rbPreview ? [] : bp ? (bp.rebuild ? blocks.map((b) => b.id) : [bp.blockId, ...(bp.more ?? []).map((t) => t.id)]) : []}
             group={sel && pd.whole ? blocks.filter((b) => BLOCK_SIDE[b.id] === BLOCK_SIDE[sel]).map((b) => b.id) : []} ghost={rbPreview ? rbPreview.map((t) => t.id) : planOn ? pd.list.map((t) => t.id) : []}
@@ -184,6 +199,7 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
               ))}
             </div>
             <button className="b3 b3-xl sv-big" onClick={() => onGoto?.('kartenverkauf')}>Kartenverkauf</button>
+            <button className={`chk sv-matchday ${mdOn ? 'on' : ''}`} aria-pressed={mdOn} disabled={!sitesOn} onClick={toggleMatchday} title="Stadion am Spieltag zeigen: Zuschauer nach der Auslastung der letzten Heimspiele, mit Flutlicht als Abendspiel">Spieltag</button>
             {editable && <button className={`b3 b3-xl sv-big sv-rebuild ${rebuild ? 'on' : ''}`} onClick={() => { const o = !rebuild; close(); exitPlan(); setRebuild(o); }}>Neubau</button>}
             <span className={`sv-hint ${notice ? 'acc' : ''}`}>{notice ?? (planOn ? (sel ? 'Weitere Blöcke anklicken und umplanen – gebaut wird erst mit „Bauen“.' : 'Planungsmodus: Blöcke anklicken und umplanen – das Modell zeigt das Ergebnis.')
               : vdef || rebuild ? 'Außerhalb klicken schließt das Fenster.' : 'Ziehen dreht das Stadion, das Mausrad zoomt. Block oder Gebäude anklicken zum Ausbauen – die Kassen öffnen den Kartenverkauf.')}</span>

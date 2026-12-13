@@ -356,3 +356,4 @@
 
 /* Große Knöpfe in der Leiste (Runde 3, Wunsch Pascal 12.12.2026) */
 .sv-bar .sv-big { flex: none; min-width: 180px; }
+.sv-bar .sv-matchday { flex: none; }
