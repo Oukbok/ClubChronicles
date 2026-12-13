@@ -376,13 +376,14 @@ export class StadiumViewer {
   /** Animationen laufen mit rund 25 Bildern je Sekunde, solange die Seite sichtbar ist und es Darsteller gibt. */
   private loop() {
     cancelAnimationFrame(this.anim);
-    if (!this.animate || (!this.actors && !this.rig.animated)) return;
+    if (!this.animate || (!this.actors && !this.rig.animated && !this.model?.fans)) return;
     let last = 0;
     const step = (now: number) => {
       this.anim = requestAnimationFrame(step);
       if (now - last < 38 || this.drag) return;
       last = now;
       this.actors?.update(now / 1000);
+      this.model?.fans?.tick(now / 1000);
       this.draw(true);
     };
     this.anim = requestAnimationFrame(step);
@@ -390,7 +391,11 @@ export class StadiumViewer {
   private anim = 0; private actors: Actors | null = null; private animate = false;
   private props: Group | null = null; private input: StadiumInput | null = null; private modelsAsked = false; private gone = false;
   /** Darsteller auf eine feste Zeit stellen und ein Bild zeichnen (Tests, Standbilder). */
-  poseAt(t: number) { this.actors?.update(t); this.render(); }
+  poseAt(t: number) { this.actors?.update(t); this.model?.fans?.tick(t); this.render(); }
+  /** Torjubel in der Heimkurve (1) oder im Gästeblock (2): Springen, Fahnen schwenken, Papier (stadium3d/fans.ts). */
+  celebrate(side: 1 | 2 = 1) { const f = this.model?.fans; if (!f) return; f.celebrate(side, performance.now() / 1000); if (!this.animate) this.render(); }
+  /** Was die Fans zeigen (Tests, Anzeige). */
+  get fanCounts() { return this.model?.fans?.counts ?? null; }
   private place() {
     const r = this.model?.radius ?? 120, dist = r * this.zoom;
     // Nah herangezoomt (Blick von innen, Wunsch Pascal): Blickpunkt sinkt auf Augenhöhe, die Kamera bleibt über dem Boden

@@ -48,6 +48,7 @@ import type { GroundKey } from './grounds/GroundsScene';
 import { ensureLand } from '../../game/landGame';
 import { VENUE_GROUPS, Venue, VenueGroup, venuesOf } from './stadium/venues';
 import { InfoTip } from '../../ui/InfoTip';
+import { matchdayFans } from '../../game/stadiumFans';
 
 type Mode = 'alles' | 'tribuenen' | VenueGroup;
 interface Anchor { x: number; y: number }
@@ -94,14 +95,22 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   const mdOn = matchday && sitesOn;
   const fanSt = fansOf(club);
   const standBlocks = (ids: StandId[]) => STANDS.filter((s) => ids.includes(s.id)).flatMap((s) => s.blocks);
+  // Fans und Choreos (stadium3d/fans.ts): nach Epoche, Land, Fanszene und Rivalität mit dem nächsten Heimgegner
+  const mdRate = Math.max(0.3, Math.min(1, st.averageAttendanceRate ?? 0.6));
+  const mdFans = mdOn ? matchdayFans(g, mdRate) : null;
+  // Ohne festgelegte Fankurve (Kartenverkauf › Fans) steht die Kurve hinter dem Tor mit den meisten Stehplätzen
+  const standRows = (id: StandId) => standBlocks([id]).reduce((a, bid) => a + (site.blocks.find((b) => b.id === bid)?.tiers ?? []).reduce((x, t) => x + (t.seat === 'steh' ? t.rows * 2 : t.rows), 0), 0);
+  const fanHomes: StandId[] = homeStands(fanSt).length ? homeStands(fanSt) : ([(['tor1', 'tor2', 'gegen'] as StandId[]).filter((id) => standRows(id) > 0).sort((a, b) => standRows(b) - standRows(a))[0]].filter(Boolean) as StandId[]);
   const crowdOf = () => mdOn ? {
-    rate: Math.max(0.3, Math.min(1, st.averageAttendanceRate ?? 0.6)), home: primary, alt: secondary,
-    fanBlocks: standBlocks(homeStands(fanSt)), awayBlocks: fanSt.away ? standBlocks([fanSt.away]) : [],
+    rate: mdRate, home: primary, alt: secondary, away: mdFans?.away,
+    fanBlocks: standBlocks(fanHomes), awayBlocks: fanSt.away ? standBlocks([fanSt.away]) : [],
   } : undefined;
   // Wetter und Tageszeit am Spieltag (src/weather3d): nächstes Heimspiel oder zum Ansehen gewählt
   const [wxPick, setWxPick] = useState<WeatherChoice>('auto');
   const [timePick, setTimePick] = useState<TimeChoice>('auto');
   const wx = mdOn ? stadiumWeather(g, club, levelOf(club.grounds, 'floodlight') > 0, { weather: wxPick, time: timePick }) : null;
+  const fansOn = mdOn && !!mdFans && fanHomes.length > 0 ? { display: mdFans.display, awayAlt: mdFans.awayAlt } : undefined;
+  const [goal, setGoal] = useState(0);
   const shown = planOn ? pd.design : site.blocks;
   const gr = ensureClubGrounds(club, today);
   // Nachbarschaft aus der Gelände-Karte (engine/landMap.ts); Besitz folgt mit dem Kauf im Modell
@@ -167,7 +176,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
     // Szenen-Seite: kein Rahmen, kein Kalender – Stadion und Umfeld füllen die Fläche (shell-scene in GameShell).
     <div className="scene-page">
         <div className="gr-wrap st-wrap sv-wrap" ref={wrap} onClick={() => close()}>
-          <Stadium3D blocks={shown} primary={primary} year={year} built={isNew ? year : club.stadium.built} sites={sitesOn ? site.sites : undefined} crowd={crowdOf()} weather={wx?.cond ?? null} land={gr.plots?.length ?? 0} plots={hood} plotsActive={!planOn && !mdOn} selectedPlot={plot} onPlot={(id) => { close(); setPlot(id); }} track={shownX?.track}
+          <Stadium3D blocks={shown} primary={primary} year={year} built={isNew ? year : club.stadium.built} sites={sitesOn ? site.sites : undefined} crowd={crowdOf()} fans={fansOn} goal={goal} weather={wx?.cond ?? null} land={gr.plots?.length ?? 0} plots={hood} plotsActive={!planOn && !mdOn} selectedPlot={plot} onPlot={(id) => { close(); setPlot(id); }} track={shownX?.track}
             equipment={{ board: shownX?.board, spots: shownX?.spots, ads: shownX?.ads ?? extrasOf(club, year).ads, floodlight: levelOf(club.grounds, 'floodlight') }}
             selected={oldSel} building={planOn ? [] : bp ? (bp.rebuild ? blocks.map((b) => b.id) : [bp.blockId, ...(bp.more ?? []).map((t) => t.id)]) : []}
             group={openIds} ghost={isNew ? [] : planOn ? pd.list.map((t) => t.id) : []}
@@ -223,6 +232,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
             <button className="b3 b3-xl sv-big" onClick={() => onGoto?.('kartenverkauf')}>Kartenverkauf</button>
             <button className={`chk sv-matchday ${mdOn ? 'on' : ''}`} aria-pressed={mdOn} disabled={!sitesOn} onClick={toggleMatchday} title="Stadion am Spieltag zeigen: Zuschauer nach der Auslastung der letzten Heimspiele, Wetter und Tageszeit des nächsten Heimspiels">Spieltag</button>
             {wx && <WeatherPick weather={wxPick} time={timePick} info={wx} onWeather={setWxPick} onTime={setTimePick} />}
+            {fansOn && <button className="b3 b3-xl sv-big sv-goal" onClick={() => setGoal((n) => n + 1)} title={`Torjubel in der Kurve zeigen${mdFans?.opponentName ? ` – nächstes Heimspiel gegen ${mdFans.opponentName}` : ''}`}>Tor!</button>}
             <button className={`b3 b3-xl sv-big sv-grounds ${over ? 'on' : ''}`} title="Lage und Wirkung des Geländes, Bauliste aller Einrichtungen und Anlagen" onClick={() => { const o = !over; close(); exitPlan(); setOver(o ? 'list' : null); }}>Gelände</button>
             <button className={`b3 b3-xl sv-big sv-events ${events ? 'on' : ''}`} onClick={() => { const o = !events; close(); exitPlan(); setEvents(o); }}>Veranstaltungen</button>
             <span className={`sv-hint ${notice ? 'acc' : ''}`}>{notice ?? (planOn ? 'Planer: Tribüne im Stadion anklicken oder links wählen – das Modell zeigt den Entwurf. Gebaut wird erst im letzten Schritt.'
