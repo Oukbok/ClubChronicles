@@ -33,4 +33,4 @@ export function paletteOf(primary?: string): Palette {
     glow: { adLed: 0.55, adLedB: 0.5, adLedC: 0.55, boardLit: 0.6, screen: 0.45, screenLed: 0.7, lamp: 0.9 },
   };
 }
-export const GROUND = { sky: '#cfdbe4', land: '#93a487', plaza: '#b7b5ae', apron: '#5d8f4e', grassA: '#4f9a45', grassB: '#57a54c', line: '#f3f6ef', track: '#b5523d', trackOld: '#8b6f5a' };
+export const GROUND = { night: '#0f1826', sky: '#cfdbe4', land: '#93a487', plaza: '#b7b5ae', apron: '#5d8f4e', grassA: '#4f9a45', grassB: '#57a54c', line: '#f3f6ef', track: '#b5523d', trackOld: '#8b6f5a' };

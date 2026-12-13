@@ -7,7 +7,7 @@
 // Körper: build.ts.
 // =============================================================================
 import {
-  AmbientLight, CanvasTexture, Color, DirectionalLight, DoubleSide, HemisphereLight, Mesh, MeshStandardMaterial, PCFSoftShadowMap, PerspectiveCamera,
+  AmbientLight, CanvasTexture, Color, DirectionalLight, DoubleSide, HemisphereLight, Mesh, MeshStandardMaterial, PCFSoftShadowMap, PerspectiveCamera, SpotLight,
   PlaneGeometry, Raycaster, SRGBColorSpace, Scene, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { StadiumInput, StadiumModel, buildStadium } from './build';
@@ -87,6 +87,11 @@ export class StadiumViewer {
   private scene = new Scene();
   private camera = new PerspectiveCamera(32, 1, 1, 4000);
   private sun = new DirectionalLight('#fff6e6', 2.6);
+  private hemi = new HemisphereLight('#e9f1f7', '#8d8a80', 1.5);
+  private ambient = new AmbientLight('#ffffff', 0.35);
+  /** Flutlicht der Abendansicht: vier Strahler aus den Ecken auf das Feld. */
+  private floods: SpotLight[] = [];
+  private night = false;
   private model: StadiumModel | null = null;
   private field: Mesh | null = null;
   private ground: Mesh;
@@ -108,7 +113,7 @@ export class StadiumViewer {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = PCFSoftShadowMap;
     this.scene.background = new Color(GROUND.sky);
-    this.scene.add(new HemisphereLight('#e9f1f7', '#8d8a80', 1.5), new AmbientLight('#ffffff', 0.35));
+    this.scene.add(this.hemi, this.ambient);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
     this.sun.shadow.bias = -0.0015;
@@ -176,6 +181,7 @@ export class StadiumViewer {
       this.plaza.rotation.x = -Math.PI / 2; this.plaza.position.y = -0.03; this.plaza.receiveShadow = true;
       this.scene.add(this.plaza);
     }
+    this.applyLight();
     // Sonne von vorne links oben; der Schattenbereich deckt das ganze Stadion ab
     const r = Math.hypot(this.model.dim.fx + this.model.plaza, this.model.dim.fy + this.model.plaza) + 30;
     this.sun.position.set(-r * 0.7, r * 1.25, r * 0.8);
@@ -183,6 +189,28 @@ export class StadiumViewer {
     sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 1; sc.far = r * 4;
     sc.updateProjectionMatrix();
     this.render();
+  }
+
+  /** Gezeichnete Zuschauer (für Tests). */
+  get crowdCount() { return this.model?.crowd ?? 0; }
+  /** Abendansicht mit Flutlicht ein- oder ausschalten (Spieltagsansicht). */
+  setNight(on: boolean) { if (this.night === on) return; this.night = on; this.applyLight(); this.render(); }
+  private applyLight() {
+    const n = this.night;
+    this.scene.background = new Color(n ? GROUND.night : GROUND.sky);
+    this.hemi.intensity = n ? 0.22 : 1.5; this.ambient.intensity = n ? 0.1 : 0.35;
+    this.sun.intensity = n ? 0.12 : 2.6; this.sun.color.set(n ? '#9db4d8' : '#fff6e6');
+    for (const f of this.floods) { this.scene.remove(f, f.target); f.dispose(); }
+    this.floods = [];
+    if (!n || !this.model) return;
+    const d = this.model.dim, h = Math.max(38, this.model.height + 10);
+    for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      // ohne Abnahme mit der Entfernung: das Feld und die Ränge sind gleichmäßig hell, das Umfeld bleibt dunkel
+      const s = new SpotLight('#fff8ea', 1.5, 0, 1.02, 0.55, 0);
+      s.position.set(sx * (d.fx + this.model.depth * 0.9), h, sz * (d.fy + this.model.depth * 0.9));
+      s.target.position.set(-sx * d.fx * 0.25, 0, -sz * d.fy * 0.25);
+      this.scene.add(s, s.target); this.floods.push(s);
+    }
   }
 
   /** Größe an das Canvas anpassen (nach Layout-Änderungen aufrufen). */
@@ -264,7 +292,7 @@ export class StadiumViewer {
       let st: State | null = null;
       if (b) st = m.selected === b || m.group?.includes(b) ? 'sel' : m.building?.includes(b) ? 'build' : m.ghost?.includes(b) ? 'ghost' : this.hover?.block === b ? 'hover' : m.blocksActive === false ? 'dim' : null;
       else st = m.venue === vk ? 'sel' : m.venuesActive && !m.venuesActive.includes(vk!) ? 'dim' : this.hover?.venue === vk ? 'hover' : null;
-      for (const c of g.children) { const mesh = c as Mesh; mesh.material = st ? this.variant(st, mesh.userData.mat) : this.model.mats[mesh.userData.mat as Mat]; }
+      for (const c of g.children) { const mesh = c as Mesh; if (!mesh.userData.mat) continue; mesh.material = st ? this.variant(st, mesh.userData.mat) : this.model.mats[mesh.userData.mat as Mat]; }
     }
   }
   /** Für Tests: ein sichtbarer, anklickbarer Bildschirmpunkt (Fensterkoordinaten) eines Blocks oder Platzes. */

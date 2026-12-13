@@ -65,6 +65,22 @@ w.showStyle = (key: string, az = 0.6, el = 0.5, zoom = 2.3) => {
   viewer.still();
   return Number(cv.dataset.frames);
 };
+// Spieltag: Zuschauer nach Auslastung, Fankurve Nord, Gästeblock Südost; night = Abendspiel
+w.showCrowd = (rate: number, night: boolean, sample = 'boxes', az = 0.6, el = 0.5, zoom = 2.2) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990 });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom;
+  viewer.resize();
+  const base = SAMPLES[sample];
+  viewer.setNight(night);
+  viewer.set({ blocks: base.blocks, primary: base.primary, styles: Object.fromEntries(base.blocks.map((b) => [b.id, 'C2'])), equipment: { ads: 'prisma', floodlight: 2, board: 'elektro', spots: ['north'] },
+    crowd: { rate, home: base.primary, alt: '#f1f1ec', fanBlocks: ['north_w', 'north_e'], awayBlocks: ['curve_se'], away: '#2f6fb5' } });
+  viewer.setMarks({});
+  viewer.still();
+  const n = viewer.crowdCount;
+  return n;
+};
+w.dayAgain = () => { viewer?.setNight(false); };
 // Baustellen: Gerüst an der Gegengerade, Nordseite abgeräumt und im Rohbau (Fortschritt 0–1)
 w.showSite = (progress: number, az = 2.3, el = 0.55, zoom = 2.4) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;

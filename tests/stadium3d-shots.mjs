@@ -44,6 +44,14 @@ for (const line of 'ABCDE') for (let ep = 0; ep < 5; ep++) {
   const png = await page.screenshot({ path: `${outDir}/style_${key}.png` });
   if (png.length < 40000) errors.push(`Stil ${key}: Bild wirkt leer`);
 }
+// Spieltag: halb voll am Tag, voll am Abend, großes Stadion am Abend
+for (const [tag, rate, night, sample] of [['tag', 0.5, false, 'boxes'], ['abend', 0.95, true, 'boxes'], ['gross', 0.9, true, 'arena']]) {
+  if (only && only !== 'crowd') continue;
+  const n = await page.evaluate(([r, nt, s]) => window.showCrowd(r, nt, s), [rate, night, sample]).catch((e) => { errors.push(`Spieltag: ${e.message}`); return 0; });
+  if (!n) errors.push(`Spieltag ${tag}: keine Zuschauer`);
+  await page.screenshot({ path: `${outDir}/crowd_${tag}.png` });
+}
+await page.evaluate(() => window.dayAgain());
 // Baustellen in drei Bauständen
 for (const [tag, p] of [['a', 0.1], ['b', 0.5], ['c', 0.9]]) {
   if (only && only !== 'sites') continue;
