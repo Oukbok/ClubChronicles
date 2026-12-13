@@ -151,4 +151,5 @@ import './33-compact.css'; // kleine Flächen (Steam Deck, 1366×768) über [dat
 import './33-hotseat.css'; // Hot Seat: Übergabe-Bildschirm + „Am Zug“ (shell/HotSeatHandoff.tsx)
 import './33-tables.css'; // Tabellen einpassen: enge Zellen, Kurzköpfe, Spalten nach data-pri (ui/stableTables.ts)
 import './35-dark.css'; // Dark Mode „Nachtholz“, nur mit data-theme="dark" an <html> (ui/theme.ts)
+import './36-form-marks.css'; // Form-Marken S/U/N einheitlich (Wahl Pascal 13.12.2026, Mockup 04)
 import './34-compact-fonts.css'; // zuletzt, erzeugt: node scripts/compact-fonts.mjs (läuft im Build)

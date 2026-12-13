@@ -1,5 +1,5 @@
 // Mockups Form-Marken S/U/N (Wunsch Pascal 13.12.2026): Liga-Tabelle, Newscenter, Nächstes Spiel – hell + Nachtholz.
-//   npm run build && node tests/form-marks-shots.mjs [ordner]
+//   npm run build && node tests/form-marks-shots.mjs [ordner]   (DSF=2 scharf; ONLY_NOW=1 nur der eingebaute Stand + Aufstellung › Gegner)
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
@@ -43,7 +43,7 @@ if (process.env.PROBE) {
 // Varianten: nur Farben der Marken, Größen bleiben (nichts verschiebt sich).
 const M = ':is(.dform i, .dz-fr)', W = ':is(.dform i.dform-W, .dz-fr-W)', D = ':is(.dform i.dform-D, .dz-fr-D)', L = ':is(.dform i.dform-L, .dz-fr-L)';
 const ME = 'tr.me';
-const VARIANTS = [
+const VARIANTS = process.env.ONLY_NOW ? [['jetzt', 'Eingebaut', '']] : [
   ['00-heute', 'Heute', ''],
   ['01-umriss', 'Umriss: U als leeres Kästchen mit feiner Linie in Schriftfarbe',
     `${D} { background: transparent !important; color: inherit !important; box-shadow: inset 0 0 0 1.5px currentColor; }`],
@@ -94,5 +94,14 @@ for (const [id, label] of VARIANTS) {
   await board.waitForTimeout(300);
   await board.screenshot({ path: `${outDir}/${id}.png`, fullPage: true });
   console.log('Bild', `${outDir}/${id}.png`);
+}
+if (process.env.ONLY_NOW) {
+  for (const theme of ['hell', 'dunkel']) {
+    await page.evaluate((t) => { if (t === 'dunkel') document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme; }, theme);
+    await page.locator('.hd-nav-item:has-text("Aufstellung")').first().click();
+    await page.locator('.tn-sub-item:has-text("Gegner")').first().click().catch(() => {});
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `${outDir}/gegner-${theme}.png` });
+  }
 }
 await browser.close(); server.close();
