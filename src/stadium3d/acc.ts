@@ -12,7 +12,7 @@ export interface Edge { a: P; b: P; m: Mat }
  * mit `speed` m/s; `phase` 0–1 versetzt den Start, `pause` = Anteil des Halts an den Enden. Ein Bagger bleibt bei `a`
  * stehen, blickt nach `b` und schwenkt.
  */
-export interface Actor { kind: 'person' | 'truck' | 'digger' | 'tram' | 'train' | 'bus'; a: P; b: P; speed: number; phase: number; tint: Mat; scale?: number; pause?: number; /** Höhe über dem Boden (Züge auf dem Damm). */ lift?: number }
+export interface Actor { kind: 'person' | 'truck' | 'digger' | 'tram' | 'train' | 'bus' | 'ball'; a: P; b: P; speed: number; phase: number; tint: Mat; scale?: number; pause?: number; /** Höhe über dem Boden (Züge auf dem Damm). */ lift?: number }
 
 /** Sammelt Dreiecke je Material. Spiel-Koordinaten (z oben) → three.js (y oben). */
 export class Acc {

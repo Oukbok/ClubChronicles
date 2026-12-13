@@ -43,6 +43,7 @@ Test: `npm run test:land` (`tests/land-test.ts`).
 - Bauteile melden Darsteller als `Actor` über `Acc.actors` (`acc.ts`): Trainingsspieler und Trainer (`campus.ts` `drill`), Bagger, Kipper und Arbeiter bei Räumungen (`neighbourhood.ts`), Besucher zwischen Toren und Läden (`build.ts`). `StadiumModel.actors`.
 - `stadium3d/actors.ts` baut daraus Figuren (InstancedMesh je Farbe) und Fahrzeuge und bewegt sie in `update(t)`; Arten `tram` und `train` sind für Etappe 4 vorbereitet.
 - `viewer.ts`: Schleife mit rund 25 Bildern je Sekunde, nur in der hohen Grafikstufe (`ViewerOptions.animate`, aus mit localStorage `fm_stadium_anim` = 0), pausiert beim Ziehen und im verdeckten Fenster; kommt die Nachbearbeitung nicht mit, läuft die Animation ohne sie weiter. `poseAt(t)` für Tests, `canvas.dataset.actors`.
+- Feinschliff (12/2026): Figuren aus Rumpf, Kopf, Beinen und Armen, die beim Gehen schwingen (je Teil ein InstancedMesh), Bälle im Training (`kind: 'ball'`, `lift` = Flughöhe), Fahrzeuge mit Rädern, Türen, Zierstreifen, Scheinwerfern, Stromabnehmer.
 - Offen: Kräne der Stadionbaustellen drehen, Schalter in den Einstellungen, Training nach Trainingsplan.
 - Test: `node tests/stadium3d-shots.mjs test-output/stadium3d anim` (zwei Zeitpunkte müssen sich unterscheiden).
 
