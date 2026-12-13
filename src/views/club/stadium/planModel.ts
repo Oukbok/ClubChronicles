@@ -92,6 +92,9 @@ export interface PlanSummary {
   blocker: string | null;
 }
 
+/** Prüftext ohne den Verweis auf Finanzen › Budget – der Planer bietet Umschichten/Sonderbudget direkt an. */
+const budgetLine = (t: string) => t.replace(' Du kannst die Budgets unter Finanzen › Budget umschichten.', '');
+
 export function summarize(g: Game, blocks: StadiumBlock[], plan: PlanMap, fin: PlanFin, extras: StadiumExtras | null = null, mode: BuildMode = 'stages', awayId?: string): PlanSummary {
   const club = g.clubs[g.managedClubId];
   const st = club.stadium;
@@ -116,7 +119,7 @@ export function summarize(g: Game, blocks: StadiumBlock[], plan: PlanMap, fin: P
     { key: 'permit', label: 'Genehmigung', ok: !approval.length, relevant: true, text: approval.length ? approval[0] : 'Stadt und Bauamt haben keine Einwände.' },
     { key: 'site', label: 'Baustelle', ok: !busy, relevant: true, text: busy ? 'Im Stadion wird gerade gebaut – der Entwurf wartet, bis der Umbau fertig ist.' : 'Frei – es läuft kein anderer Umbau.' },
     { key: 'cash', label: 'Kasse', ok: club.finances.balance >= cost, relevant: fin === 'cash', text: club.finances.balance >= cost ? 'Der Kontostand reicht für eine Barzahlung.' : 'Der Kontostand reicht für eine Barzahlung nicht.' },
-    { key: 'budget', label: 'Saisonbudget', ok: !budget, relevant: fin === 'cash', text: budget ?? 'Das Infrastruktur-Budget deckt die Kosten.' },
+    { key: 'budget', label: 'Saisonbudget', ok: !budget, relevant: fin === 'cash', text: budget ? budgetLine(budget) : 'Das Infrastruktur-Budget deckt die Kosten.' },
     { key: 'bank', label: 'Bank', ok: !loan(fin === 'cash' ? 10 : fin), relevant: fin !== 'cash', text: loan(fin === 'cash' ? 10 : fin) ?? 'Die Bank gibt den Kredit.' },
   ];
   const blocker = !changed ? 'Noch ist nichts geplant.' : approval.length ? approval[0]
@@ -164,7 +167,7 @@ export function summarizeNew(g: Game, blocks: StadiumBlock[], spec: RebuildSpec,
     { key: 'permit', label: 'Genehmigung', ok: !errors.length, relevant: true, text: errors.length ? errors[0] : 'Stadt und Bauamt haben keine Einwände.' },
     { key: 'site', label: 'Baustelle', ok: !busy, relevant: true, text: busy ? 'Im Stadion wird gerade gebaut – der Neubau wartet, bis der Umbau fertig ist.' : 'Frei – es läuft kein anderer Umbau.' },
     { key: 'cash', label: 'Kasse', ok: club.finances.balance >= cost, relevant: fin === 'cash', text: club.finances.balance >= cost ? 'Der Kontostand reicht für eine Barzahlung.' : 'Der Kontostand reicht für eine Barzahlung nicht.' },
-    { key: 'budget', label: 'Saisonbudget', ok: !budget, relevant: fin === 'cash', text: budget ?? 'Das Infrastruktur-Budget deckt die Kosten.' },
+    { key: 'budget', label: 'Saisonbudget', ok: !budget, relevant: fin === 'cash', text: budget ? budgetLine(budget) : 'Das Infrastruktur-Budget deckt die Kosten.' },
     { key: 'bank', label: 'Bank', ok: !loan(fin === 'cash' ? 20 : fin), relevant: fin !== 'cash', text: loan(fin === 'cash' ? 20 : fin) ?? 'Die Bank gibt den Kredit.' },
   ];
   const blocker = errors.length ? errors[0] : busy ? 'Es läuft bereits ein Umbau im Stadion.' : buildBlocker(g, cost, fin === 'cash' ? 'cash' : 'loan', fin === 'cash' ? 0 : fin, 0.2);

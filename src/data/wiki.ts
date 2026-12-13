@@ -2819,6 +2819,9 @@ Die Prognose rechnet mit denselben Formeln wie die Buchungen: Fernsehgeld, Spons
 ## Reaktionen und Bilanz
 Vorstand, Fans und Sponsoren reagieren auf deine Aufteilung (Vertrauen und Stimmung ändern sich beim Bestätigen um wenige Punkte). Am Saisonende schreibt der Berater eine Bilanz: Einnahmen gegen Plan, Ausgaben je Posten, Kontostand gegen Mindestreserve. Hast du selbst bestätigt, bewertet der Vorstand das Ergebnis (+1/+2 bei gehaltener Reserve, bis −6 bei deutlicher Unterschreitung).
 
+## Sonderbudget für Bauvorhaben
+Reicht das Infrastruktur-Budget für einen bar bezahlten Stadionbau nicht, bietet der Stadion-Planer im Schritt **Prüfen** zwei Wege: **Budget umschichten** verschiebt freie Mittel aus dem Transferbudget (zuerst) und dem Jugendbudget ins Infrastruktur-Budget, mit denselben Reaktionen wie unter Finanzen › Budget. **Sonderbudget beantragen** fragt den Vorstand. Er stimmt zu, wenn die Mindestreserve auch danach hält, und duldet je nach Vertrauen ein Loch darunter: vor 1990 großzügig (bis rund 30 % des Umsatzes, Schulden gehörten dazu), in den 1990ern bis rund 18 %, ab 2002 mit der Lizenzierung nur noch rund 8 %. Kredite machen ihn vorsichtiger, Lizenzauflagen lassen keinen Spielraum, unter 25 Vertrauen gibt es nichts. Geht er unter die Reserve, kostet das einen Punkt Vertrauen; für sehr große Vorhaben verweist er auf einen Kredit. Nach einer Ablehnung nimmt er erst 30 Tage später einen neuen Antrag an. Die Antwort kommt zusätzlich als Nachricht.
+
 ## Epochen
 Der Berater ordnet jedes Jahr ein: 1975 lebt ein Verein vom Eintritt (TV-Rechte der ganzen Liga 4,8 Mio. DM), ab 1988 bringt das Privatfernsehen planbares Geld, Bosman (1995) verschiebt Ablösen in Gehälter, die Pleite der Rechte-Mediengruppe 2002 verlangt mehr Reserve, ab den 2010ern tragen TV und Vermarktung die Etats.`,
   },

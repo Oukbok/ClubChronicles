@@ -22,6 +22,7 @@ import Icon from '../../../components/Icon';
 import { decSep } from '../../../i18n';
 import { fmtDM } from '../../../ui/format';
 import { InfoTip } from '../../../ui/InfoTip';
+import { PlanBudgetFix } from './PlanBudgetFix';
 import { PlanExtras } from './PlanExtras';
 import { PlanFans } from './PlanFans';
 import { PlannerStands } from './PlannerStands';
@@ -211,7 +212,8 @@ export function Planner({ g, blocks, p, onClose, onBuilt, onChange }: {
               {s.checks.filter((c) => c.relevant).map((c) => (
                 <div key={c.key} className={`spl-check ${!any ? 'idle' : c.ok ? 'ok' : 'bad'}`} data-check={c.key}>
                   <Icon name={c.ok || !any ? 'check' : 'close'} size={14} />
-                  <span><b>{c.label}</b><small>{any ? c.text : '–'}</small></span>
+                  <span><b>{c.label}</b><small>{any ? c.text : '–'}</small>
+                    {c.key === 'budget' && any && <PlanBudgetFix g={g} cost={s.cost} what={isNew ? 'den Stadionneubau' : 'den Stadionumbau'} onChange={onChange} />}</span>
                 </div>
               ))}
             </div>
