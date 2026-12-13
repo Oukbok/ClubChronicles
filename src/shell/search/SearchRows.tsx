@@ -67,7 +67,7 @@ export function SearchRow({ g, e, active, onPick, onHover, extra, ctx }: {
       onMouseDown={(ev) => ev.preventDefault()} onClick={() => onPick(e)} onMouseMove={onHover}>
       <Lead g={g} e={e} />
       <span className="srch-main">
-        <span className="srch-name">{e.name}{e.tag && <span className="srch-tag">{e.tag}</span>}</span>
+        <span className="srch-name"><span className="srch-name-t">{e.name}</span>{e.tag && <span className="srch-tag">{e.tag}</span>}</span>
         <span className="srch-sub">
           {e.clubId && e.kind !== 'club' && <SearchCrest g={g} id={e.clubId} size={16} />}
           {e.kind === 'club' && e.flag && <CountryFlag country={e.flag} height={11} noLink />}

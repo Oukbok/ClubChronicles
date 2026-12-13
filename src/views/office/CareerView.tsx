@@ -48,7 +48,7 @@ export function CareerView({ g, onChange }: { g: Game; onChange?: () => void }) 
       {cur === 'personen' && <PeopleTab g={g} d={d} />}
       {cur === 'national' && nationalJob(g) && <NtCareerTab g={g} />}
       {cur === 'leben' && privOn(g) && <LifeTab g={g} />}
-      {cur === 'erbe' && <LegacyTab g={g} onChange={onChange} />}
+      {cur === 'erbe' && <LegacyTab g={g} d={d} onChange={onChange} />}
     </SubTabsPage>
   );
 }

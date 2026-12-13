@@ -228,5 +228,7 @@ span.pl-money { font-weight: 400; }
 .tm-pl table.pl-table thead th { letter-spacing: calc(0.5px * var(--s)); }
 .mk .pl-table th.pl-w-rest { width: calc(124px * var(--s)) !important; }
 .mk .pl-table th.pl-w-inf { width: calc(160px * var(--s)) !important; }
-.kb-pl .kb-council { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; padding: 0 .3em; border: 1px solid var(--border); border-radius: var(--r-s); font-size: .75em; font-weight: 700; color: var(--text-2); }
+/* Mannschaftsrat: Symbol statt „R“ (sprachfrei, Wunsch Pascal 13.12.2026), Navy wie Linien-Symbole, neben der Kapitänsbinde */
+.kb-pl .kb-council { display: inline-flex; flex: none; width: 21px; height: 21px; color: var(--navy-fg); vertical-align: -4px; }
+.kb-pl .kb-council > svg { display: block; width: 100%; height: 100%; }
 .kb-pl .pl-table .kb-mini { width: calc(56px * var(--s)); }

@@ -147,6 +147,17 @@ const P = g.players;
   r1.persona = { ...(clone(A, {}).persona as any), v: 1, ehrgeiz: 70, loyalitaet: 50, geld: 50, heimat: 50, abenteuer: 50, rampenlicht: 50, familie: 50 };
   r2.persona = { ...r1.persona! };
   check(personalFactors({ ...base, a: r1, b: r2 }).some((f) => f.key === 'konkurrenz') && !personalFactors({ ...base, a: r1, b: r2, bothPlay: true }).some((f) => f.key === 'konkurrenz'), 'Konkurrenz um denselben Platz – nicht, wenn beide spielen');
+  {
+    const ids = me.playerIds;
+    let found: [string, string] | null = null, n = 0, tot = 0;
+    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+      const f = personalFactors({ ...base, a: P[ids[i]], b: P[ids[j]] }); tot++;
+      if (f.some((x) => x.key === 'draht')) { n++; found ??= [ids[i], ids[j]]; }
+    }
+    const ph0 = found && pairHarmony(g, found[0], found[1]);
+    check(!!ph0 && ph0.parts.play >= 80 && (ph0.grade === 'gut' || ph0.grade === 'blind' || ph0.grade === 'okay') && /Draht/.test(ph0.reasons[0]) && n / tot > 0.01 && n / tot < 0.12,
+      `Sofort-Draht: ${n} von ${tot} Paaren (${(100 * n / tot).toFixed(1)} %), harmonieren sofort (${ph0 ? GRADE_LABEL[ph0.grade] : '–'}), Grund zuerst`);
+  }
   check(personalValue([]) === 50 && personalValue([{ key: 'x', pts: -80, text: '' }]) === 0, 'Persönliches: Grundwert 50 (neutral), begrenzt auf 0–100');
   // Streit → Reibung, Nachricht, Schlichten
   const [s1, s2] = [P[x], P[y]];

@@ -192,7 +192,7 @@ Den Datensatz-Editor öffnest du im Hauptmenü mit **Datensatz-Editor**: Er ersc
 - **Prüfen** führt in drei Schritten zum fertigen Datensatz: prüfen, Fehler beheben, speichern. Darunter stehen die Fehler (z. B. doppelte IDs, unbekannte Vereine, fehlende Starter) und Hinweise je Eintrag – meldet die Prüfung denselben Verein mehrfach, steht er nur einmal da. Ein Klick springt in den Bereich und hebt die betroffene Zeile hervor. Fehler verhindern das Speichern, Hinweise nicht.
 - **Rückgängig / Wiederholen** (Strg+Z, Strg+Umschalt+Z oder Strg+Y) über die letzten 40 Schritte; schnelles Tippen zählt als ein Schritt.
 - **Suche** im Kopf (Strg+K oder Strg+F) durchsucht alle Namen, IDs und Texte des Datensatzes; Enter oder Klick springt zum Eintrag – auch zu Vereinen im Ausland (Land und Liga werden passend gewählt).
-- **Änderungen** listet alles, was vom Standard abweicht (geändert, neu, entfernt), je Bereich gefiltert, mit **Zeigen** und **Zurücksetzen** einzeln oder für einen ganzen Bereich.
+- **Änderungen** zeigt links den Baum **Wo wurde geändert?** (Bereich › Land › Liga › Verein › Eintrag, je mit der Zahl geänderter Felder) – so bleiben auch Tausende Änderungen einer ganzen Liga übersichtlich. Rechts stehen zum gewählten Knoten die Zahl der Felder, **Im Editor öffnen**, **Eintrag zurücksetzen** und **Ganze Gruppe zurücksetzen**, darunter der **Vergleich** Feld / Original / Dein Datensatz mit Zurücksetzen je Feld. Gespiegelte Startvereine (Vereine und Weltdaten) zählen nur einmal.
 - **Tabellen:** Häkchen markieren Zeilen (Umschalt-Klick = Bereich, Häkchen im Kopf = alle sichtbaren). Für markierte Zeilen setzt du eine Spalte auf einen Wert (Zahlen auch relativ: \`+5\`, \`-3\`, \`*1,1\`), duplizierst oder löschst sie. **Kopie** dupliziert eine Zeile mit freier ID (\`…-2\`). **CSV-Export/-Import** je Tabelle (Semikolon, Kopfzeile = Feldnamen): Zeilen mit bekannter ID werden geändert, neue angehängt, ungültige Werte gemeldet.
 - **Vereins-IDs** in den Ligalisten je Saison lassen sich per Vorschlagsliste anhängen; unbekannte IDs sind rot markiert.
 - **Exportieren** lädt die Datei herunter (zum Sichern oder Teilen – alle Daten und Bilder in einer Datei), **Speichern** legt den Datensatz in die Bibliothek, die auch das Spiel benutzt.
@@ -598,7 +598,7 @@ Viele **Brasilianer** spielen nicht unter ihrem bürgerlichen Namen, sondern unt
 
 Der Spitzname **ersetzt den Namen** überall: in Tabellen, Aufstellung, Liveticker, Presse und Nachrichten. Das **Spielerprofil** zeigt neben dem Spitznamen den **bürgerlichen Namen**; die Suche findet den Spieler unter beiden. Söhne von Vereinslegenden tragen den Familiennamen, nicht den Spitznamen des Vaters. Spieler älterer Spielstände behalten ihren Namen.
 
-Im **Datensatz-Editor** hat jeder Starspieler und Kaderspieler das Feld **Spitzname** (Karteikarte › Person, in der Datei \`nickname\`): leer = Vor- und Nachname.
+Auch **Star- und Kaderspieler** (echte Kader) aus diesen Ländern tragen Spitznamen im üblichen Anteil. Im **Datensatz-Editor** hat jeder von ihnen das Feld **Spitzname** (Karteikarte › Person, in der Datei \`nickname\`): eigener Spitzname, leer = automatisch wie bei erzeugten Spielern, „-“ = keiner.
 
 ## Gesichter
 Jedes Gesicht wird fest aus der Spieler-ID bestimmt: derselbe Spieler sieht immer gleich aus. Liegt ein **Porträtfoto** passend zur Herkunftsgruppe und zum Jahrzehnt seiner aktiven Zeit vor, zeigt das Spiel das Foto (mit Trikot in Vereinsfarben, wo eine Trikotmaske vorliegt) und lässt den Spieler über die Altersstufen 18/25/32/38 altern. Sonst erscheint das gezeichnete Gesicht – der Hautton passt dabei zur Herkunft. Trainer, Berater und Manager nutzen eigene Porträts der jeweiligen Zeit.
@@ -1184,9 +1184,9 @@ Im Datensatz-Editor sind alle Länder – auch Deutschland – gleich bearbeitba
     keywords: ['training', 'trainingsplan', 'wochenplan', 'baustein', 'block', 'einheit', 'ziehen', 'vorlage', 'spieltag', 'regeneration', 'anreise', 'videoanalyse', 'pressing', 'athletik', 'hallentraining'],
     body: `## Trainingsplan
 Unter **Training › Trainingsplan** legst du die Trainingswoche fest: **7 Tage** mit je **drei Feldern** – **Vormittag**, **Nachmittag** und **Abend / Zusatz** (die Zusatzeinheit belastet ×1,3, bringt aber auch etwas mehr Lernreiz). Die Seite hat fünf Reiter:
-- **Mannschaftstraining:** die Woche in **Zeilen** (je Tag Vormittag, Nachmittag, Abend) mit einem Feld je Einheit; Spieltage erscheinen als dunkle Zeile mit dem Gegner, rechts die **Belastung** je Tag als Kästchen. Rechts oben das **gewählte Feld** als Foto mit Beschreibung, Leitung im Trainerteam, Intensität (Kästchen), Belastung und dem Bereich, auf den der Baustein am stärksten wirkt; darunter die **Wirkung der Woche** (Fitness je Tag, Verletzungsrisiko, Entwicklung, Schwerpunkte als Kästchen).
-- **Individuelle Spieler:** der Kader als Liste mit **Förderung**, **Trainingsziel** – Mannschaftstraining oder eine **Zusatzposition** (Positionstraining) – und **Fortschritt** (fünf Kästchen bis zur Trainingsgrenze 85), dazu Fitness und Frische. Ein Klick auf eine Zeile zeigt den Spieler rechts groß; darunter wählst du sein Ziel aus seinen besten Positionen. Höchstens drei **Förderspieler**.
-- **Jugendspieler:** links, wer aus der Jugend bei den Profis trainiert, und die Wirkung (Lernreiz, Abzug am Profitraining); rechts alle Kandidaten ab 15 Jahren mit „Mittrainieren“.
+- **Mannschaftstraining:** die Woche in **Zeilen** (je Tag Vormittag, Nachmittag, Abend) mit einem Feld je Einheit; Spieltage erscheinen als dunkle Zeile mit dem Gegner, rechts die **Belastung** je Tag als Kästchen. Rechts oben das **gewählte Feld** als Foto mit Beschreibung, Leitung im Trainerteam, Intensität (Kästchen), Belastung und dem Bereich, auf den der Baustein am stärksten wirkt; darunter die **Wirkung der Woche** (Fitness je Tag, Verletzungsrisiko, Entwicklung als Wort von „sehr schlecht“ bis „stark“, Bereiche als Kästchen von „gering“ über „mittel“ bis „sehr stark“).
+- **Individuelle Spieler:** der Kader als Liste mit **Förderung**, **Trainingsziel** – Mannschaftstraining oder eine **Zusatzposition** (Positionstraining) – und **Fortschritt** (fünf Kästchen bis zur Trainingsgrenze 85), dazu Fitness und Frische. Ein Klick auf eine Zeile zeigt den Spieler rechts groß; darunter wählst du sein Ziel aus seinen besten Positionen und einen **Schwerpunkt**: Ein gewählter Wert steigt deutlich schneller, alle übrigen Werte zusammen um genau so viel langsamer – der Spieler lernt nicht mehr, nur gezielter. Höchstens drei **Förderspieler**.
+- **Jugendspieler:** links, wer aus der Jugend bei den Profis trainiert, und die Wirkung (alle lernen gleich viel schneller; der **Abzug Profis** als Wort: bis zum dritten „Keiner“, ab dem vierten „Minimal“); rechts alle Kandidaten ab 15 Jahren mit „Mittrainieren“.
 - **Trainingsgruppen:** dein Kader nach dem, wie er gerade trainiert: Feldspieler, Torhüter, Förderspieler, Positionstraining, **Angeschlagen** (Fitness unter 50 – doppeltes Verletzungsrisiko bei harten Einheiten) und Verletzte (trainieren nicht). Die Gruppen ergeben sich von selbst; daneben, wie gut dein Trainerteam jedes Fach anleitet.
 - **Langfristig:** der **Saisonverlauf** Woche für Woche bis zum 30. Juni – mit den echten Spielterminen, Einheiten, Fitness je Tag, Risiko, Schwerpunkt, Trainingslagern und Winterpause. Wähle eine Woche und eine Vorlage: **ab diesem Montag lädt der Trainerstab die Vorlage** in deinen Wochenplan (die laufende Woche sofort). Darunter die **Philosophie** je Saisonabschnitt.
 
@@ -1211,6 +1211,33 @@ Jeder Baustein hat ein Symbol, eine Intensität (Striche oben rechts), eine Bela
 | Mentaltraining | 2003 | Sportpsychologie wird Teil des Profialltags |
 | Athletik & Stabilisation | 2004 | funktionelles Athletiktraining, senkt das Verletzungsrisiko |
 | Hallentraining | 1976–2004 | Hallenfußball im Winter: leicht Technik/Ballgefühl/Wendigkeit, Nov.–Jan. volle Wirkung und Hallenform fürs nächste Turnier (Artikel „Hallenfußball & Hallenfinale“) |
+
+### Was welcher Baustein trainiert
+Jeder Baustein stärkt bestimmte Werte; die Bereiche der **Wirkung der Woche** fassen sie zusammen, und genau dieser Reiz geht jede Woche auf die Werte deiner Spieler. „Wirkt auf“ nennt den stärksten Bereich eines Bausteins und einen zweiten, wenn er mindestens 60 % davon erreicht. **Kopfball** zählt je zur Hälfte zu Offensive und Defensive, weil er vorn und hinten gebraucht wird.
+| Baustein | Wirkt auf |
+|---|---|
+| Ausdauerlauf | Ausdauer |
+| Konditionszirkel | Ausdauer |
+| Sprinttraining | Schnelligkeit |
+| Beweglichkeit & Balance | Schnelligkeit |
+| Krafttraining | Kraft |
+| Technikschulung | Technik |
+| Dribbling & Finten | Technik |
+| Passspiel | Passspiel |
+| Flankentraining | Passspiel |
+| Abschlusstraining | Offensive |
+| Kopfballtraining | Offensive + Defensive |
+| Zweikampf & Verteidigung | Defensive |
+| Taktik & Positionsspiel | Spielverständnis |
+| Spielform (Match Practice) | Spielverständnis |
+| Torwarttraining | Torwart |
+| Standardsituationen | Standards |
+| Mentaltraining | Spielverständnis |
+| Regeneration | – |
+| Hallentraining | Technik |
+| Pressing & Umschalten | Ausdauer + Defensive |
+| Videoanalyse | Spielverständnis |
+| Athletik & Stabilisation | Schnelligkeit + Kraft |
 
 ### Wochenwirkung
 - **Schwerpunkte:** Balken je Bereich (Ausdauer, Schnelligkeit, Kraft, Technik, Passspiel, Offensive, Defensive, Spielverständnis, Standards, Torwart). Sie lenken, **welche** Attribute bei den nächsten Bewertungen wachsen.
@@ -1778,9 +1805,9 @@ Mit einer eigenen Form gegen den Ball stellt sich die Mannschaft bei Ballbesitz 
 Eine Taktik wird nicht von Spiel zu Spiel neu erfunden. Nach der Taktikerstellung (oder dem Laden einer Taktik oder Vorlage) gilt: **Mentalität** (mit und gegen den Ball) und **Einsatz** stellst du je Spiel frei ein. Jede andere Anweisung darf **eine Stufe** von der Grundidee abweichen. Auf den Kacheln siehst du das direkt: **Pfeile** erscheinen nur, wohin du noch verstellen darfst, die hellen Striche zeigen die erreichbaren Stufen, der dunkle die gewählte. **Deckung**, **Abseitsfalle** und **Gegenpressing** tragen ein **Schloss**: fest bis zur nächsten neuen Taktik. Formation, Rollen und Einzelanweisungen bleiben frei, ebenso alles während eines Spiels. Ohne Grundidee (ältere Spielstände) ist alles frei.
 
 ### Zeichensprache auf dem Feld
-- **Weiß = Mannschaft.** Die weißen Zeichen folgen nur aus deinen Anweisungen, nicht aus der Formation – sie sehen in jedem System gleich aus. Alle Linien sind dünn und durchgezogen, die Beschriftung steht direkt am Weg und sucht sich eine Stelle, an der keine Karte liegt. Mit Ball: **Klammern** an beiden Seiten zeigen die *Breite* (je weiter außen, desto mehr über die Flügel), ein **Pfeil in der Mitte** das *Tempo* (je länger, desto schneller; ab „schnell“ mit Tempostrichen). Der **Aufbau**: kurze Wege aus dem Torraum nach außen (kurz), ein langer Bogen auf den Flügel (lang) oder beides (gemischt). **Flanken** von den Flügeln in den Strafraum, nur wenn nicht ganz durch die Mitte gespielt wird: gerade = flach, flacher Bogen = gemischt, hoher Bogen = hoch. Gegen den Ball: die durchgezogene **Pressinglinie**, die gestrichelte **Abwehrlinie** (mit Hinweis auf die *Abseitsfalle*) und dazwischen der **Block** als helle Fläche; am linken Rand steht, wie tief der Block ist (in Metern). *Manndeckung* zeigt Verbindungen zu Gegenspieler-Punkten, der *Gegenspieler im Fokus* ein Fadenkreuz mit Namen und einer Linie zu seinem Bewacher.
+- **Weiß = Mannschaft.** Die weißen Zeichen folgen nur aus deinen Anweisungen, nicht aus der Formation – sie sehen in jedem System gleich aus. Alle Linien sind dünn und durchgezogen, die Beschriftung steht direkt am Weg und sucht sich eine Stelle, an der keine Karte liegt. Mit Ball: **Klammern** an beiden Seiten zeigen die *Breite* (je weiter außen, desto mehr über die Flügel), ein **Pfeil in der Mitte** das *Tempo* (je länger, desto schneller; ab „schnell“ mit Tempostrichen). Der **Aufbau**: kurze Wege aus dem Torraum nach außen (kurz), ein langer Bogen auf den Flügel (lang) oder beides (gemischt). **Flanken** von den Flügeln in den Strafraum, nur wenn nicht ganz durch die Mitte gespielt wird: gerade = flach, flacher Bogen = gemischt, hoher Bogen = hoch. Gegen den Ball: die durchgezogene **Pressinglinie**, die gestrichelte **Abwehrlinie** (mit Hinweis auf die *Abseitsfalle*) und dazwischen der **Block** als helle Fläche; am linken Rand steht, wie tief der Block ist (in Metern). Die Deckungsart (*Manndeckung* oder *Raumdeckung*) steht als Beschriftung im Feld, der *Gegenspieler im Fokus* zeigt ein Fadenkreuz mit Namen und einer Linie zu seinem Bewacher.
 - **Co-Trainer erkennt:** Das Spiel liest deine Anweisungen zusammen mit den Werten deiner Startelf und markiert bis zu drei Stellen auf dem Feld – **grün** = passt (etwa ein schneller Stürmer für lange Bälle oder ein kopfballstarker Mann für Flanken), **rot** = Risiko (etwa ein langsamer Innenverteidiger hinter einer hohen Linie, ein unsicherer Innenverteidiger im kurzen Aufbau oder Raum hinter dem aufrückenden Außenverteidiger). Unten rechts erklärt der Kasten jede Nummer in einem Satz. Die Hinweise folgen festen Regeln, ohne Zufall.
-- **Orange = gewählter Spieler**, aus seinen Einzelanweisungen bzw. den Vorgaben seiner Rolle: **durchgezogener Pfeil** = Laufweg (*Läufe in die Tiefe*: Normal kurz, Oft lang, Selten keiner), **gestrichelter Pfeil** = Pass (*Sicher*: kurz zu den Nachbarn, *Riskant*: lang in die Tiefe und auf den anderen Flügel), **Wellenlinie** = Dribbling (bei *Oft*), **Doppelpfeil** = Fernschuss (*Oft* kräftig, *Normal* dünner und kürzer, *Selten* keiner). Gegen den Ball: Pfeil nach vorn = *Anlaufen: Mehr*, Linie zu einem Punkt = er deckt seinen direkten Gegenspieler (*Deckung: Mann*). Außenspieler laufen die Linie entlang, zentrale Spieler durch die Mitte oder den Halbraum, Verteidiger kürzer – die Richtung folgt aus seinem Platz.
+- **Orange = gewählter Spieler**, aus seinen Einzelanweisungen bzw. den Vorgaben seiner Rolle: **durchgezogener Pfeil** = Laufweg (*Läufe in die Tiefe*: Normal kurz, Oft lang, Selten keiner), **gestrichelter Pfeil** = Pass (*Sicher*: kurz zu den Nachbarn, *Riskant*: lang in die Tiefe und auf den anderen Flügel), **Wellenlinie** = Dribbling (bei *Oft*), **Doppelpfeil** = Fernschuss (*Oft* kräftig, *Normal* dünner und kürzer, *Selten* keiner). Gegen den Ball: Pfeil nach vorn = *Anlaufen: Mehr*. Außenspieler laufen die Linie entlang, zentrale Spieler durch die Mitte oder den Halbraum, Verteidiger kürzer – die Richtung folgt aus seinem Platz.
 - **Grün = Harmonie:** dünne Linien vom gewählten Spieler zu seinen Nachbarn, auf der Linie die Stufe (Blind, Gut, Okay, Fremd); **rot** bei Reibung.
 - Unten links erklärt eine Legende die gerade gezeigten Linien des Spielers. Unten rechts stehen die Hinweise des Co-Trainers; gibt es keine, steht dort, welche Farbe wofür steht.
 
@@ -3323,11 +3350,12 @@ Jugendspieler ab **15 Jahren** können bei den Profis **mittrainieren, ohne spie
 **Mit den Profis trainieren** (unter dem Mindestalter, 1/2/4 Wochen) oder **Dauerhaft mit den Profis trainieren** (bis du es
 beendest) – bzw. in **Training › Trainingsplan › Jugendspieler**. Sie bleiben in ihrer Jugendmannschaft und spielen dort weiter,
 stehen nicht in der Aufstellung der Profis und tragen in Jugend und Training die Marke **Profitraining**.
-- **Zuschlag** auf die Jugendentwicklung: etwas kleiner als bei „Verfügbar machen“ (keine Spielpraxis); am meisten, wenn die
-  Profis etwas besser sind, sehr junge und weit schwächere Spieler lernen kaum mit. Gemessen über 8 Wochen: etwa **+6 %** mehr
-  Attributpunkte bei Talenten zwischen 15 und 18. Die altersgemäße Reife-Grenze bleibt – schneller hin, nicht höher hinaus.
-- **Zu viele Jugendspieler** bremsen das Training der Profis: bis **3** (mittrainierende und abgestellte zusammen) ohne Folgen,
-  je weiterem **−2 %**, höchstens **−8 %** (Trainingsplan „Entwicklung“, Begründung in den Bewertungsrunden).
+- **Zuschlag** auf die Jugendentwicklung: etwas kleiner als bei „Verfügbar machen“ (keine Spielpraxis) und für **alle gleich** –
+  ganz gleich, wie weit ein Talent noch von den Profis entfernt ist. Die altersgemäße Reife-Grenze bleibt – schneller hin,
+  nicht höher hinaus.
+- **Zu viele Jugendspieler** bremsen das Training der Profis. Die Seite zeigt den **Abzug Profis** als Wort: bis zum dritten
+  Jugendspieler (mittrainierende und abgestellte zusammen) **Keiner**, ab dem vierten **Minimal**, dann **Gering**,
+  **Spürbar** und höchstens **Deutlich** (Begründung in den Bewertungsrunden).
 - Höchstens **8** Jugendspieler zugleich im Profitraining (inkl. abgestellter).
 
 ## Computer-Vereine
@@ -3724,6 +3752,9 @@ Jedes Kind hat verdeckte Anlagen: **Fußballlust** (wächst mit gemeinsamer Zeit
 
 ## Nachfolge und Generationen
 Ab 18 kann ein Kind **den Verein übernehmen** (Privat › Familie). Dann **wechselst du die Person**: Du spielst mit deinem Sohn oder deiner Tochter weiter – eigenes Alter, eigenes Privatleben, eigene Familie. Die Hälfte des Vermögens geht mit, das Haus bleibt bei den Eltern; spielt das Kind noch, endet seine Spielerkarriere. Das Startansehen hängt von Führungsstärke und Studium ab. Ab 68 fragt der Vorstand nach dem Ruhestand, spätestens mit 78 übergibst du – ohne Kind an einen Nachfolger von außen, mit dem eine neue Familie beginnt. Der **Stammbaum** (links auf Privat › Familie, über die ganze Höhe) zeigt alle Generationen als Porträtkarten und wer wann Manager war; die Karten deiner Kinder tragen ihre Einschätzung (Lust auf Fußball, Talent, Führung, Bindung) und die Knöpfe „In die Jugend“ und „Geschenk“. Rechts stehen Partnerschaft und Nachfolge.
+
+## Vermächtnis
+Unter **Privat › Karriere › Vermächtnis** steht der **Vermächtnis-Wert** deiner Amtszeit mit seiner Rechnung: **Saisons im Amt × 3**, **Wert der Erinnerungsstücke** im Vereinsmuseum **× 5** und **Spieler in deinem Sammelalbum × 1**. Übergibst du den Verein, wird der Wert festgehalten, und dein Nachfolger startet mit mehr Ansehen (je 60 Punkte +1, höchstens +8). Darunter zeigt die **Vitrine** in zwei Reihen jeden Titel deiner Amtszeit einmal mit Anzahl und Jahren, rechts daneben die Bilanz. Die **Nachfolge** zeigt schon vor dem Mindestalter, wer infrage käme (Co-Trainer, Vereinslegenden, dein Kind); übergeben kannst du ab 60.
 
 ## Vermögen
 Dein **Gehalt** richtet sich nach Größe des Vereins und deinem Ruf (Fußballgehälter wachsen mit der Zeit stark). **Kosten** für Leben, Wohnen, Auto, Hobby und Kinder folgen den Verbraucherpreisen; Häuser wurden 2010–2022 zusätzlich teurer. Geld liegt auf dem **Konto**, dem **Sparbuch** (Zins der Zeit) oder im **Aktienfonds** (Boom und Crash wie an den großen Börsen, z. B. 1987, 2000–2002, 2008). Vom Mietwohnung bis zum Landsitz und vom Kleinwagen bis zum Sportwagen; ein schöneres Zuhause hebt Laune und Beziehung. Mit **Verein unterstützen** gibst du Privatgeld als Zuschuss an den Verein – der Vorstand rechnet es dir an.`,
@@ -5016,7 +5047,7 @@ müde und überlastete Spieler trifft es häufiger.`,
 Jeder Verein trägt ein Heim- und ein Auswärtstrikot mit Licht, Falten und Stoff. Auf der Brust sitzt immer das **Wappen des Vereins**. Die Trikots sind rein kosmetisch – sie wirken nicht auf Spiele, Finanzen oder Sponsoren.
 
 ## Selbst gestalten
-Öffne unter **Verein › Verein** in der Box „Vereinsprofil“ **Trikots & Wappen gestalten**. Oben wählst du den Verein, rechts die Reiter **Wappen**, **Heimtrikot** und **Auswärtstrikot**:
+Öffne unter **Verein › Verein** im **Vereinsausweis** **Trikots & Wappen gestalten**. Oben wählst du den Verein, rechts die Reiter **Wappen**, **Heimtrikot** und **Auswärtstrikot**:
 - **Vorlagen:** 20 fertige Trikots als Ausgangspunkt (ohne deren Wappen).
 - **Schnitt:** Rundhals, V-Ausschnitt oder Polokragen.
 - **Muster:** 21 Muster von Einfarbig, Streifen und Ringel über Schärpe, Brustring und Chevron bis Rauten, Farbverlauf und Abstrakt.
@@ -5039,7 +5070,7 @@ Im Datensatz-Editor (Vereine › Trikots) gestaltest du die Trikots jedes Verein
     title: 'Werbung — Kanäle, Werbeziele & Wirkung',
     keywords: ['marketing', 'werbung', 'werbeziel', 'regler', 'sättigung', 'kosten', 'nutzen', 'marke', 'zuschauer', 'mitglieder', 'fanartikel', 'sponsoring', 'kampagne', 'lohnt'],
     body: `## Werbung
-Unter **Finanzen › Werbung** stellst du je Werbekanal die Stufe per **Schieberegler** ein. Neue Kanäle kommen mit der Zeit dazu: **1975** (Stadionaktionen, Lokale Presse & Plakate), **1984** (Fernsehwerbung), **1993** (überregionale Kampagnen, Merchandising-Kampagne), **2000** (Online), **2010** (Social Media), **2020** (Influencer & Content, internationale Digitalkampagnen).
+Unter **Finanzen › Marketing** steht jeder Werbekanal der Epoche als Fotokarte mit seiner Stufe. Unter der Stufenleiste zeigt die Karte, was die **nächste Stufe** bringt und was sie im Monat zusätzlich kostet; **Ausbauen auf Stufe …** schaltet sie, das kleine **−** nimmt eine Stufe zurück. Kanäle späterer Epochen erscheinen erst, wenn es sie gibt. Neue Kanäle kommen mit der Zeit dazu: **1975** (Stadionaktionen, Lokale Presse & Plakate), **1984** (Fernsehwerbung), **1993** (überregionale Kampagnen, Merchandising-Kampagne), **2000** (Online), **2010** (Social Media), **2020** (Influencer & Content, internationale Digitalkampagnen).
 
 ## Werbeziele: worauf Werbung wirkt
 Jeder Kanal zahlt auf bestimmte **Werbeziele** ein – sie stehen unter dem Kanalnamen:

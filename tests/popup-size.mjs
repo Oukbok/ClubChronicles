@@ -269,6 +269,13 @@ for (const view of VIEWS) {
       const b = await v.boundingBox();
       await v.dispatchEvent('click', b ? { clientX: b.x + b.width / 2, clientY: b.y + b.height / 2 } : {});
     }],
+    // Mitarbeitermarkt (views/training/staff/StaffMarketModal.tsx): Filter umschalten, Zeile wählen.
+    ['mitarbeitermarkt', '.ts-market', async () => {
+      await nav('Training', 'Trainerteam'); await page.locator('.ts-marketbtn').click();
+      await page.waitForSelector('.ts-market', { timeout: 5000 });
+      await page.locator('.ts-market .tr4-tab:has-text("Nur vereinslos")').click(); await page.waitForTimeout(300);
+      await page.locator('.ts-market .ts-mtable .tr4-row.click').nth(3).click(); await page.waitForTimeout(300);
+    }],
     ['vorschau', '.pm-root', async () => {
       await closeAll(page);
       for (let k = 0; k < 60 && !(await page.locator('.pm-root').count()); k++) {

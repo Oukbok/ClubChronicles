@@ -21,7 +21,7 @@
 //   Jugend (+1,5 Jahre), gemeinsame Länderspiele (bis +3 Jahre).
 //   Wert 1 − e^(−Jahre/3,5): 1 Jahr 25, 3 Jahre 58, 6 Jahre 82.
 // PERSÖNLICHES   engine/harmonyPersonal.ts (Grundwert 50 = neutral; Sprache, Mentor, Charakter,
-//   persönliche Note, Konkurrenz) plus Ereignisse: Freundschaft und Streit.
+//   persönliche Note, Sofort-Draht, Konkurrenz) plus Ereignisse: Freundschaft und Streit.
 //
 // STUFEN (Anzeige nur als Wort, `gradeOf`):
 //   Blind   Wert ≥ 78, Zusammenspiel ≥ 85 (≈ 57 Spiele nebeneinander) UND Persönliches ≥ 56 (echte Bindung)
@@ -140,6 +140,8 @@ export const TRAIN_DAYS_PER_GAME = 90;
 export const TRAIN_CAP = 5;
 export const CAMP_GAMES = 1.5;
 export const CAMP_MAX = 3;
+/** Zusammenspiel bei Sofort-Draht ab dem ersten Tag (≈ 48 Spiele nebeneinander): reicht für „Gut“, „Blind“ erst mit der Zeit. */
+export const SPARK_PLAY = 80;
 export const CAMP_KEEP_DAYS = 730;
 /** Untergrenze des Zusammenspiels aus gemeinsamer Vergangenheit: Spiele je gemeinsamem Jahr, höchstens … */
 export const PAST_FLOOR_PER_YEAR = 1.5;
@@ -385,7 +387,7 @@ export function harmonyOf(a: Player, b: Player, ctx: HarmonyCtx, withReasons = t
   const train = Math.min(TRAIN_CAP, (day - join) / TRAIN_DAYS_PER_GAME);
   let camps = 0;
   if (s?.c) for (const c of s.c) if (c >= join && day - c < CAMP_KEEP_DAYS) camps++;
-  const play = playSaturation(Math.max(tracked, floor) + train + Math.min(CAMP_MAX, camps) * CAMP_GAMES);
+  let play = playSaturation(Math.max(tracked, floor) + train + Math.min(CAMP_MAX, camps) * CAMP_GAMES);
 
   // Persönliches
   const dr = ctx.club.dressingRoom;
@@ -417,6 +419,8 @@ export function harmonyOf(a: Player, b: Player, ctx: HarmonyCtx, withReasons = t
     }
   }
   const personal = personalValue(fs);
+  // Sofort-Draht (engine/harmonyPersonal.ts): Zusammenspiel startet, als hätten sie schon lange nebeneinander gespielt.
+  if (fs.some((x) => x.key === 'draht')) play = Math.max(play, SPARK_PLAY);
   const W = HARMONY_WEIGHTS;
   const value = Math.round(W.play * play + W.past * past.value + W.personal * personal);
   const friction = feud || personal < FRICTION_PERSONAL;
@@ -447,7 +451,7 @@ export function harmonyOf(a: Player, b: Player, ctx: HarmonyCtx, withReasons = t
   }
   if (past.youth) cands.push({ w: 5, text: 'Kommen aus derselben Jugend.' });
   if (past.nat) cands.push({ w: 4.5, text: 'Spielen auch in der Nationalelf zusammen.' });
-  for (const x of fs) cands.push({ w: x.key === 'streit' ? 99 : Math.abs(W.personal * x.pts) + (x.pts < 0 ? 1.5 : 1), text: x.text });
+  for (const x of fs) cands.push({ w: x.key === 'streit' ? 99 : x.key === 'draht' ? 97 : Math.abs(W.personal * x.pts) + (x.pts < 0 ? 1.5 : 1), text: x.text });
   if (!feud && personal < FRICTION_PERSONAL) cands.push({ w: 98, text: 'Die beiden können einfach nicht miteinander.' });
   cands.sort((x, y) => y.w - x.w);
   out.reasons = cands.slice(0, 3).map((c) => c.text);

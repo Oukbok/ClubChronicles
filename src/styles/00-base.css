@@ -168,6 +168,8 @@
   --pos-def: #5aae6c;        /* Abwehr: grün */
   --pos-mid: #5d8fd8;        /* Mittelfeld: blau */
   --pos-att: #d7625f;        /* Angriff: rot */
+  /* Belastung je Tag im Mannschaftstraining (Wunsch Pascal 13.12.2026): gering grün, mittel blau, hoch rot */
+  --load-low: var(--pos-def); --load-mid: var(--pos-mid); --load-high: var(--pos-att);
   --pos-mix: 72%;            /* Anteil Grundton in der Schrift (Rest --text) */
   --pos: var(--green);
   /* Hover der Haupt-/Weiter-Knöpfe (Wunsch Pascal: grün statt grau) */
@@ -403,6 +405,9 @@
   --pk-ink-2: rgba(255, 255, 255, 0.86);
   --pk-ink-3: rgba(255, 255, 255, 0.74);
   --pk-line: rgba(255, 255, 255, 0.25);
+  --pk-btn: rgba(10, 20, 40, 0.55);
+  --pk-btn-2: rgba(10, 20, 40, 0.35);
+  --pk-next: #9be3a9;
   --pk-bar-bg: rgba(255, 255, 255, 0.22);
   --pk-tag: rgba(10, 16, 28, 0.75);
   --pk-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);

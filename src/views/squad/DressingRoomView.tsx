@@ -23,6 +23,7 @@ import { PromisesTab } from './promises/PromisesTab';
 import PosBadge from '../../components/PosBadge';
 import Icon from '../../components/Icon';
 import { personOf } from '../../game/person';
+import { CaptainMark } from '../../components/lineup/CaptainMark';
 
 type Sort = 'einfluss' | 'moral';
 type Tab = 'massnahmen' | 'vorfaelle' | 'verlauf' | 'versprechen';
@@ -54,7 +55,7 @@ export function DressingRoomView({ g, onChange }: { g: Game; onChange: () => voi
   const cols: PlCol<(typeof list)[number]>[] = [
     { k: 'name', head: 'Spieler', w: 'pl-w-player', cell: (o) => { const p = g.players[o.id]; return (
       <PlayerCell r={{ id: p.id, name: p.fullName, pos: p.naturalPosition, age: p.age, player: p }} club={club}
-        tag={<>{o.id === dr.captainId ? <span className="lu-cap" title="Kapitän">K</span> : dr.council?.includes(o.id) ? <span className="kb-council" title="Mannschaftsrat">R</span> : null}
+        tag={<>{o.id === dr.captainId ? <CaptainMark /> : dr.council?.includes(o.id) ? <span className="kb-council" title="Mannschaftsrat" role="img" aria-label="Mannschaftsrat"><Icon name="squad" size="100%" /></span> : null}
           {o.outsiderWhy.length > 0 && <span className="kb-why" title={`Außen vor: ${o.outsiderWhy.join(' · ')}`}><Icon name="warn" title={`Außen vor: ${o.outsiderWhy.join(' · ')}`} /></span>}</>}
         sub={TIER_LABEL[o.tier]} />); } },
     { k: 'pos', head: 'Pos.', w: 'pl-w-pos', cls: 'nowrap pl-c-pos', cell: (o) => <PosBadge p={g.players[o.id]} count /> },

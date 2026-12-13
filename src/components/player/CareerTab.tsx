@@ -240,16 +240,16 @@ export default function CareerTab({ p, club, season }: { p: Player; club?: Club;
       <div className="ptb-col scroll">
         <Sec t="Saisonbilanzen" />
         <table className="ptb-tab">
-          <thead><tr><th>Saison</th><th>Verein</th><th className="r">Sp.</th><th className="r">Tore</th><th className="r">Ø Note</th></tr></thead>
+          <thead><tr><th>Saison</th><th>Verein</th><th className="r">Sp.</th><th className="r">Tore</th><th className="r">Vorl.</th><th className="r">Ø Note</th></tr></thead>
           <tbody>
             <tr>
               <td>{season ?? 'aktuell'}</td><td className="club"><ClubCell g={g} name={clubName} /></td>
-              <td className="r">{p.seasonStats.appearances}</td><td className="r">{p.seasonStats.goals}</td>
+              <td className="r">{p.seasonStats.appearances}</td><td className="r">{p.seasonStats.goals}</td><td className="r">{p.seasonStats.assists ?? 0}</td>
               <td className="r">{p.seasonStats.averageRating > 0 ? p.seasonStats.averageRating.toFixed(2).replace('.', decSep()) : '–'}</td>
             </tr>
             {stations.slice(0, 30).map((st, i) => (
               <tr key={i}>
-                <td>{st.season}</td><td className="club"><ClubCell g={g} name={st.clubName} season={st.season} /></td><td className="r">{st.appearances}</td><td className="r">{st.goals}</td>
+                <td>{st.season}</td><td className="club"><ClubCell g={g} name={st.clubName} season={st.season} /></td><td className="r">{st.appearances}</td><td className="r">{st.goals}</td><td className="r">{st.assists ?? 0}</td>
                 <td className="r">{st.averageRating > 0 ? st.averageRating.toFixed(2).replace('.', decSep()) : '–'}</td>
               </tr>
             ))}

@@ -20,7 +20,7 @@
 .ed-issue-head { display: grid; grid-template-columns: 90px 200px minmax(0, 1fr) 70px; gap: 14px; padding: 4px 12px 6px; font: 700 11.5px var(--font-ui); letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
 .ed-check button.ed-issue { display: grid; grid-template-columns: 90px 200px minmax(0, 1fr) 70px; gap: 14px; align-items: center; padding: 9px 12px; border-radius: 0; border-bottom: 1px solid var(--border-soft); background: transparent; font-size: 14px; }
 .ed-check button.ed-issue:nth-child(odd) { background: rgba(var(--ink-rgb), 0.022); }
-.ed-check button.ed-issue:hover { background: var(--panel-hover); }
+.ed-check button.ed-issue:hover { background: rgba(var(--ink-rgb), 0.06); }
 .ed-check .ed-issue-lvl { width: auto; justify-self: start; padding: 2px 8px; border: 1px solid currentColor; border-radius: 3px; font-size: 11.5px; letter-spacing: 0.6px; text-transform: uppercase; }
 .ed-check .ed-issue-area { width: auto; }
 .ed-issue-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }

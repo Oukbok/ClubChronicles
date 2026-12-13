@@ -99,7 +99,7 @@ export const CareerView = lz(() => import('../views/office/CareerView'), 'Career
 export const BriefingView = lz(() => import('../views/office/BriefingView'), 'BriefingView');
 export const SpieltagDashboard = lz(() => import('../views/categoryDashboards'), 'SpieltagDashboard');
 export const OpponentView = lz(() => import('../views/matchday/OpponentView'), 'OpponentView');
-export const VereinDashboard = lz(() => import('../views/categoryDashboards'), 'VereinDashboard');
+export const VereinDashboard = lz(() => import('../views/club/ClubOverview'), 'VereinDashboard');
 
 // --- Fenster & Shows ------------------------------------------------------
 export const MatchScreen = lz(() => import('../screens/match/MatchScreen'), 'MatchScreen');

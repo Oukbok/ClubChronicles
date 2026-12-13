@@ -1303,7 +1303,7 @@
  "Kombiniert aus: {0}": "Combinée à partir de : {0}",
  "Spitzname": "Surnom",
  "keiner": "aucun",
- "ersetzt im Spiel Vor- und Nachname (Listen, Ticker, Presse); das Profil zeigt beide. Nur erfundene Spitznamen": "remplace le prénom et le nom dans le jeu (listes, commentaire, presse) ; le profil affiche les deux. Uniquement des surnoms inventés",
+ "ersetzt im Spiel Vor- und Nachname (Listen, Ticker, Presse); das Profil zeigt beide. Leer = automatisch (Brasilien, Portugal, Spanien wie bei erzeugten Spielern), „-“ = keiner. Nur erfundene Spitznamen": "remplace le prénom et le nom dans le jeu (listes, commentaire, presse) ; le profil affiche les deux. Vide = automatique (Brésil, Portugal, Espagne comme pour les joueurs générés), « - » = aucun. Uniquement des surnoms inventés",
  "{0}: Spitzname muss ein Text sein.": "{0} : le surnom doit être un texte.",
  "{0}: Spitzname „{1}“ ist sehr lang (höchstens 24 Zeichen passen in Listen).": "{0} : le surnom « {1} » est très long (24 caractères au maximum tiennent dans les listes)."
 }
