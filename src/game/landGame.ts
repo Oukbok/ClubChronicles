@@ -3,7 +3,7 @@
 // für alles“, Etappe 2b). Regeln: engine/landMap.ts. Besitz: `club.grounds.land`
 // (optional; fehlt = noch nichts gekauft).
 //
-// Kauf, Rodung und Verkauf laufen über das 3D-Modell unter Verein › Stadion
+// Kauf, Rodung und Verkauf laufen über das 3D-Modell unter Verein › Stadion & Gelände
 // (views/club/stadium/PlotPanel.tsx). Ein Grundstück zählt erst zur bebaubaren
 // Fläche (`grounds.area`), wenn es geräumt bzw. gerodet ist. Die zwölf inneren
 // Grundstücke der alten Karte (engine/groundsPlots.ts) bleiben bis zum

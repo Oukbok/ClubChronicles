@@ -83,7 +83,6 @@ export const RegistrationView = lz(() => import('../views/squad/RegistrationView
 export const TrainingCampView = lz(() => import('../views/squad/TrainingCampView'), 'TrainingCampView');
 export const DressingRoomView = lz(() => import('../views/squad/DressingRoomView'), 'DressingRoomView');
 export const YouthCompetitionsView = lz(() => import('../views/youth/YouthCompetitionsView'), 'YouthCompetitionsView');
-export const FacilitiesView = lz(() => import('../views/club/FacilitiesView'), 'FacilitiesView');
 export const FansView = lz(() => import('../views/club/FansView'), 'FansView');
 export const StadiumView = lz(() => import('../views/club/StadiumView'), 'StadiumView');
 export const TicketsView = lz(() => import('../views/club/TicketsView'), 'TicketsView');
