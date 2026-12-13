@@ -3262,6 +3262,10 @@
 [data-fs] .skp-left-n { font-size: 18px; }
 [data-fs] .msk-of { font-size: 22px; }
 [data-fs] .msk-card .pk-card-t > span:not(.pk-big) { font-size: 17.6px; }
+[data-fs] .msu-intro { font-size: 17.6px; }
+[data-fs] .msu-txt b { font-size: 17.6px; }
+[data-fs] .msu-txt small { font-size: 17.6px; }
+[data-fs] .skp-uses h5 { font-size: 17.6px; }
 [data-fs] .msk-ms-tile b { font-size: 18px; }
 [data-fs] .msk-ms-tile small { font-size: 17.6px; }
 

@@ -1,0 +1,45 @@
+// Screenshots „Punkte einsetzen“ (Wunsch Pascal 13.12.2026): Fenster „Neuer Fähigkeitspunkt“ und Privat › Fähigkeiten.
+//   npm run build && node tests/skill-uses-shots.mjs [ordner]   (Stand: Vorlage „Test 1980“, anderer mit SAVE=…)
+import { mkdir } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { chromium } from 'playwright';
+import { serveDist, loadSave, closeAll } from './popup-probe.mjs';
+
+const outDir = process.argv[2] || 'test-output/skill-uses';
+await mkdir(outDir, { recursive: true });
+const SAVE = process.env.SAVE || 'public/saves/test-1980.txt';
+const prepared = `${outDir}/faehigkeitspunkt.txt`;
+execFileSync(process.execPath, ['scripts/run-ts.mjs', 'tests/skill-popup-prep.ts', SAVE, prepared], { stdio: 'inherit' });
+const { server, url } = serveDist();
+const browser = await chromium.launch();
+const errors = [];
+for (const view of (process.env.VIEW || '1920x1080,1366x768').split(',')) {
+  const [W, H] = view.split('x').map(Number);
+  const page = await browser.newPage({ viewport: { width: W, height: H } });
+  page.on('pageerror', (e) => errors.push(`${view}: ${e.message}`));
+  await loadSave(page, url(), prepared);
+  await page.evaluate(() => { window.__FM_SKILLPOP__ = true; });
+  await closeAll(page);
+  await page.locator('.hd-nav-item:has-text("Privat")').first().click({ force: true });
+  await page.waitForSelector('.skp-modal', { timeout: 8000 });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${outDir}/1-fenster-${view}.png` });
+  const box0 = await page.locator('.skp-modal').boundingBox();
+  await page.locator('.skp-modal .msu-btn:not([disabled])').first().click();
+  await page.waitForTimeout(300);
+  const box1 = await page.locator('.skp-modal').boundingBox();
+  if (JSON.stringify(box0) !== JSON.stringify(box1)) errors.push(`${view}: Fenster verschoben ${JSON.stringify(box0)} → ${JSON.stringify(box1)}`);
+  await page.screenshot({ path: `${outDir}/2-fenster-eingesetzt-${view}.png` });
+  await page.locator('.skp-modal button:has-text("Fertig")').click();
+  await page.waitForTimeout(400);
+  await closeAll(page);
+  const sub = page.locator('.tn-sub-item:has-text("Fähigkeiten")').first();
+  if (await sub.count()) await sub.click();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${outDir}/3-seite-${view}.png` });
+  await page.close();
+}
+await browser.close();
+server.close();
+console.log(errors.length ? errors.join('\n') : 'ohne Fehler');
+process.exit(errors.length ? 1 : 0);
