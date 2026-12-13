@@ -63,8 +63,9 @@
 .opx-danger-box .dbox-body { display: flex; flex-direction: column; overflow: hidden; }
 .opx-dfaces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; flex: none; }
 .opx-dface { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 10px 14px; border: 1px solid var(--border-soft); border-radius: var(--r-l); text-align: center; min-width: 0; }
-.opx-dface-img { width: 150px; height: 150px; border-radius: 50%; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; background: rgba(var(--ink-rgb), .05); }
-.opx-dface-img .fthumb { transform: translateY(14%); }
+.opx-dface-img { height: 178px; margin-top: -8px; display: flex; align-items: flex-end; justify-content: center; }
+/* Wunsch Pascal 13.12.2026: ganzer freigestellter Kopf, kein Kreis, nichts abgeschnitten */
+.opx-dface-img .fthumb { filter: drop-shadow(0 6px 10px rgba(var(--shade-rgb), 0.35)); }
 .opx-dface .club-link, .opx-dface a { min-width: 0; max-width: 100%; }
 .opx-dface-n { display: block; font: 700 22px/1.1 var(--font-display); text-transform: uppercase; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .opx-dface-v { font: 600 46px/1 var(--font-display); color: var(--text); }

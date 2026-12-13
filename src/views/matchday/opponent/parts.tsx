@@ -133,7 +133,7 @@ export function DangerFace({ club, p, hurt }: { club: Club; p: Player; hurt?: st
   const goals = s?.goals ?? 0, assists = s?.assists ?? 0;
   return (
     <div className="opx-dface" data-pid={p.id}>
-      <span className="opx-dface-img"><FaceThumb p={p} club={club} size={128} /></span>
+      <span className="opx-dface-img"><FaceThumb p={p} club={club} size={152} /></span>
       <PosBadge p={p} single />
       <PlayerLink id={p.id}><b className="opx-dface-n" translate="no">{p.fullName}</b></PlayerLink>
       <span className="opx-dface-v"><EstValue s={ovSpan(p)} color={false} /></span>
