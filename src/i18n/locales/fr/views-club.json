@@ -535,5 +535,18 @@
   "3D-Ansicht wird geladen …": "Chargement de la vue 3D …",
   "Die 3D-Ansicht lässt sich auf diesem Gerät nicht starten.": "La vue 3D ne peut pas démarrer sur cet appareil.",
   "Planungsmodus: Blöcke anklicken und umplanen – das Modell zeigt das Ergebnis.": "Mode projet : clique sur les blocs et modifie-les – le modèle montre le résultat.",
-  "Ziehen dreht das Stadion, das Mausrad zoomt. Block oder Gebäude anklicken zum Ausbauen – die Kassen öffnen den Kartenverkauf.": "Fais glisser pour tourner le stade, la molette zoome. Clique sur un bloc ou un bâtiment pour l'agrandir – les guichets ouvrent la billetterie."
+  "Ziehen dreht das Stadion, das Mausrad zoomt. Block oder Gebäude anklicken zum Ausbauen – die Kassen öffnen den Kartenverkauf.": "Fais glisser pour tourner le stade, la molette zoome. Clique sur un bloc ou un bâtiment pour l'agrandir – les guichets ouvrent la billetterie.",
+  "Stil": "Style",
+  "Backstein & Giebel": "Brique et pignon",
+  "Sichtbeton": "Béton brut",
+  "Stahl": "Acier",
+  "Geschwungene Schale": "Coque courbe",
+  "Glaskasten": "Boîte de verre",
+  "bis 1987": "jusqu'en 1987",
+  "ab 1988": "dès 1988",
+  "ab 2003": "dès 2003",
+  "ab 2022": "dès 2022",
+  "2030er": "Années 2030",
+  " · aktuell": " · actuel",
+  " – weicht vom übrigen Stadion ab.": " – diffère du reste du stade."
 }

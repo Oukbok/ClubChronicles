@@ -535,5 +535,18 @@
   "3D-Ansicht wird geladen …": "Cargando la vista 3D …",
   "Die 3D-Ansicht lässt sich auf diesem Gerät nicht starten.": "La vista 3D no se puede iniciar en este dispositivo.",
   "Planungsmodus: Blöcke anklicken und umplanen – das Modell zeigt das Ergebnis.": "Modo de planificación: haz clic en los bloques y cámbialos; el modelo muestra el resultado.",
-  "Ziehen dreht das Stadion, das Mausrad zoomt. Block oder Gebäude anklicken zum Ausbauen – die Kassen öffnen den Kartenverkauf.": "Arrastra para girar el estadio, la rueda del ratón hace zoom. Haz clic en un bloque o edificio para ampliarlo; las taquillas abren la venta de entradas."
+  "Ziehen dreht das Stadion, das Mausrad zoomt. Block oder Gebäude anklicken zum Ausbauen – die Kassen öffnen den Kartenverkauf.": "Arrastra para girar el estadio, la rueda del ratón hace zoom. Haz clic en un bloque o edificio para ampliarlo; las taquillas abren la venta de entradas.",
+  "Stil": "Estilo",
+  "Backstein & Giebel": "Ladrillo y frontón",
+  "Sichtbeton": "Hormigón visto",
+  "Stahl": "Acero",
+  "Geschwungene Schale": "Carcasa curva",
+  "Glaskasten": "Caja de cristal",
+  "bis 1987": "hasta 1987",
+  "ab 1988": "desde 1988",
+  "ab 2003": "desde 2003",
+  "ab 2022": "desde 2022",
+  "2030er": "Años 2030",
+  " · aktuell": " · actual",
+  " – weicht vom übrigen Stadion ab.": " – difiere del resto del estadio."
 }

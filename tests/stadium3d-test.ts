@@ -68,6 +68,19 @@ for (const track of [false, true]) {
   const grown = buildStadium({ blocks: all([36, 36]), venues: [{ key: 'catering', level: 2, max: 5 }] });
   ok(grown.anchors['venue:catering'].join() === withVenues.anchors['venue:catering'].join() && grown.radius === withVenues.radius && grown.plaza === withVenues.plaza, 'Umfeld verschiebt sich beim Ausbau');
   withVenues.dispose(); grown.dispose();
+  // Stile: alle 25 Ausprägungen bauen sich mit jedem Dach, bleiben über dem Boden und unterscheiden sich
+  const seen = new Set<number>();
+  for (const line of 'ABCDE') for (let ep = 0; ep < 5; ep++) {
+    for (const roof of ['none', 'partial', 'full'] as const) {
+      const bl = all([26, 16]).map((b) => ({ ...b, roof }));
+      const m = buildStadium({ blocks: bl, styles: Object.fromEntries(bl.map((b) => [b.id, line + ep])) });
+      const bb = bounds(m);
+      ok(m.triangles > 0 && bb.lo > -0.1 && Number.isFinite(bb.hi) && bb.hi < 120, `Stil ${line}${ep} mit Dach ${roof}: Geometrie fehlerhaft (${bb.lo} … ${bb.hi})`);
+      if (roof === 'full') seen.add(m.triangles);
+      m.dispose();
+    }
+  }
+  ok(seen.size >= 20, `Stile unterscheiden sich kaum (${seen.size} verschiedene Netze)`);
   // Ausstattung: Banden, Tafeln, Flutlicht kommen dazu; Würfel nur unter vollem Dach; Masten nur ohne Dach über den Geraden
   const count = (eq: object, blocks = all([26])) => { const m = buildStadium({ blocks, equipment: eq }); const n = m.triangles; m.dispose(); return n; };
   const bare = count({});

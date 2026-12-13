@@ -380,5 +380,19 @@ ok(maxEuro <= seated + hosp && maxLiga > seated, `Europapokal max. ${maxEuro} ‚â
   ok(CORNER_IDS.length === 4, 'vier Ecken');
 }
 
+// Stile (engine/stadiumStyles.ts): Epoche aus dem Jahr, Linie frei, alte Epochen nur mit Bestand
+{
+  const { blockStyle, epochChoices, epochOf, epochYear, stadiumStyle } = await import('../src/engine/stadiumStyles');
+  const eq = (a: unknown, b: unknown, m: string) => { if (JSON.stringify(a) !== JSON.stringify(b)) { console.error('FEHLER Stil: ' + m, a, b); fails++; } };
+  eq([1975, 1988, 2003, 2022, 2031].map(epochOf), [0, 1, 2, 3, 4], 'Epochen');
+  eq(blockStyle({}, { built: 1962 }), { line: 'B', epoch: 0 }, 'alter Spielstand ohne Linie');
+  eq(blockStyle({ look: 2005, style: 'A' }, { built: 1962 }), { line: 'A', epoch: 2 }, 'Linie und Epoche');
+  const T = [{ seat: 'steh', rows: 16 }];
+  const st = { built: 1962, blocks: [{ id: 'main_m', tiers: T, look: 1990, style: 'C' }, { id: 'opp_m', tiers: T }, { id: 'north_w', tiers: [], look: 2010 }] } as never;
+  eq(epochChoices(st, 2024), [0, 1, 3], 'alte Epochen nur, solange Teile stehen (leerer Block z√§hlt nicht)');
+  eq(epochChoices({ built: 2024, blocks: [{ id: 'main_m', tiers: T }] } as never, 2024), [3], 'nur die aktuelle Epoche');
+  eq(stadiumStyle(st).epoch <= 1, true, 'vorherrschender Stil');
+  eq([epochYear(3, st, 2024), epochYear(0, st, 2024), epochYear(1, st, 2024)], [2024, 1962, 1988], 'Jahr einer Epoche');
+}
 console.log(fails ? `\n${fails} Fehler` : '\nAlle Stadion-Tests bestanden.');
 process.exit(fails ? 1 : 0);

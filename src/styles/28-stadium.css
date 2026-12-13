@@ -190,6 +190,9 @@
 .bc-fin.rb-fin { grid-template-columns: repeat(4, 1fr); }
 .bc-opt .bc-chips { flex-wrap: nowrap; }
 .bc-look small { display: block; font-size: var(--fs-xs); color: var(--text-3); margin-top: 2px; }
+.bc-opt.bc-opt-style { display: block; }
+.bc-opt.bc-opt-style > span { display: block; margin-bottom: 6px; }
+.bc-opt.bc-opt-style small { min-height: 2.6em; }
 .sv-kpis .sv-kpi-comfort { cursor: pointer; }
 .sv-kpis .sv-kpi-comfort:hover { background: var(--panel); }
 .sv-kpis .sv-kpi-comfort b small { font-size: var(--fs-s); font-weight: 500; color: var(--text-3); }

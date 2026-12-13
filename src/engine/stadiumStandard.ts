@@ -150,6 +150,8 @@ export interface RebuildSpec {
   roof: Exclude<RoofType, 'none'>;
   lounges: number;
   vip: boolean;
+  /** Stillinie des ganzen Neubaus (engine/stadiumStyles.ts). */
+  style?: StadiumBlock['style'];
 }
 export const REBUILD_MIN = 8000;
 /** Blöcke eines neuen Stadions nach Vorgabe (Bauweise = aktuelles Jahr). */
@@ -164,7 +166,7 @@ export function rebuildBlocks(spec: RebuildSpec, year: number): StadiumBlock[] {
   };
   const blocks: StadiumBlock[] = BLOCK_IDS.map((id) => ({
     id, tiers: [t(standOn(id) ? 'steh' : seat)], roof: BLOCK_SIDE[id] === 'curve' && spec.roof !== 'full' ? 'none' : spec.roof,
-    vip: false, lounges: 0, scoreboard: false, look: year,
+    vip: false, lounges: 0, scoreboard: false, look: year, ...(spec.style ? { style: spec.style } : {}),
   }));
   growToCapacity(blocks, clamp(spec.capacity, REBUILD_MIN, 90000), () => seat);
   const by = (id: BlockId) => blocks.find((b) => b.id === id)!;

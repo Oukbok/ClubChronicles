@@ -8,7 +8,8 @@
 import { useState } from 'react';
 import { yearOf } from '../../../engine/economy';
 import { loungesAvailable, vipAvailable } from '../../../engine/stadiumBlocks';
-import { LOOKS, REBUILD_MIN, RebuildSpec, fanExpectation, lookOf, rebuildMaxLounges, stadiumComfort, standardCap } from '../../../engine/stadiumStandard';
+import { REBUILD_MIN, RebuildSpec, fanExpectation, rebuildMaxLounges, stadiumComfort, standardCap } from '../../../engine/stadiumStandard';
+import { STYLE_LINES, STYLE_TEXT, epochOf, stadiumStyle } from '../../../engine/stadiumStyles';
 import { rebuildPlanFor, startRebuild } from '../../../game/stadiumGame';
 import type { Game } from '../../../game/state';
 import type { StadiumBlock } from '../../../types';
@@ -28,7 +29,7 @@ export function RebuildPanel({ g, onClose, onDone, onPreview }: { g: Game; onClo
   const [open, setOpen] = useState(false);
   const [spec, setSpecRaw] = useState<RebuildSpec>(() => ({
     capacity: Math.max(REBUILD_MIN, Math.round((st.capacity + (st.blockProject?.capacityLoss ?? 0)) / 1000) * 1000),
-    standing: year < 1995 ? 2 : 1, roof: year < 1990 ? 'partial' : 'full', lounges: Math.min(maxL, st.vipBoxes ?? 0), vip: vipAvailable(year),
+    standing: year < 1995 ? 2 : 1, roof: year < 1990 ? 'partial' : 'full', lounges: Math.min(maxL, st.vipBoxes ?? 0), vip: vipAvailable(year), style: stadiumStyle(st).line,
   }));
   const [fin, setFin] = useState<'cash' | 10 | 20 | 30>(20);
   const [confirm, setConfirm] = useState(false);
@@ -48,7 +49,7 @@ export function RebuildPanel({ g, onClose, onDone, onPreview }: { g: Game; onClo
     setMsg(r.text); setConfirm(false);
     if (r.ok) { onPreview(null); onDone(); }
   };
-  const look = LOOKS[lookOf(year)];
+  const line = spec.style ?? stadiumStyle(st).line, epoch = epochOf(year);
 
   return (
     <div className="bc">
@@ -89,7 +90,7 @@ export function RebuildPanel({ g, onClose, onDone, onPreview }: { g: Game; onClo
           <div className="bc-sec-h"><span>Neubau<InfoTip k="stadionNeubau" /></span>
             <span className="bc-sec-acts"><button className="bc-mini" onClick={toggle}>{open ? 'Planung schließen' : 'Neubau planen'}</button></span>
           </div>
-          {!open && <div className="bc-note">Ein komplett neues Stadion in der Bauweise „{look.name}“ ({look.text}). Es hebt die Komfort-Obergrenze, erlaubt mehr Logen und setzt das Baujahr neu.</div>}
+          {!open && <div className="bc-note">Ein komplett neues Stadion in einem Stil deiner Wahl, heute zum Beispiel „{STYLE_LINES.find((l) => l.id === line)!.name}“ ({STYLE_TEXT[line][epoch]}). Es hebt die Komfort-Obergrenze, erlaubt mehr Logen und setzt das Baujahr neu.</div>}
           {open && <>
             <div className="bc-tier">
               <div className="bc-tier-top"><span className="bc-tier-name">Plätze</span><span className="bc-tier-cap">{plan.capacity.toLocaleString('de-DE')}<small> Plätze</small></span></div>
@@ -102,6 +103,11 @@ export function RebuildPanel({ g, onClose, onDone, onPreview }: { g: Game; onClo
               <span className="bc-chips">
                 {([[0, 'keine'], [1, 'eine Seite'], [2, 'beide']] as [0 | 1 | 2, string][]).map(([v, n]) => <button key={v} className={spec.standing === v ? 'on' : ''} onClick={() => set({ standing: v })}>{n}</button>)}
               </span>
+            </div>
+            <div className="bc-opt bc-opt-style"><span><b>Stil</b><small>{STYLE_TEXT[line][epoch]}</small></span>
+              <div className="bc-chips bc-look">
+                {STYLE_LINES.map((l) => <button key={l.id} className={line === l.id ? 'on' : ''} onClick={() => set({ style: l.id })}>{l.name}</button>)}
+              </div>
             </div>
             <div className="bc-opt"><span><b>Dach</b><small>volles Dach schließt auch die Kurven</small></span>
               <span className="bc-chips">
