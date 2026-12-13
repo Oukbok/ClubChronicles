@@ -31,8 +31,8 @@ const HISTORY_MAX = 30;
 // Realismus 12/2026: echte 1. Liga 1963–2017 Ø 7,5 Entlassungen während der Saison (3–12, DSFS); vorher
 // im Spiel ≈ 3 je Saison (Druckschwelle 72, Deckel 6).
 const SEASON_SACK_SOFTCAP = 10;
-/** Druck, ab dem ein Vorstand während der Saison über eine Entlassung nachdenkt (vorher 72). */
-const SACK_PRESSURE = 67;
+/** Druck, ab dem ein Vorstand während der Saison über eine Entlassung nachdenkt (vorher 72, dann 67: noch ≈ 5 je Saison). */
+const SACK_PRESSURE = 63;
 
 const yearOfDate = (d: string) => Number(d.slice(0, 4));
 const days = (a: string, b: string) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);

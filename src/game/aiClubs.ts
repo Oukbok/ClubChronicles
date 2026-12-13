@@ -82,8 +82,10 @@ export function aiMarketEra(year: number): { summer: number; season: number; win
   // Realismus 12/2026: bis 1985 kamen nur ≈ 3,8 Zugänge je Verein (Soll 5–6) – Bedarfsschwelle 8 → 6, öfter aktiv.
   if (year < 1985) return { summer: 5, season: 7, winter: 2, act: 0.7, pAbroad: 0.15, keep: 25, need: 6 };
   if (year < 1995) return { summer: 5, season: 7, winter: 2, act: 0.7, pAbroad: 0.25, keep: 25, need: 6 };
-  if (year < 2005) return { summer: 6, season: 8, winter: 2, act: 0.7, pAbroad: 0.5, keep: 25, need: 6 };
-  return { summer: 7, season: 10, winter: 3, act: 0.75, pAbroad: 0.55, keep: 25, need: 5 };
+  // Realismus 12/2026: Ausländeranteil der 1. Liga lag 1995–2004 bei 29 %, 2005–2024 bei 39–46 % (echt ≈ 40 %
+  // um 2000, über 50 % ab 2008/09, bpb) – Auslandssuche häufiger.
+  if (year < 2005) return { summer: 6, season: 8, winter: 2, act: 0.7, pAbroad: 0.6, keep: 25, need: 6 };
+  return { summer: 7, season: 10, winter: 3, act: 0.75, pAbroad: 0.66, keep: 25, need: 5 };
 }
 
 const sim = (g: Game) => !!(g as any).simAutoManage;

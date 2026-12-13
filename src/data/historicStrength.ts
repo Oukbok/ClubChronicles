@@ -174,6 +174,8 @@ export const FOREIGN_CURVES: Record<string, Curve> = {
   'Portugal|Porto': [[1975, 1.1], [1984, 1.3], [1995, 1.38], [2015, 1.25]],
   'Portugal|Lissabon Grün': [[1975, 1.12], [1985, 1.05], [1999, 1.15], [2005, 1.08], [2020, 1.2]],
   'Portugal|Boavista-Porto': [[1975, 1.0], [1998, 1.1], [2003, 0.9]],
+  // Estoril: nie Meister (Realismus-Prüfung 12/2026: im Modus Historisch 14 Titel in 50 Jahren).
+  'Portugal|Estoril': [[1975, 0.88]],
   'Portugal|Braga': [[1975, 0.95], [2008, 1.1], [2015, 1.12]],
   // Schottland: Rangers 1989–97 neunmal Meister, Insolvenz 2012 (bis 2016 unterklassig); Celtic 2012–20 und ab 2022.
   'Schottland|Glasgow Blau': [[1975, 1.25], [1985, 1.3], [1988, 1.4], [1998, 1.3], [2011, 1.25], [2012, 0.8], [2016, 1.15], [2020, 1.25]],
