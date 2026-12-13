@@ -69,7 +69,7 @@ export function candidatesByNation(g: Game, date = g.calendar.currentDate): Map<
     if (age < 17 || age > 37) continue;
     const nat = east && w[W.nat] === 'GER' && eastClub(w[W.club]) ? 'GDR' : nationFor(w[W.nat], year);
     if (!nat) continue;
-    add({ id: w[W.id], name: `${w[W.first]} ${w[W.last]}`, nat, pos: w[W.pos], ov: w[W.ov], age, clubId: w[W.club], full: false });
+    add({ id: w[W.id], name: `${w[W.first]} ${w[W.last]}`.trim(), nat, pos: w[W.pos], ov: w[W.ov], age, clubId: w[W.club], full: false });
   }
   // Länder mit zu wenigen Spielern in der Spielwelt: Nationalspieler aus der heimischen Liga erzeugen.
   const real = new Map<string, number>();

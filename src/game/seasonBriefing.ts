@@ -131,7 +131,9 @@ function pickHighlights(b: Omit<SeasonBriefing, 'highlights'>): BriefingHighligh
 
 /** Erster Satz bzw. höchstens ~180 Zeichen. */
 export function shorten(text: string, max = 180): string {
-  const first = text.match(/^.*?[.!?](\s|$)/)?.[0]?.trim() ?? text;
+  // In der Spielsprache kürzen (das Wörterbuch kennt nur den ganzen Text); nach einer Zahl („der 2. Liga“) endet kein Satz.
+  text = tr(text);
+  const first = text.match(/^.*?(?<!\d)[.!?](\s|$)/)?.[0]?.trim() ?? text;
   const t = first.length >= 40 ? first : text;
   return t.length > max ? t.slice(0, max - 1).replace(/\s+\S*$/, '') + ' …' : t;
 }

@@ -148,7 +148,7 @@
 /* ---- Kontrast (Klicktest Nachtholz 12.12.2026) -------------------------------------- */
 /* Grün/Rot/Gelb/Orange sind im Dunkeln aufgehellt: Schrift darauf dunkel statt weiß. */
 :root[data-theme="dark"] :is(.lu-card-suit.f1, .lu-card-suit.f2, .lu-card-suit.f3, .lu-card-suit.f4,
-  .fxp-wdl .w, .fxp-wdl .l, .opx-h2h .w, .opx-h2h .l, .form-pill.W, .form-pill.L, .form-pill.D, .dform-W, .dform-L, .dform-D,
+  .fxp-wdl .w, .fxp-wdl .l, .form-pill.W, .form-pill.L, .form-pill.D, .dform-W, .dform-L, .dform-D,
   .pl8-grade.pos, .pl8-grade.neg, .vt-step.done .vt-step-n, .vt-step.fail .vt-step-n) { color: var(--on-signal); }
 /* Überschriften direkt auf dem Holz (Kalender › Planen): hell statt Papierfarbe. */
 :root[data-theme="dark"] .calx-head > span { color: var(--text); }
@@ -156,3 +156,9 @@
 :root[data-theme="dark"] { --char-bg: #a85d18; --on-signal: #14181d; }
 /* Zähler auf Navy (Textmodus-Zeitleiste): Papierfarbe wäre hier Graphit. */
 :root[data-theme="dark"] .tm-tl-n { color: var(--navy-ink); }
+/* Klicktest Nachtholz 12/2026: Medaillen-Schrift hell, Hinweise in Navy-Köpfen, aktive Reiter-Zähler */
+:root[data-theme="dark"] .hon-tier.t0.on .hon-tier-txt b { color: var(--hon-bronze-1); }
+:root[data-theme="dark"] .hon-tier.t1.on .hon-tier-txt b { color: var(--hon-silber-2); }
+:root[data-theme="dark"] .hon-tier.t2.on .hon-tier-txt b { color: var(--hon-gold-2); }
+:root[data-theme="dark"] .sp3-hint { color: var(--navy-ink-2); }
+:root[data-theme="dark"] .gl-win:not(.era-heft) { --gala-lamp-rgb: var(--ink-rgb); --navy-ink: var(--text); --navy-ink-2: var(--text-2); }

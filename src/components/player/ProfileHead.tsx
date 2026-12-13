@@ -60,6 +60,8 @@ export default function ProfileHead({ p, club, tag, best, sel, onSelect }: {
           {club ? <ClubLink id={club.id}>{club.name}</ClubLink>
             : p.clubId && g && worldClubInfo(g, p.clubId) ? <ClubLink id={p.clubId}>{worldClubInfo(g, p.clubId)!.name}</ClubLink> : isCampGuess(p) ? 'Jugendcamp' : 'Vereinslos'}
           {tag && <span className="pp-tag">{tag}</span>}
+          {/* Spitzname: bürgerlicher Name daneben (engine/nickname.ts) */}
+          {p.birthName && <span className="pp2-civil"><span>bürgerlich</span> <span translate="no">{p.birthName}</span></span>}
         </div>
       </div>
       <div className="pp2-idbody">

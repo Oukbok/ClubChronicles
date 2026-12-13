@@ -31,7 +31,7 @@ import { COUNTRY_BY_CC, COUNTRY_BY_KEY } from '../data/world/countries';
 import { LEAGUE_DEFS } from '../data/world/leagues';
 import type { Position } from '../types';
 import type { Game } from './state';
-import { foreignOrigin, homeOriginOf, worldValue, WP_FIELD as W, type WorldClubInfo, type WorldPool, type WP } from './worldPool';
+import { foreignOrigin, homeOriginOf, setPoolBirthName, worldValue, WP_FIELD as W, type WorldClubInfo, type WorldPool, type WP } from './worldPool';
 import { personOf } from './person';
 
 export interface WorldYouth {
@@ -100,7 +100,7 @@ export const worldYouthRev = (g: Game): string => (g.worldYouth ? `${g.worldYout
 // -----------------------------------------------------------------------------
 // Identität (fest aus Nummer, Land, Jahrgang)
 // -----------------------------------------------------------------------------
-interface Ident { o: Origin | null; nat0: string; foot: number; height: number; country: string; born: number; nm?: { first: string; last: string; face: string }; /** Nation folgt den Staaten der Zeit (übernommene Jugend) */ era?: boolean }
+interface Ident { o: Origin | null; nat0: string; foot: number; height: number; country: string; born: number; nm?: { first: string; last: string; face: string; bn?: string }; /** Nation folgt den Staaten der Zeit (übernommene Jugend) */ era?: boolean }
 const idents = new WeakMap<WorldYouth, Map<number, Ident>>();
 
 function youthOrigin(country: string, born: number, r: () => number): Origin {
@@ -132,12 +132,12 @@ function identity(ys: WorldYouth, country: string, n: number, born: number, pos:
   return id;
 }
 
-function namesOf(id: Ident, n: number): { first: string; last: string; face: string } {
+function namesOf(id: Ident, n: number): { first: string; last: string; face: string; bn?: string } {
   if (id.nm) return id.nm;
   const r = rng(hash(`wy|${n}|${id.country}|${id.born}`));
   const o = youthOrigin(id.country, id.born, r); // gleiche Zufallsfolge wie in `identity`
   const nf = nameAndFace(o, r, id.born, youthIdOf(n));
-  return (id.nm = { first: nf.firstName, last: nf.lastName, face: nf.face });
+  return (id.nm = { first: nf.firstName, last: nf.lastName, face: nf.face, ...(nf.birthName ? { bn: nf.birthName } : {}) });
 }
 
 function natOf(id: Ident, country: string, year: number, key: string): string {
@@ -197,6 +197,7 @@ export function youthAsWP(g: Game, e: YouthEntry, country: string, year = Number
   const id = identity(ys, country, e.n, e.born, e.pos);
   const season = Number((g.season ?? '1975').slice(0, 4)) || year;
   const nm = namesOf(id, e.n);
+  if (nm.bn && g.worldPool) setPoolBirthName(g.worldPool, e.id, nm.bn); // Spitzname: bürgerlicher Name fürs Profil
   return [e.id, e.club, nm.first, nm.last, natOf(id, country, Math.max(year, season), e.id), nm.face, e.born, e.pos, e.ov, e.pot, id.foot, id.height, worldYouthTeam(season - e.born) === 'U19' ? 1 : 2];
 }
 
@@ -616,7 +617,7 @@ class YouthPoolRow {
     readonly age: number, readonly born: number, readonly pos: Position, readonly ov: number, readonly pot: number, readonly value: number,
     readonly foot: string, readonly height: number, private readonly _ident: Ident, private readonly _n: number,
   ) {}
-  get name(): string { const m = namesOf(this._ident, this._n); return `${m.first} ${m.last}`; }
+  get name(): string { const m = namesOf(this._ident, this._n); return `${m.first} ${m.last}`.trim(); }
   get face(): string { return namesOf(this._ident, this._n).face; }
 }
 

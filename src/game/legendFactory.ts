@@ -25,6 +25,7 @@ import { originClubOf } from '../engine/persona';
 import { youngTop } from '../engine/talent';
 import { expectedStrength } from '../engine/ageCurve';
 import { seasonYearOf } from '../engine/match/era';
+import { joinName, legendShownName } from '../engine/nickname';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -158,7 +159,9 @@ function applyHidden(p: Player, def: LegendDef): void {
 /** Name, Herkunft, Körper und Positionen übernehmen. */
 function applyIdentity(p: Player, def: LegendDef, date: string): void {
   const origin = originFor(def);
-  p.firstName = def.firstName; p.lastName = def.lastName; p.fullName = `${def.firstName} ${def.lastName}`;
+  const nm = legendShownName(def); // Spitzname aus dem Datensatz ersetzt Vor- und Nachname
+  p.firstName = nm.first; p.lastName = nm.last; p.fullName = joinName(nm.first, nm.last);
+  if (nm.birthName) p.birthName = nm.birthName; else delete p.birthName;
   p.dateOfBirth = def.birth; p.age = ageOn(def.birth, date);
   p.nationality = def.country === 'DDR' ? 'GER' : natAt(def.country, Number(date.slice(0, 4)), p.id); // Jugoslawien & Co. nur, solange sie bestehen
   p.origin = origin.id;

@@ -148,7 +148,8 @@ play on the start date of a game.
 | Field | Meaning |
 |---|---|
 | `id` | unique, `a-z0-9_-` (usually the last name) |
-| `firstName`, `lastName` | invented |
+| `firstName`, `lastName` | invented (civil name) |
+| `nickname` | optional, invented: the name the player is known by (typical for Brazil and Portugal, e.g. a diminutive of the first name). Replaces first and last name in lists, live ticker and press; the profile shows both. Never use the real nickname of a real player. |
 | `birth` | `YYYY-MM-DD` |
 | `country` | code from `REFERENCE.md` (`GER`, `BRA`, …; `DDR` = East Germany until 1990) |
 | `pos`, `pos2` | main position and up to three more (codes in `REFERENCE.md`) |

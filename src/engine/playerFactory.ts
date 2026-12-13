@@ -17,6 +17,7 @@ import { refreshOverall } from './development';
 import { pickOrigin, Origin } from '../data/origins';
 import { nameAndFace } from '../data/ethnicity';
 import { exceptionalPotential, getTalentSupply, POT_CAP } from './talent';
+import { joinName } from './nickname';
 
 export interface NewPlayerSpec {
   id: string;
@@ -132,7 +133,7 @@ export function createPlayer(spec: NewPlayerSpec): Player {
   const pos = eraPosition(spec.pos, year); // ab 1996 keine neuen Liberos (data/formations.ts)
   const origin = spec.origin ?? pickOrigin(year, rng, spec.domestic);
   // Ethnie fest aus der ID, Name passend dazu (data/ethnicity.ts; gleiche Zufallszahlen wie makeName).
-  const { firstName, lastName, face } = nameAndFace(origin, rng, year - age, spec.id);
+  const { firstName, lastName, face, birthName } = nameAndFace(origin, rng, year - age, spec.id);
   const attributes = makePositionAttributes(pos, strength, age, rng);
   const probe = { attributes, naturalPosition: pos, secondaryPositions: [] } as unknown as Player;
   const overall = positionSuitability(probe, pos);
@@ -142,7 +143,7 @@ export function createPlayer(spec: NewPlayerSpec): Player {
   const stars = potentialToStars(basePotential);
   const player: Player = {
     id: spec.id,
-    firstName, lastName, fullName: `${firstName} ${lastName}`,
+    firstName, lastName, fullName: joinName(firstName, lastName), ...(birthName ? { birthName } : {}),
     shirtNumber: spec.shirt ?? 0,
     nationality: originNat(origin, year, spec.id), // aufgelöste Staaten nur, solange sie bestehen (data/nationEras.ts)
     origin: origin.id, face,

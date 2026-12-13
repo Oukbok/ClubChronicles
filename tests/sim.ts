@@ -40,6 +40,7 @@ import { budgetCheck, budgetInit, budgetSummary } from './simBudget';
 import { promBefore, promInit, promModeFromEnv, promSeasonEnd, promSeasonStart, promSummary } from './simPromises';
 import { legSummary, legTrack } from './simLegends';
 import { honoursSummary, honoursTrack } from './simHonours';
+import { harvest, harvestWrite } from './simHarvest'; // HARVEST=datei: alle Texte des Spielstands sammeln (Sprachprüfung)
 import { speedNote, speedSeason, speedSummary } from './simSpeed';
 import { gbSummary, gbTrack, seasonAwardsTrack } from './simAwards';
 import { hallSummary, hallTrack } from './simHall';
@@ -66,6 +67,8 @@ const MANAGER_PROFILE = {
   style: 'balanced', background: 'tactician', avatarSeed: 'pascal-franke', faceKey: 'manager/01', startMode: 'manager', sex: 'm',
   skills: { angriff: 3, abwehr: 4, athletik: 4, taktik: 5, fuehrung: 4, jugend: 5, verhandlung: 4, marketing: 3 },
 };
+// I18N_LANG=en: Spiel in dieser Sprache simulieren (Texte entstehen wie bei einem Spieler mit dieser Sprache).
+if (process.env.I18N_LANG) await (await import('../src/i18n')).setLanguage(process.env.I18N_LANG as never);
 // LOAD=public/saves/test-2000.txt: Spielstand laden und von dort weiterspielen (Test-Vorlagen 10 Jahre weiter, 12/2026).
 function loadSaveFile(file: string): Game {
   const raw = readFileSync(file, 'utf8');
@@ -526,6 +529,7 @@ for (let s = 0; s < seasons; s++) {
     else dayStep(g);
     campAfter(g);
     if (process.env.AUDIT === '2') auditDaily(g);
+    if (process.env.HARVEST && guard % 7 === 0) harvest(g, false);
     if (process.env.AI && g.calendar.currentDate.endsWith('-02-01')) loanSnapshot(g);
     if (process.env.KABINE) kabineTrack(g);
     if (process.env.BAL && /-(11|03)-15$/.test(g.calendar.currentDate)) bal.injSnap.push(leaguePlayers(g).filter((p) => p.injury).length);
@@ -548,6 +552,7 @@ for (let s = 0; s < seasons; s++) {
   const tS = performance.now();
   const relegFrom = g.managedClubId; // Abstieg aus der untersten Liga: der Autopilot übernimmt einen anderen Verein der Liga (game/relegationGame.ts)
   if (process.env.GOALS) goalsTrack(g); // GOALS=1: Tore je Spiel nach Jahrzehnt/Wettbewerb (tests/simGoals.ts)
+  if (process.env.HARVEST) { harvest(g, true); harvestWrite(process.env.HARVEST); }
   startNextSeason(g);
   if (g.managedClubId !== relegFrom) console.log(`   ABSTIEG ${promSeason}: ${g.simClubs[relegFrom]?.name ?? relegFrom} steigt aus der untersten Liga ab (jetzt Unterbau) – der Autopilot führt ab ${g.season} ${g.clubs[g.managedClubId]?.name}`);
   if (g.over) { console.log(`   SPIELENDE ${promSeason}: Abstieg aus der untersten Liga ohne Nachfolgeverein – Simulation endet.`); break; }

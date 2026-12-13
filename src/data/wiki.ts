@@ -316,7 +316,7 @@ Steht zur neuen Saison eine noch nicht angewandte Reform an, führt die Engine �
 
 **Dein Verein ist geschützt:** Auch bei einer Reform, die Vereine aus der Simulation entfernt, fällt dein eigener Verein nie heraus – er wird notfalls in die unterste Ebene übernommen.
 
-## Reform 1981/82 – Eingleisige 2. 1. Liga
+## Reform 1981/82 – Eingleisige 2. Liga
 Die beiden Staffeln **Nord und Süd** der 2. Liga werden zu **einer eingleisigen 2. Liga mit 20 Vereinen** (38 Spieltage) zusammengeführt.
 - **Qualifikation:** die **besten 10** jeder Staffel (Nord + Süd) der Saison 1980/81, abzüglich der Aufsteiger in die 1. Liga, ergänzt um die 3 Erstliga-Absteiger.
 - Alle übrigen 2.-Liga-Vereine steigen in die **Oberliga ihrer Region** ab; in diesem Jahr steigt aus den Oberligen niemand auf. Zu volle Oberligen geben ihre Letzten an die Amateurligen ab.
@@ -578,7 +578,7 @@ Ehemalige Vereine der 1. Liga, die 1975 nur noch in den Amateurligen spielen, ex
     id: 'squad-names-faces',
     category: 'squad',
     title: 'Namen, Herkunft & Gesichter',
-    keywords: ['name', 'namen', 'vorname', 'herkunft', 'nationalität', 'gesicht', 'porträt', 'foto', 'jahrgang', 'ddr', 'ausländer', 'ethnie', 'aussehen', 'migration'],
+    keywords: ['name', 'namen', 'vorname', 'spitzname', 'rufname', 'herkunft', 'nationalität', 'gesicht', 'porträt', 'foto', 'jahrgang', 'ddr', 'ausländer', 'ethnie', 'aussehen', 'migration'],
     body: `## Namen nach Herkunft und Jahrgang
 Jeder neu erzeugte Spieler, Trainer und Mitarbeiter bekommt eine **Herkunft** (z. B. deutsch, ostdeutsch, Deutsch-Türke, Deutsch-Italiener, jugoslawisch, niederländisch, skandinavisch, polnisch, westafrikanisch, südamerikanisch). Welche Herkünfte wie oft vorkommen, ändert sich mit den Jahrzehnten – 1975 sind über 90 % der Neuen Deutsche, heute rund die Hälfte. Ostdeutsche Spieler kommen erst nach der Wiedervereinigung in größerer Zahl dazu.
 
@@ -592,6 +592,13 @@ Jeder Spieler hat eine **verdeckte Ethnie**, die nur sein Aussehen bestimmt und 
 Der **Name passt zum Aussehen**: Der Nachname stammt aus der Herkunft der Familie, der Vorname bei älteren Jahrgängen meist auch, bei jüngeren immer öfter aus dem Land, in dem der Spieler aufgewachsen ist. Die Nationalität bleibt die des Landes. In manchen Ländern sieht man die Herkunft am Namen nicht – ein afro-brasilianischer Spieler heißt wie jeder Brasilianer.
 
 Bei älteren Spielständen bleiben alle Namen, wie sie sind; einmalig wird nur das Aussehen eines Spielers angepasst, wenn sein Nachname eindeutig zu einer anderen Herkunft gehört.
+
+## Spitznamen
+Viele **Brasilianer** spielen nicht unter ihrem bürgerlichen Namen, sondern unter einem **Spitznamen** – oft eine Verkleinerung des Vornamens (Fabinho aus Fábio), eine Vergrößerung (Rodrigão), eine Kurzform, der Vorname mit der Herkunftsregion (Paulo Baiano) oder einfach der Vorname. Das Spiel vergibt solche Spitznamen an neu erzeugte Spieler aus **Brasilien** (in den 1970ern etwa drei von fünf, heute etwa zwei von fünf), **Portugal** (etwa jeder Achte) und **Spanien** (selten, heute etwas häufiger). Alle Spitznamen sind erfunden.
+
+Der Spitzname **ersetzt den Namen** überall: in Tabellen, Aufstellung, Liveticker, Presse und Nachrichten. Das **Spielerprofil** zeigt neben dem Spitznamen den **bürgerlichen Namen**; die Suche findet den Spieler unter beiden. Söhne von Vereinslegenden tragen den Familiennamen, nicht den Spitznamen des Vaters. Spieler älterer Spielstände behalten ihren Namen.
+
+Im **Datensatz-Editor** hat jeder Starspieler und Kaderspieler das Feld **Spitzname** (Karteikarte › Person, in der Datei \`nickname\`): leer = Vor- und Nachname.
 
 ## Gesichter
 Jedes Gesicht wird fest aus der Spieler-ID bestimmt: derselbe Spieler sieht immer gleich aus. Liegt ein **Porträtfoto** passend zur Herkunftsgruppe und zum Jahrzehnt seiner aktiven Zeit vor, zeigt das Spiel das Foto (mit Trikot in Vereinsfarben, wo eine Trikotmaske vorliegt) und lässt den Spieler über die Altersstufen 18/25/32/38 altern. Sonst erscheint das gezeichnete Gesicht – der Hautton passt dabei zur Herkunft. Trainer, Berater und Manager nutzen eigene Porträts der jeweiligen Zeit.
@@ -3756,10 +3763,10 @@ Im Alter: Hat ein Führungsspieler **10 % seiner höchsten jemals erreichten St�
 Der Hauptmenüpunkt heißt **Aufstellung** (früher Spieltag) mit Aufstellung, Taktik, **Gegner** und Spielplan. Die Seite Gegner zeigt immer das nächste eigene Pflichtspiel – Liga, Landespokal, Europapokal oder Gipfelpokal, je nachdem, was zuerst kommt.
 
 ## Aufbau
-Oben steht die Leiste **Nächstes Spiel** mit Paarung, Datum und Wettbewerb. Darunter drei Boxen:
-- **Nächstes Spiel:** beide Wappen, Datum, Stadion, Heim- oder Auswärtsspiel und der **direkte Vergleich** aus allen gespeicherten Pflichtspielen – als Balken Siege (grün), Remis (grau), Niederlagen (rot) und die letzten vier Duelle.
-- **Gegner-Analyse:** Tabellenplatz, Stärke und Tore des Gegners, dazu ein **Netzdiagramm der Mannschaftsteile** (Ø der Besten je Teil: Torwart 1, Abwehr 4, Mittelfeld 4, Angriff 2) – deine Elf in deiner Vereinsfarbe, der Gegner dunkelblau. Unten die drei gefährlichsten Spieler mit Trikot, Position, Stärke und dem Hinweis, wenn einer verletzt oder gesperrt ist.
-- **So spielt der Gegner:** Trainer, Ausrichtung, Grundordnung mit der voraussichtlichen Elf auf dem Feld (Rückennummern) sowie Tempo, Pressing und Abwehrlinie.
+Oben zeigt ein **Stadionbild** die Paarung mit beiden Wappen, Datum, Stadion und Heim- oder Auswärtsspiel. Rechts stehen Tabellenplatz (aus der Liga des Gegners, auch im Ausland), Ø Stärke der Elf, Tore, der **direkte Vergleich** aus deiner Sicht und die Form der letzten fünf Spiele. Darunter drei Boxen:
+- **Kräftevergleich:** die Mannschaftsteile (Ø der Besten je Teil: Torwart 1, Abwehr 4, Mittelfeld 4, Angriff 2) als Balken – deine Elf grau links, der Gegner dunkelblau rechts, in der Mitte der Abstand. Darunter die letzten vier Duelle.
+- **Grundordnung:** die voraussichtliche Elf des Gegners auf einem liegenden Feld – gleiche Farben und Punkte wie deine eigene Taktik, die gefährlichsten Spieler mit Ring. Darunter Ausrichtung, Tempo, Pressing und Abwehrlinie als Kästchen.
+- **Gefährlichste Spieler:** die drei stärksten Feldspieler mit Gesicht, Position, Stärke und Saisonwerten, darunter alle Ausfälle (verletzt, gesperrt, auf Länderspielreise).
 
 Gegen Vereine ohne vollen Kader (Amateure im Pokal, Auslandsvereine) gibt es nur die geschätzte Stärke.`,
   },

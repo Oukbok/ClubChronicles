@@ -47,7 +47,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - Aufstellung, Taktik & Spieltag: Formationen, Spielplan, Gegner, Aufstellung/Taktik, Einzelanweisungen → `docs/systems/matchday.md`
 - Mehrspieler (Hot Seat spielbar über Startmenü › Multiplayer, `game/hotseat.ts`; später Steam): „ist Mensch“ nur über `isHumanClub` (`game/humanData.ts`), Stand und Regeln → `docs/systems/multiplayer.md`
 - Mitarbeiter: Mitarbeiter wie Spieler, Stäbe aller Vereine, Welt-Cheftrainer, Abwerben, Aufgaben an den Stab übertragen (`game/delegation.ts`, Test `npm run test:delegation`) → `docs/systems/staff.md`
-- Namen & Gesichter: Herkünfte, Namen je Jahrgang, Ethnie, Gesichtsbilder → `docs/systems/names.md`
+- Namen & Gesichter: Herkünfte, Namen je Jahrgang, Ethnie, Gesichtsbilder, Spitznamen (Brasilien/Portugal/Spanien, `engine/nickname.ts`, Datensatz-Feld `nickname`, `Player.birthName`) → `docs/systems/names.md`
 - Starspieler & Weltspitze: Starspieler, Maßstab Weltspitze, echte Kader ab 2022 (Kaderspieler `data/legends/squads/`, Stärke je Saison, Test `npm run test:squads`), echte Kader der Top-100-Vereine 1975–2021 (`realClubs.ts`, `hist*.ts`, `game/realSquads.ts`, Test `npm run test:realsquads`) → `docs/systems/stars.md`
 - `src/types/index.ts` – alle zentralen Typen (`Club`, `Player`, `ClubFinances` …). Groß: gezielt per grep lesen.
 - `src/styles/NN-bereich.css` – CSS nach Bereichen; Reihenfolge = Kaskade (`styles/index.ts`). Design-Tokens in `00-base.css` (`:root`).
@@ -106,7 +106,7 @@ Künftige Spielerlisten nach `views/transfers/MarketTable.tsx` (Bausteine `compo
 - Klickgeräusch: `ui/clickSound.ts` (globaler pointerdown-Hörer auf Klickbares, Web Audio, Datei `images/sound/click.wav`; Einstellung `soundEnabled` + `clickVolume`, Regler mit Probeklick in `SettingsScreen.tsx`; `installClickSound()` in App.tsx).
 - Kontostand in der Kopfleiste (Wunsch Pascal): feste Breite `.hd-balance-val` (18-header.css) bis „-999.999.999 Lire“, ab 1 Mrd. in der Heimatwährung „… Mrd.“ über `fmtBalance` (ui/format.ts).
 - Weiter-Knopf `shell/HeaderBar.tsx`: offene Entscheidung sperrt „Weiter“. Details → `docs/systems/workflow.md`.
-- Vor dem Commit: `npm run check` (0 Fehler) und `npm run build`; bei UI-Änderungen zusätzlich `npm run test:ui`, bei neuen/geänderten Fenstern `npm run test:popups`.
+- Vor dem Commit: `npm run check` (0 Fehler) und `npm run build`; bei UI-Änderungen zusätzlich `npm run test:ui`, bei neuen/geänderten Fenstern `npm run test:popups`. Push-Hook `.githooks/pre-push` (aktiv nach `npm ci`) bricht den Push bei Konfliktmarken oder Typfehlern ab.
 - **Spielstandformat ändern** (Pflicht): neue Felder nur optional, jede Umstellung als idempotente `migrate…` in `game/loadMigrations.ts`; danach `npm run test:savecompat` + `npm run test:season`. Details → `docs/systems/workflow.md`.
 - **Fenster haben feste Größe** (kein `height: auto`, Inhalt scrollt intern); prüfen mit `npm run test:popups`. Details → `docs/systems/workflow.md`.
 - **Fensterkette** (`shell/usePopupQueue.ts`): immer nur ein Pausen-Fenster; Durchgang `npm run test:walk`. Details → `docs/systems/workflow.md`.

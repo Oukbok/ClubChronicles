@@ -33,6 +33,7 @@ import { nameAndFace } from '../data/ethnicity';
 import { ageOn, legendStrengthAt } from './legendFactory';
 import { isHumanClub } from './humanData';
 import { personOf } from './person';
+import { joinName, legendShownName } from '../engine/nickname';
 
 const MONTHS = ['10', '11', '03', '04', '09'];
 
@@ -73,7 +74,7 @@ function eastCands(g: Game, year: number): Cand[] {
     const age = year - w[W.born];
     if (!c || c.country === 'DDR' || w[W.youth] || w[W.ov] < 74 || age < 19 || age > 30 || g.simClubs?.[c.id]) continue;
     if (EAST_OPEN[c.country] == null || year >= EAST_OPEN[c.country]) continue;
-    out.push({ id: w[W.id], ov: w[W.ov], name: `${w[W.first]} ${w[W.last]}`, land: c.country, club: c.name, kind: 'world', w: FLIGHT_WEIGHT[c.country] ?? 1 });
+    out.push({ id: w[W.id], ov: w[W.ov], name: `${w[W.first]} ${w[W.last]}`.trim(), land: c.country, club: c.name, kind: 'world', w: FLIGHT_WEIGHT[c.country] ?? 1 });
   }
   return out;
 }
@@ -93,7 +94,7 @@ function ddrCands(g: Game, year: number): Cand[] {
   for (const w of g.worldPool!.p) {
     const c = clubs.get(w[W.club]);
     const age = year - w[W.born];
-    if (c?.country === 'DDR' && !w[W.youth] && w[W.ov] >= 74 && age >= 19 && age <= 30) out.push({ id: w[W.id], ov: w[W.ov], name: `${w[W.first]} ${w[W.last]}`, land: 'DDR', club: c.name, kind: 'world', w: 1 });
+    if (c?.country === 'DDR' && !w[W.youth] && w[W.ov] >= 74 && age >= 19 && age <= 30) out.push({ id: w[W.id], ov: w[W.ov], name: `${w[W.first]} ${w[W.last]}`.trim(), land: 'DDR', club: c.name, kind: 'world', w: 1 });
   }
   if (out.length || homeCountryKey(g) !== 'Deutschland') return out;
   // BRD-Start: die DDR läuft ohne Kader. Noch unsichtbare DDR-Starspieler (selten – sie wurden besonders
@@ -104,7 +105,7 @@ function ddrCands(g: Game, year: number): Cand[] {
     if (!def || def.country !== 'DDR') continue;
     const age = ageOn(def.birth, date);
     if (age < 19 || age > 30 || legendStrengthAt(def, age, 0.5) < 74) continue;
-    out.push({ id: key, ov: legendStrengthAt(def, age, 0.5), name: `${def.firstName} ${def.lastName}`, land: 'DDR', club: ddrClubName(g, key), kind: 'star', w: FLIGHT.ddrStar });
+    out.push({ id: key, ov: legendStrengthAt(def, age, 0.5), name: joinName(legendShownName(def).first, legendShownName(def).last), land: 'DDR', club: ddrClubName(g, key), kind: 'star', w: FLIGHT.ddrStar });
   }
   out.push({ id: '', ov: 0, name: '', land: 'DDR', club: '', kind: 'anon', w: 1 });
   return out;
@@ -150,7 +151,7 @@ function flee(g: Game, f: Cand, year: number, today: string, r: () => number): v
     toName = to.name; toLand = to.land;
     if (f.kind === 'anon') {
       const w = anonDefector(g, to.id, ov, year, r);
-      name = `${w[W.first]} ${w[W.last]}`; club = ddrClubName(g, w[W.id]); relatedId = w[W.id];
+      name = `${w[W.first]} ${w[W.last]}`.trim(); club = ddrClubName(g, w[W.id]); relatedId = w[W.id];
     } else if (f.kind === 'full') {
       const p = g.players[f.id];
       sellAbroad(g, p, g.clubs[p.clubId], to.name, 0, today, to.id);

@@ -3,6 +3,7 @@
 // Tabellenführer und Ligaruf ± Vorsaison (Wunsch Pascal: verständlich statt bloßer Zeilen);
 // ein Klick öffnet die Liga unter Wettbewerbe › Liga. Daten game/competitionCountry.ts.
 // =============================================================================
+import { t, tr } from '../../i18n';
 import { useMemo } from 'react';
 import { leagueName } from '../../data/leagueNames';
 import { CountryFlag } from '../../components/competition/CountryFlag';
@@ -26,7 +27,7 @@ export function WorldLeaguesPage({ g, onGoto }: { g: Game; onGoto?: (screen: 'ta
             <span className="lsv-league">Liga</span>
             <span className="lsv-md" title="Gespielte von allen Spieltagen der höchsten Liga">Spieltag</span>
             <span className="lsv-lead">Tabellenführer</span>
-            {withRep && <span className="lsv-rep" title={`Ligaruf 0–100 (Ligen ${leagueRepLabel(g.leagueRepMode).toLowerCase()}) und Veränderung zur Vorsaison`}>Ligaruf ±</span>}
+            {withRep && <span className="lsv-rep" title={t('Ligaruf 0–100 (Ligen {0}) und Veränderung zur Vorsaison', tr(leagueRepLabel(g.leagueRepMode)).toLowerCase())}>Ligaruf ±</span>}
           </div>
           <div className="lsv-list">
             {rows.map((r) => (

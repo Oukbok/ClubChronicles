@@ -1300,5 +1300,10 @@
 "Kombination anlegen und verwenden": "Create and use combination",
 "Kombinieren …": "Combine …",
 "Bereiche mehrerer Datensätze zu einem neuen Datensatz zusammenstellen": "Put together areas of several datasets into a new dataset",
-"Kombiniert aus: {0}": "Combined from: {0}"
+"Kombiniert aus: {0}": "Combined from: {0}",
+"Spitzname": "Nickname",
+"keiner": "none",
+"ersetzt im Spiel Vor- und Nachname (Listen, Ticker, Presse); das Profil zeigt beide. Nur erfundene Spitznamen": "replaces first name and surname in the game (lists, ticker, press); the profile shows both. Invented nicknames only",
+"{0}: Spitzname muss ein Text sein.": "{0}: nickname must be text.",
+"{0}: Spitzname „{1}“ ist sehr lang (höchstens 24 Zeichen passen in Listen).": "{0}: nickname “{1}” is very long (lists fit at most 24 characters)."
 }
