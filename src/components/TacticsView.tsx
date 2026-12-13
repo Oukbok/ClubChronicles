@@ -104,7 +104,7 @@ export default function TacticsView({ g, onChange }: { g: Game; onChange: () => 
     const pm = [];
     for (const s of defSpots(t, year, formation.slots)) { const p = g.players[map[s.id] ?? '']; if (p && s.position !== 'TW') pm.push({ x: s.x, y: s.y, q: pressQuality(p) }); }
     const pr = pressOf(t, year, pm);
-    return { cover, demand, press: pr.win ? pressGrid(pr, 34, 52) : null, rings: xi.filter((s) => s.pos !== 'TW').map((s) => ({ x: s.x, y: s.y })) };
+    return { cover, demand, press: pr.win ? pressGrid(pr, 34, 52) : null };
   }, [phase, tJson, spots]); // eslint-disable-line react-hooks/exhaustive-deps
   const hoverCard = useDelayedPlayerCard(false);
   const hoverDot = (id: string) => hoverCard.bind(g.players[map[id] ?? '']);
