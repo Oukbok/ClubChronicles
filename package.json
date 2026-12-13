@@ -99,6 +99,7 @@
     "test:roles": "node scripts/run-ts.mjs tests/roles-test.ts",
     "test:staff": "node scripts/run-ts.mjs tests/staff-test.ts",
     "test:delegation": "node scripts/run-ts.mjs tests/delegation-test.ts",
+    "test:trainingareas": "node scripts/run-ts.mjs tests/training-areas-test.ts",
     "test:guide": "node scripts/run-ts.mjs tests/coach-guide-test.ts",
     "test:mgrskills": "node scripts/run-ts.mjs tests/manager-skills-test.ts",
     "test:camp": "node scripts/run-ts.mjs tests/camp-test.ts",
