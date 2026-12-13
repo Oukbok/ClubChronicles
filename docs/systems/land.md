@@ -46,6 +46,17 @@ Test: `npm run test:land` (`tests/land-test.ts`).
 - Offen: Kräne der Stadionbaustellen drehen, Schalter in den Einstellungen, Training nach Trainingsplan.
 - Test: `node tests/stadium3d-shots.mjs test-output/stadium3d anim` (zwei Zeitpunkte müssen sich unterscheiden).
 
+## Platzmaße (Wunsch Pascal 13.12.2026)
+
+- Trainingsplätze haben Stadionmaß (`PITCH_X` × `PITCH_Y` = 105 × 68 m aus `layout.ts`), lange Seite in die Tiefe (`campus.ts` `fullPitch`, gedrehter Rahmen `turned`); Strafraum 16,5 × 40,32 m. Je 72 m Breite ein Platz, also zwei Parzellen. Ausnahme: Jugend auf einer Parzelle = Kleinfeld 55 × 35 m.
+- Dafür sind beide Grundstücksreihen 116 m tief (`ROW_DEPTH` in `landMap.ts`; vorher 60 und 70 m). Straßen, Bäume und Verkehr rechnen mit `ROW_DEPTH`.
+
+## Etappe 4 (sichtbarer Teil): Verkehr
+
+- `stadium3d/transit.ts` `buildTransit`: Hauptstraße und Bahndamm südlich der zweiten Grundstücksreihe (nur mit Nachbarschaft, aus `surroundings.ts`). Stufe des Moduls `transit`: 1 Haltebucht und Busse, 2 Straßenbahn mit Oberleitung und Haltestelle, 3 zweite Bahn, 4 Stadion-Bahnhof am Damm, an dem der Regionalzug hält. Fahrzeuge sind Darsteller (`bus`, `tram`, `train`, `Actor.lift` für den Damm).
+- Keine neue Regel, kein Spielstandfeld. Offen: eigene Stufe U-Bahn (Frage an Pascal im Plan), Bahnhof als kaufbares Grundstück.
+- Test: `node tests/stadium3d-shots.mjs test-output/stadium3d transit`.
+
 ## Folgende Etappen
 
 3b Umfeld-Module (Parkplätze, Museum, Hotel …) auf die Grundstücke · 4 Verkehr (Bus, Straßenbahn, U-Bahn, Regionalbahnhof) · 5 Animationen · 6 Menü zusammenlegen, alte Ansicht entfernen.

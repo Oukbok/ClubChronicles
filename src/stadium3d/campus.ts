@@ -3,10 +3,13 @@
 // Etappe 3): Trainingszentrum, Jugendakademie, Nachwuchsleistungszentrum,
 // Leistungszentrum, Medizin und Reha stehen auf eigenen Grundstücken und
 // wachsen mit ihrer Stufe (1–5): mehr und bessere Plätze, Zäune, Flutlicht,
-// größere Häuser, Halle. Die Breite folgt den belegten Parzellen.
+// größere Häuser, Halle. Die Breite folgt den belegten Parzellen. Trainingsplätze
+// haben Stadionmaß (105 × 68 m, Wunsch Pascal 13.12.2026) und liegen mit der
+// langen Seite in die Tiefe des Grundstücks; zwei Parzellen fassen einen Platz.
 // Ohne DOM, fest je Standort.
 // =============================================================================
 import { Acc, V } from './acc';
+import { PITCH_X, PITCH_Y } from './layout';
 import type { Frame } from './layout';
 import type { Mat } from './palette';
 import { hash, tree } from './plants';
@@ -25,7 +28,7 @@ function pitch(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: numbe
   acc.box('mark', f, u0, u1, v0, v0 + t, z0, z1); acc.box('mark', f, u0, u1, v1 - t, v1, z0, z1);
   acc.box('mark', f, u0, u0 + t, v0, v1, z0, z1); acc.box('mark', f, u1 - t, u1, v0, v1, z0, z1); acc.box('mark', f, um - t / 2, um + t / 2, v0, v1, z0, z1);
   for (const [a, s] of [[u0, 1], [u1, -1]] as [number, number][]) {
-    const b = a + s * Math.min(14, (u1 - u0) * 0.16), w = Math.min(17, (v1 - v0) * 0.33);
+    const b = a + s * (u1 - u0) * (16.5 / 105), w = (v1 - v0) * (20.16 / 68); // Strafraum 16,5 × 40,32 m
     acc.box('mark', f, Math.min(a, b), Math.max(a, b), vm - w, vm - w + t, z0, z1); acc.box('mark', f, Math.min(a, b), Math.max(a, b), vm + w - t, vm + w, z0, z1);
     acc.box('mark', f, b - t / 2, b + t / 2, vm - w, vm + w, z0, z1);
     // Tor
@@ -41,6 +44,14 @@ function drill(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: numbe
     const k = seed + i * 7.3;
     acc.actors.push({ kind: 'person', a: pt(k), b: pt(k + 3.1), speed: (2.2 + hash(k + 1) * 2.6) * scale, phase: hash(k + 2), tint: i % 2 ? 'awning' : 'adYellow', scale, pause: 0.03 + hash(k + 4) * 0.1 });
   }
+  // Übungsaufbau auf dem Platz, auf dem trainiert wird (Wunsch Pascal 13.12.2026): Hütchen-Reihe und -Viereck,
+  // Slalomstangen, zwei kleine Tore, Ballnetz am Rand
+  const L = u1 - u0, B = v1 - v0, cone = (u: number, v: number, m: Mat = 'adYellow') => acc.box(m, f, u - 0.14, u + 0.14, v - 0.14, v + 0.14, 0.11, 0.42);
+  for (let i = 0; i < 8; i++) cone(u0 + L * 0.12 + i * 2, v0 + B * 0.2, i % 2 ? 'adRed' : 'adYellow');
+  for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0], [0.5, 1], [0, 0.5], [1, 0.5]]) cone(u0 + L * 0.58 + a * Math.min(20, L * 0.2), v0 + B * 0.55 + b * Math.min(15, B * 0.25));
+  for (let i = 0; i < 6; i++) { const u = u0 + L * 0.2 + i * 1.8, v = v0 + B * 0.72 + (i % 2 ? 0.5 : -0.5); acc.box('adRed', f, u - 0.03, u + 0.03, v - 0.03, v + 0.03, 0.11, 1.7); }
+  for (const u of [u0 + L * 0.58 - 2, u0 + L * 0.58 + Math.min(20, L * 0.2) + 2]) { const v = v0 + B * 0.55 + Math.min(15, B * 0.25) / 2; for (const o of [-1, 1]) acc.box('goal', f, u - 0.04, u + 0.04, v + o - 0.04, v + o + 0.04, 0.11, 1.1); acc.box('goal', f, u - 0.04, u + 0.04, v - 1, v + 1, 1.04, 1.12); }
+  acc.box('siteNet', f, (u0 + u1) / 2 + 8, (u0 + u1) / 2 + 9, v0 - 2.2, v0 - 1.2, 0, 0.5);
   acc.actors.push({ kind: 'person', a: world(f, (u0 + u1) / 2 - 6, v0 - 1.5), b: world(f, (u0 + u1) / 2 + 6, v0 - 1.5), speed: 0.8, phase: hash(seed), tint: 'dark', pause: 0.3 });
 }
 function mast(acc: Acc, f: Frame, u: number, v: number, h: number) {
@@ -67,49 +78,92 @@ function hall(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number
   acc.box('awning', f, um - 2.2, um + 2.2, v0 - 1.8, v0, 2.9, 3.05);
 }
 
-/** Trainingszentrum: Plätze nach Breite und Stufe, Kabinenhaus, ab Stufe 3 Zaun und Flutlicht, ab 4 Tribüne, ab 5 Halle. */
-function training(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number) {
-  const W = u1 - u0, bw = Math.min(W * 0.3, 10 + lv * 4.5), room = W - bw - 10;
-  const n = Math.max(1, Math.min(lv >= 3 ? 3 : lv, Math.floor(room / 62) || 1)), pl = Math.min(96, (room - 6 * n) / n), pw = Math.min(d - 14, 54);
-  for (let i = 0; i < n; i++) {
-    const a = u0 + 5 + i * (pl + 6), v0 = 8;
-    pitch(acc, f, a, a + pl, v0, v0 + pw, lv >= 2, lv >= 5 && i === n - 1 && n > 1);
-    if (i === 0) drill(acc, f, a, a + pl, v0, v0 + pw, 12 + lv * 2, u0 * 1.7 + f.x * 0.01 + f.y * 0.013);
-    if (lv >= 3) { ballFence(acc, f, a - 1.5, a + pl + 1.5, v0 + pw + 2, 5); for (const u of [a + pl * 0.2, a + pl * 0.8]) { mast(acc, f, u, v0 - 2.5, 14 + lv); mast(acc, f, u, v0 + pw + 3.5, 14 + lv); } }
-    if (lv >= 4 && i === 0) { // kleine Tribüne an der Längsseite
-      for (let s = 0; s < 4; s++) acc.box('concrete', f, a + pl * 0.3, a + pl * 0.7, v0 - 3 - s * 0.8, v0 - 2.2 - s * 0.8, 0, 0.4 + s * 0.4);
-      acc.box('roof', f, a + pl * 0.3 - 0.5, a + pl * 0.7 + 0.5, v0 - 6.2, v0 - 2, 4.2, 4.4);
-      for (const u of [a + pl * 0.3, a + pl * 0.5, a + pl * 0.7]) acc.box('steel', f, u - 0.08, u + 0.08, v0 - 6, v0 - 5.84, 0, 4.2);
-    }
-  }
-  // Kabinenhaus am rechten Rand, mit Stufe größer; Stellplätze
-  const b0 = u1 - bw - 2;
-  hall(acc, f, b0, u1 - 3, 10, 10 + 9 + lv * 1.5, lv >= 4 ? 2 : 1, lv >= 3 ? 'plaster' : 'house', lv >= 5);
-  acc.box('asphalt', f, b0, u1 - 3, 2, 8, 0.05, 0.08);
-  for (let u = b0 + 1.6, i = 0; u < u1 - 4.5 && i < 2 + lv * 2; u += 2.6, i++) carAt(acc, f, u, 5, u * 3.3, false);
-  if (lv >= 5) { // Trainingshalle mit Tonnendach (als flache Stufen)
-    const h0 = 10 + 9 + lv * 1.5 + 5, h1 = Math.min(d - 3, h0 + 22);
-    acc.box('clad', f, b0, u1 - 3, h0, h1, 0, 7);
-    for (let s = 0; s < 4; s++) acc.box('membrane', f, b0 + s * 1.4, u1 - 3 - s * 1.4, h0 - 0.2, h1 + 0.2, 7 + s * 0.9, 7.9 + s * 0.9);
-  }
-  if (lv === 1) for (let i = 0; i < 3; i++) { const [x, y] = world(f, u0 + 3 + i * (W / 3), d - 3); tree(acc, x, y, 0.7); }
+/**
+ * Rahmen eines Platzes, der mit der langen Seite in die Tiefe des Grundstücks liegt: u' läuft von der Straße weg
+ * (0 bis Länge), v' quer (Mitte bei `uc`; die Straßen-rechte Seite ist −v').
+ */
+const turned = (f: Frame, uc: number, v0: number): Frame => { const [x, y] = world(f, uc, v0); return { x, y, nx: f.ny, ny: -f.nx }; };
+/** Platz in Stadionmaß (105 × 68 m, layout.ts), lange Seite in die Tiefe; `pitches()` verteilt so viele, wie in die Breite passen. */
+const LANE = PITCH_Y + 4;
+function fullPitch(acc: Acc, f: Frame, uc: number, d: number, good: boolean, art: boolean): Frame {
+  const t = turned(f, uc, Math.max(7, d - PITCH_X - 2));
+  pitch(acc, t, 0, PITCH_X, -PITCH_Y / 2, PITCH_Y / 2, good, art);
+  return t;
 }
 
-/** Jugendakademie und Nachwuchsleistungszentrum: kleinere Plätze, Schulhaus, ab Stufe 3 Internat. */
-function youth(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number, modern: boolean) {
-  const W = u1 - u0, bw = Math.min(W * 0.36, 12 + lv * 3), room = W - bw - 8;
-  const n = Math.max(1, Math.min(2, Math.floor(room / 44) || 1)), pl = Math.min(64, (room - 5 * n) / n), pw = Math.min(d - 16, 40);
+/**
+ * Trainingszentrum: Plätze in Stadionmaß (je zwei Parzellen einer), Kabinenhaus daneben oder als flacher Bau an der
+ * Straße, ab Stufe 3 Ballfangzäune und Flutlicht, ab 4 Tribüne, ab 5 Kunstrasen und Trainingshalle.
+ */
+function training(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number) {
+  const W = u1 - u0;
+  let n = Math.max(1, Math.floor((W + 1) / LANE));
+  if (lv >= 4 && n >= 3) n--; // Platz für Funktionsgebäude und Halle
+  const S = Math.max(0, W - n * LANE), side = S >= 14, hx = PITCH_Y / 2;
   for (let i = 0; i < n; i++) {
-    const a = u0 + 4 + i * (pl + 5);
-    pitch(acc, f, a, a + pl, 9, 9 + pw, lv >= 2, modern && i === 0);
-    if (i === 0) drill(acc, f, a, a + pl, 9, 9 + pw, 9 + lv, u0 * 2.3 + f.x * 0.017 + f.y * 0.011 + (modern ? 50 : 0), modern ? 0.9 : 0.78);
-    if (lv >= 3) ballFence(acc, f, a - 1, a + pl + 1, 9 + pw + 1.5, 4);
-    if (lv >= 4 || modern) for (const u of [a + pl * 0.25, a + pl * 0.75]) mast(acc, f, u, 6.8, 12);
+    const t = fullPitch(acc, f, u1 - S - LANE / 2 - i * LANE, d, lv >= 2, lv >= 5 && i === n - 1 && n > 1);
+    if (i === 0) drill(acc, t, 0, PITCH_X, -hx, hx, 12 + lv * 2, u0 * 1.7 + f.x * 0.01 + f.y * 0.013);
+    if (lv >= 3) {
+      for (const u of [-1.6, PITCH_X + 1.6]) ballFence(acc, turned(t, u, 0), -hx + 6, hx - 6, 0, 5); // hinter beiden Toren
+      for (const u of [PITCH_X * 0.2, PITCH_X * 0.8]) for (const v of [-hx - 1.6, hx + 1.6]) mast(acc, t, u, v, 14 + lv);
+    }
+    if (lv >= 4 && i === 0 && side) { // kleine Tribüne an der Längsseite zum Funktionsgebäude
+      for (let r = 0; r < 4; r++) acc.box('concrete', t, PITCH_X * 0.3, PITCH_X * 0.7, -hx - 3 - r * 0.8, -hx - 2.2 - r * 0.8, 0, 0.4 + r * 0.4);
+      acc.box('roof', t, PITCH_X * 0.3 - 0.5, PITCH_X * 0.7 + 0.5, -hx - 6.2, -hx - 2, 4.2, 4.4);
+      for (const u of [PITCH_X * 0.3, PITCH_X * 0.5, PITCH_X * 0.7]) acc.box('steel', t, u - 0.08, u + 0.08, -hx - 6, -hx - 5.84, 0, 4.2);
+    }
   }
-  const b0 = u1 - bw - 1;
-  hall(acc, f, b0, u1 - 2.5, 9, 9 + 10 + lv, lv >= 3 ? 2 : 1, modern ? 'clad' : 'brick', modern);
-  if (lv >= 3) hall(acc, f, b0, u1 - 2.5, 9 + 10 + lv + 5, Math.min(d - 3, 9 + 10 + lv + 5 + 11), lv >= 5 ? 3 : 2, modern ? 'plaster' : 'house');
-  for (let u = b0 + 1; u < u1 - 4; u += 1.2) acc.box('steel', f, u, u + 0.08, 4.5, 6.3, 0, 1); // Fahrradständer
+  if (side) { // Funktionsgebäude neben den Plätzen, Stellplätze davor, ab Stufe 5 die Trainingshalle dahinter
+    const b0 = u1 - S + (S >= 22 ? 9 : 2), e = 10 + 9 + lv * 1.5;
+    hall(acc, f, b0, u1 - 3, 10, e, lv >= 4 ? 2 : 1, lv >= 3 ? 'plaster' : 'house', lv >= 5);
+    acc.box('asphalt', f, b0, u1 - 3, 2, 8, 0.05, 0.08);
+    for (let u = b0 + 1.6, i = 0; u < u1 - 4.5 && i < 2 + lv * 2; u += 2.6, i++) carAt(acc, f, u, 5, u * 3.3, false);
+    if (lv >= 5) {
+      const h0 = e + 6, h1 = Math.min(d - 4, h0 + (S >= 50 ? 62 : 24));
+      acc.box('clad', f, b0, u1 - 3, h0, h1, 0, 7);
+      for (let r = 0; r < 4; r++) acc.box('membrane', f, b0 + r * 1.4, u1 - 3 - r * 1.4, h0 - 0.2, h1 + 0.2, 7 + r * 0.9, 7.9 + r * 0.9);
+    }
+  } else { // kein Raum neben dem Platz: flaches Kabinenhaus an der Straße
+    const um = (u0 + u1) / 2, hw = Math.min(W / 2 - 6, 12 + lv * 3);
+    hall(acc, f, um - hw, um + hw, 1.2, 5.6, 1, lv >= 3 ? 'plaster' : 'house');
+    for (let i = 0; i < 2 + lv; i++) carAt(acc, f, um + hw + 2.5 + i * 2.6, 3.4, i * 3.3 + u0, false);
+  }
+}
+
+/**
+ * Jugendakademie und Nachwuchsleistungszentrum: ab zwei Parzellen Plätze in Stadionmaß, auf einer einzelnen Parzelle
+ * ein Kleinfeld (55 × 35 m) hinter dem Schulhaus; ab Stufe 3 Internat.
+ */
+function youth(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number, modern: boolean) {
+  const W = u1 - u0, seed = u0 * 2.3 + f.x * 0.017 + f.y * 0.011 + (modern ? 50 : 0), sc = modern ? 0.9 : 0.78;
+  const wall = modern ? 'clad' : 'brick', wall2 = modern ? 'plaster' : 'house';
+  if (W < LANE - 1) { // eine Parzelle: Schulhaus vorn, Kleinfeld dahinter
+    const um = (u0 + u1) / 2, hw = Math.min(17.5, W / 2 - 1), t = turned(f, um, d - 58);
+    pitch(acc, t, 0, 55, -hw, hw, lv >= 2, modern);
+    drill(acc, t, 0, 55, -hw, hw, 8 + lv, seed, sc);
+    hall(acc, f, u0 + 4, u1 - 4, 9, 9 + 10 + lv, lv >= 3 ? 2 : 1, wall, modern);
+    if (lv >= 3) hall(acc, f, u0 + 4, u1 - 4, 9 + 10 + lv + 5, Math.min(d - 62, 9 + 10 + lv + 5 + 11), lv >= 5 ? 3 : 2, wall2);
+    for (let u = u0 + 5; u < u1 - 6; u += 1.2) acc.box('steel', f, u, u + 0.08, 4.5, 6.3, 0, 1); // Fahrradständer
+    return;
+  }
+  let n = Math.max(1, Math.min(2, Math.floor((W + 1) / LANE)));
+  const S = Math.max(0, W - n * LANE), side = S >= 14, hx = PITCH_Y / 2;
+  for (let i = 0; i < n; i++) {
+    const t = fullPitch(acc, f, u1 - S - LANE / 2 - i * LANE, d, lv >= 2, modern && i === 0);
+    if (i === 0) drill(acc, t, 0, PITCH_X, -hx, hx, 9 + lv, seed, sc);
+    if (lv >= 3) for (const u of [-1.6, PITCH_X + 1.6]) ballFence(acc, turned(t, u, 0), -hx + 8, hx - 8, 0, 4);
+    if (lv >= 4 || modern) for (const u of [PITCH_X * 0.25, PITCH_X * 0.75]) mast(acc, t, u, hx + 1.6, 12);
+  }
+  if (side) {
+    const b0 = u1 - S + 3;
+    hall(acc, f, b0, u1 - 2.5, 9, 9 + 10 + lv, lv >= 3 ? 2 : 1, wall, modern);
+    if (lv >= 3) hall(acc, f, b0, u1 - 2.5, 9 + 10 + lv + 5, 9 + 10 + lv + 5 + 16, lv >= 5 ? 3 : 2, wall2);
+    for (let u = b0 + 1; u < u1 - 4; u += 1.2) acc.box('steel', f, u, u + 0.08, 4.5, 6.3, 0, 1);
+  } else { // Schulhaus als flacher Bau an der Straße
+    const um = (u0 + u1) / 2, hw = Math.min(W / 2 - 6, 14 + lv * 2);
+    hall(acc, f, um - hw, um + hw, 1.2, 5.6, 1, wall, modern);
+    for (let u = um + hw + 2; u < um + hw + 8; u += 1.2) acc.box('steel', f, u, u + 0.08, 2.2, 4, 0, 1);
+  }
 }
 
 /** Leistungszentrum: Glashaus mit Laufbahn und Sprintstrecke. */

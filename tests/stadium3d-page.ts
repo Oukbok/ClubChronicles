@@ -120,7 +120,7 @@ w.showPlots = (location: 'innenstadt' | 'stadtteil' | 'stadtrand', own: boolean,
   return Number(cv.dataset.frames);
 };
 // Einrichtungen auf dem Gelände in einer Ausbaustufe (1–5)
-w.showCampus = (lv: number, az = 1.57, el = 0.5, zoom = 1.5, px = -330, pz = 0) => {
+w.showCampus = (lv: number, az = 1.57, el = 0.75, zoom = 2.6, px = -370, pz = 0) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
   viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
   viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz;
@@ -133,6 +133,19 @@ w.showCampus = (lv: number, az = 1.57, el = 0.5, zoom = 1.5, px = -330, pz = 0) 
   viewer.setMarks({});
   viewer.still();
   return Number(cv.dataset.frames);
+};
+// Verkehr: Hauptstraße und Bahndamm im Süden je Ausbaustufe der Anbindung (0–4)
+w.showTransit = (lv: number, az = 0.35, el = 0.42, zoom = 1.3, px = 0, pz = 520) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz;
+  viewer.resize();
+  const base = SAMPLES.track;
+  viewer.set({ blocks: base.blocks, primary: base.primary, track: base.track, land: 0, venues: [{ key: 'transit', level: lv, max: 4 }], plots: plotViews(landMapOf('probe', 'stadtteil'), emptyLand(), '1990-07-01') });
+  viewer.setMarks({});
+  viewer.poseAt(6);
+  viewer.still();
+  return Number(cv.dataset.actors);
 };
 // Animationen: Darsteller auf eine feste Zeit stellen; gibt ihre Zahl zurück
 w.pose = (t: number) => { const cv = document.getElementById('cv') as HTMLCanvasElement; viewer?.poseAt(t); viewer?.still(); return Number(cv.dataset.actors); };
