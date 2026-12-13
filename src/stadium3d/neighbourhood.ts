@@ -12,6 +12,7 @@ import type { Frame } from './layout';
 import type { Mat } from './palette';
 import { blob, hash, tree } from './plants';
 import { carAt, house, shed, tower } from './houses';
+import { buildCampus, CampusSite } from './campus';
 
 export type PlotKind = 'wald' | 'brache' | 'garten' | 'haeuser' | 'gewerbe' | 'wohnblock';
 export type PlotState = 'foreign' | 'clearing' | 'wood' | 'ready' | 'built';
@@ -25,6 +26,8 @@ export interface PlotView {
   state: PlotState;
   /** Fortschritt der Räumung 0–1 (nur `clearing`). */
   progress?: number;
+  /** Einrichtungen auf dem Grundstück (nur `built`) und seine Größe in Parzellen. */
+  sites?: CampusSite[]; size?: number;
 }
 
 const world = (f: Frame, u: number, v: number): [number, number] => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u];
@@ -201,6 +204,7 @@ export function buildNeighbourhood(acc: Acc, sides: [Frame, number][], ring: num
     const l: Lot = { f: { x: ox, y: oy, nx: sf.nx, ny: sf.ny }, w: (ub - ua) / 2, d: vb - va, k: p.side * 1000 + Math.round((p.u0 + 1) * 50) * 13 + p.v0 * 3.1 };
     rects.push({ id: p.id, f: l.f, w: l.w, d: l.d });
     if (p.state === 'clearing') clearing(acc, l, p.kind, p.progress ?? 0);
+    else if (p.state === 'built' && p.sites?.length) { buildCampus(acc, l.f, l.w, l.d, p.size ?? 4, p.sites); fenceRing(acc, l, 'steel', 1.6); }
     else if (p.state === 'ready' || p.state === 'built') ready(acc, l, p.state === 'built');
     else {
       ({ wald: wood, brache: waste, garten: allotments, haeuser: homes, gewerbe: trade, wohnblock: blocks })[p.kind](acc, l);

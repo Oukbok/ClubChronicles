@@ -14,8 +14,9 @@ import { Club } from '../types';
 import { ClubGrounds } from '../types/grounds';
 import {
   BuyCheck, LAND_BY_ID, LAND_KINDS, LandPlot, LandState, SELL_SHARE, buyPlot, canSell, checkBuy, emptyLand, isReady, landDaily, landDemand, landMapOf, landPrice,
-  orderClearing, statusOf, woodClearCost,
+  orderClearing, statusOf, woodClearCost, LandSide, fitSite, grantLand, releaseSite, siteParcels,
 } from '../engine/landMap';
+import { INFRA_AREA } from '../data/groundsCatalog';
 import { areaUsed, pushLog } from '../engine/grounds';
 import { formatMoney, yearOf } from '../engine/economy';
 import { book } from '../engine/finances';
@@ -23,6 +24,34 @@ import { checkBudget, noteBudgetSpend } from './budgetPlan';
 import { ensureClubGrounds } from './groundsGame';
 
 export const landOf = (gr: ClubGrounds): LandState => gr.land ?? emptyLand();
+
+/** Einrichtungen, die auf dem Gelände stehen (Fläche aus INFRA_AREA), mit bevorzugter Seite. */
+export const CAMPUS: { key: string; prefer?: LandSide }[] = [
+  { key: 'trainingCenter', prefer: 'west' }, { key: 'youthAcademy', prefer: 'west' }, { key: 'nlz', prefer: 'west' }, { key: 'performanceCenter', prefer: 'west' },
+  { key: 'medical', prefer: 'east' }, { key: 'rehaCenter', prefer: 'east' },
+];
+const infraLevel = (club: Club, key: string) => Math.max(0, Math.min(5, Math.round((club.infrastructure as unknown as Record<string, number>)[key] ?? 0)));
+/** Parzellen, die eine Einrichtung auf ihrer heutigen Stufe braucht. */
+export const campusNeed = (club: Club, key: string) => INFRA_AREA[key]?.[infraLevel(club, key)] ?? 0;
+
+/**
+ * Besitz anlegen und die Einrichtungen auf das Gelände stellen. Beim ersten Mal
+ * bekommt der Bestand sein Land zugeteilt (zählt zur Grundfläche des Vereins, die
+ * bebaubare Fläche ändert sich nicht). Danach wächst eine Einrichtung nur noch
+ * auf eigenem, freiem Bauland weiter; passt sie nicht, bleibt ihr Bild auf dem
+ * bisherigen Stand. Idempotent.
+ */
+export function ensureLand(club: Club, gr: ClubGrounds, today: string): LandState {
+  const st = (gr.land ??= emptyLand());
+  const needs = CAMPUS.map((c) => ({ key: c.key, parcels: campusNeed(club, c.key), prefer: c.prefer })).filter((n) => n.parcels > 0);
+  if (!st.granted) { grantLand(landMapFor(club, gr), needs, today, [], st); st.granted = true; }
+  for (const c of CAMPUS) {
+    const need = campusNeed(club, c.key);
+    if (siteParcels(st, c.key) > need) releaseSite(st, c.key, need);
+    else if (need > 0) fitSite(st, c.key, need, today, c.prefer);
+  }
+  return st;
+}
 export const landMapFor = (club: Club, gr: ClubGrounds): LandPlot[] => landMapOf(club.id, gr.location);
 /** Nachfrage rund um das Stadion dieses Vereins (hebt die Preise). */
 export const demandOf = (club: Club) => landDemand(club.stadium.capacity, club.reputation);

@@ -160,12 +160,16 @@ export interface LandHolding {
   wooded?: boolean;
   /** Die Fläche ist bereits zu `grounds.area` gezählt (game/landGame.ts). */
   counted?: boolean;
+  /** Zugeteiltes Stammland für den Bestand an Gebäuden: gehört zur Grundfläche und ist nicht verkäuflich. */
+  fixed?: boolean;
 }
 /** Besitz des Vereins: Grundstücke und wie viele Parzellen jedes Gebäude worauf belegt. */
 export interface LandState {
   plots: Record<string, LandHolding>;
   /** Gebäude-Schlüssel → Grundstück → belegte Parzellen. */
   sites: Record<string, Record<string, number>>;
+  /** Das Land für den Bestand an Gebäuden wurde einmal zugeteilt (game/landGame.ts `ensureLand`). */
+  granted?: boolean;
 }
 export const emptyLand = (): LandState => ({ plots: {}, sites: {} });
 
@@ -267,7 +271,7 @@ export function clearProgress(map: LandPlot[], st: LandState, id: string, today:
 }
 /** Verkaufen geht nur leer; ein Grundstück der ersten Reihe bleibt, solange ein eigenes der zweiten Reihe nur über es erreichbar ist. */
 export function canSell(st: LandState, id: string): boolean {
-  if (!isOwned(st, id) || usedOn(st, id) > 0) return false;
+  if (!isOwned(st, id) || usedOn(st, id) > 0 || st.plots[id].fixed) return false;
   const rest: LandState = { plots: { ...st.plots }, sites: st.sites };
   delete rest.plots[id];
   return Object.keys(rest.plots).every((x) => reachable(rest, x));
@@ -361,9 +365,8 @@ export interface SiteNeed { key: string; parcels: number; prefer?: LandSide }
  * nächstgelegene günstige Grundstück geschenkt dazu (niemand verliert etwas).
  * Alles ist sofort Bauland. Fest je Verein.
  */
-export function grantLand(map: LandPlot[], needs: SiteNeed[], today: string, owned: { kind: LandKind; size: number }[] = []): LandState {
-  const st = emptyLand();
-  const take = (id: string) => { st.plots[id] = { since: today }; };
+export function grantLand(map: LandPlot[], needs: SiteNeed[], today: string, owned: { kind: LandKind; size: number }[] = [], st: LandState = emptyLand()): LandState {
+  const take = (id: string) => { st.plots[id] = { since: today, counted: true, fixed: true }; };
   const cost = (p: LandPlot) => LAND_KINDS[p.kind].factor * p.size + (p.saleYear == null ? 100 : 0);
   for (const o of [...owned].sort((a, b) => b.size - a.size)) {
     const cand = map.filter((p) => !isOwned(st, p.id) && isAdjacent(st, p.id))

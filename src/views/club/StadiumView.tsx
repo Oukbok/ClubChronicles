@@ -40,7 +40,7 @@ import { Stadium3D } from './stadium/Stadium3D';
 import { landMapOf } from '../../engine/landMap';
 import { plotViews } from './stadium/plotViews';
 import { PlotPanel } from './stadium/PlotPanel';
-import { landOf } from '../../game/landGame';
+import { ensureLand } from '../../game/landGame';
 import { VENUE_GROUPS, Venue, VenueGroup, venuesOf } from './stadium/venues';
 import { InfoTip } from '../../ui/InfoTip';
 
@@ -68,6 +68,7 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
   const [rebuild, setRebuild] = useState(false);
   const [events, setEvents] = useState(false);
   const [plot, setPlot] = useState<string | null>(null);
+  const [fac, setFac] = useState<FacilityKey | null>(null);
   const blocks = st.blocks?.length ? st.blocks : migrateBlocks(club, year); // altes Projekt läuft: nur Vorschau
   const editable = !!st.blocks?.length;
   const pd = usePlanner(g, blocks, editable);
@@ -92,7 +93,7 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
   const shown = planOn ? pd.design : site.blocks;
   const gr = ensureClubGrounds(club, today);
   // Nachbarschaft aus der Gelände-Karte (engine/landMap.ts); Besitz folgt mit dem Kauf im Modell
-  const hood = plotViews(landMapOf(club.id, gr.location), landOf(gr), today);
+  const hood = plotViews(landMapOf(club.id, gr.location), ensureLand(club, gr, today), today, club.infrastructure as unknown as Record<string, number>);
   const venues = venuesOf(club, year);
 
   const place = (e?: { clientX: number; clientY: number }) => {
@@ -100,7 +101,7 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
     setAnchor(r && e ? { x: e.clientX - r.left, y: e.clientY - r.top } : null);
   };
   // Klick ins Leere schließt nur das Block-Popover; der Planungsmodus bleibt offen.
-  const close = () => { setOldSel(null); setVenue(null); setRebuild(false); setEvents(false); setPlot(null); };
+  const close = () => { setOldSel(null); setVenue(null); setRebuild(false); setEvents(false); setPlot(null); setFac(null); };
   const exitPlan = () => { pd.setOpen(null); setPlanOn(false); };
   const openPlan = () => { close(); setNotice(null); setMode('alles'); setPlanOn(true); };
   // Klick auf eine Tribüne im Modell: Planer öffnen, Schritt „Tribünen“, diese Tribüne aufgeklappt.
@@ -184,7 +185,8 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
           )}
           {(oldSel || vdef || rebuild || events || plot) && (
             <div className="sv-pop" style={popStyle} onClick={(e) => e.stopPropagation()}>
-              {plot && <PlotPanel key={plot} g={g} id={plot} onClose={close} onChange={onChange} />}
+              {plot && !fac && <PlotPanel key={plot} g={g} id={plot} onClose={close} onChange={onChange} onFacility={setFac} />}
+              {plot && fac && <FacilityDetail key={fac} {...common} k={fac} onGoto={onGoto} />}
               {events && <EventsPanel g={g} onClose={close} onChange={onChange} onGoto={onGoto} />}
               {rebuild && <RebuildPanel g={g} onClose={close} onPlanNew={editable ? () => { close(); setNotice(null); setMode('alles'); pd.setKind('new'); pd.setStep('start'); setPlanOn(true); } : undefined} />}
               {oldSel && !editable && <div className="sv-pop-body">

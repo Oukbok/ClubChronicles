@@ -1,0 +1,140 @@
+// =============================================================================
+// STADION IN 3D – EINRICHTUNGEN AUF DEM GELÄNDE (Plan „Ein Gelände für alles“,
+// Etappe 3): Trainingszentrum, Jugendakademie, Nachwuchsleistungszentrum,
+// Leistungszentrum, Medizin und Reha stehen auf eigenen Grundstücken und
+// wachsen mit ihrer Stufe (1–5): mehr und bessere Plätze, Zäune, Flutlicht,
+// größere Häuser, Halle. Die Breite folgt den belegten Parzellen.
+// Ohne DOM, fest je Standort.
+// =============================================================================
+import { Acc, V } from './acc';
+import type { Frame } from './layout';
+import type { Mat } from './palette';
+import { tree } from './plants';
+import { carAt } from './houses';
+
+export interface CampusSite { key: string; level: number; parcels: number }
+const world = (f: Frame, u: number, v: number): [number, number] => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u];
+const P = (f: Frame, u: number, v: number, z: number): V => { const [x, y] = world(f, u, v); return [x, y, z]; };
+
+/** Spielfeld, lange Seite entlang u: Rasen in Mähstreifen, Linien, Tore; `art` = Kunstrasen (gleichmäßig, dunkler Rand). */
+function pitch(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, good: boolean, art = false) {
+  const n = Math.max(4, Math.round((u1 - u0) / 9));
+  if (art) acc.box('asphalt', f, u0 - 2, u1 + 2, v0 - 2, v1 + 2, 0.05, 0.08);
+  for (let i = 0; i < n; i++) acc.box(art ? 'treeLight' : good ? (i % 2 ? 'lawn' : 'treeLight') : (i % 2 ? 'lawn' : 'bank'), f, u0 + ((u1 - u0) * i) / n, u0 + ((u1 - u0) * (i + 1)) / n, v0, v1, 0.08, 0.11);
+  const t = 0.14, z0 = 0.11, z1 = 0.13, um = (u0 + u1) / 2, vm = (v0 + v1) / 2;
+  acc.box('mark', f, u0, u1, v0, v0 + t, z0, z1); acc.box('mark', f, u0, u1, v1 - t, v1, z0, z1);
+  acc.box('mark', f, u0, u0 + t, v0, v1, z0, z1); acc.box('mark', f, u1 - t, u1, v0, v1, z0, z1); acc.box('mark', f, um - t / 2, um + t / 2, v0, v1, z0, z1);
+  for (const [a, s] of [[u0, 1], [u1, -1]] as [number, number][]) {
+    const b = a + s * Math.min(14, (u1 - u0) * 0.16), w = Math.min(17, (v1 - v0) * 0.33);
+    acc.box('mark', f, Math.min(a, b), Math.max(a, b), vm - w, vm - w + t, z0, z1); acc.box('mark', f, Math.min(a, b), Math.max(a, b), vm + w - t, vm + w, z0, z1);
+    acc.box('mark', f, b - t / 2, b + t / 2, vm - w, vm + w, z0, z1);
+    // Tor
+    for (const v of [vm - 3.66, vm + 3.66]) acc.box('goal', f, a - 0.06, a + 0.06, v - 0.06, v + 0.06, 0, 2.44);
+    acc.box('goal', f, a - 0.06, a + 0.06, vm - 3.66, vm + 3.66, 2.38, 2.5);
+  }
+  for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, r = Math.min(9.15, (v1 - v0) * 0.17); acc.box('mark', f, um + Math.cos(a) * r - 0.9, um + Math.cos(a) * r + 0.9, vm + Math.sin(a) * r - 0.07, vm + Math.sin(a) * r + 0.07, z0, z1); }
+}
+function mast(acc: Acc, f: Frame, u: number, v: number, h: number) {
+  acc.box('steel', f, u - 0.15, u + 0.15, v - 0.15, v + 0.15, 0, h);
+  acc.box('lamp', f, u - 1.1, u + 1.1, v - 0.25, v + 0.25, h, h + 0.7);
+}
+function ballFence(acc: Acc, f: Frame, u0: number, u1: number, v: number, h: number) {
+  acc.box('siteNet', f, u0, u1, v - 0.03, v + 0.03, 0, h);
+  for (let u = u0; u <= u1 + 0.01; u += Math.max(4, (u1 - u0) / Math.max(1, Math.round((u1 - u0) / 6)))) acc.box('steel', f, u - 0.07, u + 0.07, v - 0.07, v + 0.07, 0, h + 0.15);
+}
+/** Haus mit Flachdach, Fensterbändern je Geschoss und Eingang zur Straße (−v). */
+function hall(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, floors: number, wall: Mat, glassy = false) {
+  const h = floors * 3.2 + 0.4;
+  acc.box('concrete', f, u0 - 0.1, u1 + 0.1, v0 - 0.1, v1 + 0.1, 0, 0.4);
+  acc.box(wall, f, u0, u1, v0, v1, 0.4, h);
+  acc.box('roofDark', f, u0 - 0.3, u1 + 0.3, v0 - 0.3, v1 + 0.3, h, h + 0.3);
+  for (let s = 0; s < floors; s++) {
+    const z = 1.2 + s * 3.2, zt = z + (glassy ? 2.1 : 1.4);
+    acc.box('glass', f, u0 + 0.8, u1 - 0.8, v0 - 0.05, v0, z, zt); acc.box('glass', f, u0 + 0.8, u1 - 0.8, v1, v1 + 0.05, z, zt);
+    if (!glassy) for (let u = u0 + 3; u < u1 - 2; u += 3) { acc.box(wall, f, u - 0.25, u + 0.25, v0 - 0.07, v0, z - 0.1, zt + 0.1); acc.box(wall, f, u - 0.25, u + 0.25, v1, v1 + 0.07, z - 0.1, zt + 0.1); }
+  }
+  const um = (u0 + u1) / 2;
+  acc.box('dark', f, um - 1, um + 1, v0 - 0.09, v0, 0.4, 2.7);
+  acc.box('awning', f, um - 2.2, um + 2.2, v0 - 1.8, v0, 2.9, 3.05);
+}
+
+/** Trainingszentrum: Plätze nach Breite und Stufe, Kabinenhaus, ab Stufe 3 Zaun und Flutlicht, ab 4 Tribüne, ab 5 Halle. */
+function training(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number) {
+  const W = u1 - u0, bw = Math.min(W * 0.3, 10 + lv * 4.5), room = W - bw - 10;
+  const n = Math.max(1, Math.min(lv >= 3 ? 3 : lv, Math.floor(room / 62) || 1)), pl = Math.min(96, (room - 6 * n) / n), pw = Math.min(d - 14, 54);
+  for (let i = 0; i < n; i++) {
+    const a = u0 + 5 + i * (pl + 6), v0 = 8;
+    pitch(acc, f, a, a + pl, v0, v0 + pw, lv >= 2, lv >= 5 && i === n - 1 && n > 1);
+    if (lv >= 3) { ballFence(acc, f, a - 1.5, a + pl + 1.5, v0 + pw + 2, 5); for (const u of [a + pl * 0.2, a + pl * 0.8]) { mast(acc, f, u, v0 - 2.5, 14 + lv); mast(acc, f, u, v0 + pw + 3.5, 14 + lv); } }
+    if (lv >= 4 && i === 0) { // kleine Tribüne an der Längsseite
+      for (let s = 0; s < 4; s++) acc.box('concrete', f, a + pl * 0.3, a + pl * 0.7, v0 - 3 - s * 0.8, v0 - 2.2 - s * 0.8, 0, 0.4 + s * 0.4);
+      acc.box('roof', f, a + pl * 0.3 - 0.5, a + pl * 0.7 + 0.5, v0 - 6.2, v0 - 2, 4.2, 4.4);
+      for (const u of [a + pl * 0.3, a + pl * 0.5, a + pl * 0.7]) acc.box('steel', f, u - 0.08, u + 0.08, v0 - 6, v0 - 5.84, 0, 4.2);
+    }
+  }
+  // Kabinenhaus am rechten Rand, mit Stufe größer; Stellplätze
+  const b0 = u1 - bw - 2;
+  hall(acc, f, b0, u1 - 3, 10, 10 + 9 + lv * 1.5, lv >= 4 ? 2 : 1, lv >= 3 ? 'plaster' : 'house', lv >= 5);
+  acc.box('asphalt', f, b0, u1 - 3, 2, 8, 0.05, 0.08);
+  for (let u = b0 + 1.6, i = 0; u < u1 - 4.5 && i < 2 + lv * 2; u += 2.6, i++) carAt(acc, f, u, 5, u * 3.3, false);
+  if (lv >= 5) { // Trainingshalle mit Tonnendach (als flache Stufen)
+    const h0 = 10 + 9 + lv * 1.5 + 5, h1 = Math.min(d - 3, h0 + 22);
+    acc.box('clad', f, b0, u1 - 3, h0, h1, 0, 7);
+    for (let s = 0; s < 4; s++) acc.box('membrane', f, b0 + s * 1.4, u1 - 3 - s * 1.4, h0 - 0.2, h1 + 0.2, 7 + s * 0.9, 7.9 + s * 0.9);
+  }
+  if (lv === 1) for (let i = 0; i < 3; i++) { const [x, y] = world(f, u0 + 3 + i * (W / 3), d - 3); tree(acc, x, y, 0.7); }
+}
+
+/** Jugendakademie und Nachwuchsleistungszentrum: kleinere Plätze, Schulhaus, ab Stufe 3 Internat. */
+function youth(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number, modern: boolean) {
+  const W = u1 - u0, bw = Math.min(W * 0.36, 12 + lv * 3), room = W - bw - 8;
+  const n = Math.max(1, Math.min(2, Math.floor(room / 44) || 1)), pl = Math.min(64, (room - 5 * n) / n), pw = Math.min(d - 16, 40);
+  for (let i = 0; i < n; i++) {
+    const a = u0 + 4 + i * (pl + 5);
+    pitch(acc, f, a, a + pl, 9, 9 + pw, lv >= 2, modern && i === 0);
+    if (lv >= 3) ballFence(acc, f, a - 1, a + pl + 1, 9 + pw + 1.5, 4);
+    if (lv >= 4 || modern) for (const u of [a + pl * 0.25, a + pl * 0.75]) mast(acc, f, u, 6.8, 12);
+  }
+  const b0 = u1 - bw - 1;
+  hall(acc, f, b0, u1 - 2.5, 9, 9 + 10 + lv, lv >= 3 ? 2 : 1, modern ? 'clad' : 'brick', modern);
+  if (lv >= 3) hall(acc, f, b0, u1 - 2.5, 9 + 10 + lv + 5, Math.min(d - 3, 9 + 10 + lv + 5 + 11), lv >= 5 ? 3 : 2, modern ? 'plaster' : 'house');
+  for (let u = b0 + 1; u < u1 - 4; u += 1.2) acc.box('steel', f, u, u + 0.08, 4.5, 6.3, 0, 1); // Fahrradständer
+}
+
+/** Leistungszentrum: Glashaus mit Laufbahn und Sprintstrecke. */
+function performance(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number) {
+  hall(acc, f, u0 + 4, u1 - 4, 14, Math.min(d - 6, 14 + 16 + lv * 2), lv >= 4 ? 2 : 1, 'clad', true);
+  for (let i = 0; i < 3; i++) acc.box('adRed', f, u0 + 4, u1 - 4, 4 + i * 1.3, 5.2 + i * 1.3, 0.05, 0.08);
+  for (let i = 0; i <= 3; i++) acc.box('mark', f, u0 + 4, u1 - 4, 3.95 + i * 1.3, 4.05 + i * 1.3, 0.08, 0.1);
+}
+
+/** Medizinische Abteilung und Reha-Zentrum: Praxisbau, Reha mit Glasanbau (Bewegungsbad), Stellplätze. */
+function clinic(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number, reha: boolean) {
+  const v1 = Math.min(d - 8, 16 + 12 + lv);
+  hall(acc, f, u0 + 4, u1 - 4, 16, v1, lv >= 4 ? 2 : 1, 'plaster');
+  if (reha) { acc.box('glassClear', f, u0 + 6, u1 - 6, v1, v1 + 8, 0, 4.2); acc.box('roof', f, u0 + 5.7, u1 - 5.7, v1 - 0.2, v1 + 8.3, 4.2, 4.4); }
+  acc.box('asphalt', f, u0 + 4, u1 - 4, 3, 12, 0.05, 0.08);
+  for (let u = u0 + 6, i = 0; u < u1 - 6 && i < 3 + lv; u += 2.7, i++) carAt(acc, f, u, 7.5, u * 2.1 + lv, i === 0 && !reha);
+  acc.box('hedge', f, u0 + 2, u0 + 2.7, 3, v1, 0, 1.2);
+}
+
+/**
+ * Einrichtungen eines Grundstücks: jede bekommt entlang der Straße eine Breite
+ * nach ihren Parzellen, der Rest bleibt Wiese. `w`/`d` = halbe Breite und Tiefe, `size` = Parzellen des Grundstücks.
+ */
+export function buildCampus(acc: Acc, f: Frame, w: number, d: number, size: number, sites: CampusSite[]) {
+  acc.box('lawn', f, -w, w, 0, d, 0, 0.05);
+  let u = -w + 1;
+  const per = (2 * w - 2) / Math.max(size, sites.reduce((a, s) => a + s.parcels, 0));
+  for (const s of sites) {
+    const u1 = u + s.parcels * per, lv = Math.max(1, Math.min(5, s.level));
+    if (s.key === 'trainingCenter') training(acc, f, u, u1, d, lv);
+    else if (s.key === 'youthAcademy') youth(acc, f, u, u1, d, lv, false);
+    else if (s.key === 'nlz') youth(acc, f, u, u1, d, lv, true);
+    else if (s.key === 'performanceCenter') performance(acc, f, u, u1, d, lv);
+    else if (s.key === 'medical' || s.key === 'rehaCenter') clinic(acc, f, u, u1, d, lv, s.key === 'rehaCenter');
+    else acc.box('pad', f, u + 1, u1 - 1, 4, d - 4, 0.05, 0.12);
+    u = u1;
+  }
+  void P;
+}

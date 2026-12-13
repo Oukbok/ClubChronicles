@@ -31,6 +31,13 @@ Test: `npm run test:land` (`tests/land-test.ts`).
 - Modell: Grundstücke sind anklickbar (`Target.plot`, Treffer über die Lage `StadiumModel.plots`, Rahmen in Vereinsfarbe), Fenster `views/club/stadium/PlotPanel.tsx`.
 - Übergang: Die zwölf inneren Grundstücke der alten Karte (`engine/groundsPlots.ts`, Verein › Vereinsgelände) bleiben bis Etappe 6 daneben bestehen; beide erhöhen `grounds.area`. KI-Vereine kaufen weiter abstrakt.
 
+## Etappe 3: Einrichtungen auf dem Gelände
+
+- `game/landGame.ts` `ensureLand`: teilt dem Bestand einmal Land zu (`LandState.granted`, Grundstücke `fixed` und `counted`, `grounds.area` bleibt gleich) und hält `LandState.sites` für `CAMPUS` (Trainingszentrum, Jugendakademie, NLZ, Leistungszentrum im Westen; Medizin, Reha im Osten) auf dem Stand der Stufen (`INFRA_AREA`). Wächst eine Einrichtung, belegt sie freies eigenes Bauland; fehlt es, bleibt das Bild auf dem alten Stand (die Flächenprüfung des Ausbaus läuft weiter über `grounds.area`).
+- `stadium3d/campus.ts`: Aussehen je Stufe 1–5 (Plätze, Zäune, Flutlicht, Tribüne, Häuser, Halle); `PlotView.sites`.
+- `PlotPanel` listet die Einrichtungen eines Grundstücks und öffnet `FacilityDetail`.
+- Bilder: `node tests/stadium3d-shots.mjs test-output/stadium3d campus`.
+
 ## Folgende Etappen
 
-3 Gebäude in Ausbaustufen · 4 Verkehr (Bus, Straßenbahn, U-Bahn, Regionalbahnhof) · 5 Animationen · 6 Menü zusammenlegen, alte Ansicht entfernen.
+3b Umfeld-Module (Parkplätze, Museum, Hotel …) auf die Grundstücke · 4 Verkehr (Bus, Straßenbahn, U-Bahn, Regionalbahnhof) · 5 Animationen · 6 Menü zusammenlegen, alte Ansicht entfernen.
