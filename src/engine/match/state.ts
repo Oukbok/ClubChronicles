@@ -83,6 +83,8 @@ export interface TeamState {
   fric?: Set<string> | null;
   /** Angriffswege dieser Elf gegen die Abwehr des Gegners (engine/defCover.ts): Anteil je Weg und roter Rest; null = ohne Wirkung. */
   lanes?: import('../defCover').Lanes | null;
+  /** Ballgewinn vorn: Anteil der gegnerischen Angriffe, die im Aufbau enden (vor dessen Widerstand, match/cover.ts). */
+  pressWin?: number;
 }
 
 /** Taktik, die gerade gilt (Spiel-Taktik vor Vereins-Taktik). */

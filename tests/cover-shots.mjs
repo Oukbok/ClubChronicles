@@ -39,6 +39,14 @@ console.log('Felder der Abwehr-Karte:', cells);
 if (!cells) errors.push('Abwehr-Karte fehlt');
 await page.locator('.tsp-box').screenshot({ path: `${out}/1-defensiv.png` });
 await page.screenshot({ path: `${out}/2-seite.png` });
+// Pressing ganz runter und ganz hoch (Abwägung Freiräume ↔ Ballgewinn vorn)
+const press = (dir) => page.locator(`.tix[data-instr="pressing"] .tix-arr[data-dir="${dir}"]`);
+for (const [dir, name] of [['-1', '3-pressing-tief'], ['1', '4-pressing-hoch']]) {
+  for (let i = 0; i < 5; i++) { const b = press(dir); if (await b.isDisabled().catch(() => true)) break; await b.click(); await page.waitForTimeout(150); }
+  await page.waitForTimeout(300);
+  console.log(name, 'blaue Felder:', await page.locator('.tsp-pitch .cov .cov-press').count(), 'rote Felder:', await page.locator('.tsp-pitch .cov .cov-red').count());
+  await page.locator('.tsp-box').screenshot({ path: `${out}/${name}.png` });
+}
 await page.locator('.tpb-b:has-text("Offensiv")').click();
 await page.waitForTimeout(300);
 if (await page.locator('.tsp-pitch .cov').count()) errors.push('Abwehr-Karte auch offensiv sichtbar');

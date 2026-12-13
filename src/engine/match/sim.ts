@@ -28,7 +28,7 @@ import { aiFocus, dBias, linkMarks, wantsMarks } from './instr';
 import { minutesHunger } from '../squadRoles';
 import { aiHalftimeTalk } from './aiTalk';
 import { aiPrepOf } from './aiPrep';
-import { aiCoverShape, teamLanes } from './cover';
+import { aiCoverShape, teamLanes, teamPress } from './cover';
 
 export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -218,7 +218,10 @@ export class MatchSim {
   }
 
   /** Angriffswege beider Mannschaften neu (nach jeder Neuberechnung der Taktik). */
-  private coverLanes(): void { this.home.lanes = teamLanes(this.home, this.away); this.away.lanes = teamLanes(this.away, this.home); }
+  private coverLanes(): void {
+    this.home.lanes = teamLanes(this.home, this.away); this.away.lanes = teamLanes(this.away, this.home);
+    this.home.pressWin = teamPress(this.home); this.away.pressWin = teamPress(this.away);
+  }
 
   private makeTeam(side: Side, club: Club, human: boolean, savedLineup: boolean, reg: { year: number; euro: boolean; league?: boolean; cup?: boolean; vs?: string }): TeamState {
     const lu = resolveLineup(club, this.players, savedLineup, this.era.benchSize, reg);
@@ -255,6 +258,7 @@ export class MatchSim {
       insAny: false, rDr: 1, rSt: 1, foulF: 1, manMarks: false, loose: 0, hardBy: undefined, focus: undefined, // instr.ts (feste Objektform)
       date: this.date, harmKey: undefined, harmLay: undefined, harmPairs: undefined, fric: null, // Harmonie (feste Objektform)
       lanes: null, // Angriffswege (match/cover.ts)
+      pressWin: 0,
     };
     initRefs(team);
     refresh(team, 0);
