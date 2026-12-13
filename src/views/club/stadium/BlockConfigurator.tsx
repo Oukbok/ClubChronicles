@@ -15,7 +15,8 @@ import {
 } from '../../../engine/stadiumBlocks';
 import { groupPlanFor } from '../../../game/stadiumGame';
 import { CORNER_NAME, SIZE_ROWS, SPACE_NAME, UNLOCK_ROWS, cornerBlock, cornerState, spaceOf, type CornerState, type SpaceKind } from '../../../engine/stadiumRules';
-import { LOOKS, blockLook, lookOf, lookYear, loungeLimit, stadiumLook } from '../../../engine/stadiumStandard';
+import { loungeLimit } from '../../../engine/stadiumStandard';
+import { EPOCH_NAME, STYLE_LINES, STYLE_TEXT, StyleLine, blockStyle, epochChoices, epochOf, epochYear, stadiumStyle } from '../../../engine/stadiumStyles';
 import type { Game } from '../../../game/state';
 import type { RoofType, SeatType, StadiumBlock } from '../../../types';
 import { fmtDM } from '../../../ui/format';
@@ -48,9 +49,12 @@ export function BlockConfigurator({ g, draft, setDraft, targets, whole, setWhole
   const maxL = loungeLimit(draft.id, club.stadium.built);
   // Bauweise: wie der Bestand, wie bisher oder im aktuellen Look (engine/stadiumStandard.ts)
   const st = club.stadium;
-  const lkCur = blockLook(cur, st), lkAll = stadiumLook(st), lkNow = lookOf(year), lkDraft = blockLook(draft, st);
-  const lookChoices = [...new Set([lkAll, lkCur, lkNow])];
-  const setLook = (i: number) => upd({ look: i === lkCur ? cur.look : i === lkNow ? year : lookYear(i, st) });
+  // Stil: Linie frei, Epoche = aktuelle oder eine ältere, von der noch Teile stehen (engine/stadiumStyles.ts)
+  const syCur = blockStyle(cur, st), syAll = stadiumStyle(st), syDraft = blockStyle(draft, st), epNow = epochOf(year);
+  const epochs = [...new Set([...epochChoices(st, year), ...(cur.tiers.length ? [syCur.epoch] : [])])].sort((a, b) => a - b);
+  const setEpoch = (e: number) => upd({ look: cur.tiers.length && e === syCur.epoch ? cur.look : epochYear(e, st, year), style: syDraft.line });
+  const setLine = (l: StyleLine) => upd({ style: l });
+  const fits = syDraft.line === syAll.line && syDraft.epoch === syAll.epoch;
   const straight = side === 'main' || side === 'opposite';
   const capNow = blockCapacity(cur);
   const corner = side === 'curve';
@@ -62,7 +66,7 @@ export function BlockConfigurator({ g, draft, setDraft, targets, whole, setWhole
   // Ecke: Zustand gegenüber den Nachbartribünen (so, wie sie nach dem Entwurf aussehen)
   const planned = (targets.some((t) => t.id === draft.id) ? blocks.map((b) => targets.find((t) => t.id === b.id) ?? b) : blocks).map((b) => (b.id === draft.id ? draft : b));
   const cState = corner ? cornerState(planned, draft.id) : null;
-  const setCorner = (s: CornerState) => { const t = cornerBlock(planned, draft.id, s, seatNew); setDraft(t.tiers.length ? { ...t, roof: draft.roof, look: draft.look } : t); };
+  const setCorner = (s: CornerState) => { const t = cornerBlock(planned, draft.id, s, seatNew); setDraft(t.tiers.length ? { ...t, roof: draft.roof, look: draft.look, style: draft.style } : t); };
   const space: SpaceKind | 'mix' = draft.tiers.length && draft.tiers.every((t) => spaceOf(t) === spaceOf(draft.tiers[0])) ? spaceOf(draft.tiers[0]) : draft.tiers.length ? 'mix' : 'normal';
   const setSpace = (k: SpaceKind) => upd({ tiers: draft.tiers.map((t) => { const { space: _s, ...rest } = t; return k === 'normal' ? rest : { ...rest, space: k }; }) });
 
@@ -172,14 +176,19 @@ export function BlockConfigurator({ g, draft, setDraft, targets, whole, setWhole
         </section>}
 
         <section className="bc-sec">
-          <div className="bc-sec-h"><span>Bauweise<InfoTip k="stadionBauweise" /></span></div>
+          <div className="bc-sec-h"><span>Stil<InfoTip k="stadionBauweise" /></span></div>
           <div className="bc-chips bc-look">
-            {lookChoices.map((i) => (
-              <button key={i} className={lkDraft === i ? 'on' : ''} onClick={() => setLook(i)}>
-                {LOOKS[i].name}{i === lkAll ? ' · Bestand' : i === lkNow ? ' · aktuell' : ''}
+            {STYLE_LINES.map((l) => (
+              <button key={l.id} className={syDraft.line === l.id ? 'on' : ''} onClick={() => setLine(l.id)}>{l.name}</button>
+            ))}
+          </div>
+          <div className="bc-chips bc-look">
+            {epochs.map((e) => (
+              <button key={e} className={syDraft.epoch === e ? 'on' : ''} onClick={() => setEpoch(e)}>
+                {EPOCH_NAME[e]}{e === epNow ? ' · aktuell' : ''}
               </button>
             ))}
-            <small>{LOOKS[lkDraft].text}{lkDraft !== lkAll ? ' – passt nicht zum übrigen Stadion.' : '.'}</small>
+            <small>{STYLE_TEXT[syDraft.line][syDraft.epoch]}{fits ? '.' : ' – weicht vom übrigen Stadion ab.'}</small>
           </div>
         </section>
 

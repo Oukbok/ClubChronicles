@@ -35,6 +35,15 @@ for (const name of ['small', 'bowl', 'boxes', 'arena', 'track']) {
     console.log(`${name}_${tag}.png  ${Date.now() - t0} ms`);
   }
 }
+// Stile: alle 25 Ausprägungen (fünf Linien, fünf Epochen) müssen sich zeichnen lassen
+for (const line of 'ABCDE') for (let ep = 0; ep < 5; ep++) {
+  const key = line + ep;
+  if (only && only !== 'styles' && only !== key) continue;
+  const frames = await page.evaluate((k) => window.showStyle(k), key).catch((e) => { errors.push(`Stil ${key}: ${e.message}`); return 0; });
+  if (!frames) errors.push(`Stil ${key}: kein Bild gezeichnet`);
+  const png = await page.screenshot({ path: `${outDir}/style_${key}.png` });
+  if (png.length < 40000) errors.push(`Stil ${key}: Bild wirkt leer`);
+}
 // Anklicken: Jeder Block und jeder Platz hat einen sichtbaren Punkt, an dem er getroffen wird (auch leere Bauplätze)
 if (!only) {
   await page.evaluate(() => window.show('boxes', 0.5, 0.75, 2.6));

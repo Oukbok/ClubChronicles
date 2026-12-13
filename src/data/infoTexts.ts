@@ -1102,8 +1102,8 @@ export const INFO_TEXTS = {
     wiki: 'stadium-blocks',
   },
   stadionBauweise: {
-    title: 'Bauweise',
-    text: 'Jeder Block sieht so aus, wie man zu seiner Zeit gebaut hat. Beim Umbau wählst du: wie der Bestand oder in der aktuellen Bauweise. Das ist nur Optik – ein Block im neuen Look passt aber nicht mehr zu den Nachbarn. Ein Wechsel der Bauweise kostet 25 DM je Platz (1975-Basis).',
+    title: 'Stil',
+    text: 'Fünf Stillinien stehen zur Wahl: Backstein & Giebel, Sichtbeton, Stahl, Geschwungene Schale und Glaskasten. Jede Linie sieht je Epoche anders aus und wird mit den Jahrzehnten aufwendiger. Du wählst die Linie frei; als Epoche gibt es die aktuelle und ältere nur, solange noch Teile aus dieser Zeit stehen. Der Stil ist nur Optik, Komfort und Plätze ändern sich nicht. Ein Wechsel des Stils kostet 25 DM je Platz (1975-Basis).',
     wiki: 'stadium-blocks',
   },
   stadionPlatzangebot: {

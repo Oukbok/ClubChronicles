@@ -535,5 +535,18 @@
   "3D-Ansicht wird geladen …": "A carregar a vista 3D …",
   "Die 3D-Ansicht lässt sich auf diesem Gerät nicht starten.": "Não é possível iniciar a vista 3D neste dispositivo.",
   "Planungsmodus: Blöcke anklicken und umplanen – das Modell zeigt das Ergebnis.": "Modo de planeamento: clica nos blocos e altera-os – o modelo mostra o resultado.",
-  "Ziehen dreht das Stadion, das Mausrad zoomt. Block oder Gebäude anklicken zum Ausbauen – die Kassen öffnen den Kartenverkauf.": "Arrasta para rodar o estádio, a roda do rato faz zoom. Clica num bloco ou edifício para o ampliar – as bilheteiras abrem a venda de bilhetes."
+  "Ziehen dreht das Stadion, das Mausrad zoomt. Block oder Gebäude anklicken zum Ausbauen – die Kassen öffnen den Kartenverkauf.": "Arrasta para rodar o estádio, a roda do rato faz zoom. Clica num bloco ou edifício para o ampliar – as bilheteiras abrem a venda de bilhetes.",
+  "Stil": "Estilo",
+  "Backstein & Giebel": "Tijolo e empena",
+  "Sichtbeton": "Betão à vista",
+  "Stahl": "Aço",
+  "Geschwungene Schale": "Concha curva",
+  "Glaskasten": "Caixa de vidro",
+  "bis 1987": "até 1987",
+  "ab 1988": "desde 1988",
+  "ab 2003": "desde 2003",
+  "ab 2022": "desde 2022",
+  "2030er": "Anos 2030",
+  " · aktuell": " · atual",
+  " – weicht vom übrigen Stadion ab.": " – difere do resto do estádio."
 }

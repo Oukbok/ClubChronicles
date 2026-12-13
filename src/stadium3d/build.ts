@@ -10,6 +10,7 @@ import { DoubleSide, Group, Mesh, MeshStandardMaterial } from 'three';
 import { Acc, Edge, P, V } from './acc';
 import { VenueInput, buildVenues } from './venues';
 import { EquipmentInput, buildEquipment } from './equipment';
+import { StyleSpec, buildFacade, buildRoof, framesOf, specOf } from './styleParts';
 import type { BlockId, BlockSide, StadiumBlock } from '../types';
 import { BLOCK_SIDE } from '../engine/stadiumBlocks';
 import { loungeBand } from '../engine/stadiumRules';
@@ -17,12 +18,6 @@ import { Dim, Frame, MAX_DEPTH, PITCH_X, Profile, SLAB, TREAD, TierProfile, dimO
 import { Mat, Palette, paletteOf } from './palette';
 
 const SEAT_MAT: Record<string, Mat | null> = { steh: null, bank: 'bench', schale: 'seat', komfort: 'seatComfort', business: 'seatBusiness' };
-
-/** Rahmen eines Blocks zwischen t0 und t1: gerade Blöcke zwei, Ecken in Bogenstücken. */
-function framesOf(dim: Dim, id: BlockId, t0 = 0, t1 = 1): Frame[] {
-  const n = BLOCK_SIDE[id] === 'curve' ? Math.max(2, Math.ceil(12 * (t1 - t0))) : 1;
-  return Array.from({ length: n + 1 }, (_, i) => frameOf(dim, id, t0 + ((t1 - t0) * i) / n));
-}
 
 /** Stufenkörper eines Rangs: Kanten mit Material und Umriss für die Stirnseiten. */
 function tierSolid(t: TierProfile, first: boolean): { edges: Edge[]; poly: P[] } {
@@ -46,7 +41,7 @@ function tierSolid(t: TierProfile, first: boolean): { edges: Edge[]; poly: P[] }
   return { edges, poly };
 }
 
-function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile) {
+function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: StyleSpec) {
   if (!prof.tiers.length) {
     // Kein Rang (offene Ecke, fehlende Tribüne): flacher Bauplatz – so bleibt der Block anklickbar
     const pad: P[] = [[0.6, 0], [0.6, 0.12], [9, 0.12], [9, 0]];
@@ -72,35 +67,8 @@ function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile) {
       acc.sweep(edges, fr);
     }
   });
-  // Außenwand: Pfeiler im Raster, Sockelband und Mauerkrone geben der Fassade Maßstab
-  const np = Math.max(1, Math.round(lengthOf(dim, b.id, prof.depth) / 8));
-  for (let k = 0; k <= np; k++) { const f = frameOf(dim, b.id, k / np); acc.beam('wall', pointAt(f, prof.depth + 0.15, 0), pointAt(f, prof.depth + 0.15, prof.height), 0.7); }
-  const bh = Math.min(3, prof.height * 0.4);
-  acc.sweep([{ a: [prof.depth + 0.3, 0], b: [prof.depth + 0.3, bh], m: 'soffit' }, { a: [prof.depth + 0.3, bh], b: [prof.depth, bh], m: 'soffit' }], all);
-  const rim: P[] = [[prof.depth - 0.2, prof.height], [prof.depth + 0.45, prof.height], [prof.depth + 0.45, prof.height + 1.1], [prof.depth - 0.2, prof.height + 1.1]];
-  acc.sweep(rim.map((p, i) => ({ a: p, b: rim[(i + 1) % 4], m: 'wall' as Mat })), all, { poly: rim, m: 'wall' });
-  if (b.roof !== 'none') buildRoof(acc, dim, b, prof);
-}
-
-/** Dach im neutralen Stil: Platte mit leichtem Gefälle nach hinten, hinten auf Stützen; Teildach mit vorderen Pfosten, volles Dach an Kragträgern. */
-function buildRoof(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile) {
-  const top = prof.tiers[prof.tiers.length - 1];
-  const full = b.roof === 'full';
-  const dB = prof.depth + 0.8, zB = prof.height + 5.2;
-  const dF = full ? -2.5 : top.d0 + (prof.depth - top.d0) * 0.45;
-  const zF = zB + (dB - dF) * 0.06;
-  const slab: P[] = [[dF, zF], [dB, zB], [dB, zB + 0.45], [dF, zF + 0.3]];
-  acc.sweep(slab.map((p, i) => ({ a: p, b: slab[(i + 1) % 4], m: 'roof' as Mat })), framesOf(dim, b.id), { poly: slab, m: 'roof' });
-  // Abstand der Träger nach der Mitte des Dachs, damit sie in den Ecken vorn nicht zusammenlaufen
-  const n = Math.max(1, Math.round(lengthOf(dim, b.id, (dF + dB) / 2) / 9));
-  // Höhe der Tribüne an der Stelle d (für die vorderen Pfosten)
-  const standZ = (d: number) => { let z = 0; for (const t of prof.tiers) if (d >= t.d0) z = t.z0 + Math.min(t.rows, Math.floor((d - t.d0) / TREAD)) * t.rise; return z; };
-  for (let k = 0; k <= n; k++) {
-    const f = frameOf(dim, b.id, k / n);
-    acc.beam('steel', pointAt(f, prof.depth - 0.3, prof.height), pointAt(f, prof.depth - 0.3, zB), 0.5);
-    if (full) acc.beam('steel', pointAt(f, dB, zB + 0.45), pointAt(f, dF + 0.6, zF + 0.5), 0.7);
-    else acc.beam('steel', pointAt(f, dF + 1, standZ(dF + 1)), pointAt(f, dF + 1, zF), 0.35);
-  }
+  buildFacade(acc, dim, b, prof, st);
+  if (b.roof !== 'none') buildRoof(acc, dim, b, prof, st);
 }
 
 function buildGoals(acc: Acc) {
@@ -114,7 +82,9 @@ function buildGoals(acc: Acc) {
   }
 }
 
-export interface StadiumInput { blocks: StadiumBlock[]; track?: boolean; primary?: string; venues?: VenueInput[]; equipment?: EquipmentInput }
+export interface StadiumInput { blocks: StadiumBlock[]; track?: boolean; primary?: string; venues?: VenueInput[]; equipment?: EquipmentInput;
+  /** Stil je Block als Kurzform Linie + Epoche, z. B. „C3“ (engine/stadiumStyles.ts styleKey); fehlt = schlichter Sichtbeton. */
+  styles?: Partial<Record<BlockId, string>> }
 export interface StadiumModel {
   /** Alles zusammen; Kinder mit `userData.blockId` sind die Blöcke. */
   group: Group;
@@ -154,7 +124,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     const prof = profileOf(b, side === 'curve' ? b.lounges > 0 || b.vip : band.get(side)!);
     profiles[b.id] = prof;
     const acc = new Acc();
-    buildBlock(acc, dim, b, prof);
+    buildBlock(acc, dim, b, prof, specOf(input.styles?.[b.id]));
     const g = acc.group(mats);
     g.userData.blockId = b.id;
     group.add(g);

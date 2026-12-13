@@ -51,6 +51,20 @@ w.show = (name: string, az?: number, el?: number, zoom?: number) => {
   viewer.still();
   return Number(cv.dataset.frames);
 };
+// Stilblatt: dasselbe Stadion in einer Stillinie und Epoche (z. B. „C3“); die Größe wächst mit der Epoche
+const STYLE_BASE = ['bowl', 'boxes', 'boxes', 'arena', 'arena'];
+w.showStyle = (key: string, az = 0.6, el = 0.5, zoom = 2.3) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990 });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom;
+  viewer.resize();
+  const ep = Number(key[1]), base = SAMPLES[STYLE_BASE[ep]];
+  const blocks = base.blocks.map((b) => (ep === 0 && b.tiers.length ? { ...b, roof: b.id.startsWith('main') ? 'full' as const : b.id.startsWith('opp') ? 'partial' as const : 'none' as const } : ep === 2 && !b.tiers.length ? { ...b, tiers: [{ seat: 'schale' as const, rows: 26 }], roof: 'full' as const } : ep === 2 ? { ...b, roof: 'full' as const } : b));
+  viewer.set({ blocks, primary: base.primary, styles: Object.fromEntries(blocks.map((b) => [b.id, key])), equipment: { ads: (['holz', 'druck', 'prisma', 'led', 'led'] as const)[ep], floodlight: 2 } });
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
 w.screenOf = (t: { block?: string; venue?: string }) => viewer?.screenOf(t as never) ?? null;
 w.pick = (x: number, y: number) => viewer?.pick(x, y) ?? null;
 w.still = (name: string) => stadiumStill(SAMPLES[name], 640, 360).length;

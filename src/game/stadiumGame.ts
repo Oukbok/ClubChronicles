@@ -15,6 +15,7 @@ import { annuity, loanInterest, makeLoan, monthlyLoanCost } from '../engine/club
 import { economyScale, formatMoney, yearOf } from '../engine/economy';
 import { book } from '../engine/finances';
 import { makeMessage, pushMessage } from '../engine/messages';
+import { blockStyle, styleKey } from '../engine/stadiumStyles';
 import {
   BLOCK_NAME, BLOCK_SIDE, BlockPlan, MAX_CAPACITY, addMonths, blockCapacity, blocksCapacity, convertLegacyBlocks, convertToRules, derivedLevel, migrateBlocks, planBlock, priceMix, vipAreaBoxes,
 } from '../engine/stadiumBlocks';
@@ -97,7 +98,7 @@ export function groupPlanFor(g: Game, targets: StadiumBlock[], opts: { part?: bo
   const st = club.stadium;
   const parts = targets.map((t) => {
     const cur = blockOf(g, t.id)!;
-    return { t, p: planBlock(cur, t, year, st.capacity, env.tradition, { built: st.built, lookChanged: blockLook(t, st) !== blockLook(cur, st), maxLounges: loungeLimit(t.id, st.built) }) };
+    return { t, p: planBlock(cur, t, year, st.capacity, env.tradition, { built: st.built, lookChanged: styleKey(blockStyle(t, st)) !== styleKey(blockStyle(cur, st)), maxLounges: loungeLimit(t.id, st.built) }) };
   });
   const live = parts.filter((x) => x.p.changed);
   const multi = live.length > 1;
@@ -191,13 +192,13 @@ export function sideTargets(blocks: StadiumBlock[], draft: StadiumBlock, whole: 
     return blocks.filter((b) => BLOCK_SIDE[b.id] === 'curve').map((b) => {
       if (b.id === draft.id || state === 'own') return b.id === draft.id ? draft : copy(b);
       const t = cornerBlock(ap, b.id, state, seat, draft);
-      return t.tiers.length ? { ...t, roof: draft.roof, look: draft.look } : t;
+      return t.tiers.length ? { ...t, roof: draft.roof, look: draft.look, style: draft.style } : t;
     });
   }
   // Tribünen: alle Blöcke sind gleich hoch – die Ränge des Entwurfs gelten immer für die ganze Tribüne.
   const ts = standTargets(blocks, draft);
   if (!whole) return ts;
-  return ts.map((t) => (t.id === draft.id ? t : { ...t, tiers: copy(draft.tiers), roof: draft.tiers.length ? draft.roof : 'none', look: draft.look }));
+  return ts.map((t) => (t.id === draft.id ? t : { ...t, tiers: copy(draft.tiers), roof: draft.tiers.length ? draft.roof : 'none', look: draft.look, style: draft.style }));
 }
 
 /** Name eines laufenden Umbaus. */

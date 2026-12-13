@@ -4,7 +4,7 @@ Plan in acht Etappen (Wunsch Pascal 13.12.2026): Die gezeichnete Stadionansicht 
 Stand: Etappe 1 (Bauregeln, `engine/stadiumRules.ts`), Etappe 2 (3D-Grundlage) und Etappe 3 (Ausbau im Modell) sind
 eingebaut. Die gezeichnete Stadionansicht ist entfernt (kein Rückfall, Entscheidung Pascal); übrig sind nur
 `views/club/stadium/tierGeometry.ts` für das kleine Stadion im Geländebild und `venues.ts` (Plätze im Umfeld als Daten).
-Etappe 4 (Ausstattung sichtbar) ist ebenfalls eingebaut. Noch nicht im Modell: Zuschauer (Etappe 7), zugekaufte
+Etappe 4 (Ausstattung sichtbar) und Etappe 5 (Stile) sind ebenfalls eingebaut. Noch nicht im Modell: Zuschauer (Etappe 7), zugekaufte
 Grundstücke (Etappe 8).
 
 ## Aufbau (`src/stadium3d/`)
@@ -26,6 +26,10 @@ Grundstücke (Etappe 8).
   Bauplatz), Videowürfel an Seilen unter dem Dach, Flutlicht nach Stufe des Geländemoduls `floodlight` (vier Masten in
   den Ecken; sind beide Geraden voll überdacht, stattdessen ein Lichtband an der Dachkante), Trainerbänke, Eckfahnen.
   Leuchtende Flächen über `Palette.glow` (Eigenleuchten des Materials).
+- `styleParts.ts` – Stile: Fassade (`buildFacade`) und Dach (`buildRoof`) eines Blocks je Stillinie und Epoche,
+  Tabelle `STYLE_SPECS` (Dachart: flach, Giebel, Fachwerk, Pylonen, Masten, Ring, Welle, Faltdach; Fassade: Ziegel,
+  Ziegelbögen, Rippen, V-Stützen, Blech, Glas, Lamellen, Medienfassade, Rautengitter, Erdwall, Hülle). Die Ränge sind in
+  allen Stilen gleich. `StadiumInput.styles` nennt je Block die Kurzform (z. B. `C3`).
 - `palette.ts` – Farben des neutralen Stils (Modelloptik, bewusst kein Fotorealismus). Die fünf Stillinien (Etappe 5)
   ersetzen diese Tabelle je Block. Sitzfarbe = Vereinsfarbe.
 - `viewer.ts` – `StadiumViewer`: Szene (Rasen mit Linien als Canvas-Bild, Vorplatz, Sonne mit Schatten), Kamera (linke
@@ -40,6 +44,16 @@ Grundstücke (Etappe 8).
 ## Im Spiel
 Verein › Stadion zeigt das Modell. Block anklicken öffnet den Planungsmodus mit dem Bau-Fenster, ein Platz im Umfeld sein
 Ausbau-Fenster, die Kassen den Kartenverkauf. Die Leiste unten filtert, was anklickbar ist.
+
+## Stile (Etappe 5)
+`engine/stadiumStyles.ts`: fünf Linien (A Backstein & Giebel, B Sichtbeton, C Stahl, D Geschwungene Schale, E Glaskasten)
+mal fünf Epochen (bis 1987, ab 1988, ab 2003, ab 2022, ab 2030). Die Linie steht in `StadiumBlock.style` (optional), die
+Epoche folgt aus `StadiumBlock.look` (Jahr). Fehlt die Linie, gilt die zur früheren Bauweise passende (B, C, E, E, E) –
+alte Spielstände brauchen keine Umstellung. Rein optisch (Entscheidung Pascal): keine Wirkung auf Komfort, Haltbarkeit
+oder Plätze; ein Stilwechsel kostet wie bisher der Wechsel der Bauweise 25 DM je Platz. Regeln: Neubau = ein Stil für
+das ganze Stadion (`RebuildSpec.style`, Wahl im Neubau-Fenster); beim Umbau darf jede Tribüne abweichen; ältere
+Epochen sind nur wählbar, solange noch Teile aus dieser Zeit stehen (`epochChoices`). Die vier „Bauweisen“ in
+`engine/stadiumStandard.ts` (`LOOKS`) bleiben für den Bestand der Logik (Komfort-Obergrenze hängt am Baujahr, nicht am Stil).
 
 ## Bibliothek
 three.js 0.187.0 (MIT-Lizenz, Weitergabe mit einem verkauften Spiel erlaubt), Typen `@types/three` nur für die Prüfung.
