@@ -29,6 +29,7 @@ import { PLOT_BY_ID, PLOT_KINDS, canSite, cleanSites, isOwned, migratePlots, plo
 import { clubMgmt } from './clubMgmt';
 import { landDailyClub } from './landGame';
 import { LAND_KINDS, SIDE_NAME } from '../engine/landMap';
+import { chosen, landSummary, placeName, roomFor, settle, syncSites } from '../engine/landSites';
 import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -289,6 +290,7 @@ export function startGroundsBuild(g: Game, key: GroundsModuleKey, plotId?: strin
   if (!chk.ok) return { ok: false, text: chk.reason ?? 'Nicht möglich.' };
   if (gr.projects.length >= 2) return { ok: false, text: 'Es laufen bereits zwei Bauvorhaben.' };
   if (plotId && !canSite(club, gr, plotId, key, year)) return { ok: false, text: 'Das passt nicht auf dieses Grundstück.' };
+  const room = roomFor(club, gr, key, chk.def!.area, chosen());
   const block = checkBudget(g, 'infra', chk.cost ?? 0); // Saisonbudget (game/budgetPlan.ts)
   if (block) return { ok: false, text: block };
   noteBudgetSpend(g, 'infra', chk.cost ?? 0);
@@ -302,9 +304,11 @@ export function startGroundsBuild(g: Game, key: GroundsModuleKey, plotId?: strin
   }
   gr.projects.push(p);
   if (plotId) (gr.sites ??= {})[plotId] = key;
-  const text = p.phase === 'permit'
+  settle(club, gr, key, room);
+  const where = gr.land?.home != null && chk.def!.area > 0 ? ` Standort: ${placeName(gr, key)}.` : '';
+  const text = (p.phase === 'permit'
     ? `Bauantrag für „${chk.def!.name}“ gestellt. Die Genehmigung dauert etwa ${Math.round(permitMonths(year))} Monate, danach ${Math.round(chk.def!.days / 30)} Monate Bauzeit.`
-    : `Baubeginn: „${chk.def!.name}“, fertig in etwa ${Math.max(1, Math.round(chk.def!.days / 30))} Monat(en).`;
+    : `Baubeginn: „${chk.def!.name}“, fertig in etwa ${Math.max(1, Math.round(chk.def!.days / 30))} Monat(en).`) + where;
   return { ok: true, text };
 }
 
@@ -449,5 +453,6 @@ export function demolishGrounds(g: Game, key: GroundsModuleKey): { ok: boolean; 
   const name = levelDef(key, st.level)!.name;
   st.level -= 1;
   if (st.level <= 0) { delete gr.modules[key]; cleanSites(gr); }
-  return { ok: true, text: `„${name}“ abgerissen. Fläche frei: ${gr.area - areaUsed(club, gr)} Parzellen.` };
+  syncSites(club, gr);
+  return { ok: true, text: `„${name}“ abgerissen. Fläche frei: ${landSummary(club, gr).free} Parzellen.` };
 }

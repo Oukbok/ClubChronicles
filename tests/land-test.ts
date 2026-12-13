@@ -10,6 +10,8 @@ import type { GroundsLocation } from '../src/types/grounds';
 import { createNewGame } from '../src/game/newGame';
 import { ensureClubGrounds } from '../src/game/groundsGame';
 import { CAMPUS, buyLandPlot, campusNeed, clearLandWood, ensureLand, landDailyClub, landMapFor, plotOffer, sellLandPlot } from '../src/game/landGame';
+import { chooseLot, consumers, landSummary, lotName, roomFor, syncSites } from '../src/engine/landSites';
+import { startGroundsBuild } from '../src/game/groundsGame';
 import { clubMgmt } from '../src/game/clubMgmt';
 const addDaysT = (d: string, n: number) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
 
@@ -168,7 +170,7 @@ ok(Object.keys(small.plots).length === 1 && LAND_BY_ID[Object.keys(small.plots)[
   const areaB = gr.area, landB = Object.keys(gr.land!.plots).length;
   ensureLand(me, gr, g.calendar.currentDate);
   ok(gr.land!.granted && CAMPUS.every((c) => siteParcels(gr.land!, c.key) === campusNeed(me, c.key)), 'Spiel: jede Einrichtung steht mit ihrer Fläche auf dem Gelände');
-  ok(gr.area === areaB, 'Spiel: die Zuteilung ändert die bebaubare Fläche nicht');
+  ok(gr.area >= areaB && gr.area === landSummary(me, gr).home + landSummary(me, gr).lots, 'Spiel: nach der Zuteilung ist die Fläche die Summe aus Vorplatz und Grundstücken, nichts geht verloren');
   const snap = JSON.stringify(gr.land);
   ensureLand(me, gr, g.calendar.currentDate);
   ok(snap === JSON.stringify(gr.land), 'Spiel: Zuteilung ist idempotent');
@@ -180,6 +182,52 @@ ok(Object.keys(small.plots).length === 1 && LAND_BY_ID[Object.keys(small.plots)[
   me.finances.balance = 0;
   const other = gm.find((p) => p.row === 1 && p.id !== first.id && p.saleYear === 1975 && !gr.land!.plots[p.id])!;
   ok(!buyLandPlot(g, other.id).ok, 'Spiel: ohne Geld kein Kauf');
+}
+
+// --- Eine Flächenrechnung (engine/landSites.ts): Vorplatz + Grundstücke, Bauen auf der gewählten Parzelle ---
+{
+  const g = createNewGame({ managedClubId: 'mgl', manager: { name: 'Test', nationality: 'GER', birthYear: 1950, style: 'balanced', background: 'newcomer' } } as any);
+  g.calendar.currentDate = '2010-07-01';
+  const me = g.clubs[g.managedClubId], today = g.calendar.currentDate;
+  const gr = ensureClubGrounds(me, today);
+  const used0 = consumers(me, gr).reduce((x, c) => x + c.need, 0), area0 = gr.area;
+  const st = ensureLand(me, gr, today);
+  const sum = landSummary(me, gr);
+  ok(st.home != null && sum.home >= sum.homeUsed, 'Rechnung: Vorplatz fasst, was auf ihm steht');
+  ok(sum.homeUsed + sum.lotsUsed + sum.waiting === used0, 'Rechnung: jeder Bedarf steht genau an einem Ort');
+  ok(gr.area === sum.home + sum.lots && gr.area >= area0, 'Rechnung: Gesamtfläche = Vorplatz + Grundstücke, niemand verliert Fläche');
+  ok(sum.free === (sum.home - sum.homeUsed) + (sum.lots - sum.lotsUsed), 'Rechnung: frei = freie Parzellen auf Vorplatz und Grundstücken');
+  ensureLand(me, gr, today);
+  ok(JSON.stringify(landSummary(me, gr)) === JSON.stringify(sum), 'Rechnung: wiederholtes Abgleichen ändert nichts');
+  // Vorplatz voll machen: Museum passt dann nur noch auf ein Grundstück
+  st.home = landSummary(me, gr).homeUsed;
+  syncSites(me, gr);
+  delete gr.modules.museum; gr.projects = [];
+  syncSites(me, gr);
+  st.home = landSummary(me, gr).homeUsed;
+  me.finances.balance = 5e9; delete clubMgmt(g).budget;
+  const freeLot = Object.keys(st.plots).find((id) => freeOn(st, id, today) > 0);
+  let lot = freeLot;
+  if (!lot) {
+    const gm = landMapFor(me, gr), p = gm.find((x) => x.row === 1 && !st.plots[x.id] && x.kind !== 'wald' && x.saleYear != null)!;
+    st.plots[p.id] = { since: today }; lot = p.id; syncSites(me, gr);
+  }
+  const before = landSummary(me, gr);
+  ok(before.lots - before.lotsUsed > 0, 'Bauen: es gibt eine freie Parzelle auf einem Grundstück');
+  ok(roomFor(me, gr, 'museum', 1).ok && !roomFor(me, gr, 'museum', 1).home, 'Bauen: voller Vorplatz weicht auf ein eigenes Grundstück aus (Fehler „keine Fläche frei“)');
+  chooseLot(lot!);
+  const r = startGroundsBuild(g, 'museum');
+  chooseLot(null);
+  ok(r.ok, `Bauen: Museum auf der gewählten Parzelle startet (${r.text})`);
+  ok(siteParcels(st, 'museum') === 1 && st.sites.museum[lot!] === 1, 'Bauen: Museum steht auf dem gewählten Grundstück');
+  ok(lotName(gr, lot!, 'Wald', statusOf(st, lot!, today)) !== 'Wald', `Name: bebautes Grundstück heißt nach dem Gebäude (${lotName(gr, lot!, 'Wald', statusOf(st, lot!, today))})`);
+  const after = landSummary(me, gr);
+  ok(after.lotsUsed === before.lotsUsed + 1 && after.homeUsed === before.homeUsed, 'Bauen: genau eine Parzelle mehr belegt, Vorplatz unverändert');
+  gr.projects = []; syncSites(me, gr);
+  ok(siteParcels(st, 'museum') === 0, 'Abbruch: ohne Bauvorhaben wird die Parzelle wieder frei');
+  st.home = 0; syncSites(me, gr);
+  const none = roomFor(me, gr, 'parking', 99);
+  ok(!none.ok && /Grundstück/.test(none.reason ?? ''), 'Meldung: ohne Platz nennt der Grund, was fehlt');
 }
 
 console.log(fails ? `\n${fails} Fehler` : '\nAlle Gelände-Tests bestanden');

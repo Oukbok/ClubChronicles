@@ -172,6 +172,8 @@ export interface LandState {
   sites: Record<string, Record<string, number>>;
   /** Das Land für den Bestand an Gebäuden wurde einmal zugeteilt (game/landGame.ts `ensureLand`). */
   granted?: boolean;
+  /** Parzellen des Stadiongrundstücks (Vorplatz). Gesetzt = eine Flächenrechnung für Vorplatz und Grundstücke (engine/landSites.ts). */
+  home?: number;
 }
 export const emptyLand = (): LandState => ({ plots: {}, sites: {} });
 

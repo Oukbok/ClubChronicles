@@ -47,6 +47,7 @@ import { takeGroundsRequest } from '../../ui/groundsRequest';
 import type { GroundKey } from './grounds/GroundsScene';
 import { ensureLand } from '../../game/landGame';
 import { VENUE_GROUPS, Venue, VenueGroup, venuesOf } from './stadium/venues';
+import { chooseLot } from '../../engine/landSites';
 import { InfoTip } from '../../ui/InfoTip';
 import { matchdayFans } from '../../game/stadiumFans';
 
@@ -76,7 +77,8 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   const [rebuild, setRebuild] = useState(false);
   const [events, setEvents] = useState(false);
   const [plot, setPlot] = useState<string | null>(null);
-  const [fac, setFac] = useState<FacilityKey | null>(null);
+  // Vom Grundstück aus geöffnetes Gebäude (Einrichtung oder Anlage); gebaut wird dann auf diesem Grundstück (engine/landSites.ts `chooseLot`)
+  const [fac, setFac] = useState<{ kind: 'facility' | 'module'; key: string } | null>(null);
   // Gelände-Übersicht (früher eigener Reiter „Vereinsgelände“): 'list' = Lage & Wirkung/Bauliste, sonst der gewählte Teil
   const [over, setOver] = useState<GroundKey | 'list' | null>(() => (takeGroundsRequest() || startGrounds ? 'list' : null));
   const blocks = st.blocks?.length ? st.blocks : migrateBlocks(club, year); // altes Projekt läuft: nur Vorschau
@@ -114,7 +116,8 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   const shown = planOn ? pd.design : site.blocks;
   const gr = ensureClubGrounds(club, today);
   // Nachbarschaft aus der Gelände-Karte (engine/landMap.ts); Besitz folgt mit dem Kauf im Modell
-  const hood = plotViews(landMapOf(club.id, gr.location), ensureLand(club, gr, today), today, club.infrastructure as unknown as Record<string, number>);
+  const land = ensureLand(club, gr, today);
+  const hood = plotViews(landMapOf(club.id, gr.location), land, today, { ...(club.infrastructure as unknown as Record<string, number>), ...Object.fromEntries(Object.entries(gr.modules).map(([k, m]) => [k, m?.level ?? 0])) });
   const venues = venuesOf(club, year);
 
   const place = (e?: { clientX: number; clientY: number }) => {
@@ -122,7 +125,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
     setAnchor(r && e ? { x: e.clientX - r.left, y: e.clientY - r.top } : null);
   };
   // Klick ins Leere schließt nur das Block-Popover; der Planungsmodus bleibt offen.
-  const close = () => { setOldSel(null); setVenue(null); setRebuild(false); setEvents(false); setPlot(null); setFac(null); setOver(null); };
+  const close = () => { setOldSel(null); setVenue(null); setRebuild(false); setEvents(false); setPlot(null); setFac(null); setOver(null); chooseLot(null); };
   const exitPlan = () => { pd.setOpen(null); setPlanOn(false); };
   const openPlan = () => { close(); setNotice(null); setMode('alles'); setPlanOn(true); };
   // Klick auf eine Tribüne im Modell: Planer öffnen, Schritt „Tribünen“, diese Tribüne aufgeklappt.
@@ -171,6 +174,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   })() : null;
   const vdef = venue ? venues.find((v) => v.key === venue) : null;
   const common = { g, club, gr, year, onChange, onClose: close };
+  const backToPlot = () => { chooseLot(null); setFac(null); };
 
   return (
     // Szenen-Seite: kein Rahmen, kein Kalender – Stadion und Umfeld füllen die Fläche (shell-scene in GameShell).
@@ -180,7 +184,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
             equipment={{ board: shownX?.board, spots: shownX?.spots, ads: shownX?.ads ?? extrasOf(club, year).ads, floodlight: levelOf(club.grounds, 'floodlight') }}
             selected={oldSel} building={planOn ? [] : bp ? (bp.rebuild ? blocks.map((b) => b.id) : [bp.blockId, ...(bp.more ?? []).map((t) => t.id)]) : []}
             group={openIds} ghost={isNew ? [] : planOn ? pd.list.map((t) => t.id) : []}
-            blocksActive={blocksActive} venues={venues} venueActive={venueActive} selectedVenue={venue}
+            blocksActive={blocksActive} venues={venues.filter((v) => !land.sites[v.key])} venueActive={venueActive} selectedVenue={venue}
             onSelect={(id, e) => (id ? selectBlock(id, e) : close())} onVenue={selectVenue} />
 
           <div className="sv-kpis" onClick={(e) => e.stopPropagation()}>
@@ -206,8 +210,9 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
           )}
           {(oldSel || vdef || rebuild || events || plot || over) && (
             <div className="sv-pop" style={popStyle} onClick={(e) => e.stopPropagation()}>
-              {plot && !fac && <PlotPanel key={plot} g={g} id={plot} onClose={close} onChange={onChange} onFacility={setFac} />}
-              {plot && fac && <FacilityDetail key={fac} {...common} k={fac} onGoto={onGoto} />}
+              {plot && !fac && <PlotPanel key={plot} g={g} id={plot} onClose={close} onChange={onChange} onBuild={(kind, key) => { chooseLot(plot); setFac({ kind, key }); }} />}
+              {plot && fac?.kind === 'facility' && <FacilityDetail key={fac.key} {...common} onClose={backToPlot} k={fac.key as FacilityKey} onGoto={onGoto} />}
+              {plot && fac?.kind === 'module' && <ModuleDetail key={fac.key} {...common} onClose={backToPlot} k={fac.key as GroundsModuleKey} />}
               {over && <GroundsOverview g={g} club={club} gr={gr} year={year} sel={over} onSelect={(k) => setOver(k ?? 'list')} onClose={close} onChange={onChange} onGoto={onGoto} />}
               {events && <EventsPanel g={g} onClose={close} onChange={onChange} onGoto={(s) => { if (s === 'facilities') { close(); setOver('list'); } else onGoto?.(s); }} />}
               {rebuild && <RebuildPanel g={g} onClose={close} onPlanNew={editable ? () => { close(); setNotice(null); setMode('alles'); pd.setKind('new'); pd.setStep('start'); setPlanOn(true); } : undefined} />}

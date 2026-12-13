@@ -4,9 +4,14 @@
 // beauftragen, Verkaufen. Regeln: engine/landMap.ts, Ablauf: game/landGame.ts.
 // =============================================================================
 import { useState } from 'react';
-import { INFRA_AREA } from '../../../data/groundsCatalog';
+import { GROUNDS_MODULES, INFRA_AREA } from '../../../data/groundsCatalog';
+import { buildingName, landSummary, lotName, roomFor } from '../../../engine/landSites';
+import { buildCost } from '../../../engine/grounds';
+import { canUpgrade } from '../../../engine/infrastructure';
+import { economyScale, yearOf } from '../../../engine/economy';
+import type { GroundsModuleKey } from '../../../types/grounds';
+import { siteParcels } from '../../../engine/landMap';
 import { LAND_KINDS, PREMIUM, SIDE_NAME, clearProgress, statusOf } from '../../../engine/landMap';
-import { areaUsed } from '../../../engine/grounds';
 import { ensureClubGrounds } from '../../../game/groundsGame';
 import { buyLandPlot, clearLandWood, landMapFor, landOf, plotOffer, sellLandPlot } from '../../../game/landGame';
 import type { Game } from '../../../game/state';
@@ -15,10 +20,16 @@ import { FACILITY_BY_KEY } from '../../../engine/infrastructure';
 import { fmtDM } from '../../../ui/format';
 import { InfoTip } from '../../../ui/InfoTip';
 
+const CAMPUS_KEYS = new Set(['trainingCenter', 'youthAcademy', 'nlz', 'performanceCenter', 'medical', 'rehaCenter']);
 const STATE_TEXT = { foreign: 'Gehört nicht dem Verein', clearing: 'Räumung läuft', wood: 'Eigener Wald, noch nicht gerodet', ready: 'Bauland, frei', built: 'Bebaut' } as const;
 const dayDE = (iso: string) => `${Number(iso.slice(8, 10))}.${Number(iso.slice(5, 7))}.${iso.slice(0, 4)}`;
 
-export function PlotPanel({ g, id, onClose, onChange, onFacility }: { g: Game; id: string; onClose: () => void; onChange: () => void; onFacility?: (k: FacilityKey) => void }) {
+/** Was sich auf dem Grundstück bauen oder ausbauen lässt. */
+interface BuildRow { key: string; kind: 'facility' | 'module'; title: string; sub: string; ok: boolean }
+
+export function PlotPanel({ g, id, onClose, onChange, onFacility, onBuild }: { g: Game; id: string; onClose: () => void; onChange: () => void; onFacility?: (k: FacilityKey) => void;
+  /** Gebäude öffnen, um es auf diesem Grundstück zu bauen oder auszubauen. */
+  onBuild?: (kind: 'facility' | 'module', key: string) => void }) {
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const club = g.clubs[g.managedClubId];
   const today = g.calendar.currentDate;
@@ -29,8 +40,8 @@ export function PlotPanel({ g, id, onClose, onChange, onFacility }: { g: Game; i
   const act = (r: { ok: boolean; text: string }) => { setNote(r); if (r.ok) onChange(); };
   const hold = st.plots[id];
   const prog = state === 'clearing' ? Math.round(clearProgress(landMapFor(club, gr), st, id, today) * 100) : 0;
-  const free = gr.area - areaUsed(club, gr);
-  const here = Object.entries(st.sites).filter(([, s]) => s[id] > 0).map(([key, s]) => ({ key: key as FacilityKey, parcels: s[id], total: Object.values(s).reduce((a, n) => a + n, 0) }));
+  const sum = landSummary(club, gr), year = yearOf(today);
+  const here = Object.entries(st.sites).filter(([, s]) => s[id] > 0).map(([key, s]) => ({ key, module: GROUNDS_MODULES.some((m) => m.key === key), parcels: s[id], total: Object.values(s).reduce((a, n) => a + n, 0) }));
   const used = here.reduce((a, s) => a + s.parcels, 0);
   // Was auf diesem Grundstück Platz hätte (Wunsch Pascal 13.12.2026): je Einrichtung die höchste Stufe, die auf die freien Parzellen passt
   const room = o.plot.size - used;
@@ -40,10 +51,36 @@ export function PlotPanel({ g, id, onClose, onChange, onFacility }: { g: Game; i
     const first = arr.findIndex((n) => n > 0);
     return { key, name: (FACILITY_BY_KEY[key as FacilityKey]?.name ?? key).split(' / ')[0], lv, max: arr.length - 1, need: lv ? arr[lv] : arr[first] };
   });
+  // Hier bauen: neue Gebäude (auch Umzug vom Vorplatz) und der Ausbau dessen, was schon hier steht
+  const rows: BuildRow[] = [];
+  if ((state === 'ready' || state === 'built') && room > 0) {
+    const parc = (n: number) => `${n} ${n === 1 ? 'Parzelle' : 'Parzellen'}`;
+    for (const m of GROUNDS_MODULES) {
+      const lv = gr.modules[m.key]?.level ?? 0, next = m.levels[lv];
+      if (!next || next.area <= 0 || year < next.unlock || gr.projects.some((p) => p.module === m.key)) continue;
+      const have = siteParcels(st, m.key);
+      if (have > 0 && !st.sites[m.key][id]) continue;
+      const r = roomFor(club, gr, m.key, next.area, have ? null : id);
+      rows.push({ key: m.key, kind: 'module', title: next.name, ok: r.ok,
+        sub: `${m.name} Stufe ${lv + 1} · ${parc(next.area)} · ${fmtDM(buildCost(m.key, lv + 1, year))}${lv > 0 && !have ? ' · zieht vom Vorplatz hierher' : ''}${r.ok ? '' : ' · passt hier nicht'}` });
+    }
+    for (const [key, arr] of Object.entries(INFRA_AREA)) {
+      if (key === 'youthAcademy' || key === 'nlz') continue;
+      const lv = Math.round((club.infrastructure as unknown as Record<string, number>)[key] ?? 1), need = arr[lv + 1] ?? 0;
+      if (lv >= 5 || need <= 0) continue;
+      const have = siteParcels(st, key);
+      if (have > 0 && !st.sites[key][id]) continue;
+      if (!have && need <= (arr[lv] ?? 0) && (arr[lv] ?? 0) > 0 && !CAMPUS_KEYS.has(key)) continue;
+      const r = roomFor(club, gr, key, need, have ? null : id);
+      rows.push({ key, kind: 'facility', title: `${(FACILITY_BY_KEY[key as FacilityKey]?.name ?? key).split(' / ')[0]} Stufe ${lv + 1}`, ok: r.ok,
+        sub: `${parc(need)} · ${fmtDM(canUpgrade(club, key as FacilityKey, economyScale(year)).cost)}${r.ok ? '' : ' · passt hier nicht'}` });
+    }
+    rows.sort((a, b) => Number(b.ok) - Number(a.ok));
+  }
   return (
     <div className="bc">
       <header className="bc-head">
-        <div className="bc-title"><b>{kind.name}</b><span>Seite {SIDE_NAME[o.plot.side]} · {o.plot.row === 1 ? 'an der Ringstraße' : 'zweite Reihe'} · {o.plot.size} Parzellen</span></div>
+        <div className="bc-title"><b>{lotName(gr, id, kind.name, state)}</b><span>{state !== 'foreign' ? `früher ${kind.name} · ` : ''}Seite {SIDE_NAME[o.plot.side]} · {o.plot.row === 1 ? 'an der Ringstraße' : 'zweite Reihe'} · {o.plot.size} Parzellen</span></div>
         <button className="bc-x" onClick={onClose} aria-label="Schließen">×</button>
       </header>
       <div className="bc-scroll">
@@ -54,7 +91,7 @@ export function PlotPanel({ g, id, onClose, onChange, onFacility }: { g: Game; i
               <b>{STATE_TEXT[state]}</b>
               <small>{state === 'foreign' ? kind.desc : state === 'clearing' ? `${o.plot.kind === 'wald' ? 'Die Bäume werden gefällt und abgefahren.' : kind.clear} Fertig am ${dayDE(hold!.clearEnd!)} (${prog} %).`
                 : state === 'wood' ? 'Der Wald gehört dem Verein und bleibt stehen. Als Bauland zählt die Fläche erst nach der Rodung.'
-                : state === 'ready' ? 'Geräumt und eingeebnet. Die Fläche zählt zum bebaubaren Gelände des Vereins.' : 'Hier stehen Einrichtungen des Vereins. Sie wachsen mit jeder Ausbaustufe und brauchen dann mehr Parzellen.'}</small>
+                : state === 'ready' ? 'Geräumt und eingeebnet. Unter „Hier bauen“ wählst du, was hier entstehen soll.' : 'Hier stehen Gebäude des Vereins. Sie wachsen mit jeder Ausbaustufe und brauchen dann mehr Parzellen, hier oder auf einem angrenzenden eigenen Grundstück.'}</small>
             </span>
           </div>
         </section>
@@ -63,10 +100,10 @@ export function PlotPanel({ g, id, onClose, onChange, onFacility }: { g: Game; i
           {here.map((s) => (
             <div key={s.key} className="bc-opt sv-ev">
               <span>
-                <b>{FACILITY_BY_KEY[s.key]?.name ?? s.key}</b>
-                <small>Stufe {Math.round((club.infrastructure as unknown as Record<string, number>)[s.key] ?? 1)} · {s.parcels} {s.parcels === 1 ? 'Parzelle' : 'Parzellen'} hier{s.total > s.parcels ? `, ${s.total} insgesamt` : ''}</small>
+                <b>{buildingName(gr, s.key)}</b>
+                <small>Stufe {s.module ? gr.modules[s.key as GroundsModuleKey]?.level ?? 0 : Math.round((club.infrastructure as unknown as Record<string, number>)[s.key] ?? 1)} · {s.parcels} {s.parcels === 1 ? 'Parzelle' : 'Parzellen'} hier{s.total > s.parcels ? `, ${s.total} insgesamt` : ''}</small>
               </span>
-              <button className="b3" onClick={() => onFacility?.(s.key)}>Öffnen</button>
+              <button className="b3" onClick={() => (onBuild ? onBuild(s.module ? 'module' : 'facility', s.key) : onFacility?.(s.key as FacilityKey))}>Öffnen</button>
             </div>
           ))}
         </section>}
@@ -82,7 +119,17 @@ export function PlotPanel({ g, id, onClose, onChange, onFacility }: { g: Game; i
             <button className="b3 b3-primary" disabled={!o.ok} onClick={() => act(buyLandPlot(g, id))}>Grundstück kaufen</button>
           </div>
         </section>}
-        {state !== 'built' && room > 0 && <section className="bc-sec">
+        {(state === 'ready' || state === 'built') && room > 0 && <section className="bc-sec">
+          <div className="bc-sec-h"><span>Hier bauen<InfoTip k="gelaendeBauen" /></span><span>{room} {room === 1 ? 'Parzelle' : 'Parzellen'} frei</span></div>
+          {rows.length === 0 && <div className="bc-opt sv-ev sv-ev-col"><span><small>Im Augenblick gibt es nichts, was hier gebaut werden könnte.</small></span></div>}
+          {rows.map((r) => (
+            <div key={r.key} className={`bc-opt sv-ev ${r.ok ? '' : 'sv-ev-off'}`}>
+              <span><b>{r.title}</b><small>{r.sub}</small></span>
+              <button className={`b3 ${r.ok ? 'b3-primary' : ''}`} onClick={() => onBuild?.(r.kind, r.key)}>{r.ok ? 'Planen' : 'Ansehen'}</button>
+            </div>
+          ))}
+        </section>}
+        {(state === 'foreign' || state === 'clearing' || state === 'wood') && room > 0 && <section className="bc-sec">
           <div className="bc-sec-h"><span>Hier könnte stehen<InfoTip k="gelaendeMoeglich" /></span><span>{room} {room === 1 ? 'Parzelle' : 'Parzellen'} frei</span></div>
           <div className="bc-opt sv-fit">
             {fits.map((x) => (
@@ -107,7 +154,7 @@ export function PlotPanel({ g, id, onClose, onChange, onFacility }: { g: Game; i
             <button className="b3" disabled={!o.sellable} onClick={() => act(sellLandPlot(g, id))}>Verkaufen</button>
           </div>
         </section>}
-        <div className={`bc-note sv-plot-note ${note && !note.ok ? 'neg' : ''}`}>{note ? note.text : `Bebaubare Fläche des Vereins: ${gr.area} Parzellen, davon ${Math.max(0, free)} frei.`}</div>
+        <div className={`bc-note sv-plot-note ${note && !note.ok ? 'neg' : ''}`}>{note ? note.text : `Vorplatz des Stadions: ${sum.homeUsed} von ${sum.home} Parzellen belegt. Eigene Grundstücke: ${sum.lotsUsed} von ${sum.lots} Parzellen belegt.${sum.waiting ? ` ${sum.waiting} Parzellen Bedarf warten auf Land.` : ''}`}</div>
       </div>
     </div>
   );

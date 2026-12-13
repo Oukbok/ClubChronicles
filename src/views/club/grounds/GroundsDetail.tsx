@@ -15,7 +15,6 @@ import { commercialMultiplier } from '../../../engine/clubEconomy';
 import { CATERING_UPKEEP } from '../../../engine/finances';
 import { FACILITY_BY_KEY, FAC_UPKEEP_BASE, LEVEL_MULT, MAX_LEVEL, canUpgrade, upgradeFacility } from '../../../engine/infrastructure';
 import { demolishGrounds, renovateGrounds, startGroundsBuild } from '../../../game/groundsGame';
-import { PlotList } from './PlotDetail';
 import type { PlotKey } from './PlotLayer';
 import { makeMessage, pushMessage } from '../../../engine/messages';
 import { KV, Meter } from '../../../ui/DashPage';
@@ -26,6 +25,7 @@ import { LevelBoxes } from '../../../ui/StepBoxes';
 import { personOf } from '../../../game/person';
 
 import { decSep } from '../../../i18n';
+import { chosen, placeName, roomFor, roomName, settle } from '../../../engine/landSites';
 const pct = (v: number) => `${v > 0 ? '+' : ''}${(v * 100).toFixed(1).replace('.', decSep()).replace(',0', '')} %`;
 const num = (v: number) => Math.round(v).toLocaleString('de-DE');
 
@@ -92,6 +92,7 @@ export function ModuleDetail({ g, club, gr, year, onChange, onClose, onPlot, k }
       <Pips n={lv} of={m.levels.length} />
       {cur ? <>
         <KV k="Ausbau" v={cur.name} strong />
+        {cur.area > 0 && gr.land?.home != null && <KV k="Standort" v={`${placeName(gr, k)} · ${cur.area} ${cur.area === 1 ? 'Parzelle' : 'Parzellen'}`} />}
         {effectLines(k, cur, club, year).map((t) => <div key={t} className="gd-eff">{t}</div>)}
         <Meter label="Zustand" value={st!.condition} color={vColor(st!.condition)} text={`${Math.round(st!.condition)} %`} />
         <KV k="Gebaut / modernisiert" v={`${st!.builtYear}${isOutdated(st, m, year) ? ' · veraltet' : ''}`} color={isOutdated(st, m, year) ? 'var(--orange)' : undefined} />
@@ -106,14 +107,15 @@ export function ModuleDetail({ g, club, gr, year, onChange, onClose, onPlot, k }
           {effectLines(k, next, club, year).map((t) => <div key={t} className="gd-eff acc">{t}</div>)}
           <KV k={negotiate ? 'Vereinsanteil' : 'Kosten'} v={chk.cost ? money(chk.cost, year) : 'keine'} />
           {next.upkeep > 0 && <KV k="Unterhalt danach" v={`${money(next.upkeep * mdScale(year), year)} / Monat`} />}
-          {chk.areaNeed > 0 && <KV k="Fläche" v={`+${chk.areaNeed} Parzelle(n)`} />}
+          {chk.areaNeed > 0 && <KV k="Fläche" v={`+${chk.areaNeed} ${chk.areaNeed === 1 ? 'Parzelle' : 'Parzellen'}`} />}
+          {next.area > 0 && chk.ok && <KV k="Standort" v={roomName(roomFor(club, gr, k, next.area, chosen()))} />}
           <KV k="Dauer" v={negotiate ? 'Verhandlung 6–10 Wochen' : `${next.permit ? `Genehmigung ~${Math.round(permitMonths(year))} Mon. + ` : ''}Bau ~${Math.max(1, Math.round(next.days / 30))} Mon.`} />
           {next.permit && !negotiate && <div className="dnote">Anwohner können protestieren: Verzögerung, Auflagen (+12 %) oder Ablehnung (90 % zurück).<InfoTip k="anwohner" /></div>}
           <button className="b3 b3-xl b3-primary gd-act" disabled={!chk.ok} onClick={() => act(startGroundsBuild(g, k))}>
             {negotiate ? 'Mit der Stadt verhandeln' : lv ? 'Ausbauen' : 'Bauen'}
           </button>
           {!chk.ok && <div className="dnote" style={{ color: 'var(--red)' }}>{chk.reason}</div>}
-          {!chk.ok && chk.areaNeed > 0 && areaUsed(club, gr) + chk.areaNeed > gr.area && <PlotList g={g} club={club} gr={gr} year={year} hint limit={3} onSelect={onPlot} onDone={(t, ok) => act({ ok, text: t })} />}
+          {!chk.ok && chk.areaNeed > 0 && !roomFor(club, gr, k, next.area, chosen()).ok && <div className="dnote">Grundstücke kaufst du im Modell: ein Grundstück der Nachbarschaft anklicken.</div>}
         </div>
       )}
       {!next && <div className="dnote mt8" style={{ color: 'var(--green)' }}>Höchste Ausbaustufe erreicht.</div>}
@@ -139,7 +141,9 @@ export function FacilityDetail({ g, club, gr, year, onChange, onClose, onPlot, k
   const check = canUpgrade(club, k, economyScaleOf(year));
   const areaArr = INFRA_AREA[k];
   const areaNeed = areaArr ? Math.max(0, (areaArr[level + 1] ?? 0) - (areaArr[level] ?? 0)) : 0;
-  const areaBlocked = k !== 'youthAcademy' && areaNeed > 0 && areaUsed(club, gr) + areaNeed > gr.area;
+  // Eine Flächenrechnung (engine/landSites.ts): Vorplatz oder Grundstück, auch das im Modell gewählte
+  const room = areaNeed > 0 ? roomFor(club, gr, k, areaArr![level + 1] ?? 0, chosen()) : { ok: true };
+  const areaBlocked = k !== 'youthAcademy' && !room.ok;
   const mode = club.commerce?.cateringMode ?? 'verpachtung';
   const upkeep = k === 'catering' ? CATERING_UPKEEP[mode][Math.max(1, level)] * economyScaleOf(year)
     : FAC_UPKEEP_BASE[k] && !(plot) ? FAC_UPKEEP_BASE[k]! * LEVEL_MULT[Math.max(1, level)] * economyScaleOf(year) : 0;
@@ -154,6 +158,7 @@ export function FacilityDetail({ g, club, gr, year, onChange, onClose, onPlot, k
     if (block) { setNote(block); return; }
     const res = upgradeFacility(club, k, g.calendar.currentDate, true);
     if (res.ok) {
+      settle(club, gr, k, room);
       noteBudgetSpend(g, 'infra', res.cost);
       pushMessage(personOf(g).messages, makeMessage({
         date: g.calendar.currentDate, category: 'board', from: 'Vereinsvorstand',
@@ -186,10 +191,11 @@ export function FacilityDetail({ g, club, gr, year, onChange, onClose, onPlot, k
           <div className="gd-next-h">{plot ? 'Nach dem Bau' : `Stufe ${level + 1}`}</div>
           <div className="gd-eff acc">{def.effectAt(level + 1)}</div>
           <KV k="Kosten" v={money(check.cost, year)} />
-          {areaNeed > 0 && <KV k="Fläche" v={`+${areaNeed} Parzelle(n)`} />}
+          {areaNeed > 0 && <KV k="Fläche" v={`+${areaNeed} ${areaNeed === 1 ? 'Parzelle' : 'Parzellen'}`} />}
+          {areaNeed > 0 && room.ok && <KV k="Standort" v={roomName(room)} />}
           <button className="b3 b3-xl b3-primary gd-act" disabled={!check.ok || areaBlocked} onClick={doUpgrade}>{plot ? 'Bauen' : 'Ausbauen'}</button>
-          {(!check.ok || areaBlocked) && <div className="dnote" style={{ color: 'var(--red)' }}>{areaBlocked ? 'Keine Fläche frei – Grundstück kaufen oder etwas abreißen' : check.reason}</div>}
-          {areaBlocked && <PlotList g={g} club={club} gr={gr} year={year} hint limit={3} onSelect={onPlot} onDone={(t, ok) => { setNote(t); if (ok) onChange(); }} />}
+          {(!check.ok || areaBlocked) && <div className="dnote" style={{ color: 'var(--red)' }}>{areaBlocked ? room.reason : check.reason}</div>}
+          {areaBlocked && <div className="dnote">Grundstücke kaufst du im Modell: ein Grundstück der Nachbarschaft anklicken.</div>}
         </div>
       )}
       {k === 'stadium' && <button className="b3 b3-xl b3-primary gd-act" onClick={() => onGoto?.('stadium')}>Zum Stadion</button>}

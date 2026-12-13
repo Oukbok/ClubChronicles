@@ -19,6 +19,7 @@ import {
 import { clubTier, economyScale, revenueScale, tierScale, yearOf } from './economy';
 import { commercialMultiplier } from './clubEconomy';
 import { museumPullOf } from './museumPull';
+import { chosen, roomFor } from './landSites';
 import { book } from './finances';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -385,7 +386,9 @@ export function checkNext(club: Club, gr: ClubGrounds, key: GroundsModuleKey, ye
     if (have < m.requires.level) return fail(`Braucht Fanshop Stufe ${m.requires.level}`, cost);
   }
   const areaNeed = Math.max(0, def.area - (levelDef(key, cur)?.area ?? 0));
-  if (areaUsed(club, gr) + areaNeed > gr.area) return { ok: false, reason: 'Keine Fläche frei – Grundstück kaufen oder etwas abreißen', cost, level, def, areaNeed };
+  // Eine Flächenrechnung (engine/landSites.ts): Vorplatz oder eigenes Grundstück, auch das vom Spieler gewählte
+  const room = roomFor(club, gr, key, def.area, chosen());
+  if (!room.ok) return { ok: false, reason: room.reason, cost, level, def, areaNeed };
   if (club.finances.balance < cost) return { ok: false, reason: 'Kontostand zu niedrig', cost, level, def, areaNeed };
   return { ok: true, cost, level, def, areaNeed };
 }

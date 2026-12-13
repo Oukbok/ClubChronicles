@@ -1096,6 +1096,11 @@ export const INFO_TEXTS = {
     text: 'Rund um dein Stadion liegen 28 Grundstücke. Kaufen kannst du nur Land, das an die Ringstraße oder an eigenes Land grenzt. Nach dem Kauf wird geräumt; erst danach zählt die Fläche zum bebaubaren Gelände. Wald bleibt stehen, bis du die Rodung beauftragst. Grundstücke, die nicht zum Verkauf stehen, kosten die Hälfte mehr. Jedes weitere Grundstück wird etwas teurer, ein großes Stadion und ein bekannter Verein treiben die Preise.',
     wiki: 'stadium-blocks',
   },
+  gelaendeBauen: {
+    title: 'Auf diesem Grundstück bauen',
+    text: 'Jedes Gebäude steht ganz an einem Ort: auf dem Vorplatz des Stadions oder auf eigenen Grundstücken. Hier wählst du, was auf diesem Grundstück entstehen soll. Ein Gebäude, das schon auf dem Vorplatz steht, zieht mit dem nächsten Ausbau hierher und macht dort Platz. Wächst ein Gebäude über sein Grundstück hinaus, nutzt es freie Parzellen auf einem angrenzenden eigenen Grundstück. Trainingszentrum, Nachwuchs, Medizin und Reha stehen immer auf Grundstücken.',
+    wiki: 'stadium-blocks',
+  },
   gelaendeMoeglich: {
     title: 'Was hier Platz hätte',
     text: 'Die Liste zeigt für jede Einrichtung, bis zu welcher Stufe sie allein auf die freien Parzellen dieses Grundstücks passt. Größere Stufen brauchen mehr Fläche; eine Einrichtung kann sich auch über mehrere benachbarte Grundstücke erstrecken. Gebaut wird weiter über die Einrichtung selbst, das Grundstück liefert nur die Fläche.',

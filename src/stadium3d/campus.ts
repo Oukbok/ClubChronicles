@@ -13,6 +13,7 @@ import { PITCH_X, PITCH_Y } from './layout';
 import type { Frame } from './layout';
 import type { Mat } from './palette';
 import { hash, tree } from './plants';
+import { venue } from './venues';
 import { carAt } from './houses';
 
 export interface CampusSite { key: string; level: number; parcels: number }
@@ -210,7 +211,12 @@ export function buildCampus(acc: Acc, f: Frame, w: number, d: number, size: numb
     else if (s.key === 'nlz') youth(acc, f, u, u1, d, lv, true);
     else if (s.key === 'performanceCenter') performance(acc, f, u, u1, d, lv);
     else if (s.key === 'medical' || s.key === 'rehaCenter') clinic(acc, f, u, u1, d, lv, s.key === 'rehaCenter');
-    else acc.box('pad', f, u + 1, u1 - 1, 4, d - 4, 0.05, 0.12);
+    else {
+      // Anlage des Umfelds (Parkplatz, Museum, Vereinsheim …) auf einem Grundstück: derselbe Bau wie auf dem Vorplatz, Front zur Straße
+      const um = (u + u1) / 2, v0 = s.key === 'parking' ? 6 : 12;
+      acc.box('pad', f, u + 2, u1 - 2, 3, Math.min(d - 4, 46), 0.05, 0.1);
+      venue(acc, s.key, lv, { x: f.x + f.nx * v0 - f.ny * um, y: f.y + f.ny * v0 + f.nx * um, nx: f.nx, ny: f.ny });
+    }
     u = u1;
   }
   void P;

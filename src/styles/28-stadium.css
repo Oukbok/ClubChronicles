@@ -363,6 +363,7 @@
 .sv-ev { align-items: flex-start; }
 .sv-ev > span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .sv-ev small { line-height: 1.4; }
+.bc-opt.sv-ev-off > span { opacity: 0.55; }
 .bc-opt.sv-ev-col { display: flex; flex-direction: column; gap: 8px; }
 .sv-ev-col .b3 { align-self: flex-start; }
 /* Grundstücks-Box: was auf dem Bauplatz Platz hätte */
