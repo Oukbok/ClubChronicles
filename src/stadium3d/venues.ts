@@ -47,7 +47,8 @@ function gable(acc: Acc, m: Mat, f: Frame, u0: number, u1: number, v0: number, v
   acc.tri('plaster', p(u0, v0, z), p(u0, v1, z), p(u0, vm, z + h));
   acc.tri('plaster', p(u1, v0, z), p(u1, v1, z), p(u1, vm, z + h));
 }
-function venue(acc: Acc, key: string, lv: number, f: Frame): number {
+/** Ein Platz des Umfelds in seinem Rahmen (auch für Anlagen, die auf einem Grundstück stehen: campus.ts). Gibt die Höhe zurück. */
+export function venue(acc: Acc, key: string, lv: number, f: Frame): number {
   // Leerer Bauplatz
   if (lv <= 0) { acc.box('pad', f, -7, 7, 0, 10, 0, 0.12); return 3; }
   const n = Math.max(1, lv);

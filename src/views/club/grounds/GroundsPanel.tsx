@@ -16,7 +16,6 @@ import { KV, Meter } from '../../../ui/DashPage';
 import { stadiumComfort } from '../../../engine/stadiumStandard';
 import { vColor } from '../../../ui/format';
 import { money } from './GroundsDetail';
-import { PlotList } from './PlotDetail';
 import { isOwned, plotsOf, siteOf } from '../../../engine/groundsPlots';
 import { plotKey } from './PlotLayer';
 import Icon from '../../../components/Icon';
@@ -25,6 +24,8 @@ import { InfoTip } from '../../../ui/InfoTip';
 import { clubMgmt } from '../../../game/clubMgmt';
 
 import { decSep } from '../../../i18n';
+import { landSummary, lotName } from '../../../engine/landSites';
+import { LAND_BY_ID, SIDE_NAME, statusOf, usedOn } from '../../../engine/landMap';
 const pctS = (v: number) => `${v > 0 ? '+' : ''}${(v * 100).toFixed(1).replace('.', decSep())} %`;
 const date = (d: string) => d.split('-').reverse().join('.');
 
@@ -46,7 +47,6 @@ export function GroundsPanel(props: Props) {
 function Overview({ g, club, gr, year, onChange, onSelect }: Props) {
   const [note, setNote] = useState<string | null>(null);
   const loc = LOCATIONS[gr.location];
-  const used = areaUsed(club, gr);
   const typ = typicalAttendance(club);
   const accTyp = accessInfo(club, gr, year, typ);
   const accFull = accessInfo(club, gr, year, club.stadium.capacity);
@@ -57,7 +57,11 @@ function Overview({ g, club, gr, year, onChange, onSelect }: Props) {
   const moodParts = groundsMoodParts(gr, year, g.calendar.currentDate);
   const tier = playerLevel(g);
   const s = gr.stats;
-  const own = plotsOf(club, gr).filter((p) => isOwned(gr, p.id));
+  const sum = landSummary(club, gr), today = g.calendar.currentDate;
+  const lots = Object.keys(gr.land?.plots ?? {}).filter((id) => LAND_BY_ID[id]).map((id) => {
+    const st = statusOf(gr.land!, id, today), p = LAND_BY_ID[id];
+    return { id, name: lotName(gr, id, '', st), side: SIDE_NAME[p.side], size: p.size, used: usedOn(gr.land!, id), ready: st === 'ready' || st === 'built' };
+  });
   const comfort = stadiumComfort(club, year);
   const lic = (['floodlight', 'press'] as const).map((k) => ({ k, need: licenseMin(k, tier, year), have: levelOf(gr, k) }));
   return (
@@ -70,21 +74,18 @@ function Overview({ g, club, gr, year, onChange, onSelect }: Props) {
       </>}
       <div className="gp-sec">Lage: {loc.name}</div>
       <div className="dnote">{loc.desc}</div>
-      <Meter label="Fläche belegt" info="flaeche" value={used} max={gr.area} color={used >= gr.area ? 'var(--orange)' : undefined} text={`${used} / ${gr.area}`} />
+      <div className="gp-sec">Fläche<InfoTip k="flaeche" /></div>
+      <Meter label="Vorplatz des Stadions" value={sum.homeUsed} max={Math.max(1, sum.home)} color={sum.homeUsed >= sum.home ? 'var(--orange)' : undefined} text={`${sum.homeUsed} / ${sum.home} Parzellen`} />
+      {sum.lots > 0 && <Meter label="Eigene Grundstücke" value={sum.lotsUsed} max={sum.lots} color={sum.lotsUsed >= sum.lots ? 'var(--orange)' : undefined} text={`${sum.lotsUsed} / ${sum.lots} Parzellen`} />}
+      {sum.waiting > 0 && <div className="dnote" style={{ color: 'var(--orange)' }}>{sum.waiting} Parzellen Bedarf warten auf Land: Eine Einrichtung ist gewachsen, neben ihr ist nichts frei.</div>}
+      {lots.map((l) => (
+        <div key={l.id} className="gp-row">
+          <span className="grow">{l.name}<small>Seite {l.side} · {l.used} von {l.size} Parzellen belegt</small></span>
+          <span className="gp-st" style={{ color: l.used < l.size && l.ready ? 'var(--green)' : undefined }}>{!l.ready ? 'in Arbeit' : l.used < l.size ? `${l.size - l.used} frei` : 'voll'}</span>
+        </div>
+      ))}
+      <div className="dnote">Grundstücke kaufst und bebaust du im Modell: ein Grundstück der Nachbarschaft anklicken.</div>
       {note && <div className="dnote" style={{ color: 'var(--accent-fg)', fontWeight: 700 }}>{note}</div>}
-
-      {own.length > 0 && <div className="gp-sec">Eigene Grundstücke</div>}
-      {own.map((p) => {
-        const site = siteOf(gr, p.id);
-        return (
-          <button key={p.id} className="gp-row" onClick={() => onSelect(plotKey(p.id))}>
-            <span className="grow">{site ? GROUNDS_BY_KEY[site].name : 'Bauland'}<small>{p.size} Parzellen · {p.where}</small></span>
-            <span className="gp-st" style={{ color: site ? undefined : 'var(--green)' }}>{site ? 'bebaut' : 'frei'}</span>
-          </button>
-        );
-      })}
-      <div className="gp-sec">Nachbargrundstücke<InfoTip k="grundstuecke" /></div>
-      <PlotList g={g} club={club} gr={gr} year={year} onSelect={onSelect} onDone={(t, ok) => { setNote(t); if (ok) onChange(); }} />
 
       <div className="gp-sec">Anreise<InfoTip k="anreise" /></div>
       <Meter label="Normales Spiel" value={Math.min(1.5, accTyp.ratio)} max={1.5} color={accTyp.ratio >= 1 ? 'var(--green)' : 'var(--orange)'} text={`${Math.round(Math.min(accTyp.ratio, 9) * 100)} %`} />

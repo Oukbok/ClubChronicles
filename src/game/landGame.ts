@@ -14,10 +14,11 @@ import { Club } from '../types';
 import { ClubGrounds } from '../types/grounds';
 import {
   BuyCheck, LAND_BY_ID, LAND_KINDS, LandPlot, LandState, SELL_SHARE, buyPlot, canSell, checkBuy, emptyLand, isReady, landDaily, landDemand, landMapOf, landPrice,
-  orderClearing, statusOf, woodClearCost, LandSide, fitSite, grantLand, releaseSite, siteParcels,
+  orderClearing, statusOf, woodClearCost, grantLand,
 } from '../engine/landMap';
 import { INFRA_AREA } from '../data/groundsCatalog';
 import { areaUsed, pushLog } from '../engine/grounds';
+import { CAMPUS, syncSites } from '../engine/landSites';
 import { formatMoney, yearOf } from '../engine/economy';
 import { book } from '../engine/finances';
 import { checkBudget, noteBudgetSpend } from './budgetPlan';
@@ -25,31 +26,23 @@ import { ensureClubGrounds } from './groundsGame';
 
 export const landOf = (gr: ClubGrounds): LandState => gr.land ?? emptyLand();
 
-/** Einrichtungen, die auf dem Gelände stehen (Fläche aus INFRA_AREA), mit bevorzugter Seite. */
-export const CAMPUS: { key: string; prefer?: LandSide }[] = [
-  { key: 'trainingCenter', prefer: 'west' }, { key: 'youthAcademy', prefer: 'west' }, { key: 'nlz', prefer: 'west' }, { key: 'performanceCenter', prefer: 'west' },
-  { key: 'medical', prefer: 'east' }, { key: 'rehaCenter', prefer: 'east' },
-];
-const infraLevel = (club: Club, key: string) => Math.max(0, Math.min(5, Math.round((club.infrastructure as unknown as Record<string, number>)[key] ?? 0)));
+export { CAMPUS } from '../engine/landSites';
+const infraLevel = (club: Club, key: string) => Math.max(0, Math.min(5, Math.round((club.infrastructure as unknown as Record<string, number>)[key] ?? 1)));
 /** Parzellen, die eine Einrichtung auf ihrer heutigen Stufe braucht. */
 export const campusNeed = (club: Club, key: string) => INFRA_AREA[key]?.[infraLevel(club, key)] ?? 0;
 
 /**
- * Besitz anlegen und die Einrichtungen auf das Gelände stellen. Beim ersten Mal
- * bekommt der Bestand sein Land zugeteilt (zählt zur Grundfläche des Vereins, die
- * bebaubare Fläche ändert sich nicht). Danach wächst eine Einrichtung nur noch
- * auf eigenem, freiem Bauland weiter; passt sie nicht, bleibt ihr Bild auf dem
- * bisherigen Stand. Idempotent.
+ * Besitz anlegen und alle Gebäude auf Stand bringen. Beim ersten Mal bekommt der
+ * Bestand an Einrichtungen sein Land zugeteilt; danach gilt die eine Flächenrechnung
+ * aus engine/landSites.ts (Vorplatz + Grundstücke). Idempotent.
  */
 export function ensureLand(club: Club, gr: ClubGrounds, today: string): LandState {
   const st = (gr.land ??= emptyLand());
-  const needs = CAMPUS.map((c) => ({ key: c.key, parcels: campusNeed(club, c.key), prefer: c.prefer })).filter((n) => n.parcels > 0);
-  if (!st.granted) { grantLand(landMapFor(club, gr), needs, today, [], st); st.granted = true; }
-  for (const c of CAMPUS) {
-    const need = campusNeed(club, c.key);
-    if (siteParcels(st, c.key) > need) releaseSite(st, c.key, need);
-    else if (need > 0) fitSite(st, c.key, need, today, c.prefer);
+  if (!st.granted) {
+    const needs = CAMPUS.map((c) => ({ key: c.key, parcels: campusNeed(club, c.key), prefer: c.prefer })).filter((n) => n.parcels > 0);
+    grantLand(landMapFor(club, gr), needs, today, [], st); st.granted = true;
   }
+  syncSites(club, gr);
   return st;
 }
 export const landMapFor = (club: Club, gr: ClubGrounds): LandPlot[] => landMapOf(club.id, gr.location);
@@ -69,7 +62,7 @@ export function plotOffer(club: Club, gr: ClubGrounds, id: string, today: string
     ...chk, plot,
     clearCost: woodClearCost(gr.location, plot, year),
     sellPrice: Math.round((landPrice(gr.location, { plots: Object.fromEntries(Object.entries(st.plots).filter(([k]) => k !== id)), sites: {} }, plot, year, demandOf(club)) * SELL_SHARE) / 10000) * 10000,
-    sellable: canSell(st, id) && statusOf(st, id, today) !== 'clearing' && (!ready || areaUsed(club, gr) <= gr.area - plot.size),
+    sellable: canSell(st, id) && statusOf(st, id, today) !== 'clearing' && (st.home != null || !ready || areaUsed(club, gr) <= gr.area - plot.size),
   };
 }
 
@@ -120,6 +113,7 @@ export function sellLandPlot(g: Game, id: string): Res {
   if (!o || !gr.land || !o.sellable) return { ok: false, text: 'Dieses Grundstück lässt sich nicht verkaufen.' };
   if (gr.land.plots[id].counted) gr.area -= o.plot.size;
   delete gr.land.plots[id];
+  syncSites(club, gr);
   book(club.finances, today, o.sellPrice, 'facilities', `Grundstücksverkauf (${o.plot.size} Parzellen)`, true);
   return { ok: true, text: `Grundstück verkauft für ${formatMoney(o.sellPrice, year)}.` };
 }
@@ -138,5 +132,6 @@ export function landDailyClub(club: Club, gr: ClubGrounds, today: string): LandP
     const p = map.find((x) => x.id === id);
     if (p) { out.push(p); pushLog(gr, { date: today, kind: 'info', text: `Grundstück geräumt (${LAND_KINDS[p.kind].name}, ${p.size} Parzellen): jetzt Bauland.` }, true); }
   }
+  syncSites(club, gr);
   return out;
 }

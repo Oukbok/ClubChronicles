@@ -2,8 +2,8 @@
 // STADION & GELÄNDE – GELÄNDE-ÜBERSICHT (Plan „Ein Gelände für alles“, Etappe 6;
 // Wunsch Pascal 13.12.2026: Stadion und Vereinsgelände sind eine Seite). Was
 // früher der Reiter „Vereinsgelände“ rechts zeigte, öffnet hier der Knopf
-// „Gelände“: Lage & Wirkung, Bauliste und von dort jede Einrichtung, jedes
-// Umfeld-Modul und die alten Nachbargrundstücke. Logik: engine/grounds.ts,
+// „Gelände“: Lage & Wirkung, Bauliste und von dort jede Einrichtung und jedes
+// Umfeld-Modul. Grundstücke kauft und bebaut man im Modell (PlotPanel). Logik: engine/grounds.ts,
 // game/groundsGame.ts; Ansichten: views/club/grounds/.
 // =============================================================================
 import type { Club, FacilityKey } from '../../../types';
@@ -16,7 +16,6 @@ import { fmtRep } from '../../../ui/format';
 import type { GroundKey } from '../grounds/GroundsScene';
 import { GroundsPanel } from '../grounds/GroundsPanel';
 import { FacilityDetail, ModuleDetail } from '../grounds/GroundsDetail';
-import { PlotDetail } from '../grounds/PlotDetail';
 import { isPlotKey } from '../grounds/PlotLayer';
 
 const isModule = (k: GroundKey): k is GroundsModuleKey => k in GROUNDS_BY_KEY;
@@ -42,7 +41,6 @@ export function GroundsOverview({ g, club, gr, year, sel, onSelect, onClose, onC
           <KV k="Gegründet" v={club.founded} />
         </div>
       )}
-      {plotSel && <PlotDetail key={key} g={g} club={club} gr={gr} year={year} id={plotSel} onChange={onChange} onClose={() => onSelect(null)} onSelect={onSelect} />}
       {key && key !== 'clubhouse' && !plotSel && isModule(key) && <ModuleDetail key={key} {...common} k={key} />}
       {facSel && <FacilityDetail key={facSel} {...common} k={facSel} onGoto={onGoto} />}
     </div>
