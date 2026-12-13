@@ -179,7 +179,7 @@ export class Narrator {
       for (const t of [this.sim.home, this.sim.away]) for (const m of t.players) seen.set(m.p.lastName, (seen.get(m.p.lastName) ?? 0) + 1);
       this.dupes = new Set([...seen].filter(([, n]) => n > 1).map(([k]) => k));
     }
-    return this.dupes.has(p.lastName) ? `${p.firstName?.[0] ?? ''}. ${p.lastName}` : p.lastName;
+    return this.dupes.has(p.lastName) && p.firstName ? `${p.firstName[0]}. ${p.lastName}` : p.lastName;
   }
 
   /** Vereinsname (in jedem Fall grammatisch passend). */

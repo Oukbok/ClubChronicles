@@ -6,6 +6,7 @@
 // Historie im Ausland) und Kurztext je Ebene für die Ligensystem-Kästen
 // (`relLevelText`). Nur gelesen – nichts wird hier verändert.
 // =============================================================================
+import { tr } from '../i18n';
 import { bracketEntrants, entPos, relegationFormat, relegationFormats, relegationText, relKindName, type RelFormat } from '../data/relegationRules';
 import { leagueName } from '../data/leagueNames';
 import { seasonStartYear } from '../data/timeline';
@@ -99,7 +100,7 @@ export function relViewFor(g: Game, c: { cc: string; mode: string; worldKey?: st
 export function relLevelText(cc: string, year: number, lv: number, nUp: number): string {
   const f = relegationFormat(cc, year, lv);
   if (!f) return '';
-  return `${relKindName(f)}: ${relegationText(f, nUp, leagueName(cc, lv + 1))}`;
+  return `${tr(relKindName(f))}: ${relegationText(f, nUp, leagueName(cc, lv + 1))}`;
 }
 
 /** Hat das Land in der Saison überhaupt eine Relegation (Zeichenerklärung)? */

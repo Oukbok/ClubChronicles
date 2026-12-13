@@ -140,12 +140,12 @@ export const LEAGUE_REFORMS: LeagueReform[] = [
     ],
   },
   // ---------------------------------------------------------------------------
-  // 1981/82 — Eingleisige 2. 1. Liga
+  // 1981/82 — Eingleisige 2. Liga
   // ---------------------------------------------------------------------------
   {
     reformId: 'reform-1981-single-second',
     effectiveSeason: '1981/82',
-    title: 'Eingleisige 2. 1. Liga',
+    title: 'Eingleisige 2. Liga',
     description:
       'Zur Saison 1981/82 werden die beiden Staffeln Nord und Süd der 2. Liga zu '
       + 'einer EINGLEISIGEN 2. Liga mit 20 Vereinen (38 Spieltage) zusammengeführt. '

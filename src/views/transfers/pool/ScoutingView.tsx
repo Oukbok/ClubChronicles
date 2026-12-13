@@ -3,6 +3,7 @@
 //   Aufträge (laufende Einzelaufträge, Berichte, Abteilung) | Software & Abos
 //   (SoftwareTab.tsx) | Scouts im Ausland (AbroadTab.tsx) | Jugend-Sichtung (YouthScoutTab.tsx)
 // =============================================================================
+import { t, tr } from '../../../i18n';
 import { PlayerLink } from '../../../components/playerMenu/PlayerLink';
 import { ClubLink } from '../../../components/club/ClubLink';
 import { useMemo, useState } from 'react';
@@ -77,7 +78,7 @@ function JobsTab({ g, onChange, onYouth }: { g: Game; onChange: () => void; onYo
         <DashBox title="Scouting" bare span={2} rows={2} className="pk-box">
           <EmptyStage src={photoFor(yearOf(g.calendar.currentDate), { news: ['scouting'] }, 'empty-scouting')}
             cap={`Scouting · 0 von ${slots} unterwegs`} title="Noch kein Scout unterwegs"
-            sub={`Schick bis zu ${slots === 1 ? 'einen Scout' : `${slots} Scouts gleichzeitig`} los. Berichte erscheinen hier, sobald der erste zurück ist.`}
+            sub={t('Schick bis zu {0} los. Berichte erscheinen hier, sobald der erste zurück ist.', slots === 1 ? tr('einen Scout') : t('{0} Scouts gleichzeitig', slots))}
             actions={[{ label: 'Spieler suchen', onClick: () => openScreen('spielerpool'), primary: true }, { label: 'Jugend-Sichtung', onClick: onYouth }]}
             steps={[
               { t: 'Spieler wählen', s: 'im Spielerpool, über den Steckbrief oder per Rechtsklick' },

@@ -48,12 +48,52 @@
 .tov-scroll { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
 .tov-h { font-family: var(--font-display); font-weight: 600; font-size: 18px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); margin-top: 4px; }
 .tov-t { font-family: var(--font-display); font-weight: 600; font-size: 19px; text-transform: uppercase; letter-spacing: .03em; color: var(--text); padding-bottom: 3px; border-bottom: 1px solid var(--border-soft); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
-.tov-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); padding: 8px 0; text-align: center; }
-.tov-kpis span { display: block; font-size: 13.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
-.tov-kpis b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 30px; color: var(--text); white-space: nowrap; }
-.tov-kv { font-size: 17px; }
-.tov .twz-ul li { font-size: 17px; }
-.tov .twz-note { font-size: 16px; }
+.tov-hrow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.tov-legend { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-ui); font-size: 12.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-3); white-space: nowrap; }
+.tov-legend i { width: 11px; height: 11px; border-radius: 2px; margin-left: 6px; }
+.tov-legend i.pos { background: var(--st-5); }
+.tov-legend i.neg { background: var(--st-1); }
+.tov-third { display: flex; flex-direction: column; }
+.tov-third .tov-t { gap: 8px; border-bottom-color: var(--border); padding-bottom: 3px; margin-bottom: 0; }
+.tov-tm { flex: none; }
+.tov-tm .on { fill: var(--navy-mark); }
+.tov-tm .ln { fill: none; stroke: var(--navy-mark); stroke-opacity: .45; stroke-width: 1.2; }
+.tov-fx { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--border-soft); }
+.tov-fx b { font-size: 14.5px; font-weight: 600; color: var(--text); white-space: nowrap; }
+.tov-fx > span:not(.stepbox) { font-size: 12px; color: var(--text-3); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tov-fx .stepbox { --sb-size: 11px; gap: 2px; }
+.tov-fx .stepbox i { border-radius: 2px; }
+.tov-none { padding: 6px 0; }
+.tov-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px 0 0; text-align: center; }
+.tov-kpis > div { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tov-kpis > div > span:first-child { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.tov-kpis b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 22px; line-height: 1.1; color: var(--text); white-space: nowrap; }
+.tov-kpis em { font-style: normal; font-size: 12.5px; font-weight: 600; line-height: 1; color: var(--neg); }
+.tov-kpis .stepbox { gap: 2px; }
+.tov-kpis .stepbox i { border-radius: 2px; }
+.tov-kpis .stepbox.sb-xs { --sb-size: 8px; }
+.tov-kpis .tov-eb { --sb-size: 10px; }
+.tov-ec { flex: none; }
+.tov-ec svg { display: block; }
+.tov-ec .grid { stroke: var(--border-soft); stroke-width: 1; }
+.tov-ec .ax { font: 500 10.5px var(--font-ui); fill: var(--text-3); }
+.tov-ec .lab { font: 600 10.5px var(--font-ui); fill: var(--text-3); }
+.tov-ec .lab.strong { fill: var(--text); font-size: 11.5px; }
+.tov-ec .lab.neg { fill: var(--neg); }
+.tov-ec .ht { stroke: var(--text-4); stroke-dasharray: 3 4; }
+.tov-ec .tz { fill: var(--neg); fill-opacity: .07; }
+.tov-ec .area { fill: var(--navy-mark); fill-opacity: .06; }
+.tov-ec .team { fill: none; stroke: var(--navy-mark); stroke-width: 2.2; }
+.tov-ec .p { fill: none; stroke: var(--text-3); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.tov-ec .p-neg { stroke: var(--neg); stroke-dasharray: none; stroke-width: 2; }
+.tov-ec .mark { fill: var(--neg); }
+.tov-opp { display: flex; align-items: center; gap: 8px; }
+.tov-opp b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 17px; line-height: 1.1; text-transform: uppercase; letter-spacing: .02em; color: var(--text); }
+.tov-opp span { font-size: 12px; color: var(--text-3); }
+.tov-takers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; text-align: center; }
+.tov-takers > div { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.tov-takers b { font-size: 14.5px; color: var(--text); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tov-takers span { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-3); }
 .tov-focus { display: flex; flex-direction: column; gap: 4px; }
 
 /* ---- Fenster je Anweisung ---- */
@@ -90,10 +130,20 @@
 
 /* ---- Fenster je Spieler (großes Feld + Rolle/Einzelanweisungen/Harmonie) ---- */
 .modal.modal-xl.tpp-modal { width: 1640px; height: 940px; max-width: 94%; max-height: 94%; display: flex; flex-direction: column; overflow: hidden; font-family: var(--font-ui); }
-.tpp-body { flex: 1 1 auto; min-height: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 520px; gap: 16px; padding: 14px; }
-.tpp-pitch { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+/* Inhalt in den Maßen der Taktik-Seite (Wunsch Pascal 12.12.2026: „alles zu groß“): .modal-xl zoomt
+   große Fenster um 1,3 – der Inhalt hebt das auf (1 / 1,3), Kopf bleibt wie bei allen großen Fenstern.
+   Maße unten also in Seiten-Pixeln: Fläche 2132 × 1124. */
+.tpp-body { zoom: 0.76923; flex: 1 1 auto; min-height: 0; overflow: hidden; display: grid; grid-template-columns: var(--tpp-pitch-w) minmax(0, 1fr); gap: 18px; padding: 16px 18px 18px; --tpp-pitch-w: 1072px; }
+.tpp-pitch { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+/* Feld in echten Proportionen: so breit, dass PitchSVG höchstens um 1,6 streckt (Kreis rund, wie Aufstellung) */
 .tpp-field { flex: 1; min-height: 0; display: flex; border: 1px solid var(--border-soft); border-radius: 6px; }
-.tpp-body .tax-player { min-height: 0; overflow: hidden; }
+.tpp-phase { flex: none; display: grid; grid-template-columns: repeat(2, 190px); gap: 6px; }
+.tpp-phase-b.tax-opt { min-height: 40px; }
+.tpp-player { min-height: 0; overflow: hidden; }
+.tpp-cols { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+.tpp-col { min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.tpp-col + .tpp-col { border-left: 1px solid var(--border-soft); padding-left: 22px; }
+.tpp-col-h { flex: none; padding-bottom: 7px; border-bottom: 3px solid var(--tac-player); font-family: var(--font-ui); font-size: var(--fs-l); font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--text); }
 
 /* Kopf in drei Karten über den Spalten (Wahl Pascal 7.12.2026): gleiche Spalten wie darunter, kein Text auf dem Holz */
 .tax-r4 .tax-head-cards { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 26fr) minmax(0, 50fr) minmax(0, 22fr); column-gap: 18px; height: 78px; margin: 8px 0 14px; }

@@ -22,7 +22,7 @@ import { buildAutoTactics } from '../engine/lineupAI';
 import type { SimClub } from '../engine/leagues';
 import type { Club, Player } from '../types';
 import type { Game } from './state';
-import { WP_FIELD as W, buildWorldPlayer, isWorldId, numberWorldPool, takeWorldSquad, type WP } from './worldPool';
+import { WP_FIELD as W, buildWorldPlayer, isWorldId, numberWorldPool, setPoolBirthName, takeWorldSquad, type WP } from './worldPool';
 import { assignShirtNumbers } from './squads';
 import { ensureSeating } from '../engine/seating';
 import { quotaPick } from '../engine/foreignQuota';
@@ -148,6 +148,7 @@ export function squadToWorld(g: Game, club: Club, sim: SimClub): number {
     const pot = Math.max(ov, Math.round(p.development?.basePotential ?? p.overall));
     pool.p.push([id, club.id, p.firstName, p.lastName, p.nationality || 'GER', p.face ?? 'mitteleuropa', born, p.naturalPosition, ov, pot,
       p.preferredFoot === 'left' ? 1 : p.preferredFoot === 'both' ? 2 : 0, p.height, youth ? 1 : 0]);
+    setPoolBirthName(pool, id, p.birthName); // Spitzname: bürgerlicher Name bleibt
   };
   for (const p of pros) add(p, false);
   for (const p of young) add(p, true);

@@ -1,18 +1,23 @@
 // =============================================================================
 // PRIVAT › FÄHIGKEITEN (Wunsch Pascal 8.12.2026): Manager-Fähigkeiten 1–10 als
-// Kästchen (dunkelrot → dunkelgrün), Punktekonto mit Rängen, Erfahrungsbalken,
-// Meilensteine wie Erfolge. Logik game/managerSkills/.
+// Kästchen (jede Stufe behält ihre Farbe, dunkelrot → dunkelgrün), Punktekonto mit
+// Rängen, Erfahrungsbalken, Meilensteine wie Erfolge. Logik game/managerSkills/.
+// Seit 13.12.2026 im Foto-Stil (Seiten-Check Runde 3, Mockup 02/01): acht Fotokarten,
+// Punkte als Fotobühne, Meilensteine als Raster über die ganze Breite.
 // =============================================================================
 import { useState } from 'react';
 import type { Game } from '../../game/state';
 import { CalendarEngine } from '../../engine/calendar';
-import { DashBox, DashPage, Empty } from '../../ui/DashPage';
+import { DashBox, DashPage } from '../../ui/DashPage';
+import { PhotoBar, PhotoCard, PhotoFigure, PhotoStage, photoFor } from '../../ui/photo/PhotoKit';
+import type { PressMotif } from '../../data/pressPhotos';
+import type { NewsKind } from '../../data/newsPhotos';
 import { LevelBoxes } from '../../ui/StepBoxes';
 import Icon from '../../components/Icon';
 import { xpNeed } from '../../game/managerSkills/apply';
 import { MILESTONES } from '../../game/managerSkills/milestones';
 import {
-  effectLine, MGR_AREAS, MGR_LABEL, MGR_MAX, MGR_TEXT, RANK_CAP, RANK_LABEL, type MgrArea, type MgrSkill, type PointRank,
+  AREA_OF, effectLine, MGR_AREAS, MGR_SKILLS, MGR_LABEL, MGR_MAX, MGR_TEXT, RANK_CAP, RANK_LABEL, type MgrArea, type MgrSkill, type PointRank,
 } from '../../game/managerSkills/skills';
 import { ensureMgrSkills, fittingPoints, spendPoint, type MgrSkillState } from '../../game/managerSkills/state';
 
@@ -43,66 +48,82 @@ export function SkillRow({ st, k, onSpend }: { st: MgrSkillState; k: MgrSkill; o
   );
 }
 
+/** Foto je Fähigkeit (Pressefoto bzw. Nachrichtenbild der Epoche). */
+const SKILL_PHOTO: Record<MgrSkill, { press?: PressMotif[]; news?: NewsKind[] }> = {
+  angriff: { press: ['training'] }, abwehr: { press: ['zweikampf'] }, athletik: { press: ['training'] },
+  taktik: { news: ['sporting-director'] }, fuehrung: { press: ['trainer'] }, jugend: { news: ['academy'] },
+  verhandlung: { press: ['vertrag'] }, marketing: { news: ['marketing'] },
+};
+
+function SkillCard({ st, k, year, onSpend }: { st: MgrSkillState; k: MgrSkill; year: number; onSpend: (k: MgrSkill) => void }) {
+  const lv = st.lv[k];
+  const can = fittingPoints(st, k) > 0;
+  return (
+    <PhotoCard src={photoFor(year, SKILL_PHOTO[k], `skill|${k}`)} className="msk-card" tag={AREA_DE[AREA_OF[k]]}
+      big={<>{lv}<small className="msk-of"> / {MGR_MAX}</small></>} title={MGR_LABEL[k]}
+      lines={[effectLine(k, lv), lv < MGR_MAX ? `nächste Stufe: ${effectLine(k, lv + 1)}` : 'höchste Stufe erreicht']}>
+      <span className="msk-card-ctl" title={MGR_TEXT[k]}>
+        <LevelBoxes level={lv} of={10} size="m" className="sb-wide" pending={reach(st, k)} label={`${MGR_LABEL[k]}: Stufe ${lv} von 10`} />
+        <button type="button" className="msk-card-plus" disabled={!can} onClick={() => onSpend(k)} aria-label={`Punkt auf ${MGR_LABEL[k]} setzen`}
+          title={can ? `Einen Punkt auf ${MGR_LABEL[k]} setzen (Stufe ${lv + 1})` : 'Kein passender Punkt auf dem Konto'}>
+          <Icon name="plus" size={16} />
+        </button>
+      </span>
+    </PhotoCard>
+  );
+}
+
 export function SkillsView({ g, onChange }: { g: Game; onChange: () => void }) {
   const st = ensureMgrSkills(g);
   const [, bump] = useState(0);
   const spend = (k: MgrSkill) => { if (spendPoint(g, k)) { bump((n) => n + 1); onChange(); } };
   const need = xpNeed(st);
-  // Konto nach Rang und Bereich zusammenfassen.
-  const groups = new Map<string, { rank: PointRank; area?: MgrArea; n: number }>();
-  for (const p of st.bank) {
-    const key = `${p.rank}|${p.area ?? ''}`;
-    const e = groups.get(key) ?? { rank: p.rank, area: p.area, n: 0 };
-    e.n++;
-    groups.set(key, e);
-  }
-  const bank = [...groups.values()].sort((a, b) => RANKS.indexOf(a.rank) - RANKS.indexOf(b.rank));
+  const year = Number(g.calendar.currentDate.slice(0, 4));
+  // Konto nach Rang zusammenfassen.
+  const groups = new Map<PointRank, number>();
+  for (const p of st.bank) groups.set(p.rank, (groups.get(p.rank) ?? 0) + 1);
+  const bank = [...groups.entries()].sort((a, b) => RANKS.indexOf(a[0]) - RANKS.indexOf(b[0]));
   const done = MILESTONES.filter((m) => st.ms[m.id]).sort((a, b) => st.ms[b.id].localeCompare(st.ms[a.id]));
   const open = MILESTONES.filter((m) => !st.ms[m.id]);
+  const free = st.bank.length;
 
   return (
     <DashPage className="msk-page">
-      <DashBox title="Fähigkeiten" span={2} rows={2} info="mgrSkills" right={`${st.bank.length} ${st.bank.length === 1 ? 'Punkt' : 'Punkte'} frei`}>
-        <div className="msk-areas">
-          {MGR_AREAS.map((a) => (
-            <section key={a.id} className="msk-area">
-              <h4 className="msk-h">{a.label}</h4>
-              {a.skills.map((k) => <SkillRow key={k} st={st} k={k} onSpend={spend} />)}
-            </section>
-          ))}
+      <DashBox title="Fähigkeiten" bare span={2} className="pk-box">
+        <div className="pk-cards msk-cards">
+          {MGR_SKILLS.map((k) => <SkillCard key={k} st={st} k={k} year={year} onSpend={spend} />)}
         </div>
       </DashBox>
-      <DashBox title="Punkte & Erfahrung" info="mgrPoints">
-        <div className="msk-xp">
-          <div className="msk-xp-bar" role="img" aria-label={`Erfahrung ${st.xp} von ${need}`}><i style={{ width: `${Math.min(100, (st.xp / need) * 100)}%` }} /></div>
-          <span>{st.xp} / {need} Erfahrung bis zum nächsten Punkt</span>
-        </div>
-        {bank.length ? (
-          <div className="msk-bank">
-            {bank.map((b) => (
-              <div key={`${b.rank}|${b.area ?? ''}`} className="msk-bank-row" data-rank={b.rank}>
-                <b>{b.n} × {RANK_LABEL[b.rank]}</b>
-                <span>{b.area ? `nur ${AREA_DE[b.area]}` : 'frei'}, bis Stufe {RANK_CAP[b.rank]}</span>
-              </div>
-            ))}
+      <DashBox title="Punkte & Erfahrung" bare className="pk-box">
+        <PhotoStage src={photoFor(year, { press: ['trainer'] }, 'skill|points')} cap="Punkte & Erfahrung"
+          title={free ? `${free} ${free === 1 ? 'Punkt' : 'Punkte'} frei` : 'Kein Punkt frei'}
+          sub="Vergebene Punkte bleiben. Platin-Punkte gibt es nur für große internationale Titel.">
+          {bank.length > 0 && (
+            <div className="pk-figs">
+              {bank.slice(0, 4).map(([rank, n]) => <PhotoFigure key={rank} label={RANK_LABEL[rank]} value={n} sub={`bis Stufe ${RANK_CAP[rank]}`} />)}
+            </div>
+          )}
+          <div className="msk-xp-photo" role="img" aria-label={`Erfahrung ${st.xp} von ${need}`}>
+            <span className="pk-fig-l">{st.xp} / {need} Erfahrung bis zum nächsten Punkt</span>
+            <PhotoBar v={st.xp / need} />
           </div>
-        ) : <Empty compact>Gerade keine Punkte frei. Neue gibt es für Siege und Meilensteine.</Empty>}
-        <p className="msk-note">Vergebene Punkte bleiben, umverteilen geht nicht. Platin-Punkte gibt es nur für große internationale Titel.</p>
+        </PhotoStage>
       </DashBox>
-      <DashBox title="Meilensteine" flush info="mgrMilestones" right={`${done.length} von ${MILESTONES.length}`}>
-        <div className="msk-ms">
+      <DashBox title="Meilensteine" span={3} info="mgrMilestones" right={`${done.length} von ${MILESTONES.length} erreicht`}>
+        <div className="msk-ms-grid">
           {done.map((m) => (
-            <div key={m.id} className="msk-ms-row on" data-rank={m.rank}>
+            <div key={m.id} className="msk-ms-tile on" data-rank={m.rank}>
               <span className="msk-ms-rank">{RANK_LABEL[m.rank]}</span>
-              <span className="msk-ms-txt"><b>{m.label}</b><small>{m.text}</small></span>
+              <b>{m.label}</b>
+              <small>{m.text}</small>
               <span className="msk-ms-date">{CalendarEngine.formatDate(st.ms[m.id])}</span>
             </div>
           ))}
           {open.map((m) => (
-            <div key={m.id} className="msk-ms-row" data-rank={m.rank}>
+            <div key={m.id} className="msk-ms-tile" data-rank={m.rank}>
               <span className="msk-ms-rank">{RANK_LABEL[m.rank]}</span>
-              <span className="msk-ms-txt"><b>{m.hidden ? 'Verborgen' : m.label}</b><small>{m.hidden ? 'Erst sichtbar, wenn du ihn erreichst.' : m.text}</small></span>
-              <span className="msk-ms-date">{m.area ? AREA_DE[m.area] : 'frei'}</span>
+              <b>{m.hidden ? 'Verborgen' : m.label}</b>
+              <small>{m.hidden ? 'Erst sichtbar, wenn du ihn erreichst.' : m.text}</small>
             </div>
           ))}
         </div>

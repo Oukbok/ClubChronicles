@@ -6,7 +6,7 @@
 import ClubCrest from '../../../components/ClubCrest';
 import { ClubLink } from '../../../components/club/ClubLink';
 import Icon from '../../../components/Icon';
-import { fanPhoto } from '../../../data/fixtureImages';
+import { fanPhoto, fanPhotoMono } from '../../../data/fixtureImages';
 import { CalendarEngine } from '../../../engine/calendar';
 import type { Game } from '../../../game/state';
 import { oppName, type NextOpp } from '../../../game/opponentView';
@@ -45,7 +45,7 @@ export function FixtureStrip({ g, nx, onOpponent }: { g: Game; nx: NextOpp | nul
   const year = +g.calendar.currentDate.slice(0, 4);
   const photo = fanPhoto(year, nx ? `${nx.date}|${nx.opp}` : g.calendar.currentDate);
   const pic = (
-    <div className="fxp-photo">
+    <div className={`fxp-photo ${fanPhotoMono(year) ? 'mono' : ''}`}>
       {photo ? <img src={photo} alt="" /> : <CrowdArt />}
       <span className="fxp-tint" />
     </div>

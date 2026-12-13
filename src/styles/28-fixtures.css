@@ -13,7 +13,8 @@
   background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-m); overflow: hidden; }
 .fxp-photo { position: relative; flex: 0 0 260px; align-self: stretch; overflow: hidden; background: var(--navy);
   -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent); mask-image: linear-gradient(90deg, #000 62%, transparent); }
-.fxp-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; filter: grayscale(1) contrast(1.05); }
+.fxp-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; filter: saturate(.8) contrast(1.03); }
+.fxp-photo.mono img { filter: grayscale(1) contrast(1.05); }
 .fxp-tint { position: absolute; inset: 0; background: var(--club-accent, var(--accent)); mix-blend-mode: soft-light; opacity: .35; }
 .fxp-crowd { position: absolute; inset: 0; width: 100%; height: 100%; fill: rgba(var(--navy-ink-rgb), .55); stroke: rgba(var(--navy-ink-rgb), .55); }
 .fxp-when { flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; min-width: 0; }

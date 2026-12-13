@@ -601,6 +601,11 @@ export interface Player {
   lastName: string;
   /** Vollständiger Anzeigename. */
   fullName: string;
+  /**
+   * Bürgerlicher Name eines Spielers mit Spitznamen (engine/nickname.ts): dann ist `firstName` leer und
+   * `lastName`/`fullName` der Spitzname. Fehlt = kein Spitzname.
+   */
+  birthName?: string;
   /** Rückennummer im Verein. */
   shirtNumber: number;
   /** Nationalität (ISO-Ländercode oder Klartext, z.B. "GER"). */

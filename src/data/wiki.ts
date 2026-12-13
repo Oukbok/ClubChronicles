@@ -189,7 +189,7 @@ Den Datensatz-Editor öffnest du im Hauptmenü mit **Datensatz-Editor**: Er ersc
 - **Amateur-Pool je Land:** Orte, aus denen erfundene Amateurvereine entstehen – in Deutschland als Nachrücker, wenn der Pool unter der untersten Liga zu klein wird, in allen Ländern für die tieferen Ligen und den Nachschub, wenn Ligen wachsen. Jedes Land hat eine eigene Liste mit landestypischen Orten, so groß wie sein Ligasystem es braucht; im Editor zeigt jedes Land, ob die Orte reichen.
 - **Spielerbild (Porträt)** (Spieler › Spielerbilder & Fotos, und in der Karteikarte jedes Starspielers unter Bilder): ein eigenes Bild je Spieler bzw. Legende, das im Spiel **überall das Gesicht ersetzt** – im Spielerprofil, in allen Listen und Tabellen und im Newscenter. Bild wählen oder in das Feld ziehen; die Vorschau zeigt den Ausschnitt im Kopf-Format der Gesichter (512 × 600), automatisch zentriert – Ziehen verschiebt, Mausrad oder Regler zoomt, **Übernehmen** speichert verkleinert als WebP (sonst JPEG). Zuordnung wie bei den Fotos (Name bzw. Legenden-ID). Im selben Eintrag wählst du auf Wunsch die **Ethnie** des Spielers (Mitteleuropa, Westafrika …) – sie bestimmt, welche Gesichtsbilder er im Spiel bekommt; leer = automatisch.
 - **Spielerfotos** (Spieler): eigene Fotos zu Spielern und Starspielern, die das **Newscenter** zeigt, wenn der Spieler erwähnt wird. Beliebig viele Fotos je Spieler (verkleinert auf 720 px, als WebP/JPEG im Datensatz). Je Foto wählst du die **Art**: **Allgemein** passt immer, eine **Pose** (Torjubel, Torschuss, Kopfball, Zweikampf, Torwart-Parade, Abpfiff, Verletzung, Vertrag, Training) nur zum passenden Anlass – z. B. Torjubel nach einem Sieg, Verletzung bei einer Verletzungsmeldung, Vertrag bei Transfer und Verlängerung. Gibt es keine passende Pose, nimmt das Spiel ein allgemeines Foto, sonst das übliche Pressefoto. Spieler entstehen erst im Spiel – deshalb trägst du den **vollen Namen** ein, wie er im Spiel steht (bei Gleichnamigen mit Geburtsjahr oder aktuellem Verein). Starspieler ordnest du über ihre **Legenden-ID** zu oder lädst die Fotos direkt in der Karteikarte des Starspielers (Reiter **Bilder**) hoch – das hält auch, wenn das Talent erst Jahre später erscheint. Bitte nur eigene oder rechtefreie Bilder verwenden.
-- **Prüfen** zeigt Fehler (z. B. doppelte IDs, unbekannte Vereine, fehlende Starter) und Hinweise. Ein Klick auf einen Eintrag springt in den Bereich und hebt die betroffene Zeile hervor.
+- **Prüfen** führt in drei Schritten zum fertigen Datensatz: prüfen, Fehler beheben, speichern. Darunter stehen die Fehler (z. B. doppelte IDs, unbekannte Vereine, fehlende Starter) und Hinweise je Eintrag – meldet die Prüfung denselben Verein mehrfach, steht er nur einmal da. Ein Klick springt in den Bereich und hebt die betroffene Zeile hervor. Fehler verhindern das Speichern, Hinweise nicht.
 - **Rückgängig / Wiederholen** (Strg+Z, Strg+Umschalt+Z oder Strg+Y) über die letzten 40 Schritte; schnelles Tippen zählt als ein Schritt.
 - **Suche** im Kopf (Strg+K oder Strg+F) durchsucht alle Namen, IDs und Texte des Datensatzes; Enter oder Klick springt zum Eintrag – auch zu Vereinen im Ausland (Land und Liga werden passend gewählt).
 - **Änderungen** listet alles, was vom Standard abweicht (geändert, neu, entfernt), je Bereich gefiltert, mit **Zeigen** und **Zurücksetzen** einzeln oder für einen ganzen Bereich.
@@ -316,7 +316,7 @@ Steht zur neuen Saison eine noch nicht angewandte Reform an, führt die Engine �
 
 **Dein Verein ist geschützt:** Auch bei einer Reform, die Vereine aus der Simulation entfernt, fällt dein eigener Verein nie heraus – er wird notfalls in die unterste Ebene übernommen.
 
-## Reform 1981/82 – Eingleisige 2. 1. Liga
+## Reform 1981/82 – Eingleisige 2. Liga
 Die beiden Staffeln **Nord und Süd** der 2. Liga werden zu **einer eingleisigen 2. Liga mit 20 Vereinen** (38 Spieltage) zusammengeführt.
 - **Qualifikation:** die **besten 10** jeder Staffel (Nord + Süd) der Saison 1980/81, abzüglich der Aufsteiger in die 1. Liga, ergänzt um die 3 Erstliga-Absteiger.
 - Alle übrigen 2.-Liga-Vereine steigen in die **Oberliga ihrer Region** ab; in diesem Jahr steigt aus den Oberligen niemand auf. Zu volle Oberligen geben ihre Letzten an die Amateurligen ab.
@@ -578,7 +578,7 @@ Ehemalige Vereine der 1. Liga, die 1975 nur noch in den Amateurligen spielen, ex
     id: 'squad-names-faces',
     category: 'squad',
     title: 'Namen, Herkunft & Gesichter',
-    keywords: ['name', 'namen', 'vorname', 'herkunft', 'nationalität', 'gesicht', 'porträt', 'foto', 'jahrgang', 'ddr', 'ausländer', 'ethnie', 'aussehen', 'migration'],
+    keywords: ['name', 'namen', 'vorname', 'spitzname', 'rufname', 'herkunft', 'nationalität', 'gesicht', 'porträt', 'foto', 'jahrgang', 'ddr', 'ausländer', 'ethnie', 'aussehen', 'migration'],
     body: `## Namen nach Herkunft und Jahrgang
 Jeder neu erzeugte Spieler, Trainer und Mitarbeiter bekommt eine **Herkunft** (z. B. deutsch, ostdeutsch, Deutsch-Türke, Deutsch-Italiener, jugoslawisch, niederländisch, skandinavisch, polnisch, westafrikanisch, südamerikanisch). Welche Herkünfte wie oft vorkommen, ändert sich mit den Jahrzehnten – 1975 sind über 90 % der Neuen Deutsche, heute rund die Hälfte. Ostdeutsche Spieler kommen erst nach der Wiedervereinigung in größerer Zahl dazu.
 
@@ -592,6 +592,13 @@ Jeder Spieler hat eine **verdeckte Ethnie**, die nur sein Aussehen bestimmt und 
 Der **Name passt zum Aussehen**: Der Nachname stammt aus der Herkunft der Familie, der Vorname bei älteren Jahrgängen meist auch, bei jüngeren immer öfter aus dem Land, in dem der Spieler aufgewachsen ist. Die Nationalität bleibt die des Landes. In manchen Ländern sieht man die Herkunft am Namen nicht – ein afro-brasilianischer Spieler heißt wie jeder Brasilianer.
 
 Bei älteren Spielständen bleiben alle Namen, wie sie sind; einmalig wird nur das Aussehen eines Spielers angepasst, wenn sein Nachname eindeutig zu einer anderen Herkunft gehört.
+
+## Spitznamen
+Viele **Brasilianer** spielen nicht unter ihrem bürgerlichen Namen, sondern unter einem **Spitznamen** – oft eine Verkleinerung des Vornamens (Fabinho aus Fábio), eine Vergrößerung (Rodrigão), eine Kurzform, der Vorname mit der Herkunftsregion (Paulo Baiano) oder einfach der Vorname. Das Spiel vergibt solche Spitznamen an neu erzeugte Spieler aus **Brasilien** (in den 1970ern etwa drei von fünf, heute etwa zwei von fünf), **Portugal** (etwa jeder Achte) und **Spanien** (selten, heute etwas häufiger). Alle Spitznamen sind erfunden.
+
+Der Spitzname **ersetzt den Namen** überall: in Tabellen, Aufstellung, Liveticker, Presse und Nachrichten. Das **Spielerprofil** zeigt neben dem Spitznamen den **bürgerlichen Namen**; die Suche findet den Spieler unter beiden. Söhne von Vereinslegenden tragen den Familiennamen, nicht den Spitznamen des Vaters. Spieler älterer Spielstände behalten ihren Namen.
+
+Im **Datensatz-Editor** hat jeder Starspieler und Kaderspieler das Feld **Spitzname** (Karteikarte › Person, in der Datei \`nickname\`): leer = Vor- und Nachname.
 
 ## Gesichter
 Jedes Gesicht wird fest aus der Spieler-ID bestimmt: derselbe Spieler sieht immer gleich aus. Liegt ein **Porträtfoto** passend zur Herkunftsgruppe und zum Jahrzehnt seiner aktiven Zeit vor, zeigt das Spiel das Foto (mit Trikot in Vereinsfarben, wo eine Trikotmaske vorliegt) und lässt den Spieler über die Altersstufen 18/25/32/38 altern. Sonst erscheint das gezeichnete Gesicht – der Hautton passt dabei zur Herkunft. Trainer, Berater und Manager nutzen eigene Porträts der jeweiligen Zeit.
@@ -1748,7 +1755,7 @@ Unter **Aufstellung › Taktik** steht alles auf einen Blick, in drei Spalten:
 - **Oben** drei Karten über den Spalten: links die Formationen *Offensiv* (mit Ball) und *Defensiv* (gegen den Ball), in der Mitte deine **Grundidee** mit *Neue Taktik erstellen*, rechts *Taktik speichern* und *Taktik laden*.
 - **Links** das Feld mit deiner Elf als Punkte, umschaltbar mit den großen Knöpfen **Offensiv** (mit Ball) und **Defensiv** (gegen den Ball). Defensiv siehst du die Form gegen den Ball: Pressing und Abwehrlinie schieben sie hoch oder tief; jeder Spieler steht mit Namen dort, wo er gegen den Ball verteidigt. Fährst du mit der Maus über einen Spieler, erscheint seine Infokarte. Ein Klick auf einen Spieler öffnet sein Fenster mit dem großen Feld (Zeichensprache siehe unten), seiner **Rolle**, seinen **Einzelanweisungen** und der **Harmonie** mit den Nachbarn.
 - **In der Mitte** die Anweisungen der Mannschaft als **Kacheln mit großen Symbolen** in drei Gruppen: *Mit Ball* (Mentalität, Aufbau, Tempo, Breite, Flanken), *Gegen den Ball* (Mentalität, Pressing, Abwehrlinie, Zweikampf, Deckung) und *Umschalten und Kraft* (Ballverlust, Abseitsfalle, Einsatz). Das Symbol ändert sich mit der Stufe. Die Pfeile unter einer Kachel verstellen sie um eine Stufe; ein Klick auf die Kachel öffnet ihr Fenster.
-- **Rechts** die **Übersicht nach Dritteln** (Angriffsdrittel, mittleres Drittel, Aufbaudrittel), darunter **Eingespielt**, **Energieverlust** in Worten (*Gering*, *Mittel*, *Hoch*, *Sehr hoch* – wie viel Kraft die Elf in 90 Minuten verliert) und ab welcher Minute der Erste müde wird. Dann der **nächste Gegner** mit seiner Spielweise und dem *Gegenspieler im Fokus*, zuletzt **Kapitän und Standards**.
+- **Rechts** die **Wirkung deiner Taktik** je Drittel (Angriffsdrittel, mittleres Drittel, Aufbaudrittel): was sie dir bringt (grüne Kästchen) und was sie riskiert (rote Kästchen), daneben klein die Anweisungen, die das auslösen. Darunter **Eingespielt**, **Energieverlust** in Worten (*Gering*, *Mittel*, *Hoch*, *Sehr hoch* – wie viel Kraft die Elf in 90 Minuten verliert), ab welcher Minute der Erste müde wird und die **Kraftkurve**: die durchschnittliche Energie der Feldspieler über 90 Minuten, gestrichelt der Spieler, der zuerst müde wird. Dann der **nächste Gegner** mit seiner Spielweise und dem *Gegenspieler im Fokus*, zuletzt **Kapitän und Standards**.
 
 ### Fenster je Anweisung
 Links alle Stufen mit Symbol und Text; Stufen außerhalb deines Spielraums oder die die Zeit noch nicht kennt sind gesperrt und sagen warum, etwa „Gesperrt: Grundidee Normal, erlaubt ist eine Stufe daneben“. In der Mitte die gewählte Stufe groß, dein **Spielraum**, was der **Co-Trainer** dazu sagt (Plus und Minus mit Blick auf deine Elf), die **Wirkung** als Kästchen (grün hilft dir, rot schadet dir) und womit die Anweisung zusammenwirkt – samt Energieverlust. Rechts das Feld mit der Wirkung. Unten springst du zu den anderen Anweisungen der Gruppe. Erst *Übernehmen* ändert die Taktik.
@@ -3756,10 +3763,10 @@ Im Alter: Hat ein Führungsspieler **10 % seiner höchsten jemals erreichten St�
 Der Hauptmenüpunkt heißt **Aufstellung** (früher Spieltag) mit Aufstellung, Taktik, **Gegner** und Spielplan. Die Seite Gegner zeigt immer das nächste eigene Pflichtspiel – Liga, Landespokal, Europapokal oder Gipfelpokal, je nachdem, was zuerst kommt.
 
 ## Aufbau
-Oben steht die Leiste **Nächstes Spiel** mit Paarung, Datum und Wettbewerb. Darunter drei Boxen:
-- **Nächstes Spiel:** beide Wappen, Datum, Stadion, Heim- oder Auswärtsspiel und der **direkte Vergleich** aus allen gespeicherten Pflichtspielen – als Balken Siege (grün), Remis (grau), Niederlagen (rot) und die letzten vier Duelle.
-- **Gegner-Analyse:** Tabellenplatz, Stärke und Tore des Gegners, dazu ein **Netzdiagramm der Mannschaftsteile** (Ø der Besten je Teil: Torwart 1, Abwehr 4, Mittelfeld 4, Angriff 2) – deine Elf in deiner Vereinsfarbe, der Gegner dunkelblau. Unten die drei gefährlichsten Spieler mit Trikot, Position, Stärke und dem Hinweis, wenn einer verletzt oder gesperrt ist.
-- **So spielt der Gegner:** Trainer, Ausrichtung, Grundordnung mit der voraussichtlichen Elf auf dem Feld (Rückennummern) sowie Tempo, Pressing und Abwehrlinie.
+Oben zeigt ein **Stadionbild** die Paarung mit beiden Wappen, Datum, Stadion und Heim- oder Auswärtsspiel. Rechts stehen Tabellenplatz (aus der Liga des Gegners, auch im Ausland), Ø Stärke der Elf, Tore, der **direkte Vergleich** aus deiner Sicht und die Form der letzten fünf Spiele. Darunter drei Boxen:
+- **Kräftevergleich:** die Mannschaftsteile (Ø der Besten je Teil: Torwart 1, Abwehr 4, Mittelfeld 4, Angriff 2) als Balken – deine Elf grau links, der Gegner dunkelblau rechts, in der Mitte der Abstand. Darunter die letzten vier Duelle.
+- **Grundordnung:** die voraussichtliche Elf des Gegners auf einem liegenden Feld – gleiche Farben und Punkte wie deine eigene Taktik, die gefährlichsten Spieler mit Ring. Darunter Ausrichtung, Tempo, Pressing und Abwehrlinie als Kästchen.
+- **Gefährlichste Spieler:** die drei stärksten Feldspieler mit Gesicht, Position, Stärke und Saisonwerten, darunter alle Ausfälle (verletzt, gesperrt, auf Länderspielreise).
 
 Gegen Vereine ohne vollen Kader (Amateure im Pokal, Auslandsvereine) gibt es nur die geschätzte Stärke.`,
   },

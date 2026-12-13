@@ -1365,7 +1365,12 @@
 
 /* 28-worldcups.css */
 [data-fs] .wcx-team { font-size: var(--fs-m); }
+[data-fs] .wcx-final-tag { font-size: 17.6px; }
+[data-fs] .wcx-final-team .cmp-team { font-size: 30px; }
+[data-fs] .wcx-final-team small { font-size: var(--fs-m); }
+[data-fs] .wcx-final-score { font-size: 110px; }
 [data-fs] .wcx-winners .nt-club { font-size: var(--fs-s); }
+[data-fs] .wcx-rec-n { font-size: 22px; }
 
 /* 28-calendar.css */
 [data-fs] .co-date { font-size: 30px; }
@@ -1799,26 +1804,20 @@
 [data-fs] .chw-rel { font-size: var(--fs-s); }
 
 /* 28-opponent.css */
-[data-fs] .opx-strip-tag { font-size: 32px; }
-[data-fs] .opx-strip-club { font-size: 32px; }
-[data-fs] .opx-strip-vs { font-size: 32px; }
-[data-fs] .opx-strip-info { font-size: 20px; }
-[data-fs] .opx-strip-none { font-size: var(--fs-xl); }
-[data-fs] .opx-side b { font-size: var(--fs-2xl); }
-[data-fs] .opx-vs-mid { font-size: 24px; }
-[data-fs] .opx-where { font-size: 17.6px; }
-[data-fs] .opx-h2h { font-size: 20px; }
-[data-fs] .opx-last-c { font-size: var(--fs-m); }
-[data-fs] .opx-last-c .dres { font-size: var(--fs-l); }
-[data-fs] .opx-radar .tick { font-size: 13px; }
-[data-fs] .opx-radar .lab { font-size: var(--fs-s); }
-[data-fs] .opx-radar .val { font-size: 19px; }
-[data-fs] .opx-legend { font-size: var(--fs-m); }
-[data-fs] .opx-dcard-t b { font-size: var(--fs-m); }
-[data-fs] .opx-dcard-ov { font-size: var(--fs-s); }
-[data-fs] .opx-dcard-ov b { font-size: 17.6px; }
+[data-fs] .opx-st-team b { font-size: 28px; }
+[data-fs] .opx-st-x { font-size: 34px; }
+[data-fs] .opx-st-meta { font-size: 17.6px; }
+[data-fs] .opx-form i { font-size: 17.6px; }
+[data-fs] .opx-form-none { font-size: 17.6px; }
+[data-fs] .opx-row { font-size: var(--fs-l); }
+[data-fs] .opx-units-h { font-size: var(--fs-s); }
+[data-fs] .opx-unit > b { font-size: 30px; }
+[data-fs] .opx-unit-lab { font-size: var(--fs-s); }
+[data-fs] .opx-unit-lab small { font-size: var(--fs-s); }
+[data-fs] .opx-dface-n { font-size: 22px; }
+[data-fs] .opx-dface-v { font-size: 46px; }
+[data-fs] .opx-dface-s { font-size: var(--fs-m); }
 [data-fs] .opx-hurt { font-size: var(--fs-xs); }
-[data-fs] .opx-pitch .dot text { font-size: 8.2px; }
 
 /* 28-fixtures.css */
 [data-fs] .fxp-kicker { font-size: var(--fs-s); }
@@ -1939,11 +1938,19 @@
 [data-fs] .tix-room-ex { font-size: 17.6px; }
 [data-fs] .tov-h { font-size: 18px; }
 [data-fs] .tov-t { font-size: 19px; }
-[data-fs] .tov-kpis span { font-size: 17.6px; }
-[data-fs] .tov-kpis b { font-size: 30px; }
-[data-fs] .tov-kv { font-size: 17.6px; }
-[data-fs] .tov .twz-ul li { font-size: 17.6px; }
-[data-fs] .tov .twz-note { font-size: 17.6px; }
+[data-fs] .tov-legend { font-size: 17.6px; }
+[data-fs] .tov-fx b { font-size: 17.6px; }
+[data-fs] .tov-fx > span:not(.stepbox) { font-size: 17.6px; }
+[data-fs] .tov-kpis > div > span:first-child { font-size: 15px; }
+[data-fs] .tov-kpis b { font-size: 22px; }
+[data-fs] .tov-kpis em { font-size: 17.6px; }
+[data-fs] .tov-ec .ax { font-size: 14.5px; }
+[data-fs] .tov-ec .lab { font-size: 14.5px; }
+[data-fs] .tov-ec .lab.strong { font-size: 15.5px; }
+[data-fs] .tov-opp b { font-size: 17.6px; }
+[data-fs] .tov-opp span { font-size: 17.6px; }
+[data-fs] .tov-takers b { font-size: 17.6px; }
+[data-fs] .tov-takers span { font-size: 14.5px; }
 [data-fs] .tip-modal .mx-head h2,
 [data-fs] .tpp-modal .mx-head h2 { font-size: 28px; }
 [data-fs] .tip-opt .nm { font-size: 19px; }
@@ -1956,6 +1963,7 @@
 [data-fs] .tip-foot > .b3 { font-size: 17.6px; }
 [data-fs] .tip-g .l { font-size: 15px; }
 [data-fs] .tip-g .v { font-size: 17.6px; }
+[data-fs] .tpp-col-h { font-size: var(--fs-l); }
 [data-fs] .tax-hkv .k { font-size: 15.5px; }
 [data-fs] .tax-hkv .v { font-size: 24px; }
 [data-fs] .tax-hc-sl .tax-sl-btn,
@@ -2177,6 +2185,7 @@
 [data-fs] .pmk-row { font-size: 24px; }
 [data-fs] .pp2-name .pmk-row .ldm { font-size: 1em; }
 [data-fs] .pp2-club { font-size: var(--fs-xl); }
+[data-fs] .pp2-civil { font-size: var(--fs-s); }
 [data-fs] .pp2-kv > span { font-size: var(--fs-xs); }
 [data-fs] .pp2-kv > b { font-size: var(--fs-l); }
 [data-fs] .pp2-kv > b.pp2-big { font-size: 30px; }
@@ -3113,6 +3122,10 @@
 [data-fs] .skp-reason small { font-size: 17.6px; }
 [data-fs] .skp-area h5 { font-size: 17.6px; }
 [data-fs] .skp-left-n { font-size: 18px; }
+[data-fs] .msk-of { font-size: 22px; }
+[data-fs] .msk-card .pk-card-t > span:not(.pk-big) { font-size: 17.6px; }
+[data-fs] .msk-ms-tile b { font-size: 18px; }
+[data-fs] .msk-ms-tile small { font-size: 17.6px; }
 
 /* 28-leadermark.css */
 [data-fs] .pp2-name .ldm,

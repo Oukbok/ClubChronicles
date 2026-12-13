@@ -159,3 +159,23 @@ export const BLOCKED_XL5: string[] = [
   'Michael Jackson', 'Roy Black', 'Roland Kaiser', 'Wolfgang Petry', 'Taylor Swift', 'George Lucas', 'Stefan Raab', 'Harald Schmidt',
   'Harry Potter', 'Richard Wagner', 'Karl Marx', 'Robert Schumann', 'Carl Benz', 'Thomas Mann',
 ];
+
+// Bekannte Spitznamen echter Fußballer (Brasilien, Portugal, Spanien), die der Spitznamen-Generator
+// (engine/nickname.ts) aus Vornamen bilden könnte – nie vergeben. Geprüft in tests/nickname-test.ts.
+export const BLOCKED_NICKS = new Set([
+  'Ronaldinho', 'Ronaldão', 'Fernandinho', 'Marquinhos', 'Marquinho', 'Paulinho', 'Juninho', 'Robinho', 'Rafinha', 'Fabinho',
+  'Zinho', 'Edinho', 'Jorginho', 'Jairzinho', 'Toninho', 'Zezinho', 'Pedrinho', 'Carlinhos', 'Claudinho', 'Julinho',
+  'Marcelinho', 'Ricardinho', 'Leandrinho', 'Vitinho', 'Vitinha', 'Joãozinho', 'Luizinho', 'Felipinho',
+  'Dudu', 'Edu', 'Didi', 'Dedé', 'Dida', 'Zé Roberto', 'Zé Maria', 'Zé Elias', 'Zé Carlos', 'Zé Sérgio', 'Zé Luís', 'Zé Castro',
+  'Cacá', 'Cacau', 'Digão', 'Paulão', 'Fabão', 'Marcão', 'Mineiro', 'Alemão', 'Vini', 'Nené',
+  'Ronaldo Gaúcho', 'Carlos Alberto', 'Roberto Carlos', 'Paulo Sérgio', 'Vinícius Júnior', 'Vinicius Júnior', 'Paulo Júnior',
+  // Einnamige Stars, die auch als Vorname vorkommen (Form „Vorname allein“).
+  'Ronaldo', 'Rivaldo', 'Romário', 'Sócrates', 'Zico', 'Kaká', 'Neymar', 'Bebeto', 'Careca', 'Dunga', 'Cafu', 'Raí', 'Hulk',
+  'Fred', 'Oscar', 'Willian', 'Marcelo', 'Casemiro', 'Rodrygo', 'Richarlison', 'Ederson', 'Alisson', 'Taffarel', 'Branco',
+  'Rivelino', 'Tostão', 'Gérson', 'Falcão', 'Éder', 'Edmundo', 'Denílson', 'Elano', 'Ramires', 'Anderson', 'Deco', 'Eusébio',
+  'Adriano', 'Emerson', 'Gilberto', 'Lúcio', 'Juan', 'Ricardo', 'Wendell', 'Danilo', 'Alex', 'Diego', 'Thiago', 'Douglas',
+  'Juanito', 'Migueli', 'Pepe', 'Isco', 'Koke', 'Pedri', 'Gavi', 'Rodri', 'Xavi', 'Michel', 'Carlitos', 'Nacho',
+]);
+
+/** Wörter, die in keinem Spitznamen vorkommen dürfen (Namen bekannter Menschen, die auch Vornamen sind). */
+export const BLOCKED_NICK_WORDS = new Set(['Ronaldo', 'Rubens', 'Aílton', 'Ailton', 'Cristiano', 'Pelé', 'Zico', 'Kaká', 'Neymar']);

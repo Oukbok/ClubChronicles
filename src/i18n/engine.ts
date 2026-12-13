@@ -26,6 +26,8 @@ interface Pattern {
   ends?: number[];
   /** Lücken, die als Anzahl vor einem Wort stehen („{0} Jahr{1}“): bestimmen Einzahl/Mehrzahl der Endung. */
   counts?: number[];
+  /** Lücken in Anführungszeichen („{0}“): wörtliche Rede, darf Fließtext sein. */
+  quoted?: number[];
 }
 
 export interface Catalog {
@@ -56,6 +58,7 @@ function compile(key: string, out: string): Pattern | null {
   const pairs: number[] = [];
   const ends: number[] = [];
   const counts: number[] = [];
+  const quoted: number[] = [];
   for (let i = 0; i < parts.length; i++) {
     if (i % 2 === 0) { src += esc(parts[i]); lit += parts[i].trim().length; }
     else {
@@ -65,6 +68,7 @@ function compile(key: string, out: string): Pattern | null {
       const glued = i > 1 && (prev === '' || /\S$/.test(prev));
       if (i > 1 && prev === '') pairs.push(holes - 1);
       if (/\p{L}$/u.test(prev)) ends.push(holes);
+      if (prev.endsWith('„') && (parts[i + 1] ?? '').startsWith('“')) quoted.push(holes);
       if ((i === 1 || /(^|\s)$/.test(prev)) && /^ \p{L}/u.test(parts[i + 1] ?? '')) counts.push(holes);
       src += glued ? '(.*?)' : '(.+?)'; holes++; order.push(parts[i]);
     }
@@ -76,7 +80,7 @@ function compile(key: string, out: string): Pattern | null {
   const o = out.replace(KEY_HOLE, (m, n) => (map.has(n) ? `{${map.get(n)}}` : m));
   const drop = order.map((n, i) => (map.get(n) === i && !o.includes(`{${i}}`) ? i : -1)).filter((i) => i >= 0);
   return { re: new RegExp(src + '$', 's'), out: o, lit, holes, ...(pairs.length ? { pairs } : {}), ...(drop.length ? { drop } : {}),
-    ...(ends.length ? { ends, counts } : {}) };
+    ...(ends.length ? { ends, counts } : {}), ...(quoted.length ? { quoted } : {}) };
 }
 
 export function buildCatalog(dicts: Dict[]): Catalog {
@@ -152,6 +156,7 @@ function fill(p: Pattern, m: RegExpExecArray, c: Catalog, depth: number, needAny
     const t = depth < 3 && core ? lookup(c, core, depth + 1) : null;
     if (t != null) { any = true; return v === core ? t : v.replace(core, () => t); }
     // Unübersetzter Teil mit offener Klammer („Provinztour (31“): das Muster hat mitten im Ausdruck geschnitten.
+    if (p.quoted?.includes(Number(n))) return v;
     if (looksLikeProse(v) || count(v, '(') !== count(v, ')') || count(v, '„') !== count(v, '“')) ok = false;
     return v;
   });
@@ -223,6 +228,8 @@ function lookup(c: Catalog, n: string, depth: number): string | null {
   if (!n || !/[A-Za-zÄÖÜäöüß]/.test(n)) return null;
   const hit = c.exact.get(n);
   if (hit !== undefined) return hit;
+  // Der Code hängt oft nur den Schlusspunkt an einen bekannten Text („Double aus Meisterschaft und Pokal“ + „.“).
+  if (n.endsWith('.') && !n.endsWith('..')) { const h = c.exact.get(n.slice(0, -1)); if (h !== undefined) return /[.!?…]$/.test(h) ? h : `${h}.`; }
   if (depth === 0) {
     const cached = c.cache.get(n);
     if (cached !== undefined) return cached;
@@ -267,6 +274,29 @@ function lookup(c: Catalog, n: string, depth: number): string | null {
   if (res == null && depth < 3 && /^\([^()]+\)$/.test(n)) {
     const t = lookup(c, n.slice(1, -1), depth + 1);
     if (t != null) res = `(${t})`;
+  }
+  // Wörtliche Rede („…“, Zitate aus Pressekonferenz und Gesprächen): den Inhalt für sich übersetzen.
+  if (res == null && depth < 3) {
+    const q = /^„([^„“]+)“([.,]?)$/.exec(n);
+    if (q) { const t = lookup(c, q[1], depth + 1); if (t != null) res = `“${t}”${q[2]}`; }
+  }
+  // Mehrere Sätze, die das Wörterbuch nur einzeln oder in Gruppen kennt („A. B.“ als ein Eintrag): von vorn
+  // jeweils die längste bekannte Satzfolge; nur wenn so der ganze Text aufgeht.
+  if (res == null && depth <= 1 && n.length < 1200) {
+    const parts = n.split(/(?<=[.!?…])\s+(?=[\p{Lu}„(0-9])/u);
+    if (parts.length > 1 && parts.length <= 12) {
+      const out: string[] = [];
+      let i = 0;
+      while (i < parts.length) {
+        let hit: string | null = null;
+        // Höchstens drei Sätze je Gruppe; Tiefe + 2, damit die Teile nicht selbst wieder zerlegt werden.
+        let j = Math.min(parts.length - (i === 0 ? 1 : 0), i + 3);
+        for (; j > i; j--) { hit = lookup(c, parts.slice(i, j).join(' '), depth + 2); if (hit != null) break; }
+        if (hit == null) { out.length = 0; break; }
+        out.push(hit); i = j;
+      }
+      if (out.length) res = out.join(' ');
+    }
   }
   if (depth === 0) {
     if (c.cache.size > 50000) c.cache.clear();
