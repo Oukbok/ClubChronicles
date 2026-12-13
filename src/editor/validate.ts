@@ -180,6 +180,8 @@ export function checkDataset(d: Dataset): Issue[] {
     lids.add(l.id);
     if (l.career?.length && l.birth) for (const m of checkCareer(l.career, l.birth, (id) => starClubs.has(id))) warn(A, `${nm}: Laufbahn – ${m}.`, l.id);
     if (!l.firstName?.trim() || !l.lastName?.trim()) err(A, `${l.id}: Vor- und Nachname fehlen.`, l.id);
+    if (l.nickname != null && typeof l.nickname !== 'string') err(A, `${nm}: Spitzname muss ein Text sein.`, l.id);
+    else if (l.nickname && l.nickname.trim().length > 24) warn(A, `${nm}: Spitzname „${l.nickname}“ ist sehr lang (höchstens 24 Zeichen passen in Listen).`, l.id);
     if (lnames.has(nm)) warn(A, `Name „${nm}“ doppelt.`, l.id);
     lnames.add(nm);
     const bt = Date.parse(`${l.birth}T00:00:00Z`);

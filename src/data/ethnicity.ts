@@ -20,6 +20,7 @@
 // USA (afroamerikanisch), Niederlande (indonesisch-niederländisch).
 // =============================================================================
 import { BLOCKED_NAMES, HERITAGE_BLOCKED } from './namePools';
+import { nicknameFor, withNickname } from '../engine/nickname';
 import { ORIGINS, faceFor, firstNamesFor, makeName, type FaceGroup, type Origin } from './origins';
 
 /** Ethnien, die in einer Herkunft einheimisch sind (Name bleibt der des Landes). */
@@ -180,7 +181,7 @@ export function heritageName(host: Origin, face: string | undefined, birthYear: 
   const pick = (a: string[]) => a[Math.floor(r() * a.length)];
   let firstName = firsts.length ? pick(firsts) : pick(src.first);
   let lastName = pick(lasts);
-  for (let i = 0; i < 6 && (BLOCKED_NAMES.has(`${firstName} ${lastName}`) || HERITAGE_BLOCKED.has(`${firstName} ${lastName}`) || firstName === lastName); i++) {
+  for (let i = 0; i < 6 && (BLOCKED_NAMES.has(`${firstName} ${lastName}`.trim()) || HERITAGE_BLOCKED.has(`${firstName} ${lastName}`.trim()) || firstName === lastName); i++) {
     firstName = firsts.length ? pick(firsts) : pick(src.first); lastName = pick(lasts);
   }
   return { firstName, lastName };
@@ -191,9 +192,11 @@ export function heritageName(host: Origin, face: string | undefined, birthYear: 
  * Zufallszahlen von `makeName` – ohne abweichende Ethnie ist das Ergebnis
  * identisch mit dem bisherigen Weg.
  */
-export function nameAndFace(o: Origin, rng: () => number, birthYear: number, id: string, faceBirthYear = birthYear): { firstName: string; lastName: string; face: string } {
+export function nameAndFace(o: Origin, rng: () => number, birthYear: number, id: string, faceBirthYear = birthYear): { firstName: string; lastName: string; face: string; birthName?: string; nickname?: string; civil?: { firstName: string; lastName: string } } {
   const n = makeName(o, rng, birthYear);
   const face = faceFor(o, faceBirthYear, id);
   const alt = heritageName(o, face, faceBirthYear, id);
-  return { ...(alt ?? n), face };
+  const name = alt ?? n;
+  // Spitzname (Brasilien, Portugal, Spanien; engine/nickname.ts) – eigene Zufallszahlen aus der ID.
+  return { ...withNickname(name, nicknameFor(o.id, name.firstName, name.lastName, faceBirthYear, id, face)), face };
 }

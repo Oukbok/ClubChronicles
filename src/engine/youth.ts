@@ -40,6 +40,7 @@ import { bornWorkRate } from './attributeAging';
 import { youthTalentPotential } from './talent';
 import { maybeRisingStar } from './clubStars';
 import { FIXED_SHIRTS_FROM, numberSquad, shirtSeasonOf } from './shirtNumbers';
+import { joinName, nicknameFor, withNickname } from './nickname';
 
 // -----------------------------------------------------------------------------
 // Namens-Pools (Ära-gerecht, jüngerer Jahrgang)
@@ -253,11 +254,14 @@ export function generateYouthPlayer(
   const face = faceFor(origin, currentYear - useAge, youthId);
   const alt = heritageName(origin, face, currentYear - useAge, youthId);
   if (alt) ({ firstName, lastName } = alt);
+  // Spitzname (engine/nickname.ts, eigene Zufallszahlen aus der ID).
+  const nick = withNickname({ firstName, lastName }, nicknameFor(origin.id, firstName, lastName, currentYear - useAge, youthId, face));
+  ({ firstName, lastName } = nick);
 
   const youth: Player = {
     id: `${clubId}_y_${uniqueSeed}`,
     youthJoined: currentDate,
-    firstName, lastName, fullName: `${firstName} ${lastName}`,
+    firstName, lastName, fullName: joinName(firstName, lastName), ...(nick.birthName ? { birthName: nick.birthName } : {}),
     shirtNumber: 30 + ri(0, 69),
     nationality: originNat(origin, currentYear, `${clubId}_y_${uniqueSeed}`), origin: origin.id, face,
     dateOfBirth: birthDate(rand, useAge, currentYear), age: useAge,

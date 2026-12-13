@@ -28,6 +28,7 @@ import { natAt } from '../data/nationEras';
 import { numberWorldPool, worldClubs, WP_FIELD as W, type WP } from './worldPool';
 import { addWorldYouth, youthQuality } from './worldYouth';
 import { ageOn, defPotential, legendStrengthAt, makeLegendPro, makeLegendYouth, originFor, youthTargetOf } from './legendFactory';
+import { joinName, legendShownName } from '../engine/nickname';
 
 export interface StarCand {
   id: string;
@@ -111,7 +112,7 @@ export function placeYouth(g: Game, def: LegendDef, c: StarCand, date: string, s
   const age = ageOn(def.birth, date);
   const pot = defPotential(def);
   const ov = youthTargetOf(pot, age, def.maturity, r());
-  const id = addWorldYouth(g, c.id, { born: Number(def.birth.slice(0, 4)), pos: def.pos, ov, pot, first: def.firstName, last: def.lastName, nat: natOf(def, year, def.id + salt), face: faceOf(def) });
+  const id = addWorldYouth(g, c.id, { born: Number(def.birth.slice(0, 4)), pos: def.pos, ov, pot, first: legendShownName(def).first, last: legendShownName(def).last, nat: natOf(def, year, def.id + salt), face: faceOf(def) });
   return id ?? '';
 }
 
@@ -142,7 +143,7 @@ export function placePro(g: Game, def: LegendDef, c: StarCand, date: string, sal
   const age = ageOn(def.birth, date);
   const ov = legendStrengthAt(def, age, noise, date);
   const id = `wp${(pool.next++).toString(36)}`;
-  const w: WP = [id, c.id, def.firstName, def.lastName, natOf(def, year, def.id + salt), faceOf(def), Number(def.birth.slice(0, 4)), def.pos, ov, Math.max(ov, defPotential(def)), footOf(def), def.height ?? 180, 0];
+  const w: WP = [id, c.id, legendShownName(def).first, legendShownName(def).last, natOf(def, year, def.id + salt), faceOf(def), Number(def.birth.slice(0, 4)), def.pos, ov, Math.max(ov, defPotential(def)), footOf(def), def.height ?? 180, 0];
   if (start) dropWeakestWorld(g, c.id, def.pos, stars);
   pool.p.push(w);
   numberWorldPool(pool, year, c.id);

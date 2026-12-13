@@ -48,7 +48,7 @@ export function PlayerPopup({ g, t, year, formation, slot, phase: phase0, focus,
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal modal-xl tpp-modal" role="dialog" aria-label="Spieler in der Taktik" onClick={(e) => e.stopPropagation()}>
         <div className="mx-head">
-          <h2>{selP ? `${selP.firstName} ${selP.lastName}` : 'Spieler'}</h2>
+          <h2>{selP ? `${selP.firstName} ${selP.lastName}`.trim() : 'Spieler'}</h2>
           <span className="mx-sub">Rolle, Einzelanweisungen und Harmonie</span>
           <button type="button" className="modal-close" onClick={onClose} aria-label="Schließen"><Icon name="close" size={20} /></button>
         </div>

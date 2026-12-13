@@ -57,6 +57,8 @@
 .pmk-tip-row { display: flex; align-items: flex-start; gap: 8px; line-height: 1.35; }
 .pp2-club { display: flex; align-items: center; gap: 4px; margin-top: 2px; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 500; color: var(--text-2); letter-spacing: 0.4px; }
 .pp2-club .pp-tag { font-family: var(--font-ui); }
+.pp2-civil { margin-left: 10px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-ui); font-size: var(--fs-s); font-weight: 400; color: var(--text-3); letter-spacing: 0; }
+.pp2-civil > span:last-child { color: var(--text-2); font-weight: 600; }
 .pp2-idbody { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 22px; margin-top: 10px; }
 .pp2-portrait { position: relative; height: 184px; }
 .pp2-crest { position: absolute; left: 0; top: 0; }
@@ -595,6 +597,8 @@
 .pp2 .pp2-id .pp2-name, .pp2 .pp2-id .pp2-nametext { color: var(--navy-ink); }
 .pp2 .pp2-id .pp2-no { color: var(--club-accent-dark, var(--pp-club)); }
 .pp2 .pp2-id .pp2-club, .pp2 .pp2-id .pp2-club a { color: var(--navy-ink-2); }
+.pp2 .pp2-id .pp2-civil { color: var(--navy-ink-2); }
+.pp2 .pp2-id .pp2-civil > span:last-child { color: var(--navy-ink); }
 .pp2 .pp2-id .pp2-club .pp-tag { color: var(--navy-ink); border-color: var(--navy-line); background: none; }
 .pp2 .pp2-id .pp2-kv > span, .pp2 .pp2-id .pp2-posth, .pp2 .pp2-id .pp2-fl > span, .pp2 .pp2-id .pp2-fl em, .pp2 .pp2-id .pp2-fl b.dim, .pp2 .pp2-id .est-rng { color: var(--navy-ink-2); }
 .pp2 .pp2-id .pp2-kv > b, .pp2 .pp2-id .pp2-kv a, .pp2 .pp2-id .pp2-fl > b, .pp2 .pp2-id .pp2-pos-val, .pp2 .pp2-id .pp2-pos-code { color: var(--navy-ink); }
