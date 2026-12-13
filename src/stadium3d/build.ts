@@ -9,6 +9,7 @@
 import { DoubleSide, Group, Mesh, MeshStandardMaterial } from 'three';
 import { Acc, Edge, P, V } from './acc';
 import { VenueInput, buildVenues } from './venues';
+import { EquipmentInput, buildEquipment } from './equipment';
 import type { BlockId, BlockSide, StadiumBlock } from '../types';
 import { BLOCK_SIDE } from '../engine/stadiumBlocks';
 import { loungeBand } from '../engine/stadiumRules';
@@ -113,7 +114,7 @@ function buildGoals(acc: Acc) {
   }
 }
 
-export interface StadiumInput { blocks: StadiumBlock[]; track?: boolean; primary?: string; venues?: VenueInput[] }
+export interface StadiumInput { blocks: StadiumBlock[]; track?: boolean; primary?: string; venues?: VenueInput[]; equipment?: EquipmentInput }
 export interface StadiumModel {
   /** Alles zusammen; Kinder mit `userData.blockId` sind die Blöcke. */
   group: Group;
@@ -133,7 +134,8 @@ export interface StadiumModel {
 export function materialsOf(pal: Palette): Record<Mat, MeshStandardMaterial> {
   const out = {} as Record<Mat, MeshStandardMaterial>;
   for (const m of Object.keys(pal.color) as Mat[])
-    out[m] = new MeshStandardMaterial({ color: pal.color[m], roughness: pal.rough[m] ?? 0.9, metalness: pal.metal[m] ?? 0, flatShading: true, side: DoubleSide });
+    out[m] = new MeshStandardMaterial({ color: pal.color[m], roughness: pal.rough[m] ?? 0.9, metalness: pal.metal[m] ?? 0, flatShading: true, side: DoubleSide,
+      emissive: pal.glow[m] ? pal.color[m] : '#000000', emissiveIntensity: pal.glow[m] ?? 0 });
   return out;
 }
 
@@ -144,11 +146,13 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   let depth = 0, height = 0, triangles = 0;
   const band = new Map<BlockSide, boolean>();
   const anchors: Record<string, V> = {};
+  const profiles: Record<string, Profile> = {};
   for (const b of input.blocks) {
     const side = BLOCK_SIDE[b.id];
     // Logenband gilt je Tribüne; Ecken richten sich nach den eigenen Logen
     if (!band.has(side)) band.set(side, side !== 'curve' && loungeBand(input.blocks, side));
     const prof = profileOf(b, side === 'curve' ? b.lounges > 0 || b.vip : band.get(side)!);
+    profiles[b.id] = prof;
     const acc = new Acc();
     buildBlock(acc, dim, b, prof);
     const g = acc.group(mats);
@@ -162,6 +166,9 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   buildGoals(extra);
   group.add(extra.group(mats));
   triangles += extra.tris;
+  const eq = buildEquipment(dim, input.blocks, profiles, input.equipment ?? {});
+  group.add(eq.group(mats));
+  triangles += eq.tris;
   const plaza = MAX_DEPTH + 42;
   const env = buildVenues(dim, MAX_DEPTH, input.venues ?? [], mats);
   for (const g of env.groups) group.add(g);

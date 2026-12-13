@@ -32,6 +32,7 @@ import { usePlanDraft } from './stadium/usePlanDraft';
 import { RebuildPanel } from './stadium/RebuildPanel';
 import { stadiumComfort } from '../../engine/stadiumStandard';
 import { extrasOf } from '../../engine/stadiumExtras';
+import { levelOf } from '../../engine/grounds';
 import { Stadium3D } from './stadium/Stadium3D';
 import { VENUE_GROUPS, Venue, VenueGroup, venuesOf } from './stadium/venues';
 import { InfoTip } from '../../ui/InfoTip';
@@ -87,6 +88,8 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
     pd.select(null); setRebuild(false); setRbPreview(null); setVenue(v.key); place(e);
   };
   const blocksActive = planOn || mode === 'alles' || mode === 'tribuenen' || mode === 'vip';
+  // Ausstattung im Modell: im Planungsmodus der Entwurf, in der Neubau-Vorschau nur die Banden
+  const shownX = rbPreview ? undefined : planOn ? pd.shownExtras : extrasOf(club, year);
   const venueActive = (v: Venue) => !planOn && (mode === 'alles' || v.group === mode || (v.group === 'tickets' && mode !== 'tribuenen'));
 
   // Kennzahlen
@@ -124,7 +127,8 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
     // Szenen-Seite: kein Rahmen, kein Kalender – Stadion und Umfeld füllen die Fläche (shell-scene in GameShell).
     <div className="scene-page">
         <div className="gr-wrap st-wrap sv-wrap" ref={wrap} onClick={() => close()}>
-          <Stadium3D blocks={shown} primary={primary} year={year} track={(rbPreview ? undefined : planOn ? pd.shownExtras : extrasOf(club, year))?.track}
+          <Stadium3D blocks={shown} primary={primary} year={year} track={shownX?.track}
+            equipment={{ board: shownX?.board, spots: shownX?.spots, ads: shownX?.ads ?? extrasOf(club, year).ads, floodlight: levelOf(club.grounds, 'floodlight') }}
             selected={sel ?? oldSel} building={rbPreview ? [] : bp ? (bp.rebuild ? blocks.map((b) => b.id) : [bp.blockId, ...(bp.more ?? []).map((t) => t.id)]) : []}
             group={sel && pd.whole ? blocks.filter((b) => BLOCK_SIDE[b.id] === BLOCK_SIDE[sel]).map((b) => b.id) : []} ghost={rbPreview ? rbPreview.map((t) => t.id) : planOn ? pd.list.map((t) => t.id) : []}
             blocksActive={blocksActive} venues={venues} venueActive={venueActive} selectedVenue={venue}

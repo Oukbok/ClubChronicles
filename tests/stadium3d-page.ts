@@ -28,6 +28,14 @@ export const SAMPLES: Record<string, { blocks: StadiumBlock[]; track?: boolean; 
 const VENUES = ['tickets', 'catering', 'merchandising', 'megastore', 'parking', 'transit', 'hospitality', 'vereinsheim', 'fanZone', 'museum'];
 const venuesOf = (lv: number) => VENUES.map((key, i) => ({ key, max: 4, level: key === 'tickets' ? 1 : Math.max(0, Math.min(4, lv + ((i * 7) % 3) - 1)) }));
 const LEVEL: Record<string, number> = { small: 0, bowl: 1, boxes: 2, arena: 4, track: 2 };
+// Ausstattung je Beispiel: von der Handtafel bis zum Videowürfel
+const EQUIP: Record<string, object> = {
+  small: { board: 'hand', spots: ['north'], ads: 'holz', floodlight: 0 },
+  bowl: { board: 'elektro', spots: ['north', 'sw'], ads: 'holz', floodlight: 2 },
+  boxes: { board: 'video', spots: ['ne', 'south'], ads: 'prisma', floodlight: 3 },
+  arena: { board: 'cube', spots: ['center'], ads: 'led', floodlight: 4 },
+  track: { board: 'led', spots: ['north'], ads: 'druck', floodlight: 3 },
+};
 const w = window as unknown as Record<string, unknown>;
 let viewer: StadiumViewer | null = null;
 w.show = (name: string, az?: number, el?: number, zoom?: number) => {
@@ -37,7 +45,7 @@ w.show = (name: string, az?: number, el?: number, zoom?: number) => {
   if (el != null) viewer.el = el;
   if (zoom != null) viewer.zoom = zoom;
   viewer.resize();
-  viewer.set({ ...SAMPLES[name], venues: venuesOf(LEVEL[name]) });
+  viewer.set({ ...SAMPLES[name], venues: venuesOf(LEVEL[name]), equipment: EQUIP[name] });
   // Hervorhebungen wie im Spiel: Auswahl einer ganzen Tribüne, geplante Blöcke, ein Block im Bau
   viewer.setMarks(name === 'boxes' ? { selected: 'opp_m', group: ['opp_n', 'opp_m', 'opp_s'], ghost: ['curve_nw', 'curve_sw'], building: ['north_w', 'north_e'], venue: 'merchandising' } : {});
   viewer.still();
