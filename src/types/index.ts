@@ -869,6 +869,8 @@ export interface Stadium {
   extras?: import('../engine/stadiumExtras').StadiumExtras;
   /** Fan-Tribünen: Gästeblock und Fankurve (eigener Verein; fehlt = automatisch). */
   fans?: import('../engine/stadiumExtras').FanStands;
+  /** Veranstaltungen im Sommer (engine/stadiumEvents.ts): Schalter und das zuletzt abgerechnete Jahr. */
+  events?: { athletics?: boolean; concerts?: boolean; lastYear?: number };
 }
 
 /** Platzkategorie im Stadion (data/seatingCatalog.ts). */

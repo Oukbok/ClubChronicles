@@ -27,6 +27,7 @@ import { Game } from './state';
 import { honourFx } from '../engine/honourEffects';
 import { extrasOf, planExtras } from '../engine/stadiumExtras';
 import { stadiumBuildDaily } from './stadiumBuild';
+import { stadiumEventsDaily } from './stadiumEvents';
 import {
   RebuildSpec, blockLook, initialBuilt, loungeLimit, neutralBuilt, planRebuild, stadiumComfort, stadiumLook,
 } from '../engine/stadiumStandard';
@@ -265,6 +266,7 @@ export function stadiumDaily(g: Game, today: string): void {
   if (!club) return;
   convertLegacyBlocks(club);
   convertToRules(club);
+  stadiumEventsDaily(g, today); // Sportfest und Konzerte im Juli (game/stadiumEvents.ts)
   stadiumBuildDaily(g, today); // Etappen, Miete Ausweichstadion (game/stadiumBuild.ts)
   const p = club.stadium.blockProject;
   if (p && today >= p.finishDate && club.stadium.blocks) {

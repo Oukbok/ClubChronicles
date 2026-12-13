@@ -421,5 +421,44 @@ ok(maxEuro <= seated + hosp && maxLiga > seated, `Europapokal max. ${maxEuro} �
   if (vs.some((v) => v.capacity < 6000 || v.rentBase <= 0 || !v.name)) bad('Ausweichstadion: Angebot unvollständig');
   if (awayVenue(g2).id !== vs[0].id || awayVenue(g2, vs[vs.length - 1].id).id !== vs[vs.length - 1].id || awayVenue(g2, 'gibt-es-nicht').id !== vs[0].id) bad('Ausweichstadion: Wahl');
 }
+// Veranstaltungen (engine/stadiumEvents.ts, game/stadiumEvents.ts)
+{
+  const { stadiumEventOffers, concertsPerYear } = await import('../src/engine/stadiumEvents');
+  const { setStadiumEvent, stadiumEventsDaily } = await import('../src/game/stadiumEvents');
+  const bad = (m: string) => { console.error('FEHLER Veranstaltungen: ' + m); fails++; };
+  if (concertsPerYear(1975) !== 0 || concertsPerYear(1980) !== 1 || concertsPerYear(1995) !== 2 || concertsPerYear(2010) !== 3) bad('Konzerte je Jahr');
+  const c = g.clubs[g.managedClubId];
+  const keepProject = c.stadium.blockProject, keepCap = c.stadium.capacity, keepX = c.stadium.extras;
+  c.stadium.blockProject = undefined; c.stadium.capacity = 30000;
+  const of = (y: number, k: string) => stadiumEventOffers(c, y).find((o) => o.key === k)!;
+  if (of(1975, 'concerts').available || !of(1980, 'concerts').available) bad('Konzerte erst ab 1978');
+  if (of(2010, 'concerts').incomeBase !== of(1980, 'concerts').incomeBase * 3) bad('drei Abende bringen dreimal die Miete');
+  c.stadium.capacity = 12000;
+  if (of(1990, 'concerts').available) bad('Konzerte erst ab 20.000 Plätzen');
+  c.stadium.capacity = 30000;
+  c.stadium.extras = { ...(c.stadium.extras ?? {}), track: false } as never;
+  if (of(1990, 'athletics').available) bad('Sportfest ohne Laufbahn');
+  c.stadium.extras = { ...(c.stadium.extras ?? {}), track: true } as never;
+  if (!of(1990, 'athletics').available) bad('Sportfest mit Laufbahn');
+  const bal = () => c.finances.balance;
+  const b0 = bal();
+  stadiumEventsDaily(g, '1980-07-15');
+  if (bal() !== b0) bad('ohne Schalter wird nichts gebucht');
+  setStadiumEvent(g, 'concerts', true); setStadiumEvent(g, 'athletics', true);
+  stadiumEventsDaily(g, '1980-06-20');
+  if (bal() !== b0) bad('vor Juli wird nichts gebucht');
+  stadiumEventsDaily(g, '1980-07-15');
+  const b1 = bal();
+  if (!(b1 > b0)) bad('Abrechnung im Juli bringt Geld');
+  stadiumEventsDaily(g, '1980-07-16');
+  if (bal() !== b1) bad('nur einmal je Jahr');
+  stadiumEventsDaily(g, '1981-07-12');
+  if (!(bal() > b1)) bad('im nächsten Jahr wieder');
+  c.stadium.blockProject = { finishDate: '1990-01-01' } as never;
+  const b2 = bal();
+  stadiumEventsDaily(g, '1982-07-12');
+  if (bal() !== b2) bad('während eines Umbaus fällt der Sommer aus');
+  c.stadium.blockProject = keepProject; c.stadium.capacity = keepCap; c.stadium.extras = keepX; c.stadium.events = undefined;
+}
 console.log(fails ? `\n${fails} Fehler` : '\nAlle Stadion-Tests bestanden.');
 process.exit(fails ? 1 : 0);

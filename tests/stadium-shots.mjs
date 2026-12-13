@@ -188,6 +188,19 @@ if (await nb.count()) {
     if ((await cnt()) !== 0) errors.push('Spieltag wieder aus: Zuschauer bleiben sitzen');
   } else errors.push('Schalter Spieltag fehlt oder ist gesperrt');
 }
+// Veranstaltungen: Fenster öffnet, Schalter lässt sich umlegen, Fenster behält seine Größe
+{
+  await page.locator('.sv-bar .sv-events').click(); await page.waitForTimeout(400);
+  const box0 = await page.locator('.sv-pop').boundingBox();
+  if (!box0) errors.push('Veranstaltungen: Fenster öffnet nicht');
+  const tg = page.locator('.sv-pop .sv-ev .toggle:not([disabled])').first();
+  if (await tg.count()) { await tg.click(); await page.waitForTimeout(300); if ((await tg.getAttribute('aria-pressed')) !== 'true') errors.push('Veranstaltungen: Schalter bleibt aus'); }
+  const box1 = await page.locator('.sv-pop').boundingBox();
+  if (box0 && box1 && (Math.abs(box0.height - box1.height) > 1 || Math.abs(box0.width - box1.width) > 1)) errors.push('Veranstaltungen: Fenster ändert die Größe');
+  await page.screenshot({ path: `${outDir}/${tag}_9a_veranstaltungen.png` });
+  if (await tg.count()) await tg.click();
+  await page.locator('.sv-pop .bc-x').click(); await page.waitForTimeout(200);
+}
 console.log(errors.length ? 'FEHLER:\n' + errors.join('\n') : 'ok, keine JS-Fehler');
 await browser.close(); server.close();
 process.exit(errors.length ? 1 : 0);
