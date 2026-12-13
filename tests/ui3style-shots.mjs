@@ -50,7 +50,7 @@ const PAGES = [
   ['Zentrale', 'Presse', 'presse'], ['Aufstellung', 'Aufstellung', 'aufstellung'], ['Aufstellung', 'Taktik', 'taktik'],
   ['Kader', 'Kader', 'kader'], ['Kader', 'Kabine', 'kabine'], ['Training', 'Trainingsplan', 'training'],
   ['Transfermarkt', 'Transfermarkt', 'transfermarkt'], ['Finanzen', 'Bilanz', 'bilanz'], ['Finanzen', 'Fanartikel', 'fanartikel'],
-  ['Verein', 'Vereinsgelände', 'gelaende'], ['Verein', 'Stadion', 'stadion'], ['Verein', 'Kartenverkauf', 'karten'],
+  ['Verein', 'Stadion', 'stadion'], ['Verein', 'Kartenverkauf', 'karten'],
   ['Wettbewerbe', 'Liga', 'liga'], ['Wettbewerbe', 'Pokal', 'pokal'],
 ];
 for (const [m, s, n] of PAGES) {

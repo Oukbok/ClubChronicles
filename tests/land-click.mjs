@@ -54,6 +54,25 @@ if (bought) {
   if (!/Räumung/.test(state ?? '')) errors.push(`Nach dem Kauf zeigt das Fenster „${state}“ statt der Räumung`);
   await page.screenshot({ path: `${outDir}/plot_clearing.png` });
 }
+// Gelände-Übersicht (früher eigener Reiter „Vereinsgelände“): Knopf „Gelände“, Bauliste, ein Modul, zurück
+await page.mouse.click(700, 140);
+await page.locator('.sv-grounds').click();
+await page.waitForTimeout(300);
+if (!(await page.locator('.sv-pop .gp').count())) errors.push('Knopf „Gelände“ öffnet die Übersicht nicht');
+else {
+  await page.screenshot({ path: `${outDir}/gelaende_lage.png` });
+  await page.locator('.gp-tabs .seg-btn:has-text("Bauliste")').click();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: `${outDir}/gelaende_bauliste.png` });
+  await page.locator('.gp-row:has-text("Parkplätze")').first().click();
+  await page.waitForTimeout(200);
+  if (!(await page.locator('.sv-pop .gd').count())) errors.push('Bauliste öffnet die Parkplätze nicht');
+  await page.screenshot({ path: `${outDir}/gelaende_parken.png` });
+  await page.locator('.gd-back').first().click();
+  await page.waitForTimeout(200);
+  if (!(await page.locator('.sv-pop .gp').count())) errors.push('„Übersicht“ führt nicht zur Gelände-Übersicht zurück');
+}
+if (await page.locator('.tn-sub-item:has-text("Vereinsgelände")').count()) errors.push('Der Reiter „Vereinsgelände“ ist noch da');
 console.log(errors.length ? 'FEHLER:\n' + errors.join('\n') : `ok, ${opened} Fenster geöffnet, ${bought ? bought + ' gekauft' : 'Kauf vom Saisonbudget abgelehnt'}`);
 await browser.close(); server.close();
 process.exit(errors.length ? 1 : 0);

@@ -309,7 +309,7 @@ export function stadiumDaily(g: Game, today: string): void {
         date: today, category: 'board', from: 'Fanbeauftragter', subject: 'Die Fans erwarten mehr vom Stadion',
         shortText: `Komfort ${Math.round(c.comfort)}, erwartet werden ${Math.round(c.expect)} – es kommen rund ${Math.round((1 - c.factor) * 100)} % weniger Zuschauer.`,
         bodyText: `Die Ansprüche der Zuschauer steigen von Jahr zu Jahr. Unser Stadion (Baujahr ${c.built}) kommt auf einen Komfort von ${Math.round(c.comfort)}, erwartet werden inzwischen ${Math.round(c.expect)}. Das kostet uns rund ${Math.round((1 - c.factor) * 100)} % der Zuschauer.\n\n${full
-          ? `Die Bausubstanz ist ausgereizt (Obergrenze ${Math.round(c.cap)}). Mehr geht nur mit einem Neubau: Verein › Stadion › Neubau.`
+          ? `Die Bausubstanz ist ausgereizt (Obergrenze ${Math.round(c.cap)}). Mehr geht nur mit einem Neubau: Verein › Stadion & Gelände › Neubau.`
           : `Noch ist Luft bis zur Obergrenze der Bausubstanz (${Math.round(c.cap)}): bessere Sitze, mehr Dach, Anzeigetafel, Verpflegung und Anreise heben den Komfort. Darüber hinaus hilft nur ein Neubau.`}`,
       }));
     }

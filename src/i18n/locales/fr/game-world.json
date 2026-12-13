@@ -2529,7 +2529,7 @@
  "Die Fans erwarten mehr vom Stadion": "Les supporters attendent plus du stade",
  "Komfort {0}, erwartet werden {1} – es kommen rund {2} % weniger Zuschauer.": "Confort {0}, attendu {1} – environ {2} % de spectateurs en moins.",
  "Die Ansprüche der Zuschauer steigen von Jahr zu Jahr. Unser Stadion (Baujahr {0}) kommt auf einen Komfort von {1}, erwartet werden inzwischen {2}. Das kostet uns rund {3} % der Zuschauer. {4}": "Les exigences des spectateurs augmentent d'année en année. Notre stade (construit en {0}) atteint un confort de {1}, on attend désormais {2}. Cela nous coûte environ {3} % des spectateurs. {4}",
- "Die Bausubstanz ist ausgereizt (Obergrenze {0}). Mehr geht nur mit einem Neubau: Verein › Stadion › Neubau.": "La structure du bâtiment est à bout (plafond {0}). Aller plus loin n'est possible qu'avec un nouveau stade : Club › Stade › Nouveau stade.",
+ "Die Bausubstanz ist ausgereizt (Obergrenze {0}). Mehr geht nur mit einem Neubau: Verein › Stadion & Gelände › Neubau.": "La structure du bâtiment est à bout (plafond {0}). Aller plus loin n'est possible qu'avec un nouveau stade : Club › Stade › Nouveau stade.",
  "Noch ist Luft bis zur Obergrenze der Bausubstanz ({0}): bessere Sitze, mehr Dach, Anzeigetafel, Verpflegung und Anreise heben den Komfort. Darüber hinaus hilft nur ein Neubau.": "Il reste de la marge jusqu'au plafond de la structure ({0}) : de meilleurs sièges, plus de toit, un tableau d'affichage, la restauration et l'accès améliorent le confort. Au-delà, seul un nouveau stade aidera.",
  "Ablöse {0}": "Indemnité {0}",
  "Schwerpunkt dieser Phase: {0}.": "Priorité de cette phase : {0}.",

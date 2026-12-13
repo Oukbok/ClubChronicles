@@ -1073,7 +1073,7 @@ export const INFO_TEXTS = {
   },
   stadionKomfortInnen: {
     title: 'Stadion-Komfort',
-    text: 'Nur das Stadion selbst: Sitzqualität, Dach, Anzeigetafel, Nähe zum Feld (ohne Laufbahn) und Zustand – begrenzt durch das Baujahr. Dazu kommt das Umfeld (Verpflegung und Anreise); den Gesamtkomfort gegen den Anspruch der Fans siehst du unter Verein › Vereinsgelände.',
+    text: 'Nur das Stadion selbst: Sitzqualität, Dach, Anzeigetafel, Nähe zum Feld (ohne Laufbahn) und Zustand – begrenzt durch das Baujahr. Dazu kommt das Umfeld (Verpflegung und Anreise); den Gesamtkomfort gegen den Anspruch der Fans siehst du unter Verein › Stadion & Gelände.',
     wiki: 'stadium-blocks',
   },
   stadionAusstattung: {
