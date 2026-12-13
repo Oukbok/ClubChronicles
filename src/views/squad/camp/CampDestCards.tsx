@@ -25,18 +25,27 @@ export function campCardCost(d: CampDestination, season: CampSeason, year: numbe
   return Math.round(campCostBase(d, l, season === 'summer' ? 9 : 7, rep) * economyScale(year));
 }
 
-export function CampDestCards({ list, season, year, rep, sel, onSel, onPlan }: {
+export function CampDestCards({ list, locked = [], obligation, note, season, year, rep, sel, onSel, onPlan }: {
   list: CampDestination[]; season: CampSeason; year: number; rep: number;
+  /** Gesperrte Ziele (Ansehen, Jahr) gedimmt hinten, mit Grund – damit klar ist, warum es nicht mehr gibt. */
+  locked?: { d: CampDestination; reason: string }[];
+  /** Ziel aus dem Sponsor-Vertrag (Marke „Sponsor-Pflicht“). */
+  obligation?: string;
+  /** Hinweiszeile über den Karten (Sponsor-Pflicht, warum nur wenige Ziele). */
+  note?: string;
   sel?: string; onSel: (id: string) => void; onPlan: (id: string) => void;
 }) {
   return (
-    <div className="cpd-grid">
+    <div className="cpd-wrap">
+      {note && <div className="cpd-note">{note}</div>}
+      <div className="cpd-grid">
       {list.map((d) => {
         const cost = campCardCost(d, season, year, rep);
         return (
           <button key={d.id} className={`cpd-card ${sel === d.id ? 'on' : ''}`} data-dest={d.id}
             onClick={() => onSel(d.id)} onDoubleClick={() => onPlan(d.id)}>
             <span className="cpd-photo"><CampScenery d={d} month={campMonth(undefined, season)} /></span>
+            {d.id === obligation && <span className="cpd-tag">Sponsor-Pflicht</span>}
             {cost > 0 && <span className="cpd-price">ab {fmtDM(cost)}</span>}
             <span className="cpd-text">
               <b>{d.name}</b>
@@ -46,6 +55,18 @@ export function CampDestCards({ list, season, year, rep, sel, onSel, onPlan }: {
           </button>
         );
       })}
+      {locked.map(({ d, reason }) => (
+        <div key={d.id} className="cpd-card locked" data-dest={d.id} aria-disabled title={`${d.name}: ${reason}`}>
+          <span className="cpd-photo"><CampScenery d={d} month={campMonth(undefined, season)} /></span>
+          <span className="cpd-price">gesperrt</span>
+          <span className="cpd-text">
+            <b>{d.name}</b>
+            <span>{d.place}</span>
+            <span>{reason}</span>
+          </span>
+        </div>
+      ))}
+      </div>
     </div>
   );
 }
