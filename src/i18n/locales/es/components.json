@@ -1980,5 +1980,13 @@
  "Länderspiele (Tore)": "Partidos internacionales (goles)",
  "Durchschnittsnote der Laufbahn": "Nota media de su carrera",
  "Stärke – in der Startelf auf der aufgestellten Position, sonst die volle Stärke": "Valoración: en el once titular, en la posición asignada; si no, la valoración completa",
- "Name (darunter Nationalität, Rückennummer und Stammposition)": "Nombre (debajo: nacionalidad, dorsal y posición principal)"
+ "Name (darunter Nationalität, Rückennummer und Stammposition)": "Nombre (debajo: nacionalidad, dorsal y posición principal)",
+"Wirkung deiner Taktik": "Efecto de tu táctica",
+"hilft dir": "te ayuda",
+"Alles ausgewogen, keine besondere Wirkung.": "Todo equilibrado, sin un efecto especial.",
+"Kraft über 90 Minuten": "Energía durante 90 minutos",
+"Energie der Elf über 90 Minuten (Durchschnitt der Feldspieler)": "Energía del once durante 90 minutos (media de los jugadores de campo)",
+"Energie der Elf über 90 Minuten (Durchschnitt der Feldspieler). Gestrichelt: {0}, wird als Erster müde.": "Energía del once durante 90 minutos (media de los jugadores de campo). Discontinua: {0}, el primero en cansarse.",
+"{0}: hilft dir – durch {1}": "{0}: te ayuda – por {1}",
+"{0}: Risiko – durch {1}": "{0}: riesgo – por {1}"
 }
