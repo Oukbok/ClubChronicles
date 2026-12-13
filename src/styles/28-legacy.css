@@ -118,8 +118,13 @@
 .leg2-face:not(:disabled):hover { border-color: var(--border); }
 .leg2-face.on { background: var(--navy); border-color: var(--navy); color: var(--pk-ink); }
 .leg2-face.on i { color: var(--pk-ink-2); }
-.leg2-pic, .leg2-ph { display: flex; align-items: flex-end; justify-content: center; width: 96px; height: 96px; flex: none; }
-.leg2-ph { border: 2px dashed var(--border); border-radius: 50%; box-sizing: border-box; }
+.leg2-pic, .leg2-ph { display: flex; align-items: flex-end; justify-content: center; width: 96px; height: 112px; flex: none; box-sizing: border-box; border-radius: 6px; }
+/* Wunsch Pascal: Gesichter nicht abgeschnitten – Brustbild steht bündig auf der Unterkante eines
+   Porträtrahmens (Bildformat 512:600, ohne Verschiebung nach oben), so endet die Schulter an der Kante. */
+.leg2-pic { overflow: hidden; background: rgba(var(--ink-rgb), 0.06); --face-shift: 0%; }
+.leg2-pic > .pa-photo { width: 100% !important; }
+.leg2-face.on .leg2-pic { background: var(--pk-line); }
+.leg2-ph { border: 2px dashed var(--border); }
 .leg2-face b { font-weight: 600; font-size: 14.5px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .leg2-face i { font-style: normal; font-size: var(--fs-s); color: var(--text-3); }
 .leg2-act { display: flex; justify-content: center; margin: 10px 0 4px; flex: none; }
