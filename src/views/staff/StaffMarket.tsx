@@ -23,7 +23,7 @@ export type EmpFilter = 'free' | 'employed' | 'all';
 export interface MarketState { role: string; skill: '' | CoachSkill; minLvl: number; maxAge: number; emp: EmpFilter; club: string; exPro: boolean }
 
 /** Vereine mit angestellten Personen auf dem Markt: volle Vereine, dann Sim-Vereine, dann Ausland. */
-function employerOptions(g: Game): { label: string; ids: string[] }[] {
+export function employerOptions(g: Game): { label: string; ids: string[] }[] {
   const ids = new Set<string>();
   for (const m of g.staffWorld?.people ?? []) if (m.clubId) ids.add(m.clubId);
   for (const c of Object.values(g.clubs)) if (c.coach && c.id !== g.managedClubId) ids.add(c.id);

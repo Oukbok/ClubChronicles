@@ -160,15 +160,23 @@ export function proSquadLevel(g: Game, club: Club): number {
 }
 
 /**
- * Zuschlag auf das Jugendwachstum (Anteil) fürs reine Mittrainieren – rund 70 % des
- * Trainingsreizes von „Verfügbar machen“ (youthCallGrowth), ohne Spielpraxis. Wer zu weit
- * weg ist, lernt wenig; sehr junge Spieler weit unter dem Niveau lernen fast nichts.
+ * Zuschlag auf das Jugendwachstum (Anteil) fürs reine Mittrainieren – für alle gleich
+ * (Wunsch Pascal 13.12.2026: „Alle sollen profitieren“, kein Vorteil mehr für Talente
+ * nahe am Kader). Rund 70 % des Trainingsreizes von „Verfügbar machen“, ohne Spielpraxis.
+ * `squadAvg` bleibt nur der Schnittstelle wegen.
  */
-export function proTrainingGrowth(p: Player, squadAvg: number): number {
-  if (p.injury) return 0;
-  const gap = squadAvg - p.overall;
-  if (gap > 22 && p.age <= 15) return 0.03;
-  return gap <= 4 ? 0.08 : gap <= 14 ? 0.18 : gap <= 22 ? 0.12 : 0.05;
+export const PRO_TRAINING_GROWTH = 0.14;
+export function proTrainingGrowth(p: Player, _squadAvg?: number): number {
+  return p.injury ? 0 : PRO_TRAINING_GROWTH;
+}
+
+/** Abzug am Profitraining als Wort (Wunsch Pascal: Wort statt Zahl; ab dem 4. „Minimal“). */
+export function crowdMalusWord(m: number): string {
+  if (m <= 0) return 'Keiner';
+  if (m <= PRO_TRAINING_STEP + 1e-9) return 'Minimal';
+  if (m <= PRO_TRAINING_STEP * 2 + 1e-9) return 'Gering';
+  if (m < PRO_TRAINING_CAP - 1e-9) return 'Spürbar';
+  return 'Deutlich';
 }
 
 /** Zuschläge je Spieler für die Jugendentwicklung des eigenen Vereins (Sonntag, day.ts). */

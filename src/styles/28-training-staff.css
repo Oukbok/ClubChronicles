@@ -1,0 +1,69 @@
+/* =============================================================================
+   Training › Trainerteam („Mitarbeiter“) + Fenster „Mitarbeitermarkt“
+   (views/training/staff/, Wunsch Pascal 13.12.2026). Bausteine aus 28-training4.css.
+   ============================================================================= */
+.ts-face { display: inline-flex; flex: none; border-radius: 6px; overflow: hidden; background: rgba(var(--ink-rgb), .06); }
+.ts-face img, .ts-face svg { width: 100%; height: 100%; object-fit: cover; }
+.ts-who { display: flex; flex-direction: column; min-width: 0; }
+.ts-who b { font: 600 18px var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ts-who small { font: 500 14px var(--font-ui); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ts-warn { color: var(--neg); }
+.tr4-row.on .ts-warn { color: var(--pick-on-ink); }
+.ts-lvl { font: 600 22px var(--font-display); }
+.ts-plus { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1px dashed var(--border); border-radius: 6px; color: var(--text-3); }
+.ts-plus svg.game-icon, .ts-page .pk-actions svg.game-icon, .ts-foot svg.game-icon { width: auto; height: auto; flex: none; }
+
+.ts-left > .dbox-body { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.ts-leftbody { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.ts-foot { flex: none; padding-top: 6px; }
+.ts-marketbtn { width: 360px; gap: 12px; }
+
+.ts-stagerow { display: flex; align-items: flex-end; gap: 28px; margin-bottom: 18px; }
+.ts-stagerow .ts-face { width: 150px; height: 170px; border-radius: 8px; }
+.ts-stagerow .pk-fig-v { font-size: 52px; }
+.ts-msg { color: var(--pk-ink); font-weight: 600; }
+.pk-actions .b3.ts-danger { border-color: var(--neg); }
+
+.ts-fx > .dbox-body, .ts-ending > .dbox-body { overflow: auto; }
+.tr4-figs i { font: 500 14px var(--font-ui); font-style: normal; color: var(--text-3); }
+
+/* --- Mitarbeitermarkt ----------------------------------------------------- */
+.ts-market .mx-head h2 { flex: none; }
+.ts-mbody { display: grid; grid-template-columns: minmax(0, 1fr) 520px; gap: 26px; overflow: hidden; }
+.ts-mleft { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.ts-filters { display: flex; flex-wrap: wrap; gap: 14px 16px; align-items: flex-end; }
+.ts-filters label { display: flex; flex-direction: column; gap: 6px; }
+.ts-filters label > span { font: 700 12px var(--font-ui); letter-spacing: .9px; text-transform: uppercase; color: var(--text-3); }
+.ts-mbar { display: flex; align-items: center; gap: 10px; margin: 16px 0 8px; font: 500 17px var(--font-ui); color: var(--text-2); }
+.ts-count { font: 600 30px/1 var(--font-display); color: var(--text); }
+.ts-gap { flex: 1; }
+.ts-mtable { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.ts-mtable .tr4-row { font-size: 16px; min-height: 52px; padding: 6px 12px; }
+.ts-mtable .ts-who b { font-size: 16px; }
+.ts-mtable .ts-who small { font-size: 13px; }
+.ts-pl { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ts-skills { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+
+.ts-mright { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 18px 20px; border: 1px solid var(--border); border-radius: 6px; background: var(--paper-card); }
+.ts-phead { display: flex; gap: 20px; align-items: center; }
+.ts-phead .ts-face { width: 130px; height: 150px; border-radius: 6px; }
+.ts-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+.ts-tag { padding: 3px 8px; border: 1px solid var(--border); border-radius: 3px; font: 700 11.5px var(--font-ui); letter-spacing: .8px; text-transform: uppercase; color: var(--text-2); }
+.ts-tag.on { background: var(--pick-on-bg); border-color: var(--pick-on-bg); color: var(--pick-on-ink); }
+.ts-pname { margin-top: 10px; font: 600 34px/1.05 var(--font-display); color: var(--text); }
+.ts-psub { margin-top: 6px; font: 500 15px var(--font-ui); color: var(--text-3); }
+.ts-pfigs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.ts-pfigs > div { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px; border: 1px solid var(--border); border-radius: 6px; }
+.ts-pfigs span { font: 600 13.5px var(--font-ui); color: var(--text-2); text-align: center; }
+.ts-pfigs b { font: 600 38px/1 var(--font-display); color: var(--text); }
+.ts-pfigs b.ts-small { font-size: 28px; }
+.ts-pskills > div { display: grid; grid-template-columns: 130px minmax(0, 1fr) 40px; align-items: center; gap: 12px; padding: 7px 4px; border-bottom: 1px solid var(--border-soft); font: 500 16px var(--font-ui); }
+.ts-pskills > div:nth-child(even) { background: rgba(var(--ink-rgb), .022); }
+.ts-pskills b { text-align: right; font-weight: 600; }
+.ts-pnotes { display: flex; flex-direction: column; gap: 5px; font: 500 14.5px/1.4 var(--font-ui); color: var(--text-2); }
+.ts-pfoot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; }
+.ts-pdemand { display: flex; justify-content: space-between; font: 500 15px var(--font-ui); color: var(--text-2); }
+.ts-pdemand b { color: var(--text); }
+.ts-pnote { min-height: 20px; font: 500 13.5px var(--font-ui); color: var(--neg); }
+.ts-pfoot .b3-xl { width: 100%; }
+.ts-mtable .tr4-row.tr4-head { font-size: 11.5px; min-height: 30px; position: sticky; top: 0; z-index: 1; background: var(--paper-card); }
