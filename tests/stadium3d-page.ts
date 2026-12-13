@@ -80,6 +80,17 @@ w.showCrowd = (rate: number, night: boolean, sample = 'boxes', az = 0.6, el = 0.
   const n = viewer.crowdCount;
   return n;
 };
+w.showLand = (plots: number, az = 0.5, el = 0.75, zoom = 3.6) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990 });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom;
+  viewer.resize();
+  const base = SAMPLES.track;
+  viewer.set({ blocks: base.blocks, primary: base.primary, track: true, land: plots });
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
 w.dayAgain = () => { viewer?.setNight(false); };
 // Baustellen: Gerüst an der Gegengerade, Nordseite abgeräumt und im Rohbau (Fortschritt 0–1)
 w.showSite = (progress: number, az = 2.3, el = 0.55, zoom = 2.4) => {

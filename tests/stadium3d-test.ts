@@ -81,6 +81,12 @@ for (const track of [false, true]) {
     }
   }
   ok(seen.size >= 20, `Stile unterscheiden sich kaum (${seen.size} verschiedene Netze)`);
+  // Grundstück: Zaun an der Grenze, jedes zugekaufte Grundstück kommt dazu (höchstens zwölf)
+  {
+    const bl = all([26]);
+    const tri = (land?: number) => { const m = buildStadium({ blocks: bl, land }); const n = m.triangles; m.dispose(); return n; };
+    ok(tri(0) > tri(undefined) && tri(3) > tri(0) && tri(12) > tri(3) && tri(40) === tri(12), 'Grundstücksgrenze oder Grundstücke fehlen');
+  }
   // Spieltag: Zuschauer folgen der Auslastung, sitzen über den Stufen und werden bei sehr großen Stadien gedeckelt
   {
     const bl = all([26, 26]);

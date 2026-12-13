@@ -1086,6 +1086,11 @@ export const INFO_TEXTS = {
     text: 'Der Gästeblock nimmt sein Kontingent zuerst von der gewählten Tribüne – auf der Haupttribüne kostet das teure Plätze. Günstige Stehplätze in der Fankurve machen die aktive Szene zufrieden (bis +6 Stimmung je Monat), eine Kurve ohne Stehplätze verärgert sie. Wo Stehen verboten ist, zählen die günstigsten Sitzplätze mit halber Wirkung. Gilt sofort, ohne Bau.',
     wiki: 'stadium-blocks',
   },
+  stadionVeranstaltungen: {
+    title: 'Veranstaltungen',
+    text: 'In der Sommerpause kannst du das Stadion vermieten. Ein Leichtathletik-Sportfest braucht eine Laufbahn und bringt eine kleine Miete. Konzerte gibt es ab 1978 und ab 20.000 Plätzen: erst ein Abend je Sommer, ab 1990 zwei, ab 2005 drei. Sie bringen viel Miete, kosten aber neuen Rollrasen, und die Fanstimmung sinkt um einen Punkt. Abgerechnet wird einmal im Jahr im Juli. Während eines Umbaus fällt der Sommer aus.',
+    wiki: 'stadium-blocks',
+  },
   stadionBauablauf: {
     title: 'Bauablauf',
     text: 'In Etappen: eine Seite nach der anderen, nur die laufende Etappe ist gesperrt – am längsten, 4 % teurer. Abriss & Ausweichstadion: alles auf einmal, Heimspiele in einem Ausweichstadion, das du aus mehreren Angeboten wählst (städtisches Stadion, Nachbarverein, Partnerverein – verschieden viele Plätze, verschiedene Miete je Monat, Fans murren) – am schnellsten, 8 % günstiger. Alles gleichzeitig: je Block die Hälfte gesperrt.',
