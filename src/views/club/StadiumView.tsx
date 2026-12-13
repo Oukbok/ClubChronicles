@@ -43,6 +43,7 @@ import { PlotPanel } from './stadium/PlotPanel';
 import { ensureLand } from '../../game/landGame';
 import { VENUE_GROUPS, Venue, VenueGroup, venuesOf } from './stadium/venues';
 import { InfoTip } from '../../ui/InfoTip';
+import { matchdayFans } from '../../game/stadiumFans';
 
 type Mode = 'alles' | 'tribuenen' | VenueGroup;
 interface Anchor { x: number; y: number }
@@ -85,10 +86,15 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
   const mdOn = matchday && sitesOn;
   const fanSt = fansOf(club);
   const standBlocks = (ids: StandId[]) => STANDS.filter((s) => ids.includes(s.id)).flatMap((s) => s.blocks);
+  // Fans und Choreos (stadium3d/fans.ts): nach Epoche, Land, Fanszene und Rivalität mit dem nächsten Heimgegner
+  const mdRate = Math.max(0.3, Math.min(1, st.averageAttendanceRate ?? 0.6));
+  const mdFans = mdOn ? matchdayFans(g, mdRate) : null;
   const crowdOf = () => mdOn ? {
-    rate: Math.max(0.3, Math.min(1, st.averageAttendanceRate ?? 0.6)), home: primary, alt: secondary,
+    rate: mdRate, home: primary, alt: secondary, away: mdFans?.away,
     fanBlocks: standBlocks(homeStands(fanSt)), awayBlocks: fanSt.away ? standBlocks([fanSt.away]) : [],
   } : undefined;
+  const fansOn = mdOn && !!mdFans && homeStands(fanSt).length > 0 ? { display: mdFans.display, awayAlt: mdFans.awayAlt } : undefined;
+  const [goal, setGoal] = useState(0);
   const nightOn = mdOn && levelOf(club.grounds, 'floodlight') > 0;
   const shown = planOn ? pd.design : site.blocks;
   const gr = ensureClubGrounds(club, today);
@@ -155,7 +161,7 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
     // Szenen-Seite: kein Rahmen, kein Kalender – Stadion und Umfeld füllen die Fläche (shell-scene in GameShell).
     <div className="scene-page">
         <div className="gr-wrap st-wrap sv-wrap" ref={wrap} onClick={() => close()}>
-          <Stadium3D blocks={shown} primary={primary} year={year} built={isNew ? year : club.stadium.built} sites={sitesOn ? site.sites : undefined} crowd={crowdOf()} night={nightOn} land={gr.plots?.length ?? 0} plots={hood} plotsActive={!planOn && !mdOn} selectedPlot={plot} onPlot={(id) => { close(); setPlot(id); }} track={shownX?.track}
+          <Stadium3D blocks={shown} primary={primary} year={year} built={isNew ? year : club.stadium.built} sites={sitesOn ? site.sites : undefined} crowd={crowdOf()} fans={fansOn} goal={goal} night={nightOn} land={gr.plots?.length ?? 0} plots={hood} plotsActive={!planOn && !mdOn} selectedPlot={plot} onPlot={(id) => { close(); setPlot(id); }} track={shownX?.track}
             equipment={{ board: shownX?.board, spots: shownX?.spots, ads: shownX?.ads ?? extrasOf(club, year).ads, floodlight: levelOf(club.grounds, 'floodlight') }}
             selected={oldSel} building={planOn ? [] : bp ? (bp.rebuild ? blocks.map((b) => b.id) : [bp.blockId, ...(bp.more ?? []).map((t) => t.id)]) : []}
             group={openIds} ghost={isNew ? [] : planOn ? pd.list.map((t) => t.id) : []}
@@ -209,6 +215,7 @@ export function StadiumView({ g, onChange, onGoto }: { g: Game; onChange: () => 
             </div>
             <button className="b3 b3-xl sv-big" onClick={() => onGoto?.('kartenverkauf')}>Kartenverkauf</button>
             <button className={`chk sv-matchday ${mdOn ? 'on' : ''}`} aria-pressed={mdOn} disabled={!sitesOn} onClick={toggleMatchday} title="Stadion am Spieltag zeigen: Zuschauer nach der Auslastung der letzten Heimspiele, mit Flutlicht als Abendspiel">Spieltag</button>
+            {fansOn && <button className="b3 b3-xl sv-big sv-goal" onClick={() => setGoal((n) => n + 1)} title={`Torjubel in der Kurve zeigen${mdFans?.opponentName ? ` – nächstes Heimspiel gegen ${mdFans.opponentName}` : ''}`}>Tor!</button>}
             <button className={`b3 b3-xl sv-big sv-events ${events ? 'on' : ''}`} onClick={() => { const o = !events; close(); exitPlan(); setEvents(o); }}>Veranstaltungen</button>
             <span className={`sv-hint ${notice ? 'acc' : ''}`}>{notice ?? (planOn ? 'Planer: Tribüne im Stadion anklicken oder links wählen – das Modell zeigt den Entwurf. Gebaut wird erst im letzten Schritt.'
               : vdef || rebuild || events || plot ? 'Außerhalb klicken schließt das Fenster.' : 'Ziehen dreht das Stadion, das Mausrad zoomt, die rechte Maustaste verschiebt den Blick über das Gelände. Grundstück der Nachbarschaft anklicken zum Kaufen. Tribüne anklicken zum Planen, Gebäude anklicken zum Ausbauen – die Kassen öffnen den Kartenverkauf.')}</span>

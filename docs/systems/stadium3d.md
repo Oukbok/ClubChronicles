@@ -183,3 +183,27 @@ Sieben Modelle liegen als kleine GLB-Dateien in `images/stadium3d/models/` (im S
 - **Nicht übernommen:** Linde, Kiosk, Anzeigetafel und Bagger – dünne oder durchsichtige Teile zerfallen beim Verkleinern und
   sahen schlechter aus als die gerechneten Fassungen (der gerechnete Bagger schwenkt außerdem).
 - Testseite: `tests/stadium3d-shots.mjs` liefert die Modelle unter `/models/`, `window.cam(az, el, zoom, px, pz)` für Nahaufnahmen.
+
+## Fans und Choreos (13.12.2026, Wunsch Pascal)
+In der Spieltagsansicht zeigt die Kurve, was zur Epoche, zum Land, zur Fanszene und zur Rivalität mit dem nächsten Heimgegner passt.
+Keine echten Gruppen, keine Schrift, keine Wappen: alle Motive sind Farbfelder in den Vereinsfarben.
+- **Regeln** `engine/fanDisplay.ts` (ohne three): `fanDisplay({ year, cc, scene, rivalHeat, rate, seed })` → Anteil Schals (Strick bis 1994,
+  danach bedruckt), Fähnchen, Schwenkfahnen und Stangenlänge (lang bis 1991), Zaunfahnen, Doppelhalter (ab `ultrasFrom(cc)` + 4 Jahre),
+  Choreo (`mosaic` Papptafeln, `sheet` Blockfahne über den Unterrang, `streamers` Folienbahnen; Wahrscheinlichkeit nach Ultra-Anteil, Derby
+  ≥ 40 ×1,5, Erzfeind ≥ 70 ×2,2), Bengalos/Rauch (Verbot je Land und Jahr `pyroBan`: Britische Inseln nach 1985 nie), Papierschnipsel
+  (bis 1995, Süden mehr), Vorsänger (`capo`) und Trommeln. Fest je Spiel über `seed` (Spiel-ID).
+- **Daten aus dem Spiel** `game/stadiumFans.ts` `matchdayFans(g, rate)`: nächstes Heimspiel (Gegner, Farben), Hitze aus `feudHeat`
+  (fester Derbygegner mindestens 55), Fanszene aus `g.environment.scene`. Nur lesen, nichts im Spielstand.
+- **3D** `stadium3d/fans.ts` `buildFans` aus den Figuren von `crowd.ts` (`figs`: Ort, Blickrichtung, Block, Lage `t`, Reihe `rf`):
+  Arme + Schal oder Tafel als Instanz-Netze, Fahnen (Stange + Tuch je Motiv), Doppelhalter, Zaunfahnen (ein Netz mit Motiv-Atlas),
+  Blockfahne über die Reihen des Unterrangs. Motive `stadium3d/fanTextures.ts` als `DataTexture` (Bau läuft auch unter Node).
+  Bengalos, Rauch (Bengalo-Rauch rötlich, Rauchtöpfe in Vereinsfarben) und Papier `stadium3d/fanFx.ts` als `Points` mit eigenem Shader.
+- **Bewegung** `stadium3d/fanShader.ts`: je Instanz `aFan` (0 Zuschauer, 1 Heimkurve, 2 Gäste); die Grafikkarte rechnet Hüpfen, Wippen,
+  Wehen und Schwenken aus `uTime`, `uJumpHome`/`uJumpAway`, `uSing`. `StadiumModel.fans.tick(t)` (im Viewer-Takt), `viewer.celebrate(1|2)`
+  = Torjubel (7 s voll, 5 s abklingen, Papier rieselt). Ohne Animation (einfache Stufe) steht alles in Ruhe.
+- **Grafikstufen:** einfach ohne Arme, halb so viele Fahnen, wenig Rauch, keine Lichter; hoch mit flackernden Punktlichtern an den Bengalos.
+- **Fertige Modelle** (Tripo3D, Konto Pascal, KI-erzeugt): `fanPodium` (Vorsänger-Podest), `fanCapo` (Fan mit Schal, steht auf dem Podest),
+  `fanDrum` (Trommel) über `props.ts`; fehlen sie, entfällt nur das. Rohdateien `C:\Legacy FC\stadium-assets\raw\fans\`.
+- **Seite:** `views/club/StadiumView.tsx` reicht `fans` an `Stadium3D`, Knopf „Tor!“ (`.sv-goal`) neben „Spieltag“.
+- **Torszene:** dieselbe Rechnung nutzbar – `buildCrowd(…, anim)` + `buildFans(dim, blocks, profiles, figs, input, high)`, je Bild `tick`, beim Tor `celebrate`.
+- Tests: `npm run test:fandisplay` (Regeln je Epoche/Land, Bau in beiden Stufen, Torjubel), Bilder `node tests/stadium3d-shots.mjs <ordner> fans`.

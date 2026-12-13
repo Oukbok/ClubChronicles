@@ -6,6 +6,7 @@ import { StadiumViewer, stadiumStill } from '../src/stadium3d/viewer';
 import { buyPlot, emptyLand, grantLand, landMapOf, orderClearing } from '../src/engine/landMap';
 import { INFRA_AREA } from '../src/data/groundsCatalog';
 import { plotViews } from '../src/views/club/stadium/plotViews';
+import { FanDisplay, fanDisplay } from '../src/engine/fanDisplay';
 
 type T = [SeatType, number][];
 const IDS: Record<string, BlockId[]> = {
@@ -96,6 +97,24 @@ w.showCrowd = (rate: number, night: boolean, sample = 'boxes', az = 0.6, el = 0.
   viewer.still();
   const n = viewer.crowdCount;
   return n;
+};
+// Fans und Choreos (stadium3d/fans.ts): Kurve Nord, Gäste Südost; Jahr, Land, Rivalität, Änderungen an der Beschreibung
+w.showFans = (o: { year: number; cc: string; heat?: number; rate?: number; set?: Partial<FanDisplay>; night?: boolean; sample?: string; az?: number; el?: number; zoom?: number; px?: number; pz?: number; t?: number; goal?: boolean }) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
+  viewer.az = o.az ?? 1.57; viewer.el = o.el ?? 0.28; viewer.zoom = o.zoom ?? 0.75; viewer.px = o.px ?? -40; viewer.pz = o.pz ?? 0;
+  viewer.resize();
+  const base = SAMPLES[o.sample ?? 'boxes'];
+  viewer.setNight(!!o.night);
+  const display = { ...fanDisplay({ year: o.year, cc: o.cc, rivalHeat: o.heat ?? 0, rate: o.rate ?? 0.95, seed: 'probe' }), ...(o.set ?? {}) };
+  viewer.set({ blocks: base.blocks, primary: base.primary, styles: Object.fromEntries(base.blocks.map((b) => [b.id, o.year < 1988 ? 'A0' : o.year < 2003 ? 'C1' : 'E2'])), equipment: { ads: 'prisma', floodlight: 3, board: 'elektro', spots: ['south'] },
+    crowd: { rate: o.rate ?? 0.95, home: base.primary, alt: '#f1f1ec', fanBlocks: ['north_w', 'north_e'], awayBlocks: ['curve_se'], away: '#2f6fb5' }, fans: { display, awayAlt: '#f1f1ec' } });
+  viewer.setMarks({});
+  if (o.goal) viewer.celebrate(1);
+  // feste Zeit: Torjubel wirkt 1,5 s nach dem Tor (celebrate nimmt die Uhr der Seite)
+  viewer.poseAt(o.goal ? performance.now() / 1000 + 1.5 : (o.t ?? 3));
+  viewer.still();
+  return { display, counts: viewer.fanCounts };
 };
 w.showLand = (plots: number, az = 0.5, el = 0.75, zoom = 3.6) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;

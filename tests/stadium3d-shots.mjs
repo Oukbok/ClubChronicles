@@ -69,6 +69,26 @@ for (const [tag, rate, night, sample] of [['tag', 0.5, false, 'boxes'], ['abend'
   await page.screenshot({ path: `${outDir}/crowd_${tag}.png` });
 }
 await page.evaluate(() => window.dayAgain());
+// Fans und Choreos: Epochen und Länder, Derby mit Choreo und Pyro, Torjubel
+for (const [tag, o] of [
+  ['1978_ger', { year: 1978, cc: 'ger', sample: 'bowl' }],
+  ['1986_ita_derby', { year: 1986, cc: 'ita', heat: 80, sample: 'bowl', set: { tifo: 'streamers' } }],
+  ['1999_ger_mosaik', { year: 1999, cc: 'ger', heat: 75, set: { tifo: 'mosaic', tifoPattern: 'ring' } }],
+  ['2008_ger_blockfahne', { year: 2008, cc: 'ger', heat: 75, set: { tifo: 'sheet', tifoPattern: 'diagonal' } }],
+  ['2012_ger_pyro_abend', { year: 2012, cc: 'ger', heat: 90, night: true, set: { tifo: null, flares: 18, smoke: 0.5 } }],
+  ['2024_eng', { year: 2024, cc: 'eng', heat: 50 }],
+  ['2024_ger_tor', { year: 2024, cc: 'ger', heat: 40, set: { tifo: null }, goal: true }],
+  ['2024_ger_nah', { year: 2024, cc: 'ger', heat: 60, set: { tifo: null }, goal: true, el: 0.12, zoom: 0.3, px: -70 }],
+  ['1985_ita_nah', { year: 1985, cc: 'ita', heat: 80, sample: 'bowl', set: { tifo: null, flares: 14, smoke: 0.6 }, el: 0.14, zoom: 0.32, px: -70 }],
+  ['2024_ger_weit', { year: 2024, cc: 'ger', heat: 75, set: { tifo: 'sheet', tifoPattern: 'halves' }, az: 0.9, el: 0.55, zoom: 2.0, px: 0 }],
+]) {
+  if (only && only !== 'fans') continue;
+  const r = await page.evaluate((x) => window.showFans(x), o).catch((e) => { errors.push(`Fans ${tag}: ${e.message}`); return null; });
+  if (!r?.counts) errors.push(`Fans ${tag}: nichts gebaut`);
+  else console.log(`fans_${tag}`, JSON.stringify(r.counts));
+  await page.screenshot({ path: `${outDir}/fans_${tag}.png` });
+}
+await page.evaluate(() => window.dayAgain());
 // Grundstück: Grenze ohne Zukauf, mit vier und mit zwölf Grundstücken
 for (const n of [0, 4, 12]) {
   if (only && only !== 'land') continue;

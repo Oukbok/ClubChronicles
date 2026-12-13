@@ -27,6 +27,9 @@ Ergänzt das Vereinsumfeld (`engine/environment.ts`, `game/environmentGame.ts`: 
 ## Test
 `npm run test:fans` (`tests/fans-test.ts`): Hitze/Abkühlen, Szene je Epoche/Land, Namen, Finale → Rivalität, Idol zum Rivalen → Stimmung/Erzfeind/Spielerwünsche, Saisonwechsel, eine Saison im Tageslauf.
 
+## Im 3D-Stadion
+Die Spieltagsansicht (Verein › Stadion › Spieltag) zeigt Schals, Fahnen, Choreos und Pyro nach Fanszene, Epoche und Rivalität mit dem nächsten Heimgegner (`game/stadiumFans.ts`, `engine/fanDisplay.ts`) → `docs/systems/stadium3d.md` Abschnitt „Fans und Choreos“.
+
 ## Offen
 - Rivalitäten nur aus Sicht des eigenen Vereins (KI-Vereine untereinander nicht).
 - Abstiegsduelle/Relegation erzeugen noch keine Rivalität.

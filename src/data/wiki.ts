@@ -4574,8 +4574,11 @@ Links steht das **Leitbild der Fans** auf einem Foto: was den Anhängern wichtig
     id: 'environment-rivals',
     category: 'environment',
     title: 'Rivalitäten, Fanszene und Publikumslieblinge',
-    keywords: ['rivale', 'rivalität', 'erzfeind', 'derby', 'finale', 'titelkampf', 'idol', 'verrat', 'fanszene', 'fanclub', 'ultras', 'hooligans', 'familienblock', 'online', 'choreo', 'boykott', 'publikumsliebling', 'identifikationsfigur'],
-    body: `## Rivalitäten aus der Geschichte
+    keywords: ['rivale', 'rivalität', 'erzfeind', 'derby', 'finale', 'titelkampf', 'idol', 'verrat', 'fanszene', 'fanclub', 'ultras', 'hooligans', 'familienblock', 'online', 'choreo', 'boykott', 'publikumsliebling', 'identifikationsfigur', 'blockfahne', 'pyro', 'bengalo', 'schal', 'fahne'],
+    body: `## Fans im Stadion (3D)
+Unter **Verein › Stadion** zeigt der Schalter **Spieltag** dein Stadion voll mit Zuschauern. Was die Kurve zeigt, folgt der Epoche, dem Land, deiner **Fanszene** und der Rivalität mit dem nächsten Heimgegner: in den 70ern und 80ern Strickschals, große Schwenkfahnen an langen Stangen, Zaunfahnen der Fanclubs und Papierschnipsel; mit den **Ultras** Doppelhalter, Vorsänger auf dem Podest, Trommeln und Choreos (Papptafel-Bild, Blockfahne über den Rang, Folienbahnen), im Süden früh auch Rauch und Bengalos. Im Derby gibt es öfter eine Choreo und mehr Pyrotechnik; auf den Britischen Inseln bleibt es nach 1990 bei hochgehaltenen Schals. Der Knopf **Tor!** zeigt den Torjubel. Rein zur Anzeige – auf Stimmung und Einnahmen wirkt das nicht.
+
+## Rivalitäten aus der Geschichte
 Neben den **Derbygegnern** aus der Region (gleiche Stadt oder dieselbe Region, höchstens 160 km entfernt) entstehen Rivalitäten aus dem, was in deinem Spiel passiert. Jede Rivalität hat eine **Hitze** von 0 bis 100:
 
 | Anlass | Hitze |
