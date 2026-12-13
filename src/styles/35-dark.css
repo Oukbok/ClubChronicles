@@ -156,3 +156,9 @@
 :root[data-theme="dark"] { --char-bg: #a85d18; --on-signal: #14181d; }
 /* Zähler auf Navy (Textmodus-Zeitleiste): Papierfarbe wäre hier Graphit. */
 :root[data-theme="dark"] .tm-tl-n { color: var(--navy-ink); }
+/* Klicktest Nachtholz 12/2026: Medaillen-Schrift hell, Hinweise in Navy-Köpfen, aktive Reiter-Zähler */
+:root[data-theme="dark"] .hon-tier.t0.on .hon-tier-txt b { color: var(--hon-bronze-1); }
+:root[data-theme="dark"] .hon-tier.t1.on .hon-tier-txt b { color: var(--hon-silber-2); }
+:root[data-theme="dark"] .hon-tier.t2.on .hon-tier-txt b { color: var(--hon-gold-2); }
+:root[data-theme="dark"] .sp3-hint { color: var(--navy-ink-2); }
+:root[data-theme="dark"] .gl-win:not(.era-heft) { --gala-lamp-rgb: var(--ink-rgb); --navy-ink: var(--text); --navy-ink-2: var(--text-2); }
