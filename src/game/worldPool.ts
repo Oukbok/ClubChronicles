@@ -313,12 +313,22 @@ function syncWorldPool(g: Game): WorldPool {
   }
   if (anyGone) {
     // Verein fällt aus der Welt (Abstieg unter die simulierten Ebenen): Profis bis 32 wechseln zu einem Ersatzverein des Landes.
+    // Leistung (Runde 3): Kader liegen meist am Stück – gezählt und nachgeschlagen wird je Lauf gleicher Vereine (gleiche Zahlen).
     const load = new Map<string, number>();
-    for (const w of pool.p) load.set(w[W.club], (load.get(w[W.club]) ?? 0) + 1);
+    let run: string | undefined, cnt = 0;
+    for (const w of pool.p) {
+      const c = w[W.club];
+      if (c === run) { cnt++; continue; }
+      if (run !== undefined) load.set(run, (load.get(run) ?? 0) + cnt);
+      run = c; cnt = 1;
+    }
+    if (run !== undefined) load.set(run, (load.get(run) ?? 0) + cnt);
     const dest = new Map<string, WorldClubInfo | undefined>();
+    let lc: string | undefined, lin = false;
     pool.p = pool.p.filter((w) => {
       const cid = w[W.club];
-      if (clubs.has(cid)) return true;
+      if (cid !== lc) { lc = cid; lin = clubs.has(cid); }
+      if (lin) return true;
       if (!dest.has(cid)) dest.set(cid, fallbackClub(g, clubs, cid, (c) => load.get(c) ?? 0));
       const to = dest.get(cid);
       if (to && year - w[W.born] <= 32 && !w[W.youth]) { w[W.club] = to.id; clearShirt(w); load.set(to.id, (load.get(to.id) ?? 0) + 1); return true; }
@@ -355,14 +365,18 @@ const clearShirt = (w: WP) => { if (w.length > W.shirt) w.length = W.shirt; };
  * Nur auf `club`-Vereine beschränkt, wenn angegeben. Idempotent.
  */
 export function numberWorldPool(pool: WorldPool, year: number, club?: string): void {
-  if (!pool.p.some((w) => w[W.shirt] == null && (!club || w[W.club] === club))) return;
+  // Leistung (Runde 3): erst die Vereine mit fehlender Nummer sammeln, dann nur deren Kader gruppieren –
+  // gleiche Vereine in gleicher Reihenfolge (erstes Auftreten im Pool), gleiche Listen wie vorher.
+  let need: Set<string> | null = null;
+  for (const w of pool.p) if (w[W.shirt] == null && (!club || w[W.club] === club)) (need ??= new Set()).add(w[W.club]);
+  if (!need) return;
   const byClub = new Map<string, WP[]>();
   for (const w of pool.p) {
-    if (club && w[W.club] !== club) continue;
-    const l = byClub.get(w[W.club]); if (l) l.push(w); else byClub.set(w[W.club], [w]);
+    const c = w[W.club];
+    if (!need.has(c)) continue;
+    const l = byClub.get(c); if (l) l.push(w); else byClub.set(c, [w]);
   }
   for (const list of byClub.values()) {
-    if (!list.some((w) => w[W.shirt] == null)) continue;
     const fresh = list.every((w) => w[W.shirt] == null);
     const nums = numberSquad(list.map((w) => ({ id: w[W.id], pos: w[W.pos], ov: w[W.ov], youth: !!w[W.youth], cur: w[W.shirt] ?? 0 })), year, fresh);
     for (const w of list) w[W.shirt] = nums.get(w[W.id]) ?? 0;
@@ -507,7 +521,10 @@ export function worldPoolWinter(g: Game, today: string): void {
 /** Eintrag nach ID (linear; nur für Einzelzugriffe). */
 export function worldEntry(g: Game, id: string): WP | undefined {
   if (isWorldYouthId(id)) return youthTuple(g, id);
-  return g.worldPool?.p.find((w) => w[W.id] === id);
+  const p = g.worldPool?.p;
+  if (!p) return undefined;
+  for (let i = 0; i < p.length; i++) if (p[i][W.id] === id) return p[i];
+  return undefined;
 }
 
 /** Weltspieler (`wp…`) oder Jugendspieler eines Weltvereins (`wy…`, game/worldYouth.ts). */
@@ -677,7 +694,20 @@ export function dropWorldPlayer(g: Game, id: string): void {
 /** Wechsel vollzogen: Eintrag aus dem Weltpool nehmen. */
 export function removeWorldEntry(g: Game, id: string): void {
   if (isWorldYouthId(id)) removeWorldYouth(g, id);
-  else if (g.worldPool) { noteGone(g, g.worldPool.p.filter((w) => w[W.id] === id)); g.worldPool.p = g.worldPool.p.filter((w) => w[W.id] !== id); }
+  else if (g.worldPool) {
+    // Leistung (Runde 3): ein Durchgang statt zwei Filter; ohne Treffer bleibt die Liste, wie sie ist (gleicher Inhalt).
+    const p = g.worldPool.p;
+    let i = 0;
+    while (i < p.length && p[i][W.id] !== id) i++;
+    const gone: WP[] = [];
+    let rest: WP[] | null = null;
+    if (i < p.length) {
+      rest = p.slice(0, i);
+      for (; i < p.length; i++) { const w = p[i]; if (w[W.id] === id) gone.push(w); else rest.push(w); }
+    }
+    noteGone(g, gone);
+    if (rest) g.worldPool.p = rest;
+  }
   const p = g.players[id] as (Player & { world?: boolean }) | undefined;
   if (p) delete p.world;
 }

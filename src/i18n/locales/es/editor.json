@@ -1305,5 +1305,8 @@
  "keiner": "ninguno",
  "ersetzt im Spiel Vor- und Nachname (Listen, Ticker, Presse); das Profil zeigt beide. Leer = automatisch (Brasilien, Portugal, Spanien wie bei erzeugten Spielern), „-“ = keiner. Nur erfundene Spitznamen": "sustituye en el juego al nombre y al apellido (listas, narración, prensa); el perfil muestra ambos. Vacío = automático (Brasil, Portugal, España como en los jugadores generados), «-» = ninguno. Solo apodos inventados",
  "{0}: Spitzname muss ein Text sein.": "{0}: el apodo debe ser un texto.",
- "{0}: Spitzname „{1}“ ist sehr lang (höchstens 24 Zeichen passen in Listen).": "{0}: el apodo «{1}» es muy largo (en las listas caben como máximo 24 caracteres)."
+ "{0}: Spitzname „{1}“ ist sehr lang (höchstens 24 Zeichen passen in Listen).": "{0}: el apodo «{1}» es muy largo (en las listas caben como máximo 24 caracteres).",
+"(ohne Verein)": "(sin club)",
+"(ohne Land)": "(sin país)",
+"Im Verein seit": "En el club desde"
 }

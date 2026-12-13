@@ -19,11 +19,14 @@
 /* ---------- Prüfliste rechts ---------- */
 .cp-sec b.open { color: var(--cp-conf); }
 .cp-sec b.ok { color: var(--green); }
-.cp-checks { display: flex; flex-direction: column; gap: 4px; }
-.cp-check { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 16px 86px minmax(0, 1fr); align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 1px solid var(--border-soft); border-radius: var(--r-m); background: var(--bg-2); font-size: var(--fs-m); cursor: pointer; }
-.cp-check:hover { border-color: var(--border); }
+.cp-checks { display: flex; flex-direction: column; border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); }
+.cp-check { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 16px 86px minmax(0, 1fr); align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border-bottom: 1px solid var(--border-soft); background: transparent; font-size: var(--fs-m); cursor: pointer; }
+/* Stil „Glatt weiß“ (Wunsch Pascal 13.12.2026: keine grauen Zeilenkarten): feine Linie + Zebra, aktueller Schritt lila markiert */
+.cp-check:last-child { border-bottom: none; }
+.cp-check:nth-child(even) { background: var(--row-zebra); }
+.cp-check:hover { background: var(--rl-hover); }
 .cp-check:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
-.cp-check.here { border-color: var(--border); }
+.cp-check.here .cp-check-k { color: var(--hl-fg); font-weight: 700; }
 .cp-check-k { color: var(--text-3); white-space: nowrap; }
 .cp-check-v { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cp-check-mark { justify-self: center; }

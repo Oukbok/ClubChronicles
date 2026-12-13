@@ -71,6 +71,7 @@ const WORDS: Record<string, string> = {
   name: 'Name', shortName: 'Kürzel', short: 'Kürzel', city: 'Stadt', primary: 'Farbe 1', secondary: 'Farbe 2', colors: 'Farben', strength: 'Stärke',
   reputation: 'Ansehen', capacity: 'Plätze', stadium: 'Stadion', founded: 'Gegründet', title: 'Titel', year: 'Jahr', season: 'Saison',
   firstName: 'Vorname', lastName: 'Nachname', nickname: 'Spitzname', potential: 'Potenzial', first: 'Vornamen', last: 'Nachnamen', town: 'Stadt', group: 'Region',
+  pos: 'Position', pos2: 'Weitere Positionen', foot: 'Fuß', height: 'Größe', stars: 'Sterne', birth: 'Geburtsdatum', country: 'Land', club: 'Verein', career: 'Laufbahn', since: 'Im Verein seit', parade: 'Paradewerte',
 };
 
 /** Lesbare Beschriftung eines Pfads („Vereine › frankfurt-rot › Name“). */
