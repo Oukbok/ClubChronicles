@@ -9,13 +9,15 @@ import { areaUsed } from '../../../engine/grounds';
 import { ensureClubGrounds } from '../../../game/groundsGame';
 import { buyLandPlot, clearLandWood, landMapFor, landOf, plotOffer, sellLandPlot } from '../../../game/landGame';
 import type { Game } from '../../../game/state';
+import type { FacilityKey } from '../../../types';
+import { FACILITY_BY_KEY } from '../../../engine/infrastructure';
 import { fmtDM } from '../../../ui/format';
 import { InfoTip } from '../../../ui/InfoTip';
 
 const STATE_TEXT = { foreign: 'Gehört nicht dem Verein', clearing: 'Räumung läuft', wood: 'Eigener Wald, noch nicht gerodet', ready: 'Bauland, frei', built: 'Bebaut' } as const;
 const dayDE = (iso: string) => `${Number(iso.slice(8, 10))}.${Number(iso.slice(5, 7))}.${iso.slice(0, 4)}`;
 
-export function PlotPanel({ g, id, onClose, onChange }: { g: Game; id: string; onClose: () => void; onChange: () => void }) {
+export function PlotPanel({ g, id, onClose, onChange, onFacility }: { g: Game; id: string; onClose: () => void; onChange: () => void; onFacility?: (k: FacilityKey) => void }) {
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const club = g.clubs[g.managedClubId];
   const today = g.calendar.currentDate;
@@ -27,6 +29,8 @@ export function PlotPanel({ g, id, onClose, onChange }: { g: Game; id: string; o
   const hold = st.plots[id];
   const prog = state === 'clearing' ? Math.round(clearProgress(landMapFor(club, gr), st, id, today) * 100) : 0;
   const free = gr.area - areaUsed(club, gr);
+  const here = Object.entries(st.sites).filter(([, s]) => s[id] > 0).map(([key, s]) => ({ key: key as FacilityKey, parcels: s[id], total: Object.values(s).reduce((a, n) => a + n, 0) }));
+  const used = here.reduce((a, s) => a + s.parcels, 0);
   return (
     <div className="bc">
       <header className="bc-head">
@@ -41,10 +45,22 @@ export function PlotPanel({ g, id, onClose, onChange }: { g: Game; id: string; o
               <b>{STATE_TEXT[state]}</b>
               <small>{state === 'foreign' ? kind.desc : state === 'clearing' ? `${o.plot.kind === 'wald' ? 'Die Bäume werden gefällt und abgefahren.' : kind.clear} Fertig am ${dayDE(hold!.clearEnd!)} (${prog} %).`
                 : state === 'wood' ? 'Der Wald gehört dem Verein und bleibt stehen. Als Bauland zählt die Fläche erst nach der Rodung.'
-                : state === 'ready' ? 'Geräumt und eingeebnet. Die Fläche zählt zum bebaubaren Gelände des Vereins.' : 'Hier steht ein Gebäude des Vereins.'}</small>
+                : state === 'ready' ? 'Geräumt und eingeebnet. Die Fläche zählt zum bebaubaren Gelände des Vereins.' : 'Hier stehen Einrichtungen des Vereins. Sie wachsen mit jeder Ausbaustufe und brauchen dann mehr Parzellen.'}</small>
             </span>
           </div>
         </section>
+        {here.length > 0 && <section className="bc-sec">
+          <div className="bc-sec-h"><span>Auf diesem Grundstück</span><span>{used} von {o.plot.size} Parzellen belegt</span></div>
+          {here.map((s) => (
+            <div key={s.key} className="bc-opt sv-ev">
+              <span>
+                <b>{FACILITY_BY_KEY[s.key]?.name ?? s.key}</b>
+                <small>Stufe {Math.round((club.infrastructure as unknown as Record<string, number>)[s.key] ?? 1)} · {s.parcels} {s.parcels === 1 ? 'Parzelle' : 'Parzellen'} hier{s.total > s.parcels ? `, ${s.total} insgesamt` : ''}</small>
+              </span>
+              <button className="b3" onClick={() => onFacility?.(s.key)}>Öffnen</button>
+            </div>
+          ))}
+        </section>}
         {state === 'foreign' && <section className="bc-sec">
           <div className="bc-sec-h"><span>Kaufen</span></div>
           <div className="bc-opt sv-ev sv-ev-col">

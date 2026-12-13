@@ -1,7 +1,8 @@
 // Testseite für tests/stadium3d-shots.mjs: zeigt Beispielstadien in der 3D-Ansicht (ohne Spiel).
 import type { BlockId, RoofType, SeatType, StadiumBlock } from '../src/types';
 import { StadiumViewer, stadiumStill } from '../src/stadium3d/viewer';
-import { buyPlot, emptyLand, landMapOf, orderClearing } from '../src/engine/landMap';
+import { buyPlot, emptyLand, grantLand, landMapOf, orderClearing } from '../src/engine/landMap';
+import { INFRA_AREA } from '../src/data/groundsCatalog';
 import { plotViews } from '../src/views/club/stadium/plotViews';
 
 type T = [SeatType, number][];
@@ -114,6 +115,21 @@ w.showPlots = (location: 'innenstadt' | 'stadtteil' | 'stadtrand', own: boolean,
   }
   const base = SAMPLES[sample];
   viewer.set({ blocks: base.blocks, primary: base.primary, track: base.track, land: 0, plots: plotViews(map, st, '1990-07-01') });
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
+// Einrichtungen auf dem Gelände in einer Ausbaustufe (1–5)
+w.showCampus = (lv: number, az = 1.57, el = 0.5, zoom = 1.5, px = -330, pz = 0) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high' });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz;
+  viewer.resize();
+  const map = landMapOf('probe', 'stadtrand');
+  const keys: [string, 'west' | 'east'][] = [['trainingCenter', 'west'], ['youthAcademy', 'west'], ['nlz', 'west'], ['performanceCenter', 'west'], ['medical', 'east'], ['rehaCenter', 'east']];
+  const st = grantLand(map, keys.map(([key, prefer]) => ({ key, parcels: INFRA_AREA[key][lv], prefer })).filter((n) => n.parcels > 0), '1990-01-01');
+  const base = SAMPLES.track;
+  viewer.set({ blocks: base.blocks, primary: base.primary, track: base.track, land: 0, plots: plotViews(map, st, '1990-07-01', Object.fromEntries(keys.map(([k]) => [k, lv]))) });
   viewer.setMarks({});
   viewer.still();
   return Number(cv.dataset.frames);

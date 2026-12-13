@@ -9,7 +9,7 @@ import {
 import type { GroundsLocation } from '../src/types/grounds';
 import { createNewGame } from '../src/game/newGame';
 import { ensureClubGrounds } from '../src/game/groundsGame';
-import { buyLandPlot, clearLandWood, landDailyClub, landMapFor, plotOffer, sellLandPlot } from '../src/game/landGame';
+import { CAMPUS, buyLandPlot, campusNeed, clearLandWood, ensureLand, landDailyClub, landMapFor, plotOffer, sellLandPlot } from '../src/game/landGame';
 import { clubMgmt } from '../src/game/clubMgmt';
 const addDaysT = (d: string, n: number) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
 
@@ -164,6 +164,19 @@ ok(Object.keys(small.plots).length === 1 && LAND_BY_ID[Object.keys(small.plots)[
     const b = me.finances.balance, so = plotOffer(me, gr, wd.id, g.calendar.currentDate)!;
     ok(so.sellable && sellLandPlot(g, wd.id).ok && me.finances.balance === b + so.sellPrice && gr.area === area0 + first.size && !gr.land!.plots[wd.id], 'Spiel: Verkauf bringt Geld und nimmt die Fläche zurück');
   }
+  // Einrichtungen auf dem Gelände
+  const areaB = gr.area, landB = Object.keys(gr.land!.plots).length;
+  ensureLand(me, gr, g.calendar.currentDate);
+  ok(gr.land!.granted && CAMPUS.every((c) => siteParcels(gr.land!, c.key) === campusNeed(me, c.key)), 'Spiel: jede Einrichtung steht mit ihrer Fläche auf dem Gelände');
+  ok(gr.area === areaB, 'Spiel: die Zuteilung ändert die bebaubare Fläche nicht');
+  const snap = JSON.stringify(gr.land);
+  ensureLand(me, gr, g.calendar.currentDate);
+  ok(snap === JSON.stringify(gr.land), 'Spiel: Zuteilung ist idempotent');
+  const fixedId = Object.keys(gr.land!.plots).find((x) => gr.land!.plots[x].fixed);
+  ok(Object.keys(gr.land!.plots).length >= landB && (!fixedId || !plotOffer(me, gr, fixedId, g.calendar.currentDate)!.sellable), 'Spiel: zugeteiltes Stammland ist nicht verkäuflich');
+  (me.infrastructure as any).trainingCenter = 5;
+  ensureLand(me, gr, g.calendar.currentDate);
+  ok(siteParcels(gr.land!, 'trainingCenter') <= campusNeed(me, 'trainingCenter') && Object.keys(gr.land!.plots).every((x) => usedOn(gr.land!, x) <= LAND_BY_ID[x].size), 'Spiel: Ausbau wächst nur auf eigenem Bauland, nichts überbelegt');
   me.finances.balance = 0;
   const other = gm.find((p) => p.row === 1 && p.id !== first.id && p.saleYear === 1975 && !gr.land!.plots[p.id])!;
   ok(!buyLandPlot(g, other.id).ok, 'Spiel: ohne Geld kein Kauf');

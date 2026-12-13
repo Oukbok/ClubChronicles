@@ -73,6 +73,12 @@ for (const [tag, loc, own, az, el, zoom, px = 0, pz = 0] of [['innenstadt', 'inn
   if (!(await page.evaluate((x) => window.showPlots(...x), [loc, own, az, el, zoom, px, pz]).catch((e) => { errors.push(`Gelände: ${e.message}`); return 0; }))) errors.push('Gelände: kein Bild');
   await page.screenshot({ path: `${outDir}/plots_${tag}.png` });
 }
+// Einrichtungen auf dem Gelände in den Stufen 1, 3 und 5 (Westseite), dazu Medizin und Reha (Ostseite)
+for (const [tag, lv, a] of [['1', 1], ['3', 3], ['5', 5], ['ost', 5, [4.71, 0.5, 1.2, 330, 0]]]) {
+  if (only && only !== 'plots' && only !== 'campus') continue;
+  if (!(await page.evaluate(([l, x]) => window.showCampus(l, ...(x ?? [])), [lv, a]).catch((e) => { errors.push(`Einrichtungen: ${e.message}`); return 0; }))) errors.push('Einrichtungen: kein Bild');
+  await page.screenshot({ path: `${outDir}/campus_${tag}.png` });
+}
 await page.evaluate(() => window.dayAgain()); // Blickpunkt zurück in die Mitte
 // Baustellen in drei Bauständen
 for (const [tag, p] of [['a', 0.1], ['b', 0.5], ['c', 0.9]]) {
