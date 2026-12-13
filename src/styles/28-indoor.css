@@ -144,7 +144,7 @@
 .ix-pick-pre { margin-left: auto; }
 .ix-pick-pre .seg-btn { font-size: 15px; padding: 6px 12px; }
 .ix-pick-t { width: 100%; border-collapse: collapse; font-size: var(--fs-l); }
-.ix-pick-t th { position: sticky; top: 0; z-index: 1; background: var(--panel); font-size: var(--fs-s); font-weight: 700; color: var(--text-3); text-align: left; padding: 6px 4px; border-bottom: 2px solid var(--border); }
+.ix-pick-t th { position: sticky; top: 0; z-index: 1; background: var(--thead-bg, var(--panel)); font-size: var(--fs-s); font-weight: 700; color: var(--text-3); text-align: left; padding: 6px 4px; border-bottom: 2px solid var(--border); }
 /* Wunsch Pascal: Zahlen nicht zusammengedrängt – feste, breitere Spalten, der Name bekommt den Rest. */
 .ix-pick-t { table-layout: fixed; }
 .ix-pick-t th:nth-child(1) { width: 30px; } .ix-pick-t th:nth-child(2) { width: 92px; } .ix-pick-t th:nth-child(3) { width: auto; }

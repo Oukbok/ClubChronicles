@@ -36,7 +36,8 @@ export function xiOfTactics(t: Tactics, players: Record<string, Player>): XiEntr
   return out;
 }
 
-export interface EnergyLine { id: string; slot: string; start: number; end: number; loss: number; /** Minute, in der er unter `TIRED_LINE` fällt (null = hält durch). */ tiredAt: number | null }
+export interface EnergyLine { id: string; slot: string; gk: boolean; start: number; end: number; loss: number; /** Minute, in der er unter `TIRED_LINE` fällt (null = hält durch). */ tiredAt: number | null;
+  /** Energie alle 5 Minuten (Index 0 = Anpfiff … 18 = Abpfiff; zur 45. vor der Pause), für die Kraftkurve der Taktikseite. */ curve: number[] }
 export interface LineupFacts {
   /** Zahl der aufgestellten Spieler (unter elf: Kennzahlen über die Aufgestellten). */
   n: number;
@@ -79,14 +80,16 @@ export function lineupFacts(t: Tactics, players: Record<string, Player>, year: n
     m.md = focus && fp && focus.id === x.slot ? markerDrain(fp.tight, fp.hard) : ins?.mk ? markerDrain(MAN_TIGHT, 0) : 1;
     const start = startEnergy(x.p);
     let e = start, tiredAt: number | null = null;
+    const curve = [r1(start)];
     const d = energyDrain(m, teamDrain, 1, 1);
     for (let min = 5; min <= 90; min += 5) {
       // Die Engine zieht in jeder Minute der Nachspielzeit noch einmal ab (Takt bleibt auf 45 bzw. 90 stehen).
       e = Math.max(ENERGY_FLOOR, e - d * (min === 45 ? 1 + STOPPAGE[0] : min === 90 ? 1 + STOPPAGE[1] : 1));
       if (tiredAt == null && e < TIRED_LINE) tiredAt = min;
+      curve.push(r1(e));
       if (min === 45) e = Math.min(100, e + HALFTIME_GAIN);
     }
-    lines.push({ id: x.p.id, slot: x.slot, start: r1(start), end: r1(e), loss: r1(start - e), tiredAt });
+    lines.push({ id: x.p.id, slot: x.slot, gk: x.pos === 'TW', start: r1(start), end: r1(e), loss: r1(start - e), tiredAt, curve });
     if (x.pos !== 'TW' && tiredAt != null && (!first || tiredAt < first.minute)) first = { minute: tiredAt, playerId: x.p.id };
   }
   const fieldIds = new Set(field.map((x) => x.p.id));
