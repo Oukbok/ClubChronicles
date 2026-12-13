@@ -9,7 +9,7 @@ import { createPortal } from 'react-dom';
 import type { Game } from '../../game/state';
 import type { Player } from '../../types';
 import {
-  compCheck, compConfirmed, compDeadline, compList, compOpen, compRuleTexts, compSave, compSuggest, compWholeSquad, type CompKey,
+  compCheck, compConfirmed, compDeadline, compList, compOpen, compRuleTexts, compSave, compSuggest, compWholeSquad, regYouthPool, type CompKey,
 } from '../../game/registrationComps';
 import { assocTrained, bListEligible, clubTrained, foreignLabel, seasonYear } from '../../game/registrationGame';
 import { countsAsForeign, homeRules, lacksWorkPermit, needsWorkPermit, workPermitOf } from '../../engine/registration';
@@ -36,6 +36,8 @@ export function RegistrationModal({ g, comp, onClose, onChange }: { g: Game; com
   }, [onClose]);
   const squad = useMemo(() => club.playerIds.map((id) => g.players[id]).filter(Boolean)
     .sort((a, b) => (GROUP_ORDER[a.naturalPosition] ?? 9) - (GROUP_ORDER[b.naturalPosition] ?? 9) || b.overall - a.overall), [g, club]);
+  // Jugend & zweite Mannschaft (nur Liga): getrennte Abschnitte unter den Profis.
+  const youth = useMemo(() => (comp === 'league' ? regYouthPool(g) : []), [g, comp]);
   const row = regRows(g).find((r) => r.key === comp);
   const chk = compCheck(g, comp, draft);
   const open = compOpen(g, comp);
@@ -60,6 +62,23 @@ export function RegistrationModal({ g, comp, onClose, onChange }: { g: Game; com
     }
     return out;
   };
+  const line = (p: Player) => {
+    const on = whole || draft.includes(p.id);
+    const locked = whole || (!open.open && !(p.age <= 21 && clubTrained(p, club))) || (!euro && lacksWorkPermit(p, year));
+    return (
+      <label key={p.id} className={`rgm-p ${on ? 'on' : ''} ${locked ? 'locked' : ''}`} data-pid={p.id}>
+        <input type="checkbox" checked={on} disabled={locked} onChange={() => toggle(p.id)} />
+        <PosBadge p={p} compact single />
+        <span className="rgm-name">{p.fullName}</span>
+        <NatFlag nat={p.nationality} />
+        <span className="rgm-age">{p.age}</span>
+        <span className="rgm-tags">{tags(p).map((x) => <i key={x.t} className={x.cls} title={x.tip}>{x.t}</i>)}</span>
+        <b style={{ color: vColor(p.overall) }}>{p.overall}</b>
+      </label>
+    );
+  };
+  const resYouth = youth.filter((x) => x.reserve).map((x) => x.p);
+  const accYouth = youth.filter((x) => !x.reserve).map((x) => x.p);
   let lastGroup = -1;
   const host = (typeof document !== 'undefined' && (document.querySelector('.display-content') ?? document.body)) as Element;
   return createPortal(
@@ -81,20 +100,12 @@ export function RegistrationModal({ g, comp, onClose, onChange }: { g: Game; com
                 const gi = GROUP_ORDER[p.naturalPosition] ?? 3;
                 const head = gi !== lastGroup ? <div className="rgm-group" key={`g${gi}`}>{GROUP_NAME[gi]}</div> : null;
                 lastGroup = gi;
-                const on = whole || draft.includes(p.id);
-                const locked = whole || (!open.open && !(p.age <= 21 && clubTrained(p, club))) || (!euro && lacksWorkPermit(p, year));
-                return [head, (
-                  <label key={p.id} className={`rgm-p ${on ? 'on' : ''} ${locked ? 'locked' : ''}`} data-pid={p.id}>
-                    <input type="checkbox" checked={on} disabled={locked} onChange={() => toggle(p.id)} />
-                    <PosBadge p={p} compact single />
-                    <span className="rgm-name">{p.fullName}</span>
-                    <NatFlag nat={p.nationality} />
-                    <span className="rgm-age">{p.age}</span>
-                    <span className="rgm-tags">{tags(p).map((x) => <i key={x.t} className={x.cls} title={x.tip}>{x.t}</i>)}</span>
-                    <b style={{ color: vColor(p.overall) }}>{p.overall}</b>
-                  </label>
-                )];
+                return [head, line(p)];
               })}
+              {resYouth.length > 0 && <div className="rgm-group" key="gres">Zweite Mannschaft</div>}
+              {resYouth.map((p) => line(p))}
+              {accYouth.length > 0 && <div className="rgm-group" key="gyouth">Jugend</div>}
+              {accYouth.map((p) => line(p))}
             </div>
           </section>
           <div className="rgm-side">

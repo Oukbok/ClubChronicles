@@ -24,7 +24,7 @@ import { isHomegrown } from './clubHonours';
 import { inEuroCup } from './euroFixture';
 import { isNational, setEuroLists, setLeagueLists, setRegHome, trainedInCountry, countsAsForeign, matchForeignCap, homeRules, lacksWorkPermit, hasEUStatus, setPermitFacts, workPermitOf } from '../engine/registration';
 import { permitFactsFor } from './workPermitFacts';
-import { leagueListBound, regCompsDaily } from './registrationComps';
+import { leagueListBound, regCompsDaily, registeredYouth } from './registrationComps';
 import { registrationHintsDaily } from './registrationHints';
 import { isForeignId } from '../engine/world';
 import { book } from '../engine/finances';
@@ -49,7 +49,7 @@ export interface RegistrationState {
   /** Kader beim letzten Abgleich der A-Liste (Neuzugänge erkennen). */
   euroSeen?: string[];
   /** Liga-Meldung (Liga, Landespokal, nationaler Supercup; game/registrationComps.ts). */
-  league?: { ids: string[]; at?: string; auto?: boolean; seen?: string[] };
+  league?: { ids: string[]; at?: string; auto?: boolean; seen?: string[]; youth?: string[] };
   /** Hinweise des Trainerteams: Thema → zuletzt gemeldeter Schlüssel (game/registrationHints.ts). */
   hints?: Record<string, string>;
 }
@@ -239,10 +239,13 @@ export function foreignLabel(year: number): string {
   return s === 'nonEU' ? 'Nicht-EU-Spieler' : s === 'nonEurope' ? 'Nicht-Europäer' : 'Ausländer';
 }
 
-export function domesticStatus(g: Game, club = g.clubs[g.managedClubId]): DomesticStatus {
+/** `youth`: gemeldete Jugend-/Amateurspieler des eigenen Vereins, die als Lizenzspieler mitzählen
+ *  (fehlt = die gespeicherte Meldung; `[]` = keine). Andere Vereine: nur der Profikader. */
+export function domesticStatus(g: Game, club = g.clubs[g.managedClubId], youth?: Player[]): DomesticStatus {
   const year = seasonYear(g);
   const r = homeRules(year);
-  const sq = squadOf(g, club);
+  const extra = club.id === g.managedClubId ? (youth ?? registeredYouth(g)) : [];
+  const sq = extra.length ? [...squadOf(g, club), ...extra] : squadOf(g, club);
   const issues: string[] = [];
   const foreignCount = sq.filter((p) => countsAsForeign(p, year)).length;
   const national = sq.filter((p) => isNational(p, year)).length;

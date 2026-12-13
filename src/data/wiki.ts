@@ -4026,6 +4026,8 @@ Länder ohne Liga im Spiel (Südamerika, Afrika, Asien) haben nur die Nationalma
     keywords: ['registrierung', 'meldefrist', 'arbeitserlaubnis', 'nicht-eu', 'spielermeldung', 'meldeliste', 'ausländer', 'ausländerregel', '3+2', 'bosman', 'fußball-deutscher', 'nicht-europäer', 'local player', 'homegrown', 'eigengewächs', 'b-liste', 'nachmeldung', 'kaderauflagen'],
     body: `## Wo
 **Kader › Kader**, Box **Registrierung** (rechts unten): je Wettbewerb eine Zeile mit Status (offen, gemeldet, Fehler) und Frist. Ein Klick öffnet das Popup: Spieler an- und abhaken, Zähler je Regel (Gemeldet, Torhüter, Ausländer, Homegrown, Kaderauflagen), Regeltext der Epoche, „Automatisch auswählen“ (Vorschlag des Trainerteams), Melden/Speichern. Darunter stehen knapp die Ausfälle und Spieler mit wenig Frische.
+
+**Jugend und zweite Mannschaft:** Unter den Profis stehen getrennt die Abschnitte **Zweite Mannschaft** (Jugendspieler, die zuletzt bei den Amateuren spielten) und **Jugend** – alle eigenen Jugendspieler ab 17 Jahren (ab 2020/21 ab 16). Gemeldete Jugendspieler zählen als Lizenzspieler für die Kaderauflagen der Liga (zwölf Einheimische, Local Player) und sind spielberechtigt, sobald du sie per Rechtsklick › Verfügbar machen zu den Profis holst oder hochziehst. Fehlen Einheimische oder lokal Ausgebildete, nimmt „Automatisch auswählen“ die stärksten passenden Jugendspieler dazu (zuerst im Verein Ausgebildete). Die Jugend-Meldung gilt für die laufende Saison.
 **Kader › Spielermeldung** zeigt dieselben Daten ausführlicher: Regeln und Verlauf, Kaderauflagen, Ausländer mit Status.
 
 ## Meldung je Wettbewerb

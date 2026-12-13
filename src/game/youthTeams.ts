@@ -73,7 +73,7 @@ function keepScore(p: Player): number {
 
 function addPlayer(g: Game, club: Club, p: Player): void {
   g.youthPlayers[p.id] = p;
-  club.youthPlayerIds.push(p.id);
+  if (!club.youthPlayerIds.includes(p.id)) club.youthPlayerIds.push(p.id);
 }
 
 /** Füllt alle Mannschaften des eigenen Vereins auf Sollstärke auf. */
@@ -88,7 +88,9 @@ export function fillYouthTeams(g: Game, date: string): number {
     const size = YOUTH_TEAM_SIZE[cls];
     let i = 0;
     while (team.length < size && i < 40) {
-      const seed = `breite_${date}_${cls}_${i++}`;
+      // Zweites Auffüllen am selben Tag (Spielstart am 1.7. + Jahrgangswechsel) darf keine ID doppelt vergeben.
+      let seed = `breite_${date}_${cls}_${i++}`;
+      while (g.youthPlayers[`${club.id}_y_${seed}`] || club.youthPlayerIds.includes(`${club.id}_y_${seed}`)) seed = `breite_${date}_${cls}_${i++}`;
       const ages = CLASS_AGES[cls];
       const age = ages.reduce((best, a) => (team.filter((p) => p.age === a).length < team.filter((p) => p.age === best).length ? a : best), ages[0]);
       const pos = neededPosition(team, size, year, hash01(seed));

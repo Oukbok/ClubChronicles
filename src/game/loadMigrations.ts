@@ -215,6 +215,8 @@ function prepareLoadedGameInner(g: Game): void {
   for (const c of Object.values(g.clubs) as any[]) {
     if (!c.infrastructure) c.infrastructure = makeInfrastructure(c.reputation ?? 65);
     if (!Array.isArray(c.youthPlayerIds)) c.youthPlayerIds = [];
+    // Doppelte Jugend-IDs (zweites Auffüllen am Spielstart-Tag, behoben 13.12.2026) entfernen – idempotent.
+    else if (new Set(c.youthPlayerIds).size !== c.youthPlayerIds.length) c.youthPlayerIds = [...new Set(c.youthPlayerIds)];
     // Zukunfts-Einrichtungen (Block p11) auf Grundausbau nachrüsten.
     if (c.infrastructure.rehaCenter == null) c.infrastructure.rehaCenter = 1;
     if (c.infrastructure.nlz == null) c.infrastructure.nlz = 1;
