@@ -151,7 +151,7 @@
 /* =============================== Individuelle Spieler =============================== */
 .tr3-players .dbox-body.flush { display: flex; flex-direction: column; min-height: 0; }
 .tr3-tablewrap { flex: 1 1 auto; min-height: 0; overflow: auto; }
-.tr3-tablewrap thead th { position: sticky; top: 0; z-index: 1; background: var(--panel); text-align: left; }
+.tr3-tablewrap thead th { position: sticky; top: 0; z-index: 1; background: var(--thead-bg, var(--panel)); text-align: left; }
 .tr3-tablewrap .r { text-align: right; }
 .tr3-tablewrap .c { text-align: center; }
 .tr3-ptable td { white-space: nowrap; }

@@ -33,16 +33,27 @@ const MERCH_PHOTOS: Record<string, true> = {
   wimpel: true,
 };
 
+/** Epochen-Fassungen `images/merch/<name>-<epoche>.webp` (Epoche 1990/2000/2010/2020), sobald
+ *  eingetragen – z. B. `musik-2000: true` (CD statt Schallplatte). Ohne Fassung gilt das Grundbild.
+ *  Prompts: Projektordner bilder/prompt-epochengerechte-bilder.md. */
+const MERCH_ERAS = [2020, 2010, 2000, 1990];
+export function merchImageName(name: string, year?: number): string {
+  if (year == null) return name;
+  const era = MERCH_ERAS.find((e) => e <= year && MERCH_PHOTOS[`${name}-${e}`]);
+  return era ? `${name}-${era}` : name;
+}
+
 /**
  * Bild-Slot: `images/merch/<name>.webp`; fehlt die Datei, bleibt eine ruhige
  * Fläche mit Icon stehen (Bildwünsche im Bericht / Wiki).
  */
-export function MerchImage({ name, alt, icon = 'merch', className = '' }: { name: string; alt: string; icon?: IconName; className?: string }) {
-  const [failed, setFailed] = useState(false);
+export function MerchImage({ name: base, year, alt, icon = 'merch', className = '' }: { name: string; year?: number; alt: string; icon?: IconName; className?: string }) {
+  const name = merchImageName(base, year);
+  const [failed, setFailed] = useState<string | null>(null);
   return (
     <div className={`mc-img ${className}`}>
-      {!failed && MERCH_PHOTOS[name]
-        ? <img src={`assets/merch/${name}.webp`} alt={alt} draggable={false} onError={() => setFailed(true)} />
+      {failed !== name && MERCH_PHOTOS[name]
+        ? <img src={`assets/merch/${name}.webp`} alt={alt} draggable={false} onError={() => setFailed(name)} />
         : <span className="mc-img-fb"><Icon name={icon} size={34} /></span>}
     </div>
   );

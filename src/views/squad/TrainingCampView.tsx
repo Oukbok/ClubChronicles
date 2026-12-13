@@ -162,7 +162,7 @@ export function TrainingCampView({ g, onChange }: { g: Game; onChange: () => voi
           </button>
           {SEASONS.map((s) => {
             const ob = campObligation(g, club, s);
-            return ob ? <div key={s} className="camp-oblig">Sponsor-Vertrag: {s === 'summer' ? 'Sommer' : 'Winter'}lager in {campDestination(ob)?.name}.</div> : null;
+            return ob ? <div key={s} className="camp-oblig">{`Sponsor-Vertrag: ${s === 'summer' ? 'Sommerlager' : 'Winterlager'} in ${campDestination(ob)?.name ?? ob}.`}</div> : null;
           })}
           {target && bookings[target === 'winter' ? 'summer' : 'winter'] && (
             <button className="b3 b3-s mt8" onClick={() => setShowBooked((v) => !v)}>{showBooked ? 'Ziele zeigen' : 'Gebuchtes Lager zeigen'}</button>

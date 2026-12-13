@@ -26,6 +26,7 @@ import { NatFlagTip } from '../../components/competition/CountryFlag';
 import { KnowledgeBar, StarRating } from '../../components/StarRating';
 import { knowWord, poolRows, type PoolRow } from '../../game/playerPool';
 import { marketInfoRows, type MarketInfo } from '../../game/marketView';
+import type { MarketInfoLookup } from '../../game/packedMarketInfo';
 import type { Game } from '../../game/state';
 import { worldPreviewPlayer } from '../../game/worldPool';
 import { fmtPriceRange, fmtWageRange, wageHead } from '../../ui/format';
@@ -51,11 +52,14 @@ export function marketSortValue(k: MarketSortKey, r: PoolRow, m: MarketInfo): nu
     case 'know': return m.k;
   }
 }
-export function sortRows(rows: PoolRow[], info: Map<string, MarketInfo>, s: MarketSort): PoolRow[] {
-  return [...rows].sort((a, b) => {
-    const va = marketSortValue(s.k, a, info.get(a.id)!), vb = marketSortValue(s.k, b, info.get(b.id)!);
+export function sortRows(rows: PoolRow[], info: MarketInfoLookup, s: MarketSort): PoolRow[] {
+  // Sortierwerte einmal je Zeile (gleiche Reihenfolge wie der Vergleich je Paar: stabile Sortierung, gleiche Vergleiche).
+  const keys = rows.map((r) => marketSortValue(s.k, r, info.get(r.id)!));
+  const idx = rows.map((_, i) => i).sort((a, b) => {
+    const va = keys[a], vb = keys[b];
     return (typeof va === 'string' ? va.localeCompare(vb as string) : va - (vb as number)) * s.dir;
   });
+  return idx.map((i) => rows[i]);
 }
 /** Klick auf einen Spaltenkopf: absteigend → aufsteigend → Grundsortierung (null). */
 const helpText = (k: InfoKey): string => { const e = INFO_TEXTS[k] as { title: string; text: unknown }; return typeof e.text === 'string' ? `${e.title}: ${e.text}` : e.title; };
@@ -131,7 +135,7 @@ export function MarketTable({ g, rows, onOpen, action, compact = false, extra, i
   /** Liste ist schon gefiltert (Suche, Filter, Mannschaftsteil) – nur noch für Aufrufer, die es setzen */
   filtered?: boolean;
   /** vorberechnete Marktdaten (Transfermarkt, Spielerpool) */
-  info?: Map<string, MarketInfo>;
+  info?: MarketInfoLookup;
   /** Sortierung beim Aufrufer (dann wird hier nicht sortiert); `null` = Grundsortierung des Aufrufers */
   sort?: MarketSort | null; onSort?: (s: MarketSort | null) => void;
   selectedId?: string | null;

@@ -28,6 +28,7 @@ import { fmtDateFull } from '../ui/format';
 import { HeaderBar } from './HeaderBar';
 import { GameOverScreen, preloadEarlyParts, preloadShellParts } from './lazyParts';
 import { warmPoolMarket } from '../game/poolMarket';
+import { isLowMemoryDevice } from '../ui/lowMemory';
 import { OverlayLoading } from './LazyFallback';
 import PlayerTalkHost from './PlayerTalkHost';
 import { NEUTRAL_SCREENS, Screen, menuFor, screensOf } from './navigation';
@@ -93,7 +94,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
   // Spielerpool im Leerlauf vorrechnen, sobald die Zeit steht (game/poolMarket.ts, Wunsch Pascal: Seite lädt schnell).
   const poolDay = game.calendar.currentDate;
   useEffect(() => {
-    if (running) return undefined;
+    if (running || isLowMemoryDevice()) return undefined; // Sparmodus: erst beim Öffnen der Seite (ui/lowMemory.ts)
     let cancel = () => {};
     const t = window.setTimeout(() => { cancel = warmPoolMarket(game); }, 1500);
     return () => { clearTimeout(t); cancel(); };
