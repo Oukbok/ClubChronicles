@@ -17,6 +17,7 @@ import { freezeRetired } from './formerPlayers';
 import { aiForeignFull } from './aiForeign';
 import { clubSquadSize } from './squadSizeGame';
 import { personOf } from './person';
+import { careerAge } from '../engine/ageCurve';
 
 const TEMPLATE: Position[] = ['TW', 'TW', 'LIB', 'IV', 'IV', 'RV', 'LV', 'DM', 'ZM', 'ZM', 'OM', 'RA', 'LA', 'MS', 'MS', 'HS', 'ZM', 'LV', 'IV', 'RM'];
 export const MIN_SQUAD = 20;
@@ -43,10 +44,13 @@ export function retireAnnouncedPlayer(game: Game, club: Club, p: Player, date: s
 
 function retireChance(p: Player): number {
   if (p.retireAnnounced || p.injuryCareerEnd || p.injury?.ends) return 1;
-  if (p.age >= 36) return 1;
-  if (p.age >= 35) return 0.75;
-  if (p.age >= 33) return p.overall < 70 ? 0.6 : 0.3;
-  if (p.age >= 31) return p.overall < 60 ? 0.35 : 0.05;
+  // Torhüter spielen länger (Realismus-Prüfung 12/2026: vorher Karriereende wie Feldspieler mit ≈ 34;
+  // echte Torhüter oft bis 36–40): Schwellen um GK_AGE_SHIFT verschoben, wie ihr Abbau (engine/ageCurve.ts).
+  const age = careerAge(p.age, p.naturalPosition);
+  if (age >= 36) return 1;
+  if (age >= 35) return 0.75;
+  if (age >= 33) return p.overall < 70 ? 0.6 : 0.3;
+  if (age >= 31) return p.overall < 60 ? 0.35 : 0.05;
   return 0;
 }
 

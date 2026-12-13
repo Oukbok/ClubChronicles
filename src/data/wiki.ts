@@ -2221,7 +2221,7 @@ Jeden Montag ab dem 4. Spieltag bewegt sich der Druck auf einen Zielwert zu:
 - Bekannte Trainer genießen etwas mehr Geduld.
 
 ### Entlassung während der Saison
-Ab Druck 72 (September bis April, frühestens 70 Tage nach Amtsantritt) wird es gefährlich – je höher, desto wahrscheinlicher. Nach etwa sechs Entlassungen in einer Saison wird die Liga zurückhaltender. Üblich sind **drei bis sechs Entlassungen pro Saison**. Jede Entlassung meldet die Sportredaktion in deinen Nachrichten, samt Nachfolger.
+Ab Druck 67 (September bis April, frühestens 70 Tage nach Amtsantritt) wird es gefährlich – je höher, desto wahrscheinlicher. Nach etwa zehn Entlassungen in einer Saison wird die Liga zurückhaltender. Üblich sind wie in der echten 1. Liga **etwa fünf bis zehn Entlassungen pro Saison** (1963–2017 im Schnitt 7,5). Jede Entlassung meldet die Sportredaktion in deinen Nachrichten, samt Nachfolger.
 
 ### Zum Saisonende
 - **Ansehen** steigt oder fällt mit dem Abschneiden gegenüber der Erwartung (Meister +6).
@@ -4342,7 +4342,7 @@ Es gibt keine fest geplanten Stars: Die Startkader sind in jedem Spiel gleich, w
 - **Potenzial:** Die meisten Talente reichen für die 2. Liga oder einen Platz im Kader eines Vereins der 1. Liga. Nur etwa 1–2 von 100 Akademie-Talenten haben Weltklasse-Potenzial (85+), und davon wieder nur ein kleiner Teil 90 oder mehr; mehr als 93 ist ohne Ausnahmetalent der Geschichte nicht möglich. Bessere Nachwuchsarbeit erhöht die Chance etwas.
 - **Frühreife (verdeckt):** Frühreife Spieler wachsen bis 20 deutlich schneller und sind mit 16–19 schon weiter; Spätentwickler holen zwischen 23 und 27 auf. Große Talente zeigen sich meist früh.
 - **Langlebigkeit (verdeckt):** verschiebt den Abbau um bis zu anderthalb Jahre. Gutes Training und Professionalität bremsen ihn zusätzlich.
-- **Torhüter** altern später: Höhepunkt und Abbau kommen bei ihnen etwa zwei Jahre nach den Feldspielern.
+- **Torhüter** altern später: Höhepunkt und Abbau kommen bei ihnen etwa zwei Jahre nach den Feldspielern. Ebenso später kommt ihr **Karriereende**: Gute Torhüter spielen oft bis 36–38.
 - **Spielpraxis:** Ein junges Talent ohne Einsätze entfaltet sein Potenzial nicht ganz – mit viel Spielzeit manchmal mehr als erwartet.
 - **Verletzungen:** Schwere Verletzungen in jungen Jahren kosten Entfaltung.
 
