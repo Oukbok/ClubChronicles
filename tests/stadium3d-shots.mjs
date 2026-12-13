@@ -79,6 +79,20 @@ for (const [tag, lv, a] of [['1', 1], ['3', 3], ['5', 5], ['ost', 5, [4.71, 0.5,
   if (!(await page.evaluate(([l, x]) => window.showCampus(l, ...(x ?? [])), [lv, a]).catch((e) => { errors.push(`Einrichtungen: ${e.message}`); return 0; }))) errors.push('Einrichtungen: kein Bild');
   await page.screenshot({ path: `${outDir}/campus_${tag}.png` });
 }
+// Animationen: Training auf Stufe 5 und eine Rodung zu zwei Zeitpunkten – die Bilder müssen sich unterscheiden
+if (!only || only === 'anim') {
+  const { readFile } = await import('node:fs/promises');
+  for (const [tag, setup] of [['training', () => window.showCampus(5, 1.57, 0.5, 0.75, -330, -60)], ['rodung', () => window.showPlots('stadtteil', true, 1.57, 0.4, 0.7, -330, 60)]]) {
+    await page.evaluate(setup);
+    const n = await page.evaluate(() => window.pose(2));
+    await page.screenshot({ path: `${outDir}/anim_${tag}_a.png` });
+    await page.evaluate(() => window.pose(9.5));
+    await page.screenshot({ path: `${outDir}/anim_${tag}_b.png` });
+    if (!n) errors.push(`Animation ${tag}: keine Darsteller`);
+    const [a, b] = await Promise.all(['a', 'b'].map((x) => readFile(`${outDir}/anim_${tag}_${x}.png`)));
+    if (a.equals(b)) errors.push(`Animation ${tag}: Bild ändert sich nicht`);
+  }
+}
 await page.evaluate(() => window.dayAgain()); // Blickpunkt zurück in die Mitte
 // Baustellen in drei Bauständen
 for (const [tag, p] of [['a', 0.1], ['b', 0.5], ['c', 0.9]]) {

@@ -15,7 +15,7 @@ const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
-await page.addInitScript((q) => { try { localStorage.setItem('fm_stadium_quality', q); } catch { /* ohne Speicher */ } }, process.env.QUALITY || 'high');
+await page.addInitScript((q) => { try { localStorage.setItem('fm_stadium_quality', q); localStorage.setItem('fm_stadium_anim', '0'); } catch { /* ohne Speicher */ } }, process.env.QUALITY || 'high');
 await page.goto(url());
 await startNewGame(page); await page.waitForTimeout(800);
 await page.locator('.hd-nav-item:has-text("Verein")').first().click(); await page.waitForTimeout(250);

@@ -7,7 +7,8 @@
 // Maße und Querschnitte: layout.ts. Anzeige: viewer.ts.
 // =============================================================================
 import { DoubleSide, Group, Mesh, MeshStandardMaterial } from 'three';
-import { Acc, Edge, P, V } from './acc';
+import { Acc, Actor, Edge, P, V } from './acc';
+import { hash } from './plants';
 import { VenueInput, buildVenues } from './venues';
 import { EquipmentInput, buildEquipment } from './equipment';
 import type { BlockSite } from '../engine/stadiumSites';
@@ -122,6 +123,8 @@ export interface StadiumModel {
   pal: Palette;
   /** Grundstücke der Nachbarschaft mit ihrer Lage (leer ohne Gelände-Karte). */
   plots: PlotRect[];
+  /** Darsteller der kleinen Animationen (actors.ts baut daraus Figuren und Fahrzeuge). */
+  actors: Actor[];
   triangles: number;
   /** Gezeichnete Zuschauer. */
   crowd: number;
@@ -203,14 +206,28 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   Object.assign(anchors, env.anchors);
   triangles += env.triangles;
   let plotRects: PlotRect[] = [];
+  const actors: Actor[] = [];
   if (input.land != null) {
     const la = new Acc();
     buildLand(la, dim, MAX_DEPTH + 64, input.land);
     plotRects = buildSurroundings(la, dim, MAX_DEPTH + 64, input.plots);
     group.add(la.group(mats)); triangles += la.tris;
+    actors.push(...la.actors);
+    // Leute zwischen den Toren und den Läden, Buden und dem Museum auf dem Vorplatz
+    const hx = dim.fx + MAX_DEPTH + 64, hy = dim.fy + MAX_DEPTH + 64, gates: [number, number][] = [[0, hy], [0, -hy], [-hx, 0], [hx, 0]];
+    const TINTS: Mat[] = ['dark', 'adBlue', 'adRed', 'plaster', 'awning', 'car'];
+    for (const v of input.venues ?? []) {
+      const at = anchors[`venue:${v.key}`];
+      if (!at || v.level < 1 || !['merchandising', 'megastore', 'catering', 'museum', 'vereinsheim', 'fanZone'].includes(v.key)) continue;
+      const gate = [...gates].sort((p, q) => Math.hypot(p[0] - at[0], p[1] - at[1]) - Math.hypot(q[0] - at[0], q[1] - at[1]))[0];
+      for (let i = 0; i < 2 + v.level; i++) {
+        const k = at[0] * 0.37 + at[1] * 0.11 + i * 5.3, off = (hash(k) - 0.5) * 9;
+        actors.push({ kind: 'person', a: [gate[0] + off, gate[1] + (hash(k + 1) - 0.5) * 9], b: [at[0] + (hash(k + 2) - 0.5) * 5, at[1] + (hash(k + 3) - 0.5) * 5], speed: 1.1 + hash(k + 4) * 0.5, phase: hash(k + 5), tint: TINTS[Math.floor(hash(k + 6) * TINTS.length)], scale: 0.9 + hash(k + 7) * 0.15, pause: 0.12 });
+      }
+    }
   }
   return {
-    group, dim, height, depth, triangles, plaza, anchors, mats, pal, crowd, profiles, plots: plotRects,
+    group, dim, height, depth, triangles, plaza, anchors, mats, pal, crowd, profiles, plots: plotRects, actors,
     // fester Bezug für die Kamera: Feld plus mittlere Tribünen – unabhängig vom Ausbau
     radius: Math.hypot(dim.fx + 45, dim.fy + 45),
     dispose: () => {

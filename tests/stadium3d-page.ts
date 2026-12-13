@@ -43,7 +43,7 @@ const w = window as unknown as Record<string, unknown>;
 let viewer: StadiumViewer | null = null;
 w.show = (name: string, az?: number, el?: number, zoom?: number) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
-  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high' });
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
   if (az != null) viewer.az = az;
   if (el != null) viewer.el = el;
   if (zoom != null) viewer.zoom = zoom;
@@ -58,7 +58,7 @@ w.show = (name: string, az?: number, el?: number, zoom?: number) => {
 const STYLE_BASE = ['bowl', 'boxes', 'boxes', 'arena', 'arena'];
 w.showStyle = (key: string, az = 0.6, el = 0.5, zoom = 2.3) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
-  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high' });
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
   viewer.az = az; viewer.el = el; viewer.zoom = zoom;
   viewer.resize();
   const ep = Number(key[1]), base = SAMPLES[STYLE_BASE[ep]];
@@ -71,7 +71,7 @@ w.showStyle = (key: string, az = 0.6, el = 0.5, zoom = 2.3) => {
 // Spieltag: Zuschauer nach Auslastung, Fankurve Nord, Gästeblock Südost; night = Abendspiel
 w.showCrowd = (rate: number, night: boolean, sample = 'boxes', az = 0.6, el = 0.5, zoom = 2.2) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
-  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high' });
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
   viewer.az = az; viewer.el = el; viewer.zoom = zoom;
   viewer.resize();
   const base = SAMPLES[sample];
@@ -85,7 +85,7 @@ w.showCrowd = (rate: number, night: boolean, sample = 'boxes', az = 0.6, el = 0.
 };
 w.showLand = (plots: number, az = 0.5, el = 0.75, zoom = 3.6) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
-  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high' });
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
   viewer.az = az; viewer.el = el; viewer.zoom = zoom;
   viewer.resize();
   const base = SAMPLES.track;
@@ -97,7 +97,7 @@ w.showLand = (plots: number, az = 0.5, el = 0.75, zoom = 3.6) => {
 // Gelände-Karte: Nachbarschaft je Lage; `own` = einige Grundstücke gekauft (Räumung, Rodung, stehender Wald, Bauland)
 w.showPlots = (location: 'innenstadt' | 'stadtteil' | 'stadtrand', own: boolean, az = 0.5, el = 0.75, zoom = 5.2, px = 0, pz = 0, sample = 'track') => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
-  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high' });
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
   viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz;
   viewer.resize();
   const map = landMapOf('probe', location), st = emptyLand();
@@ -122,7 +122,7 @@ w.showPlots = (location: 'innenstadt' | 'stadtteil' | 'stadtrand', own: boolean,
 // Einrichtungen auf dem Gelände in einer Ausbaustufe (1–5)
 w.showCampus = (lv: number, az = 1.57, el = 0.5, zoom = 1.5, px = -330, pz = 0) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
-  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high' });
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
   viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz;
   viewer.resize();
   const map = landMapOf('probe', 'stadtrand');
@@ -134,11 +134,13 @@ w.showCampus = (lv: number, az = 1.57, el = 0.5, zoom = 1.5, px = -330, pz = 0) 
   viewer.still();
   return Number(cv.dataset.frames);
 };
+// Animationen: Darsteller auf eine feste Zeit stellen; gibt ihre Zahl zurück
+w.pose = (t: number) => { const cv = document.getElementById('cv') as HTMLCanvasElement; viewer?.poseAt(t); viewer?.still(); return Number(cv.dataset.actors); };
 w.dayAgain = () => { viewer?.setNight(false); if (viewer) { viewer.px = 0; viewer.pz = 0; } };
 // Baustellen: Gerüst an der Gegengerade, Nordseite abgeräumt und im Rohbau (Fortschritt 0–1)
 w.showSite = (progress: number, az = 2.3, el = 0.55, zoom = 2.4) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
-  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high' });
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
   viewer.az = az; viewer.el = el; viewer.zoom = zoom;
   viewer.resize();
   const base = SAMPLES.boxes;

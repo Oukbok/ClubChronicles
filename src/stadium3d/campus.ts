@@ -9,7 +9,7 @@
 import { Acc, V } from './acc';
 import type { Frame } from './layout';
 import type { Mat } from './palette';
-import { tree } from './plants';
+import { hash, tree } from './plants';
 import { carAt } from './houses';
 
 export interface CampusSite { key: string; level: number; parcels: number }
@@ -33,6 +33,15 @@ function pitch(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: numbe
     acc.box('goal', f, a - 0.06, a + 0.06, vm - 3.66, vm + 3.66, 2.38, 2.5);
   }
   for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, r = Math.min(9.15, (v1 - v0) * 0.17); acc.box('mark', f, um + Math.cos(a) * r - 0.9, um + Math.cos(a) * r + 0.9, vm + Math.sin(a) * r - 0.07, vm + Math.sin(a) * r + 0.07, z0, z1); }
+}
+/** Laufendes Training: `n` Spieler pendeln auf dem Platz zwischen zwei Punkten (Hälfte in Vereinsfarbe, Hälfte im Leibchen), ein Trainer am Rand. */
+function drill(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, n: number, seed: number, scale = 1) {
+  const pt = (k: number): [number, number] => world(f, u0 + 3 + hash(k) * (u1 - u0 - 6), v0 + 3 + hash(k + 0.37) * (v1 - v0 - 6));
+  for (let i = 0; i < n; i++) {
+    const k = seed + i * 7.3;
+    acc.actors.push({ kind: 'person', a: pt(k), b: pt(k + 3.1), speed: (2.2 + hash(k + 1) * 2.6) * scale, phase: hash(k + 2), tint: i % 2 ? 'awning' : 'adYellow', scale, pause: 0.03 + hash(k + 4) * 0.1 });
+  }
+  acc.actors.push({ kind: 'person', a: world(f, (u0 + u1) / 2 - 6, v0 - 1.5), b: world(f, (u0 + u1) / 2 + 6, v0 - 1.5), speed: 0.8, phase: hash(seed), tint: 'dark', pause: 0.3 });
 }
 function mast(acc: Acc, f: Frame, u: number, v: number, h: number) {
   acc.box('steel', f, u - 0.15, u + 0.15, v - 0.15, v + 0.15, 0, h);
@@ -65,6 +74,7 @@ function training(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: num
   for (let i = 0; i < n; i++) {
     const a = u0 + 5 + i * (pl + 6), v0 = 8;
     pitch(acc, f, a, a + pl, v0, v0 + pw, lv >= 2, lv >= 5 && i === n - 1 && n > 1);
+    if (i === 0) drill(acc, f, a, a + pl, v0, v0 + pw, 12 + lv * 2, u0 * 1.7 + f.x * 0.01 + f.y * 0.013);
     if (lv >= 3) { ballFence(acc, f, a - 1.5, a + pl + 1.5, v0 + pw + 2, 5); for (const u of [a + pl * 0.2, a + pl * 0.8]) { mast(acc, f, u, v0 - 2.5, 14 + lv); mast(acc, f, u, v0 + pw + 3.5, 14 + lv); } }
     if (lv >= 4 && i === 0) { // kleine Tribüne an der Längsseite
       for (let s = 0; s < 4; s++) acc.box('concrete', f, a + pl * 0.3, a + pl * 0.7, v0 - 3 - s * 0.8, v0 - 2.2 - s * 0.8, 0, 0.4 + s * 0.4);
@@ -92,6 +102,7 @@ function youth(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number
   for (let i = 0; i < n; i++) {
     const a = u0 + 4 + i * (pl + 5);
     pitch(acc, f, a, a + pl, 9, 9 + pw, lv >= 2, modern && i === 0);
+    if (i === 0) drill(acc, f, a, a + pl, 9, 9 + pw, 9 + lv, u0 * 2.3 + f.x * 0.017 + f.y * 0.011 + (modern ? 50 : 0), modern ? 0.9 : 0.78);
     if (lv >= 3) ballFence(acc, f, a - 1, a + pl + 1, 9 + pw + 1.5, 4);
     if (lv >= 4 || modern) for (const u of [a + pl * 0.25, a + pl * 0.75]) mast(acc, f, u, 6.8, 12);
   }

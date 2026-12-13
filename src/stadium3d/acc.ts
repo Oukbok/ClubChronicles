@@ -7,6 +7,12 @@ import type { Mat } from './palette';
 export type P = [number, number];
 export type V = [number, number, number];
 export interface Edge { a: P; b: P; m: Mat }
+/**
+ * Darsteller einer kleinen Animation (actors.ts): pendelt zwischen `a` und `b` (three-Koordinaten x, z in Metern)
+ * mit `speed` m/s; `phase` 0–1 versetzt den Start, `pause` = Anteil des Halts an den Enden. Ein Bagger bleibt bei `a`
+ * stehen, blickt nach `b` und schwenkt.
+ */
+export interface Actor { kind: 'person' | 'truck' | 'digger' | 'tram' | 'train'; a: P; b: P; speed: number; phase: number; tint: Mat; scale?: number; pause?: number }
 
 /** Sammelt Dreiecke je Material. Spiel-Koordinaten (z oben) → three.js (y oben). */
 export class Acc {
@@ -14,6 +20,8 @@ export class Acc {
   /** Textur-Koordinaten in Metern (zwei je Ecke); die Texturen wiederholen sich über `repeat` (look.ts). */
   uvs = new Map<Mat, number[]>();
   tris = 0;
+  /** Darsteller, die die Bauteile melden (Spiel-Koordinaten x, y; `group()` lässt sie unberührt). */
+  actors: Actor[] = [];
   /** Dreieck; ohne `uv` wird die Fläche eben abgewickelt (u waagerecht entlang der Fläche, v die Falllinie). */
   tri(m: Mat, a: V, b: V, c: V, uv?: [P, P, P]) {
     let p = this.parts.get(m), t = this.uvs.get(m);

@@ -38,6 +38,14 @@ Test: `npm run test:land` (`tests/land-test.ts`).
 - `PlotPanel` listet die Einrichtungen eines Grundstücks und öffnet `FacilityDetail`.
 - Bilder: `node tests/stadium3d-shots.mjs test-output/stadium3d campus`.
 
+## Etappe 5 (erster Teil): kleine Animationen
+
+- Bauteile melden Darsteller als `Actor` über `Acc.actors` (`acc.ts`): Trainingsspieler und Trainer (`campus.ts` `drill`), Bagger, Kipper und Arbeiter bei Räumungen (`neighbourhood.ts`), Besucher zwischen Toren und Läden (`build.ts`). `StadiumModel.actors`.
+- `stadium3d/actors.ts` baut daraus Figuren (InstancedMesh je Farbe) und Fahrzeuge und bewegt sie in `update(t)`; Arten `tram` und `train` sind für Etappe 4 vorbereitet.
+- `viewer.ts`: Schleife mit rund 25 Bildern je Sekunde, nur in der hohen Grafikstufe (`ViewerOptions.animate`, aus mit localStorage `fm_stadium_anim` = 0), pausiert beim Ziehen und im verdeckten Fenster; kommt die Nachbearbeitung nicht mit, läuft die Animation ohne sie weiter. `poseAt(t)` für Tests, `canvas.dataset.actors`.
+- Offen: Kräne der Stadionbaustellen drehen, Schalter in den Einstellungen, Training nach Trainingsplan.
+- Test: `node tests/stadium3d-shots.mjs test-output/stadium3d anim` (zwei Zeitpunkte müssen sich unterscheiden).
+
 ## Folgende Etappen
 
 3b Umfeld-Module (Parkplätze, Museum, Hotel …) auf die Grundstücke · 4 Verkehr (Bus, Straßenbahn, U-Bahn, Regionalbahnhof) · 5 Animationen · 6 Menü zusammenlegen, alte Ansicht entfernen.
