@@ -142,7 +142,6 @@
 
 /* 08-lineup-match.css */
 [data-fs] .lu-mlabel { font-size: var(--fs-m); }
-[data-fs] .lu-cap { font-size: var(--fs-s); }
 [data-fs] .lu-flag { font-size: var(--fs-s); }
 [data-fs] .lu-formation,
 [data-fs] .lu-role .sel3 { font-size: 17.6px; }
@@ -156,7 +155,6 @@
 [data-fs] .lu-bslot > .lu-fit-badge { font-size: 14px; }
 [data-fs] .lu-live-pos { font-size: var(--fs-s); }
 [data-fs] .lu-card-top { font-size: var(--fs-s); }
-[data-fs] .lu-card-top .lu-cap { font-size: 14px; }
 [data-fs] .lu-card-name { font-size: 17.6px; }
 [data-fs] .lu-bench-head { font-size: 17.6px; }
 [data-fs] .lu-card.sm .lu-card-name { font-size: var(--fs-s); }
