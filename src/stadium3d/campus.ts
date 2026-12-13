@@ -52,6 +52,8 @@ function drill(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: numbe
   for (let i = 0; i < 6; i++) { const u = u0 + L * 0.2 + i * 1.8, v = v0 + B * 0.72 + (i % 2 ? 0.5 : -0.5); acc.box('adRed', f, u - 0.03, u + 0.03, v - 0.03, v + 0.03, 0.11, 1.7); }
   for (const u of [u0 + L * 0.58 - 2, u0 + L * 0.58 + Math.min(20, L * 0.2) + 2]) { const v = v0 + B * 0.55 + Math.min(15, B * 0.25) / 2; for (const o of [-1, 1]) acc.box('goal', f, u - 0.04, u + 0.04, v + o - 0.04, v + o + 0.04, 0.11, 1.1); acc.box('goal', f, u - 0.04, u + 0.04, v - 1, v + 1, 1.04, 1.12); }
   acc.box('siteNet', f, (u0 + u1) / 2 + 8, (u0 + u1) / 2 + 9, v0 - 2.2, v0 - 1.2, 0, 0.5);
+  // Bälle: zwei flache Pässe und ein hoher Ball
+  for (let i = 0; i < 3; i++) { const k = seed + 90 + i * 4.1; acc.actors.push({ kind: 'ball', a: pt(k), b: pt(k + 1.7), speed: 9 + i * 3, phase: hash(k + 2), tint: 'goal', pause: 0.25, lift: i === 2 ? 4 : 0 }); }
   acc.actors.push({ kind: 'person', a: world(f, (u0 + u1) / 2 - 6, v0 - 1.5), b: world(f, (u0 + u1) / 2 + 6, v0 - 1.5), speed: 0.8, phase: hash(seed), tint: 'dark', pause: 0.3 });
 }
 function mast(acc: Acc, f: Frame, u: number, v: number, h: number) {
