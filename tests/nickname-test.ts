@@ -7,6 +7,7 @@ import { ORIGINS, firstNamesFor } from '../src/data/origins';
 import { BLOCKED_NICKS } from '../src/data/namePoolsBlocked';
 import { nicknameFor, nickRate, withNickname, legendShownName, civilLast, civilFirst } from '../src/engine/nickname';
 import { createPlayer } from '../src/engine/playerFactory';
+import { builtinDataset } from '../src/data/dataset/builtin';
 import { ATHLETES, FOOTBALL_PEOPLE, POLITICS, HISTORIC } from './realPeopleList';
 
 let fails = 0;
@@ -48,6 +49,21 @@ ok(!blocked.length, `keine gesperrten Spitznamen: ${blocked.join(', ') || '–'}
 const odd = nicks.filter((s) => s.length < 2 || s.length > 24 || /\s{2}|^\s|\s$/.test(s));
 ok(!odd.length, `Länge und Leerzeichen sauber: ${odd.slice(0, 12).join(', ') || '–'}`);
 if (process.env.VERBOSE) console.log([...all.entries()].sort((a, b) => b[1] - a[1]).slice(0, 80).map(([k, v]) => `${k} ${v}`).join(' · '));
+
+// 2b) Star- und Kaderspieler des eingebauten Datensatzes: übliche Quote, keine echten Namen, keine Doppelformen
+{
+  const ds = builtinDataset();
+  for (const [c, lo, hi] of [['BRA', 0.4, 0.62], ['POR', 0.08, 0.18], ['ESP', 0.04, 0.12]] as const) {
+    const ls = (ds.legendsV2 ?? []).filter((l) => l.country === c);
+    const nn = ls.map((l) => legendShownName(l)).filter((s) => s.birthName).map((s) => s.last);
+    ok(!ls.length || (nn.length / ls.length >= lo && nn.length / ls.length <= hi), `Datensatz ${c}: ${nn.length} von ${ls.length} mit Spitznamen`);
+    const realHit = nn.filter((s) => REAL.some((r) => r.test(s)) || BLOCKED_NICKS.has(s));
+    ok(!realHit.length, `Datensatz ${c}: keine echten/gesperrten Spitznamen: ${realHit.slice(0, 10).join(', ') || '–'}`);
+    const dbl = nn.filter((s) => /(inh|ão|zinh)(inh|ão|zinh)/.test(s) || /ãão/.test(s));
+    ok(!dbl.length, `Datensatz ${c}: keine Doppelformen: ${dbl.slice(0, 10).join(', ') || '–'}`);
+  }
+  ok(legendShownName({ id: 'x', firstName: 'Carlos', lastName: 'Lins', country: 'BRA', birth: '1960-01-01', nickname: '-' }).last === 'Lins', '„-“ = kein Spitzname');
+}
 
 // 3) Anzeige: Spitzname ersetzt den Namen, bürgerlicher Name bleibt
 const n = withNickname({ firstName: 'Fábio', lastName: 'da Silva' }, 'Fabinho Teste');

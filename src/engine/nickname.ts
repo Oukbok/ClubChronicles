@@ -11,9 +11,20 @@ import { BLOCKED_NICK_WORDS, BLOCKED_NICKS } from '../data/namePoolsBlocked';
 /** Anzeigename aus Vor- und Nachname (Spitzname ohne Vorname: kein führendes Leerzeichen). */
 export const joinName = (first: string | undefined, last: string | undefined) => `${first ?? ''} ${last ?? ''}`.trim();
 
-/** Angezeigter Vor-/Nachname eines Datensatz-Spielers (Starspieler): mit Spitznamen nur dieser. */
-export function legendShownName(def: { firstName: string; lastName: string; nickname?: string }): { first: string; last: string; birthName?: string } {
-  const nick = typeof def.nickname === 'string' ? def.nickname.trim() : '';
+/** Land eines Datensatz-Spielers → Herkunft mit Spitznamen-Tradition. */
+const NICK_COUNTRY: Record<string, string> = { BRA: 'bra', POR: 'por', ESP: 'esp' };
+
+/**
+ * Angezeigter Vor-/Nachname eines Datensatz-Spielers (Star- und Kaderspieler): mit Spitznamen nur dieser.
+ * `nickname` leer/fehlt = automatisch wie bei erzeugten Spielern (Brasilien, Portugal, Spanien – Wunsch Pascal
+ * 13.12.2026: übliche Quote auch bei echten Kadern), „-“ = ausdrücklich keiner.
+ */
+export function legendShownName(def: { id?: string; firstName: string; lastName: string; nickname?: string; country?: string; birth?: string; face?: string }): { first: string; last: string; birthName?: string } {
+  let nick = typeof def.nickname === 'string' ? def.nickname.trim() : '';
+  if (nick === '-') nick = '';
+  else if (!nick && def.id && def.country && NICK_COUNTRY[def.country]) {
+    nick = nicknameFor(NICK_COUNTRY[def.country], def.firstName, def.lastName, Number(def.birth?.slice(0, 4)) || 1960, `ds|${def.id}`, def.face) ?? '';
+  }
   return nick ? { first: '', last: nick, birthName: joinName(def.firstName, def.lastName) } : { first: def.firstName, last: def.lastName };
 }
 
@@ -52,6 +63,9 @@ export function nickRate(originId: string, birthYear: number): number {
 
 const ACUTE: Record<string, string> = { á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u', â: 'a', ê: 'e', ô: 'o' };
 const plain = (s: string) => s.replace(/[áéíóúâêô]/g, (c) => ACUTE[c] ?? c);
+
+/** Vorname, der schon wie ein Rufname aussieht (Verkleinerung/Vergrößerung). */
+const LOOKS_NICK = /(inho|inha|zinho|ão|ito|ita|ín)$/;
 
 /** Portugiesische Verkleinerung: Paulo → Paulinho, Fábio → Fabinho, Igor → Igorzinho. */
 export function diminutivePt(first: string): string | null {
@@ -106,6 +120,8 @@ export function nicknameFor(originId: string, first: string, last: string, birth
   if (!rate || !first) return null;
   const r = rngOf(`${id}|nick`);
   if (r() >= rate) return null;
+  // Vorname ist schon ein Rufname (Datensätze: „Arturzinho“, „Reinaldão“): ihn allein nehmen, nicht weiter ableiten.
+  if (LOOKS_NICK.test(first)) return BLOCKED_NICKS.has(first) || first.split(' ').some((w) => BLOCKED_NICK_WORDS.has(w)) ? null : first;
   const styles = NICK_STYLES[originId] ?? [];
   const total = styles.reduce((s, [, w]) => s + w, 0);
   let x = r() * total;
