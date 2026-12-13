@@ -15,9 +15,10 @@
 import type { Position } from '../../../types';
 import { S } from '../compact';
 import { parseCareer } from '../career';
+import { intern } from '../intern';
 import type { LegendDef, LegendType } from '../types';
 
-const words = (s: string | undefined): string[] => (s ?? '').split(/\s+/).filter(Boolean);
+const words = (s: string | undefined): string[] => (s ?? '').split(/\s+/).filter(Boolean).map(intern);
 
 /** „22:78 23:80“ → { 2022: 78, 2023: 80 } */
 export function parseRatings(s: string | undefined): Record<string, number> | undefined {
@@ -35,7 +36,8 @@ export function parseRatings(s: string | undefined): Record<string, number> | un
 export function squadDef(line: string): LegendDef {
   const f = line.split(';');
   const [id, first, last, birth, cc, pos, pos2, foot, type, stars, height, traits, ratings, strong, weak, career] = f;
-  const d = S(id, first, last, birth, cc, pos as Position, pos2 ?? '', (foot || 'R') as 'R' | 'L' | 'B', type as LegendType, Number(stars), Number(height) || 180, traits ?? '');
+  // Wiederkehrende Felder aus dem Vorrat (intern.ts): Vorname, Geburtstag, Land, Positionen, Typ.
+  const d = S(id, intern(first), last, intern(birth), intern(cc), intern(pos) as Position, pos2 ?? '', (foot || 'R') as 'R' | 'L' | 'B', intern(type) as LegendType, Number(stars), Number(height) || 180, traits ?? '');
   d.squad = true;
   const r = parseRatings(ratings);
   if (r) d.ratings = r;

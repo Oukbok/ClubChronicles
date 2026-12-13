@@ -21,3 +21,5 @@ fix: `MAPS=… OUT=<folder outside the repo> node scripts/run-ts.mjs scripts/nam
 Careers before 2022 for existing squad players (13.12.2026): `histPatch.ts` carries a third field with the career 1975–2021 from the TM squads.
 `withHistoryCareer` (src/data/legends/squads/index.ts) puts only the stations before the first existing station in front, applied last.
 Without it the 5,356 players of the squads from 2022 on started in 2016 and were missing from the real squads 2010–2015.
+Thin club seasons (13.12.2026): where TM lists fewer than 16 players (checked on TM: the pages are really empty, e.g. Brazil/Argentina 1975–1984),
+process.ts bridges a missing year for players at the same club the season before and after (279 player years).
