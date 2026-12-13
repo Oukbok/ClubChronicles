@@ -27,7 +27,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - Nationalmannschaften: Aufgelöste Staaten, Weltrangliste, Nationaltrainer, Seiten Weltmeisterschaft/Europameisterschaft → `docs/systems/national.md`
 - Verhandlungstisch: Verein, Spieler, Mitarbeiter, Sponsor → `docs/systems/negotiation.md`
 - Spielerberater: Personen mit Charakter/Provision/Verhältnis zu dir (je Manager gebündelt), Pool je Epoche bis zu Superberatern, Angebote im Newscenter, Beraterwechsel im Spielergespräch (`game/agents.ts`, `agentOffers.ts`, `agentTalk.ts`) → `docs/systems/agents.md`
-- Stadion in 3D (Plan in acht Etappen, 12/2026): Bauregeln `engine/stadiumRules.ts`, 3D-Modell `src/stadium3d/` (three.js, wird nachgeladen), Vorschau unter Verein › Stadion → `docs/systems/stadium3d.md`
+- Stadion in 3D (Plan in acht Etappen, 12/2026): Bauregeln `engine/stadiumRules.ts`, 3D-Modell `src/stadium3d/` (three.js, wird nachgeladen) ersetzt die gezeichnete Stadionansicht unter Verein › Stadion → `docs/systems/stadium3d.md`
 - Finanzen: Werbung, Catering, Fanartikel, Kartenverkauf, Kredite/Bilanz/Börse, Saisonbudget, Geld-Regeln/Gehälter → `docs/systems/finance.md`
 - Presse, Fotos, Vorschau & Spielbericht: Presse, eigene Spielerfotos, Vorschau „Nächstes Spiel“, Spielbericht, Pressekonferenzen (Risiko-System, `game/pressConf/`), Gegnerbericht je Epoche (`game/oppReport.ts`) → `docs/systems/media.md`
 - Wissenssystem: Kenntnis/Spannen fremder Spieler, Potenzial-Kenntnis des eigenen Kaders → `docs/systems/knowledge.md`
@@ -76,7 +76,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - Geld: Kontostand/Buchungen **nominal**, Preisschilder in **1975-Basis** (`fmtPrice`, Buchung × `economyScale`), Gehälter nur über `fmtWage`/`fmtStaffWage`; Finanzniveau 1975: Erstligist ≈ 4,5 Mio. DM Umsatz. Details (Startjahre, Strahlkraft, Startschulden, Gehaltsstruktur) → `docs/systems/finance.md`.
 - Zentrale = Newscenter (`views/office/Dashboard.tsx`, drei Spalten) → `docs/systems/screens.md`.
 - Chronik ist kein Menüpunkt (Footer → Popup `views/stats/ChronicleModal.tsx`) → `docs/systems/screens.md`.
-- Szenen-Seiten (gezeichnetes Bild füllt alles unter der Menüleiste, ohne Footer/Hintergrundfoto): `isScene` in `shell/GameShell.tsx` (derzeit `stadium`), Seite rendert `<div className="scene-page">` statt `DashPage`, CSS `.shell-scene` in `28-stadium.css`.
+- Szenen-Seiten (Bild oder 3D-Modell füllt alles unter der Menüleiste, ohne Footer/Hintergrundfoto): `isScene` in `shell/GameShell.tsx` (derzeit `stadium`), Seite rendert `<div className="scene-page">` statt `DashPage`, CSS `.shell-scene` in `28-stadium.css`.
 - Neue Seiten: in `MENU_STRUCTURE` eintragen, Kopf über `PageHead`; kein Box-Kopf, der nur den Seitennamen wiederholt (`<DashBox bare>`). Details → `docs/systems/rules.md`.
 - **Drittes Menü** = Reiterleiste `ui/SubTabs.tsx` (`SubTabsPage`, `useSubTab`) im oberen Seitenrand. Details → `docs/systems/rules.md`.
 - Alle Vereine werden simuliert. Änderungen minimal und nicht-destruktiv; Spielstand-Kompatibilität beachten (`SAVE_VERSION` in `engine/save.ts`).

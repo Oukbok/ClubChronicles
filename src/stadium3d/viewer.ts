@@ -1,18 +1,20 @@
 // =============================================================================
 // STADION IN 3D – ANZEIGE. Szene (Boden, Rasen mit Linien, Licht mit Schatten),
-// Kamera zum Drehen mit Grenzen (linke Maustaste dreht, Mausrad zoomt) und
-// Standbild. Gezeichnet wird nur bei Änderungen, nicht dauernd – das schont
+// Kamera zum Drehen mit Grenzen (linke Maustaste dreht, Mausrad zoomt), Anklicken
+// von Blöcken und Plätzen, Hervorhebungen, Beschriftungspunkte und Standbild. Gezeichnet wird nur bei Änderungen, nicht dauernd – das schont
 // Grafikkarte und Akku. Wird erst beim Öffnen der 3D-Ansicht nachgeladen
 // (eigenes Stück im Build), three.js liegt deshalb nicht im Hauptpaket.
 // Körper: build.ts.
 // =============================================================================
 import {
   AmbientLight, CanvasTexture, Color, DirectionalLight, DoubleSide, HemisphereLight, Mesh, MeshStandardMaterial, PCFSoftShadowMap, PerspectiveCamera,
-  PlaneGeometry, SRGBColorSpace, Scene, Shape, ShapeGeometry, WebGLRenderer,
+  PlaneGeometry, Raycaster, SRGBColorSpace, Scene, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { StadiumInput, StadiumModel, buildStadium } from './build';
 import { Dim, PITCH_X, PITCH_Y } from './layout';
-import { GROUND } from './palette';
+import { GROUND, Mat } from './palette';
+import type { BlockId } from '../types';
+import type { Object3D } from 'three';
 
 export type { StadiumInput } from './build';
 
@@ -56,7 +58,27 @@ function pitchTexture(dim: Dim, year: number): CanvasTexture {
   return tex;
 }
 
-export interface ViewerOptions { year?: number; onFrame?: () => void }
+/** Angeklicktes oder überfahrenes Ziel: Block oder Platz im Umfeld. */
+export interface Target { block?: BlockId; venue?: string }
+/** Hervorhebungen: Auswahl, ganze Tribüne, geplante Blöcke, Blöcke im Bau, gewählter Platz; was anklickbar ist. */
+export interface Marks {
+  selected?: BlockId | null; group?: BlockId[]; ghost?: BlockId[]; building?: BlockId[]; venue?: string | null;
+  blocksActive?: boolean;
+  /** Anklickbare Plätze (fehlt = alle). */
+  venuesActive?: string[] | null;
+}
+export interface ViewerOptions {
+  year?: number;
+  onFrame?: () => void;
+  onPick?: (t: Target | null, at: { clientX: number; clientY: number }) => void;
+  onHover?: (t: Target | null) => void;
+  /** Nach jedem Bild: Bildschirmlage der Beschriftungspunkte (CSS-Pixel im Canvas; hinter der Kamera = null). */
+  onLabels?: (pos: Record<string, { x: number; y: number } | null>) => void;
+}
+type State = 'sel' | 'hover' | 'ghost' | 'build' | 'dim';
+const TINT: Record<State, { emissive: string; k: number; opacity?: number }> = {
+  sel: { emissive: '#ffffff', k: 0.2 }, hover: { emissive: '#ffffff', k: 0.1 }, ghost: { emissive: '#4aa3ff', k: 0.32 }, build: { emissive: '#e0a23a', k: 0.4 }, dim: { emissive: '#000000', k: 0, opacity: 0.35 },
+};
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /** Drehbare 3D-Ansicht in einem Canvas. `set` tauscht das Stadion, `still` liefert ein Standbild. */
@@ -70,10 +92,14 @@ export class StadiumViewer {
   private ground: Mesh;
   private plaza: Mesh | null = null;
   private raf = 0;
-  private drag: { x: number; y: number } | null = null;
+  private drag: { x: number; y: number; moved: number } | null = null;
+  private marks: Marks = {};
+  private hover: Target | null = null;
+  private variants = new Map<string, MeshStandardMaterial>();
+  private ray = new Raycaster();
   private off: (() => void)[] = [];
   /** Kamera: Drehwinkel um das Stadion, Höhenwinkel, Abstand (als Vielfaches des Stadionradius). */
-  az = 0.5; el = 0.62; zoom = 2.5;
+  az = 0.5; el = 0.7; zoom = 3.3;
   frames = 0;
 
   constructor(private canvas: HTMLCanvasElement, private opts: ViewerOptions = {}) {
@@ -101,17 +127,23 @@ export class StadiumViewer {
     const on = <K extends keyof HTMLElementEventMap>(el: HTMLElement | Window, k: K, f: (e: HTMLElementEventMap[K]) => void, o?: AddEventListenerOptions) => {
       el.addEventListener(k, f as EventListener, o); this.off.push(() => el.removeEventListener(k, f as EventListener, o));
     };
-    on(cv, 'pointerdown', (e) => { if (e.button !== 0) return; this.drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
+    on(cv, 'pointerdown', (e) => { if (e.button !== 0) return; this.drag = { x: e.clientX, y: e.clientY, moved: 0 }; cv.setPointerCapture(e.pointerId); });
     on(cv, 'pointermove', (e) => {
-      if (!this.drag) return;
+      if (!this.drag) { this.setHover(this.pick(e.clientX, e.clientY)); return; }
+      this.drag.moved += Math.abs(e.clientX - this.drag.x) + Math.abs(e.clientY - this.drag.y);
+      if (this.drag.moved < 5) return;
       this.az -= (e.clientX - this.drag.x) * 0.006;
       this.el = clamp(this.el + (e.clientY - this.drag.y) * 0.005, 0.2, 1.4);
-      this.drag = { x: e.clientX, y: e.clientY };
+      this.drag = { x: e.clientX, y: e.clientY, moved: this.drag.moved };
       this.render();
     });
-    const up = (e: PointerEvent) => { this.drag = null; try { cv.releasePointerCapture(e.pointerId); } catch { /* schon gelöst */ } };
+    const up = (e: PointerEvent) => {
+      // Klick (kaum bewegt) wählt aus, Ziehen dreht nur
+      if (this.drag && this.drag.moved < 5 && e.type === 'pointerup') this.opts.onPick?.(this.pick(e.clientX, e.clientY), { clientX: e.clientX, clientY: e.clientY });
+      this.drag = null; try { cv.releasePointerCapture(e.pointerId); } catch { /* schon gelöst */ } };
     on(cv, 'pointerup', up); on(cv, 'pointercancel', up);
-    on(cv, 'wheel', (e) => { e.preventDefault(); this.zoom = clamp(this.zoom * Math.exp(e.deltaY * 0.0012), 0.9, 4.2); this.render(); }, { passive: false });
+    on(cv, 'pointerleave', () => { if (!this.drag) this.setHover(null); });
+    on(cv, 'wheel', (e) => { e.preventDefault(); this.zoom = clamp(this.zoom * Math.exp(e.deltaY * 0.0012), 0.7, 5.5); this.render(); }, { passive: false });
   }
 
   /** Neues Stadion anzeigen (das alte wird freigegeben). */
@@ -120,6 +152,9 @@ export class StadiumViewer {
     const trackChanged = !this.field || this.model?.dim.track !== !!input.track;
     this.model = buildStadium(input);
     this.scene.add(this.model.group);
+    for (const m of this.variants.values()) m.dispose();
+    this.variants.clear();
+    this.applyMarks();
     if (trackChanged) {
       if (this.field) { this.scene.remove(this.field); this.field.geometry.dispose(); const m = this.field.material as MeshStandardMaterial; m.map?.dispose(); m.dispose(); }
       const d = this.model.dim;
@@ -133,7 +168,7 @@ export class StadiumViewer {
     // Befestigter Vorplatz rund um die Tribünen
     if (this.plaza) { this.scene.remove(this.plaza); this.plaza.geometry.dispose(); (this.plaza.material as MeshStandardMaterial).dispose(); }
     {
-      const d = this.model.dim, o = this.model.depth + 16, hx = d.fx + o, hy = d.fy + o, rr = d.r + o;
+      const d = this.model.dim, o = this.model.plaza, hx = d.fx + o, hy = d.fy + o, rr = d.r + o;
       const s = new Shape();
       s.moveTo(-hx + rr, -hy); s.lineTo(hx - rr, -hy); s.absarc(hx - rr, -hy + rr, rr, -Math.PI / 2, 0, false); s.lineTo(hx, hy - rr); s.absarc(hx - rr, hy - rr, rr, 0, Math.PI / 2, false);
       s.lineTo(-hx + rr, hy); s.absarc(-hx + rr, hy - rr, rr, Math.PI / 2, Math.PI, false); s.lineTo(-hx, -hy + rr); s.absarc(-hx + rr, -hy + rr, rr, Math.PI, Math.PI * 1.5, false);
@@ -142,7 +177,7 @@ export class StadiumViewer {
       this.scene.add(this.plaza);
     }
     // Sonne von vorne links oben; der Schattenbereich deckt das ganze Stadion ab
-    const r = this.model.radius + 30;
+    const r = Math.hypot(this.model.dim.fx + this.model.plaza, this.model.dim.fy + this.model.plaza) + 30;
     this.sun.position.set(-r * 0.7, r * 1.25, r * 0.8);
     const sc = this.sun.shadow.camera;
     sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 1; sc.far = r * 4;
@@ -166,7 +201,93 @@ export class StadiumViewer {
     this.camera.position.set(Math.sin(this.az) * Math.cos(this.el) * dist, ty + Math.sin(this.el) * dist, Math.cos(this.az) * Math.cos(this.el) * dist);
     this.camera.lookAt(0, ty, 0);
   }
-  private draw() { this.place(); this.renderer.render(this.scene, this.camera); this.frames++; this.canvas.dataset.frames = String(this.frames); this.opts.onFrame?.(); }
+  private draw() {
+    this.place(); this.renderer.render(this.scene, this.camera); this.frames++; this.canvas.dataset.frames = String(this.frames);
+    if (this.opts.onLabels && this.model) {
+      const out: Record<string, { x: number; y: number } | null> = {};
+      for (const [k, a] of Object.entries(this.model.anchors)) out[k] = this.project(a);
+      this.opts.onLabels(out);
+    }
+    this.opts.onFrame?.();
+  }
+  /** Spiel-Koordinaten (z oben) → CSS-Pixel im Canvas. */
+  private project(a: [number, number, number]): { x: number; y: number } | null {
+    const v = new Vector3(a[0], a[2], a[1]).project(this.camera);
+    if (v.z > 1) return null;
+    return { x: ((v.x + 1) / 2) * this.canvas.clientWidth, y: ((1 - v.y) / 2) * this.canvas.clientHeight };
+  }
+
+  private targetOf(o: Object3D | null): Target | null {
+    for (let x = o; x; x = x.parent) {
+      if (x.userData.blockId) return this.marks.blocksActive === false ? null : { block: x.userData.blockId };
+      if (x.userData.venueKey) return this.marks.venuesActive && !this.marks.venuesActive.includes(x.userData.venueKey) ? null : { venue: x.userData.venueKey };
+    }
+    return null;
+  }
+  /** Ziel unter einem Bildschirmpunkt (Fensterkoordinaten). Nicht anklickbare Teile verdecken dahinter Liegendes trotzdem. */
+  pick(clientX: number, clientY: number): Target | null {
+    if (!this.model) return null;
+    const r = this.canvas.getBoundingClientRect();
+    this.place(); this.camera.updateMatrixWorld();
+    this.ray.setFromCamera(new Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1), this.camera);
+    const hit = this.ray.intersectObject(this.model.group, true)[0];
+    return hit ? this.targetOf(hit.object) : null;
+  }
+  private setHover(t: Target | null) {
+    if ((t?.block ?? null) === (this.hover?.block ?? null) && (t?.venue ?? null) === (this.hover?.venue ?? null)) return;
+    this.hover = t;
+    this.canvas.style.cursor = t ? 'pointer' : '';
+    this.applyMarks();
+    this.opts.onHover?.(t);
+    this.render();
+  }
+  /** Hervorhebungen setzen (Auswahl, Entwurf, Bau, anklickbare Teile). */
+  setMarks(m: Marks) { this.marks = m; this.canvas.dataset.ghost = String(m.ghost?.length ?? 0); this.applyMarks(); this.render(); }
+  private variant(state: State, key: Mat): MeshStandardMaterial {
+    const id = state + ':' + key;
+    let v = this.variants.get(id);
+    if (!v) {
+      const t = TINT[state];
+      v = this.model!.mats[key].clone();
+      v.emissive = new Color(t.emissive); v.emissiveIntensity = t.k;
+      if (t.opacity != null) { v.transparent = true; v.opacity = t.opacity; v.depthWrite = false; }
+      this.variants.set(id, v);
+    }
+    return v;
+  }
+  private applyMarks() {
+    if (!this.model) return;
+    const m = this.marks;
+    for (const g of this.model.group.children) {
+      const b = g.userData.blockId as BlockId | undefined, vk = g.userData.venueKey as string | undefined;
+      if (!b && !vk) continue;
+      let st: State | null = null;
+      if (b) st = m.selected === b || m.group?.includes(b) ? 'sel' : m.building?.includes(b) ? 'build' : m.ghost?.includes(b) ? 'ghost' : this.hover?.block === b ? 'hover' : m.blocksActive === false ? 'dim' : null;
+      else st = m.venue === vk ? 'sel' : m.venuesActive && !m.venuesActive.includes(vk!) ? 'dim' : this.hover?.venue === vk ? 'hover' : null;
+      for (const c of g.children) { const mesh = c as Mesh; mesh.material = st ? this.variant(st, mesh.userData.mat) : this.model.mats[mesh.userData.mat as Mat]; }
+    }
+  }
+  /** Für Tests: ein sichtbarer, anklickbarer Bildschirmpunkt (Fensterkoordinaten) eines Blocks oder Platzes. */
+  screenOf(t: Target): { x: number; y: number } | null {
+    if (!this.model) return null;
+    const g = this.model.group.children.find((c) => (t.block && c.userData.blockId === t.block) || (t.venue && c.userData.venueKey === t.venue));
+    if (!g) return null;
+    const r = this.canvas.getBoundingClientRect();
+    this.place(); this.camera.updateMatrixWorld();
+    for (const c of g.children) {
+      const p = (c as Mesh).geometry.getAttribute('position');
+      const step = Math.max(3, Math.floor(p.count / 40 / 3) * 3);
+      for (let i = 0; i + 2 < p.count; i += step) {
+        // Mitte eines Dreiecks, damit der Strahl sicher die Fläche trifft
+        const v = new Vector3((p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3, (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3).project(this.camera);
+        if (v.z > 1 || Math.abs(v.x) > 0.96 || Math.abs(v.y) > 0.9) continue;
+        const x = r.left + ((v.x + 1) / 2) * r.width, y = r.top + ((1 - v.y) / 2) * r.height;
+        const hit = this.pick(x, y);
+        if (hit && (hit.block ?? null) === (t.block ?? null) && (hit.venue ?? null) === (t.venue ?? null)) return { x, y };
+      }
+    }
+    return null;
+  }
   /** Neu zeichnen beim nächsten Bild. */
   render() { if (this.raf) return; this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(); }); }
   /** Standbild der aktuellen Ansicht. */
@@ -176,6 +297,7 @@ export class StadiumViewer {
     cancelAnimationFrame(this.raf);
     this.off.forEach((f) => f());
     this.model?.dispose();
+    for (const m of this.variants.values()) m.dispose();
     if (this.field) { this.field.geometry.dispose(); const m = this.field.material as MeshStandardMaterial; m.map?.dispose(); m.dispose(); }
     if (this.plaza) { this.plaza.geometry.dispose(); (this.plaza.material as MeshStandardMaterial).dispose(); }
     this.ground.geometry.dispose(); (this.ground.material as MeshStandardMaterial).dispose();

@@ -1,45 +1,99 @@
 // =============================================================================
-// STADION IN 3D (Vorschau). Zeigt die Blöcke des Spiels als drehbares Modell:
-// linke Maustaste dreht, Mausrad zoomt. three.js und die Szene (stadium3d/)
-// werden erst hier nachgeladen. Der Ausbau läuft noch über die Zeichnung;
-// die Entwurfs-Box links wirkt aber schon auf dieses Modell.
+// STADION IN 3D. Zeigt die Blöcke des Spiels und das Umfeld als drehbares Modell
+// (linke Maustaste dreht, Mausrad zoomt) und meldet Klicks auf Blöcke und Plätze.
+// Hervorgehoben werden Auswahl, ganze Tribüne, geplante Blöcke und Blöcke im Bau.
+// three.js und die Szene (src/stadium3d/) werden erst hier nachgeladen.
+// Beschriftungen liegen als HTML über dem Canvas und folgen der Kamera.
 // =============================================================================
 import { useEffect, useRef, useState } from 'react';
-import type { StadiumBlock } from '../../../types';
-import type { StadiumViewer } from '../../../stadium3d/viewer';
+import { BLOCK_NAME, blockCapacity } from '../../../engine/stadiumBlocks';
+import type { BlockId, StadiumBlock } from '../../../types';
+import type { Marks, StadiumViewer } from '../../../stadium3d/viewer';
+import type { Venue } from './venues';
 
-interface Props { blocks: StadiumBlock[]; primary: string; track?: boolean; year: number }
+interface Pt { clientX: number; clientY: number }
+interface Props {
+  blocks: StadiumBlock[]; primary: string; track?: boolean; year: number;
+  venues?: Venue[]; venueActive?: (v: Venue) => boolean; selectedVenue?: string | null;
+  selected?: BlockId | null; group?: BlockId[]; ghost?: BlockId[]; building?: BlockId[]; blocksActive?: boolean;
+  onSelect?: (id: BlockId | null, at?: Pt) => void;
+  onVenue?: (v: Venue, at: Pt) => void;
+  onHover?: (id: BlockId | null) => void;
+}
 
-export function Stadium3D({ blocks, primary, track, year }: Props) {
+export function Stadium3D(p: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const labels = useRef<HTMLDivElement>(null);
   const viewer = useRef<StadiumViewer | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [hover, setHover] = useState<BlockId | null>(null);
+  const props = useRef(p);
+  props.current = p;
+  const venues = p.venues ?? [];
   // Schlüssel der sichtbaren Form: neu bauen nur, wenn sich daran etwas ändert
-  const key = JSON.stringify([blocks.map((b) => [b.id, b.tiers.map((t) => [t.seat, t.rows]), b.roof, b.lounges, b.vip]), primary, !!track]);
-  const input = useRef({ blocks, primary, track });
-  input.current = { blocks, primary, track };
+  const key = JSON.stringify([p.blocks.map((b) => [b.id, b.tiers.map((t) => [t.seat, t.rows]), b.roof, b.lounges, b.vip]), p.primary, !!p.track, venues.map((v) => [v.key, v.level])]);
+  const input = () => ({ blocks: props.current.blocks, primary: props.current.primary, track: props.current.track, venues: (props.current.venues ?? []).map((v) => ({ key: v.key, level: v.level, max: v.max })) });
+  const active = venues.filter((v) => (p.venueActive ? p.venueActive(v) : true)).map((v) => v.key);
+  const marks: Marks = { selected: p.selected, group: p.group, ghost: p.ghost, building: p.building, venue: p.selectedVenue, blocksActive: p.blocksActive !== false, venuesActive: active };
+  const marksKey = JSON.stringify(marks);
 
   useEffect(() => {
     let dead = false;
     let ro: ResizeObserver | null = null;
     import('../../../stadium3d/viewer').then(({ StadiumViewer }) => {
       if (dead || !canvas.current) return;
-      const v = new StadiumViewer(canvas.current, { year });
+      const cv = canvas.current;
+      const v = new StadiumViewer(cv, {
+        year: props.current.year,
+        onPick: (t, at) => {
+          const c = props.current;
+          if (t?.block) c.onSelect?.(t.block, at);
+          else if (t?.venue) { const ven = (c.venues ?? []).find((x) => x.key === t.venue); if (ven) c.onVenue?.(ven, at); }
+          else c.onSelect?.(null);
+        },
+        onHover: (t) => { setHover(t?.block ?? null); props.current.onHover?.(t?.block ?? null); },
+        // Beschriftungen direkt verschieben (kein Neuzeichnen von React je Bild)
+        onLabels: (pos) => {
+          for (const el of Array.from(labels.current?.children ?? []) as HTMLElement[]) {
+            const q = pos[el.dataset.at ?? ''];
+            el.style.display = q ? '' : 'none';
+            if (q) el.style.transform = `translate(${Math.round(q.x)}px, ${Math.round(q.y)}px) translate(-50%, -100%)`;
+          }
+        },
+      });
       viewer.current = v;
+      (cv as unknown as { stadium: StadiumViewer }).stadium = v; // für Tests: screenOf()
       v.resize();
-      v.set(input.current);
+      v.set(input());
+      v.setMarks(marks);
       ro = new ResizeObserver(() => v.resize());
-      ro.observe(canvas.current);
+      ro.observe(cv);
       setState('ready');
     }).catch(() => { if (!dead) setState('error'); });
     return () => { dead = true; ro?.disconnect(); viewer.current?.dispose(); viewer.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(() => { viewer.current?.set(input.current); }, [key]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { viewer.current?.set(input()); }, [key]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { viewer.current?.setMarks(marks); }, [marksKey]);
+  // Neue Beschriftungen (Hover, Auswahl) brauchen ein Bild, damit sie ihre Lage bekommen
+  useEffect(() => { viewer.current?.render(); }, [hover, p.selected, p.selectedVenue, marksKey, key]);
 
+  const shown = hover ?? p.selected ?? null;
+  const sb = shown ? p.blocks.find((b) => b.id === shown) : null;
   return (
+    // Klicks wertet der Betrachter selbst aus (Klick ins Leere meldet onSelect(null)) – nicht an die Seite weiterreichen
     <div className="s3d" onClick={(e) => e.stopPropagation()}>
       <canvas ref={canvas} className="s3d-canvas" data-state={state} />
+      <div className="s3d-labels" ref={labels}>
+        {venues.filter((v) => p.selectedVenue === v.key || active.includes(v.key)).map((v) => (
+          <div key={v.key} data-at={`venue:${v.key}`} className={`s3d-tag ${p.selectedVenue === v.key ? 'on' : ''} ${v.level || v.kind === 'tickets' ? '' : 'free'}`} style={{ display: 'none' }}>
+            {v.name}{v.kind === 'tickets' ? '' : v.level ? ` · ${v.level}/${v.max}` : ' · frei'}
+          </div>
+        ))}
+        {sb && <div key="blk" data-at={sb.id} className="s3d-tag strong" style={{ display: 'none' }}>{BLOCK_NAME[sb.id]} · {blockCapacity(sb).toLocaleString('de-DE')}</div>}
+      </div>
       {state !== 'ready' && <div className="s3d-note">{state === 'loading' ? '3D-Ansicht wird geladen …' : 'Die 3D-Ansicht lässt sich auf diesem Gerät nicht starten.'}</div>}
     </div>
   );

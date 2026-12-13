@@ -8,6 +8,7 @@ import { mkdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import { serveDist, loadSave, probeWindow, closeAll, rectOf } from './popup-probe.mjs';
+import { BLOCKS, clickStadium } from './stadium3d-click.mjs';
 
 const outDir = process.argv[2] || 'test-output/popups';
 await mkdir(outDir, { recursive: true });
@@ -180,11 +181,8 @@ for (const view of VIEWS) {
     ['stadion-block', '.sv-pop', async () => {
       await nav('Verein', 'Stadion');
       // Ein Block, der noch einen Rang bekommen kann („+ Rang“ ist an Blöcken mit größter Höhe gesperrt).
-      const b = page.locator('.gr-svg g.gr-obj:not(.sv-venue)');
-      const n = await b.count();
-      for (let i = n - 1; i >= 0; i--) {
-        await b.nth(i).click({ force: true, timeout: 3000 });
-        await page.waitForTimeout(150);
+      for (let i = BLOCKS.length - 1; i >= 0; i--) {
+        if (!(await clickStadium(page, { block: BLOCKS[i] }))) continue;
         if (await page.locator('.sv-pop button[title="Rang aufstocken"]:not([disabled])').count() || i === 0) break;
       }
     }, { steps: [
@@ -197,10 +195,10 @@ for (const view of VIEWS) {
       await nav('Verein', 'Stadion');
       await page.locator('.sv-bar .sv-plan-btn').click({ timeout: 3000 });
     }, { steps: [
-      ['Block 1', () => page.locator('.gr-svg g[data-block="main_m"]').click({ force: true, timeout: 1500 })],
+      ['Block 1', () => clickStadium(page, { block: 'main_m' })],
       // „+ Rang“ ist gesperrt, wenn der Block schon die größte Höhe hat (je nach Spielstand).
       ['Rang aufstocken', () => soft('.sv-pop button[title="Rang aufstocken"]')],
-      ['Block 2 Seite', async () => { await page.locator('.gr-svg g[data-block="north_w"]').click({ force: true, timeout: 1500 }); await page.locator('.sv-pop .bc-scope button').nth(1).click({ timeout: 1500 }); }],
+      ['Block 2 Seite', async () => { await clickStadium(page, { block: 'north_w' }); await page.locator('.sv-pop .bc-scope button').nth(1).click({ timeout: 1500 }); }],
       ['Kredit', () => page.locator('.spl .bc-fin button').nth(2).click({ timeout: 1500 })],
       ['Block entfernen', () => page.locator('.spl .spl-del').first().click({ timeout: 1500 })],
     ] }],
@@ -264,10 +262,7 @@ for (const view of VIEWS) {
     ['stadion-umfeld', '.sv-pop', async () => {
       await nav('Verein', 'Stadion');
       // Kassenhäuschen springt zum Kartenverkauf, ausgegraute Gebäude (andere Ansicht) sind nicht klickbar.
-      // Klick direkt auf das Gebäude (an seiner Mitte kann ein anderes Szenen-Element liegen).
-      const v = page.locator('.gr-svg g.sv-venue:not([data-venue="tickets"]):not([pointer-events="none"])').first();
-      const b = await v.boundingBox();
-      await v.dispatchEvent('click', b ? { clientX: b.x + b.width / 2, clientY: b.y + b.height / 2 } : {});
+      await clickStadium(page, { venue: 'catering' });
     }],
     // Mitarbeitermarkt (views/training/staff/StaffMarketModal.tsx): Filter umschalten, Zeile wählen.
     ['mitarbeitermarkt', '.ts-market', async () => {

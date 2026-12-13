@@ -7,6 +7,7 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
 import { startNewGame } from './newgame-flow.mjs';
+import { clickStadium, waitStadium } from './stadium3d-click.mjs';
 
 const outDir = process.argv[2] || 'test-output/stadium';
 await mkdir(outDir, { recursive: true });
@@ -40,10 +41,11 @@ if (process.env.SAVE) {
 await page.locator('.hd-nav-item:has-text("Verein")').click();
 await page.waitForTimeout(200);
 await page.locator('.tn-sub-item:has-text("Stadion")').click();
+await waitStadium(page).catch(() => errors.push('3D-Modell startet nicht'));
 await page.waitForTimeout(500);
 await page.screenshot({ path: `${outDir}/${tag}_1_uebersicht.png` });
 // Planungsmodus „Stadion ausbauen“: Knopf öffnet die Entwurfs-Box, Blöcke anklicken und umplanen
-const blk = (id) => page.locator(`.gr-svg g[data-block="${id}"]`);
+const blk = (id) => ({ click: async () => { if (!(await clickStadium(page, { block: id }))) errors.push(`Block ${id} lässt sich im Modell nicht anklicken`); } });
 const capOf = async () => Number((await page.locator('.sv-kpis > div').nth(1).locator('b').innerText()).replace(/\D/g, ''));
 const cap0 = await capOf();
 await page.locator('.sv-bar .sv-plan-btn').click();
@@ -87,8 +89,8 @@ await page.screenshot({ path: `${outDir}/${tag}_4_planung_bloecke.png` });
 await page.locator('.sv-pop .bc-done').click(); await page.waitForTimeout(300);
 const rows = await page.locator('.spl-row').count();
 if (rows < 4) errors.push(`Entwurf hat nur ${rows} Blöcke (erwartet ≥ 4)`);
-const ghosts = await page.locator('.gr-svg g.sv-ghost').count();
-if (ghosts !== rows) errors.push(`Szene markiert ${ghosts} geplante Blöcke, Entwurf hat ${rows}`);
+const ghosts = Number(await page.locator('.s3d-canvas').getAttribute('data-ghost'));
+if (ghosts !== rows) errors.push(`Modell markiert ${ghosts} geplante Blöcke, Entwurf hat ${rows}`);
 if ((await capOf()) !== cap0) errors.push('Planen hat die Kapazität verändert – es darf noch nichts gebaut sein');
 const spl1 = await page.locator('.spl').boundingBox();
 if (spl0 && spl1 && (Math.abs(spl0.height - spl1.height) > 1 || Math.abs(spl0.width - spl1.width) > 1)) errors.push(`Entwurfs-Box ändert die Größe: ${spl0.width}×${spl0.height} → ${spl1.width}×${spl1.height}`);
@@ -99,7 +101,7 @@ await page.locator('.spl-scroll').evaluate((e) => { e.scrollTop = e.scrollHeight
 await page.screenshot({ path: `${outDir}/${tag}_6_planung_pruefung.png` });
 // Planung schließen und wieder öffnen: Entwurf bleibt
 await page.locator('.spl .bc-x').click(); await page.waitForTimeout(200);
-if (await page.locator('.gr-svg g.sv-ghost').count()) errors.push('Nach „Planung schließen“ zeigt die Szene noch den Entwurf');
+if (Number(await page.locator('.s3d-canvas').getAttribute('data-ghost'))) errors.push('Nach „Planung schließen“ zeigt das Modell noch den Entwurf');
 await page.locator('.sv-bar .sv-plan-btn').click(); await page.waitForTimeout(300);
 if ((await page.locator('.spl-row').count()) !== rows) errors.push('Entwurf ging beim Schließen verloren');
 // Bauen (Kredit, falls die Kasse nicht reicht)
@@ -128,7 +130,7 @@ await page.waitForTimeout(400);
 // Gastronomie-Filter + Würstchenbuden
 await page.locator('.sv-modes button:has-text("Gastronomie")').click();
 await page.waitForTimeout(200);
-await page.locator('.gr-svg g[data-venue=catering]').click({ force: true });
+if (!(await clickStadium(page, { venue: 'catering' }))) errors.push('Würstchenbuden lassen sich im Modell nicht anklicken');
 await page.waitForTimeout(300);
 await page.screenshot({ path: `${outDir}/${tag}_9_buden.png` });
 // Bausubstanz & Neubau: Popover öffnen, Neubau planen (Vorschau in der Szene), Zuschauer aus
@@ -144,40 +146,18 @@ if (await nb.count()) {
   if (Math.abs(h0.height - h1.height) > 1 || Math.abs(h0.width - h1.width) > 1) errors.push(`Popover ändert die Größe beim Planen: ${h0.width}×${h0.height} → ${h1.width}×${h1.height}`);
   await page.locator('.sv-pop .bc-x').click();
 }
-await page.locator('.sv-bar .sv-crowd').click(); await page.waitForTimeout(300);
-await page.screenshot({ path: `${outDir}/${tag}_12_leer.png` });
-await page.locator('.sv-bar .sv-crowd').click();
-// Verschieben mit der linken Maustaste, Zoomen mit dem Mausrad, Zentrieren
+// Drehen mit der linken Maustaste, Zoomen mit dem Mausrad: neues Bild, aber kein Klick auf ein Gebäude
 {
-  const pos = async () => (await page.locator('[data-venue="catering"]').boundingBox());
-  const p0 = await pos();
-  await page.mouse.move(900, 600); await page.mouse.down(); await page.mouse.move(1150, 480, { steps: 8 }); await page.mouse.up();
-  await page.waitForTimeout(200);
-  const p1 = await pos();
-  if (!p0 || !p1 || Math.abs((p1.x - p0.x) - 250) > 12) errors.push(`Ziehen verschiebt die Szene nicht wie erwartet: ${p0?.x} → ${p1?.x}`);
-  if (await page.locator('.sv-pop').count()) errors.push('Ziehen hat ein Gebäude angeklickt');
-  await page.screenshot({ path: `${outDir}/${tag}_13_verschoben.png` });
-  await page.mouse.move(900, 600); for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 300);
-  await page.waitForTimeout(250);
-  await page.screenshot({ path: `${outDir}/${tag}_14_gesamt.png` });
-  await page.locator('.pz-ctl button:has-text("Zentrieren")').click(); await page.waitForTimeout(200);
-  const p2 = await pos();
-  if (!p0 || !p2 || Math.abs(p2.x - p0.x) > 2) errors.push('Zentrieren stellt die Ausgangslage nicht her');
-}
-// 3D-Vorschau: Umschalter zeigt das drehbare Modell, Ziehen dreht, zweiter Klick führt zurück zur Zeichnung
-{
-  await page.locator('.sv-bar .sv-3d').click();
-  await page.waitForSelector('.s3d-canvas[data-state="ready"][data-frames]', { timeout: 20000 }).catch(() => errors.push('3D-Vorschau startet nicht'));
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: `${outDir}/${tag}_15_3d.png` });
+  await page.keyboard.press('Escape').catch(() => {});
   const f0 = Number(await page.locator('.s3d-canvas').getAttribute('data-frames'));
-  await page.mouse.move(900, 500); await page.mouse.down(); await page.mouse.move(1150, 430, { steps: 6 }); await page.mouse.up();
-  await page.mouse.wheel(0, -400);
-  await page.waitForTimeout(400);
-  if (!(Number(await page.locator('.s3d-canvas').getAttribute('data-frames')) > f0)) errors.push('3D-Vorschau: Ziehen zeichnet kein neues Bild');
-  await page.screenshot({ path: `${outDir}/${tag}_16_3d_gedreht.png` });
-  await page.locator('.sv-bar .sv-3d').click(); await page.waitForTimeout(300);
-  if (!(await page.locator('.gr-svg').count())) errors.push('Zurück zur Zeichnung klappt nicht');
+  await page.mouse.move(900, 600); await page.mouse.down(); await page.mouse.move(1150, 520, { steps: 8 }); await page.mouse.up();
+  await page.waitForTimeout(300);
+  if (!(Number(await page.locator('.s3d-canvas').getAttribute('data-frames')) > f0)) errors.push('Ziehen dreht das Modell nicht');
+  if (await page.locator('.sv-pop').count()) errors.push('Ziehen hat ein Gebäude angeklickt');
+  await page.screenshot({ path: `${outDir}/${tag}_13_gedreht.png` });
+  await page.mouse.move(900, 600); for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -300);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${outDir}/${tag}_14_nah.png` });
 }
 console.log(errors.length ? 'FEHLER:\n' + errors.join('\n') : 'ok, keine JS-Fehler');
 await browser.close(); server.close();

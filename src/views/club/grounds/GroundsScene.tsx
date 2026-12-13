@@ -11,8 +11,7 @@
 import type { ReactNode } from 'react';
 import { BlockSide, Club, FacilityKey } from '../../../types';
 import { BLOCK_SIDE } from '../../../engine/stadiumBlocks';
-import { tierGeometry } from '../stadium/StadiumScene';
-import { drawable } from '../stadium/geo';
+import { drawable, tierGeometry } from '../stadium/tierGeometry';
 import { Box, Crane, Flat, P, Pitch, Track, Tree, WindowsFront, pts, shade } from './isoKit';
 import type { ClubGrounds, GroundsModuleKey } from '../../../types/grounds';
 import { SURROUND_ZONES, drawSurroundings } from './SurroundLayer';

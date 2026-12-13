@@ -533,5 +533,7 @@
   "3D-Vorschau: Block links in der Liste wählen – das Modell zeigt den Entwurf.": "Pré-visualização 3D: escolhe um bloco na lista à esquerda – o modelo mostra o projeto.",
   "3D-Vorschau: Ziehen dreht das Stadion, das Mausrad zoomt.": "Pré-visualização 3D: arrasta para rodar o estádio, a roda do rato faz zoom.",
   "3D-Ansicht wird geladen …": "A carregar a vista 3D …",
-  "Die 3D-Ansicht lässt sich auf diesem Gerät nicht starten.": "Não é possível iniciar a vista 3D neste dispositivo."
+  "Die 3D-Ansicht lässt sich auf diesem Gerät nicht starten.": "Não é possível iniciar a vista 3D neste dispositivo.",
+  "Planungsmodus: Blöcke anklicken und umplanen – das Modell zeigt das Ergebnis.": "Modo de planeamento: clica nos blocos e altera-os – o modelo mostra o resultado.",
+  "Ziehen dreht das Stadion, das Mausrad zoomt. Block oder Gebäude anklicken zum Ausbauen – die Kassen öffnen den Kartenverkauf.": "Arrasta para rodar o estádio, a roda do rato faz zoom. Clica num bloco ou edifício para o ampliar – as bilheteiras abrem a venda de bilhetes."
 }

@@ -6,66 +6,14 @@
 // Kein Zugriff auf DOM oder WebGL – läuft auch im Test unter Node.
 // Maße und Querschnitte: layout.ts. Anzeige: viewer.ts.
 // =============================================================================
-import { BufferGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial, ShapeUtils, Vector2 } from 'three';
+import { DoubleSide, Group, Mesh, MeshStandardMaterial } from 'three';
+import { Acc, Edge, P, V } from './acc';
+import { VenueInput, buildVenues } from './venues';
 import type { BlockId, BlockSide, StadiumBlock } from '../types';
 import { BLOCK_SIDE } from '../engine/stadiumBlocks';
 import { loungeBand } from '../engine/stadiumRules';
-import { Dim, Frame, PITCH_X, Profile, SLAB, TREAD, TierProfile, dimOf, frameOf, lengthOf, pointAt, profileOf, sectionsOf } from './layout';
+import { Dim, Frame, MAX_DEPTH, PITCH_X, Profile, SLAB, TREAD, TierProfile, dimOf, frameOf, lengthOf, pointAt, profileOf, sectionsOf } from './layout';
 import { Mat, Palette, paletteOf } from './palette';
-
-type P = [number, number];
-type V = [number, number, number];
-interface Edge { a: P; b: P; m: Mat }
-
-/** Sammelt Dreiecke je Material. Spiel-Koordinaten (z oben) → three.js (y oben). */
-class Acc {
-  parts = new Map<Mat, number[]>();
-  tris = 0;
-  tri(m: Mat, a: V, b: V, c: V) {
-    let p = this.parts.get(m);
-    if (!p) this.parts.set(m, (p = []));
-    p.push(a[0], a[2], a[1], b[0], b[2], b[1], c[0], c[2], c[1]);
-    this.tris++;
-  }
-  quad(m: Mat, a: V, b: V, c: V, d: V) { this.tri(m, a, b, c); this.tri(m, a, c, d); }
-  /** Zieht Kanten eines Querschnitts an den Rahmen entlang; `cap` schließt beide Enden mit dem Vieleck. */
-  sweep(edges: Edge[], frames: Frame[], cap?: { poly: P[]; m: Mat }) {
-    for (let i = 0; i + 1 < frames.length; i++) {
-      const f0 = frames[i], f1 = frames[i + 1];
-      for (const e of edges) this.quad(e.m, pointAt(f0, e.a[0], e.a[1]), pointAt(f0, e.b[0], e.b[1]), pointAt(f1, e.b[0], e.b[1]), pointAt(f1, e.a[0], e.a[1]));
-    }
-    if (cap) {
-      const idx = ShapeUtils.triangulateShape(cap.poly.map((p) => new Vector2(p[0], p[1])), []);
-      for (const f of [frames[0], frames[frames.length - 1]])
-        for (const [i, j, k] of idx) this.tri(cap.m, pointAt(f, ...cap.poly[i]), pointAt(f, ...cap.poly[j]), pointAt(f, ...cap.poly[k]));
-    }
-  }
-  /** Balken mit quadratischem Querschnitt zwischen zwei Punkten. */
-  beam(m: Mat, a: V, b: V, w: number) {
-    const dir: V = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-    const len = Math.hypot(...dir) || 1;
-    const up: V = Math.abs(dir[2]) / len > 0.9 ? [1, 0, 0] : [0, 0, 1];
-    const cr = (p: V, q: V): V => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
-    const nm = (p: V): V => { const l = Math.hypot(...p) || 1; return [(p[0] / l) * w / 2, (p[1] / l) * w / 2, (p[2] / l) * w / 2]; };
-    const s = nm(cr(dir, up)), t = nm(cr(dir, s));
-    const c = (o: V, i: number): V => { const u = i === 0 || i === 3 ? -1 : 1, v = i < 2 ? -1 : 1; return [o[0] + s[0] * u + t[0] * v, o[1] + s[1] * u + t[1] * v, o[2] + s[2] * u + t[2] * v]; };
-    for (let i = 0; i < 4; i++) this.quad(m, c(a, i), c(a, (i + 1) % 4), c(b, (i + 1) % 4), c(b, i));
-    this.quad(m, c(a, 0), c(a, 1), c(a, 2), c(a, 3));
-    this.quad(m, c(b, 0), c(b, 1), c(b, 2), c(b, 3));
-  }
-  group(mats: Record<Mat, MeshStandardMaterial>): Group {
-    const g = new Group();
-    for (const [m, pos] of this.parts) {
-      const geo = new BufferGeometry();
-      geo.setAttribute('position', new Float32BufferAttribute(pos, 3));
-      const mesh = new Mesh(geo, mats[m]);
-      mesh.castShadow = m !== 'glass';
-      mesh.receiveShadow = true;
-      g.add(mesh);
-    }
-    return g;
-  }
-}
 
 const SEAT_MAT: Record<string, Mat | null> = { steh: null, bank: 'bench', schale: 'seat', komfort: 'seatComfort', business: 'seatBusiness' };
 
@@ -98,7 +46,12 @@ function tierSolid(t: TierProfile, first: boolean): { edges: Edge[]; poly: P[] }
 }
 
 function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile) {
-  if (!prof.tiers.length) return;
+  if (!prof.tiers.length) {
+    // Kein Rang (offene Ecke, fehlende Tribüne): flacher Bauplatz – so bleibt der Block anklickbar
+    const pad: P[] = [[0.6, 0], [0.6, 0.12], [9, 0.12], [9, 0]];
+    acc.sweep([{ a: pad[0], b: pad[1], m: 'pad' }, { a: pad[1], b: pad[2], m: 'pad' }, { a: pad[2], b: pad[3], m: 'pad' }], framesOf(dim, b.id, 0.02, 0.98));
+    return;
+  }
   const all = framesOf(dim, b.id);
   prof.tiers.forEach((t, i) => {
     const s = tierSolid(t, i === 0);
@@ -160,13 +113,19 @@ function buildGoals(acc: Acc) {
   }
 }
 
-export interface StadiumInput { blocks: StadiumBlock[]; track?: boolean; primary?: string }
+export interface StadiumInput { blocks: StadiumBlock[]; track?: boolean; primary?: string; venues?: VenueInput[] }
 export interface StadiumModel {
   /** Alles zusammen; Kinder mit `userData.blockId` sind die Blöcke. */
   group: Group;
   dim: Dim;
-  /** Größter Abstand vom Mittelpunkt (für die Kamera) und größte Höhe. */
+  /** Bezugsradius der Kamera (fest je Feldgröße), größte Höhe und größte Tiefe der Tribünen. */
   radius: number; height: number; depth: number;
+  /** Abstand des Vorplatzrands von der Vorderkante. */
+  plaza: number;
+  /** Punkte für Beschriftungen (Spiel-Koordinaten, z oben): Blöcke und Plätze im Umfeld. */
+  anchors: Record<string, V>;
+  /** Grundmaterialien (für die Hervorhebungen in viewer.ts). */
+  mats: Record<Mat, MeshStandardMaterial>;
   triangles: number;
   dispose: () => void;
 }
@@ -184,6 +143,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   const group = new Group();
   let depth = 0, height = 0, triangles = 0;
   const band = new Map<BlockSide, boolean>();
+  const anchors: Record<string, V> = {};
   for (const b of input.blocks) {
     const side = BLOCK_SIDE[b.id];
     // Logenband gilt je Tribüne; Ecken richten sich nach den eigenen Logen
@@ -194,6 +154,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     const g = acc.group(mats);
     g.userData.blockId = b.id;
     group.add(g);
+    anchors[b.id] = pointAt(frameOf(dim, b.id, 0.5), Math.max(4, prof.depth * 0.5), prof.height + (b.roof !== 'none' ? 9 : 3));
     depth = Math.max(depth, prof.depth); height = Math.max(height, prof.height + (b.roof !== 'none' ? 12 : 0));
     triangles += acc.tris;
   }
@@ -201,9 +162,15 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   buildGoals(extra);
   group.add(extra.group(mats));
   triangles += extra.tris;
+  const plaza = MAX_DEPTH + 42;
+  const env = buildVenues(dim, MAX_DEPTH, input.venues ?? [], mats);
+  for (const g of env.groups) group.add(g);
+  Object.assign(anchors, env.anchors);
+  triangles += env.triangles;
   return {
-    group, dim, height, depth, triangles,
-    radius: Math.hypot(dim.fx + depth, dim.fy + depth),
+    group, dim, height, depth, triangles, plaza, anchors, mats,
+    // fester Bezug für die Kamera: Feld plus mittlere Tribünen – unabhängig vom Ausbau
+    radius: Math.hypot(dim.fx + 45, dim.fy + 45),
     dispose: () => {
       group.traverse((o) => { if ((o as Mesh).isMesh) (o as Mesh).geometry.dispose(); });
       for (const m of Object.values(mats)) m.dispose();

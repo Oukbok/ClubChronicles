@@ -59,8 +59,16 @@ for (const track of [false, true]) {
     console.log(`${n}: ${m.triangles.toLocaleString('de-DE')} Dreiecke, Höhe ${b.hi.toFixed(1)} m, Radius ${m.radius.toFixed(0)} m`);
   }
   ok(small.group.children.filter((c) => c.userData.blockId).length === 14, 'Nicht jeder Block hat seine Gruppe');
-  ok(small.group.children.filter((c) => c.userData.blockId && c.children.length).length === 3, 'Blöcke ohne Rang sollen leer bleiben');
-  ok(bounds(mid).hi < bounds(big).hi && mid.radius < big.radius, 'Großes Stadion ist nicht größer als das mittlere');
+  // Blöcke ohne Rang sind nur ein flacher Bauplatz (anklickbar), ohne Schatten
+  const empty = small.group.children.filter((c) => c.userData.blockId && c.children.every((m) => m.userData.mat === 'pad'));
+  ok(empty.length === 11 && empty.every((c) => c.children.length === 1), 'Blöcke ohne Rang sollen nur ein Bauplatz sein');
+  const withVenues = buildStadium({ blocks: all([26]), venues: [{ key: 'catering', level: 2, max: 5 }, { key: 'museum', level: 0, max: 2 }] });
+  ok(withVenues.group.children.filter((c) => c.userData.venueKey).length === 2 && !!withVenues.anchors['venue:catering'] && !!withVenues.anchors.main_m, 'Plätze im Umfeld oder Beschriftungspunkte fehlen');
+  // Nichts verschiebt sich beim Ausbau: Plätze und Kamera hängen nicht an der Tribünentiefe
+  const grown = buildStadium({ blocks: all([36, 36]), venues: [{ key: 'catering', level: 2, max: 5 }] });
+  ok(grown.anchors['venue:catering'].join() === withVenues.anchors['venue:catering'].join() && grown.radius === withVenues.radius && grown.plaza === withVenues.plaza, 'Umfeld verschiebt sich beim Ausbau');
+  withVenues.dispose(); grown.dispose();
+  ok(bounds(mid).hi < bounds(big).hi && mid.depth < big.depth, 'Großes Stadion ist nicht größer als das mittlere');
   ok(bounds(big).hi < 80, 'Größtes Stadion ist unglaubwürdig hoch');
   ok(big.triangles < 600_000, `Größtes Stadion hat zu viele Dreiecke (${big.triangles})`);
   const roofed = buildStadium({ blocks: all([26], { roof: 'partial' }) });

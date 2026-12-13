@@ -35,6 +35,16 @@ for (const name of ['small', 'bowl', 'boxes', 'arena', 'track']) {
     console.log(`${name}_${tag}.png  ${Date.now() - t0} ms`);
   }
 }
+// Anklicken: Jeder Block und jeder Platz hat einen sichtbaren Punkt, an dem er getroffen wird (auch leere Bauplätze)
+if (!only) {
+  await page.evaluate(() => window.show('boxes', 0.5, 0.75, 2.6));
+  for (const t of [{ block: 'main_m' }, { block: 'opp_s' }, { block: 'north_e' }, { block: 'curve_se' }, { venue: 'parking' }, { venue: 'catering' }, { venue: 'museum' }]) {
+    const p = await page.evaluate((x) => window.screenOf(x), t);
+    if (!p) { errors.push(`Nicht anklickbar: ${JSON.stringify(t)}`); continue; }
+    const hit = await page.evaluate(([x, y]) => window.pick(x, y), [p.x, p.y]);
+    if (JSON.stringify(hit) !== JSON.stringify(t)) errors.push(`Klick auf ${JSON.stringify(t)} trifft ${JSON.stringify(hit)}`);
+  }
+}
 if (!only) {
   const len = await page.evaluate(() => window.still('boxes')).catch((e) => { errors.push(`Standbild: ${e.message}`); return 0; });
   if (len < 20000) errors.push(`Standbild zu klein (${len} Zeichen)`);
