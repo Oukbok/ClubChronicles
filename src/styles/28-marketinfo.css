@@ -143,3 +143,6 @@
 /* Kästchen-Skala in den Kacheln: Farbe der Kachel (Aggressivität umgekehrt gefärbt) */
 .mib-tile .chs, .mib-tile .chs[data-tone] { --chs-c: var(--mi-c); }
 .mib-tile .chs i { width: 10px; height: 10px; }
+/* Charakter-Kacheln immer gleich hoch (Beschriftung und Wort je Platz für 2 Zeilen): beim Durchklicken der
+   Spieler rutscht „Das weiß dein Scout“ nicht mehr (Wunsch Pascal 12/2026, keine Sprünge nach Klick). */
+.mib-tile-l, .mib-tile-w { min-height: calc(2 * 1.15em); display: flex; align-items: center; justify-content: center; }

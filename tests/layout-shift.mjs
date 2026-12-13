@@ -38,8 +38,15 @@ export function snapLayout(rootSel) {
     list.push({ e, sp, ...pos(e, sp) });
   }
   // Tabellen/Listen mit ihrer Zeilenzahl: Filter, Suche oder Verschieben ändert die Zeilen – das ist kein Sprung.
+  // Auch Umsortieren (Heim/Auswärts/Form, Torschützen/Vorlagen) ist kein Sprung: Reihenfolge der Kinder merken.
   const rows = new Map();
-  for (const t of root.querySelectorAll('tbody, ul, ol')) rows.set(t, t.children.length);
+  for (const t of root.querySelectorAll('tbody, ul, ol')) rows.set(t, [...t.children]);
+  for (const t of root.querySelectorAll('div, section')) {
+    const k = t.children;
+    if (k.length < 3 || k.length > 400) continue;
+    const c0 = k[0].className;
+    if (typeof c0 === 'string' && c0 && [...k].every((x) => x.className === c0 || (typeof x.className === 'string' && x.className.split(' ')[0] === c0.split(' ')[0]))) rows.set(t, [...k]);
+  }
   function pos(e, sp) {
     const r = e.getBoundingClientRect();
     if (!sp) return { x: r.left, y: r.top, w: r.width, h: r.height };
@@ -71,7 +78,7 @@ export function diffLayout(tol = 1.5) {
   };
   const grown = []; const moved = [];
   const changed = new Set();
-  const relisted = [...snap.rows].filter(([t, n]) => t.isConnected && t.children.length !== n).map(([t]) => t.closest('table') || t);
+  const relisted = [...snap.rows].filter(([t, was]) => t.isConnected && (t.children.length !== was.length || was.some((c, i) => t.children[i] !== c))).map(([t]) => t.closest('table') || t);
   const inRelisted = (e) => relisted.some((t) => t === e || t.contains(e));
   for (const it of snap.list) {
     if (inRelisted(it.e)) continue;
