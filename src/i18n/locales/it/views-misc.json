@@ -166,5 +166,9 @@
  "+{0} für dich": "+{0} per te",
  "{0} für dich": "{0} per te",
  "gleich stark": "equilibrio",
- "Vorlage": "assist"
+ "Vorlage": "assist",
+ "dabei": "in corsa",
+ "ausgeschieden": "eliminato",
+ "immer": "sempre",
+ "Lehrgang läuft · {0} % bis Stufe {1}": "Corso in corso · {0} % al livello {1}"
 }
