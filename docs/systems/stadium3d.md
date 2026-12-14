@@ -112,6 +112,11 @@ Wunsch Pascal: Neubau und Umbau Schritt für Schritt, nicht mehr „fummelig“ 
   zwölf Stufen (`LADDER`, `setStandStep`), Plätze unten/oben, Platzangebot, Dach, VIP (`none|mid|all`), Logen
   (Mittelblock zuerst), Stil; Ecken gemeinsam (`setCorners`). Jede Bedienung ergibt ein Stadion nach den Bauregeln
   (Test in `tests/stadium-test.ts`, Abschnitt „Planer je Tribüne“).
+- Bedienung „Wert-Kacheln“ (Wahl Pascal 14.12.2026, Mockup 04, ersetzt die kleinen Pillen): `views/club/stadium/PlanTiles.tsx`,
+  CSS `28-plan-tiles.css`. Je Wahl eine Kachel `CycleTile` (Wert groß, Pfeile ‹ › als `.b3.b3-xl`, kein Umlauf, Punkte
+  in Lila, Kurztext), Stil als große Kachel mit Linienzeichnung (`StyleTile`, `StyleArt`), Logen als Zahlenfeld zum
+  Eintippen mit Minus/Plus und „Max.“ (`NumberField`). Gilt in Tribünen, Ecken und der Neubau-Vorgabe. Feste Höhen,
+  nichts verschiebt sich. Tests wählen über `pickTile(scope, label, wert)` aus `tests/stadium3d-click.mjs`.
 - Umbau: Entwurf = `putInPlan(blocks, {}, design)`, gebaut über `startStadiumBuild`. Neubau: Vorgabe aus
   `rebuildBlocks` (Platzarten, Dach, VIP, Stil) + `templateBlocks` (rundes Stadion nahe der Wunschzahl), danach frei
   je Tribüne; gebaut über `startRebuild(g, spec, financing, years, custom)`, Rechnung `summarizeNew` in `planModel.ts`.

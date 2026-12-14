@@ -26,6 +26,7 @@ import { PlanBudgetFix } from './PlanBudgetFix';
 import { PlanExtras } from './PlanExtras';
 import { PlanFans } from './PlanFans';
 import { PlannerStands } from './PlannerStands';
+import { CycleTile, StyleTile } from './PlanTiles';
 import { PlanFin, summarize, summarizeNew } from './planModel';
 import type { PlannerState } from './usePlanner';
 import { VenueStill } from './VenueStill';
@@ -121,16 +122,13 @@ export function Planner({ g, blocks, p, onClose, onBuilt, onChange }: {
               </div>
               <small className="pln-hint">Der Entwurf trifft die Zahl so genau, wie es die festen Tribünengrößen erlauben.</small>
             </div>
-            <div className="pln-field"><span className="pln-label">Stehplätze hinter den Toren</span>
-              <div className="bc-chips">{([[0, 'Keine'], [1, 'Eine Seite'], [2, 'Beide Seiten']] as [0 | 1 | 2, string][]).map(([v, n]) => <button key={v} className={p.spec.standing === v ? 'on' : ''} onClick={() => p.setSpec({ standing: v })}>{n}</button>)}</div>
+            <div className="pt-tiles">
+              <CycleTile<0 | 1 | 2> label="Stehplätze hinter den Toren" value={p.spec.standing} options={[0, 1, 2]} name={(v) => ['Keine', 'Eine Seite', 'Beide Seiten'][v]}
+                sub={(v) => (v === 0 ? 'nur Sitzplätze' : v === 1 ? 'eine Fankurve' : 'Stehplätze auf beiden Seiten')} onPick={(v) => p.setSpec({ standing: v })} />
+              <CycleTile<'partial' | 'full'> label="Dach" value={p.spec.roof} options={['partial', 'full']} name={(v) => (v === 'full' ? 'Volles Dach' : 'Teildach')}
+                sub={(v) => (v === 'full' ? 'alle Plätze trocken' : 'vordere Reihen im Regen')} onPick={(v) => p.setSpec({ roof: v })} />
             </div>
-            <div className="pln-field"><span className="pln-label">Dach</span>
-              <div className="bc-chips">{([['partial', 'Teildach'], ['full', 'Volles Dach']] as ['partial' | 'full', string][]).map(([v, n]) => <button key={v} className={p.spec.roof === v ? 'on' : ''} onClick={() => p.setSpec({ roof: v })}>{n}</button>)}</div>
-            </div>
-            <div className="pln-field"><span className="pln-label">Stil</span>
-              <div className="bc-chips">{STYLE_LINES.map((l) => <button key={l.id} className={line === l.id ? 'on' : ''} onClick={() => p.setSpec({ style: l.id })}>{l.name}</button>)}</div>
-              <small className="pln-hint">{STYLE_TEXT[line][epochOf(year)]}</small>
-            </div>
+            <StyleTile lines={STYLE_LINES.map((l) => l.id)} value={line} name={(v) => STYLE_LINES.find((l) => l.id === v)!.name} sub={STYLE_TEXT[line][epochOf(year)]} onPick={(v) => p.setSpec({ style: v })} />
             <div className="bc-note">Im nächsten Schritt passt du jede Tribüne einzeln an: Größe, Plätze, Dach, VIP-Bereich und Logen. Eine neue Vorgabe hier setzt diese Anpassungen zurück.</div>
           </section>}
           {!isNew && <div className="bc-note">So geht es weiter: erst die Tribünen, dann Anzeigetafel, Banden und Fankurve, dann der Bauablauf. Bezahlt und gebaut wird erst im letzten Schritt.</div>}
