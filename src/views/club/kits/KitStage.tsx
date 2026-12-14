@@ -68,9 +68,9 @@ export function KitStage({ build: b, print }: { build: KitBuild; print: KitPrint
         <>
         <div className="kb-pair">
           <figure className="kb-side">
-            <KitOutfit b={b} size={size}>
-            <div className="kb-shirt" style={{ width: size, height: size }}>
-              <KitImage kit={b.kit} crest={print.crest} size={size} />
+            <KitOutfit b={b} size={size}>{(ss) => (
+            <div className="kb-shirt" style={{ width: ss, height: ss }}>
+              <KitImage kit={b.kit} crest={print.crest} size={ss} />
               <svg className="kb-over" viewBox="0 0 200 200" aria-hidden>
                 {mark && <image href={mark} x={mx - 4.5} y={my - 4.5} width={9} height={9} />}
                 {print.sponsor && (
@@ -80,13 +80,13 @@ export function KitStage({ build: b, print }: { build: KitBuild; print: KitPrint
                 )}
               </svg>
             </div>
-            </KitOutfit>
+            )}</KitOutfit>
             <figcaption>Vorn</figcaption>
           </figure>
           <figure className="kb-side">
-            <KitOutfit b={b} size={size}>
-            <div className="kb-shirt" style={{ width: size, height: size }}>
-              <KitImage kit={back} crest={null} size={size} />
+            <KitOutfit b={b} size={size}>{(ss) => (
+            <div className="kb-shirt" style={{ width: ss, height: ss }}>
+              <KitImage kit={back} crest={null} size={ss} />
               <svg className="kb-over" viewBox="0 0 200 200" aria-hidden>
                 {showName && (
                   <text x={cx} y={62} textAnchor="middle" fill={b.ink}
@@ -99,7 +99,7 @@ export function KitStage({ build: b, print }: { build: KitBuild; print: KitPrint
                 </text>
               </svg>
             </div>
-            </KitOutfit>
+            )}</KitOutfit>
             <figcaption>Hinten</figcaption>
           </figure>
         </div>
