@@ -112,11 +112,15 @@ ok(spendPoint(g, 'taktik') && s2.lv.taktik === 5, 'Alter Bronze-Punkt mit Bereic
 s2.bank = [{ rank: 'bronze', area: 'business', src: 't', date: g.calendar.currentDate }];
 ensureMgrSkills(g);
 ok(s2.bank.every((p) => !p.area), 'Bereichsbindung alter Stände entfernt');
-s2.bank = [{ rank: 'platinum', src: 'ec1', date: g.calendar.currentDate }];
+// Stufe 10 = zwei Goldpunkte (Platin entfällt, Wahl Pascal 14.12.2026).
+s2.bank = [{ rank: 'gold', src: 'ec1', date: g.calendar.currentDate }, { rank: 'silver', src: 'x', date: g.calendar.currentDate }, { rank: 'xp', src: 'xp', date: g.calendar.currentDate }];
 s2.lv.angriff = 9;
-ok(!spendPoint(g, 'angriff') && s2.lv.angriff === 9, 'Stufe 10 kostet zwei Punkte (ein Platin allein reicht nicht)');
-s2.bank.push({ rank: 'xp', src: 'xp', date: g.calendar.currentDate });
-ok(spendPoint(g, 'angriff') && s2.lv.angriff === 10 && s2.bank.length === 0, 'Platin + Erfahrungspunkt heben auf Stufe 10');
+ok(!spendPoint(g, 'angriff') && s2.lv.angriff === 9, 'Stufe 10: Gold + Silber/Erfahrung reicht nicht');
+s2.bank.push({ rank: 'gold', src: 'meister1', date: g.calendar.currentDate });
+ok(spendPoint(g, 'angriff') && s2.lv.angriff === 10 && s2.bank.length === 2 && !s2.bank.some((p) => p.rank === 'gold'), 'Zwei Goldpunkte heben auf Stufe 10');
+s2.bank = [{ rank: 'platinum', src: 'ec1', date: g.calendar.currentDate }];
+migrateManagerSkills(g);
+ok(s2.bank[0].rank === 'gold', 'Alter Platinpunkt wird beim Laden Gold');
 // Kosten je Stufe (Wunsch Pascal 13.12.2026): bis 6 ein Punkt, ab 7 zwei; ein Schlüsselpunkt mit Rang, der Rest beliebig.
 ok([2, 3, 4, 5, 6, 7, 8, 9, 10].map(levelCost).join('') === '111112222', 'Kosten 1 bis Stufe 6, ab Stufe 7 zwei');
 s2.lv.abwehr = 6;
@@ -160,8 +164,9 @@ ok((s2.news ?? []).filter((x) => x.src === 'xp').length <= 1, 'Erfahrung im Fens
 // --- Maximalstufe erreichbar (Wunsch Pascal 12.12.2026) ----------------------------------------------
 // Ausnahmekarriere: alle Meilensteine + 20 Erfahrungspunkte + Startpunkte Normal mit Legende (20 + 20): alles auf 10 (104 Punkte nötig).
 const cnt = (r: string) => MILESTONES.filter((m) => m.rank === r).length;
-console.log(`     Meilensteine: ${MILESTONES.length} (Platin ${cnt('platinum')}, Gold ${cnt('gold')}, Silber ${cnt('silver')}, Bronze ${cnt('bronze')})`);
-ok(cnt('platinum') >= MGR_SKILLS.length, `Genug Platin für alle Fähigkeiten auf 10 (${cnt('platinum')})`);
+console.log(`     Meilensteine: ${MILESTONES.length} (Gold ${cnt('gold')}, Silber ${cnt('silver')}, Bronze ${cnt('bronze')})`);
+ok(cnt('platinum') === 0, 'Keine Platin-Meilensteine mehr');
+ok(cnt('gold') >= MGR_SKILLS.length * 2, `Genug Gold für alle Fähigkeiten auf 10 (${cnt('gold')})`);
 const d0 = g.calendar.currentDate;
 s2.lv = Object.fromEntries(MGR_SKILLS.map((k) => [k, MGR_BASE])) as any;
 s2.bank = [

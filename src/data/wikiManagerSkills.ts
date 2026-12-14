@@ -7,7 +7,7 @@ export const MANAGER_SKILLS_WIKI: WikiArticle = {
   id: 'manager-skills',
   category: 'core',
   title: 'Deine Fähigkeiten als Manager',
-  keywords: ['fähigkeiten', 'fähigkeitspunkte', 'punkte', 'level', 'erfahrung', 'xp', 'meilenstein', 'meilensteine', 'erfolge', 'bronze', 'silber', 'gold', 'platin', 'angriffstraining', 'abwehrtraining', 'athletik', 'taktik', 'menschenführung', 'jugendarbeit', 'verhandlung', 'marketing', 'startpunkte', 'stufe 10', 'fenster', 'einsetzen', 'einsatz', 'übrige punkte', 'sponsorenabend'],
+  keywords: ['fähigkeiten', 'fähigkeitspunkte', 'punkte', 'level', 'erfahrung', 'xp', 'meilenstein', 'meilensteine', 'erfolge', 'bronze', 'silber', 'gold', 'angriffstraining', 'abwehrtraining', 'athletik', 'taktik', 'menschenführung', 'jugendarbeit', 'verhandlung', 'marketing', 'startpunkte', 'stufe 10', 'fenster', 'einsetzen', 'einsatz', 'übrige punkte', 'sponsorenabend'],
   body: `## Acht Fähigkeiten, Stufe 1 bis 10
 Unter **Privat › Fähigkeiten** siehst du, was du als Manager kannst. Jede Fähigkeit hat zehn Kästchen, von dunkelrot (Stufe 1) bis dunkelgrün (Stufe 10). **Stufe 4 ist neutral.** Darunter schadet eine Fähigkeit etwas, darüber hilft sie, und jede höhere Stufe bringt mehr als die davor.
 
@@ -40,12 +40,12 @@ Zum Start verteilst du frei bis Stufe 10. Was du nicht verteilst, bleibt auf dem
 
 ## Neue Punkte
 - **Erfahrung:** Jeder Sieg bringt Erfahrung, je nach Wettbewerb. 1. Liga 10, 2. Liga 6, darunter 3; Landespokal 6 bis 25 (Finale); Europapokal 15 bis 40 (Pokal der Landesmeister). Ein Remis bringt ein Drittel, ein Sieg gegen einen klar stärkeren Gegner das Doppelte. Ist der Balken voll, gibt es einen **freien Punkt bis Stufe 6**, den du selbst setzt. Jeder weitere Balken ist deutlich länger.
-- **Meilensteine:** Wie Erfolge. Jeder gibt einmal einen Punkt mit Rang: **Bronze** bis Stufe 6, **Silber** bis 7, **Gold** bis 9, **Platin** bis 10. Jeden Punkt setzt du frei auf eine Fähigkeit deiner Wahl. **Im Spiel gibt es Stufe 10 nur mit Platin**, also nur für große internationale Titel. Titel bringen zusätzlich Erfahrung. Im Spiel erscheinen die Punkte als **Münzen** (Bronze, Silber, Gold, Platin); ein voller Erfahrungsbalken gibt einen Bronzepunkt. An jeder Fähigkeit steht, welche Münzen die nächste Stufe kostet; eine gestrichelte Münze heißt „irgendein Punkt“. Beispiel: Stufe 8 kostet eine Gold-Münze (oder Platin) und eine beliebige.
+- **Meilensteine:** Wie Erfolge. Jeder gibt einmal einen Punkt mit Rang: **Bronze** bis Stufe 6, **Silber** bis 7, **Gold** bis 10. Jeden Punkt setzt du frei auf eine Fähigkeit deiner Wahl. **Stufe 10 kostet zwei Goldpunkte**, Gold gibt es für große Erfolge und internationale Titel. Titel bringen zusätzlich Erfahrung. Im Spiel erscheinen die Punkte als **Münzen** (Bronze, Silber, Gold); ein voller Erfahrungsbalken gibt einen Bronzepunkt. An jeder Fähigkeit steht, welche Münzen die nächste Stufe kostet; eine gestrichelte Münze heißt „irgendein Punkt“. Beispiel: Stufe 8 kostet eine Goldmünze und eine beliebige.
 
 Vergebene Punkte bleiben, umverteilen geht nicht.
 
 ## Höhere Stufen kosten mehr
-Bis Stufe 6 kostet jede Stufe einen Punkt, **ab Stufe 7 zwei Punkte**. Einer der beiden muss so weit reichen (zum Beispiel Gold für Stufe 9), der andere darf jeden Rang haben, auch Bronze. Von Stufe 1 auf 10 braucht eine Fähigkeit 13 Punkte.
+Bis Stufe 6 kostet jede Stufe einen Punkt, **ab Stufe 7 zwei Punkte**. Einer der beiden muss so weit reichen (zum Beispiel Gold für Stufe 9), der andere darf jeden Rang haben, auch Bronze. Nur für **Stufe 10 müssen beide Gold sein**. Von Stufe 1 auf 10 braucht eine Fähigkeit 13 Punkte.
 
 ## Punkte einsetzen
 Punkte, die du nicht in eine Fähigkeit steckst, kannst du für einen einmaligen kleinen Vorteil einsetzen. Jede Aktion hat **zwei Münzfelder**: Ziehe zwei Münzen aus dem Konto **Verfügbare Punkte** hinein (oder klicke erst die Münze, dann das Feld) und drücke **Einsetzen**. Eine gelegte Münze geht per Klick zurück. Jede Aktion geht einmal je Saison.
@@ -65,7 +65,7 @@ Du findest die Einsätze unter Privat › Fähigkeiten und im Fenster **Neuer F�
 Sobald du einen neuen Punkt bekommst, öffnet sich das Fenster **Neuer Fähigkeitspunkt**. Links steht, wofür du ihn bekommen hast (Meilenstein mit Rang oder Erfahrung aus Spielen) und wo er gilt. Rechts verteilst du ihn gleich. Was du nicht setzt, wartet unter Privat › Fähigkeiten.
 
 ## Alles auf Stufe 10?
-Für alle acht Fähigkeiten auf 10 brauchst du 104 Punkte, darunter acht Platinpunkte. Das schafft nur eine Ausnahmekarriere über Jahrzehnte: mehrere Europapokalsiege, Meisterserien, ein interkontinentaler Vereinstitel und viele Jahre beim Verein. Einige der dafür nötigen Meilensteine sind verborgen, bis du sie erreichst. Die meisten Laufbahnen enden mit Fähigkeiten zwischen 7 und 9.
+Für alle acht Fähigkeiten auf 10 brauchst du 104 Punkte, darunter 32 Goldpunkte. Das schafft nur eine Ausnahmekarriere über Jahrzehnte: mehrere Europapokalsiege, Meisterserien, ein interkontinentaler Vereinstitel und viele Jahre beim Verein. Einige der dafür nötigen Meilensteine sind verborgen, bis du sie erreichst. Die meisten Laufbahnen enden mit Fähigkeiten zwischen 7 und 9.
 
 ## Wer die Arbeit macht, zählt
 Gibst du Vertragsverlängerungen an deinen Stab ab (**Aufgaben an Mitarbeiter übertragen**), verhandelt er mit seinem eigenen Können, deine Verhandlung wirkt dann nicht.

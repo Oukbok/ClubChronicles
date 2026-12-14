@@ -11,7 +11,7 @@
 import { humanData, humanDataPeek, HUMAN_ID } from '../humanData';
 import type { Game } from '../state';
 import {
-  AREA_OF, bgPointsOf, levelCost, MGR_BASE, MGR_MAX, MGR_SKILLS, RANK_CAP, START_POINTS,
+  AREA_OF, bgPointsOf, FULL_KEY_LEVEL, levelCost, MGR_BASE, MGR_MAX, MGR_SKILLS, RANK_CAP, START_POINTS,
   type MgrArea, type MgrSkill, type PointRank,
 } from './skills';
 import { personOf } from '../person';
@@ -181,7 +181,9 @@ export function planRaise(bank: readonly MgrPoint[], level: number): number[] | 
   const order = bank.map((p, i) => i).sort((a, b) => rankIx(bank[a]) - rankIx(bank[b]));
   const key = order.find((i) => pointFits(bank[i], 'angriff', level));
   if (key == null) return null;
-  const rest = order.filter((i) => i !== key).slice(0, levelCost(to) - 1);
+  // Stufe 10: auch die übrigen Punkte müssen reichen (zwei Goldpunkte, Wahl Pascal 14.12.2026).
+  const restPool = order.filter((i) => i !== key && (to < FULL_KEY_LEVEL || pointFits(bank[i], 'angriff', level)));
+  const rest = restPool.slice(0, levelCost(to) - 1);
   if (rest.length < levelCost(to) - 1) return null;
   return [key, ...rest];
 }

@@ -23,7 +23,7 @@ export const MGR_USES: MgrUse[] = ['team', 'board', 'fans', 'sponsor'];
 export const USE_COST = 2;
 /** Wirkung je Einsatz mit zwei Silbermünzen (klein, Wunsch Pascal). */
 export const USE_FX = { team: 5, board: 5, fans: 4 } as const;
-/** Stärke einer Münze: Bronze 1, Silber 2, Gold 3 (Erfahrung/Start = Bronze; Platin zählt wie Gold). */
+/** Stärke einer Münze: Bronze 1, Silber 2, Gold 3 (Erfahrung/Start = Bronze; alte Platinpunkte zählen wie Gold). */
 export const COIN_POWER: Record<PointRank, number> = { start: 1, xp: 1, bronze: 1, silver: 2, gold: 3, platinum: 3 };
 /** Faktor der Kombination: Summe der Stärken / 4 (2 × Bronze 0,5 … 2 × Silber 1 … 2 × Gold 1,5); ohne Münzen 0. */
 export function useFactor(coins: PointRank[]): number {
@@ -74,10 +74,10 @@ function takeLowest(st: MgrSkillState, n: number): MgrPoint[] {
 }
 
 /** Bronze, Erfahrung und Startpunkte zählen als eine Münzsorte (Bronze). */
-export const coinOf = (r: PointRank): 'bronze' | 'silver' | 'gold' | 'platinum' => (r === 'start' || r === 'xp' ? 'bronze' : r);
+export const coinOf = (r: PointRank): 'bronze' | 'silver' | 'gold' => (r === 'start' || r === 'xp' ? 'bronze' : r === 'platinum' ? 'gold' : r);
 
 /** Eine Münze dieses Rangs vom Konto nehmen (Bronze: zuerst Start-/Erfahrungspunkte); ohne Rang die niedrigste. */
-function takeCoin(st: MgrSkillState, coin?: 'bronze' | 'silver' | 'gold' | 'platinum'): MgrPoint | undefined {
+function takeCoin(st: MgrSkillState, coin?: 'bronze' | 'silver' | 'gold'): MgrPoint | undefined {
   if (!coin) return takeLowest(st, 1)[0];
   const i = st.bank.map((p, ix) => ix).filter((ix) => coinOf(st.bank[ix].rank) === coin)
     .sort((a, b) => RANK_ORDER.indexOf(st.bank[a].rank) - RANK_ORDER.indexOf(st.bank[b].rank))[0];
@@ -85,7 +85,7 @@ function takeCoin(st: MgrSkillState, coin?: 'bronze' | 'silver' | 'gold' | 'plat
 }
 
 /** Einsatz ausführen mit zwei Münzen (true = ausgeführt). Ohne Angabe die zwei niedrigsten vom Konto. */
-export function spendUse(g: Game, u: MgrUse, coins?: ('bronze' | 'silver' | 'gold' | 'platinum')[]): boolean {
+export function spendUse(g: Game, u: MgrUse, coins?: ('bronze' | 'silver' | 'gold')[]): boolean {
   const st = ensureMgrSkills(g);
   if (useBlock(g, st, u)) return false;
   if (coins && coins.length !== USE_COST) return false;
