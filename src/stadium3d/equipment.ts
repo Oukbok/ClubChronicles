@@ -15,7 +15,8 @@ import { Dim, Frame, PITCH_X, PITCH_Y, Profile, frameOf, pointAt } from './layou
 import type { Mat } from './palette';
 
 export interface EquipmentInput {
-  board?: 'none' | 'hand' | 'elektro' | 'video' | 'led' | 'cube';
+  /** 'ledcube' = LED-Videowände und Würfel zusammen, 'modcube' = moderner breiter Würfel mit Laufband (Wunsch Pascal 14.12.2026). */
+  board?: 'none' | 'hand' | 'elektro' | 'video' | 'led' | 'cube' | 'ledcube' | 'modcube';
   spots?: string[];
   ads?: 'holz' | 'druck' | 'prisma' | 'led';
   /** Flutlicht-Stufe (0 = keines). */
@@ -42,8 +43,8 @@ function board(acc: Acc, kind: string, f: Frame, d: number, z0: number, under = 
 }
 
 /** Videowürfel über dem Mittelkreis mit vier Bildflächen, an Seilen. */
-function cube(acc: Acc, roofZ: number, reach: number) {
-  const z0 = Math.max(16, roofZ - 14), w = 5, h = 5.5;
+function cube(acc: Acc, roofZ: number, reach: number, modern = false) {
+  const z0 = Math.max(16, roofZ - 14), w = modern ? 8.5 : 5, h = modern ? 6 : 5.5;
   const f: Frame = { x: 0, y: 0, nx: 0, ny: 1 };
   acc.box('boardCase', f, -w, w, -w, w, z0, z0 + h);
   // Unterseite schließen (von unten sah man in den offenen Kasten), beide Drehrichtungen
@@ -56,6 +57,13 @@ function cube(acc: Acc, roofZ: number, reach: number) {
     acc.screens.push({ kind: 'led', pts: [p(w - m, z0 + m), p(-w + m, z0 + m), p(-w + m, z0 + h - m), p(w - m, z0 + h - m)] });
   }
   for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) acc.beam('steel', [sx * w, sy * w, z0 + h], [sx * (PITCH_X / 2 - 8), sy * reach, roofZ], 0.12);
+  // moderner Würfel: darunter ein schmales, etwas eingerücktes Laufband rundum
+  if (modern) {
+    const r = w - 1.2, zb = z0 - 1.5;
+    acc.box('boardCase', f, -r, r, -r, r, zb, z0);
+    acc.box('screenLed', f, -r - 0.06, r + 0.06, -r - 0.06, r + 0.06, zb + 0.25, z0 - 0.25);
+    acc.quad('boardCase', [-r, -r, zb], [r, -r, zb], [r, r, zb], [-r, r, zb]); acc.quad('boardCase', [-r, r, zb], [r, r, zb], [r, -r, zb], [-r, -r, zb]);
+  }
 }
 
 /**
@@ -97,18 +105,19 @@ export function buildEquipment(dim: Dim, blocks: StadiumBlock[], profiles: Recor
     north: { ids: ['north_e', 'north_w'], t: 1 }, south: { ids: ['south_e', 'south_w'], t: 1 },
     nw: { ids: ['curve_nw'], t: 0.5 }, ne: { ids: ['curve_ne'], t: 0.5 }, sw: { ids: ['curve_sw'], t: 0.5 }, se: { ids: ['curve_se'], t: 0.5 },
   };
-  if (eq.board && eq.board !== 'none' && eq.board !== 'cube') for (const s of eq.spots ?? []) {
+  const wall = eq.board === 'ledcube' ? 'led' : eq.board;
+  if (wall && wall !== 'none' && wall !== 'cube' && wall !== 'modcube') for (const s of eq.spots ?? []) {
     const sp = SPOT[s];
     if (!sp) continue;
     const p = profiles[sp.ids[0]];
     const f = frameOf(dim, sp.ids[0], sp.t);
     const roofed = sp.ids.some((id) => by[id]?.roof !== 'none' && by[id]?.tiers.length);
     // ohne Tribüne frei auf dem Bauplatz, sonst hinter der letzten Reihe; unter einem Dach an der Rückwand unter dem Dach
-    if (p && p.depth && roofed) board(acc, eq.board, f, p.depth - 0.5, p.height + 1.1, true);
-    else board(acc, eq.board, f, p && p.depth ? p.depth + 0.4 : 6, p && p.depth ? p.height : 0);
+    if (p && p.depth && roofed) board(acc, wall, f, p.depth - 0.5, p.height + 1.1, true);
+    else board(acc, wall, f, p && p.depth ? p.depth + 0.4 : 6, p && p.depth ? p.height : 0);
   }
   const roofTop = Math.max(0, ...blocks.filter((b) => b.roof === 'full').map((b) => profiles[b.id].height + 7));
-  if (eq.board === 'cube' && roofTop > 0) cube(acc, roofTop, PITCH_Y / 2 + 4);
+  if ((eq.board === 'cube' || eq.board === 'ledcube' || eq.board === 'modcube') && roofTop > 0) cube(acc, roofTop, PITCH_Y / 2 + 4, eq.board === 'modcube');
 
   // Flutlicht: unter einem vollen Dach als Lichtband an der Dachkante, sonst Masten in den Ecken
   const lv = eq.floodlight ?? 0;

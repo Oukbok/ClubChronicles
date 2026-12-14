@@ -68,6 +68,20 @@ if (only === 'siebziger' || only?.startsWith('x7')) for (let i = 0; i < 10; i++)
     await page.screenshot({ path: `${outDir}/siebziger_${i}${tag}_${v}.png` });
   }
 }
+// Zehn Vorschläge für die Epoche ab 2003: einheitlich (a) und gewachsen (b)
+if (only === 'nuller' || only?.startsWith('z0')) for (let i = 0; i < 10; i++) for (const [tag, grown] of [['a', false], ['b', true]]) {
+  if (only !== 'nuller' && only !== 'z0' + i) continue;
+  await page.evaluate(([n, g]) => window.showProposal('Z', n, g, 3.95, 0.42, 1.75), [i, grown]).catch((e) => errors.push(`Nuller ${i}${tag}: ${e.message}`));
+  await page.waitForTimeout(600); await page.evaluate(() => window.stillAgain?.());
+  await page.screenshot({ path: `${outDir}/nuller_${i}${tag}_bild.png` });
+}
+// Anzeige zur Wahl (ab 2003): LED-Videowand, Würfel, Videowand plus Würfel, moderner Würfel
+if (only === 'anzeige') for (const b of ['led', 'cube', 'ledcube', 'modcube']) {
+  await page.evaluate((k) => { window.proposalBoard = k; window.showProposal('Z', 1, false, 1.3, 0.16, 0.6); }, b);
+  await page.waitForTimeout(600); await page.evaluate(() => window.stillAgain?.());
+  await page.screenshot({ path: `${outDir}/anzeige_${b}.png` });
+  await page.evaluate(() => { window.proposalBoard = undefined; });
+}
 // Zehn Vorschläge für die Epoche ab 1988: einheitlich (a) und gewachsen (b)
 if (only === 'achtziger' || only?.startsWith('y8')) for (let i = 0; i < 10; i++) for (const [tag, grown] of [['a', false], ['b', true]]) {
   if (only !== 'achtziger' && only !== 'y8' + i) continue;
