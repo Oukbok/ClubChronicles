@@ -1533,6 +1533,8 @@ export interface Club {
   kits?: {
     home: Kit;
     away: Kit;
+    /** Ausweichtrikot (jährliche Trikotvorstellung, game/kitLaunch.ts). Fehlt = erzeugt (`thirdKit`). */
+    third?: Kit;
   };
   /** Ansehen / Reputation (0–100). */
   reputation: number;

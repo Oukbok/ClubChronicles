@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { yearOf } from '../../engine/economy';
 import { Game } from '../../game/state';
 import { DashBox, DashPage, KV } from '../../ui/DashPage';
@@ -10,6 +10,7 @@ import {
   FABRIC_LABEL, FIT_LABEL, KIT_ERAS, NUMBER_LABEL, TRIM_LABEL, kitBuild, keeperKit, nameOnBack, type KitWhich,
 } from '../../data/kitEra';
 import { KitStage } from './kits/KitStage';
+import { THIRD_FROM, thirdKit } from '../../data/kitLaunchDesign';
 
 // =============================================================================
 // VEREIN › TRIKOTS — Trikot-Baukasten je Jahrzehnt (Wunsch Pascal 12/2026)
@@ -18,15 +19,18 @@ import { KitStage } from './kits/KitStage';
 // Daten: data/kitEra.ts, 3D: src/kit3d/.
 // =============================================================================
 const WHICH: { v: KitWhich; label: string }[] = [
-  { v: 'home', label: 'Heim' }, { v: 'away', label: 'Auswärts' }, { v: 'keeper', label: 'Torwart' },
+  { v: 'home', label: 'Heim' }, { v: 'away', label: 'Auswärts' }, { v: 'third', label: 'Ausweich' }, { v: 'keeper', label: 'Torwart' },
 ];
 
 export function KitsView({ g }: { g: Game }) {
   const club = g.clubs[g.managedClubId];
   const now = yearOf(g.calendar.currentDate);
-  const [which, setWhich] = useState<KitWhich>('home');
+  const [pick, setWhich] = useState<KitWhich>('home');
   const [year, setYear] = useState(now);
-  const b = useMemo(() => kitBuild(club, which, year), [club, which, year]);
+  // Ausweichtrikots erst ab 1993 (data/kitLaunchDesign.ts THIRD_FROM)
+  const which: KitWhich = pick === 'third' && year < THIRD_FROM ? 'home' : pick;
+  const options = WHICH.filter((o) => o.v !== 'third' || year >= THIRD_FROM);
+  const b = kitBuild(club, which, year); // ohne Memo: Club.kits ändert sich an Ort und Stelle (game/kitLaunch.ts)
 
   // Aufdruck: Spieler mit der 10 (Torwart: 1), sonst der erste im Kader
   const squad = club.playerIds.map((id) => g.players[id]).filter(Boolean);
@@ -46,12 +50,12 @@ export function KitsView({ g }: { g: Game }) {
   return (
     <DashPage>
       <DashBox title={`Trikots ${year}`} span={2} rows={2} flush className="kb-box"
-        right={<Seg<KitWhich> size="s" value={which} options={WHICH} onChange={setWhich} aria-label="Trikot" />}>
+        right={<Seg<KitWhich> size="s" value={which} options={options} onChange={setWhich} aria-label="Trikot" />}>
         <div className="kb-stage">
           <KitStage build={b} print={print} />
           {year !== now && (
             <div className="kb-stage-bar">
-              <button className="btn btn-s" onClick={() => setYear(now)}>Zurück nach {now}</button>
+              <button className="b3 b3-s" onClick={() => setYear(now)}>Zurück nach {now}</button>
             </div>
           )}
         </div>
@@ -73,7 +77,7 @@ export function KitsView({ g }: { g: Game }) {
         <div className="kb-years">
           {decades.map((y) => (
             <button key={y} className={`kb-year ${y === year ? 'on' : ''}`} onClick={() => setYear(y)} title={`Trikot ${y} ansehen`}>
-              <KitImage kit={which === 'keeper' ? keeperKit(club, y) : defaultKit(club, which, y)} crest={null} size={58} />
+              <KitImage kit={which === 'keeper' ? keeperKit(club, y) : which === 'third' ? (y >= THIRD_FROM ? thirdKit(club, y) : defaultKit(club, 'home', y)) : defaultKit(club, which, y)} crest={null} size={58} />
               <span>{y}</span>
             </button>
           ))}

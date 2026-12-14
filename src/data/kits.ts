@@ -16,8 +16,8 @@ import { datasetKits, kitYear } from './dataset/apply';
 /** Vollständig aufgelöstes Trikot (alle Felder gesetzt) – Eingabe des Renderers. */
 export type KitSpec = Required<Kit>;
 
-const FALLBACK_LIGHT = '#f4f4f2';
-const FALLBACK_DARK = '#1b1e24';
+export const FALLBACK_LIGHT = '#f4f4f2';
+export const FALLBACK_DARK = '#1b1e24';
 
 // ---------------------------------------------------------------------------
 // Farben
@@ -51,14 +51,14 @@ export function normHex(hex: string | undefined, fb = '#808080'): string {
   return /^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c) ? rgbHex(r, g, b) : fb;
 }
 /** Abstand zweier Farben 0–1 (grob, für „sieht gleich aus“). */
-function colorDist(a: string, b: string): number {
+export function colorDist(a: string, b: string): number {
   const x = hexRgb(a), y = hexRgb(b);
   return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) / 441.7;
 }
 /** Ob sich zwei Farben sichtbar unterscheiden. */
-function differ(a: string, b: string): boolean { return colorDist(a, b) > 0.08; }
+export function differ(a: string, b: string): boolean { return colorDist(a, b) > 0.08; }
 /** Kontrastfarbe (hell auf dunkel, dunkel auf hell). */
-function contrastOf(hex: string): string { return luma(hex) > 0.58 ? FALLBACK_DARK : FALLBACK_LIGHT; }
+export function contrastOf(hex: string): string { return luma(hex) > 0.58 ? FALLBACK_DARK : FALLBACK_LIGHT; }
 
 // ---------------------------------------------------------------------------
 // Alte Trikots ↔ Studio
@@ -139,13 +139,13 @@ export function kitEquals(a: Kit, b: Kit): boolean {
 // Automatisch erzeugte Trikots (deterministisch aus ID + Farben + Epoche)
 // ---------------------------------------------------------------------------
 /** Einfacher, stabiler Hash (FNV-1a) → 0…1. */
-function rnd(seed: string): number {
+export function rnd(seed: string): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 0x01000193); }
   h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15;
   return (h >>> 0) / 4294967296;
 }
-function pick<T>(list: [T, number][], r: number): T {
+export function pick<T>(list: [T, number][], r: number): T {
   const sum = list.reduce((s, [, w]) => s + w, 0);
   let x = r * sum;
   for (const [v, w] of list) { if ((x -= w) < 0) return v; }
@@ -153,7 +153,7 @@ function pick<T>(list: [T, number][], r: number): T {
 }
 
 /** Schnitte je Epoche (Gewichte): Polo/Rundhals in den 70ern, V-Ausschnitt ab den 80ern. */
-function cutsFor(year: number): [KitCut, number][] {
+export function cutsFor(year: number): [KitCut, number][] {
   if (year < 1980) return [['polo', 5], ['crew', 5]];
   if (year < 1990) return [['vneck', 4], ['polo', 3], ['crew', 3]];
   if (year < 2000) return [['polo', 4], ['vneck', 3], ['crew', 3]];
@@ -162,11 +162,11 @@ function cutsFor(year: number): [KitCut, number][] {
 }
 
 /** Klassische Muster, die ein Verein über Jahrzehnte trägt (Identität). */
-const CLASSIC: [KitStyle, number][] = [
+export const CLASSIC: [KitStyle, number][] = [
   ['einfarbig', 46], ['streifen', 16], ['ringel', 8], ['mittelstreifen', 6], ['brustring', 6], ['schaerpe', 5], ['zweigeteilt', 4],
 ];
 /** Zeitgeist-Muster je Epoche (nur Muster, deren `from` erreicht ist). */
-function eraStylesFor(year: number): [KitStyle, number][] {
+export function eraStylesFor(year: number): [KitStyle, number][] {
   const w: Partial<Record<KitStyle, number>> = year < 1980
     ? { einfarbig: 4, brustring: 2, mittelstreifen: 1, ringel: 1, brustband: 2, doppelstreifen: 1, schulterjoch: 1, quergeteilt: 1 }
     : year < 1990
@@ -238,9 +238,9 @@ function paramsFor(style: KitStyle, r: (s: string) => number): Partial<Kit> {
 }
 
 /** Ton-in-Ton-Muster brauchen eine nahe Zweitfarbe statt eines Kontrasts. */
-const TONAL: KitStyle[] = ['tannen', 'verlaufsstreifen', 'farbverlauf', 'waben', 'fischgrat', 'marmor'];
+export const TONAL: KitStyle[] = ['tannen', 'verlaufsstreifen', 'farbverlauf', 'waben', 'fischgrat', 'marmor'];
 
-function buildKit(base: string, second: string, style: KitStyle, cut: KitCut, r: (s: string) => number): Kit {
+export function buildKit(base: string, second: string, style: KitStyle, cut: KitCut, r: (s: string) => number): Kit {
   let sec = second;
   if (style === 'tannen' || style === 'waben' || style === 'fischgrat' || style === 'marmor') sec = mixHex(base, luma(base) > 0.5 ? '#000000' : '#ffffff', 0.1);
   else if (style === 'verlaufsstreifen') sec = mixHex(base, '#000000', 0.12);

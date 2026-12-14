@@ -19,6 +19,7 @@ const server = createServer(async (req, res) => {
 }).listen(0);
 const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'], args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: vw, height: vh } });
+if (process.env.KITLAUNCH) await page.addInitScript(() => { window.__FM_KITLAUNCH__ = true; });
 const errors = [];
 page.on('pageerror', (e) => errors.push('JS-Fehler: ' + e.message));
 page.on('console', (m) => { if (m.type() === 'warning' && /Trikot/.test(m.text())) errors.push('Konsole: ' + m.text()); });
@@ -39,6 +40,24 @@ await page.click('text=Spiel laden');
 if (big) await page.locator('.svb-row', { hasText: 'Probe' }).locator('button:has-text("Laden")').first().click();
 else await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
 await page.waitForTimeout(big ? 8000 : 1500);
+if (process.env.KITLAUNCH) {
+  // Trikotvorstellung (views/club/kits/KitLaunchModal.tsx): verdeckt, ein Trikot enthüllt, alle enthüllt
+  for (let i = 0; i < 3 && await page.locator('.bf-continue').count(); i++) { await page.locator('.bf-continue').click(); await page.waitForTimeout(200); }
+  await page.waitForSelector('.kl-modal', { timeout: 20000 }).catch(() => errors.push('Trikotvorstellung nicht geöffnet'));
+  if (await page.locator('.kl-modal').count()) {
+    const size = async () => page.evaluate(() => { const r = document.querySelector('.kl-modal').getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}`; });
+    const s0 = await size();
+    await page.waitForTimeout(600); await page.screenshot({ path: `${outDir}/${pre}20-vorstellung-verdeckt.png` });
+    await page.locator('.kl-cover').first().click();
+    await page.waitForTimeout(2200); await page.screenshot({ path: `${outDir}/${pre}21-vorstellung-eins.png` });
+    await page.click('.kl-foot button:has-text("Alle enthüllen")');
+    await page.waitForTimeout(2400); await page.screenshot({ path: `${outDir}/${pre}22-vorstellung-alle.png` });
+    if (await size() !== s0) errors.push('Trikotvorstellung: Fenstergröße geändert');
+    await page.click('.kl-foot button:has-text("Weiter")');
+    await page.waitForTimeout(400);
+    if (await page.locator('.kl-modal').count()) errors.push('Trikotvorstellung schließt nicht');
+  }
+}
 for (let i = 0; i < 3 && await page.locator('.bf-continue').count(); i++) { await page.locator('.bf-continue').click(); await page.waitForTimeout(200); }
 for (let k = 0; k < 6 && await page.locator('.modal-overlay').count(); k++) {
   const x = page.locator('.modal-close, button:has-text("Schließen"), button:has-text("OK")').first();

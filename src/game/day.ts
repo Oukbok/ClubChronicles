@@ -15,6 +15,7 @@ import { weekdayIdx } from '../engine/trainingPlan';
 import { setEraYear } from '../engine/positions';
 import { monthlyEnvironmentUpdate } from './environmentGame';
 import { fansDaily } from './rivalryGame';
+import { kitLaunchDaily } from './kitLaunch';
 import { autoResolveEvents, chooseEventOption, monthlyEvents } from './eventsGame';
 import { purgeClubMessages } from './national/nationalOnly';
 import { setInjuryRiskHook } from '../engine/injuryRisk';
@@ -344,6 +345,7 @@ function processDayInner(g: Game, ui: DayUi): boolean {
   winterBreakDaily(g, today);   // Formdrift in der Winterpause (game/winterShared.ts)
   advanceDivisionsTo(g, today); // Sim-Ligen nach eigenem Spielplan (game/season.ts)
   groundsDaily(g, today); // Stadionumfeld: Bauvorhaben, Spiele, Monat, Saison (game/groundsGame.ts)
+  kitLaunchDaily(g, today); // neue Trikots zum Saisonstart (game/kitLaunch.ts)
   fansDaily(g, today); // Rivalitäten aus Finals/Idol-Wechseln, Publikumslieblinge (game/rivalryGame.ts)
   merchDaily(g, today); // Fanartikel: Wochenabschluss, Nachverkauf, Assistent (game/merchGame.ts)
   { const room = dressingRoomDaily(g, today); if (room) { dressingRoomIncidents(g, today, room); meetingHintDaily(g, today); } } // Kabine (game/dressingRoomGame.ts, Versammlung game/teamMeeting.ts)

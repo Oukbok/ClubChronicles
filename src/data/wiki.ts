@@ -5073,7 +5073,7 @@ müde und überlastete Spieler trifft es häufiger.`,
     id: 'core-kits',
     category: 'core',
     title: 'Trikots & Wappen',
-    keywords: ['trikot', 'trikots', 'baukasten', 'ausrüster', 'torwarttrikot', 'rückennummer', '3d', 'heimtrikot', 'auswärtstrikot', 'wappen', 'editor', 'vereins-editor', 'muster', 'schnitt', 'polokragen', 'v-ausschnitt', 'rundhals', 'vorlage', 'design', 'kosmetisch'],
+    keywords: ['trikot', 'trikots', 'baukasten', 'trikotvorstellung', 'ausweichtrikot', 'ausrüster', 'torwarttrikot', 'rückennummer', '3d', 'heimtrikot', 'auswärtstrikot', 'wappen', 'editor', 'vereins-editor', 'muster', 'schnitt', 'polokragen', 'v-ausschnitt', 'rundhals', 'vorlage', 'design', 'kosmetisch'],
     body: `## Trikots aus dem Trikot-Studio
 Jeder Verein trägt ein Heim- und ein Auswärtstrikot mit Licht, Falten und Stoff. Auf der Brust sitzt immer das **Wappen des Vereins**. Die Trikots sind rein kosmetisch – sie wirken nicht auf Spiele, Finanzen oder Sponsoren.
 
@@ -5096,7 +5096,7 @@ Vereine ohne eigenes Trikot bekommen es aus ihren **Vereinsfarben** – fest fü
 Im Datensatz-Editor (Vereine › Trikots) gestaltest du die Trikots jedes Vereins mit derselben Steuerung. Sie gelten für neue Spiele mit diesem Datensatz.
 
 ## Trikot-Baukasten je Jahrzehnt
-Unter **Verein › Trikots** siehst du die Ausrüstung deines Vereins als Set mit Trikot (vorn und hinten), Hose und Stutzen: Heim, Auswärts und Torwart. Zu jedem Trikot gehört, was seine Epoche ausmacht:
+Unter **Verein › Trikots** siehst du die Ausrüstung deines Vereins als Set mit Trikot (vorn und hinten), Hose und Stutzen: Heim, Auswärts, Ausweich (ab 1993) und Torwart. Zu jedem Trikot gehört, was seine Epoche ausmacht:
 | Epoche | Passform | Stoff | Rückennummer |
 |---|---|---|---|
 | 1970er | eng, kurze Hosen | Baumwolle | schlichte Blockziffern |
@@ -5104,7 +5104,11 @@ Unter **Verein › Trikots** siehst du die Ausrüstung deines Vereins als Set mi
 | 1990er | weit, lange Hosen | Polyester | breite Ziffern, ab 1994 mit Namen |
 | 2000er | normal, knielang | Netzstoff | schmale Ziffern mit Kontur |
 | ab 2010 | schmal geschnitten | gestrickter Kunststoff | schmale Ligaschrift |
-Dazu kommt ein **Ausrüster** (erfundene Firmen mit eigenem Zeichen), der alle vier bis sechs Jahre wechselt und eine typische Zierde mitbringt: Paspeln in den 70ern, Bänder über den Schultern in den 80ern und 90ern, Einsätze an den Seiten ab den 2000ern. Hose und Stutzen passen zum Trikot, der Torwart trägt eine Farbe der Epoche, die sich von beiden Vereinsfarben abhebt. Unter **Im Lauf der Zeit** schaust du dir die Trikots früherer Jahrzehnte an. Der Brustsponsor ist dein aktueller Trikotsponsor. Alles ist rein kosmetisch.`,
+Dazu kommt ein **Ausrüster** (erfundene Firmen mit eigenem Zeichen), der alle vier bis sechs Jahre wechselt und eine typische Zierde mitbringt: Paspeln in den 70ern, Bänder über den Schultern in den 80ern und 90ern, Einsätze an den Seiten ab den 2000ern. Hose und Stutzen passen zum Trikot, der Torwart trägt eine Farbe der Epoche, die sich von beiden Vereinsfarben abhebt. Unter **Im Lauf der Zeit** schaust du dir die Trikots früherer Jahrzehnte an. Der Brustsponsor ist dein aktueller Trikotsponsor. Alles ist rein kosmetisch.
+
+## Neue Trikots zum Saisonstart
+Jedes Jahr Anfang Juli stellt dein **Ausrüster** (der Ausrüster-Partner aus dem Sponsoring, sonst der Ausrüster der Epoche) neue Trikots vor: Heim, Auswärts und ab 1993 ein **Ausweichtrikot**, oft in einer Sonderfarbe wie Gold, Silber oder Schwarz. Die **Vereinsfarben gewinnen**: Das Heimtrikot trägt immer die Grundfarbe deines Vereins, meist mit dem traditionellen Muster.
+Die Trikots werden in einem Fenster einzeln enthüllt. Darunter zeigt ein Balken, wie sie bei den Fans ankommen, mit einem kurzen Urteil. Gut kommen klare Vereinsfarben, das traditionelle Muster und edle Sonderfarben an, schlecht laute Grafiken auf dem Heimtrikot, zu viel Ähnlichkeit mit dem Vorjahr und billiger Stoff. Je nach Urteil steigt oder sinkt die Fanstimmung um bis zu 3 Punkte. Hast du im Vereins-Editor eigene Trikots gestaltet, bleibt es bei deinen.`,
   },
   {
     id: 'marketing-overview',

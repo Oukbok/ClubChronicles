@@ -8,6 +8,7 @@
 // Genutzt von der 3D-Darstellung (src/kit3d/) und der Seite Verein › Trikots.
 // Ausrüster sind erfunden (Regel: keine echten Marken), Prüfung `npm run test:realnames`.
 // =============================================================================
+import { thirdKit } from './kitLaunchDesign';
 import type { Club, Kit, KitStyle } from '../types';
 import { defaultKit, getClubKitDisplay, hexRgb, luma, mixHex, resolveKit, type KitSpec } from './kits';
 import { kitYear } from './dataset/apply';
@@ -142,7 +143,7 @@ export function outfitterOf(clubId: string, year: number): Outfitter {
 // ---------------------------------------------------------------------------
 // Ganze Ausrüstung eines Vereins
 // ---------------------------------------------------------------------------
-export type KitWhich = 'home' | 'away' | 'keeper';
+export type KitWhich = 'home' | 'away' | 'third' | 'keeper';
 
 export interface KitBuild {
   which: KitWhich;
@@ -199,8 +200,9 @@ export function kitBuild(club: Club, which: KitWhich, year = kitYear()): KitBuil
   const id = club.id || club.name || 'x';
   const era = kitEraOf(year);
   const kit = which === 'keeper' ? resolveKit(keeperKit(club, year))
-    : year === kitYear() ? getClubKitDisplay(club, which).kit
-      : resolveKit(defaultKit(club, which, year));
+    : which === 'third' ? resolveKit((year === kitYear() ? club.kits?.third : undefined) ?? thirdKit(club, year))
+      : year === kitYear() ? getClubKitDisplay(club, which).kit
+        : resolveKit(defaultKit(club, which, year));
   const outfitter = outfitterOf(id, year);
   const r = (k: string) => rnd(`${id}|${Math.floor(year / 3)}|${which}|${k}`);
   const trim = outfitter.trim && era.trims.some(([t]) => t === outfitter.trim) ? outfitter.trim : pick(era.trims, r('trim'));

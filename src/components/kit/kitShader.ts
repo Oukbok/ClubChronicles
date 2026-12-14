@@ -390,8 +390,14 @@ void main() {
   if (sleeve_plain) { col = mix(col, c1, m.b); }
   if (sleeve_own) { col = mix(col, col_sleeve, m.b); }
   col = mix(col, col_cuff, m.g);
+  // Innenseite einfarbig (Wunsch Pascal 14.12.2026): Grundfarbe im Schatten,
+  // klar abgesetzt vom Kragen, der danach obenauf liegt.
+  vec3 inner_col = c1 * 0.72;
+  if (distance(inner_col, col_collar) < 0.3) {
+    inner_col = dot(c1, vec3(0.299, 0.587, 0.114)) > 0.45 ? c1 * 0.42 : mix(c1, vec3(1.0), 0.3);
+  }
+  col = mix(col, inner_col, smoothstep(0.1, 0.6, inner));
   col = mix(col, col_collar, m.r);
-  col = mix(col, c1 * 0.9, inner);
 
   if (has_crest) {
     vec2 q = (uv - crest_rect.xy) / crest_rect.zw;
