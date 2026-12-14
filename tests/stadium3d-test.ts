@@ -5,6 +5,8 @@ import type { BlockId, StadiumBlock } from '../src/types';
 import { BLOCK_IDS } from '../src/engine/stadiumBlocks';
 import { SIZE_ROWS } from '../src/engine/stadiumRules';
 import { buildStadium } from '../src/stadium3d/build';
+import { emptyLand, landMapOf } from '../src/engine/landMap';
+import { plotViews } from '../src/views/club/stadium/plotViews';
 import { MAX_DEPTH, dimOf, frameOf, profileOf } from '../src/stadium3d/layout';
 
 let failed = 0;
@@ -77,6 +79,22 @@ for (const track of [false, true]) {
     let inside = 0;
     for (const a of walkers) { const pts = [a.a, ...a.via!, a.b]; for (let i = 1; i < pts.length; i++) for (let s = 0; s <= 20; s++) { const x = pts[i - 1][0] + ((pts[i][0] - pts[i - 1][0]) * s) / 20, y = pts[i - 1][1] + ((pts[i][1] - pts[i - 1][1]) * s) / 20; if (Math.hypot(Math.max(0, Math.abs(x) - sx), Math.max(0, Math.abs(y) - sy)) < lim) inside++; } }
     ok(walkers.length >= 18 && inside === 0, `Leute laufen durch Stadion oder Buden (${walkers.length} Figuren, ${inside} Punkte innen)`);
+    m.dispose();
+  }
+  // Rechtsverkehr: von zwei entgegenkommenden Bussen oder Bahnen fährt jeder rechts vom anderen.
+  // Von oben gesehen (x nach rechts, y nach unten) liegt rechts von der Fahrtrichtung (dx, dy) die Richtung (−dy, dx).
+  {
+    const m = buildStadium({ blocks: all([26]), land: 0, venues: [{ key: 'transit', level: 3, max: 4 }], plots: plotViews(landMapOf('probe', 'stadtteil'), emptyLand(), '1990-07-01') });
+    for (const kind of ['bus', 'tram'] as const) {
+      const v = m.actors.filter((x) => x.kind === kind);
+      let pairs = 0, wrong = 0;
+      for (const p of v) for (const q of v) {
+        const dx = p.b[0] - p.a[0], dy = p.b[1] - p.a[1], ex = q.b[0] - q.a[0], ey = q.b[1] - q.a[1];
+        if (dx * ex + dy * ey >= 0) continue; // nur Gegenverkehr
+        pairs++; if ((p.a[0] - q.b[0]) * -dy + (p.a[1] - q.b[1]) * dx <= 0) wrong++;
+      }
+      ok(pairs > 0 && wrong === 0, `${kind}: kein Rechtsverkehr (${wrong} von ${pairs} Paaren links)`);
+    }
     m.dispose();
   }
   // Stile: alle 25 Ausprägungen bauen sich mit jedem Dach, bleiben über dem Boden und unterscheiden sich
