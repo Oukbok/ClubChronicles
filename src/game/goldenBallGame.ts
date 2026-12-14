@@ -25,7 +25,7 @@ import type { CupState, PositionGroup } from '../types';
 import { POSITION_GROUPS } from '../types';
 import { archivedSeason } from './leagueArchive';
 import { homeGradeModel, leanCandidates, leanLeagueMean } from './worldAwardsGame';
-import { leanLines } from './worldScorers';
+import { leanLines, withLeanMemo } from './worldScorers';
 import { ensureWorldLive } from './worldLeagues';
 import { WP_FIELD as WP } from './worldPool';
 import { moraleJolt } from './moraleJolt';
@@ -71,8 +71,14 @@ function fit(xs: number[], ys: number[]): [number, number] {
   return [my - b * mx, b];
 }
 
-/** Kandidaten des Kalenderjahres. */
+/**
+ * Kandidaten des Kalenderjahres. Leistung (Runde 3): die Saisonzeilen aller ersten Ligen teilen sich einen
+ * Kaderdurchlauf über den Weltpool (`withLeanMemo`, der Pool ändert sich hier nicht; gleiche Zeilen).
+ */
 export function goldenBallCandidates(g: Game, year: number): GBCandidate[] {
+  return withLeanMemo(() => candidatesOf(g, year));
+}
+function candidatesOf(g: Game, year: number): GBCandidate[] {
   const prev = seasonLabel(year - 1);
   const arch = archivedSeason(g, prev);
   const won = new Map<string, GBTitle[]>();
