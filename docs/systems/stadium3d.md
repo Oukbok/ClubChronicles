@@ -30,6 +30,7 @@ Grundstücke (Etappe 8).
   mit Portal und Leinwand). Buden und Haltestelle bleiben in `venues.ts`. Bilder: `GPU=1 node tests/venue-shots.mjs
   <ordner> <jahr,jahr> <stufe> [bau,bau]` (Testseite `showVenues`).
 - `entryGate.ts` – Eingangstor in jeder Lücke des Grenzzauns (Pascal 14.12.2026, ersetzt das Modell `gate`): zwei Kassenhäuschen, je drei Drehkreuze, freie Zufahrt; 1970er Ziegel mit Stahlportal und Gittertoren, 1990er Putz mit Fachwerkträger, ab 2001 Vordach mit Schriftband und hüfthohen Sperren. Autos: `cars.ts` (`parkedCar`, Form und Lack je Epoche).
+- `lettering.ts` – Schriftzüge an Gebäuden (Pascal 14.12.2026): Strichschrift 4 × 6 (A–Z, 0–9), `letters(acc, wand, text, mitte, unten, höhe, abstand, material, maxBreite)`; `signBand(..., label)` schreibt den Namen statt angedeuteter Balken (TICKETS, FANSHOP, MEGASTORE, MUSEUM, BUSINESS CLUB, CLUBHAUS, FAN ZONE, STADION, KASSE 1–3).
 - `equipment.ts` – Ausstattung: Banden siehe `adboards.ts`, Anzeigetafeln an ihren Orten (über der Rückwand bzw. auf dem Dach, ohne Tribüne frei auf dem
   Bauplatz), Videowürfel an Seilen unter dem Dach, Flutlicht nach Stufe des Geländemoduls `floodlight` (vier Masten in
   den Ecken; sind beide Geraden voll überdacht, stattdessen ein Lichtband an der Dachkante), Trainerbänke, Eckfahnen.
@@ -401,5 +402,8 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
   Pascal wählte 01, 03, 04, 06, 08: Linie A Ziegelbögen mit Glasband, C hohe Masten, D runde weiße Hülle (alle drei wie bisher),
   neu B „Wellendach über Lamellen“ (`wave` + `lamella`) und E „Stahlbögen über Glasfassade“ (`arch` + `glass`).
 - Anzeige im 3D-Modell (`equipment.ts`): `ledcube` = LED-Videowände und Würfel zusammen, `modcube` = moderner breiter Würfel
-  mit Laufband darunter. Noch nicht im Spiel wählbar (Katalog `engine/stadiumExtras.ts` folgt nach Pascals Freigabe);
+  mit Laufband darunter. Seit 15.12.2026 im Spiel wählbar (Freigabe Pascal): `BOARD_KINDS` „Videowände plus Würfel“ ab 2010 und „Großer Videowürfel“ ab 2018,
+  beide wie der Würfel (`isCube`: Ort „center“, volles Dach über beiden Geraden); bei `ledcube` stehen die Wände hinter beiden Toren;
   Bilder mit dem Filter `anzeige`.
+- Epoche ab 2022: zehn Vorschläge `PROPOSALS_22` (Kurzform „W0“ … „W9“, Bilder mit dem Filter `zwanziger`); Pascals Wahl steht noch aus.
+- Epoche ab 2030: zehn Vorschläge `PROPOSALS_30` (Kurzform „V0“ … „V9“, Bilder mit dem Filter `dreissiger`); Pascals Wahl steht noch aus.

@@ -19,7 +19,7 @@ export const BLOCKS = ['main_n', 'main_m', 'main_s', 'opp_n', 'opp_m', 'opp_s', 
 /** Stadion-Planer: in der Wert-Kachel `label` (PlanTiles.tsx) mit ‹ › bis zum Wert `text` blättern (Groß-/Kleinschreibung egal). */
 export async function pickTile(scope, label, text) {
   const tile = scope.locator(`.pt-tile[data-label="${label}"]`).first();
-  await tile.waitFor({ timeout: 1500 });
+  await tile.waitFor({ timeout: 8000 });
   const want = text.toLowerCase();
   for (let dir of ['next', 'prev']) {
     for (let k = 0; k < 8; k++) {

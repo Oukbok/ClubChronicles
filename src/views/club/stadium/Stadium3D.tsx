@@ -19,7 +19,7 @@ import type { EquipmentInput } from '../../../stadium3d/equipment';
 import type { SceneConditions } from '../../../weather3d/conditions';
 import type { CeremonyInput, CeremonyPhase } from '../../../stadium3d/ceremony';
 
-interface Pt { clientX: number; clientY: number }
+interface Pt { clientX: number; clientY: number; shiftKey?: boolean }
 interface Props {
   blocks: StadiumBlock[]; primary: string; track?: boolean; year: number;
   /** Ausstattung: Tafel mit Orten, Banden, Flutlicht-Stufe (engine/stadiumExtras.ts, Modul floodlight). */
@@ -42,6 +42,8 @@ interface Props {
   /** Grundstücke der Nachbarschaft anklickbar; gewähltes Grundstück; Klick meldet die ID. */
   plotsActive?: boolean; selectedPlot?: string | null; onPlot?: (id: string, at: Pt) => void;
   selected?: BlockId | null; group?: BlockId[]; ghost?: BlockId[]; building?: BlockId[]; blocksActive?: boolean;
+  /** Planer: Blöcke einer Tribüne leuchten beim Überfahren gemeinsam, die Beschriftung nennt die Tribüne (`linkName`). */
+  link?: BlockId[][]; linkName?: (id: BlockId) => string;
   onSelect?: (id: BlockId | null, at?: Pt) => void;
   onVenue?: (v: Venue, at: Pt) => void;
   onHover?: (id: BlockId | null) => void;
@@ -60,7 +62,7 @@ export function Stadium3D(p: Props) {
   const key = JSON.stringify([p.blocks.map((b) => [b.id, b.tiers.map((t) => [t.seat, t.rows]), b.roof, b.lounges, b.vip]), p.primary, !!p.track, p.crowd ?? null, p.fans ?? null, p.land ?? null, (p.plots ?? []).map((x) => [x.id, x.kind, x.state, Math.round((x.progress ?? 0) * 10), x.sites ?? null]), Object.entries(p.sites ?? {}).map(([id, s]) => [id, s!.kind, Math.round(s!.progress * 20)]), p.blocks.map((b) => styleKey(blockStyle(b, { built: p.built }))), venues.map((v) => [v.key, v.level]), p.equipment]);
   const input = () => ({ blocks: props.current.blocks, primary: props.current.primary, track: props.current.track, crowd: props.current.crowd, fans: props.current.fans, land: props.current.land, plots: props.current.plots, sites: props.current.sites, styles: Object.fromEntries(props.current.blocks.map((b) => [b.id, styleKey(blockStyle(b, { built: props.current.built }))])), equipment: props.current.equipment, venues: (props.current.venues ?? []).map((v) => ({ key: v.key, level: v.level, max: v.max })) });
   const active = venues.filter((v) => (p.venueActive ? p.venueActive(v) : true)).map((v) => v.key);
-  const marks: Marks = { selected: p.selected, group: p.group, ghost: p.ghost, building: p.building, venue: p.selectedVenue, blocksActive: p.blocksActive !== false, venuesActive: active, plot: p.selectedPlot ?? null, plotsActive: !!p.plotsActive };
+  const marks: Marks = { link: p.link, selected: p.selected, group: p.group, ghost: p.ghost, building: p.building, venue: p.selectedVenue, blocksActive: p.blocksActive !== false, venuesActive: active, plot: p.selectedPlot ?? null, plotsActive: !!p.plotsActive };
   const marksKey = JSON.stringify(marks);
 
   useEffect(() => {
@@ -81,10 +83,14 @@ export function Stadium3D(p: Props) {
         onHover: (t) => { setHover(t?.block ?? null); props.current.onHover?.(t?.block ?? null); },
         // Beschriftungen direkt verschieben (kein Neuzeichnen von React je Bild)
         onLabels: (pos) => {
-          for (const el of Array.from(labels.current?.children ?? []) as HTMLElement[]) {
+          const els = Array.from(labels.current?.children ?? []) as HTMLElement[];
+          const obs = els.length ? obstacles(labels.current!) : [];
+          for (const el of els) {
             const q = pos[el.dataset.at ?? ''];
             el.style.display = q ? '' : 'none';
-            if (q) el.style.transform = `translate(${Math.round(q.x)}px, ${Math.round(q.y)}px) translate(-50%, -100%)`;
+            if (!q) continue;
+            const at = clearOf(q.x, q.y, el.offsetWidth, el.offsetHeight, obs);
+            el.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px) translate(-50%, -100%)`;
           }
         },
       });
@@ -129,9 +135,38 @@ export function Stadium3D(p: Props) {
             {v.name}{v.kind === 'tickets' ? '' : v.level ? ` · ${v.level}/${v.max}` : ' · frei'}
           </div>
         ))}
-        {sb && <div key="blk" data-at={sb.id} className="s3d-tag strong" style={{ display: 'none' }}>{BLOCK_NAME[sb.id]} · {blockCapacity(sb).toLocaleString('de-DE')}</div>}
+        {sb && <div key="blk" data-at={sb.id} className="s3d-tag strong" style={{ display: 'none' }}>{p.linkName ? p.linkName(sb.id) : `${BLOCK_NAME[sb.id]} · ${blockCapacity(sb).toLocaleString('de-DE')}`}</div>}
       </div>
       {state !== 'ready' && <div className="s3d-note">{state === 'loading' ? '3D-Ansicht wird geladen …' : 'Die 3D-Ansicht lässt sich auf diesem Gerät nicht starten.'}</div>}
     </div>
   );
+}
+
+type Box = { l: number; t: number; r: number; b: number };
+/** Leisten und Fenster der Seite, die eine Beschriftung im Modell nicht verdecken darf (Regel Pascal: nichts überlappt). */
+function obstacles(layer: HTMLElement): Box[] {
+  const page = layer.closest('.sv-wrap');
+  if (!page) return [];
+  const o = (page as HTMLElement).getBoundingClientRect(), k = o.width / Math.max(1, (page as HTMLElement).offsetWidth);
+  return Array.from(page.querySelectorAll<HTMLElement>('.sv-kpis, .sv-bar, .spl, .sv-pop, .sv-final')).map((e) => {
+    const r = e.getBoundingClientRect();
+    return { l: (r.left - o.left) / k, t: (r.top - o.top) / k, r: (r.right - o.left) / k, b: (r.bottom - o.top) / k };
+  });
+}
+/** Ankerpunkt (Mitte unten) einer Beschriftung so verschieben, dass sie neben statt unter einer Leiste liegt. */
+function clearOf(x: number, y: number, w: number, h: number, obs: Box[]): { x: number; y: number } {
+  const pad = 6;
+  for (let pass = 0; pass < 3; pass++) {
+    let moved = false;
+    for (const o of obs) {
+      const l = x - w / 2, r = x + w / 2, t = y - h, b = y;
+      if (r <= o.l || l >= o.r || b <= o.t || t >= o.b) continue;
+      // kleinster Weg hinaus: nach unten, oben, rechts oder links
+      const ways = [{ x, y: o.b + h + pad }, { x, y: o.t - pad }, { x: o.r + w / 2 + pad, y }, { x: o.l - w / 2 - pad, y }];
+      const best = ways.sort((a, c) => Math.hypot(a.x - x, a.y - y) - Math.hypot(c.x - x, c.y - y))[0];
+      x = best.x; y = best.y; moved = true;
+    }
+    if (!moved) break;
+  }
+  return { x, y };
 }

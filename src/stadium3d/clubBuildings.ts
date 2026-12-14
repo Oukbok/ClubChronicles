@@ -15,6 +15,7 @@ import type { Mat } from './palette';
 import { cone, hash, tree } from './plants';
 import { gable } from './houses';
 import { parkedCar } from './cars';
+import { letters } from './lettering';
 
 /** Epoche der Bauten: 0 = bis 1985, 1 = bis 2000, 2 = bis 2015, 3 = danach. */
 export type Era = 0 | 1 | 2 | 3;
@@ -81,12 +82,18 @@ export function crest(acc: Acc, w: Frame, u: number, z: number, r: number, d = 0
   for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, b = ((i + 1) / n) * Math.PI * 2; acc.tri('adWhite', P(w, u, -d - 0.03, bz), P(w, u + Math.cos(b) * br, -d - 0.03, bz + Math.sin(b) * br), P(w, u + Math.cos(a) * br, -d - 0.03, bz + Math.sin(a) * br)); }
   if (mount) acc.box('dark', w, u - r * 0.15, u + r * 0.15, -d, 0, z - r * 0.15, z + r * 0.15);
 }
-/** Schriftband in Vereinsfarbe mit Wappen links, weißem Schriftzug (als Balken angedeutet) und Lichtleiste. */
-export function signBand(acc: Acc, w: Frame, u0: number, u1: number, z0: number, z1: number, d = 0.25, lit = true) {
+/** Schriftband in Vereinsfarbe mit Wappen links, weißem Schriftzug `label` (ohne: Buchstaben nur angedeutet) und Lichtleiste. */
+export function signBand(acc: Acc, w: Frame, u0: number, u1: number, z0: number, z1: number, d = 0.25, lit = true, label?: string) {
   const h = z1 - z0;
   acc.box('awning', w, u0, u1, -d, 0, z0, z1);
   const cu = u0 + h * 0.75;
   crest(acc, w, cu, (z0 + z1) / 2, h * 0.42, d + 0.02);
+  if (label) {
+    const a = cu + h * 0.6, b = u1 - h * 0.3;
+    letters(acc, w, label, (a + b) / 2, z0 + h * 0.19, h * 0.62, d, 'adWhite', b - a);
+    if (lit) acc.box('lamp', w, u0 + 0.2, u1 - 0.2, -d - 0.06, -d, z0 - 0.06, z0);
+    return;
+  }
   // Schriftzug: Buchstabenblöcke unterschiedlicher Breite
   let x = cu + h * 0.7;
   const end = Math.min(u1 - h * 0.5, cu + h * 0.7 + (u1 - u0) * 0.55);
@@ -242,6 +249,7 @@ function tickets(acc: Acc, f: Frame, e: Era): number {
       acc.box('awning', fw, 0.4, 2.4, -0.12, 0, 2.2, 2.55);
       acc.box(e ? 'roof' : 'roofDark', f, c - 1.7, c + 1.7, -0.9, 2.9, 2.7, 2.9);
       acc.box('fascia', f, c - 1.72, c + 1.72, -0.92, -0.82, 2.62, 2.98);
+      letters(acc, fw, `KASSE ${i + 1}`, 1.4, 2.68, 0.24, 0.93, 'dark', 2.8);
       const [sw] = walls(f, c - 1.4, c + 1.4, 0, 2.6)[1];
       door(acc, sw, 1.3, 0.9, 2.05, e ? 'steel' : 'trunk', false);
       if (i < n - 1) for (const s of [-1, 1]) barrier(acc, wallFrame(f, c + 2.2 + s * 0.6, -0.3, c + 2.2 + s * 0.6, -6)[0], 0, 5.7, 0);
@@ -254,7 +262,7 @@ function tickets(acc: Acc, f: Frame, e: Era): number {
   const [fw] = walls(f, -hw, hw, 0, d)[0];
   for (let i = 0; i < 6; i++) { win(acc, fw, 1.6 + i * 2.95, 1.0, 1.9, 1.2, 'steel', 0, false); acc.box('steel', fw, 0.6 + i * 2.95, 2.6 + i * 2.95, -0.4, 0, 0.95, 1.0); }
   canopy(acc, fw, -1.5, 2 * hw + 1.5, 3.6, 3.2, 'roof', true, e === 3 ? 'adClub' : 'fascia');
-  signBand(acc, fw, 2, 2 * hw - 2, 3.9, 4.6, 0.3, false);
+  signBand(acc, fw, 2, 2 * hw - 2, 3.9, 4.6, 0.3, false, 'TICKETS');
   acc.box('boardCase', fw, 2 * hw - 4.5, 2 * hw - 0.8, -0.15, 0, 2.3, 3.3); acc.box('screen', fw, 2 * hw - 4.4, 2 * hw - 0.9, -0.17, -0.15, 2.4, 3.2);
   flatRoof(acc, f, -hw, hw, 0, d, h, 'fascia', 2, 3);
   for (let i = 0; i < 6; i++) { const u = -hw + 1.6 + i * 2.95; barrier(acc, wallFrame(f, u + 0.7, -0.4, u + 0.7, -6)[0], 0, 5.5, 0); }
@@ -276,7 +284,7 @@ function fanshop(acc: Acc, f: Frame, lv: number, e: Era): number {
     door(acc, fw, fl / 2, 1.8, 2.5, frame);
     if (e === 0) awning(acc, fw, 0.5, fl - 0.5, 3.35, 1.5, 0.6);
     else canopy(acc, fw, 0.3, fl - 0.3, 3.05, 1.6, 'roof');
-    signBand(acc, fw, 0.6, fl - 0.6, 3.45, 4.15, 0.2);
+    signBand(acc, fw, 0.6, fl - 0.6, 3.45, 4.15, 0.2, true, 'FANSHOP');
   } else {
     // Glasfront über die ganze Breite, Portal in Vereinsfarbe um den Eingang
     curtain(acc, fw, 0.6, fl - 0.6, 0.45, floors * 3.8 - 0.2, 1.8, floors > 1 ? [3.9] : [], 'dark');
@@ -312,7 +320,9 @@ function megastore(acc: Acc, f: Frame, lv: number, e: Era): number {
   const pc = fl * (big ? 0.66 : 0.5), pw = big ? 12 : 9, ph = h + (big ? 2.2 : 1.4);
   acc.box('cladClub', fw, pc - pw / 2, pc + pw / 2, -1.4, 0.2, 4.8, ph);
   for (const x of [pc - pw / 2, pc + pw / 2 - 0.8]) acc.box('cladClub', fw, x, x + 0.8, -1.4, 0.2, 0, 4.8);
-  crest(acc, fw, pc, (4.8 + ph) / 2 + 0.2, Math.min(2.6, (ph - 4.8) * 0.4), 1.42);
+  const cz = (4.8 + ph) / 2 + 0.2, cr = Math.min(2.6, (ph - 4.8) * 0.4);
+  crest(acc, fw, pc, cz, cr, 1.42);
+  letters(acc, fw, 'MEGASTORE', pc, 5.15, Math.max(0.45, Math.min(0.9, cz - cr * 1.15 - 5.35)), 1.42, 'adWhite', pw - 2.2);
   curtain(acc, fw, pc - pw / 2 + 0.8, pc + pw / 2 - 0.8, 0.45, 4.6, 1.6, [], 'dark');
   door(acc, fw, pc - 1.6, 2.2, 2.8, 'dark'); door(acc, fw, pc + 1.6, 2.2, 2.8, 'dark');
   canopy(acc, fw, 0.5, pc - pw / 2 - 0.2, 4.4, 2.6, e <= 1 ? 'roof' : 'dark', false, 'fascia');
@@ -430,9 +440,14 @@ function hospitality(acc: Acc, f: Frame, lv: number, e: Era): number {
     const z = 0.45 + s * fh;
     if (e <= 1) { winRow(acc, fw, 0.8, fl - 0.8, z + 0.9, 2.2, 1.9, 2.8, 'steel'); acc.box('fascia', fw, 0, fl, -0.3, 0, z + fh - 0.45, z + fh); }
     else curtain(acc, fw, 0.4, fl - 0.4, z, z + fh - 0.3, 1.5, [], 'dark');
-    if (s > 0) { // Balkon über die Front mit Glasbrüstung
-      acc.box('concrete', fw, 0.3, fl - 0.3, -2, 0, z - 0.25, z);
-      acc.box('glassClear', fw, 0.3, fl - 0.3, -2, -1.92, z, z + 1.05); acc.box('steel', fw, 0.3, fl - 0.3, -2.02, -1.9, z + 1.05, z + 1.12);
+    if (s > 0) { // Balkon über die Front mit Glasbrüstung; ab 2001 über dem Eingang im ersten Obergeschoss offen (Portal)
+      const parts: [number, number][] = e >= 2 && s === 1 ? [[0.3, fl / 2 - 4.7], [fl / 2 + 4.7, fl - 0.3]] : [[0.3, fl - 0.3]];
+      for (const [a, b] of parts) {
+        acc.box('concrete', fw, a, b, -2, 0, z - 0.25, z);
+        acc.box('glassClear', fw, a, b, -2, -1.92, z, z + 1.05); acc.box('steel', fw, a, b, -2.02, -1.9, z + 1.05, z + 1.12);
+        if (b < fl - 0.4) acc.box('glassClear', fw, b - 0.08, b, -2, 0, z, z + 1.05);
+        if (a > 0.4) acc.box('glassClear', fw, a, a + 0.08, -2, 0, z, z + 1.05);
+      }
     }
   }
   for (const i of [1, 3]) { const [sw, sl] = ws[i]; for (let s = 0; s < floors; s++) winRow(acc, sw, 1, sl - 1, 1.2 + s * fh, 1.6, 2, 3, e <= 1 ? 'steel' : 'dark'); }
@@ -440,7 +455,18 @@ function hospitality(acc: Acc, f: Frame, lv: number, e: Era): number {
   canopy(acc, fw, fl / 2 - 4, fl / 2 + 4, 3.6, 5, e <= 1 ? 'roof' : 'dark', true, e === 3 ? 'adClub' : 'fascia');
   door(acc, fw, fl / 2, 2.6, 2.8, 'dark');
   acc.box('awning', fw, fl / 2 - 1.5, fl / 2 + 1.5, -5, 0, 0, 0.04);
-  signBand(acc, fw, fl / 2 - 6, fl / 2 + 6, h - 0.1, h + 1.1, 0.3);
+  // Absperrpfosten mit Kordel entlang des Teppichs
+  for (const s of [-1, 1]) {
+    for (let v = -1.2; v >= -4.8; v -= 1.2) { acc.box('steel', fw, fl / 2 + s * 1.9 - 0.04, fl / 2 + s * 1.9 + 0.04, v - 0.04, v + 0.04, 0, 0.95); acc.box('steel', fw, fl / 2 + s * 1.9 - 0.12, fl / 2 + s * 1.9 + 0.12, v - 0.12, v + 0.12, 0, 0.04); }
+    acc.box('awning', fw, fl / 2 + s * 1.9 - 0.025, fl / 2 + s * 1.9 + 0.025, -4.8, -1.2, 0.82, 0.86);
+  }
+  if (e >= 2) {
+    // zweigeschossiges Portal in Vereinsfarbe um den Eingang, senkrechte Lisenen über die Front
+    for (const s of [-1, 1]) acc.box('cladClub', fw, fl / 2 + s * 4.3 - 0.35, fl / 2 + s * 4.3 + 0.35, -0.8, 0, 0.45, 2 * fh + 0.45);
+    acc.box('cladClub', fw, fl / 2 - 4.65, fl / 2 + 4.65, -0.8, 0, 2 * fh - 0.25, 2 * fh + 0.45);
+    for (let x = 3; x < fl - 2; x += 6) if (Math.abs(x - fl / 2) > 5.5) acc.box(e === 3 ? 'bench' : 'clad', fw, x - 0.2, x + 0.2, -0.35, 0, 0.45, h - 0.1);
+  }
+  signBand(acc, fw, fl / 2 - 6, fl / 2 + 6, h - 0.1, h + 1.1, 0.3, true, 'BUSINESS CLUB');
   // Dachterrasse (Premium) mit Glasbrüstung und Schirmen
   if (big) {
     acc.box('deck', f, -hw, hw, 0, d, h, h + 0.1);
@@ -471,7 +497,7 @@ function vereinsheim(acc: Acc, f: Frame, lv: number, e: Era): number {
   for (const i of [1, 2, 3]) { const [sw, sl] = ws[i]; winRow(acc, sw, 1, sl - 1, 1.1, 1.1, 1.3, 2.8, frame, e === 0 ? 1 : 0); downpipe(acc, sw, 0.3, h); }
   // Vordach über dem Eingang und Schild mit Wappen
   canopy(acc, fw, du - 1.4, du + 1.4, 2.6, 1.4, modern ? 'dark' : 'roof');
-  if (modern) signBand(acc, fw, du + 1.6, Math.min(fl - 0.8, du + 9), 3.35, 3.95, 0.15);
+  if (modern) signBand(acc, fw, du + 1.6, Math.min(fl - 0.8, du + 9), 3.35, 3.95, 0.15, true, 'CLUBHAUS');
   else { acc.box('awning', fw, du - 1.6, du + 1.6, -0.12, 0, 2.95, 3.45); crest(acc, fw, du - 1.2, 3.2, 0.22, 0.14); }
   // Dach: Satteldach (Ziegel, ab 1986 dunkel) – moderner Bau mit Flachdach und Dachterrasse
   if (modern) flatRoof(acc, f, -hw, hw, 0, d, h, 'dark', 2, 9);
@@ -496,6 +522,7 @@ function museum(acc: Acc, f: Frame, lv: number, e: Era): number {
   curtain(acc, fw, fl * 0.12 + 0.2, fl * 0.42 - 0.2, 0.45, 5, 1.6, [3], 'dark');
   door(acc, fw, fl * 0.27, 2.4, 2.7, 'dark');
   canopy(acc, fw, fl * 0.1, fl * 0.44, 5.3, 2.4, 'dark');
+  letters(acc, fw, 'MUSEUM', fl * 0.27, 5.9, 0.9, 0.02, 'dark', fl * 0.3);
   for (let x = fl * 0.5; x < fl - 1; x += 1.6) acc.box('glass', fw, x, x + 0.35, -0.03, 0, 1.2, big ? h - 4.6 : h - 1.4);
   if (big) crest(acc, fw, fl * 0.75, h - 2.3, 1.7, 0.15); else crest(acc, fw, fl * 0.27, h - 2, Math.min(1.8, h * 0.17), 0.15);
   for (const i of [1, 3]) { const [sw, sl] = ws[i]; acc.box('awning', sw, sl * 0.3, sl * 0.3 + 2.6, -0.1, 0, 1.5, h - 0.8); acc.box('adWhite', sw, sl * 0.3 + 0.4, sl * 0.3 + 2.2, -0.12, -0.1, h - 3.4, h - 2.4); }
@@ -547,6 +574,7 @@ function fanZone(acc: Acc, f: Frame, lv: number, e: Era): number {
   barrier(acc, f, -hw, -2.5, -0.5); barrier(acc, f, 2.5, hw, -0.5);
   for (const s of [-1, 1]) { acc.box('awning', f, s * 2.5 - 0.15, s * 2.5 + 0.15, -0.7, -0.3, 0, 4); }
   acc.box('awning', f, -2.7, 2.7, -0.7, -0.3, 3.6, 4.4);
+  letters(acc, f, 'FAN ZONE', 0, 3.78, 0.44, 0.7, 'adWhite', 5); letters(acc, walls(f, -2.7, 2.7, -0.7, -0.3)[2][0], 'FAN ZONE', 2.7, 3.78, 0.44, 0.02, 'adWhite', 5);
   for (let x = -hw + 6; x < hw; x += 12) bin(acc, f, x, 1.5);
   void e;
   return sh + z0 + 3;

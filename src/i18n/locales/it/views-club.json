@@ -557,6 +557,10 @@
  "Betonschüssel mit auskragendem Dach": "Catino di cemento con tetto a sbalzo",
  "Schräge Betonrippen": "Nervature oblique in cemento",
  "Wellendach über Lamellen": "Tetto ondulato su lamelle",
+  "Videowände plus Würfel": "Maxischermi e cubo",
+  "Videowürfel über dem Mittelkreis, dazu LED-Videowände hinter beiden Toren.": "Cubo video sopra il cerchio di centrocampo e schermi LED dietro entrambe le porte.",
+  "Großer Videowürfel": "Grande cubo video",
+  "Breiter Würfel mit vier großen Bildflächen und einem Laufband darunter.": "Cubo largo con quattro grandi schermi e una fascia scorrevole sotto.",
   "Stahlbögen über Glasfassade": "Archi in acciaio su facciata in vetro",
  "Weiße Lamellenhülle": "Involucro bianco a lamelle",
  "V-Stützen, Betonband, Gründach": "Pilastri a V, fascia in cemento, tetto verde",
@@ -700,5 +704,12 @@
 "Volles Dach": "Copertura totale",
 "alle Plätze trocken": "tutti i posti all'asciutto",
 "vordere Reihen im Regen": "prime file sotto la pioggia",
-"Baujahr": "Anno di costruzione"
+"Baujahr": "Anno di costruzione",
+  "unterschiedlich groß": "dimensioni diverse",
+  "Die gewählten Tribünen sind unterschiedlich groß. Minus oder Plus ändert jede um eine Stufe.": "Le tribune scelte hanno dimensioni diverse. Meno o più cambia ognuna di un livello.",
+  "Zahl eintippen oder mit Minus/Plus ändern; „Max.“ setzt den Höchstwert. Höchstens {0} auf den gewählten Tribünen.": "Digita un numero o usa meno/più; «Max.» imposta il massimo. Al massimo {0} sulle tribune scelte.",
+  "Eine Wahl gibt allen gewählten Tribünen denselben Stil": "Una scelta dà lo stesso stile a tutte le tribune scelte",
+  "Gewählte Tribünen zurücksetzen": "Ripristina le tribune scelte",
+  "Wähle eine Tribüne aus der Liste oder klicke sie im Stadion an, mit gedrückter Umschalttaste (Shift) mehrere. Jede Einstellung gilt für die ganze Tribüne und ist sofort im Modell zu sehen.": "Scegli una tribuna dall’elenco o cliccala nello stadio; tenendo premuto Maiusc, più di una. Ogni impostazione vale per tutta la tribuna e si vede subito nel modello.",
+  "{0} Tribünen": "{0} tribune"
 }

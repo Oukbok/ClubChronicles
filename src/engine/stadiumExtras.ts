@@ -22,7 +22,9 @@
 import type { BlockId, Club, StadiumBlock, StandId } from '../types';
 import { BLOCK_SIDE } from './stadiumBlocks';
 
-export type BoardKind = 'hand' | 'elektro' | 'video' | 'led' | 'cube';
+export type BoardKind = 'hand' | 'elektro' | 'video' | 'led' | 'cube' | 'ledcube' | 'modcube';
+/** Anzeigen, die unter dem Dach über dem Mittelkreis hängen (ein Ort „center“, volles Dach über beiden Geraden). */
+export const isCube = (k: string): boolean => k === 'cube' || k === 'ledcube' || k === 'modcube';
 export type BoardSpot = 'north' | 'south' | 'nw' | 'ne' | 'sw' | 'se' | 'center';
 export type AdsKind = 'holz' | 'druck' | 'prisma' | 'led';
 export interface StadiumExtras {
@@ -41,6 +43,8 @@ export const BOARD_KINDS: KindDef<BoardKind>[] = [
   { id: 'video', name: 'Videowand', from: 1994, cost: 250000, value: 0.8, text: 'Großbildleinwand mit Wiederholungen und Stadionprogramm.' },
   { id: 'led', name: 'LED-Videowand', from: 2004, cost: 320000, value: 0.9, text: 'Helle LED-Wand, auch bei Sonne gut lesbar, Werbung zwischen den Szenen.' },
   { id: 'cube', name: 'Videowürfel', from: 2005, cost: 900000, value: 1, text: 'Vier Bildschirme über dem Mittelkreis unter dem Dach – jeder Platz sieht ein Bild.' },
+  { id: 'ledcube', name: 'Videowände plus Würfel', from: 2010, cost: 1400000, value: 1, text: 'Videowürfel über dem Mittelkreis, dazu LED-Videowände hinter beiden Toren.' },
+  { id: 'modcube', name: 'Großer Videowürfel', from: 2018, cost: 1800000, value: 1, text: 'Breiter Würfel mit vier großen Bildflächen und einem Laufband darunter.' },
 ];
 /** Banden je Epoche (Kosten in 1975-Basis für das ganze Feld, Wert = Faktor der Bandenwerbung). */
 export const ADS_KINDS: KindDef<AdsKind>[] = [
@@ -103,7 +107,7 @@ export function cubeAllowed(blocks: StadiumBlock[]): boolean {
 export function boardComfort(x: StadiumExtras): number {
   if (x.board === 'none' || !x.spots.length) return 0;
   const v = boardDef(x.board).value;
-  return x.board === 'cube' ? v : v * (x.spots.length >= 2 ? 1 : 0.75);
+  return isCube(x.board) ? v : v * (x.spots.length >= 2 ? 1 : 0.75);
 }
 /** Komfortanteil „Nähe zum Feld“ (0…1). */
 export const sightComfort = (x: StadiumExtras): number => (x.track ? 0.4 : 1);
@@ -117,7 +121,7 @@ export function planExtras(cur: StadiumExtras, target: StadiumExtras, year: numb
   if (boardChanged && target.board !== 'none') {
     const def = boardDef(target.board);
     if (!inEra(def, year) && cur.board !== target.board) errors.push(`${def.name} gibt es ${year < def.from ? 'erst ab ' + def.from : 'nicht mehr'}.`);
-    if (target.board === 'cube') {
+    if (isCube(target.board)) {
       if (!cubeAllowed(blocks)) errors.push('Der Videowürfel hängt unter dem Dach – beide Geraden brauchen ein volles Dach.');
       if (target.spots.length !== 1 || target.spots[0] !== 'center') errors.push('Der Videowürfel hängt über dem Mittelkreis.');
     } else {
@@ -127,7 +131,7 @@ export function planExtras(cur: StadiumExtras, target: StadiumExtras, year: numb
     }
     const fresh = target.spots.filter((s) => cur.board !== target.board || !cur.spots.includes(s)).length;
     cost += def.cost * Math.max(1, fresh);
-    months = Math.max(months, target.board === 'cube' ? 5 : def.cost >= 200000 ? 3 : 1);
+    months = Math.max(months, isCube(target.board) ? 5 : def.cost >= 200000 ? 3 : 1);
     if (boardComfort(target) > boardComfort(cur)) mood += 0.5;
   }
   if (cur.ads !== target.ads) {

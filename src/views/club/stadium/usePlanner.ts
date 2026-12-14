@@ -63,7 +63,10 @@ export function usePlanner(g: Game, blocks: StadiumBlock[], editable: boolean) {
   const [fresh, setFresh] = useState<StadiumBlock[]>(() => stored.fresh ?? template(stored.spec ?? defaultSpec()));
   const [extrasRaw, setExtras] = useState<StadiumExtras | null>(stored.extras ?? null);
   const [mode, setMode] = useState<BuildMode>(stored.mode ?? 'stages');
-  const [open, setOpen] = useState<StandKey | null>(null);
+  // Gewählte Tribünen (Wunsch Pascal 14.12.2026): Klick wählt genau eine, mit Shift mehrere (nur Tribünen, die Ecken allein)
+  const [sel, setSel] = useState<StandKey[]>([]);
+  const open: StandKey | null = sel.length === 1 ? sel[0] : null;
+  const setOpen = (k: StandKey | null) => setSel(k ? [k] : []);
   const extras = kind === 'remodel' && extrasRaw && !sameX(extrasRaw, curX) ? extrasRaw : null;
   const list = planList(blocks, plan);
   useEffect(() => {
@@ -81,12 +84,21 @@ export function usePlanner(g: Game, blocks: StadiumBlock[], editable: boolean) {
   const steps = STEPS[kind];
   const at = Math.max(0, steps.findIndex((s) => s.id === step));
   const discard = () => { setPlan({}); setExtras(null); setOpen(null); setKindRaw('remodel'); const s = defaultSpec(); setSpecRaw(s); setFresh(template(s)); setStep('start'); };
-  /** Tribüne im Modell angeklickt: Schritt „Tribünen“ mit dieser Tribüne offen. */
-  const openStand = (k: StandKey | null) => { setOpen(k); if (k) setStep('stands'); };
+  /** Tribüne wählen (Liste oder Modell): ohne Shift genau diese, mit Shift dazu oder wieder weg. */
+  const pickStand = (k: StandKey, add = false) => setSel((cur) => {
+    if (!add || k === 'corners' || cur.includes('corners')) return cur.length === 1 && cur[0] === k && !add ? [] : [k];
+    return cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k];
+  });
+  /** Tribüne im Modell angeklickt: Schritt „Tribünen“ mit dieser Tribüne gewählt (Shift: zur Auswahl dazu). */
+  const openStand = (k: StandKey | null, add = false) => {
+    if (!k) { setSel([]); return; }
+    setSel((cur) => (add && k !== 'corners' && !cur.includes('corners') ? (cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k]) : [k]));
+    setStep('stands');
+  };
 
   return {
     kind, setKind, step: steps[at].id, steps, at, setStep, next: () => setStep(steps[Math.min(steps.length - 1, at + 1)].id), back: () => setStep(steps[Math.max(0, at - 1)].id),
-    plan, list, design, setDesign, spec, setSpec, open, setOpen, openStand,
+    plan, list, design, setDesign, spec, setSpec, open, setOpen, sel, pickStand, openStand,
     extras, curExtras: curX, shownExtras: extras ?? curX, setExtras, mode, setMode, discard,
     /** Etwas geplant? (Zähler am Knopf „Stadion planen“) */
     count: kind === 'new' ? 1 : list.length + (extras ? 1 : 0),

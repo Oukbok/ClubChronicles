@@ -10,7 +10,7 @@
 // =============================================================================
 import type { ReactNode } from 'react';
 import {
-  ADS_KINDS, BOARD_KINDS, MAX_SPOTS, SPOT_NAME, TRACK_ADD_COST, TRACK_REMOVE_COST, adsKindsFor, boardKindsFor, cubeAllowed,
+  ADS_KINDS, BOARD_KINDS, MAX_SPOTS, SPOT_NAME, TRACK_ADD_COST, TRACK_REMOVE_COST, adsKindsFor, boardKindsFor, cubeAllowed, isCube,
   type AdsKind, type BoardKind, type BoardSpot, type StadiumExtras,
 } from '../../../engine/stadiumExtras';
 import { nominalCost } from '../../../game/stadiumGame';
@@ -28,6 +28,8 @@ const BOARD_ART: Record<BoardKind | 'none', ReactNode> = {
   elektro: <><rect x="6" y="6" width="36" height="20" rx="2" className="ln" />{[0, 1, 2].map((r) => [0, 1, 2, 3, 4, 5, 6].map((c) => <circle key={`${r}${c}`} cx={11 + c * 4.3} cy={11 + r * 5} r="1.3" className="ac" />))}<line x1="24" y1="26" x2="24" y2="31" className="ln" /></>,
   video: <><rect x="4" y="5" width="40" height="22" rx="2" className="ln" /><path d="M8 23 L18 14 L25 19 L31 12 L40 23 Z" className="fl" /><line x1="24" y1="27" x2="24" y2="31" className="ln" /></>,
   led: <><rect x="4" y="5" width="40" height="22" rx="2" className="fl2" /><path d="M8 23 L18 14 L25 19 L31 12 L40 23 Z" className="ac" /><circle cx="36" cy="10" r="2.5" className="ac" /></>,
+  ledcube: <><rect x="3" y="20" width="13" height="9" rx="1" className="fl2" /><rect x="32" y="20" width="13" height="9" rx="1" className="fl2" /><path d="M24 3 L33 7 L33 16 L24 20 L15 16 L15 7 Z" className="ln" /><path d="M15 7 L24 11 L33 7 M24 11 L24 20" className="ln" /><path d="M17 9.5 L22.5 12 L22.5 17.5 L17 15 Z" className="ac" /></>,
+  modcube: <><path d="M24 5 L42 10 L42 20 L24 25 L6 20 L6 10 Z" className="ln" /><path d="M6 10 L24 15 L42 10 M24 15 L24 25" className="ln" /><path d="M8 12.5 L22 16.5 L22 22.5 L8 18.5 Z" className="ac" /><path d="M26 16.5 L40 12.5 L40 18.5 L26 22.5 Z" className="fl" /><path d="M10 23 L24 27 L38 23 L38 26 L24 30 L10 26 Z" className="fl2" /></>,
   cube: <><path d="M24 4 L38 10 L38 24 L24 30 L10 24 L10 10 Z" className="ln" /><path d="M10 10 L24 16 L38 10 M24 16 L24 30" className="ln" /><path d="M12 13 L22 17.5 L22 26 L12 21.5 Z" className="ac" /><path d="M26 17.5 L36 13 L36 21.5 L26 26 Z" className="fl" /></>,
 };
 const ADS_ART: Record<AdsKind, ReactNode> = {
@@ -56,7 +58,7 @@ function Tile({ on, disabled, title, art, name, sub, note, onClick }: { on: bool
 const SPOT_POS: Record<BoardSpot, [number, number]> = { north: [18, 60], south: [222, 60], nw: [30, 106], ne: [30, 14], sw: [210, 106], se: [210, 14], center: [120, 60] };
 const SPOT_SHORT: Record<BoardSpot, string> = { north: 'N', south: 'S', nw: 'NW', ne: 'NO', sw: 'SW', se: 'SO', center: '' };
 function SpotMap({ x, onToggle }: { x: StadiumExtras; onToggle: (s: BoardSpot) => void }) {
-  const cube = x.board === 'cube';
+  const cube = isCube(x.board);
   const spots: BoardSpot[] = cube ? ['center'] : ['north', 'south', 'nw', 'ne', 'sw', 'se'];
   return (
     <svg viewBox="0 0 240 120" className="spx-map" role="group" aria-label="Standort der Anzeigetafel">
@@ -96,11 +98,11 @@ export function PlanExtras({ x, cur, year, blocks, onChange }: {
 }) {
   const kinds = boardKindsFor(year, cur.board === 'none' ? undefined : cur.board);
   const ads = adsKindsFor(year, cur.ads);
-  const cube = x.board === 'cube';
+  const cube = isCube(x.board);
   const cubeOk = cubeAllowed(blocks);
   const price = (base: number) => fmtDM(nominalCost(base, year));
   const setBoard = (k: BoardKind | 'none') => {
-    if (k === 'cube') onChange({ ...x, board: k, spots: ['center'] });
+    if (isCube(k)) onChange({ ...x, board: k, spots: ['center'] });
     else if (k === 'none') onChange({ ...x, board: k, spots: [] });
     else onChange({ ...x, board: k, spots: cube || !x.spots.length ? ['north'] : x.spots.filter((s) => s !== 'center') });
   };
@@ -121,9 +123,9 @@ export function PlanExtras({ x, cur, year, blocks, onChange }: {
           <div className="spx-tiles">
             <Tile on={x.board === 'none'} art={BOARD_ART.none} name="Keine" sub="ohne Tafel" note={bestand(cur.board === 'none')} onClick={() => setBoard('none')} />
             {kinds.map((k) => (
-              <Tile key={k.id} on={x.board === k.id} disabled={k.id === 'cube' && !cubeOk && x.board !== 'cube'} title={k.id === 'cube' && !cubeOk ? 'Braucht ein volles Dach über beiden Geraden' : k.text}
-                art={BOARD_ART[k.id]} name={k.name} sub={`${span(k.from, k.until)} · ${price(k.cost)}${k.id === 'cube' ? '' : ' je Ort'}`}
-                note={bestand(cur.board === k.id) ?? (k.id === 'cube' && !cubeOk ? 'volles Dach nötig' : undefined)} onClick={() => setBoard(k.id)} />
+              <Tile key={k.id} on={x.board === k.id} disabled={isCube(k.id) && !cubeOk && x.board !== k.id} title={isCube(k.id) && !cubeOk ? 'Braucht ein volles Dach über beiden Geraden' : k.text}
+                art={BOARD_ART[k.id]} name={k.name} sub={`${span(k.from, k.until)} · ${price(k.cost)}${isCube(k.id) ? '' : ' je Ort'}`}
+                note={bestand(cur.board === k.id) ?? (isCube(k.id) && !cubeOk ? 'volles Dach nötig' : undefined)} onClick={() => setBoard(k.id)} />
             ))}
           </div>
         </Cat>
