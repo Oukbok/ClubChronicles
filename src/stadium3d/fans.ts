@@ -42,6 +42,8 @@ export interface FansModel {
   celebrate(side: 1 | 2, t?: number): void;
   /** Arme und Schal einer Figur aus- oder einblenden (die Figur steht gerade als fertiges Modell da, crowdModels.ts). */
   hideFigs(list: Fig[], on: boolean): void;
+  /** Kastenarme der schlichten Figuren zeigen oder ganz ausblenden (die Bildkarten haben eigene Arme). */
+  simpleArms(on: boolean): void;
   dispose(): void;
 }
 
@@ -101,6 +103,7 @@ export function buildFans(dim: Dim, blocks: StadiumBlock[], profiles: Record<str
 
   // --- Choreo: Papptafel-Mosaik (jeder in der Kurve hält eine Tafel in der Farbe seines Platzes) ----------------
   const holders: { f: Fig; kind: 'scarf' | 'card' }[] = [];
+  let armsMesh: InstancedMesh | null = null;
   if (d.tifo === 'mosaic') for (const f of homeFans) holders.push({ f, kind: 'card' });
   // --- Schals (nicht unter einer Blockfahne; Gäste nach `away`, übrige Ränge selten) ------------------------------
   for (const f of figs) {
@@ -113,7 +116,7 @@ export function buildFans(dim: Dim, blocks: StadiumBlock[], profiles: Record<str
   const reg = (m: InstancedMesh, list: Fig[]) => { kept.set(m, (m.instanceMatrix.array as Float32Array).slice()); list.forEach((f, i) => { const e = slots.get(f); if (e) e.push([m, i]); else slots.set(f, [[m, i]]); }); };
   if (holders.length) {
     const arms = instanced(armsGeometry(), mat({ roughness: 0.9 }), holders.map((h) => place(h.f, -0.08).toArray()), holders.map((h) => h.f.side), holders.map((h) => h.f.col));
-    if (high) { group.add(arms); triangles += holders.length * 24; reg(arms, holders.map((h) => h.f)); }
+    if (high) { group.add(arms); triangles += holders.length * 24; reg(arms, holders.map((h) => h.f)); armsMesh = arms; }
     else arms.dispose();
     const scarves = holders.filter((h) => h.kind === 'scarf');
     for (const [side, home, sec] of [[1, inp.home, alt], [2, away, awayAlt], [0, inp.home, alt]] as const) {
@@ -273,6 +276,7 @@ export function buildFans(dim: Dim, blocks: StadiumBlock[], profiles: Record<str
       fx.tick(t, Math.max(u.uJumpHome.value, u.uJumpAway.value));
     },
     celebrate(side: 1 | 2, t?: number) { jumpAt[side - 1] = t ?? now; fx.burst(side, t ?? now); },
+    simpleArms(on: boolean) { if (armsMesh) armsMesh.visible = on; },
     hideFigs(list: Fig[], on: boolean) {
       const touched = new Set<InstancedMesh>();
       for (const f of list) for (const [m, i] of slots.get(f) ?? []) {
