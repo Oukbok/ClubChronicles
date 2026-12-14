@@ -12,6 +12,7 @@ import type { Frame } from './layout';
 import type { Mat } from './palette';
 import { blob, hash, tree } from './plants';
 import { carAt, house, shed, tower } from './houses';
+import { allotment, blockGreen } from './gardens';
 import { buildCampus, CampusSite } from './campus';
 
 export type PlotKind = 'wald' | 'brache' | 'garten' | 'haeuser' | 'gewerbe' | 'wohnblock';
@@ -87,16 +88,16 @@ function waste(acc: Acc, l: Lot) {
 function allotments(acc: Acc, l: Lot) {
   const { f, w, d, k } = l;
   acc.box('lawn', f, -w, w, 0, d, 0, 0.05);
-  acc.box('curb', f, -w + 1, w - 1, d / 2 - 0.7, d / 2 + 0.7, 0.05, 0.08); // Mittelweg
+  acc.box('paved', f, -w + 1, w - 1, d / 2 - 0.7, d / 2 + 0.7, 0.05, 0.08); // Mittelweg
   const n = Math.max(3, Math.round((2 * w) / 13)), pw = (2 * w - 2) / n;
   for (let i = 0; i < n; i++) for (const back of [0, 1]) {
     const u0 = -w + 1 + i * pw, v0 = back ? d / 2 + 0.7 : 1, v1 = back ? d - 1 : d / 2 - 0.7, s = k + i * 11 + back * 5;
     acc.box('hedge', f, u0, u0 + 0.5, v0, v1, 0, 1 + hash(s) * 0.3);
     acc.box('hedge', f, u0, u0 + pw, back ? v1 - 0.5 : v0, back ? v1 : v0 + 0.5, 0, 1.1);
-    // Laube, Beete, Obstbaum
-    shed(acc, f, u0 + pw * (0.3 + hash(s + 1) * 0.4), back ? v1 - 4.5 : v0 + 4.5, 2.1, 1.7, hash(s + 2) < 0.5 ? 'house' : 'plaster', hash(s + 3) < 0.5 ? 'tile' : 'roofDark', s);
-    for (let b = 0; b < 3; b++) { const bv = (back ? v0 + 2 : v1 - 2 - 6) + b * 2.2; acc.box(b % 2 ? 'earth' : 'treeLight', f, u0 + 1.6, u0 + pw - 1.2, bv, bv + 1.4, 0.05, 0.16 + (b % 2 ? 0 : 0.25)); }
-    if (hash(s + 4) < 0.6) { const [x, y] = world(f, u0 + pw - 2.6, (v0 + v1) / 2 + (hash(s + 5) - 0.5) * 6); tree(acc, x, y, 0.38 + hash(s + 6) * 0.15); }
+    // Laube in der hinteren Hälfte, davor der Garten (gardens.ts)
+    const hu = u0 + pw * (0.35 + hash(s + 1) * 0.3), hd = Math.min(v1 - v0 - 5.5, 11 + hash(s + 7) * 4), hv = back ? v0 + hd : v1 - hd;
+    shed(acc, f, hu, hv, 2.1, 1.7, hash(s + 2) < 0.5 ? 'house' : 'plaster', hash(s + 3) < 0.5 ? 'tile' : 'roofDark', s);
+    allotment(acc, f, u0, pw, v0, v1, !!back, s, [hu, hv]);
   }
 }
 
@@ -146,16 +147,17 @@ function trade(acc: Acc, l: Lot) {
 function blocks(acc: Acc, l: Lot, year?: number) {
   const { f, w, d, k } = l;
   acc.box('lawn', f, -w, w, 0, d, 0, 0.05);
-  const n = w > 40 ? 3 : 2, bw = (2 * w - 10) / n;
+  const n = w > 40 ? 3 : 2, bw = (2 * w - 10) / n, doors: number[] = [];
   for (let i = 0; i < n; i++) {
     const u0 = -w + 5 + i * bw + 3, fl = 4 + Math.floor(hash(k + i * 3) * 4);
     tower(acc, f, u0, u0 + bw - 8, d * 0.38, d * 0.38 + 12.5, fl, k + i * 17, year);
-    acc.box('curb', f, u0 + (bw - 8) / 2 - 0.8, u0 + (bw - 8) / 2 + 0.8, 0, d * 0.38, 0.05, 0.08);
+    doors.push(u0 + (bw - 8) / 2);
   }
   // Stellplätze hinten, Bäume und Wäschestangen auf der Wiese
   acc.box('asphalt', f, -w + 4, w - 4, d - 13, d - 3, 0.05, 0.08);
   for (let u = -w + 6; u < w - 7; u += 3) if (hash(k + u) < 0.6) carAt(acc, f, u, d - 9, k + u, false);
-  for (let i = 0; i < 6; i++) { const [x, y] = world(f, (hash(k + i * 2.9) * 2 - 1) * (w - 4), 4 + hash(k + i * 3.7) * (d * 0.3 - 6)); tree(acc, x, y, 0.6 + hash(k + i) * 0.4); }
+  blockGreen(acc, f, w, d * 0.38, doors, k);
+  for (let i = 0; i < 6; i++) { const tu = (hash(k + i * 2.9) * 2 - 1) * (w - 4), [x, y] = world(f, tu, 4 + hash(k + i * 3.7) * (d * 0.3 - 6)); if (doors.every((c) => Math.abs(tu - c) > 3)) tree(acc, x, y, 0.6 + hash(k + i) * 0.4); }
 }
 
 /** Räumung: was vorher dort stand, verschwindet mit dem Fortschritt; Bauzaun, Bagger, Schutt, Stämme. */
