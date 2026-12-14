@@ -20,8 +20,8 @@ const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 /** Wappen + Name + Land eines Vereins (auch für Listen außerhalb der Auswahl). */
 export function ClubLabel({ ds, id, size = 22, sub = true }: { ds: Dataset; id: string | undefined; size?: number; sub?: boolean }) {
   if (id === CAREER_END) return <span className="ed-club"><span className="ed-club-n">Karriereende</span></span>;
-  // „?“ = Verein außerhalb der Spielwelt (Liga ohne Daten): bewusst gesetzt, kein Fehler.
-  if (id === CAREER_ELSEWHERE) return <span className="ed-club"><span className="ed-club-t"><span className="ed-club-n">Verein außerhalb der Spielwelt</span>{sub && <span className="ed-club-s">beim Spielstart nicht dabei</span>}</span></span>;
+  // „?“ = Verein unbekannt (Datenlücke in den Quellen; alle Länder sind im Spiel): bewusst gesetzt, kein Fehler.
+  if (id === CAREER_ELSEWHERE) return <span className="ed-club"><span className="ed-club-t"><span className="ed-club-n">Verein unbekannt (Datenlücke)</span>{sub && <span className="ed-club-s">beim Spielstart nicht dabei</span>}</span></span>;
   const r = clubRef(ds, id);
   if (!r) return <span className="ed-club bad"><span className="ed-club-n">{id ? `Unbekannt: ${id}` : 'kein Verein'}</span></span>;
   return (
@@ -111,7 +111,7 @@ function PickerPop({ ds, value, home, empty, end, anchor, onClose, onPick }: Omi
     let i = 0;
     if (!words.length && empty) out.push({ kind: 'it', id: undefined, label: empty, i: i++ });
     if (!words.length && end) out.push({ kind: 'it', id: CAREER_END, label: 'Karriereende', i: i++ });
-    if (!words.length && end) out.push({ kind: 'it', id: CAREER_ELSEWHERE, label: 'Verein außerhalb der Spielwelt', i: i++ });
+    if (!words.length && end) out.push({ kind: 'it', id: CAREER_ELSEWHERE, label: 'Verein unbekannt (Datenlücke)', i: i++ });
     let grp = '';
     for (const r of hits) {
       const g = `${r.country}${r.league ? ` · ${r.league}` : ''}`;

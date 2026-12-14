@@ -103,7 +103,7 @@ function Station({ ds, l, s, i, open, now, startYear, onToggle, onDelete, onChan
   const isEnd = s.club === CAREER_END;
   const kind: Kind = s.kind ?? 'move';
   const r = clubRef(ds, s.club);
-  const name = isEnd ? 'Karriereende' : s.club === CAREER_ELSEWHERE ? 'Verein außerhalb der Spielwelt' : !s.club ? 'Verein fehlt' : r?.name ?? `Unbekannte Vereins-ID „${s.club}“`;
+  const name = isEnd ? 'Karriereende' : s.club === CAREER_ELSEWHERE ? 'Verein unbekannt (Datenlücke)' : !s.club ? 'Verein fehlt' : r?.name ?? `Unbekannte Vereins-ID „${s.club}“`;
   return (
     <div className={`ed-career-st ${s.kind === 'loan' ? 'loan' : ''} ${now ? 'now' : ''} ${isEnd ? 'end' : ''} ${open ? 'open' : ''}`} data-rowid={`st${i}`}>
       <span className="ed-tl-dot" />
