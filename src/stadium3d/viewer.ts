@@ -84,6 +84,8 @@ export interface Marks {
   venuesActive?: string[] | null;
   /** Gewähltes Grundstück der Nachbarschaft (Rahmen in Vereinsfarbe) und ob Grundstücke anklickbar sind. */
   plot?: string | null; plotsActive?: boolean;
+  /** Blöcke, die beim Überfahren gemeinsam aufleuchten (Planer: die ganze Tribüne statt eines Blocks). */
+  link?: BlockId[][];
 }
 export interface ViewerOptions {
   year?: number;
@@ -93,7 +95,7 @@ export interface ViewerOptions {
   /** Kleine Animationen (Training, Leute, Baustellen). Fehlt: an in der hohen Stufe, aus mit localStorage `fm_stadium_anim` = 0. */
   animate?: boolean;
   onFrame?: () => void;
-  onPick?: (t: Target | null, at: { clientX: number; clientY: number }) => void;
+  onPick?: (t: Target | null, at: { clientX: number; clientY: number; shiftKey?: boolean }) => void;
   onHover?: (t: Target | null) => void;
   /** Nach jedem Bild: Bildschirmlage der Beschriftungspunkte (CSS-Pixel im Canvas; hinter der Kamera = null). */
   onLabels?: (pos: Record<string, { x: number; y: number } | null>) => void;
@@ -209,7 +211,7 @@ export class StadiumViewer {
     });
     const up = (e: PointerEvent) => {
       // Klick (kaum bewegt) wählt aus; Ziehen mit links verschiebt, mit rechts (oder Umschalt) dreht (Wunsch Pascal 13.12.2026)
-      if (this.drag && this.drag.moved < 5 && e.type === 'pointerup' && e.button === 0) this.opts.onPick?.(this.pick(e.clientX, e.clientY), { clientX: e.clientX, clientY: e.clientY });
+      if (this.drag && this.drag.moved < 5 && e.type === 'pointerup' && e.button === 0) this.opts.onPick?.(this.pick(e.clientX, e.clientY), { clientX: e.clientX, clientY: e.clientY, shiftKey: e.shiftKey });
       this.drag = null; try { cv.releasePointerCapture(e.pointerId); } catch { /* schon gelöst */ } };
     on(cv, 'pointerup', up); on(cv, 'pointercancel', up);
     on(cv, 'pointerleave', () => { if (!this.drag) this.setHover(null); });
@@ -574,7 +576,7 @@ export class StadiumViewer {
       const b = g.userData.blockId as BlockId | undefined, vk = g.userData.venueKey as string | undefined;
       if (!b && !vk) continue;
       let st: State | null = null;
-      if (b) st = m.selected === b || m.group?.includes(b) ? 'sel' : m.building?.includes(b) ? 'build' : m.ghost?.includes(b) ? 'ghost' : this.hover?.block === b ? 'hover' : m.blocksActive === false ? 'dim' : null;
+      if (b) st = m.selected === b || m.group?.includes(b) ? 'sel' : m.building?.includes(b) ? 'build' : m.ghost?.includes(b) ? 'ghost' : (this.hover?.block === b || (!!this.hover?.block && !!m.link?.some((l) => l.includes(this.hover!.block!) && l.includes(b)))) ? 'hover' : m.blocksActive === false ? 'dim' : null;
       else st = m.venue === vk ? 'sel' : m.venuesActive && !m.venuesActive.includes(vk!) ? 'dim' : this.hover?.venue === vk ? 'hover' : null;
       for (const c of g.children) { const mesh = c as Mesh; if (!mesh.userData.mat) continue; mesh.material = st ? this.variant(st, mesh.userData.mat) : this.model.mats[mesh.userData.mat as Mat]; }
     }

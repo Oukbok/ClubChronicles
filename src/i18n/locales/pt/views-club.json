@@ -685,5 +685,12 @@
 "Volles Dach": "Cobertura total",
 "alle Plätze trocken": "todos os lugares secos",
 "vordere Reihen im Regen": "fileiras da frente na chuva",
-"Baujahr": "Ano de construção"
+"Baujahr": "Ano de construção",
+  "unterschiedlich groß": "tamanhos diferentes",
+  "Die gewählten Tribünen sind unterschiedlich groß. Minus oder Plus ändert jede um eine Stufe.": "As arquibancadas escolhidas têm tamanhos diferentes. Menos ou mais muda cada uma em um nível.",
+  "Zahl eintippen oder mit Minus/Plus ändern; „Max.“ setzt den Höchstwert. Höchstens {0} auf den gewählten Tribünen.": "Digite um número ou use menos/mais; “Máx.” define o máximo. No máximo {0} nas arquibancadas escolhidas.",
+  "Eine Wahl gibt allen gewählten Tribünen denselben Stil": "Uma escolha dá o mesmo estilo a todas as arquibancadas escolhidas",
+  "Gewählte Tribünen zurücksetzen": "Redefinir arquibancadas escolhidas",
+  "Wähle eine Tribüne aus der Liste oder klicke sie im Stadion an, mit gedrückter Umschalttaste (Shift) mehrere. Jede Einstellung gilt für die ganze Tribüne und ist sofort im Modell zu sehen.": "Escolha uma arquibancada na lista ou clique nela no estádio; com Shift pressionado, várias. Cada ajuste vale para a arquibancada inteira e aparece na hora no modelo.",
+  "{0} Tribünen": "{0} arquibancadas"
 }

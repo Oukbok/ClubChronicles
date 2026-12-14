@@ -39,6 +39,8 @@ export interface StandState {
   key: StandSide; ids: BlockId[];
   rows: number[]; step: number; exact: boolean; minStep: number;
   lower: SeatType | null; upper: SeatType | null; space: SpaceKind; roof: RoofType;
+  /** Platzart je Rang (unten zuerst), Wunsch Pascal 14.12.2026: jeder Rang einzeln wählbar. */
+  seats: SeatType[];
   vip: VipLevel; lounges: number; maxLounges: number; canLounge: boolean;
   capacity: number;
 }
@@ -55,7 +57,7 @@ export function standState(blocks: StadiumBlock[], side: StandSide, built: numbe
   const vipN = ids.filter((id) => by(blocks, id).vip).length;
   return {
     key: side, ids, rows, ...ladderStep(rows), minStep: side === 'main' ? 1 : 0,
-    lower: m.tiers[0]?.seat ?? null, upper: m.tiers.length > 1 ? m.tiers[1].seat : null,
+    lower: m.tiers[0]?.seat ?? null, upper: m.tiers.length > 1 ? m.tiers[1].seat : null, seats: m.tiers.map((t) => t.seat),
     space: m.tiers[0] ? spaceOf(m.tiers[0]) : 'normal', roof: m.roof,
     vip: vipN === 0 ? 'none' : vipN === ids.length ? 'all' : 'mid',
     lounges: ids.reduce((s, id) => s + by(blocks, id).lounges, 0), maxLounges: ids.reduce((s, id) => s + loungeLimit(id, built), 0),
@@ -108,6 +110,15 @@ export function setStandSeat(blocks: StadiumBlock[], side: StandSide, which: 'lo
     return b;
   }));
 }
+/** Platzart eines Rangs (0 = Unterrang) auf der ganzen Tribüne. Business-Seats gibt es je Block nur in einem Rang
+ *  über dem Unterrang: wer sie in einen anderen Rang legt, bekommt im alten Rang wieder Schalensitze. */
+export function setStandTierSeat(blocks: StadiumBlock[], side: StandSide, tier: number, seat: SeatType): StadiumBlock[] {
+  return put(blocks, sideBlocks(side).map((id) => {
+    const b = copy(by(blocks, id));
+    b.tiers = b.tiers.map((t, i) => (i === tier ? { ...t, seat } : seat === 'business' && t.seat === 'business' ? { ...t, seat: 'schale' as SeatType } : t));
+    return b;
+  }));
+}
 export function setStandSpace(blocks: StadiumBlock[], side: StandSide, space: SpaceKind): StadiumBlock[] {
   return put(blocks, sideBlocks(side).map((id) => {
     const b = copy(by(blocks, id));
@@ -136,6 +147,14 @@ export function setStandStyle(blocks: StadiumBlock[], key: StandKey, style: Stad
   return put(blocks, ids.map((id) => ({ ...by(blocks, id), style, ...(look != null ? { look } : {}) })));
 }
 
+/** Eine Tribüne (oder die Ecken) auf den heutigen Stand zurücksetzen. Ecken, die mit der Tribüne gewachsen waren,
+ *  werden wieder auf die Höhe der Nachbarn gekürzt – sonst bliebe eine zu hohe Ecke stehen (Fehler „darf nicht höher sein“). */
+export function resetStand(design: StadiumBlock[], current: StadiumBlock[], key: StandKey): StadiumBlock[] {
+  const ids = key === 'corners' ? CORNER_IDS : sideBlocks(key);
+  let out = design.map((b) => (ids.includes(b.id) ? current.find((c) => c.id === b.id) ?? b : b));
+  if (key !== 'corners') out = put(out, clipCorners(out));
+  return tidy(out);
+}
 export interface CornersState { state: CornerState | 'mixed'; seat: SeatType | null; roof: RoofType; capacity: number; built: number }
 export function cornersState(blocks: StadiumBlock[]): CornersState {
   const sts = CORNER_IDS.map((id) => cornerState(blocks, id));
@@ -165,7 +184,8 @@ export function setCornerRoof(blocks: StadiumBlock[], roof: RoofType): StadiumBl
 
 /** Platzarten, die in diesem Jahr zur Wahl stehen (plus die, die schon verbaut ist). */
 export function seatChoices(year: number, which: 'lower' | 'upper' | 'corner', side: StandKey, current: SeatType | null): SeatType[] {
-  const all: SeatType[] = which === 'upper' ? ['bank', 'schale', 'komfort', 'business'] : which === 'corner' ? ['steh', 'bank', 'schale'] : ['steh', 'bank', 'schale', 'komfort'];
+  // Stehplätze in jedem Rang (Wunsch Pascal 14.12.2026: man muss alles mit Stehplätzen füllen können)
+  const all: SeatType[] = which === 'upper' ? ['steh', 'bank', 'schale', 'komfort', 'business'] : which === 'corner' ? ['steh', 'bank', 'schale'] : ['steh', 'bank', 'schale', 'komfort'];
   const list = all.filter((s) => s === current || (seatAvailable(s, year) && (s !== 'business' || side === 'main' || side === 'opposite')));
   return current && !list.includes(current) ? [current, ...list] : list;
 }
