@@ -22,7 +22,7 @@ if (process.env.SAVE) { await loadSave(page, url(), process.env.SAVE); await clo
 else { await page.goto(url()); await startNewGame(page); await page.waitForTimeout(800); }
 await page.locator('.hd-nav-item:has-text("Verein")').first().click(); await page.waitForTimeout(250);
 await page.locator('.tn-sub-item:has-text("Stadion")').first().click();
-await waitStadium(page).catch(() => errors.push('3D-Modell startet nicht'));
+await waitStadium(page, 90000).catch(() => errors.push('3D-Modell startet nicht'));
 // Einblendungen (Erfolge) verdecken sonst Knöpfe am Rand
 await page.addStyleTag({ content: '.ach-toast, .toast, [class*="toast"] { display: none !important; }' });
 
@@ -122,6 +122,22 @@ s = await stand('south');
 await bigger(s, 3);
 await chip(s, 'Dach', 'volles Dach').catch(() => errors.push('Südtribüne: Dach lässt sich nicht wählen'));
 await audit('klick_suedtribuene');
+// Shift-Klick: Nordtribüne dazu, gemeinsamer Kasten, eine Wahl gilt für beide
+await page.keyboard.down('Shift');
+const okN = await clickStadium(page, { block: 'north_w' });
+await page.keyboard.up('Shift');
+await page.waitForTimeout(400);
+if (!okN) errors.push('Nordtribüne lässt sich im Modell nicht anklicken');
+else if (!(await page.locator(`${P} .pln-multi`).count())) errors.push('Shift-Klick wählt keine zweite Tribüne');
+else {
+  await audit('shift_zwei_tribuenen');
+  await chip(page.locator(`${P} .pln-multi`), 'Dach', 'Teildach').catch(() => errors.push('Mehrfachauswahl: Dach lässt sich nicht wählen'));
+  const roofs = await page.locator(`${P} .pln-stand[data-stand="north"] .pln-stand-head span, ${P} .pln-stand[data-stand="south"] .pln-stand-head span`).allInnerTexts();
+  if (!roofs.every((t) => /Teildach/i.test(t))) errors.push(`Mehrfachauswahl: Dach nicht auf beiden Tribünen (${roofs.join(' | ')})`);
+  // Klick ohne Shift wählt wieder genau eine
+  await clickStadium(page, { block: 'main_m' }); await page.waitForTimeout(300);
+  if (await page.locator(`${P} .pln-multi`).count()) errors.push('Klick ohne Shift hebt die Mehrfachauswahl nicht auf');
+}
 await step(0); await page.locator(`${P} .bc-reset`).click(); await page.waitForTimeout(200);
 
 // ---------- Stadion 3: Neubau mit Vorgabe, danach je Tribüne anpassen ----------
@@ -143,7 +159,9 @@ if (await newBtn.isEnabled()) {
   await bigger(s, 1);
   await audit('neubau_2_haupt');
   s = await stand('south');
-  await chip(s, 'Plätze', 'Stehplätze').catch(() => chip(s, 'Plätze unten', 'Stehplätze')).catch(() => {});
+  await chip(s, 'Plätze', 'Stehplätze').catch(() => chip(s, 'Unterrang', 'Stehplätze')).catch(() => {});
+  // jeder Rang einzeln, Stehplätze auch oben (Wunsch Pascal 14.12.2026)
+  if (await s.locator('.pt-tile[data-label="Oberrang"]').count()) await chip(s, 'Oberrang', 'Stehplätze').catch(() => errors.push('Oberrang: Stehplätze lassen sich nicht wählen'));
   await audit('neubau_2_sued');
   if ((await page.locator(`${P} .pln-steps button`).count()) !== 3) errors.push('Neubau: es sollten drei Schritte sein');
   await next();

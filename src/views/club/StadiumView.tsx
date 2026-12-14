@@ -16,7 +16,7 @@ import { useRef, useState } from 'react';
 import Select from '../../ui/Select';
 import { yearOf } from '../../engine/economy';
 import { expectedSale, saleRevenue } from '../../engine/seating';
-import { BLOCK_NAME, BLOCK_SIDE, migrateBlocks, roofShare, seatedCapacity } from '../../engine/stadiumBlocks';
+import { BLOCK_NAME, BLOCK_SIDE, blocksCapacity, migrateBlocks, roofShare, seatedCapacity } from '../../engine/stadiumBlocks';
 import { ensureClubGrounds } from '../../game/groundsGame';
 import { ensureStadiumBlocks, projectName } from '../../game/stadiumGame';
 import { Game } from '../../game/state';
@@ -27,7 +27,8 @@ import { FacilityDetail, ModuleDetail } from './grounds/GroundsDetail';
 import { Planner } from './stadium/Planner';
 import { opponentReps, perMatch } from './stadium/planModel';
 import { usePlanner } from './stadium/usePlanner';
-import { standOf } from '../../engine/stadiumStands';
+import { useFreeArea } from './stadium/useFreeArea';
+import { STAND_KEYS, STAND_LABEL, standOf } from '../../engine/stadiumStands';
 import { RebuildPanel } from './stadium/RebuildPanel';
 import { EventsPanel } from './stadium/EventsPanel';
 import { stadiumComfort } from '../../engine/stadiumStandard';
@@ -71,6 +72,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   const year = yearOf(today);
   const month = Number(today.slice(5, 7));
   const wrap = useRef<HTMLDivElement>(null);
+  const free = useFreeArea(wrap);
   const [mode, setMode] = useState<Mode>('alles');
   const [planOn, setPlanOn] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -90,7 +92,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   const pd = usePlanner(g, blocks, editable);
   const isNew = planOn && pd.kind === 'new';
   /** Blöcke der im Planer geöffneten Tribüne (im Modell hervorgehoben). */
-  const openIds = planOn && pd.step === 'stands' && pd.open ? blocks.filter((b) => standOf(b.id) === pd.open).map((b) => b.id) : [];
+  const openIds = planOn && pd.step === 'stands' ? blocks.filter((b) => pd.sel.includes(standOf(b.id))).map((b) => b.id) : [];
   // Laufender Umbau: Baustellen im Modell (engine/stadiumSites.ts) – nicht im Planungsmodus und nicht in der Neubau-Vorschau
   const site = siteView(blocks, st.blockProject, today);
   const sitesOn = !planOn;
@@ -130,6 +132,9 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   const land = ensureLand(club, gr, today);
   const hood = plotViews(landMapOf(club.id, gr.location), land, today, { ...(club.infrastructure as unknown as Record<string, number>), ...Object.fromEntries(Object.entries(gr.modules).map(([k, m]) => [k, m?.level ?? 0])) });
   const venues = venuesOf(club, year);
+  // Planer: eine ganze Tribüne leuchtet beim Überfahren auf und heißt so (Wunsch Pascal 14.12.2026)
+  const standLinks = STAND_KEYS.map((k) => blocks.filter((b) => standOf(b.id) === k).map((b) => b.id));
+  const standName = (id: BlockId) => `${STAND_LABEL[standOf(id)]} · ${blocksCapacity(shown.filter((b) => standOf(b.id) === standOf(id))).toLocaleString('de-DE')}`;
 
   const place = (e?: { clientX: number; clientY: number }) => {
     const r = wrap.current?.getBoundingClientRect();
@@ -140,11 +145,11 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   const exitPlan = () => { pd.setOpen(null); setPlanOn(false); };
   const openPlan = () => { close(); setNotice(null); setMode('alles'); setPlanOn(true); };
   // Klick auf eine Tribüne im Modell: Planer öffnen, Schritt „Tribünen“, diese Tribüne aufgeklappt.
-  const selectBlock = (id: BlockId | null, e?: { clientX: number; clientY: number }) => {
+  const selectBlock = (id: BlockId | null, e?: { clientX: number; clientY: number; shiftKey?: boolean }) => {
     setVenue(null); setRebuild(false); setEvents(false); setPlot(null); setOver(null); place(e);
     if (!id) return;
     if (!editable) { setOldSel(id); return; }
-    setNotice(null); setMode('alles'); setPlanOn(true); pd.openStand(standOf(id));
+    setNotice(null); setMode('alles'); setPlanOn(true); pd.openStand(standOf(id), !!e?.shiftKey);
   };
   const selectVenue = (v: Venue, e: { clientX: number; clientY: number }) => {
     if (v.kind === 'tickets') { close(); onGoto?.('kartenverkauf'); return; }
@@ -174,10 +179,11 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   // Planungsmodus: Entwurfs-Box links, Block-Popover immer rechts.
   const popLeft = rebuild || events || plot ? W - POP_W - 16 : anchor ? (oldSel ? (anchor.x < W / 2 ? W - POP_W - 16 : 16)
     : (anchor.x + 28 + POP_W < W - 12 ? anchor.x + 28 : Math.max(12, anchor.x - 28 - POP_W))) : W - POP_W - 16;
-  const popTop = oldSel || rebuild || events || plot ? 64 : Math.max(64, Math.min((anchor?.y ?? 64) - 140, H - 520));
+  // Fenster zwischen Kennzahlenleiste und Knopfleiste (useFreeArea): nichts überlappt
+  const popTop = oldSel || rebuild || events || plot ? free.top : Math.max(free.top, Math.min((anchor?.y ?? free.top) - 140, H - 520));
   // Feste Größe (Wunsch Pascal): Planen/Umschalten im Popover darf es nicht wachsen lassen – Inhalt scrollt intern.
-  const popH = oldSel || rebuild || events || plot || over ? H - popTop - 70 : Math.min(H - popTop - 70, 620);
-  const popStyle = { left: popLeft, top: popTop, width: POP_W, height: popH, maxHeight: H - popTop - 70 };
+  const popH = oldSel || rebuild || events || plot || over ? H - popTop - free.bottom : Math.min(H - popTop - free.bottom, 620);
+  const popStyle = { left: popLeft, top: popTop, width: POP_W, height: popH, maxHeight: H - popTop - free.bottom };
   const lead = anchor && (oldSel || venue) ? (() => {
     const edgeX = popLeft > anchor.x ? popLeft : popLeft + POP_W;
     const y = Math.max(popTop + 24, Math.min(anchor.y, popTop + 260));
@@ -194,7 +200,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
           <Stadium3D blocks={shown} primary={primary} year={year} built={isNew ? year : club.stadium.built} sites={sitesOn ? site.sites : undefined} crowd={crowdOf()} fans={fansOn} goal={goal} ceremony={ceremony} play={finalOn ? play : null} weather={wx?.cond ?? null} land={gr.plots?.length ?? 0} plots={hood} plotsActive={!planOn && !mdOn} selectedPlot={plot} onPlot={(id) => { close(); setPlot(id); }} track={shownX?.track}
             equipment={{ board: shownX?.board, spots: shownX?.spots, ads: shownX?.ads ?? extrasOf(club, year).ads, floodlight: levelOf(club.grounds, 'floodlight') }}
             selected={oldSel} building={planOn ? [] : bp ? (bp.rebuild ? blocks.map((b) => b.id) : [bp.blockId, ...(bp.more ?? []).map((t) => t.id)]) : []}
-            group={openIds} ghost={isNew ? [] : planOn ? pd.list.map((t) => t.id) : []}
+            group={openIds} link={planOn ? standLinks : undefined} linkName={planOn ? standName : undefined} ghost={isNew ? [] : planOn ? pd.list.map((t) => t.id) : []}
             blocksActive={blocksActive} venues={venues.filter((v) => !land.sites[v.key])} venueActive={venueActive} selectedVenue={venue}
             onSelect={(id, e) => (id ? selectBlock(id, e) : close())} onVenue={selectVenue} />
 

@@ -710,5 +710,12 @@
 "Volles Dach": "Full roof",
 "alle Plätze trocken": "all places dry",
 "vordere Reihen im Regen": "front rows in the rain",
-"Baujahr": "Year built"
+"Baujahr": "Year built",
+  "unterschiedlich groß": "different sizes",
+  "Die gewählten Tribünen sind unterschiedlich groß. Minus oder Plus ändert jede um eine Stufe.": "The selected stands differ in size. Minus or plus changes each by one step.",
+  "Zahl eintippen oder mit Minus/Plus ändern; „Max.“ setzt den Höchstwert. Höchstens {0} auf den gewählten Tribünen.": "Type a number or use minus/plus; “Max.” sets the maximum. At most {0} on the selected stands.",
+  "Eine Wahl gibt allen gewählten Tribünen denselben Stil": "One choice gives all selected stands the same style",
+  "Gewählte Tribünen zurücksetzen": "Reset selected stands",
+  "Wähle eine Tribüne aus der Liste oder klicke sie im Stadion an, mit gedrückter Umschalttaste (Shift) mehrere. Jede Einstellung gilt für die ganze Tribüne und ist sofort im Modell zu sehen.": "Pick a stand from the list or click it in the stadium; hold Shift to select several. Every setting applies to the whole stand and shows in the model right away.",
+  "{0} Tribünen": "{0} stands"
 }

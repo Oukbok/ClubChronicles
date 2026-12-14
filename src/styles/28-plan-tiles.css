@@ -45,3 +45,12 @@
 .pt-num input { height: 56px; width: 100%; min-width: 0; text-align: center; font-family: var(--font-display); font-size: 30px; font-weight: 600; color: var(--text); border: 1px solid var(--navy-fg); border-radius: 6px; background: var(--elevated); font-variant-numeric: tabular-nums; }
 .pt-num input:focus { outline: 2px solid var(--hl); outline-offset: 1px; }
 .pt-num input:disabled { color: var(--text-3); border-color: var(--border); }
+
+/* Bildlauf im Planer: unten ausblenden statt hart unter der Fußleiste abschneiden (Regel Pascal 14.12.2026:
+   nichts wirkt überlappt); der Abstand unten hält das letzte Element ganz lesbar, wenn ganz nach unten gescrollt ist */
+.spl.pln .spl-scroll { padding-bottom: 30px; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent); }
+
+/* Ungerade Zahl Kacheln: die letzte über beide Spalten (Ränge einzeln, Wunsch Pascal 14.12.2026) */
+.pt-span { grid-column: 1 / -1; display: grid; min-width: 0; }
+/* Mehrere Tribünen per Shift gewählt: die gewählten Zeilen tragen den Rahmen, der gemeinsame Kasten steht oben */
+.pln-stand.picked { border-color: var(--navy-fg, var(--text)); }

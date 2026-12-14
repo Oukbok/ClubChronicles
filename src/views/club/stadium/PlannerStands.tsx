@@ -5,11 +5,12 @@
 // VIP-Bereich, Logen, Stil. Jede Wahl gilt für die ganze Tribüne und ist sofort
 // im Modell zu sehen. Regeln: engine/stadiumStands.ts.
 // =============================================================================
-import { ROOF_NAME, SEAT_NAME, blocksCapacity, loungesAvailable, sideBlocks, vipAvailable } from '../../../engine/stadiumBlocks';
+import type { ReactNode } from 'react';
+import { ROOF_NAME, SEAT_NAME, TIER_NAME, blocksCapacity, loungesAvailable, sideBlocks, vipAvailable } from '../../../engine/stadiumBlocks';
 import { CORNER_IDS, CORNER_NAME, SPACE_NAME, STAND_SIDES, type CornerState, type SpaceKind, type StandSide } from '../../../engine/stadiumRules';
 import {
-  LADDER, LADDER_MAX, STAND_LABEL, cornersState, seatChoices, setCornerRoof, setCornerSeat, setCorners, setStandLounges, setStandRoof, setStandSeat, setStandSpace,
-  setStandStep, setStandStyle, setStandVip, standState, stepName, type StandKey, type VipLevel,
+  LADDER, LADDER_MAX, STAND_LABEL, cornersState, seatChoices, setCornerRoof, setCornerSeat, setCorners, setStandLounges, setStandRoof, setStandSpace,
+  resetStand, setStandStep, setStandStyle, setStandTierSeat, setStandVip, standState, stepName, type StandKey, type StandState, type VipLevel,
 } from '../../../engine/stadiumStands';
 import { EPOCH_NAME, STYLE_LINES, STYLE_TEXT, blockStyle, epochChoices, epochOf, epochYear, type StyleLine } from '../../../engine/stadiumStyles';
 import type { RoofType, SeatType, Stadium, StadiumBlock } from '../../../types';
@@ -27,16 +28,16 @@ const upper = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const SEAT_SHORT: Record<SeatType, string> = { steh: 'Stehplätze', bank: 'Bänke', schale: 'Schalensitze', komfort: 'Komfortsitze', business: 'Business' };
 const VIP_NAME: Record<VipLevel, string> = { none: 'Kein', mid: 'Mittelblock', all: 'Ganze Tribüne' };
 
-export function PlannerStands({ design, current, stadium, year, isNew, open, setOpen, setDesign }: {
+export function PlannerStands({ design, current, stadium, year, isNew, sel, pick, setDesign }: {
   design: StadiumBlock[]; current: StadiumBlock[]; stadium: Stadium; year: number; isNew: boolean;
-  open: StandKey | null; setOpen: (k: StandKey | null) => void; setDesign: (b: StadiumBlock[]) => void;
+  sel: StandKey[]; pick: (k: StandKey, add?: boolean) => void; setDesign: (b: StadiumBlock[]) => void;
 }) {
   // Logen-Limit: beim Neubau das neue Baujahr, sonst das des Stadions
   const built = isNew ? year : stadium.built;
   const idsOf = (k: StandKey) => (k === 'corners' ? CORNER_IDS : sideBlocks(k));
   const changed = (k: StandKey) => !isNew && idsOf(k).some((id) => JSON.stringify(design.find((b) => b.id === id)) !== JSON.stringify(current.find((b) => b.id === id)));
   const capOf = (bl: StadiumBlock[], k: StandKey) => blocksCapacity(bl.filter((b) => idsOf(k).includes(b.id)));
-  const reset = (k: StandKey) => setDesign(design.map((b) => (idsOf(k).includes(b.id) ? current.find((c) => c.id === b.id)! : b)));
+  const reset = (k: StandKey) => setDesign(resetStand(design, current, k));
 
   const styleFields = (k: StandKey) => {
     const first = design.find((b) => idsOf(k).includes(b.id) && b.tiers.length);
@@ -54,67 +55,105 @@ export function PlannerStands({ design, current, stadium, year, isNew, open, set
     };
   };
 
+  /** Einstellungen für eine oder mehrere Tribünen (Shift-Auswahl): ein Wert, wenn alle gleich sind, sonst „unterschiedlich“. */
+  const standBody = (sides: StandSide[]) => {
+    const states = sides.map((sd) => standState(design, sd, built));
+    const same = <T,>(f: (s: StandState) => T): T | null => { const v = f(states[0]); return states.every((x) => JSON.stringify(f(x)) === JSON.stringify(v)) ? v : null; };
+    const each = (fn: (b: StadiumBlock[], sd: StandSide, s: StandState) => StadiumBlock[]) => setDesign(sides.reduce((b, sd, i) => fn(b, sd, states[i]), design));
+    const built0 = states.filter((x) => x.rows.length);
+    const step = same((x) => x.step), exact = states.every((x) => x.exact);
+    const multi = sides.length > 1;
+    const capAll = states.reduce((a, x) => a + x.capacity, 0);
+    const tiers = Math.max(0, ...states.map((x) => x.rows.length));
+    const vipOpts: VipLevel[] = sides.every((sd) => sd === 'main' || sd === 'opposite') ? ['none', 'mid', 'all'] : ['none', 'all'];
+    const vip = same((x) => x.vip);
+    const vipOff = !vipAvailable(year) && (vip ?? 'none') === 'none';
+    const lounges = states.reduce((a, x) => a + x.lounges, 0);
+    const maxL = states.reduce((a, x) => a + (x.canLounge ? x.maxLounges : x.lounges), 0);
+    const loungeOff = !loungesAvailable(year) || !states.some((x) => x.canLounge);
+    const seatSide: StandKey = sides.every((sd) => sd === 'main' || sd === 'opposite') ? sides[0] : 'north';
+    const tierLabel = (i: number) => (tiers === 1 ? 'Plätze' : tiers === 2 ? (i === 0 ? 'Unterrang' : 'Oberrang') : TIER_NAME[i]);
+    // Lounges auf mehrere Tribünen: Haupttribüne zuerst, je Tribüne bis zu ihrer Höchstzahl
+    const setLounges = (n: number) => {
+      let left = n;
+      each((b, sd, x) => { const k = x.canLounge ? Math.min(left, x.maxLounges) : x.lounges; left -= k; return setStandLounges(b, sd, k, built); });
+    };
+    const sf = !multi ? styleFields(sides[0]) : { style: null, epoch: null };
+    const line = same((x) => { const f = design.find((b) => x.ids.includes(b.id) && b.tiers.length); return f ? blockStyle(f, isNew ? { built: year } : stadium).line : null; });
+    const tiles: ReactNode[] = [];
+    for (let i = 0; i < tiers; i++) {
+      const has = states.filter((x) => x.rows.length > i);
+      const v = has.every((x) => x.seats[i] === has[0].seats[i]) ? has[0].seats[i] : null;
+      tiles.push(<CycleTile<SeatType> key={`t${i}`} label={tierLabel(i)} value={v} options={seatChoices(year, i === 0 ? 'lower' : 'upper', seatSide, v)} name={(x) => SEAT_SHORT[x]}
+        sub={(x) => (x ? SEAT_SUB[x] : undefined)} onPick={(x) => each((b, sd) => setStandTierSeat(b, sd, i, x))} />);
+    }
+    tiles.push(<CycleTile<SpaceKind> key="space" label="Platzangebot" value={same((x) => x.space)} options={SPACES} name={(v) => SPACE_NAME[v]} sub={(v) => (v ? SPACE_SUB[v] : undefined)} onPick={(v) => each((b, sd) => setStandSpace(b, sd, v))} />);
+    tiles.push(<CycleTile<RoofType> key="roof" label="Dach" value={same((x) => x.roof)} options={ROOFS} name={(v) => upper(ROOF_NAME[v])} sub={(v) => (v ? ROOF_SUB[v] : undefined)} onPick={(v) => each((b, sd) => setStandRoof(b, sd, v))} />);
+    tiles.push(<CycleTile<VipLevel> key="vip" label="VIP-Bereich" value={vip} options={vipOpts} name={(v) => VIP_NAME[v]} disabled={vipOff}
+      sub={(v) => (!vipAvailable(year) ? 'VIP-Bereiche gibt es ab 1980' : v ? VIP_SUB[v] : undefined)} onPick={(v) => each((b, sd) => setStandVip(b, sd, v))} />);
+    if (sf.epoch) tiles.push(sf.epoch);
+    return (
+      <div className="pln-stand-body pt-body">
+        <div className="pt-field" data-label="Größe">
+          <span className="pt-lab">Größe<em>{built0.length ? `${n0(capAll)} Plätze` : 'nicht gebaut'}</em></span>
+          <div className="pt-size">
+            <button className="b3 b3-xl" aria-label="Tribüne kleiner" disabled={states.every((x) => x.step <= x.minStep)} onClick={() => each((b, sd, x) => (x.step <= x.minStep ? b : setStandStep(b, sd, x.exact ? x.step - 1 : Math.min(x.step, LADDER_MAX), year)))}>−</button>
+            <div className={`pln-ladder ${step == null ? 'mixed' : ''}`} role="img" aria-label={step == null ? 'unterschiedlich groß' : `Stufe ${step} von ${LADDER_MAX}`}>
+              {LADDER.slice(1).map((l, i) => <i key={i} className={`${step != null && i < step ? 'on' : ''} ${l.length !== (LADDER[i]?.length ?? 0) ? 'first' : ''}`} />)}
+            </div>
+            <button className="b3 b3-xl" aria-label="Tribüne größer" disabled={states.every((x) => x.step >= LADDER_MAX && x.exact)} onClick={() => each((b, sd, x) => (x.step >= LADDER_MAX && x.exact ? b : setStandStep(b, sd, x.exact ? x.step + 1 : Math.max(x.step, x.minStep), year)))}>+</button>
+          </div>
+          <small className="pt-hint">{step == null ? 'Die gewählten Tribünen sind unterschiedlich groß. Minus oder Plus ändert jede um eine Stufe.' : exact ? `Stufe ${step} von ${LADDER_MAX}: ${stepName(step)}.` : 'Eigener Zuschnitt aus früheren Umbauten. Minus oder Plus bringt die Tribüne auf die nächste feste Stufe.'} Ein weiterer Rang beginnt, wenn der Rang darunter voll ausgebaut ist.</small>
+        </div>
+        {built0.length > 0 && <>
+          <div className="pt-tiles">{tiles.map((t, i) => (tiles.length % 2 && i === tiles.length - 1 ? <div key="last" className="pt-span">{t}</div> : t))}</div>
+          <NumberField label="Logen" value={lounges} max={loungeOff ? lounges : maxL} disabled={loungeOff} onSet={setLounges}
+            hint={!loungesAvailable(year) ? 'Logen gibt es ab 1985.' : loungeOff ? 'Logen brauchen einen zweiten Rang oder ein volles Dach.' : multi ? `Zahl eintippen oder mit Minus/Plus ändern; „Max.“ setzt den Höchstwert. Höchstens ${maxL} auf den gewählten Tribünen.` : `Zahl eintippen oder mit Minus/Plus ändern; „Max.“ setzt den Höchstwert. Höchstens ${maxL} auf dieser Tribüne.`} />
+          {multi ? <StyleTile lines={STYLE_LINES.map((l) => l.id)} value={line ?? STYLE_LINES[0].id} name={(v) => (line == null ? 'unterschiedlich' : STYLE_LINES.find((l) => l.id === v)!.name)}
+            sub={line == null ? 'Eine Wahl gibt allen gewählten Tribünen denselben Stil' : STYLE_TEXT[line][epochOf(year)]} onPick={(v) => each((b, sd) => setStandStyle(b, sd, v))} /> : sf.style}
+        </>}
+        {!multi && changed(sides[0]) && <button className="bc-mini pln-reset" onClick={() => reset(sides[0])}>Diese Tribüne zurücksetzen</button>}
+        {multi && sides.some(changed) && <button className="bc-mini pln-reset" onClick={() => setDesign(sides.reduce((b, sd) => resetStand(b, current, sd), design))}>Gewählte Tribünen zurücksetzen</button>}
+      </div>
+    );
+  };
+  const multiSides = sel.filter((k): k is StandSide => k !== 'corners');
+
   return (
     <div className="pln-stands">
-      <p className="pln-intro">Wähle eine Tribüne aus der Liste oder klicke sie im Stadion an. Jede Einstellung gilt für die ganze Tribüne und ist sofort im Modell zu sehen.</p>
+      <p className="pln-intro">Wähle eine Tribüne aus der Liste oder klicke sie im Stadion an, mit gedrückter Umschalttaste (Shift) mehrere. Jede Einstellung gilt für die ganze Tribüne und ist sofort im Modell zu sehen.</p>
+      {multiSides.length > 1 && <section className="pln-stand open pln-multi" data-stand="multi">
+        <button className="pln-stand-head" aria-expanded onClick={() => pick(multiSides[0])}>
+          <b>{multiSides.length} Tribünen</b>
+          <span>{multiSides.map((k) => STAND_LABEL[k]).join(', ')}</span>
+          <i aria-hidden="true">−</i>
+        </button>
+        {standBody(multiSides)}
+      </section>}
       {STAND_SIDES.map((side: StandSide) => {
         const s = standState(design, side, built);
         const d = capOf(design, side) - capOf(current, side);
-        const isOpen = open === side;
-        const set = (b: StadiumBlock[]) => setDesign(b);
+        const isOpen = sel.length === 1 && sel[0] === side;
+        const picked = sel.length > 1 && sel.includes(side);
         return (
-          <section key={side} className={`pln-stand ${isOpen ? 'open' : ''} ${changed(side) ? 'changed' : ''}`} data-stand={side}>
-            <button className="pln-stand-head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : side)}>
+          <section key={side} className={`pln-stand ${isOpen ? 'open' : ''} ${picked ? 'picked' : ''} ${changed(side) ? 'changed' : ''}`} data-stand={side}>
+            <button className="pln-stand-head" aria-expanded={isOpen} onClick={(e) => pick(side, e.shiftKey)}>
               <b>{STAND_LABEL[side]}</b>
               <span>{s.rows.length ? `${stepName(s.step).split(' · ')[0]} · ${n0(s.capacity)} Plätze · ${ROOF_NAME[s.roof]}` : 'nicht gebaut'}</span>
               {!isNew && d !== 0 && <em className={d > 0 ? 'pos' : 'neg'}>{d > 0 ? '+' : '−'}{n0(Math.abs(d))}</em>}
-              <i aria-hidden="true">{isOpen ? '−' : '+'}</i>
+              <i aria-hidden="true">{isOpen || picked ? '−' : '+'}</i>
             </button>
-            {isOpen && <div className="pln-stand-body pt-body">
-              <div className="pt-field" data-label="Größe">
-                <span className="pt-lab">Größe<em>{s.rows.length ? `${n0(s.capacity)} Plätze` : 'nicht gebaut'}</em></span>
-                <div className="pt-size">
-                  <button className="b3 b3-xl" aria-label="Tribüne kleiner" disabled={s.step <= s.minStep} onClick={() => set(setStandStep(design, side, s.exact ? s.step - 1 : Math.min(s.step, LADDER_MAX), year))}>−</button>
-                  <div className="pln-ladder" role="img" aria-label={`Stufe ${s.step} von ${LADDER_MAX}`}>
-                    {LADDER.slice(1).map((l, i) => <i key={i} className={`${i < s.step ? 'on' : ''} ${l.length !== (LADDER[i]?.length ?? 0) ? 'first' : ''}`} />)}
-                  </div>
-                  <button className="b3 b3-xl" aria-label="Tribüne größer" disabled={s.step >= LADDER_MAX && s.exact} onClick={() => set(setStandStep(design, side, s.exact ? s.step + 1 : Math.max(s.step, s.minStep), year))}>+</button>
-                </div>
-                <small className="pt-hint">{s.exact ? `Stufe ${s.step} von ${LADDER_MAX}: ${stepName(s.step)}.` : 'Eigener Zuschnitt aus früheren Umbauten. Minus oder Plus bringt die Tribüne auf die nächste feste Stufe.'} Ein weiterer Rang beginnt, wenn der Rang darunter voll ausgebaut ist.</small>
-              </div>
-              {s.rows.length > 0 && (() => {
-                const sf = styleFields(side);
-                const vipOpts: VipLevel[] = side === 'main' || side === 'opposite' ? ['none', 'mid', 'all'] : ['none', 'all'];
-                const vipOff = !vipAvailable(year) && s.vip === 'none';
-                const loungeOff = !loungesAvailable(year) || !s.canLounge;
-                return <>
-                  <div className="pt-tiles">
-                    <CycleTile<SeatType> label={s.rows.length > 1 ? 'Plätze unten' : 'Plätze'} value={s.lower} options={seatChoices(year, 'lower', side, s.lower)} name={(v) => SEAT_SHORT[v]} sub={(v) => (v ? SEAT_SUB[v] : undefined)} onPick={(v) => set(setStandSeat(design, side, 'lower', v))} />
-                    {s.rows.length > 1 && <CycleTile<SeatType> label="Plätze oben" value={s.upper} options={seatChoices(year, 'upper', side, s.upper)} name={(v) => SEAT_SHORT[v]}
-                      sub={(v) => (v === 'business' ? 'mittlerer Rang, darüber Sitze' : v ? SEAT_SUB[v] : undefined)} onPick={(v) => set(setStandSeat(design, side, 'upper', v))} />}
-                    <CycleTile<SpaceKind> label="Platzangebot" value={s.space} options={SPACES} name={(v) => SPACE_NAME[v]} sub={(v) => (v ? SPACE_SUB[v] : undefined)} onPick={(v) => set(setStandSpace(design, side, v))} />
-                    <CycleTile<RoofType> label="Dach" value={s.roof} options={ROOFS} name={(v) => upper(ROOF_NAME[v])} sub={(v) => (v ? ROOF_SUB[v] : undefined)} onPick={(v) => set(setStandRoof(design, side, v))} />
-                    <CycleTile<VipLevel> label="VIP-Bereich" value={s.vip} options={vipOpts} name={(v) => VIP_NAME[v]} disabled={vipOff}
-                      sub={(v) => (!vipAvailable(year) ? 'VIP-Bereiche gibt es ab 1980' : v ? VIP_SUB[v] : undefined)} onPick={(v) => set(setStandVip(design, side, v))} />
-                    {sf.epoch}
-                  </div>
-                  <NumberField label="Logen" value={s.lounges} max={loungeOff ? s.lounges : s.maxLounges} disabled={loungeOff} onSet={(n) => set(setStandLounges(design, side, n, built))}
-                    hint={!loungesAvailable(year) ? 'Logen gibt es ab 1985.' : !s.canLounge ? 'Logen brauchen einen zweiten Rang oder ein volles Dach.' : `Zahl eintippen oder mit Minus/Plus ändern; „Max.“ setzt den Höchstwert. Höchstens ${s.maxLounges} auf dieser Tribüne.`} />
-                  {sf.style}
-                </>;
-              })()}
-              {changed(side) && <button className="bc-mini pln-reset" onClick={() => reset(side)}>Diese Tribüne zurücksetzen</button>}
-            </div>}
+            {isOpen && standBody([side])}
           </section>
         );
       })}
       {(() => {
         const c = cornersState(design);
         const d = capOf(design, 'corners') - capOf(current, 'corners');
-        const isOpen = open === 'corners';
+        const isOpen = sel.length === 1 && sel[0] === 'corners';
         return (
           <section className={`pln-stand ${isOpen ? 'open' : ''} ${changed('corners') ? 'changed' : ''}`} data-stand="corners">
-            <button className="pln-stand-head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : 'corners')}>
+            <button className="pln-stand-head" aria-expanded={isOpen} onClick={() => pick('corners')}>
               <b>{STAND_LABEL.corners}</b>
               <span>{c.built ? `${c.state === 'mixed' ? 'unterschiedlich' : CORNER_NAME[c.state].toLowerCase()} · ${n0(c.capacity)} Plätze · ${ROOF_NAME[c.roof]}` : 'offen'}</span>
               {!isNew && d !== 0 && <em className={d > 0 ? 'pos' : 'neg'}>{d > 0 ? '+' : '−'}{n0(Math.abs(d))}</em>}
