@@ -96,27 +96,46 @@ export const SEVENTIES: { name: string; track?: boolean; primary: string; main: 
   { name: 'Tonnendächer', primary: '#1f5fa8', main: [bk(26), 'full'], opp: [bk(26), 'full'], north: [st(26), 'full'], south: [st(26), 'none'], curve: [[], 'none'] },
   { name: 'Bogengänge', primary: '#a3262a', main: [[['steh', 26], ['bank', 16]], 'full'], opp: [[['steh', 26], ['bank', 16]], 'none'], north: [[['steh', 26], ['bank', 16]], 'none'], south: [[['steh', 26], ['bank', 16]], 'none'], curve: [[['steh', 26], ['bank', 16]], 'none'] },
 ];
-function seventiesBlocks(i: number, grown: boolean): StadiumBlock[] {
-  const s = SEVENTIES[i], blk = (id: string, [tiers, roof]: Part): StadiumBlock => ({ id: id as StadiumBlock['id'], tiers: tiers.map(([seat, rows]) => ({ seat, rows })), roof, vip: false, lounges: 0 });
+const sc = (...rows: number[]): T => rows.map((r) => ['schale', r] as ['schale', number]);
+// Epoche ab 1988: Sitzschalen, mehr Dach, erste geschlossene Ecken
+export const EIGHTIES: typeof SEVENTIES = [
+  { name: 'Pylonendächer', primary: '#1f5fa8', main: [sc(26, 16), 'full'], opp: [sc(26, 16), 'full'], north: [sc(26), 'full'], south: [sc(26), 'full'], curve: [[], 'none'] },
+  { name: 'Backstein mit Kragdach', primary: '#a3262a', main: [sc(26, 26), 'full'], opp: [sc(26), 'full'], north: [st(26), 'full'], south: [sc(26), 'partial'], curve: [[], 'none'] },
+  { name: 'Betonrippen', track: true, primary: '#2e7d4f', main: [sc(26, 26), 'full'], opp: [sc(26, 16), 'full'], north: [st(26), 'none'], south: [st(26), 'none'], curve: [st(26), 'none'] },
+  { name: 'Erdwall mit Betondach', primary: '#2e7d4f', main: [sc(26), 'full'], opp: [sc(26), 'full'], north: [st(16), 'none'], south: [st(16), 'none'], curve: [st(16), 'none'] },
+  { name: 'Großer Fachwerkträger', primary: '#1f5fa8', main: [sc(26, 26), 'full'], opp: [sc(26), 'full'], north: [sc(26), 'full'], south: [sc(26), 'full'], curve: [[], 'none'] },
+  { name: 'Stahlbogen und Giebelfassade', primary: '#c45a8a', main: [sc(26, 16), 'full'], opp: [sc(26), 'full'], north: [sc(16), 'none'], south: [sc(16), 'none'], curve: [[], 'none'] },
+  { name: 'Raumfachwerk mit geschlossenen Ecken', primary: '#1f5fa8', main: [sc(26), 'full'], opp: [sc(26), 'full'], north: [sc(26), 'full'], south: [sc(26), 'full'], curve: [sc(26), 'full'] },
+  { name: 'Membranring', track: true, primary: '#5b3fa0', main: [sc(26, 16), 'full'], opp: [sc(26, 16), 'full'], north: [sc(26, 16), 'full'], south: [sc(26, 16), 'full'], curve: [sc(26, 16), 'full'] },
+  { name: 'Treppentürme und Trägerrost', primary: '#0e7c86', main: [sc(26, 26, 16), 'full'], opp: [sc(26, 26, 16), 'full'], north: [sc(26, 26), 'none'], south: [sc(26, 26), 'none'], curve: [sc(26, 26), 'none'] },
+  { name: 'Blechkasten in Vereinsfarbe', primary: '#d4a017', main: [sc(26, 16), 'full'], opp: [sc(26), 'full'], north: [sc(16), 'partial'], south: [st(26), 'partial'], curve: [[], 'none'] },
+];
+const PROPOSALS: Record<string, { list: typeof SEVENTIES; year: number; board: string; ads: string; floodlight: number }> = {
+  X: { list: SEVENTIES, year: 1975, board: 'elektro', ads: 'holz', floodlight: 2 }, Y: { list: EIGHTIES, year: 1990, board: 'video', ads: 'prisma', floodlight: 3 },
+};
+function seventiesBlocks(i: number, grown: boolean, list = SEVENTIES): StadiumBlock[] {
+  const s = list[i], blk = (id: string, [tiers, roof]: Part): StadiumBlock => ({ id: id as StadiumBlock['id'], tiers: tiers.map(([seat, rows]) => ({ seat, rows })), roof, vip: false, lounges: 0 });
   if (!grown) return (['main', 'opp', 'north', 'south', 'curve'] as const).flatMap((k) => IDS[k].map((id) => blk(id, s.roofedCurves?.includes(id) ? [s[k][0], 'full'] : s[k])));
   // gewachsen: Mitte der Haupttribüne wie im Entwurf, alles andere verschieden groß, teils offen, teils leer; jeder zweite Entwurf gespiegelt
   const flip = i % 2 === 1, sw = (id: string) => (flip ? id.replace(/_n$/, '_S').replace(/_s$/, '_n').replace('_S', '_s').replace(/_w$/, '_E').replace(/_e$/, '_w').replace('_E', '_e') : id);
   const small = Math.min(16, s.main[0][0]?.[1] ?? 16);
   const plan: Record<string, Part> = {
     main_n: [bk(small), 'none'], main_m: s.main, main_s: [[s.main[0][0]], 'partial'],
-    opp_n: [st(26), 'none'], opp_m: [s.opp[0].length ? s.opp[0] : st(26), s.opp[1] === 'none' ? 'partial' : s.opp[1]], opp_s: [st(16), 'none'],
+    opp_n: [list === SEVENTIES ? st(26) : sc(26), 'none'], opp_m: [s.opp[0].length ? s.opp[0] : st(26), s.opp[1] === 'none' ? 'partial' : s.opp[1]], opp_s: [st(16), 'none'],
     north_w: [st(26), s.north[1] === 'none' ? 'none' : 'partial'], north_e: [st(16), 'none'], south_w: [st(i % 3 ? 26 : 36), 'none'], south_e: [[], 'none'],
     curve_nw: [s.curve[0].length ? st(16) : [], 'none'], curve_ne: [[], 'none'], curve_sw: [s.track ? st(16) : [], 'none'], curve_se: [[], 'none'],
   };
   return Object.entries(plan).map(([id, p]) => blk(sw(id), p));
 }
-w.showSeventies = (i: number, grown = false, az = 0.6, el = 0.5, zoom = 2.3, px = 0, pz = 0) => {
+w.showSeventies = (i: number, grown = false, az = 0.6, el = 0.5, zoom = 2.3) => (w.showProposal as (...a: unknown[]) => number)('X', i, grown, az, el, zoom);
+w.showProposal = (set: string, i: number, grown = false, az = 0.6, el = 0.5, zoom = 2.3, px = 0, pz = 0) => {
+  const P = PROPOSALS[set];
   const cv = document.getElementById('cv') as HTMLCanvasElement;
-  viewer ??= new StadiumViewer(cv, { year: 1975, quality: 'high', animate: false });
+  viewer ??= new StadiumViewer(cv, { year: P.year, quality: 'high', animate: false });
   viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz;
   viewer.resize();
-  const s = SEVENTIES[i], blocks = seventiesBlocks(i, grown);
-  viewer.set({ blocks, primary: s.primary, track: s.track, styles: Object.fromEntries(blocks.map((b) => [b.id, 'X' + i])), equipment: { board: 'elektro', spots: ['north'], ads: 'holz', floodlight: 2 } });
+  const s = P.list[i], blocks = seventiesBlocks(i, grown, P.list);
+  viewer.set({ blocks, primary: s.primary, track: s.track, styles: Object.fromEntries(blocks.map((b) => [b.id, set + i])), equipment: { board: P.board, spots: ['north'], ads: P.ads, floodlight: P.floodlight } });
   viewer.setMarks({});
   viewer.still();
   return Number(cv.dataset.frames);

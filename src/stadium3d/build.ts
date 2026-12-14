@@ -58,7 +58,7 @@ function tierSolid(t: TierProfile, first: boolean): { edges: Edge[]; poly: P[] }
   return { edges, poly };
 }
 
-function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: StyleSpec | null, high = false, top = 0, hull = false) {
+function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: StyleSpec | null, high = false, top = 0, hull = false, run?: BlockId[]) {
   if (!prof.tiers.length) {
     // Kein Rang (offene Ecke, fehlende Tribüne): flacher Bauplatz – so bleibt der Block anklickbar
     const pad: P[] = [[0.6, 0], [0.6, 0.12], [9, 0.12], [9, 0]];
@@ -93,7 +93,7 @@ function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: Styl
   // Ring aus einem Guss: Fassade und Dach auf der Höhe der höchsten Tribüne (Stehränge sind flacher als Sitzränge)
   const outer = top > prof.height ? { ...prof, height: top } : prof;
   buildFacade(acc, dim, b, outer, st);
-  if (b.roof !== 'none') buildRoof(acc, dim, b, outer, st);
+  if (b.roof !== 'none') buildRoof(acc, dim, b, outer, st, run);
 }
 
 
@@ -195,7 +195,15 @@ export function buildStadium(input: StadiumInput): StadiumModel {
       buildGround(acc, dim, b.id, goal.depth);
       if (shown.tiers.length) buildBlock(acc, dim, shown, prof, null, high);
       if (shown.tiers.length < site!.target.tiers.length) buildColumns(acc, dim, b.id, prof.depth, goal.tiers[shown.tiers.length].d1, goal.tiers[shown.tiers.length].z1 * Math.min(1, 0.3 + site!.progress));
-    } else buildBlock(acc, dim, b, prof, specOf(input.styles?.[b.id]), high, ringTop, !!hull);
+    } else {
+      // zusammenhängende überdachte Blöcke derselben Seite im selben Stil (für Tragwerke über mehrere Blöcke)
+      const same = (o: StadiumBlock) => BLOCK_SIDE[o.id] === BLOCK_SIDE[b.id] && o.roof === b.roof && o.tiers.length > 0 && input.styles?.[o.id] === input.styles?.[b.id] && !input.sites?.[o.id];
+      const side = input.blocks.filter((o) => BLOCK_SIDE[o.id] === BLOCK_SIDE[b.id]), k = side.indexOf(b);
+      let i0 = k, i1 = k;
+      while (i0 > 0 && same(side[i0 - 1])) i0--;
+      while (i1 < side.length - 1 && same(side[i1 + 1])) i1++;
+      buildBlock(acc, dim, b, prof, specOf(input.styles?.[b.id]), high, ringTop, !!hull, side.slice(i0, i1 + 1).map((o) => o.id));
+    }
     top = Math.max(top, prof.height);
     if (site) {
       const goal = profileOf(site.target, withBand);

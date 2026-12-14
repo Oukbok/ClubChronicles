@@ -11,17 +11,17 @@ import { Acc, Edge, P } from './acc';
 import { Dim, Frame, Profile, TREAD, frameOf, lengthOf, pointAt } from './layout';
 import type { Mat } from './palette';
 
-type Roof = 'flat' | 'gable' | 'truss' | 'pylon' | 'mast' | 'ring' | 'wave' | 'fold' | 'barrel' | 'cantilever' | 'tent' | 'vault';
-type Facade = 'plain' | 'brick' | 'brickarch' | 'fins' | 'vcol' | 'clad' | 'glass' | 'lamella' | 'media' | 'diagrid' | 'bank' | 'shell' | 'arcade' | 'timber';
+type Roof = 'flat' | 'gable' | 'truss' | 'pylon' | 'mast' | 'ring' | 'wave' | 'fold' | 'barrel' | 'cantilever' | 'tent' | 'vault' | 'goalpost' | 'arch' | 'grid';
+type Facade = 'plain' | 'brick' | 'brickarch' | 'fins' | 'vcol' | 'clad' | 'glass' | 'lamella' | 'media' | 'diagrid' | 'bank' | 'shell' | 'arcade' | 'timber' | 'postmodern' | 'towers';
 export interface StyleSpec { roof: Roof; facade: Facade; roofMat?: Mat; /** Material des Dachtragwerks (sonst je Dachart). */ frame?: Mat; /** Höhe der Welle (m). */ amp?: number; /** Material von Rippen, Verkleidung, Lamellen. */ skin?: Mat; spokes?: boolean }
 
 const S = (roof: Roof, facade: Facade, o: Partial<StyleSpec> = {}): StyleSpec => ({ roof, facade, ...o });
 export const STYLE_SPECS: Record<string, StyleSpec[]> = {
-  A: [S('gable', 'brick', { roofMat: 'roofDark' }), S('truss', 'brick', { roofMat: 'roofDark' }), S('truss', 'brickarch', { roofMat: 'roofDark' }), S('ring', 'brickarch', { roofMat: 'roofDark' }), S('wave', 'brickarch', { roofMat: 'roofGreen', amp: 3 })],
+  A: [S('gable', 'brick', { roofMat: 'roofDark' }), S('grid', 'brickarch', { frame: 'shell' }), S('truss', 'brickarch', { roofMat: 'roofDark' }), S('ring', 'brickarch', { roofMat: 'roofDark' }), S('wave', 'brickarch', { roofMat: 'roofGreen', amp: 3 })],
   B: [S('cantilever', 'plain', { roofMat: 'concrete' }), S('truss', 'fins', { roofMat: 'concrete' }), S('truss', 'fins'), S('ring', 'fins', { skin: 'shell' }), S('wave', 'vcol', { roofMat: 'roofGreen', amp: 4 })],
-  C: [S('truss', 'clad', { skin: 'cladClub', frame: 'steel' }), S('pylon', 'clad'), S('mast', 'glass'), S('ring', 'glass', { roofMat: 'membrane', spokes: true }), S('fold', 'diagrid', { roofMat: 'membrane' })],
-  D: [S('gable', 'bank', { roofMat: 'tile' }), S('truss', 'bank'), S('ring', 'shell', { roofMat: 'membrane' }), S('ring', 'shell', { roofMat: 'membrane', spokes: true }), S('wave', 'shell', { roofMat: 'membrane', amp: 6 })],
-  E: [S('barrel', 'clad', { skin: 'cladClub' }), S('truss', 'clad', { skin: 'cladClub' }), S('truss', 'glass'), S('ring', 'lamella'), S('ring', 'media', { roofMat: 'solar' })],
+  C: [S('truss', 'clad', { skin: 'cladClub', frame: 'steel' }), S('pylon', 'clad', { skin: 'cladClub' }), S('mast', 'glass'), S('ring', 'glass', { roofMat: 'membrane', spokes: true }), S('fold', 'diagrid', { roofMat: 'membrane' })],
+  D: [S('gable', 'bank', { roofMat: 'tile' }), S('arch', 'postmodern', { frame: 'shell' }), S('ring', 'shell', { roofMat: 'membrane' }), S('ring', 'shell', { roofMat: 'membrane', spokes: true }), S('wave', 'shell', { roofMat: 'membrane', amp: 6 })],
+  E: [S('barrel', 'clad', { skin: 'cladClub' }), S('grid', 'towers', { frame: 'steel' }), S('truss', 'glass'), S('ring', 'lamella'), S('ring', 'media', { roofMat: 'solar' })],
 };
 /**
  * Vorschläge für die Siebziger (Auftrag Pascal 14.12.2026: zehn Stadien je Epoche, er wählt fünf). Noch nicht im Spiel wählbar,
@@ -32,8 +32,14 @@ export const PROPOSALS_70: StyleSpec[] = [
   S('truss', 'clad', { skin: 'cladClub', frame: 'steel' }), S('gable', 'bank', { roofMat: 'tile' }), S('tent', 'plain', { roofMat: 'membrane' }),
   S('flat', 'clad', { skin: 'plaster', roofMat: 'roofDark' }), S('gable', 'timber', { roofMat: 'tile' }), S('barrel', 'clad', { skin: 'cladClub' }), S('vault', 'arcade', { roofMat: 'shell' }),
 ];
+/** Vorschläge für die Epoche ab 1988 (Kurzform „Y0“ … „Y9“, Testseite `showProposal('Y', …)`). */
+export const PROPOSALS_88: StyleSpec[] = [
+  S('pylon', 'clad', { skin: 'cladClub' }), S('truss', 'brick', { roofMat: 'roofDark' }), S('truss', 'fins', { roofMat: 'concrete' }), S('cantilever', 'bank', { roofMat: 'concrete' }),
+  S('goalpost', 'brick', { frame: 'shell' }), S('arch', 'postmodern', { frame: 'shell' }), S('grid', 'brickarch', { frame: 'shell' }), S('vault', 'fins', { roofMat: 'membrane' }),
+  S('grid', 'towers', { frame: 'steel' }), S('truss', 'clad', { skin: 'cladClub' }),
+];
 /** Stil aus der Kurzform „C3“; unbekannt = neutraler Sichtbeton. */
-export const specOf = (key?: string): StyleSpec => (key?.[0] === 'X' ? PROPOSALS_70[Number(key[1])] : undefined) ?? STYLE_SPECS[key?.[0] ?? 'B']?.[Number(key?.[1] ?? 0)] ?? STYLE_SPECS.B[0];
+export const specOf = (key?: string): StyleSpec => (key?.[0] === 'X' ? PROPOSALS_70[Number(key[1])] : key?.[0] === 'Y' ? PROPOSALS_88[Number(key[1])] : undefined) ?? STYLE_SPECS[key?.[0] ?? 'B']?.[Number(key?.[1] ?? 0)] ?? STYLE_SPECS.B[0];
 
 /** Rahmen eines Blocks zwischen t0 und t1: gerade Blöcke zwei, Ecken in Bogenstücken. */
 export function framesOf(dim: Dim, id: BlockId, t0 = 0, t1 = 1): Frame[] {
@@ -133,6 +139,31 @@ export function buildFacade(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, 
       } }, false);
       break;
     }
+    case 'postmodern': {
+      // Postmoderne: heller Putz, farbiges Sockelband, in jedem zweiten Feld ein gestufter Giebel über der Mauerkrone, quadratische Fenster
+      const w = 3.4 / L;
+      sw('plaster', rect(db, 0, db + 0.6, zb + 1.1)); sw(skin ?? 'cladClub', rect(db + 0.6, 0, db + 0.72, Math.min(3, zb * 0.3)));
+      sw('shell', rect(db - 0.1, zb + 0.9, db + 0.8, zb + 1.3));
+      every(11, (t, k) => {
+        if (k % 2 === 0) for (let q = 0; q < 5; q++) sw(q === 4 ? 'shell' : 'plaster', rect(db, zb + 1.3 + q * 0.7, db + 0.6, zb + 2 + q * 0.7), Math.max(0, t - w * (1 - q / 5)), Math.min(1, t + w * (1 - q / 5)));
+        for (const z of zb > 9 ? [zb * 0.45, zb * 0.75] : [zb * 0.6]) for (const o of [-1.9, 0, 1.9]) sw('glass', rect(db + 0.6, z, db + 0.68, z + 1.3), Math.max(0, t + (o - 0.65) / L), Math.min(1, t + (o + 0.65) / L));
+      }, false);
+      break;
+    }
+    case 'towers': {
+      // Betonwand mit umlaufenden Bändern, am Anfang jedes Blocks ein achteckiger Treppenturm mit Rampenbändern
+      sw('concrete', rect(db, 0, db + 0.5, zb + 1.1));
+      for (let z = 3.2; z < zb; z += 3.2) sw('shell', rect(db + 0.5, z, db + 0.75, z + 0.5));
+      if (BLOCK_SIDE[b.id] !== 'curve') {
+        const f = frameOf(dim, b.id, 0), p = pointAt(f, db + 2.4, 0), r = 2.2, top = zb + 3, q = Math.SQRT1_2;
+        for (const [nx, ny] of [[f.nx, f.ny], [(f.nx - f.ny) * q, (f.nx + f.ny) * q]]) {
+          const g: Frame = { x: p[0], y: p[1], nx, ny };
+          acc.box('concrete', g, -r, r, -r, r, 0, top);
+          for (let z = 4.8; z < top - 0.5; z += 4.8) acc.box('shell', g, -r - 0.12, r + 0.12, -r - 0.12, r + 0.12, z, z + 0.4);
+        }
+      }
+      break;
+    }
     case 'timber':
       // Holztribüne: Bretterwand auf gemauertem Sockel, weiße Leisten und Traufbrett
       sw('brick', rect(db - 0.05, 0, db + 0.45, 0.7)); sw('bench', rect(db, 0.7, db + 0.35, zb + 1.1));
@@ -168,7 +199,7 @@ export function buildFacade(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, 
 }
 
 // ----------------------------------------------------------------------------- Dach
-export function buildRoof(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: StyleSpec) {
+export function buildRoof(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: StyleSpec, run: BlockId[] = [b.id]) {
   const top = prof.tiers[prof.tiers.length - 1];
   const full = b.roof === 'full';
   const all = framesOf(dim, b.id);
@@ -198,6 +229,39 @@ export function buildRoof(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st
     const poly = [...arc(0), ...arc(0.25).reverse()];
     acc.sweep(loop(poly, m), all, { poly, m });
     bays(8, (t) => { backPost(t, zB - 0.3); acc.beam('steel', at(t, f0 + 0.4, standZ(f0 + 0.4)), at(t, f0 + 0.4, zB - 0.3), 0.3); acc.beam('steel', at(t, f0, zB - 0.35), at(t, dB, zB - 0.35), 0.3); });
+    return;
+  }
+  if (st.roof === 'goalpost' || st.roof === 'arch' || st.roof === 'grid') {
+    const fm: Mat = st.frame ?? 'steel', zF = zB + (dB - dF) * 0.06, dm = (dF + dB) / 2;
+    slab([[dF, zF], [dB, zB], [dB, zB + 0.4], [dF, zF + 0.28]]);
+    const zAt = (d: number) => zB + ((zF - zB) * (dB - d)) / (dB - dF) + 0.4;
+    // Tragwerk über alle zusammenhängenden Blöcke der Seite: nur der erste Block zeichnet es, s läuft von 0 bis 1 über die ganze Reihe
+    let ids = run.includes(b.id) ? run : [b.id];
+    if (BLOCK_SIDE[b.id] === 'curve') ids = [b.id];
+    const end = (id: BlockId, t: number) => pointAt(frameOf(dim, id, t), dm, 0), gap = (p: number[], q: number[]) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+    if (ids.length > 1 && gap(end(ids[0], 1), end(ids[1], 0)) > gap(end(ids[0], 0), end(ids[1], 1))) ids = [...ids].reverse();
+    const first = ids[0] === b.id, Ls = ids.reduce((a, id) => a + lengthOf(dim, id, dm), 0);
+    const at = (s: number, d: number, z: number) => { const x = Math.min(ids.length - 1e-6, Math.max(0, s * ids.length)), j = Math.floor(x); return pointAt(frameOf(dim, ids[j], x - j), d, z); };
+    if (st.roof === 'goalpost') {
+      // Ein großer Fachwerkträger über die ganze Länge trägt die Vorderkante, er steht auf zwei Pfeilern an den Enden
+      const d = dF + 1.6, n = first ? Math.max(4, Math.round(Ls / 6)) : 0, h = Math.min(8, 4 + Ls * 0.03), z0 = zAt(d);
+      for (let k = 0; k < n; k++) { const a = k / n, c = (k + 1) / n; acc.beam(fm, at(a, d, z0), at(c, d, z0), 0.6); acc.beam(fm, at(a, d, z0 + h), at(c, d, z0 + h), 0.6); acc.beam(fm, at(k % 2 ? a : c, d, z0), at(k % 2 ? c : a, d, z0 + h), 0.32); }
+      for (let k = 0; first && k <= n; k++) acc.beam(fm, at(k / n, d, z0), at(k / n, d, z0 + h), 0.32);
+      if (first) for (const t of [0, 1]) acc.beam(fm, at(t, d, 0), at(t, d, z0 + h), 1.1);
+      bays(9, (t) => { backPost(t); acc.beam('steel', pointAt(frameOf(dim, b.id, t), dB, zB + 0.4), pointAt(frameOf(dim, b.id, t), d, z0), 0.4); });
+    } else if (st.roof === 'arch') {
+      // Ein Stahlbogen spannt über die Tribüne, das Dach hängt an Seilen
+      const n = first ? Math.max(8, Math.round(Ls / 7)) : 0, h = Math.min(30, 8 + Ls * 0.13), zA = (t: number) => zAt(dm) - 1.5 + h * 4 * t * (1 - t);
+      for (let k = 0; k < n; k++) acc.beam(fm, at(k / n, dm, zA(k / n)), at((k + 1) / n, dm, zA((k + 1) / n)), 1);
+      for (let k = 1; k < n; k++) for (const d of [dF + 1.5, dB - 1]) acc.beam('steel', at(k / n, dm, zA(k / n)), at(k / n, d, zAt(d)), 0.12);
+      bays(9, (t) => { backPost(t); if (!full) acc.beam('steel', pointAt(frameOf(dim, b.id, t), dF + 1, standZ(dF + 1)), pointAt(frameOf(dim, b.id, t), dF + 1, zF), 0.35); });
+    } else {
+      const at = (t: number, d: number, z: number) => pointAt(frameOf(dim, b.id, t), d, z);
+      // Trägerrost über dem Dach: Längs- und Querträger im Raster, hinten auf Stützen
+      const hk = fm === 'shell' ? 1.3 : 2.2, wd = fm === 'shell' ? 0.3 : 0.65, ds = [dF + 0.8, dm, dB - 0.6];
+      for (const d of ds) { const n = Math.max(2, Math.round(Lm / 6)); for (let k = 0; k < n; k++) acc.beam(fm, at(k / n, d, zAt(d) + hk), at((k + 1) / n, d, zAt(d) + hk), wd); }
+      bays(fm === 'shell' ? 5 : 9, (t) => { backPost(t); acc.beam(fm, at(t, ds[0], zAt(ds[0]) + hk), at(t, ds[2], zAt(ds[2]) + hk), wd); for (const d of ds) acc.beam(fm, at(t, d, zAt(d) - 0.2), at(t, d, zAt(d) + hk), wd * 0.7); if (!full) acc.beam('steel', at(t, dF + 1, standZ(dF + 1)), at(t, dF + 1, zF), 0.35); });
+    }
     return;
   }
   if (st.roof === 'cantilever') {
