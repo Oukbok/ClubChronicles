@@ -1,14 +1,14 @@
 // =============================================================================
 // VEREINSGELÄNDE — Detailansicht eines Umfeld-Teils (engine/grounds.ts) bzw.
 // einer Einrichtung (engine/infrastructure.ts): Stufe, Wirkung, Zustand,
-// nächster Ausbau mit Kosten/Fläche/Genehmigung, Sanieren, Abreißen.
+// nächster Ausbau mit Kosten/Fläche/Bauzeit, Sanieren, Abreißen.
 // =============================================================================
 import { checkBudget, noteBudgetSpend } from '../../../game/budgetPlan';
 import { useState } from 'react';
 import { Game } from '../../../game/state';
 import { Club, FacilityKey } from '../../../types';
 import { ClubGrounds, GroundsModuleKey } from '../../../types/grounds';
-import { GROUNDS_BY_KEY, GROUNDS_CATEGORIES, GroundsLevelDef, INFRA_AREA, permitMonths } from '../../../data/groundsCatalog';
+import { GROUNDS_BY_KEY, GROUNDS_CATEGORIES, GroundsLevelDef, INFRA_AREA } from '../../../data/groundsCatalog';
 import { areaUsed, checkNext, condMult, isOutdated, levelOf, mdScale, merchSlump, renovateCost } from '../../../engine/grounds';
 import { currencyAt, economyScale as economyScaleOf, formatMoney, revenueScale } from '../../../engine/economy';
 import { commercialMultiplier } from '../../../engine/clubEconomy';
@@ -99,7 +99,7 @@ export function ModuleDetail({ g, club, gr, year, onChange, onClose, onPlot, k }
         <KV k="Wirkung aktuell" v={`${Math.round(condMult(st, m, year) * 100)} %`} />
         {upkeep > 0 && <KV k="Unterhalt" v={`${money(upkeep, year)} / Monat`} />}
       </> : <KV k="Status" v="noch nicht vorhanden" />}
-      {proj && <div className="gd-proj"><Icon name="facilities" size={16} />{proj.phase === 'permit' ? 'Im Genehmigungsverfahren' : 'Im Bau'} bis {proj.phaseEnd.split('-').reverse().join('.')}: {m.levels[proj.targetLevel - 1].name}</div>}
+      {proj && <div className="gd-proj"><Icon name="facilities" size={16} />Im Bau bis {proj.phaseEnd.split('-').reverse().join('.')}: {m.levels[proj.targetLevel - 1].name}</div>}
       {k === 'transit' && gr.talk && <div className="gd-proj"><Icon name="transit" size={16} />Verhandlung über „{m.levels[gr.talk.targetLevel - 1].name}“ bis {gr.talk.decideDate.split('-').reverse().join('.')}</div>}
       {next && !proj && !(k === 'transit' && gr.talk) && (
         <div className="gd-next">
@@ -109,8 +109,7 @@ export function ModuleDetail({ g, club, gr, year, onChange, onClose, onPlot, k }
           {next.upkeep > 0 && <KV k="Unterhalt danach" v={`${money(next.upkeep * mdScale(year), year)} / Monat`} />}
           {chk.areaNeed > 0 && <KV k="Fläche" v={`+${chk.areaNeed} ${chk.areaNeed === 1 ? 'Parzelle' : 'Parzellen'}`} />}
           {next.area > 0 && chk.ok && <KV k="Standort" v={roomName(roomFor(club, gr, k, next.area, chosen()))} />}
-          <KV k="Dauer" v={negotiate ? 'Verhandlung 6–10 Wochen' : `${next.permit ? `Genehmigung ~${Math.round(permitMonths(year))} Mon. + ` : ''}Bau ~${Math.max(1, Math.round(next.days / 30))} Mon.`} />
-          {next.permit && !negotiate && <div className="dnote">Anwohner können protestieren: Verzögerung, Auflagen (+12 %) oder Ablehnung (90 % zurück).<InfoTip k="anwohner" /></div>}
+          <KV k="Dauer" v={negotiate ? 'Verhandlung 6–10 Wochen' : `Bau ~${Math.max(1, Math.round(next.days / 30))} Mon.`} />
           <button className="b3 b3-xl b3-primary gd-act" disabled={!chk.ok} onClick={() => act(startGroundsBuild(g, k))}>
             {negotiate ? 'Mit der Stadt verhandeln' : lv ? 'Ausbauen' : 'Bauen'}
           </button>

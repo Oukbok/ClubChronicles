@@ -4969,8 +4969,8 @@ Unter **Verein → Vereinsgelände** steuerst du neben Training, Jugend und Medi
 ## Lage und Fläche
 Jeder Verein hat eine feste **Lage**: **Innenstadt** (viele kommen zu Fuß, gute Bahn, aber nur ~12 Parzellen und empfindliche Nachbarn), **Stadtteil** (~18 Parzellen) oder **Stadtrand** (~26 Parzellen, billiges Land, fast alle kommen mit dem Auto). Trainingsplätze, Gebäude und Umfeld teilen sich die Fläche. Ist sie voll, kaufst du ein **Nachbargrundstück** dazu (2 bis 4 Parzellen; Brachland billig, Kleingärten, Wohnhäuser und Gewerbe deutlich teurer – in der Innenstadt gibt es nur wenige und fast nur bebaute, am Stadtrand viele und meist Brachland) oder **reißt** etwas ab. Alle kaufbaren Grundstücke siehst du von Anfang an in der Zeichnung; gekauftes Land ist Bauland, auf dem du je nach Größe bauen kannst (siehe *Das Vereinsgelände*). Fehlt Platz für einen Bau, zeigt das Fenster des Bauplatzes die günstigsten Grundstücke gleich mit Kauf-Knopf.
 
-## Bauen: Genehmigung, Protest, Bauzeit
-Größere Bauten brauchen eine **Baugenehmigung** (1975 etwa 6 Wochen, ab 2005 vier, ab 2020 sechs Monate). Die Kosten werden beim Antrag gebucht. **Anwohner** können protestieren – je lauter das Bauwerk (Fan-Zone, Flutlicht, Parkplatz) und je enger die Lage, desto eher: Das Verfahren verzögert sich, die Stadt erteilt **Auflagen** (+12 % Kosten) oder **lehnt ab** (90 % zurück). Danach folgt die Bauzeit. Höchstens zwei Vorhaben laufen gleichzeitig.
+## Bauen: Kosten und Bauzeit
+Ein Bau beginnt sofort: Die Kosten werden beim Auftrag gebucht, danach läuft nur noch die **Bauzeit**. Eine Baugenehmigung brauchst du nicht. Höchstens zwei Vorhaben laufen gleichzeitig.
 
 ## Anbindung & Anreise
 | Teil | Stufen | Wirkung |
