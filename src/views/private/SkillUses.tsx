@@ -7,6 +7,7 @@ import type { Game } from '../../game/state';
 import { MGR_USES, spendUse, sponsorBase, USE_COST, USE_TEXT, useBlock, type MgrUse } from '../../game/managerSkills/uses';
 import { ensureMgrSkills } from '../../game/managerSkills/state';
 import { fmtPrice } from '../../ui/format';
+import { PointCoin } from './PointCoin';
 
 const BLOCK_TEXT = {
   season: 'In dieser Saison schon eingesetzt',
@@ -30,9 +31,10 @@ export function SkillUses({ g, onUse, strip }: { g: Game; onUse: () => void; str
               <b>{USE_TEXT[u].label}</b>
               <small title={USE_TEXT[u].text}>{fxOf(g, u)}</small>
             </div>
+            <span className="pc-cost msu-coins" title={`${USE_COST} beliebige Punkte`}>{Array.from({ length: USE_COST }, (_, i) => <span key={i} className="pc-cost-i">{i > 0 && <span className="pc-plus">+</span>}<PointCoin r="any" size={18} /></span>)}</span>
             <button type="button" className="b3 msu-btn" disabled={!!block} title={block ? BLOCK_TEXT[block] : USE_TEXT[u].text}
               onClick={() => { if (spendUse(g, u)) onUse(); }}>
-              {block === 'season' ? 'Eingesetzt' : `${USE_COST} Punkte einsetzen`}
+              {block === 'season' ? 'Eingesetzt' : 'Einsetzen'}
             </button>
           </div>
         );

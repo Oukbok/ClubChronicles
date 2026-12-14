@@ -7,7 +7,7 @@
 import { mkdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
-import { serveDist, loadSave, probeWindow, closeAll, rectOf } from './popup-probe.mjs';
+import { serveDist, loadSave, probeWindow, closeAll, rectOf, openSkillPop } from './popup-probe.mjs';
 import { BLOCKS, clickStadium, pickTile } from './stadium3d-click.mjs';
 
 const outDir = process.argv[2] || 'test-output/popups';
@@ -128,10 +128,9 @@ for (const view of VIEWS) {
     ['trainingslager', '.cp-modal', async () => { await nav('Training', 'Trainingslager'); await click('.cp-plan-btn'); }],
     // Neuer Fähigkeitspunkt (views/private/SkillPointModal.tsx): Stand mit Vormerkung, Fenster nur mit window.__FM_SKILLPOP__.
     ['faehigkeitspunkt', '.skp-modal', async () => {
+      await page.addInitScript(() => { window.__FM_SKILLPOP__ = true; });
       await loadSave(page, url(), skillSave()); switched = true;
-      await page.evaluate(() => { window.__FM_SKILLPOP__ = true; });
-      await closeAll(page);
-      await page.locator('.hd-nav-item:has-text("Privat")').first().click({ force: true });
+      await openSkillPop(page);
       await page.waitForSelector('.skp-modal', { timeout: 5000 });
     }, { steps: [
       ['Punkt setzen', () => soft('.skp-modal .msk-plus:not([disabled])')],

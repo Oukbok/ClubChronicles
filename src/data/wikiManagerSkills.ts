@@ -40,7 +40,7 @@ Zum Start verteilst du frei bis Stufe 10. Was du nicht verteilst, bleibt auf dem
 
 ## Neue Punkte
 - **Erfahrung:** Jeder Sieg bringt Erfahrung, je nach Wettbewerb. 1. Liga 10, 2. Liga 6, darunter 3; Landespokal 6 bis 25 (Finale); Europapokal 15 bis 40 (Pokal der Landesmeister). Ein Remis bringt ein Drittel, ein Sieg gegen einen klar stärkeren Gegner das Doppelte. Ist der Balken voll, gibt es einen **freien Punkt bis Stufe 6**, den du selbst setzt. Jeder weitere Balken ist deutlich länger.
-- **Meilensteine:** Wie Erfolge. Jeder gibt einmal einen Punkt mit Rang: **Bronze** bis Stufe 6, **Silber** bis 7, **Gold** bis 9, **Platin** bis 10. Jeden Punkt setzt du frei auf eine Fähigkeit deiner Wahl. **Im Spiel gibt es Stufe 10 nur mit Platin**, also nur für große internationale Titel. Titel bringen zusätzlich Erfahrung.
+- **Meilensteine:** Wie Erfolge. Jeder gibt einmal einen Punkt mit Rang: **Bronze** bis Stufe 6, **Silber** bis 7, **Gold** bis 9, **Platin** bis 10. Jeden Punkt setzt du frei auf eine Fähigkeit deiner Wahl. **Im Spiel gibt es Stufe 10 nur mit Platin**, also nur für große internationale Titel. Titel bringen zusätzlich Erfahrung. Im Spiel erscheinen die Punkte als **Münzen** (Erfahrung blau, Bronze, Silber, Gold, Platin). An jeder Fähigkeit steht, welche Münzen die nächste Stufe kostet; eine gestrichelte Münze heißt „irgendein Punkt“. Beispiel: Stufe 8 kostet eine Gold-Münze (oder Platin) und eine beliebige.
 
 Vergebene Punkte bleiben, umverteilen geht nicht.
 
