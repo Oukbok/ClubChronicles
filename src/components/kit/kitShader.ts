@@ -394,10 +394,13 @@ void main() {
   // klar abgesetzt vom Kragen, der danach obenauf liegt.
   vec3 inner_col = c1 * 0.72;
   if (distance(inner_col, col_collar) < 0.3) {
-    inner_col = dot(c1, vec3(0.299, 0.587, 0.114)) > 0.45 ? c1 * 0.42 : mix(c1, vec3(1.0), 0.3);
+    inner_col = dot(c1, vec3(0.299, 0.587, 0.114)) > 0.12 ? c1 * 0.45 : mix(c1, vec3(1.0), 0.3);
   }
-  col = mix(col, inner_col, smoothstep(0.1, 0.6, inner));
+  float inside = smoothstep(0.1, 0.6, inner);
+  col = mix(col, inner_col, inside);
   col = mix(col, col_collar, m.r);
+  // Innenseite ohne Falten, Etikett und Schatten der Vorlage: eine Fläche (Pascal 14.12.2026)
+  s = mix(s, 0.92, inside * (1.0 - m.r));
 
   if (has_crest) {
     vec2 q = (uv - crest_rect.xy) / crest_rect.zw;
