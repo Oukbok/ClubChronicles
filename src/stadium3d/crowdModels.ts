@@ -18,7 +18,7 @@ import { bakeCrowdAtlas, buildImpostors, crowdAtlas } from './crowdImpostors';
 /** Art der Figur: normale Zuschauer, Kinder, Trikotträger, vermummte Ultras, VIP in Casual Schick (Wunsch Pascal 14.12.2026). */
 export type CrowdKind = 'normal' | 'kid' | 'jersey' | 'ultra' | 'vip';
 const def = (n: number, seat: boolean, kind: CrowdKind) => ({ name: `crowd${String(n).padStart(2, '0')}`, seat, kind });
-/** Die Figuren: Datei `crowdNN.glb` in images/stadium3d/models/, sitzend ja/nein, Art. 01–20 erste Runde, 21–55 zweite Runde, 56–65 dritte Runde (aus Vorlagebildern). */
+/** Die Figuren: Datei `crowdNN.glb` in images/stadium3d/models/, sitzend ja/nein, Art. 01–20 erste Runde, 21–55 zweite Runde, 56–65 dritte, 66–115 vierte Runde (aus Vorlagebildern). */
 export const CROWD_MODELS: { name: string; seat: boolean; kind: CrowdKind }[] = [
   ...Array.from({ length: 15 }, (_, i) => def(i + 1, false, i + 1 === 9 ? 'kid' : 'normal')),
   ...Array.from({ length: 5 }, (_, i) => def(i + 16, true, i + 16 === 19 ? 'kid' : 'normal')),
@@ -31,6 +31,13 @@ export const CROWD_MODELS: { name: string; seat: boolean; kind: CrowdKind }[] = 
   ...Array.from({ length: 12 }, (_, i) => def(44 + i, false, 'jersey')),
   // dritte Runde (Pascal 14.12.2026): VIP im Pullover über dem Hemd, mit Schal
   ...[[56, false], [57, true], [58, true], [59, false], [60, false], [61, false], [62, true], [63, false], [64, true], [65, true]].map(([n, seat]) => def(n as number, seat as boolean, 'vip')),
+  // vierte Runde (Pascal 14.12.2026, 50 weitere): Trikot stehend/sitzend, Alltagskleidung stehend/sitzend, Ultras, ältere Fans
+  ...Array.from({ length: 14 }, (_, i) => def(66 + i, false, 'jersey')),
+  ...Array.from({ length: 6 }, (_, i) => def(80 + i, true, 'jersey')),
+  ...Array.from({ length: 10 }, (_, i) => def(86 + i, false, 'normal')),
+  ...Array.from({ length: 8 }, (_, i) => def(96 + i, true, 'normal')),
+  ...Array.from({ length: 8 }, (_, i) => def(104 + i, false, 'ultra')),
+  ...Array.from({ length: 4 }, (_, i) => def(112 + i, false, 'normal')),
 ];
 /** Anteile je Platz: Fanblock (Trikots/Vermummte aus der Fanszene, kaum Kinder), VIP-Plätze (Schick), übrige Plätze. */
 export interface CrowdMix { jerseys: number; masked: number }
