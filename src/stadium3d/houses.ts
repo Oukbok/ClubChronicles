@@ -8,6 +8,7 @@ import type { FxName, Mat } from './palette';
 import { hash, tree } from './plants';
 import { available } from './props';
 import { SKINS, skinned } from './facadeHouses';
+import { garden } from './gardens';
 
 /**
  * Häuser je Epoche (Wunsch Pascal 14.12.2026): fertige Modelle statt der gerechneten Häuser, wenn sie geladen sind.
@@ -120,20 +121,21 @@ export function house(acc: Acc, f: Frame, u: number, w: number, v: number, dir: 
     win(acc, f, c, at(d0 + 0.6), dir, h + 0.25, 1.2, 1);
   }
   }
-  const [w0, w1] = span(0.9, d0 - 1.1);
-  acc.box('curb', f, c - 0.55, c + 0.55, w0, w1, 0.05, 0.08);
   // Garage mit Einfahrt und Auto, sonst Baum; Terrasse und Schuppen im Garten
-  if (!ready && !skin && hash(k + 17) < 0.42 && c + hw + 4 < u + w) {
+  // tatsächliche halbe Hausbreite (Häuser mit Fassadenbild sind so breit wie ihr Bild)
+  const bw = skin ? (SKINS[skin].wide * Math.min(1, (w - 3) / SKINS[skin].wide)) / 2 : hw;
+  const garage = (!ready || !!skin) && hash(k + 17) < 0.42 && c + bw + 4 < u + w;
+  if (garage) { const hw = bw;
     const [g0, g1] = span(d0 + 1, d0 + 6.5);
     acc.box('plaster', f, c + hw + 0.4, c + hw + 3.6, g0, g1, 0, 2.4); acc.box('roofDark', f, c + hw + 0.2, c + hw + 3.8, g0 - 0.2, g1 + 0.2, 2.4, 2.55);
     const [q0, q1] = span(d0 + 0.94, d0 + 1); acc.box('clad', f, c + hw + 0.8, c + hw + 3.2, q0, q1, 0, 2.05);
     const [e0, e1] = span(0.3, d0 + 1); acc.box('asphalt', f, c + hw + 0.7, c + hw + 3.3, e0, e1, 0.05, 0.08);
     if (hash(k + 19) < 0.6) carAt(acc, f, c + hw + 2, at(d0 - 2.2), k, false);
-  } else if (hash(k + 13) < 0.6) { const [x, y] = world(f, u + 2.5 + hash(k + 14) * 2, at(depth - 4 - hash(k + 15) * 4)); tree(acc, x, y, 0.5 + hash(k + 16) * 0.35); }
-  const [p0, p1] = span(d1, d1 + 3); acc.box('curb', f, c - hw + 0.5, c + hw * 0.4, p0, p1, 0.05, 0.1);
-  if (hash(k + 21) < 0.35 && depth > d1 + 7) shed(acc, f, u + 2.6, at(depth - 2.6), 1.5, 1.3, 'trunk', 'roofDark', k + 22);
-  // Hecke zum Nachbarn
-  const [n0, n1] = span(0.9, depth - 0.3); acc.box('hedge', f, u, u + 0.45, n0, n1, 0, 1.3 + hash(k + 23) * 0.5);
+  }
+  const hasShed = hash(k + 21) < 0.45 && depth > d1 + 7;
+  if (hasShed) shed(acc, f, u + 2.9, at(depth - 2.6), 1.5, 1.3, 'trunk', 'roofDark', k + 22);
+  // Garten: Weg, Beete, Terrasse, Sträucher, Grenze zum Nachbarn (gardens.ts)
+  garden(acc, f, { u, w, depth, c, hw: bw, d0, d1, garage, k }, at, hasShed ? [u + 2.9, depth - 4.3] : null);
 }
 
 /** Wohnblock: Flachdach mit Attika, Fensterachsen, Balkone zur Straße, Treppenhaus mit Glasband, Eingang. */

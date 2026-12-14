@@ -19,6 +19,8 @@ export type Mat = 'concrete' | 'terrace' | 'facade' | 'fascia' | 'soffit' | 'gla
   | 'hullGlass' | 'hullGreen' | 'hullLedA' | 'hullLedB' | 'hullLedC'
   // Häuser mit Fassadenbild (facadeHouses.ts): je Bild ein Material, die Farbe kommt aus dem Bild
   | FxMat
+  // Gärten (gardens.ts): Blüten, Plattenweg, Sand
+  | 'flowerRed' | 'flowerYellow' | 'flowerWhite' | 'flowerPink' | 'flowerViolet' | 'paved' | 'sand'
   | 'deck' | 'treeDark' | 'treeLight' | 'hedge' | 'road' | 'curb' | 'lawn' | 'house' | 'slate';
 
 export interface Palette { color: Record<Mat, string>; rough: Partial<Record<Mat, number>>; metal: Partial<Record<Mat, number>>; /** Eigenleuchten (0–1) in der eigenen Farbe. */ glow: Partial<Record<Mat, number>> }
@@ -39,7 +41,8 @@ export function paletteOf(primary?: string): Palette {
       deck: '#84827c', treeDark: '#3b6b43', treeLight: '#6c9c52', hedge: '#4a7847', road: '#63676b', curb: '#cfccc3', lawn: '#86a96d', house: '#d9cdb6', slate: '#565b63',
       hullGlass: '#a9c8da', hullGreen: '#5c8c47', hullLedA: seat, hullLedB: '#f3f2ee', hullLedC: dark(seat, 0.55),
       ...(Object.fromEntries(FX.map((n) => [`fx_${n}`, '#ffffff'])) as Record<FxMat, string>),
-      earth: '#b0a794', scaffold: '#8b9198', siteNet: '#7fa79a', siteFence: '#d67c3c', crane: '#e3b53c',
+      flowerRed: '#c8473f', flowerYellow: '#e6c84a', flowerWhite: '#f2f0e8', flowerPink: '#dc8fae', flowerViolet: '#8a6cb8', paved: '#c6c1b6', sand: '#dccb9a',
+      earth: '#8c7660', scaffold: '#8b9198', siteNet: '#7fa79a', siteFence: '#d67c3c', crane: '#e3b53c',
     },
     rough: { hullGlass: 0.08, hullLedA: 0.35, hullLedB: 0.35, hullLedC: 0.35, glass: 0.12, glassClear: 0.1, roof: 0.6, steel: 0.45, clad: 0.55, cladClub: 0.55, roofDark: 0.6, solar: 0.25, seat: 0.6, seatComfort: 0.6, seatBusiness: 0.55, car: 0.35, slate: 0.7, goal: 0.5 },
     metal: { hullGlass: 0.55, glass: 0.5, glassClear: 0.4, steel: 0.6, clad: 0.5, cladClub: 0.35, solar: 0.6, car: 0.4 },
