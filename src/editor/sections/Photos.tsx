@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import Icon from '../../components/Icon';
 import FaceThumb from '../../components/FaceThumb';
 import { Dataset, PlayerPhotoSet } from '../../data/dataset/schema';
@@ -91,10 +91,21 @@ export function PhotosSection({ ds, onChange }: P) {
     onChange();
   };
   const curLegend = cur ? legendOf(cur.legendId) : undefined;
+  // Vorschläge nur passend zur Eingabe und höchstens 200: alle Starspieler (zehntausende <option>) machten die Seite
+  // schwer, jeder Klick zeichnete sie neu, der Speicher lief voll (Klicktest 14.12.2026: Editor stürzte ab).
+  const lq = (cur?.legendId ?? '').trim().toLowerCase();
+  const legendOpts = useMemo(() => {
+    const out: typeof legends = [];
+    for (const l of legends) {
+      if (!lq || l.id.toLowerCase().includes(lq) || `${l.firstName} ${l.lastName}`.toLowerCase().includes(lq)) out.push(l);
+      if (out.length >= 200) break;
+    }
+    return out;
+  }, [legends, lq]);
 
   return (
     <div className="ed-rec ed-photos">
-      <datalist id={LEGEND_IDS_LIST}>{legends.map((l) => <option key={l.id} value={l.id}>{l.firstName} {l.lastName}</option>)}</datalist>
+      <datalist id={LEGEND_IDS_LIST}>{legendOpts.map((l) => <option key={l.id} value={l.id}>{l.firstName} {l.lastName}</option>)}</datalist>
       <div className="ed-box ed-rec-list">
         <div className="ed-box-h"><span className="ed-box-t">Spielerbilder & Fotos</span></div>
         <div className="ed-box-b">
