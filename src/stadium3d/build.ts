@@ -113,7 +113,9 @@ export interface StadiumInput { blocks: StadiumBlock[]; track?: boolean; primary
   /** Stil je Block als Kurzform Linie + Epoche, z. B. „C3“ (engine/stadiumStyles.ts styleKey); fehlt = schlichter Sichtbeton. */
   styles?: Partial<Record<BlockId, string>>;
   /** Grafikstufe: `high` = einzelne Sitze und feinere Zuschauer (Desktop mit Grafikkarte); fehlt = einfache Stufe. */
-  detail?: 'high' | 'low' }
+  detail?: 'high' | 'low';
+  /** Jahr im Spiel: bestimmt die Häuser der Nachbarschaft (houses.ts); fehlt = gerechnete Häuser. */
+  year?: number }
 export interface StadiumModel {
   /** Alles zusammen; Kinder mit `userData.blockId` sind die Blöcke. */
   group: Group;
@@ -233,7 +235,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   if (input.land != null) {
     const la = new Acc();
     buildLand(la, dim, MAX_DEPTH + 64, input.land);
-    plotRects = buildSurroundings(la, dim, MAX_DEPTH + 64, input.plots, (input.venues ?? []).find((v) => v.key === 'transit')?.level ?? 0, input.crowd ? { busy: true, shirt: input.crowd.home } : {});
+    plotRects = buildSurroundings(la, dim, MAX_DEPTH + 64, input.plots, (input.venues ?? []).find((v) => v.key === 'transit')?.level ?? 0, input.crowd ? { busy: true, shirt: input.crowd.home } : {}, input.year);
     group.add(la.group(mats)); triangles += la.tris;
     actors.push(...la.actors); props.push(...la.props);
     // Leute zwischen den Toren und den Läden, Buden und dem Museum auf dem Vorplatz

@@ -153,6 +153,18 @@ w.showPlots = (location: 'innenstadt' | 'stadtteil' | 'stadtrand', own: boolean,
   viewer.still();
   return Number(cv.dataset.frames);
 };
+// Nachbarschaft in einem Jahr (Häuser je Epoche, unkaufbare Viertel außen)
+w.showEra = (year: number, location: 'innenstadt' | 'stadtteil' | 'stadtrand' = 'stadtteil', az = 0.5, el = 0.75, zoom = 5.2, px = 0, pz = 0) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz;
+  viewer.resize();
+  const base = SAMPLES.track;
+  viewer.set({ blocks: base.blocks, primary: base.primary, track: base.track, land: 0, year, plots: plotViews(landMapOf('probe', location), emptyLand(), '1990-07-01') });
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
 // Einrichtungen auf dem Gelände in einer Ausbaustufe (1–5)
 w.showCampus = (lv: number, az = 1.57, el = 0.75, zoom = 2.6, px = -370, pz = 0) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;

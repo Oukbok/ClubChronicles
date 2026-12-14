@@ -189,6 +189,22 @@ Sieben Modelle liegen als kleine GLB-Dateien in `images/stadium3d/models/` (im S
   überträgt die Farbe vom Original (Cycles, „selected to active“, Käfig 3 % der Diagonale). Ergebnis: eine Farbtextur je Modell.
   Bus 12 000 Dreiecke, Straßenbahn und Zug 14 000 (Textur 1024), Auto 5 000 (512). Der Zug bleibt mit `farbton 0.5` türkis.
 
+## Häuser je Epoche und Stadt außen herum (14.12.2026, Wünsche Pascal)
+- **Häuser je Epoche** (`houses.ts` `houseStyle`, `HOUSE_MODELS`): Jede Parzelle hat ein festes Jahr zwischen 1979 und 2036, in dem
+  dort neu gebaut wird. Davor steht ein Haus der Siebziger (oder ein Altbau), danach das Haus seiner Zeit: Bungalow (bis 1988),
+  Reihenhaus (bis 2003), Würfelhaus mit Flachdach (danach). Wohnblöcke ab 2016 zur Hälfte als Neubau-Wohnhaus. Das Jahr kommt
+  über `StadiumInput.year` (der Betrachter setzt sein `opts.year`). Fehlt ein Modell, bleibt das gerechnete Haus.
+- Modelle aus Tripo (eigene Aufträge, erfundene Häuser): `house70`, `terrace90`, `cube10`, `flats20`, `kiosk` (Buden des
+  Caterings, `venues.ts`). Noch ohne Farbe und deshalb nicht eingebaut: Altbau (`houseOld`), Bungalow (`bungalow80`),
+  Wohnblock (`block60`), Fichte, Linde, Anzeigetafel, Bagger. Namen in `props.ts` `MODELS` ergänzen, sobald die Datei da ist.
+- **Aufbereitung**: `prep_model.py` verschweißt jetzt die Nähte vor dem Verkleinern (sonst Splitter), glättet nur bis 40° und
+  kann mit `dach=<Anteil>` eine Dachplatte einlegen (das erzeugte Würfelhaus hatte ein eingesunkenes Dach, `dach 0.94`).
+- **Unkaufbare Gebiete** (`surroundings.ts`, `neighbourhood.ts` `quarter`): hinter den beiden Grundstücksreihen läuft im
+  Norden, Osten und Westen eine Außenstraße, dahinter ein 104 m tiefer Streifen aus Vierteln, gezeichnet wie fremde Grundstücke.
+  Ihre Art folgt der Lage (viele Wohnblöcke und Gewerbe auf der Karte = Stadt, viel Wald und Gärten = Rand). Im Süden liegt der
+  Streifen hinter Straße und Bahndamm. Sie sind keine `PlotView`, also weder anklickbar noch zu kaufen.
+- Bilder: `node tests/stadium3d-shots.mjs test-output/stadium3d epoche`.
+
 ## Leute (14.12.2026, Wunsch Pascal: besser aussehen und sich bewegen, ohne die Grafikkarte zu belasten)
 - `stadium3d/people.ts` `People`: runde Figuren aus Rumpf, Kopf, Haaren, Ober- und Unterschenkeln, Armen. Beim Gehen schwingen
   Beine und Arme gegengleich, das Knie beugt sich im Vorschwung, der Körper wippt; Stehende wiegen sich leicht.

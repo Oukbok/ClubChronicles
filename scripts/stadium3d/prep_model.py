@@ -2,7 +2,8 @@
 # Dreiecke verringern, Textur verkleinern, auf echte Maße bringen (längste
 # waagerechte Kante = `length` Meter, Boden auf z = 0, Mitte im Ursprung, lange
 # Seite entlang +Y), als kleines GLB speichern.
-#   blender -b -P scripts/stadium3d/prep_model.py -- <roh.glb> <ziel.glb> <länge m> [dreiecke=8000] [textur=1024] [farbton=0]
+#   blender -b -P scripts/stadium3d/prep_model.py -- <roh.glb> <ziel.glb> <länge m> [dreiecke=8000] [textur=1024] [farbton=0] [dach=0]
+# dach (0..1): legt eine graue Platte in dieser Höhe (Anteil der Gesamthöhe) ein – für erzeugte Flachdachhäuser, deren Dach offen oder zu tief ist.
 # farbton (0..1) dreht den Farbton der Farbtextur, damit ein Fahrzeug keiner echten Lackierung gleicht.
 import bpy, sys, math
 from mathutils import Vector
@@ -12,6 +13,7 @@ src, dst, length = a[0], a[1], float(a[2])
 tris = int(a[3]) if len(a) > 3 else 8000
 tex = int(a[4]) if len(a) > 4 else 1024
 hue = float(a[5]) if len(a) > 5 else 0.0
+roof = float(a[6]) if len(a) > 6 else 0.0
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
@@ -34,6 +36,12 @@ if n > tris:
     if has_tex:
         bpy.ops.object.duplicate()
         ob = bpy.context.view_layer.objects.active
+    if has_tex:
+        # Nähte der alten Abwicklung verschweißen, sonst reißt das Verkleinern dort Spalten und Splitter auf
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.mesh.remove_doubles(threshold=1e-5); bpy.ops.mesh.normals_make_consistent(inside=False)
+        bpy.ops.object.mode_set(mode='OBJECT')
+        n = sum(len(p.vertices) - 2 for p in ob.data.polygons)
     m = ob.modifiers.new('dec', 'DECIMATE'); m.ratio = tris / n
     bpy.ops.object.modifier_apply(modifier='dec')
     if has_tex:
@@ -74,7 +82,8 @@ ob.scale = (k, k, k); bpy.ops.object.transform_apply(scale=True)
 bb = box()
 ob.location = (-(max(v.x for v in bb) + min(v.x for v in bb)) / 2, -(max(v.y for v in bb) + min(v.y for v in bb)) / 2, -min(v.z for v in bb))
 bpy.ops.object.transform_apply(location=True)
-bpy.ops.object.shade_smooth()
+try: bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
+except Exception: bpy.ops.object.shade_smooth()
 
 for img in bpy.data.images:
     if img.size[0] > tex: img.scale(tex, int(img.size[1] * tex / img.size[0]))
@@ -92,6 +101,14 @@ for img in bpy.data.images:
         px[:, 0] = np.choose(i, [mx, q, p, p, t, mx]); px[:, 1] = np.choose(i, [t, mx, mx, q, p, p]); px[:, 2] = np.choose(i, [p, p, t, mx, mx, q])
         img.pixels[:] = px.reshape(-1).tolist()
 
+if roof:
+    bb = box()
+    x0, x1 = min(v.x for v in bb), max(v.x for v in bb); y0, y1 = min(v.y for v in bb), max(v.y for v in bb); zt = max(v.z for v in bb)
+    bpy.ops.mesh.primitive_cube_add(size=1, location=((x0 + x1) / 2, (y0 + y1) / 2, zt * roof))
+    slab = bpy.context.view_layer.objects.active; slab.scale = ((x1 - x0) * 0.9, (y1 - y0) * 0.9, 0.12); bpy.ops.object.transform_apply(scale=True)
+    sm = bpy.data.materials.new('roof'); sm.use_nodes = True
+    sb = next(x for x in sm.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'); sb.inputs['Base Color'].default_value = (0.2, 0.21, 0.23, 1); sb.inputs['Roughness'].default_value = 0.9
+    slab.data.materials.append(sm)
 bpy.ops.export_scene.gltf(filepath=dst, export_format='GLB', export_image_format='JPEG', export_jpeg_quality=82, export_yup=True, export_apply=True)
 bb = box()
 print('PREP', dst, 'tris', sum(len(p.vertices) - 2 for p in ob.data.polygons), 'size', [round(max(v[i] for v in bb) - min(v[i] for v in bb), 2) for i in range(3)])

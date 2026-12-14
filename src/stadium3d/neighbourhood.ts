@@ -100,7 +100,7 @@ function allotments(acc: Acc, l: Lot) {
   }
 }
 
-function homes(acc: Acc, l: Lot) {
+function homes(acc: Acc, l: Lot, year?: number) {
   const { f, w, d, k } = l;
   acc.box('lawn', f, -w, w, 0, d, 0, 0.05);
   // zwei Reihen: vorn zur Ringstraße, hinten zur Wohnstraße
@@ -108,7 +108,7 @@ function homes(acc: Acc, l: Lot) {
     let u = -w + 1, i = 0;
     while (u < w - 13) {
       const lw = Math.min(15 + Math.floor(hash(k + i * 7 + back) * 3) * 2.5, w - 1 - u);
-      house(acc, f, u, lw, back ? d : 0, back ? -1 : 1, d / 2 - 1, k + i * 23 + back * 500);
+      house(acc, f, u, lw, back ? d : 0, back ? -1 : 1, d / 2 - 1, k + i * 23 + back * 500, year);
       u += lw; i++;
     }
   }
@@ -143,13 +143,13 @@ function trade(acc: Acc, l: Lot) {
   fenceRing(acc, l, 'steel', 1.9, 5);
 }
 
-function blocks(acc: Acc, l: Lot) {
+function blocks(acc: Acc, l: Lot, year?: number) {
   const { f, w, d, k } = l;
   acc.box('lawn', f, -w, w, 0, d, 0, 0.05);
   const n = w > 40 ? 3 : 2, bw = (2 * w - 10) / n;
   for (let i = 0; i < n; i++) {
     const u0 = -w + 5 + i * bw + 3, fl = 4 + Math.floor(hash(k + i * 3) * 4);
-    tower(acc, f, u0, u0 + bw - 8, d * 0.38, d * 0.38 + 12.5, fl, k + i * 17);
+    tower(acc, f, u0, u0 + bw - 8, d * 0.38, d * 0.38 + 12.5, fl, k + i * 17, year);
     acc.box('curb', f, u0 + (bw - 8) / 2 - 0.8, u0 + (bw - 8) / 2 + 0.8, 0, d * 0.38, 0.05, 0.08);
   }
   // Stellplätze hinten, Bäume und Wäschestangen auf der Wiese
@@ -194,8 +194,13 @@ function ready(acc: Acc, l: Lot, built: boolean) {
   acc.box('awning', f, -w + 3.8, -w + 8.4, 0.95, 1.05, 1.9, 3.3);
 }
 
+/** Ein Stück Stadt oder Landschaft, das nicht zu kaufen ist (surroundings.ts): gezeichnet wie ein fremdes Grundstück seiner Art. */
+export function quarter(acc: Acc, f: Frame, w: number, d: number, k: number, kind: PlotKind, year?: number) {
+  ({ wald: wood, brache: waste, garten: allotments, haeuser: homes, gewerbe: trade, wohnblock: blocks })[kind](acc, { f, w, d, k }, year);
+}
+
 /** Alle Grundstücke zeichnen. `sides` = Rahmen der vier Seiten (Ursprung Seitenmitte auf der Grundstücksgrenze) mit halber Länge, `ring` = Abstand der Außenkante der Ringstraße. */
-export function buildNeighbourhood(acc: Acc, sides: [Frame, number][], ring: number, ext: (half: number) => number, plots: PlotView[]): PlotRect[] {
+export function buildNeighbourhood(acc: Acc, sides: [Frame, number][], ring: number, ext: (half: number) => number, plots: PlotView[], year?: number): PlotRect[] {
   const rects: PlotRect[] = [];
   for (const p of plots) {
     const [sf, half] = sides[p.side] ?? sides[0];
@@ -207,7 +212,7 @@ export function buildNeighbourhood(acc: Acc, sides: [Frame, number][], ring: num
     else if (p.state === 'built' && p.sites?.length) { buildCampus(acc, l.f, l.w, l.d, p.size ?? 4, p.sites); fenceRing(acc, l, 'steel', 1.6); }
     else if (p.state === 'ready' || p.state === 'built') ready(acc, l, p.state === 'built');
     else {
-      ({ wald: wood, brache: waste, garten: allotments, haeuser: homes, gewerbe: trade, wohnblock: blocks })[p.kind](acc, l);
+      quarter(acc, l.f, l.w, l.d, l.k, p.kind, year);
       if (p.state === 'wood') { // eigener Wald: Grenzpfähle in Vereinsfarbe
         for (let u = -l.w; u <= l.w + 0.01; u += l.w / 2) for (const v of [0, l.d]) { acc.box('trunk', l.f, u - 0.1, u + 0.1, v - 0.1, v + 0.1, 0, 1.6); acc.box('awning', l.f, u - 0.14, u + 0.14, v - 0.14, v + 0.14, 1.3, 1.6); }
       }
