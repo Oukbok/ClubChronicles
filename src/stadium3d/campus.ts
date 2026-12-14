@@ -200,7 +200,7 @@ function clinic(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: numbe
  * Einrichtungen eines Grundstücks: jede bekommt entlang der Straße eine Breite
  * nach ihren Parzellen, der Rest bleibt Wiese. `w`/`d` = halbe Breite und Tiefe, `size` = Parzellen des Grundstücks.
  */
-export function buildCampus(acc: Acc, f: Frame, w: number, d: number, size: number, sites: CampusSite[]) {
+export function buildCampus(acc: Acc, f: Frame, w: number, d: number, size: number, sites: CampusSite[], year?: number) {
   acc.box('lawn', f, -w, w, 0, d, 0, 0.05);
   let u = -w + 1;
   const per = (2 * w - 2) / Math.max(size, sites.reduce((a, s) => a + s.parcels, 0));
@@ -215,7 +215,7 @@ export function buildCampus(acc: Acc, f: Frame, w: number, d: number, size: numb
       // Anlage des Umfelds (Parkplatz, Museum, Vereinsheim …) auf einem Grundstück: derselbe Bau wie auf dem Vorplatz, Front zur Straße
       const um = (u + u1) / 2, v0 = s.key === 'parking' ? 6 : 12;
       acc.box('pad', f, u + 2, u1 - 2, 3, Math.min(d - 4, 46), 0.05, 0.1);
-      venue(acc, s.key, lv, { x: f.x + f.nx * v0 - f.ny * um, y: f.y + f.ny * v0 + f.nx * um, nx: f.nx, ny: f.ny });
+      venue(acc, s.key, lv, { x: f.x + f.nx * v0 - f.ny * um, y: f.y + f.ny * v0 + f.nx * um, nx: f.nx, ny: f.ny }, year);
     }
     u = u1;
   }

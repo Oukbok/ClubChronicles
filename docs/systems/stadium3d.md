@@ -21,6 +21,14 @@ Grundstücke (Etappe 8).
 - `venues.ts` – Umfeld: zehn Plätze (Kassen, Buden, Fanshop, Megastore, Parkplätze, Haltestelle, Hospitality,
   Vereinsheim, Fan-Zone, Museum) als kleine Bauten, die mit der Stufe wachsen (Stufe 0 = Bauplatz), und Bäume. Lage fest
   hinter der größtmöglichen Tribüne (`MAX_DEPTH`): beim Ausbau verschiebt sich nichts, auch die Kamera nicht (Wunsch Pascal).
+- `clubBuildings.ts` – die Vereinsbauten am Stadion (Wunsch Pascal 14.12.2026: „deutlich besser und realistischer“): Kassen,
+  Fanshop, Megastore, Parkplatz/Parkhaus, Hospitality, Vereinsheim, Museum, Fan-Zone mit Fenstern, Türen, Vordächern,
+  Schriftband und Wappen (Schild) in Vereinsfarbe, Attika und Dachtechnik, Möbeln, Fahnen und Bäumen davor. Aussehen je
+  Epoche (`eraOf`: bis 1985 Putz/Klinker/Holzfenster, bis 2000 Fertigteil/Blech, bis 2015 Glas/dunkle Paneele, danach
+  Glas/Holz/Vereinsfarbe), Größe nach der Stufe aus `groundsCatalog.ts` (Parkplatz 1 Schotter, 2 Asphalt, 3–4 Parkhaus;
+  Hospitality 1 Zelt, 2 Business-Club, 3 Premium mit Dachterrasse; Vereinsheim 1–3; Megastore 1 Laden, 2–3 Kaufhaus
+  mit Portal und Leinwand). Buden und Haltestelle bleiben in `venues.ts`. Bilder: `GPU=1 node tests/venue-shots.mjs
+  <ordner> <jahr,jahr> <stufe> [bau,bau]` (Testseite `showVenues`).
 - `equipment.ts` – Ausstattung: Banden siehe `adboards.ts`, Anzeigetafeln an ihren Orten (über der Rückwand bzw. auf dem Dach, ohne Tribüne frei auf dem
   Bauplatz), Videowürfel an Seilen unter dem Dach, Flutlicht nach Stufe des Geländemoduls `floodlight` (vier Masten in
   den Ecken; sind beide Geraden voll überdacht, stattdessen ein Lichtband an der Dachkante), Trainerbänke, Eckfahnen.
