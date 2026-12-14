@@ -19,16 +19,19 @@ import type { PointRank } from './skills';
 export type MgrUse = 'team' | 'board' | 'fans' | 'sponsor';
 export const MGR_USES: MgrUse[] = ['team', 'board', 'fans', 'sponsor'];
 
-/** Punkte je Einsatz: eine Münze, per Ziehen aus dem Konto (Wunsch Pascal 14.12.2026; bis dahin 2 beliebige Punkte). */
-export const USE_COST = 1;
-/** Wirkung je Einsatz mit einer Silbermünze (klein, Wunsch Pascal). */
+/** Münzen je Einsatz (Wunsch Pascal 14.12.2026 abends: zwei Münzen in zwei Felder ziehen, die Kombination bestimmt die Stärke). */
+export const USE_COST = 2;
+/** Wirkung je Einsatz mit zwei Silbermünzen (klein, Wunsch Pascal). */
 export const USE_FX = { team: 5, board: 5, fans: 4 } as const;
-/** Stärke der Münze (Wunsch Pascal 14.12.2026: „je nach Stärke der Punkte mehr/weniger Boost“). Erfahrung/Start = Bronze. */
-export const USE_BOOST: Record<PointRank, number> = { start: 0.6, xp: 0.6, bronze: 0.6, silver: 1, gold: 1.6, platinum: 2.5 };
-
-/** Wirkung eines Einsatzes mit einer Münze dieses Rangs (Moral/Vertrauen/Fanstimmung in Punkten, Sponsor als Faktor). */
-export function useFx(u: Exclude<MgrUse, 'sponsor'>, r: PointRank): number {
-  return Math.max(1, Math.round(USE_FX[u] * USE_BOOST[r]));
+/** Stärke einer Münze: Bronze 1, Silber 2, Gold 3 (Erfahrung/Start = Bronze; Platin zählt wie Gold). */
+export const COIN_POWER: Record<PointRank, number> = { start: 1, xp: 1, bronze: 1, silver: 2, gold: 3, platinum: 3 };
+/** Faktor der Kombination: Summe der Stärken / 4 (2 × Bronze 0,5 … 2 × Silber 1 … 2 × Gold 1,5); ohne Münzen 0. */
+export function useFactor(coins: PointRank[]): number {
+  return coins.reduce((s, r) => s + COIN_POWER[r], 0) / 4;
+}
+/** Wirkung eines Einsatzes mit diesen Münzen (Moral/Vertrauen/Fanstimmung in Punkten); keine Münze = 0. */
+export function useFx(u: Exclude<MgrUse, 'sponsor'>, coins: PointRank[]): number {
+  return coins.length ? Math.max(1, Math.round(USE_FX[u] * useFactor(coins))) : 0;
 }
 /** Sponsorenabend: Einnahme in 1975-Basis bei mittlerem Ansehen (×0,4 … ×1,6 nach Ansehen). */
 export const SPONSOR_BASE = 30000;
@@ -58,7 +61,7 @@ export function usedThisSeason(g: Game, st: MgrSkillState, u: MgrUse): boolean {
 export function useBlock(g: Game, st: MgrSkillState, u: MgrUse): 'season' | 'points' | 'club' | null {
   if (!g.clubs[g.managedClubId]) return 'club';
   if (usedThisSeason(g, st, u)) return 'season';
-  if (!st.bank.length) return 'points';
+  if (st.bank.length < USE_COST) return 'points';
   return null;
 }
 
@@ -81,27 +84,33 @@ function takeCoin(st: MgrSkillState, coin?: 'bronze' | 'silver' | 'gold' | 'plat
   return i == null ? undefined : st.bank.splice(i, 1)[0];
 }
 
-/** Einsatz ausführen mit einer Münze (true = ausgeführt). Ohne Münze die niedrigste vom Konto. */
-export function spendUse(g: Game, u: MgrUse, coin?: 'bronze' | 'silver' | 'gold' | 'platinum'): boolean {
+/** Einsatz ausführen mit zwei Münzen (true = ausgeführt). Ohne Angabe die zwei niedrigsten vom Konto. */
+export function spendUse(g: Game, u: MgrUse, coins?: ('bronze' | 'silver' | 'gold' | 'platinum')[]): boolean {
   const st = ensureMgrSkills(g);
   if (useBlock(g, st, u)) return false;
+  if (coins && coins.length !== USE_COST) return false;
   const club = g.clubs[g.managedClubId];
   const today = g.calendar.currentDate;
-  const p = takeCoin(st, coin);
-  if (!p) return false;
+  const taken: MgrPoint[] = [];
+  for (const c of coins ?? [undefined, undefined]) {
+    const p = takeCoin(st, c);
+    if (!p) { st.bank.push(...taken); return false; }
+    taken.push(p);
+  }
+  const ranks = taken.map((p) => p.rank);
   (st.uses ??= {})[u] = g.season;
   if (u === 'team') {
-    for (const id of club.playerIds) moraleJolt(g, g.players[id], useFx('team', p.rank), USE_TEXT.team.label, today);
+    for (const id of club.playerIds) moraleJolt(g, g.players[id], useFx('team', ranks), USE_TEXT.team.label, today);
   } else if (u === 'board') {
-    club.boardConfidence = Math.max(0, Math.min(100, (club.boardConfidence ?? 60) + useFx('board', p.rank)));
+    club.boardConfidence = Math.max(0, Math.min(100, (club.boardConfidence ?? 60) + useFx('board', ranks)));
   } else if (u === 'fans') {
     const env = clubMgmt(g).environment;
-    if (env) env.fanMood = Math.max(0, Math.min(100, env.fanMood + useFx('fans', p.rank)));
+    if (env) env.fanMood = Math.max(0, Math.min(100, env.fanMood + useFx('fans', ranks)));
   } else {
     const year = Number(today.slice(0, 4));
     // Preisschild in 1975-Basis, gebucht nominal (Geld-Regel, docs/systems/finance.md).
-    book(club.finances, today, Math.round(sponsorBase(g) * USE_BOOST[p.rank] * economyScale(year)), 'commercial', USE_TEXT.sponsor.label, true);
+    book(club.finances, today, Math.round(sponsorBase(g) * useFactor(ranks) * economyScale(year)), 'commercial', USE_TEXT.sponsor.label, true);
   }
-  mgrLog(st, today, `Einsatz „${USE_TEXT[u].label}“ (1 Punkt)`);
+  mgrLog(st, today, `Einsatz „${USE_TEXT[u].label}“ (${USE_COST} Punkte)`);
   return true;
 }

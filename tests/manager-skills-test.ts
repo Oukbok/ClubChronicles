@@ -129,28 +129,28 @@ ok(reachLevel(s2, 'abwehr') === 9, `Erreichbar mit 2 Gold + 2 Erfahrung: Stufe 9
 // Erfahrung wird teurer (200 + 250 je Punkt).
 ok(xpNeed({ xpPts: 0 }) === 200 && xpNeed({ xpPts: 10 }) === 2700, 'Erfahrungsbalken wird je Punkt um 250 länger');
 
-// --- Punkte einsetzen: eine Münze je Aktion, stärkere Münze = mehr Wirkung (Wunsch Pascal 14.12.2026) ---------
+// --- Punkte einsetzen: zwei Münzen je Aktion, Kombination = Stärke (Wunsch Pascal 14.12.2026) ---------
 {
   const club = g.clubs[g.managedClubId];
-  s2.bank = Array.from({ length: 3 }, () => ({ rank: 'xp' as const, src: 'xp', date: d00 }));
-  s2.bank.push({ rank: 'platinum', src: 'ec1', date: d00 }, { rank: 'gold', src: 'meister1', date: d00 });
+  s2.bank = Array.from({ length: 4 }, () => ({ rank: 'xp' as const, src: 'xp', date: d00 }));
+  s2.bank.push({ rank: 'gold', src: 'ec1', date: d00 }, { rank: 'gold', src: 'meister1', date: d00 }, { rank: 'silver', src: 'europa', date: d00 });
   delete s2.uses;
+  ok(useFx('team', []) === 0, 'Leere Felder: ±0');
+  ok(useFx('team', ['bronze', 'bronze']) < useFx('team', ['silver', 'silver']) && useFx('team', ['silver', 'silver']) < useFx('team', ['gold', 'gold']), `Stärkere Münzen, mehr Wirkung (${useFx('team', ['bronze', 'bronze'])} / ${useFx('team', ['silver', 'silver'])} / ${useFx('team', ['gold', 'gold'])})`);
+  ok(useFx('team', ['gold', 'bronze']) === useFx('team', ['silver', 'silver']), 'Gold + Bronze wirkt wie Silber + Silber');
+  ok(useFx('team', ['xp', 'xp']) === useFx('team', ['bronze', 'bronze']), 'Erfahrungspunkte wirken wie Bronze');
   const conf0 = club.boardConfidence = 50;
-  ok(spendUse(g, 'board', 'silver') === false && s2.bank.length === 5, 'Ohne Silbermünze kein Einsatz mit Silber');
-  ok(spendUse(g, 'board', 'gold') && club.boardConfidence === conf0 + useFx('board', 'gold') && s2.bank.length === 4, `Vorstand überzeugen mit Gold: +${useFx('board', 'gold')} Vertrauen, 1 Münze (${club.boardConfidence})`);
-  ok(!s2.bank.some((p) => p.rank === 'gold') && s2.bank.some((p) => p.rank === 'platinum'), 'Genau die gezogene Münze geht vom Konto');
-  ok(!spendUse(g, 'board', 'bronze') && useBlock(g, s2, 'board') === 'season', 'Jede Aktion einmal je Saison');
-  ok(useFx('team', 'bronze') < useFx('team', 'silver') && useFx('team', 'silver') < useFx('team', 'gold') && useFx('team', 'gold') < useFx('team', 'platinum'), `Stärkere Münze, mehr Wirkung (${(['bronze', 'silver', 'gold', 'platinum'] as const).map((r) => useFx('team', r)).join(' / ')})`);
-  ok(useFx('team', 'xp') === useFx('team', 'bronze'), 'Erfahrungspunkte wirken wie Bronze');
+  ok(!spendUse(g, 'board', ['gold']) && s2.bank.length === 7, 'Eine Münze reicht nicht');
+  ok(!spendUse(g, 'board', ['silver', 'silver']) && s2.bank.length === 7, 'Fehlende Münze: nichts geht vom Konto');
+  ok(spendUse(g, 'board', ['gold', 'gold']) && club.boardConfidence === conf0 + useFx('board', ['gold', 'gold']) && s2.bank.length === 5, `Vorstand überzeugen mit 2 × Gold: +${useFx('board', ['gold', 'gold'])} Vertrauen (${club.boardConfidence})`);
+  ok(!s2.bank.some((p) => p.rank === 'gold'), 'Genau die gelegten Münzen gehen vom Konto');
+  ok(!spendUse(g, 'board', ['bronze', 'bronze']) && useBlock(g, s2, 'board') === 'season', 'Jede Aktion einmal je Saison');
   const bal0 = club.finances.balance;
-  ok(spendUse(g, 'sponsor', 'platinum') && club.finances.balance > bal0, `Sponsorenabend mit Platin bringt Geld (+${club.finances.balance - bal0})`);
+  ok(spendUse(g, 'sponsor', ['silver', 'bronze']) && club.finances.balance > bal0, `Sponsorenabend bringt Geld (+${club.finances.balance - bal0})`);
   const pl = club.playerIds.map((id) => g.players[id]).find((p) => p && !p.isYouth)!;
   pl.moraleScore = 50;
-  ok(spendUse(g, 'team', 'bronze') && Math.round(pl.moraleScore!) === 50 + useFx('team', 'bronze'), `Mannschaft einschwören mit Bronze: +${useFx('team', 'bronze')} Moral (${pl.moraleScore})`);
-  ok(spendUse(g, 'fans') && s2.bank.length === 1 && s2.bank[0].rank === 'xp', 'Fans mitnehmen ohne Angabe nimmt die schwächste Münze');
-  s2.bank = [];
-  delete s2.uses;
-  ok(useBlock(g, s2, 'team') === 'points' && !spendUse(g, 'team'), 'Leeres Konto: kein Einsatz');
+  ok(spendUse(g, 'team', ['bronze', 'bronze']) && Math.round(pl.moraleScore!) === 50 + useFx('team', ['bronze', 'bronze']), `Mannschaft einschwören mit 2 × Bronze: +${useFx('team', ['bronze', 'bronze'])} Moral (${pl.moraleScore})`);
+  ok(s2.bank.length === 1 && useBlock(g, s2, 'fans') === 'points' && !spendUse(g, 'fans'), 'Eine Münze im Konto: kein Einsatz');
 }
 
 // --- Fenster beim Punktgewinn ----------------------------------------------------------------------

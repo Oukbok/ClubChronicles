@@ -5,14 +5,15 @@
 // in reinem Signalrot texturiert und wird im Shader gegen die Farbe der Figur
 // getauscht (Heim-, Zweit-, Gäste- oder Alltagsfarbe). Weil ein Stadion bis zu
 // 130.000 Zuschauer hat, bekommen nur die der Kamera nächsten Figuren ein
-// Modell (`NEAR_MAX`); alle übrigen bleiben die schlichten Figuren aus
-// crowd.ts, die in der Entfernung ohnehin nur Farbpunkte sind. Bewegt sich die
-// Kamera, wechselt die Auswahl (`CrowdLod.update`).
+// Modell (`NEAR_MAX`); alle übrigen sind Bildkarten derselben Modelle
+// (crowdImpostors.ts, seit 14.12.2026 statt der schlichten Figuren aus
+// crowd.ts). Bewegt sich die Kamera, wechselt die Auswahl (`CrowdLod.update`).
 // =============================================================================
 import { BufferGeometry, Color, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Object3D, Vector3 } from 'three';
-import type { Group, Texture } from 'three';
+import type { Group, Texture, WebGLRenderer } from 'three';
 import type { Fig } from './crowd';
 import { FanUniforms, fanMaterial } from './fanShader';
+import { bakeCrowdAtlas, buildImpostors, crowdAtlas } from './crowdImpostors';
 
 /** Art der Figur: normale Zuschauer, Kinder, Trikotträger, vermummte Ultras, VIP in Casual Schick (Wunsch Pascal 14.12.2026). */
 export type CrowdKind = 'normal' | 'kid' | 'jersey' | 'ultra' | 'vip';
@@ -51,6 +52,8 @@ export function registerCrowdModel(name: string, scene: Group) {
   loaded.set(name, { geo, map: (m.material as MeshStandardMaterial).map ?? null, seat: d.seat, kind: d.kind });
 }
 export const crowdModelsReady = () => loaded.size >= 2;
+/** Bildatlas für die Figuren in der Ferne einmal zeichnen (braucht den Renderer, viewer.ts ruft das vor dem Bau). */
+export function bakeCrowdCards(renderer: WebGLRenderer) { if (crowdModelsReady()) bakeCrowdAtlas(renderer, loaded); }
 
 /** Signalrot in der Textur gegen die Farbe der Instanz tauschen; Helligkeit der Textur bleibt als Faltenwurf. */
 const SWAP_TO = (target: string) => /* glsl */ `
@@ -95,6 +98,8 @@ function modelMaterial(map: Texture | null, u?: FanUniforms) {
 
 export interface CrowdLod {
   meshes: InstancedMesh[];
+  /** Alle übrigen Figuren als Bildkarten der Modelle (fehlt, solange der Atlas nicht gezeichnet ist). */
+  far?: Group;
   /** Auswahl für die Kamera neu treffen; true = es hat sich etwas geändert (neu zeichnen). */
   update(cam: Vector3, force?: boolean): boolean;
   dispose(): void;
@@ -132,6 +137,8 @@ export function crowdLod(figs: Fig[], hide: (ids: number[], on: boolean) => void
     if (u) im.geometry = im.geometry.clone(), im.geometry.setAttribute('aFan', new InstancedBufferAttribute(new Float32Array(im.instanceMatrix.count), 1));
     return im;
   });
+  const cards = crowdAtlas() ? buildImpostors(figs, (i) => names[which[i]], SWAP, u) : null;
+  const hideAll = (ids: number[], on: boolean) => { hide(ids, on); cards?.hide(ids, on); };
   let shown: number[] = [];
   let lastCam = new Vector3(1e9, 0, 0);
   const o = new Object3D(), col = new Color(), dist = new Float32Array(figs.length), idx = new Uint32Array(figs.length);
@@ -140,9 +147,9 @@ export function crowdLod(figs: Fig[], hide: (ids: number[], on: boolean) => void
     lastCam = cam.clone();
     for (let i = 0; i < figs.length; i++) { const f = figs[i]; dist[i] = (f.x - cam.x) ** 2 + (f.z - cam.y) ** 2 + (f.y - cam.z) ** 2; idx[i] = i; }
     const pick = Array.from(idx).sort((a, b) => dist[a] - dist[b]).slice(0, Math.min(NEAR_MAX, figs.length));
-    hide(shown, false);
+    hideAll(shown, false);
     shown = pick;
-    hide(shown, true);
+    hideAll(shown, true);
     const n = meshes.map(() => 0);
     for (const i of pick) {
       const f = figs[i], k = which[i], im = meshes[k], j = n[k]++;
@@ -160,8 +167,8 @@ export function crowdLod(figs: Fig[], hide: (ids: number[], on: boolean) => void
     return true;
   };
   return {
-    meshes, update,
-    dispose: () => meshes.forEach((m) => { (m.material as MeshStandardMaterial).dispose(); if (u) m.geometry.dispose(); }),
+    meshes, update, far: cards?.group,
+    dispose: () => { cards?.dispose(); meshes.forEach((m) => { (m.material as MeshStandardMaterial).dispose(); if (u) m.geometry.dispose(); }); },
   };
 }
 /** Leere Matrix (Figur ausgeblendet). */

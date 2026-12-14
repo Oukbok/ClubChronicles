@@ -104,7 +104,7 @@ export const INFO_TEXTS = {
   },
   ligaansehenLand: {
     title: 'Die gewählte Liga',
-    text: 'Klick links auf eine Liga, um sie hier zu sehen. Der erste Reiter zeigt Ansehen, Veränderung, Platz in der Fünfjahreswertung und Kaufkraft, den Verlauf seit 1975 neben deinem Land und darunter, was das Ansehen bewegt: je Ursache die Punkte der letzten fünf Saisons, also wann sie dazukamen oder verloren gingen. „Vergleich“ stellt die Liga deinem Land gegenüber, „Geld im Weltfußball“ zeigt die großen Investoren.',
+    text: 'Klick links auf eine Liga, um sie hier zu sehen: Ansehen, Veränderung und Kaufkraft, ein Satz zur Lage, der Verlauf seit 1975 neben deinem Land und darunter, was das Ansehen bewegt – je Ursache die Punkte der letzten fünf Saisons, also wann sie dazukamen oder verloren gingen.',
     wiki: 'league-reputation',
   },
   investorenWelt: {
@@ -634,7 +634,7 @@ export const INFO_TEXTS = {
   },
   mgrUses: {
     title: 'Punkte einsetzen',
-    text: 'Punkte, die du nicht in eine Fähigkeit steckst, setzt du hier für einen einmaligen kleinen Vorteil ein: Moral der Mannschaft, Vertrauen des Vorstands, Stimmung der Fans oder eine Einnahme. Ziehe eine Münze aus dem Konto auf eine Aktion. Je stärker die Münze, desto größer die Wirkung. Jede Aktion geht einmal je Saison.',
+    text: 'Punkte, die du nicht in eine Fähigkeit steckst, setzt du hier für einen einmaligen kleinen Vorteil ein: Moral der Mannschaft, Vertrauen des Vorstands, Stimmung der Fans oder eine Einnahme. Ziehe zwei Münzen aus dem Konto in die Felder einer Aktion. Je stärker die Münzen, desto größer die Wirkung. Jede Aktion geht einmal je Saison.',
     wiki: 'manager-skills',
   },
   mgrMilestones: {

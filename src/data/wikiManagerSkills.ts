@@ -48,14 +48,16 @@ Vergebene Punkte bleiben, umverteilen geht nicht.
 Bis Stufe 6 kostet jede Stufe einen Punkt, **ab Stufe 7 zwei Punkte**. Einer der beiden muss so weit reichen (zum Beispiel Gold für Stufe 9), der andere darf jeden Rang haben, auch Bronze. Von Stufe 1 auf 10 braucht eine Fähigkeit 13 Punkte.
 
 ## Punkte einsetzen
-Punkte, die du nicht in eine Fähigkeit steckst, kannst du für einen einmaligen kleinen Vorteil einsetzen. Ziehe dazu **eine Münze** aus dem Konto **Verfügbare Punkte** auf eine der vier Aktionen (oder klicke erst die Münze, dann die Aktion). Jede Aktion geht einmal je Saison. **Je stärker die Münze, desto größer die Wirkung:**
+Punkte, die du nicht in eine Fähigkeit steckst, kannst du für einen einmaligen kleinen Vorteil einsetzen. Jede Aktion hat **zwei Münzfelder**: Ziehe zwei Münzen aus dem Konto **Verfügbare Punkte** hinein (oder klicke erst die Münze, dann das Feld) und drücke **Einsetzen**. Eine gelegte Münze geht per Klick zurück. Jede Aktion geht einmal je Saison.
 
-| Aktion | Bronze | Silber | Gold | Platin |
-|---|---|---|---|---|
-| Mannschaft einschwören (Moral für den ganzen Kader) | +3 | +5 | +8 | +13 |
-| Vorstand überzeugen (Vorstandsvertrauen) | +3 | +5 | +8 | +13 |
-| Fans mitnehmen (Fanstimmung) | +2 | +4 | +6 | +10 |
-| Sponsorenabend (einmalige Einnahme, je nach Ansehen) | ×0,6 | ×1 | ×1,6 | ×2,5 |
+**Die Kombination bestimmt die Stärke:** Bronze zählt 1, Silber 2, Gold 3. Zwei Silbermünzen geben die Grundwirkung, zwei Bronzemünzen die Hälfte, zwei Goldmünzen das Anderthalbfache. Angezeigt wird immer die Wirkung der gerade gelegten Münzen, leer ±0.
+
+| Aktion | Grundwirkung (2 × Silber) |
+|---|---|
+| Mannschaft einschwören | +5 Moral für den ganzen Kader |
+| Vorstand überzeugen | +5 Vorstandsvertrauen |
+| Fans mitnehmen | +4 Fanstimmung |
+| Sponsorenabend | einmalige Einnahme, je nach Ansehen des Vereins |
 
 Du findest die Einsätze unter Privat › Fähigkeiten und im Fenster **Neuer Fähigkeitspunkt**.
 

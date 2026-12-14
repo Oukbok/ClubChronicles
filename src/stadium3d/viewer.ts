@@ -25,6 +25,7 @@ import { plotAt } from './neighbourhood';
 import { Actors } from './actors';
 import { buildProps, loadModels } from './props';
 import { turfMaterial } from './turf';
+import { bakeCrowdCards } from './crowdModels';
 import { CeremonyView, type CeremonyInput, type CeremonyPhase } from './ceremony';
 import { BoxGeometry, Group } from 'three';
 import { CLEAR_DAY, CLEAR_NIGHT, WeatherRig, compass, fogRange, lightingOf, type SceneConditions } from '../weather3d/rig';
@@ -223,6 +224,7 @@ export class StadiumViewer {
     // fertige Modelle (nur hohe Grafikstufe): einmal laden, danach das Stadion mit ihnen neu aufbauen
     if (this.high && !this.modelsAsked) { this.modelsAsked = true; void loadModels().then((got) => { if (got && this.input && !this.gone) { this.set(this.input); this.still(); } }); }
     const trackChanged = !this.field || this.model?.dim.track !== !!input.track;
+    if (this.high) bakeCrowdCards(this.renderer);
     this.model = buildStadium({ ...input, year: input.year ?? this.opts.year, detail: this.high ? 'high' : 'low' });
     this.surfaces.apply(this.model.mats);
     applyFacades(this.model.mats, this.renderer.capabilities.getMaxAnisotropy(), () => { if (!this.gone) this.still(); });

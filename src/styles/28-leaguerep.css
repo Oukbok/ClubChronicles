@@ -42,11 +42,9 @@
 .lrp-right { display: inline-flex; align-items: center; gap: 14px; }
 .lrp-count { display: inline-block; min-width: 74px; text-align: right; }
 
-/* Rechte Box „Reiter in der Box“ (Wahl Pascal 14.12.2026, Mockup 02): feste Größe, Reiter-Inhalt scrollt intern */
+/* Rechte Box „Die gewählte Liga“ (Wahl Pascal 14.12.2026, Variante 01): feste Größe, Inhalt scrollt intern */
 .lrp-row[role=button] { cursor: pointer; }
 .lrs-box .dbox-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-.lrs-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-.lrs-hint { font-size: var(--fs-s); color: var(--text-3); white-space: nowrap; }
 .lrs-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
 .lrs-band { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; padding: 4px 2px 12px; border-bottom: 1px solid var(--border-soft); }
 .lrs-kv { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -79,18 +77,16 @@
 .lrs-drv-v.up, .lrs-drv-sum.up { color: var(--pos); }
 .lrs-drv-v.down, .lrs-drv-sum.down { color: var(--neg); }
 .lrs-drv-sum { text-align: right; font-weight: 700; color: var(--text-3); }
-.lrs-clubs { flex: none; }
-.lrs-club { display: grid; grid-template-columns: 18px 28px minmax(0, 1fr) minmax(0, 170px) 36px; align-items: center; gap: 10px; height: 40px; border-bottom: 1px solid var(--border-soft); }
-.lrs-club-n { color: var(--text-3); text-align: right; }
-.lrs-club-name { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
-.lrs-club-name b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lrs-club-name small { font-size: var(--fs-s); color: var(--text-3); }
-.lrs-club-star { font-size: var(--fs-s); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lrs-club-star b { color: var(--text); }
-.lrs-club-s { text-align: right; font-variant-numeric: tabular-nums; }
-.lrs-cmp { flex: none; }
-.lrs-cmp-row { display: grid; grid-template-columns: minmax(0, 1fr) 150px 150px; align-items: center; gap: 10px; height: 38px; border-bottom: 1px solid var(--border-soft); }
-.lrs-cmp-row > b { text-align: right; font-variant-numeric: tabular-nums; }
-.lrs-cmp-row > span:first-child { color: var(--text-2); }
-.lrs-cmp-head { height: 30px; font: 600 12.5px var(--font-ui); color: var(--text-3); border-bottom-color: var(--border); }
-.lrs-cmp-head > span { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Variante 01 „Steckbrief oben“ (Wahl Pascal 14.12.2026): Satz zur Lage mit fester Höhe (3 Zeilen), Höchstwert im Verlauf,
+   „Was das Ansehen bewegt“ immer mit fünf Zeilen – nichts verschiebt sich beim Wechsel der Liga. */
+.lrs-band { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lrs-why { flex: none; margin: 10px 0 0; font-size: var(--fs-m); line-height: 1.45; color: var(--text-2); height: calc(3 * 1.45em); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.lrs-why b { color: var(--text); }
+.lrs-mark { stroke: var(--text-3); stroke-dasharray: 3 4; }
+.lrs-chart text.lrs-mark-t { fill: var(--text-2); }
+.lrs-drv-pad { border-bottom-color: transparent; }
+.lrs-drv-row:not(.lrs-drv-head) { height: 44px; min-height: 0; }
+.lrs-drv-name small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lrs-drv-name b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Rechte Spalte: Steckbrief groß (mit fünf Ursachen-Zeilen ohne Scrollen), Geld im Weltfußball darunter kleiner */
+.dpage.lrp-page { grid-template-rows: minmax(0, 3fr) minmax(0, 1fr); }

@@ -1,0 +1,95 @@
+// =============================================================================
+// STADION IN 3D – ZUSCHAUER IN DER FERNE ALS BILDKARTEN (Wunsch Pascal
+// 14.12.2026: „es sind noch alte Modelle drin – die sollen bitte ganz raus“).
+// Jedes Tripo-Modell (crowdModels.ts) wird einmal von vorn in einen Bildatlas
+// gezeichnet; jede Figur außerhalb der nahen Modelle ist dann eine flache
+// Karte mit diesem Bild (zwei Dreiecke), zum Feld gedreht wie die Figur. Die
+// Vereinsfarbe tauscht derselbe Farbschlüssel wie bei den Modellen. So zeigt
+// das ganze Stadion dieselben Menschen, ohne 130.000 volle Modelle zu zeichnen.
+// =============================================================================
+import {
+  Color, DoubleSide, Group, InstancedBufferAttribute, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  Object3D, OrthographicCamera, PlaneGeometry, Scene, WebGLRenderTarget, WebGLRenderer,
+} from 'three';
+import type { BufferGeometry, Texture } from 'three';
+import type { Fig } from './crowd';
+import { FanUniforms, fanMaterial } from './fanShader';
+
+/** Ausschnitt je Modell: 1,2 m breit, 2,4 m hoch (Boden bis über erhobene Hände). */
+const CW = 128, CH = 256, COLS = 16, W_M = 1.2, H_M = 2.4;
+
+export interface CrowdAtlas { tex: Texture; cell: Map<string, [number, number]>; du: number; dv: number }
+let atlas: CrowdAtlas | null = null;
+export const crowdAtlas = () => atlas;
+
+/** Alle geladenen Modelle einmal von vorn (Blick +z) in den Atlas zeichnen; reine Texturfarben, ohne Licht. */
+export function bakeCrowdAtlas(renderer: WebGLRenderer, models: Map<string, { geo: BufferGeometry; map: Texture | null }>): CrowdAtlas | null {
+  if (atlas || !models.size) return atlas;
+  const names = [...models.keys()], rows = Math.ceil(names.length / COLS);
+  const W = CW * COLS, H = CH * rows;
+  const rt = new WebGLRenderTarget(W, H, { generateMipmaps: true, depthBuffer: true });
+  const scene = new Scene(), cam = new OrthographicCamera(-W_M / 2, W_M / 2, H_M, 0, 0.1, 10);
+  cam.position.set(0, 0, 5); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
+  const prevTarget = renderer.getRenderTarget(), prevColor = new Color(), prevAlpha = renderer.getClearAlpha(), prevAuto = renderer.autoClear;
+  renderer.getClearColor(prevColor);
+  renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.autoClear = false; renderer.clear();
+  const cell = new Map<string, [number, number]>();
+  names.forEach((n, k) => {
+    const m = models.get(n)!, col = k % COLS, row = Math.floor(k / COLS);
+    const mesh = new Mesh(m.geo, new MeshBasicMaterial({ map: m.map, color: m.map ? 0xffffff : 0x8899aa }));
+    scene.add(mesh);
+    rt.viewport.set(col * CW, row * CH, CW, CH); rt.scissor.set(col * CW, row * CH, CW, CH); rt.scissorTest = true;
+    renderer.setRenderTarget(rt);
+    renderer.render(scene, cam);
+    scene.remove(mesh); (mesh.material as MeshBasicMaterial).dispose();
+    cell.set(n, [(col * CW) / W, (row * CH) / H]);
+  });
+  rt.scissorTest = false;
+  renderer.setRenderTarget(prevTarget); renderer.setClearColor(prevColor, prevAlpha); renderer.autoClear = prevAuto;
+  atlas = { tex: rt.texture, cell, du: CW / W, dv: CH / H };
+  return atlas;
+}
+
+/** Karten für alle Figuren; `name(i)` = Modell der Figur i (dasselbe wie in der Nähe). `swap` = Farbschlüssel-GLSL. */
+export function buildImpostors(figs: Fig[], name: (i: number) => string, swap: string, u?: FanUniforms) {
+  const a = atlas!;
+  const geo = new PlaneGeometry(W_M, H_M); geo.translate(0, H_M / 2, 0);
+  const mat = new MeshStandardMaterial({ map: a.tex, alphaTest: 0.5, roughness: 0.9, metalness: 0, side: DoubleSide });
+  if (u) fanMaterial(mat, u, 'body');
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => {
+    prev.call(mat, sh, r);
+    sh.uniforms.uCell = { value: [a.du, a.dv] };
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec2 aCell;\nuniform vec2 uCell;')
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = uv * uCell + aCell;\n#endif');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', swap);
+  };
+  mat.customProgramCacheKey = () => `crowd-card-${u ? 'anim' : 'still'}`;
+  const im = new InstancedMesh(geo, mat, figs.length);
+  const cells = new Float32Array(figs.length * 2), sides = new Float32Array(figs.length);
+  const o = new Object3D(), col = new Color();
+  const h = (x: number, y: number) => { const v = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return v - Math.floor(v); };
+  figs.forEach((f, i) => {
+    o.position.set(f.x, f.z - (f.stand ? 0 : 0.42), f.y); o.rotation.set(0, f.rot, 0);
+    const s = 0.92 + h(f.y, f.x) * 0.16; o.scale.set(s, s, s); o.updateMatrix();
+    im.setMatrixAt(i, o.matrix); im.setColorAt(i, col.set(f.col));
+    const c = a.cell.get(name(i)) ?? [0, 0]; cells[i * 2] = c[0]; cells[i * 2 + 1] = c[1]; sides[i] = f.side;
+  });
+  geo.setAttribute('aCell', new InstancedBufferAttribute(cells, 2));
+  geo.setAttribute('aFan', new InstancedBufferAttribute(sides, 1));
+  im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true;
+  im.raycast = () => { /* nicht anklickbar */ };
+  const kept = (im.instanceMatrix.array as Float32Array).slice();
+  const group = new Group(); group.userData.crowd = true; group.add(im);
+  return {
+    group,
+    /** Karten der Figuren ausblenden, solange sie als volles Modell dastehen. */
+    hide(ids: number[], on: boolean) {
+      const arr = im.instanceMatrix.array as Float32Array;
+      for (const i of ids) { if (on) arr.fill(0, i * 16, i * 16 + 16); else arr.set(kept.subarray(i * 16, i * 16 + 16), i * 16); }
+      im.instanceMatrix.needsUpdate = true;
+    },
+    dispose() { geo.dispose(); mat.dispose(); },
+  };
+}

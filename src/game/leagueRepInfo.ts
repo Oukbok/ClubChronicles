@@ -1,9 +1,9 @@
 // =============================================================================
-// LIGAANSEHEN › INFOS ZUR GEWÄHLTEN LIGA (Wunsch Pascal 14.12.2026, Mockup 02 „Reiter in der Box“)
+// LIGAANSEHEN › INFOS ZUR GEWÄHLTEN LIGA (Wunsch Pascal 14.12.2026, Variante 01 „Steckbrief oben“)
 // -----------------------------------------------------------------------------
 // Für die rechte Box der Seite Wettbewerbe › Liga › Ligaansehen: Kennzahlen, Verlauf seit 1975 (mit dem
 // Heimatland zum Vergleich), „Was das Ansehen bewegt“ je Ursache MIT Saison (wann die Punkte kamen) und die
-// Topvereine mit ihrem besten Spieler. Nur Anzeige – liest den Spielstand.
+// Nur Anzeige – liest den Spielstand.
 //   Ursachen: mit der Option „Entwicklung der Ligen“ je Saisonwechsel aus `WorldCountry.repWhy`
 //   (engine/leagueRep.ts: Europapokal, Titelserie, Lenkung zur Geschichte, Grundgröße, Zufall); ältere Stände
 //   ohne `repWhy` zeigen die Veränderung als „Gesamt“. Ohne Option, Übersee und Heimatland folgt das Ansehen
@@ -19,7 +19,6 @@ import { leagueProgram, leaguePower } from './worldInvestors';
 import { homeLeagueRep } from './leagueRepGame';
 import { lowerTierReps } from './leagueRepTiers';
 import { coefBoard } from './coefBoard';
-import { worldSquadPreview } from './worldPool';
 import type { LeagueRepRow } from './leagueRepTable';
 
 /** Saison-Kürzel zu einem Saisonende (2030 → „29/30“). */
@@ -34,7 +33,6 @@ export interface RepDriver {
   total: number;
 }
 
-export interface RepTopClub { id: string; strength: number; titles: number | null; star: { id: string; name: string; ovr: number } | null }
 
 export interface RepInfo {
   /** Ansehen je Jahr seit 1975 (Saisonstart). */
@@ -43,7 +41,6 @@ export interface RepInfo {
   coefRank: number | null;
   coefTotal: number | null;
   drivers: RepDriver[];
-  clubs: RepTopClub[];
   /** Kurzer Satz zur Lage („stabil“, „steigt“ …) ohne Zahlen der Kennzahlen. */
   trend: 'up' | 'down' | 'flat';
 }
@@ -114,29 +111,6 @@ function drivers(g: Game, row: LeagueRepRow, year: number): RepDriver[] {
   return out;
 }
 
-function topClubs(g: Game, row: LeagueRepRow): RepTopClub[] {
-  const c = g.world?.countries[row.country];
-  let ids: string[] = [];
-  if (row.home) {
-    const lg = g.leagues;
-    const divs = lg ? [{ tier: lg.playerDivision.tier, ids: g.table.rows.map((r) => r.clubId) }, ...lg.otherDivisions.map((d) => ({ tier: d.tier, ids: d.table.rows.map((r) => r.clubId) }))] : [];
-    ids = divs.filter((d) => d.tier === row.tier).flatMap((d) => d.ids);
-  } else if (c) ids = row.tier === 1 ? c.tiers[0] ?? [] : row.tier === 2 ? c.tiers[1] ?? [] : c.deep?.[row.tier - 3]?.ids ?? [];
-  const strengthOf = (id: string): number => {
-    const full = g.clubs[id];
-    if (full) {
-      const top = full.playerIds.map((p) => g.players[p]?.overall ?? 0).sort((a, b) => b - a).slice(0, 14);
-      return top.reduce((a, b) => a + b, 0) / Math.max(1, top.length);
-    }
-    return g.simClubs[id]?.strength ?? g.euroClubs?.[id]?.strength ?? 0;
-  };
-  return ids.map((id) => ({ id, s: strengthOf(id) })).sort((a, b) => b.s - a.s).slice(0, 5).map(({ id, s }) => {
-    const squad = g.clubs[id] ? g.clubs[id].playerIds.map((p) => g.players[p]).filter(Boolean) : worldSquadPreview(g, id);
-    const best = squad.reduce<(typeof squad)[number] | null>((b, p) => (!b || p.overall > b.overall ? p : b), null);
-    return { id, strength: Math.round(s), titles: row.tier === 1 && !row.home ? c?.titles?.[id] ?? 0 : null, star: best ? { id: best.id, name: best.fullName, ovr: best.overall } : null };
-  });
-}
-
 export function leagueRepInfo2(g: Game, row: LeagueRepRow): RepInfo {
   const year = seasonStartYear(g.season);
   const years = Array.from({ length: year - 1975 + 1 }, (_, i) => 1975 + i);
@@ -151,7 +125,6 @@ export function leagueRepInfo2(g: Game, row: LeagueRepRow): RepInfo {
     curve, homeCurve,
     coefRank: br?.rank ?? null, coefTotal: br ? r1(br.total) : null,
     drivers: drivers(g, row, year),
-    clubs: topClubs(g, row),
     trend: d5 > 1 ? 'up' : d5 < -1 ? 'down' : 'flat',
   };
 }

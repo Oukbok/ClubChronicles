@@ -132,24 +132,32 @@
 .pcb-compact .pcb-row { font-size: 13px; gap: 6px; padding: 3px 6px; }
 .pcb-compact .pcb-row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pcb-compact .pcb-row b { font-size: 17px; }
-/* Aktionen als Ablagefläche */
-.msu-row { padding: 8px 12px; border: 1px dashed var(--border); border-radius: var(--r-s); background: var(--panel); }
-.msu-row.msu-drop { border-color: var(--text-3); }
-.msu-row.armed { cursor: pointer; border-color: var(--hl); }
-.msu-row.over, .msu-row.armed:hover { border-style: solid; border-color: var(--hl); background: var(--hl-soft); }
-.msu-row.msu-off { border-style: solid; opacity: 0.6; }
-.msu-boost { display: flex; gap: 10px; flex: none; font: 600 13px var(--font-ui); color: var(--text-2); }
-.msu-boost-i { display: inline-flex; align-items: center; gap: 3px; }
-.msu-state { flex: none; width: 190px; font-size: 13px; color: var(--text-3); text-align: right; }
-.msu-row.over .msu-state, .msu-row.armed .msu-state { color: var(--hl-fg); font-weight: 600; }
-.msu-strip .msu-state { width: auto; text-align: left; }
+/* Aktionen: zwei Münzfelder, Wirkung der gelegten Münzen (leer = ±0), Knopf Einsetzen */
+.msu-row { padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--panel); }
+.msu-row.over { border-color: var(--hl); background: var(--hl-soft); }
+.msu-row.msu-off { opacity: 0.6; }
+.msu-slots { display: flex; gap: 6px; flex: none; }
+.msu-slot { box-sizing: border-box; width: 34px; height: 34px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 2px dashed var(--text-4); background: transparent; cursor: default; }
+.msu-slot.armed { border-color: var(--hl); background: var(--hl-soft); cursor: pointer; }
+.msu-slot.on { border: 0; cursor: pointer; }
+.msu-slot:disabled { opacity: 0.5; }
+.msu-fx { flex: none; width: 96px; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
+.msu-fx small { font: 500 12px var(--font-ui); color: var(--text-3); }
+.msu-fx b { font: 700 20px var(--font-display); color: var(--text-3); white-space: nowrap; }
+.msu-fx.on b { color: var(--text); }
+.msu-go { flex: none; width: 110px; justify-content: center; }
+.msu-row .b3.msu-go:not(:disabled) { background: var(--navy); border-color: var(--navy); color: var(--navy-ink); }
+.msu-row .b3.msu-go:not(:disabled):hover { background: var(--navy-hover); border-color: var(--navy-hover); }
 .skp-uses .msu-strip { gap: 10px; }
-.skp-uses .msu-strip .msu-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n t" "s s" "c c"; align-items: center; row-gap: 4px; column-gap: 10px; }
+.skp-uses .msu-strip .msu-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "n n n" "c f b"; align-items: center; row-gap: 4px; column-gap: 10px; padding: 6px 10px; }
 .skp-uses .msu-strip .msu-txt { display: contents; }
 .skp-uses .msu-strip .msu-txt b { grid-area: n; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.skp-uses .msu-strip .msu-txt small { grid-area: s; min-height: 0; line-height: 1.2; }
-.skp-uses .msu-strip .msu-boost { grid-area: c; }
-.skp-uses .msu-strip .msu-state { grid-area: t; text-align: right; white-space: nowrap; }
+.skp-uses .msu-strip .msu-txt small { display: none; }
+.skp-uses .msu-strip .msu-fx { min-width: 0; }
+.skp-uses .msu-strip .msu-fx small { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skp-uses .msu-strip .msu-slots { grid-area: c; }
+.skp-uses .msu-strip .msu-fx { grid-area: f; width: auto; }
+.skp-uses .msu-strip .msu-go { grid-area: b; width: 100px; }
 /* Privat › Fähigkeiten: vier Münzsorten in einer Reihe */
 .msk-coin-figs { flex-wrap: nowrap; }
 .msk-coin-figs .pk-fig { flex: 1 1 0; min-width: 0; padding: 0 14px; }
