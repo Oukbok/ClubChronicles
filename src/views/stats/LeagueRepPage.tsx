@@ -52,7 +52,7 @@ export function LeagueRepPage({ g }: { g: Game }) {
   const [pick, setPick] = useState<string | null>(null);
   const picked = rows.find((r) => r.key === pick) ?? rows.find((r) => r.own && (scope === 'all' || r.tier === 1)) ?? rows.find((r) => r.home && r.tier === 1);
   return (
-    <DashPage>
+    <DashPage className="lrp-page">
       <DashBox title="Ansehen der Ligen" info="ligaansehen" span={2} rows={2} flush className="lrp-box" right={<span className="lrp-right"><Seg<'all' | 'top'> size="s" value={scope} onChange={setScope} aria-label="Ebenen"
         options={[{ v: 'all', label: 'Alle Ebenen' }, { v: 'top', label: 'Nur 1. Ligen' }]} /><span className="lrp-count">{rows.length} Ligen</span></span>}>
         {rows.length ? <div className="lrp-wrap">

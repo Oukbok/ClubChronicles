@@ -3099,7 +3099,6 @@
 [data-fs] .lrp-invlist small { font-size: var(--fs-s); }
 [data-fs] .lrp-note { font-size: var(--fs-s); }
 [data-fs][data-ui] .lrp-row { font-size: var(--fs-m); }
-[data-fs] .lrs-hint { font-size: var(--fs-s); }
 [data-fs] .lrs-kv > b { font-size: 28px; }
 [data-fs] .lrs-kv > small { font-size: var(--fs-s); }
 [data-fs] .lrs-sec > small { font-size: var(--fs-s); }
@@ -3107,9 +3106,7 @@
 [data-fs] .lrs-legend { font-size: var(--fs-s); }
 [data-fs] .lrs-drv-head { font-size: 17.6px; }
 [data-fs] .lrs-drv-name small { font-size: var(--fs-s); }
-[data-fs] .lrs-club-name small { font-size: var(--fs-s); }
-[data-fs] .lrs-club-star { font-size: var(--fs-s); }
-[data-fs] .lrs-cmp-head { font-size: 17.6px; }
+[data-fs] .lrs-why { font-size: var(--fs-m); }
 
 /* 28-coef.css */
 [data-fs] .cfx-row { font-size: var(--fs-m); }
