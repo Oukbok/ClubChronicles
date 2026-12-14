@@ -166,5 +166,9 @@
 "+{0} für dich": "+{0} for you",
 "{0} für dich": "{0} for you",
 "gleich stark": "level",
-"Vorlage": "assist"
+"Vorlage": "assist",
+"dabei": "still in",
+"ausgeschieden": "eliminated",
+"immer": "always",
+"Lehrgang läuft · {0} % bis Stufe {1}": "Course in progress · {0} % to level {1}"
 }

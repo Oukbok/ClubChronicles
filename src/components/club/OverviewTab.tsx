@@ -5,6 +5,7 @@ import { h2hOf, titlesOf } from '../../game/clubRecords';
 import { ovSpan } from '../../game/knowledge';
 import { EstValue } from '../EstValue';
 import { CalendarEngine } from '../../engine/calendar';
+import { tr } from '../../i18n';
 import { DashBox, Empty, KV, Meter } from '../../ui/DashPage';
 import { CountryFlag } from '../competition/CountryFlag';
 import { fmtDateShort, vColor, fmtRep } from '../../ui/format';
@@ -58,7 +59,7 @@ export default function OverviewTab({ g, d, openPlayer }: ClubTabProps) {
           <KV k="Tabellenplatz" v={`${d.tablePosition != null ? d.tablePosition + '.' : '–'} · ${ownRow ? ownRow.position + '.' : '–'}`} />
           <KV k="Ø Stärke beste Elf" v={<><EstAvg e={d.eleven} fallback={d.strength} color={false} /> · {bestEleven(g, squadOf(g)).avg}</>} />
           <div className="dsec">Duelle (aus deiner Sicht)</div>
-          <KV k="Nächstes" v={d.vsOwnNext ? `${CalendarEngine.formatDate(d.vsOwnNext.date)} · ${d.vsOwnNext.comp}, ${d.vsOwnNext.homeAway === 'H' ? 'auswärts' : 'Heim'}` : 'nicht angesetzt'} />
+          <KV k="Nächstes" v={d.vsOwnNext ? `${CalendarEngine.formatDate(d.vsOwnNext.date)} · ${d.vsOwnNext.comp}, ${tr(d.vsOwnNext.homeAway === 'H' ? 'auswärts' : 'Heim')}` : 'nicht angesetzt'} />
           <KV k={last ? `Letztes · ${fmtDateShort(last[1]).dmy}` : 'Letztes'}
             v={last ? <span className={`dres dres-${last[4] > last[5] ? 'W' : last[4] < last[5] ? 'L' : 'D'}`}>{last[4]}:{last[5]}</span> : '–'} />
           <KV k="Bilanz S · U · N" v={h2h.length ? `${bil.w} · ${bil.d} · ${bil.l}` : 'noch kein Spiel'} strong />

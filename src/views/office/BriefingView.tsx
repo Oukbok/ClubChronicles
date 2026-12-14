@@ -62,7 +62,8 @@ export function BriefingView({ g, onGoto, onOpen }: { g: Game; onGoto?: (s: Scre
           {!list.length && <div className="dnote">Keine Saison gefunden.</div>}
         </div>
         <div className="bf2-arch-foot">
-          {records[0] && rec?.season !== records[0].season && <button className="bf2-link" onClick={() => setSel(records[0].season)}>Zur aktuellen Saison</button>}
+          {/* Platz immer halten (unsichtbar), sonst springt „Ganzes Briefing“ beim Wechsel der Saison. */}
+          {records[0] && <button className="bf2-link" style={rec?.season !== records[0].season ? undefined : { visibility: 'hidden' }} aria-hidden={rec?.season === records[0].season || undefined} tabIndex={rec?.season === records[0].season ? -1 : undefined} onClick={() => setSel(records[0].season)}>Zur aktuellen Saison</button>}
           {b && <button className="bf2-link" onClick={() => setModal('overview')}>Ganzes Briefing</button>}
         </div>
       </DashBox>

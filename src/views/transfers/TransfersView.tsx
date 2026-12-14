@@ -34,6 +34,7 @@ import { marketInfoRows, rowsFor } from '../../game/marketView';
 import { homeCountryOf } from '../../game/state';
 import { incomingOffers } from '../../game/incomingOffers';
 import { personOf } from '../../game/person';
+import { t as tt, tr } from '../../i18n';
 
 /** Nationalität der Einheimischen (für „Herkunft“ im Filter). */
 const homeNat = (g: Game): string => homeCountryOf(g).toUpperCase();
@@ -227,8 +228,8 @@ function NegotiationsLedger({ g, onChange }: { g: Game; onChange: () => void }) 
       <DashBox title="Wechselkandidaten im eigenen Kader" info="wechselgefahr" icon="contracts" span={2} right={`${unsettled.length} Spieler`}>
         {unsettled.length ? unsettled.map((p) => (
           <PlayerRow key={p.id} p={p} onClick={() => open(p.id)} value={Math.round(p.contract.satisfaction)}
-            sub={[p.transferListed && 'auf der Transferliste', p.contract.satisfaction < 60 && 'unzufrieden – für andere Vereine verfügbar',
-              monthsUntil(g.calendar.currentDate, p.contract.expiryDate) <= 12 && `Vertrag endet ${CalendarEngine.formatDate(p.contract.expiryDate)}`].filter(Boolean).join(' · ')} />
+            sub={[p.transferListed && tr('auf der Transferliste'), p.contract.satisfaction < 60 && tr('unzufrieden – für andere Vereine verfügbar'),
+              monthsUntil(g.calendar.currentDate, p.contract.expiryDate) <= 12 && tt('Vertrag endet {0}', CalendarEngine.formatDate(p.contract.expiryDate))].filter(Boolean).join(' · ')} />
         )) : <Empty icon="contracts">Alle Spieler sind zufrieden und vertraglich gebunden.</Empty>}
         <div className="dnote mt8">Spieler mit einer Vertragszufriedenheit unter 60 können von anderen Vereinen abgeworben werden.</div>
       </DashBox>

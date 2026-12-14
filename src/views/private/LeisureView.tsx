@@ -79,7 +79,7 @@ export function LeisureView({ g, onChange }: { g: Game; onChange: () => void }) 
               <span className="pv-skill-t"><b>{s.label}</b><span className="pv-sub">{s.text}</span></span>
               <span className="pv-skill-v"><Bar v={st.skills[s.k]} max={20} tone="pos" /><b>{st.skills[s.k]}</b></span>
               {/* Zeile immer da (leer ohne Lehrgang): die Wahl schiebt die Liste nicht. */}
-              <span className="pv-sub pv-skill-xp">{st.study === s.k ? `Lehrgang läuft · ${Math.round((st.xp[s.k] / need) * 100)} % bis Stufe ${st.skills[s.k] + 1}` : '\u00a0'}</span>
+              <span className="pv-sub pv-skill-xp">{st.study !== s.k ? '\u00a0' : st.skills[s.k] >= 20 ? 'Höchste Stufe erreicht' : `Lehrgang läuft · ${Math.min(99, Math.round((st.xp[s.k] / need) * 100))} % bis Stufe ${st.skills[s.k] + 1}`}</span>
             </button>
           );
         })}

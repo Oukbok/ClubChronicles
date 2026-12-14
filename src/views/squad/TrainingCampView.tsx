@@ -17,6 +17,7 @@ import { HistoryDetail, HistoryList } from './camp/CampHistory';
 import { EffectBars } from './camp/EffectBars';
 import { campMilestones } from './campParts';
 import { CampDestCards } from './camp/CampDestCards';
+import { t as tt } from '../../i18n';
 
 // =============================================================================
 // TRAININGSLAGER — Übersicht: geplante/laufende Lager mit erwarteter Wirkung,
@@ -146,7 +147,7 @@ export function TrainingCampView({ g, onChange }: { g: Game; onChange: () => voi
   const penalty = target && ob ? campObligationPenalty(g, club, target) : 0;
   const note = [
     ob ? `Sponsor-Vertrag: ${campDestination(ob)?.name ?? ob} ist Pflicht. Ein anderes Ziel geht auch, kostet aber ${penalty ? `${fmtDM(penalty)} ` : ''}Vertragsstrafe.` : '',
-    locked.length ? `${locked.length} weitere ${locked.length === 1 ? 'Ziel ist' : 'Ziele sind'} noch gesperrt (Ansehen oder Jahr).` : '',
+    locked.length ? tt(locked.length === 1 ? '{0} weiteres Ziel ist noch gesperrt (Ansehen oder Jahr).' : '{0} weitere Ziele sind noch gesperrt (Ansehen oder Jahr).', locked.length) : '',
   ].filter(Boolean).join(' ');
   const [pick, setPick] = useState<string | undefined>();
   const picked = pick && dests.some((d) => d.id === pick) ? pick : undefined;

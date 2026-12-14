@@ -562,7 +562,7 @@ function startNextSeasonInner(g: Game): void {
     subject: `Die neue Saison ${newSeason} beginnt`,
     shortText: `Spielplan und Landespokal für ${newSeason} stehen fest.`,
     bodyText: `Willkommen zur Saison ${newSeason}! Der Spielplan der Liga steht. `
-      + (firstDraw ? `Die ${firstDraw.round} des Landespokals wird am ${CalendarEngine.formatDate(firstDraw.date)} ausgelost. ` : '')
+      + (firstDraw ? `Die ${firstDraw.round} des Landespokals wird am ${CalendarEngine.formatDateDe(firstDraw.date)} ausgelost. ` : '')
       + `Die Vorbereitung läuft – nutze die Transferphase und das Training.`,
   }));
   careerSeasonSwitchFinish(g, careerSw);

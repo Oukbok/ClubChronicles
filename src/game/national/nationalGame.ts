@@ -54,6 +54,7 @@ import { fillById } from './fill';
 import { natSalt } from './rngSalt';
 import { campaignField, finishCampaigns, planCampaigns, playCampaignDate, type NlSeed, type QualCampaign } from './qualification';
 import { personOf } from '../person';
+import { tr } from '../../i18n';
 
 export interface IntlWindow {
   from: string; dates: string[]; matches: NtMatch[]; label: string; squads: Record<string, string[]>; done?: boolean;
@@ -523,16 +524,23 @@ export function relevantTournament(g: Game, nat: string): Tournament | null {
 }
 
 /** Nächste Termine (Fenster / Turnier). */
-export function upcoming(g: Game): { date: string; text: string; hosts?: string[] }[] {
+/** `text` bleibt deutsch (für Abfragen), `shown` ist in Teilen übersetzt – zusammengesetzt findet die Übersetzung den Satz nicht. */
+export function upcoming(g: Game): { date: string; text: string; shown: string; hosts?: string[] }[] {
   const st = nationalState(g);
   const today = g.calendar.currentDate;
-  const out: { date: string; text: string; hosts?: string[] }[] = [];
-  for (const w of st.windows) if (w.dates[0] >= today) out.push({ date: w.dates[0], text: `${w.label} (${w.dates.map(fmtD).join(', ')})` });
+  const out: { date: string; text: string; shown: string; hosts?: string[] }[] = [];
+  for (const w of st.windows) if (w.dates[0] >= today) {
+    const dates = ` (${w.dates.map(fmtD).join(', ')})`;
+    out.push({ date: w.dates[0], text: w.label + dates, shown: tr(w.label) + dates });
+  }
   const y = yearOf(today);
   const home = homeNat(g);
   const homeConf = confOf(NATION_BY_CODE[home], y);
   for (const def of [y, y + 1, y + 2].flatMap((yy) => [...tournamentsOfYear(yy, hostPick), ...cupsStartingIn(yy, hostPick).filter((c) => KIND_CONF[c.kind] === homeConf)])) {
-    if (def.end >= today) out.push({ date: def.start, text: `${natTournamentName(def.kind, def.year)} ${def.year} ${def.place || `in ${natName(def.hosts[0])}`}`, hosts: def.hosts });
+    if (def.end >= today) {
+      const name = natTournamentName(def.kind, def.year), place = def.place || `in ${natName(def.hosts[0])}`;
+      out.push({ date: def.start, text: `${name} ${def.year} ${place}`, shown: `${tr(name)} ${def.year} ${tr(place)}`, hosts: def.hosts });
+    }
   }
   return out.sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6);
 }

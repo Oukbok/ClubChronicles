@@ -2,9 +2,14 @@
 // RÜCKGÄNGIG / WIEDERHOLEN (Wunsch Pascal: QoL für Modder)
 // Die Bereiche ändern den Datensatz direkt; deshalb hält der Verlauf Schnappschüsse
 // als JSON-Text. Änderungen innerhalb von 500 ms (Tippen) fallen zu einem Schritt
-// zusammen. Höchstens 40 Schritte (Standard-Datensatz ≈ 1,3 MB je Schritt).
+// zusammen. Höchstens 40 Schritte und höchstens ≈ 300 MB Text im Verlauf: der Standard-Datensatz
+// ist mit allen Starspielern ≈ 50 MB je Schritt; 40 davon ließen die Seite abstürzen
+// (Klicktest 14.12.2026: Editor nach ~130 Klicks „Page crashed“). Mindestens 3 Schritte bleiben.
 // =============================================================================
 const MAX = 40;
+const BUDGET = 300e6;
+/** Wie viele Schritte bei dieser Größe in den Speicher-Rahmen passen. */
+const maxSteps = (len: number) => Math.max(3, Math.min(MAX, Math.floor(BUDGET / Math.max(1, len))));
 
 export class EditHistory {
   private base: string;
@@ -30,7 +35,8 @@ export class EditHistory {
     const now = this.read();
     if (now === this.base) return false;
     this.undoStack.push(this.base);
-    if (this.undoStack.length > MAX) this.undoStack.shift();
+    const keep = maxSteps(now.length);
+    if (this.undoStack.length > keep) this.undoStack.splice(0, this.undoStack.length - keep);
     this.redoStack = [];
     this.base = now;
     return true;

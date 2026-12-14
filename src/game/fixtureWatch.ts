@@ -108,7 +108,7 @@ function closestKind(date: string, list: Commitment[]): Kind | null {
   return best?.kind ?? null;
 }
 
-const fmt = (d: string) => `${WD_NAME[wdOf(d)]}, ${CalendarEngine.formatDate(d).replace(/^\S+, /, '')}`;
+const fmt = (d: string) => `${WD_NAME[wdOf(d)]}, ${CalendarEngine.formatDateDe(d).replace(/^\S+, /, '')}`;
 const nameOf = (g: Game, id: string) => g.clubs[id]?.name ?? id;
 
 /** Ligaspiel verlegen: Datum, Kalender-Ereignis, Markierung. */
@@ -272,6 +272,6 @@ function weatherCheck(g: Game, day: string, today: string): void {
 /** Anzeige: „Nachholspiel“ bzw. „verlegt“ (Kalender, Spielplan, Vorschau, Presse). */
 export function moveLabel(m: Match): string | null {
   if (!m.moved) return null;
-  if (m.moved.makeup) return `Nachholspiel (${POSTPONE_TEXT[m.moved.why as keyof typeof POSTPONE_TEXT]?.short ?? 'Absage'} am ${CalendarEngine.formatDate(m.moved.orig)})`;
-  return `verlegt von ${CalendarEngine.formatDate(m.moved.orig)}`;
+  if (m.moved.makeup) return `Nachholspiel (${POSTPONE_TEXT[m.moved.why as keyof typeof POSTPONE_TEXT]?.short ?? 'Absage'} am ${CalendarEngine.formatDateDe(m.moved.orig)})`;
+  return `verlegt von ${CalendarEngine.formatDateDe(m.moved.orig)}`;
 }

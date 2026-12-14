@@ -284,6 +284,11 @@ function lookup(c: Catalog, n: string, depth: number): string | null {
     const q = /^„([^„“]+)“([.,]?)$/.exec(n);
     if (q) { const t = lookup(c, q[1], depth + 1); if (t != null) res = `“${t}”${q[2]}`; }
   }
+  // Angehängtes Jahr / Saison („Goldpokal der Weltmeister 1980“, „Europameisterschaft 2004“): Namen für sich übersetzen.
+  if (res == null && depth < 3) {
+    const y = /^(.*\p{L}.*?) ((?:1[89]|20)\d\d(?:\/\d{2,4})?)$/u.exec(n);
+    if (y) { const t = lookup(c, y[1], depth + 1); if (t != null) res = `${t} ${y[2]}`; }
+  }
   // Mehrere Sätze, die das Wörterbuch nur einzeln oder in Gruppen kennt („A. B.“ als ein Eintrag): von vorn
   // jeweils die längste bekannte Satzfolge; nur wenn so der ganze Text aufgeht.
   if (res == null && depth <= 1 && n.length < 1200) {

@@ -48,7 +48,7 @@ export default function MatchesTab({ g, c, onGoto }: CountryTabProps) {
         <KV k="Gespeicherte Spiele" v={games.length ? `${all.w} S · ${all.d} U · ${all.l} N · ${all.gf}:${all.ga}` : '–'} />
         {!nat.exists && <div className="dnote">{c.name} besteht in dieser Saison nicht – die Spieler laufen für den Nachfolger auf.</div>}
         <div className="dsec">Nächste Termine (Länderspielkalender)</div>
-        {next.length ? next.map((x) => <div key={x.date + x.text} className="nt-next"><span>{fmtD(x.date)}</span><LinkedText g={g} text={x.text} />{x.hosts?.map((h) => <Fragment key={h}> <NatFlag nat={h} /></Fragment>)}</div>) : <div className="dnote">Keine Termine.</div>}
+        {next.length ? next.map((x) => <div key={x.date + x.text} className="nt-next"><span>{fmtD(x.date)}</span><LinkedText g={g} text={x.shown} />{x.hosts?.map((h) => <Fragment key={h}> <NatFlag nat={h} /></Fragment>)}</div>) : <div className="dnote">Keine Termine.</div>}
       </DashBox>
 
       <DashBox title="Länderspiele" span={2} right={games.length ? `${games.length}` : undefined}>

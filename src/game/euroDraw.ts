@@ -194,14 +194,14 @@ export function drawMessageV2(g: Game, comp: EuroCompId, cup: CupState, rec: Dra
     const legs = my.legs ?? [];
     short = `Dein Los: ${opp}`;
     body = legs.length === 2
-      ? `Hinspiel ${legs[0].home === mid ? 'zu Hause' : 'auswärts'} am ${CalendarEngine.formatDate(legs[0].date)}, Rückspiel ${legs[1].home === mid ? 'zu Hause' : 'auswärts'} am ${CalendarEngine.formatDate(legs[1].date)}.`
-      : `Ein Spiel am ${CalendarEngine.formatDate(my.date)}.`;
+      ? `Hinspiel ${legs[0].home === mid ? 'zu Hause' : 'auswärts'} am ${CalendarEngine.formatDateDe(legs[0].date)}, Rückspiel ${legs[1].home === mid ? 'zu Hause' : 'auswärts'} am ${CalendarEngine.formatDateDe(legs[1].date)}.`
+      : `Ein Spiel am ${CalendarEngine.formatDateDe(my.date)}.`;
     body = `Dein Gegner: ${opp}.\n\n${body}`;
   } else {
     const ms = myGroup!.matches.filter((m) => m.home === mid || m.away === mid).sort((a, b) => a.md - b.md);
     short = round.kind === 'league' ? `${ms.length} Gegner in der Ligaphase` : `Gruppe ${myGroup!.name}: ${myGroup!.ids.filter((x) => x !== mid).map(nm).join(', ')}`;
     body = `${round.kind === 'league' ? 'Deine Gegner in der Ligaphase' : `Gruppe ${myGroup!.name}`}:\n`
-      + ms.map((m) => `• ${CalendarEngine.formatDate(m.date)}: ${m.home === mid ? `gegen ${nm(m.away)} (Heim)` : `bei ${nm(m.home)} (Auswärts)`}`).join('\n');
+      + ms.map((m) => `• ${CalendarEngine.formatDateDe(m.date)}: ${m.home === mid ? `gegen ${nm(m.away)} (Heim)` : `bei ${nm(m.home)} (Auswärts)`}`).join('\n');
   }
   pushMessage(personOf(g).messages, makeMessage({
     date: rec.date, category: 'cup', from: 'Europapokal-Kommission',

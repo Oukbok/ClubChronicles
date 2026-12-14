@@ -192,7 +192,7 @@ export function setupSuperCups(g: Game, s: ScSeeds): void {
     pushMessage(personOf(g).messages, makeMessage({
       date: g.calendar.currentDate, category: 'cup', from: ev.key === 'uefa' ? 'Europaverband' : 'Verband',
       subject: `${ev.name} ${ev.season}: Du bist dabei`,
-      shortText: first ? `${ROUND_DE[first.stage]} am ${CalendarEngine.formatDate(first.date)}` : 'Termine im Kalender.',
+      shortText: first ? `${ROUND_DE[first.stage]} am ${CalendarEngine.formatDateDe(first.date)}` : 'Termine im Kalender.',
       bodyText: `Als ${ev.teams[0] === g.managedClubId ? 'Meister' : ev.key === 'uefa' ? 'Europapokalsieger' : 'Pokalsieger'} spielst du den ${ev.name} ${ev.season}. Teilnehmer: ${ev.teams.map((id) => drawClubName(g, id)).join(', ')}.\n\nDie Termine stehen im Kalender – ein Titel zum Saisonauftakt bringt Prämie und Ruhe.`,
     }));
   }

@@ -161,6 +161,7 @@
 .cp-map-tab.dim, .cp-map-tab:disabled { color: var(--text-4); }
 .cp-map-tab:disabled { cursor: default; }
 .cp-map-n { font-size: var(--fs-xs); color: var(--text-3); font-weight: 700; }
+.cp-map-tab.on .cp-map-n { color: inherit; opacity: 0.85; }
 .cp-map { position: relative; flex: 1 1 auto; min-height: 0; border: 1px solid var(--border-soft); border-radius: var(--r-m); background: var(--bg); overflow: hidden; }
 .cp-map > svg { position: absolute; inset: 0; display: block; }
 /* Meer: dunkles, kühles Blau aus dem Positions-Blau; Land: Schiefer mit Hauch Relief */

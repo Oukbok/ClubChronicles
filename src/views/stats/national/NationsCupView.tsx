@@ -25,6 +25,7 @@ import { LinkedText } from '../../../ui/LinkedText';
 import { TournamentBox } from '../NationalView';
 import { QualificationBox, hasQualification } from './QualificationBox';
 import { PhotoStage, photoFor } from '../../../ui/photo/PhotoKit';
+import { tr } from '../../../i18n';
 
 const fmtD = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`;
 const Flags = ({ hosts }: { hosts: string[] }) => <>{hosts.map((h) => <NatFlag key={h} nat={h} />)}</>;
@@ -82,7 +83,7 @@ export function NationsCupView({ g, kind }: { g: Game; kind: TournamentKind }) {
       </DashBox>
 
       <DashBox span={2} rows={2} className="ncx-main" right={header} info="nationalteams"
-        title={e ? <span className="kv-flag">{e.name} {e.year}{e.place ? <> <LinkedText g={g} text={e.place} /></> : ''}<Flags hosts={e.hosts} /></span> : label}>
+        title={e ? <span className="kv-flag">{e.name} {e.year}{e.place ? <> <LinkedText g={g} text={tr(e.place)} /></> : ''}<Flags hosts={e.hosts} /></span> : label}>
         {!e ? <Empty icon="trophy">{kind === 'NL' ? 'Die Nationenliga beginnt im Herbst 2018.' : kind === 'NN' ? 'Die Nationenliga Nord- und Mittelamerikas beginnt im Herbst 2019.' : 'Noch kein Turnier bekannt.'}</Empty>
           : showQ ? <QualificationBox g={g} kind={kind} year={e.year} home={home} mine={job?.nat} />
           : e.t ? <TournamentBox t={e.t} today={today} home={home} mine={job?.nat} tree />

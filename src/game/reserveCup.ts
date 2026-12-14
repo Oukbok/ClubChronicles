@@ -155,8 +155,8 @@ export function ownReserveCupMessage(g: Game, cup: CupState, tie: CupTie, roundN
   let subject: string; let short: string; let body: string;
   if (replayDate) {
     subject = `Amateure im Pokal: ${name(match.homeClubId)} ${score} n. V. ${name(match.awayClubId)}`;
-    short = `Unentschieden – Wiederholungsspiel am ${CalendarEngine.formatDate(replayDate)}.`;
-    body = `${roundName}, Landespokal ${cup.season}: Deine zweite Mannschaft spielt gegen ${opp} auch nach Verlängerung ${score}. Wiederholung am ${CalendarEngine.formatDate(replayDate)}.`;
+    short = `Unentschieden – Wiederholungsspiel am ${CalendarEngine.formatDateDe(replayDate)}.`;
+    body = `${roundName}, Landespokal ${cup.season}: Deine zweite Mannschaft spielt gegen ${opp} auch nach Verlängerung ${score}. Wiederholung am ${CalendarEngine.formatDateDe(replayDate)}.`;
   } else {
     const won = tie.winnerClubId === cid;
     const final = cup.rounds[cup.rounds.length - 1]?.ties.includes(tie);

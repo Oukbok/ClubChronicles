@@ -506,5 +506,10 @@
  "{0} Wähle die Begründung – er prüft, ob sie stimmt.": "{0} Elige la justificación: él comprobará si es cierta.",
  "Ab sofort bist du {0}. {1}": "A partir de ahora eres {0}. {1}",
  "Leistung": "Rendimiento",
-"Jugendspieler ab dem Mindestalter der Profis und Spieler der zweiten Mannschaft lassen sich mitmelden: Sie zählen als Lizenzspieler für die Kaderauflagen und spielen bei den Profis, sobald du sie verfügbar machst oder hochziehst.": "También puedes inscribir a juveniles desde la edad mínima del primer equipo y a jugadores del filial: cuentan como jugadores con licencia para los requisitos de plantilla y juegan con el primer equipo en cuanto los pongas a disposición o los subas."
+"Jugendspieler ab dem Mindestalter der Profis und Spieler der zweiten Mannschaft lassen sich mitmelden: Sie zählen als Lizenzspieler für die Kaderauflagen und spielen bei den Profis, sobald du sie verfügbar machst oder hochziehst.": "También puedes inscribir a juveniles desde la edad mínima del primer equipo y a jugadores del filial: cuentan como jugadores con licencia para los requisitos de plantilla y juegan con el primer equipo en cuanto los pongas a disposición o los subas.",
+ "Nächstes Pflichtspiel {0} ({1}) – {2} Tag nach der Rückkehr.": "Próximo partido oficial {0} ({1}) – {2} día tras el regreso.",
+ "Nächstes Pflichtspiel {0} ({1}) – {2} Tage nach der Rückkehr.": "Próximo partido oficial {0} ({1}) – {2} días tras el regreso.",
+ "{0} weiteres Ziel ist noch gesperrt (Ansehen oder Jahr).": "{0} destino más sigue bloqueado (prestigio o año).",
+ "{0} weitere Ziele sind noch gesperrt (Ansehen oder Jahr).": "{0} destinos más siguen bloqueados (prestigio o año).",
+ "Erlöse vor Ort (erwartet)": "Ingresos in situ (previstos)"
 }
