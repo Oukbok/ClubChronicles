@@ -169,6 +169,8 @@ interface Ctx {
   /** `pickRoomy`: Kaufkraft^1,3 je Kaufkraft und (1 + 0,6·k)² je k (einmal gerechnet). */
   pow13: Map<number, number>;
   crowd: number[];
+  /** `allowedFor`: erlaubte Vereine je Land und Richtung. */
+  allowed: Map<string, [ClubLite[], ClubLite[]]>;
 }
 const powerOf = (c: Ctx, id: string) => c.pw.get(id) ?? 0.6;
 
@@ -230,10 +232,25 @@ function pickRoomy(c: Ctx, xs: ClubLite[], ov: number): ClubLite | undefined {
 }
 
 /** Vereine mit lo ≤ Stärke ≤ hi als Ausschnitt der nach Stärke absteigend sortierten Liste (Binärsuche statt Filter über alle). */
-function band(c: Ctx, lo: number, hi: number): ClubLite[] {
-  const L = c.list;
+function band(c: Ctx, lo: number, hi: number): ClubLite[] { return bandOf(c.list, lo, hi); }
+
+/** Ausschnitt lo ≤ Stärke ≤ hi einer nach Stärke absteigend sortierten Liste. */
+function bandOf(L: ClubLite[], lo: number, hi: number): ClubLite[] {
   const first = (pred: (x: ClubLite) => boolean) => { let a = 0, b = L.length; while (a < b) { const m = (a + b) >> 1; if (pred(L[m])) b = m; else a = m + 1; } return a; };
   return L.slice(first((x) => x.strength <= hi), first((x) => x.strength < lo));
+}
+
+/** Alle Vereine, die für `from` (Land) in Frage kommen (Eiserner Vorhang, Übersee), und davon die des eigenen Landes; nach Stärke absteigend. */
+function allowedFor(c: Ctx, from: ClubLite, buyer: boolean): [ClubLite[], ClubLite[]] {
+  const key = `${from.country}|${buyer ? 1 : 0}`;
+  let m = c.allowed.get(key);
+  if (!m) {
+    const foreignOvs = (x: ClubLite) => (buyer ? c.ovs.has(from.country) : c.ovs.has(x.country)) && x.country !== from.country;
+    const all = c.list.filter((x) => !closed(c, from, x) && !foreignOvs(x));
+    m = [all, all.filter((x) => x.country === from.country)];
+    c.allowed.set(key, m);
+  }
+  return m;
 }
 
 /**
@@ -246,9 +263,11 @@ function clubsIn(c: Ctx, from: ClubLite, lo: number, hi: number, homeShare: numb
   const key = `${from.country}|${lo}|${hi}|${buyer ? 1 : 0}`;
   let m = c.memo.get(key);
   if (!m) {
-    const foreignOvs = (x: ClubLite) => (buyer ? c.ovs.has(from.country) : c.ovs.has(x.country)) && x.country !== from.country;
-    const all = band(c, lo, hi).filter((x) => !closed(c, from, x) && !foreignOvs(x));
-    m = [all, all.filter((x) => x.country === from.country)];
+    // Leistung (Runde 3): erlaubte Vereine je Land einmal je Fenster (Bedingung hängt nur vom Land ab), dann nur
+    // noch das Stärkefenster per Binärsuche – gleiche Vereine in gleicher Reihenfolge wie `band(…).filter(…)`.
+    const [okAll, okHome] = allowedFor(c, from, buyer);
+    const all = bandOf(okAll, lo, hi);
+    m = [all, bandOf(okHome, lo, hi)];
     c.memo.set(key, m);
   }
   // Ohne `from` in der Liste dieselbe Liste (gleicher Inhalt, keine Kopie je Aufruf; niemand ändert sie).
@@ -377,7 +396,7 @@ function context(g: Game, pool: Tup[], clubs: Map<string, ClubLite>, year: numbe
   const pw = new Map<string, number>();
   for (const x of clubs.values()) pw.set(x.id, clubPower(g, x, year));
   const ovs = new Set(Object.values(g.world?.countries ?? {}).filter((x) => x.ovs).map((x) => x.name));
-  return { g, year, r, clubs, list: [...clubs.values()].sort((a, b) => b.strength - a.strength), byClub, date, moved: new Set(), pw, ovs, memo: new Map(), ovsOf: new Map(), pow13: new Map(), crowd: [] };
+  return { g, year, r, clubs, list: [...clubs.values()].sort((a, b) => b.strength - a.strength), byClub, date, moved: new Set(), pw, ovs, memo: new Map(), ovsOf: new Map(), pow13: new Map(), crowd: [], allowed: new Map() };
 }
 
 /** Sommerfenster (aus `worldPoolSeason`, nach Entwicklung/Karriereende, vor dem Nachführen der Kader). */

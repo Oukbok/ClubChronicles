@@ -66,6 +66,36 @@ Verbleibende große Posten (2030, nach dem Laden):
 - **Dekodierte Bilder** (Chromium `cc/image_memory` ≈ 270 MB nach dem Laden, nicht im JS-Heap): Papier-Texturen (13 Stück, ≈ 50 MB dekodiert, vom Hauptmenü vorgeladen), Gesichter/Pressefotos der LRU-Liste, Startbild. Auf dem Desktop bewusst gehalten (keine Ladezeiten); im Sparmodus reduziert.
 - Zeilen des Spielerpools selbst (`poolRows`, Weltjugend) ≈ 17 MB, Nationalteam-Kandidaten je Tag ≈ 6 MB.
 
+## Runde 3 (Nacht 13./14.12.2026): Speicher im Spiel, Spielwoche und Saisonwechsel
+
+Messung ohne UI mit den Test-Vorlagen: `node scripts/run-ts.mjs tests/save-bench.ts 0` bündelt, dann `SAVE=public/saves/test-2030.txt node --expose-gc --max-old-space-size=6000 test-output/save-bench.mjs 300` (run-ts gibt Node-Schalter nicht weiter). Lädt die Vorlage, spielt n Tage mit Manager-Autopilot wie die Oberfläche (Saisonwechsel am Saisonende), meldet Wochen, Saisonwechsel, `DAYS` (Summe, p50/p95/max), Heap. Schalter: `HASH=1` (Hash des ganzen Stands am Ende, vorher/nachher gleich), `TOPDAYS=n` langsamste Tage, `PROF=1` (`TOP`, `PROFOUT`), `PROFDAYS=datum,…` Profil je Tag nach `/tmp/perf/`, `PROFSEASON=1` Profil des Saisonwechsels, `HEAPEVERY`, `SNAPAT`/`HEAPSNAP`. Heap-Schnappschüsse > 512 MB auswerten: `node tests/heapsnap-report.mjs datei` (Dominatorbaum, größte Teilbäume mit Pfad, je Konstruktor; `TREE=n`, `DUPES=1`). Im Browser: `perf-browser.mjs` mit `MENUSNAP=pfad`.
+
+| Browser, Vorlage 2030 (Heap nach GC) | vorher | nachher |
+|---|---|---|
+| Hauptmenü: JS-Heap | 81,9 MB | 57,7 MB |
+| Hauptmenü: Quelltext im Heap | 19,2 MB | 5,8 MB |
+| im Spiel nach dem Laden | 250,9 MB | 218,4 MB |
+| RSS Seitenprozess im Spiel | ≈ 842 MB | ≈ 771 MB |
+
+| Ohne UI (Node, 300 Tage inkl. Saisonwechsel) | vorher | nachher |
+|---|---|---|
+| 2030: Kristallstern-Gala (20.12.) | 767 ms | 383 ms |
+| 2000: Kristallstern-Gala | 616 ms | 303 ms |
+| 2030: Winter-Transferfenster der Welt (5.1.) | 681 ms | 520 ms |
+| 2030: Saisonwechsel | 3,36 s | 3,2 s (schwankt ± 0,3 s) |
+| 2030: Spielwoche im Mittel | 430 ms | 421 ms |
+
+Spielwoche im Mittel kaum schneller: die Tage verteilen sich auf viele kleine Posten (Spiele der Sim-Ligen, Training, Nationalteams, KI-Transfers/Leihen); spürbar sind die Spitzentage, und die sind entschärft. Der Tageslauf wird ohnehin über `speedMs` (300–1600 ms je Tag) getaktet.
+
+Geändert (Ergebnis gleich: `HASH=1` für 2030 und 2000 nach 300 Tagen wie main, `tests/state-hash.ts` neues Spiel gleich; `test:savecompat`, `test:season`, `test:world`, `test:squads`, `test:realsquads`, `test:templates`, `test:ui` grün):
+- **Teil 1 (PR #551):** Weltpool-Abgleich (`game/worldPool.ts`): Verein je Lauf gleicher Vereine nachschlagen, Trikotnummern nur für Vereine mit fehlenden Nummern, `removeWorldEntry` in einem Durchgang.
+- **Teil 2 (PR #556):** Echte Kader ab 2022 und 1975–2021 (≈ 40 MB Quelltext) nicht mehr im Bundle, sondern als `dist/data/squads-<hash>.json` (Register `data/legends/squads/raw.ts`, im Browser `squadRaw.browser.ts` per Top-Level-Await, Node direkt). Rohzeilen werden nach dem Aufbau freigegeben; gleiche Texte (Vereine, Daten, Positionen, Namen) der Laufbahnen nur einmal (`data/legends/intern.ts`). Quelltext lag als Zwei-Byte-String im Heap (ein Zeichen über U+00FF genügt).
+- **Teil 3 (PR #568):** Transferprotokoll der Welt einbytig: Zeichen über U+00FF als `¦xxxx` (`worldTransfers.ts` `oneByte`/`decName`), alte Stände stellt `migrateWorldTransferNames` beim Laden um (idempotent). ≈ 17 → 8 MB.
+- **Teil 4 (PR #568):** Sommerfenster der Welt: Vereinsindex statt `indexOf`, Potenzen in `pickRoomy` einmal je Fenster, `clubsIn` ohne Kopie.
+- **Teil 5:** Kristallstern-Kandidaten in `withLeanMemo` (ein Kaderdurchlauf über den Weltpool statt einer je erster Liga); Transferfenster der Welt: erlaubte Vereine je Land einmal je Fenster (`allowedFor`), danach nur Binärsuche im Stärkefenster.
+
+Weiter offen (gemessen, nicht umgesetzt): Saisonwechsel 2030 ≈ 3,2 s – Sommerfenster der Welt ≈ 1,4–1,9 s, `withLeanMemo`-Abschnitt ≈ 0,6 s, Weltjugend, `adoptWorldSquad`; täglich `syncWorldPool` (an 20 von 24 Tagen mit Abgängen, ≈ 7 ms/Tag), Nationalteams (`allStrengths`, `candidatesByNation`), `trainWeek`, KI-Leihen aus dem Ausland (`borrowFromWorld`). Spielstand ≈ 88 MB Heap (`world.history` 22, `former` 12,6, `clubTransfers` 11,8 MB) nur mit Formatänderung.
+
 ## Ergebnis Rechenzeit
 
 Gleichzeitiger Lauf vorher/nachher, 25 Saisons ohne Profil (`PROF=0`):
