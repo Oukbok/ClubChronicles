@@ -7,7 +7,7 @@
 // Punkte als Münzen je Rang (PointCoin.tsx): Konto, Gründe und die Kosten jeder Stufe (Wunsch Pascal 14.12.2026).
 // Vormerkung je Manager: game.humans[id].skills.news (game/managerSkills/state.ts).
 // =============================================================================
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import type { Game } from '../../game/state';
 import { xpNeed } from '../../game/managerSkills/apply';
@@ -61,7 +61,7 @@ function Reasons({ st, news }: { st: MgrSkillState; news: MgrPointNews[] }) {
   return (
     <div className="skp-why-col">
       <h5 className="skp-h">{T.gotTitle}</h5>
-      <div className="skp-why">
+      <div className="skp-why" style={{ '--skp-why-n': Math.max(2, shown.length + (rest > 0 ? 1 : 0)) } as CSSProperties}>
         {shown.map((n) => {
           const m = n.src === 'xp' ? undefined : MS_BY_ID[n.src];
           if (n.src !== 'xp' && !m) return null;
@@ -94,14 +94,15 @@ function SkillTile({ st, k, onSpend }: { st: MgrSkillState; k: MgrSkill; onSpend
   const lock = lockReason(st, k);
   return (
     <div className="skp-tile" data-skill={k}>
-      <span className="skp-rank">{AREA_DE[AREA_OF[k]]}</span>
+      <div className="skp-th"><span className="skp-rank">{AREA_DE[AREA_OF[k]]}</span>
+        <div className="skp-cost">
+          {lv < MGR_MAX ? <><span>{T.costs(lv + 1)}</span><CostCoins to={lv + 1} size={24} /></> : <span>{T.top}</span>}
+        </div>
+      </div>
       <div className="skp-tt"><b>{MGR_LABEL[k]}</b><span className="skp-big">{lv}<small>/{MGR_MAX}</small></span></div>
       <LevelBoxes level={lv} of={10} size="m" className="sb-wide" label={`${MGR_LABEL[k]}: Stufe ${lv} von 10`} />
       <small className="skp-now">{effectLine(k, lv)}</small>
       <small className="skp-nx">{lv < MGR_MAX ? T.after(effectLine(k, lv + 1)) : ''}</small>
-      <div className="skp-cost">
-        {lv < MGR_MAX ? <><span>{T.costs(lv + 1)}</span><CostCoins to={lv + 1} size={24} /></> : <span>{T.top}</span>}
-      </div>
       <button type="button" className="b3 msk-plus skp-tbtn" disabled={!!lock} onClick={() => onSpend(k)} aria-label={`Punkt auf ${MGR_LABEL[k]} setzen`} title={stepCostText(lv + 1)}>
         {lv >= MGR_MAX ? T.topBtn : lock ?? T.raise(lv + 1)}
       </button>

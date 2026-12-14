@@ -197,9 +197,13 @@ ok(MGR_SKILLS.length === 8, 'Acht Fähigkeiten');
 {
   const st = ensureMgrSkills(g);
   st.bank = [{ rank: 'xp', src: 'xp', date: d0 }, { rank: 'gold', src: 'x', date: d0 }];
-  st.news = [{ src: 'a', n: 1, date: d0 }, { src: 'xp', n: 16, date: d0 }, { src: 'b', n: 1, date: d0 }];
+  st.news = [{ src: 'meister1', n: 1, date: d0 }, { src: 'xp', n: 16, date: d0 }, { src: 'aufstieg', n: 1, date: d0 }];
   trimSkillNews(st); const once = JSON.stringify(st.news); trimSkillNews(st);
-  ok(st.news!.reduce((s, n) => s + n.n, 0) === 2 && st.news![1].src === 'b' && JSON.stringify(st.news) === once, `Vormerkungen auf Kontostand gekürzt, neueste bleiben (${once})`);
+  ok(st.news!.reduce((s, n) => s + n.n, 0) === 2 && st.news![0].src === 'meister1' && st.news![1].src === 'aufstieg' && JSON.stringify(st.news) === once, `Vormerkungen je Münzsorte auf Kontostand gekürzt, neueste bleiben (${once})`);
+  st.bank = [{ rank: 'xp', src: 'xp', date: d0 }];
+  st.news = [{ src: 'triple', n: 1, date: d0 }, { src: 'xp', n: 1, date: d0 }];
+  trimSkillNews(st);
+  ok(st.news!.length === 1 && st.news![0].src === 'xp', 'Kein Goldpunkt im Konto: Gold-Grund fällt weg (Fehler „Das Triple“)');
   st.bank = [];
   ok(!pendingSkillNews(g) && !st.news, 'Leeres Konto: kein Fenster');
 }
