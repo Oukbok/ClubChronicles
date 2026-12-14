@@ -36,6 +36,7 @@ import { economyScale as econScale } from '../src/engine/economy';
 import { roomAnalysis } from '../src/game/dressingRoomGame';
 import { histModeFromEnv, histSummary, histTrack } from './simHistory';
 import { leagueRepInit, leagueRepModeFromEnv, leagueRepSummary, leagueRepTrack } from './simLeagueRep';
+import { repCheckReport, repCheckTrack } from './simLeagueRepCheck';
 import { budgetCheck, budgetInit, budgetSummary } from './simBudget';
 import { promBefore, promInit, promModeFromEnv, promSeasonEnd, promSeasonStart, promSummary } from './simPromises';
 import { legSummary, legTrack } from './simLegends';
@@ -560,6 +561,7 @@ for (let s = 0; s < seasons; s++) {
   if (process.env.SPEED) speedSeason(g, promSeason, performance.now() - tS);
   if (process.env.HONOURS) honoursTrack(g);
   if (repMode) leagueRepTrack(g);
+  repCheckTrack(g); // Prüfung aller Einflüsse aufs Ligaansehen, sobald „Entwicklung der Ligen“ an ist (tests/simLeagueRepCheck.ts)
   if (process.env.AWARDS) seasonAwardsTrack(g, promSeason);
   campSeasonStart(g);
   promSeasonStart(g, promSt, promSeason);
@@ -675,6 +677,7 @@ if (process.env.BAL) {
 if (process.env.YOUTH) youthSummary(g);
 if (histMode) histSummary(g, histMode);
 if (repMode) leagueRepSummary(repMode);
+repCheckReport(g);
 if (process.env.GOALS) goalsSummary();
 campSummary();
 promSummary();

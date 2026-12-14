@@ -23,6 +23,9 @@ execFileSync('node', ['scripts/sim.mjs', String(Math.max(...YEARS) - START)], {
   stdio: ['ignore', 'inherit', 'inherit'],
   env: {
     ...process.env, CLUB: process.env.CLUB ?? 'fra', MANAGER: '1', CAMP: 'drills', PROMISES: 'aware',
+    // Realismus wie der Standard im Spielstart (Lebendige Geschichte, Ligen + Vereine): damit haben die Vorlagen
+    // „Entwicklung der Ligen“ und der Lauf prüft alle Einflüsse aufs Ligaansehen (tests/simLeagueRepCheck.ts).
+    REALISM: process.env.REALISM ?? 'standard',
     DUMPS: YEARS.map((y) => `${y - START}:public/saves/${file(y)}`).join(','), SEED: process.env.SEED ?? '1975',
   },
 });

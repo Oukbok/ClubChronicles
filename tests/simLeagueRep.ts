@@ -1,5 +1,5 @@
 // =============================================================================
-// Sim-Bericht „Entwicklung der Ligen“ (LEAGUEREP=frei|historisch node scripts/sim.mjs 50)
+// Sim-Bericht „Entwicklung der Ligen“ (LEAGUEREP=frei|standard|historisch node scripts/sim.mjs 50)
 // Nach jedem Saisonwechsel: Ligaruf je Land gegen die historische Zielkurve
 // (data/leagueReputation.ts) und die Fünfjahreswertung mit echtem Europapokal.
 // Am Ende Top 5 je Jahrzehnt und mittlere Abweichung der acht stärksten Ligen.
@@ -13,7 +13,7 @@ import { seasonStartYear } from '../src/data/timeline';
 export function leagueRepModeFromEnv(v: string | undefined): LeagueRepMode | null {
   if (!v) return null;
   const k = v.toLowerCase();
-  return k.startsWith('f') ? 'free' : 'historic';
+  return k.startsWith('f') ? 'free' : k.startsWith('s') || k.startsWith('l') ? 'standard' : 'historic';
 }
 
 /** Direkt nach createNewGame: Option setzen und Ligaruf anlegen. */
