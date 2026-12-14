@@ -264,8 +264,36 @@ Keine echten Gruppen, keine Schrift, keine Wappen: alle Motive sind Farbfelder i
   Wehen und Schwenken aus `uTime`, `uJumpHome`/`uJumpAway`, `uSing`. `StadiumModel.fans.tick(t)` (im Viewer-Takt), `viewer.celebrate(1|2)`
   = Torjubel (7 s voll, 5 s abklingen, Papier rieselt). Ohne Animation (einfache Stufe) steht alles in Ruhe.
 - **Grafikstufen:** einfach ohne Arme, halb so viele Fahnen, wenig Rauch, keine Lichter; hoch mit flackernden Punktlichtern an den Bengalos.
-- **Fertige Modelle** (Tripo3D, Konto Pascal, KI-erzeugt): `fanPodium` (Vorsänger-Podest), `fanCapo` (Fan mit Schal, steht auf dem Podest),
-  `fanDrum` (Trommel) über `props.ts`, ohne Farbtextur (Tripo lieferte nur Formen) – eingefärbt in den Vereinsfarben (Wunsch Pascal 14.12.2026) über `Prop.paint` + `PAINT` in props.ts (Farbzonen je Fläche nach Lage: Vorsänger Hemd/Jeans/Haut/gestreifter Schal, Trommel Kessel/Reifen/Felle, Podest-Geländer), ohne `paint` Grundfarbe `TINT`; aufbereitet mit `prep_model.py` (Podest 2,0 m, Trommel 0,75 m, Vorsänger 1,78 m groß, steht auf 0,9 m); Vorderseite nach der Aufbereitung entlang x, daher `PODIUM_TURN`/`CAPO_TURN`. Fehlen sie, entfällt nur das. Rohdateien `C:\Legacy FC\stadium-assets\raw\fans\`.
+- **Fertige Modelle** (Tripo3D, Konto Pascal, KI-erzeugt, 14.12.2026 neu aus Vorlagebildern): `fanPodium` (Vorsänger-Podest, 1,4 m breit, Deck 1,25 m = `CAPO_DECK`, Leiter zum Feld), `fanCapo` (Vorsänger mit Megafon und Schal, 1,95 m bis zur Hand, blickt zur Kurve), `fanDrum` (Trommel, 0,75 m) über `props.ts`, mit Farbtextur. Alles, was in der Textur Signalrot ist (Jacke, Schalstreifen, Kessel, Geländer), wird über `Prop.paint` in der Vereinsfarbe gezeigt (`clubKeyMaterial` in crowdModels.ts, gleicher Farbschlüssel wie die Zuschauer). Die frühere Einfärbung je Fläche (`PAINT`) ist entfallen (Pascal: sah schlecht aus). Vorderseite nach der Aufbereitung entlang x, daher `PODIUM_TURN`/`CAPO_TURN`. Fehlen sie, entfällt nur das. Rohdateien in Pascals Downloads, Aufträge in Tripo (Bild-zu-3D).
+- **Zuschauer als Modelle** (`crowdModels.ts`, Wunsch Pascal 14.12.2026, nur Qualität „hoch“): 20 Tripo-Figuren `crowd01`–`crowd20` (15 stehend, 5 sitzend mit Stuhl), je ≈ 2.000 Dreiecke, Textur 1024 px, Blick +z, Boden 0. Die `NEAR_MAX` der Kamera nächsten Figuren (`CrowdLod.update` in `viewer.place`, neu bei 2,5 m Kamerabewegung) zeigen ein Modell, die schlichte Figur aus crowd.ts (samt Arme/Schal aus fans.ts, `hideFigs`) wird dafür ausgeblendet. Kleidung in Signalrot wird zur Farbe der Figur (Heim/Zweit/Gäste/Alltag); Maß ist der Rotanteil, damit Haut nicht mitgefärbt wird.
+- **Regeln für Tripo-Modelle (Pascal 14.12.2026):** immer ein gutes Vorlagebild (Tripo-Bildwerkzeug, freigestellt, ohne Logos), bei Bauteilen gerade Linien prüfen; fertiges Modell vor dem Einbau selbst prüfen (schiefe Linien, verschmierte Texturen → neu).
 - **Seite:** `views/club/StadiumView.tsx` reicht `fans` an `Stadium3D`, Knopf „Tor!“ (`.sv-goal`) neben „Spieltag“.
 - **Torszene:** dieselbe Rechnung nutzbar – `buildCrowd(…, anim)` + `buildFans(dim, blocks, profiles, figs, input, high)`, je Bild `tick`, beim Tor `celebrate`.
 - Tests: `npm run test:fandisplay` (Regeln je Epoche/Land, Bau in beiden Stufen, Torjubel), Bilder `node tests/stadium3d-shots.mjs <ordner> fans`.
+
+## Finaltag: Pokal-Podest, Einlaufen, Siegerehrung (14.12.2026, Wunsch Pascal)
+„Bei Finalspielen soll der Pokal auf einem Podest am Spielfeldrand stehen, an dem die Spieler beim Einlaufen vorbeilaufen, und bei
+der Siegerehrung recken die Spieler auf einer großen Bühne den Pokal in die Luft.“
+- **Ablauf** `engine/finalCeremony.ts` (ohne three, auch für die 3D-Torszene nutzbar): `ceremonyLayout(year, frontY)` = Epoche
+  (`classic` bis 1989: Tisch mit weißem Tuch, Holzpodest; `tv` bis 2005: Sockel, Fernsehbühne mit Rückwand und Konfetti; `show`:
+  Glassockel, große Bühne mit Lichtwand, Konfettikanonen, Funkenfontänen), Lage des Podests (Mitte zwischen Tunnelmund und
+  Seitenlinie), Bühne vor der Haupttribüne (Front zur Haupttribüne, hinten ein Podest für die zweite Reihe), Einlaufkinder ab 1996.
+  `walkoutScript` (Schiedsrichter vorn, beide Teams links und rechts am Podest vorbei, Reihe vor der Haupttribüne, Kapitäne innen,
+  winken) und `awardScript` (Sieger über die Treppen auf die Bühne, klatschen; Präsident übergibt dem Kapitän, der reckt den Pokal,
+  alle springen, danach Recken in Wellen; Verlierer seitlich applaudieren) liefern je Zeitpunkt Ort, Blickrichtung, Haltung
+  (`stand`, `clap`, `wave`, `armsUp`, `jump`, `hold`, `lift`, `hand`) mit Übergang und den Ort des Pokals.
+- **3D** `stadium3d/ceremony.ts` `CeremonyView` (Podest, Bühne, Konfetti/Funken als `Points`-Shader, Pokal aus `trophy3d`
+  `trophyObject` in echter Größe `TROPHY_H`) und `stadium3d/ceremonyFigures.ts` (Spieler aus runden Teilen wie `people.ts`, acht
+  `InstancedMesh` für alle, Trikot/Hose/Stutzen je Figur, Arme als Richtung je Haltung). Viewer: `setCeremony(input | null)`,
+  `playCeremony('walkout' | 'award')` (Kamera gleitet an einen festen Platz, beim Recken jubelt die Kurve des Siegers über
+  `fans.celebrate`); ohne Animation (einfache Stufe) zeigt der Knopf den Höhepunkt als Standbild. Canvas `data-ceremony`.
+- **Spiel** `game/finalCeremony.ts`: `finalDayOf(g)` sucht im Kalender 21 Tage voraus bzw. 4 Tage zurück das Endspiel des eigenen
+  Vereins (Landespokal letzte Runde, bei Hin-/Rückspiel nur das Rückspiel; Europapokal-Finale; Supercup/Weltpokal „Finale“), Pokal
+  über `shapeOf` wie in der Vitrine, nach dem Spiel den Sieger. `ceremonyInput` = Trikots (`kitBuild`, Ausweichtrikot bei ähnlichen
+  Farben), Sieger. Vor dem Spiel ist der eigene Verein Sieger der Vorschau. Nichts im Spielstand.
+- **Seite** Verein › Stadion › Spieltag: Karte `views/club/stadium/FinalCard.tsx` (`.sv-final`, feste Größe) oben rechts mit
+  „Einlaufen“ und „Siegerehrung“; ohne Endspiel Schalter „Vorschau“.
+- Tests: `npm run test:ceremony` (alle laufen dicht am Podest vorbei, niemand durch das Podest, Reihe, alle Sieger auf der Bühne,
+  Kapitän reckt den Pokal über den Kopf, niemand schwebt), Bilder `node tests/stadium3d-shots.mjs <ordner> finale`, im Spiel
+  `node tests/final-ceremony-shots.mjs [ordner]` (`QUALITY=high` am PC mit Grafikkarte zeigt die Bewegung).
+- Offen: dieselbe Zeremonie in der 3D-Torszene mit den Mixamo-/Tripo-Spielern; Finale auf neutralem Platz zeigt das eigene Stadion.

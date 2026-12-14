@@ -430,3 +430,14 @@
 .spl-fix-note { min-height: calc(var(--fs-s) * 2.7); font-size: var(--fs-s); line-height: 1.35; color: var(--text-3); }
 .spl-check .spl-fix-note.ok { color: var(--pos); }
 .spl-check .spl-fix-note.bad { color: var(--neg); }
+
+/* Finaltag (views/club/stadium/FinalCard.tsx): feste Karte oben rechts in der Spieltagsansicht */
+.sv-final { position: absolute; top: 12px; right: 12px; width: 380px; height: 172px; display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 12px;
+  border-radius: var(--r-l); background: var(--sv-glass); border: 1px solid var(--border); }
+.sv-final-head { display: flex; align-items: center; justify-content: space-between; height: 28px; }
+.sv-final-head b { font-family: var(--font-display); font-size: 19px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; }
+.sv-final-line { font-size: var(--fs-s); color: var(--text); font-weight: 600; height: 34px; overflow: hidden; line-height: 17px; }
+.sv-final-note { font-size: var(--fs-xs); color: var(--text-2); height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sv-final-btns { display: flex; gap: 8px; margin-top: auto; }
+.sv-final-btns .b3 { flex: 1; justify-content: center; }
+.sv-final-btns .b3.on { background: var(--btn-on-bg); border-color: var(--btn-on-border); color: var(--btn-on-text); }

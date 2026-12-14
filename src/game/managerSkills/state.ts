@@ -235,8 +235,30 @@ export function grantPoint(st: MgrSkillState, p: MgrPoint): void {
 
 /** Neue Punkte für das Fenster „Neuer Fähigkeitspunkt“ (leer = nichts zu zeigen). */
 export function pendingSkillNews(g: Game, id = HUMAN_ID): MgrPointNews[] | undefined {
-  const n = mgrSkillsPeek(g, id)?.news;
+  const st = mgrSkillsPeek(g, id);
+  if (!st) return undefined;
+  trimSkillNews(st);
+  const n = st.news;
   return n?.length ? n : undefined;
+}
+
+/**
+ * Vormerkungen auf die Punkte kürzen, die noch auf dem Konto liegen (idempotent). Sonst meldete das Fenster
+ * „59 neue Fähigkeitspunkte“, obwohl die Punkte längst gesetzt waren (Test-Vorlagen: der Autopilot setzt Punkte,
+ * schloss das Fenster aber nie; Fehler Pascal 14.12.2026). Die neuesten Gründe bleiben stehen.
+ */
+export function trimSkillNews(st: MgrSkillState): void {
+  if (!st.news?.length) return;
+  let room = st.bank.length;
+  const keep: MgrPointNews[] = [];
+  for (let i = st.news.length - 1; i >= 0 && room > 0; i--) {
+    const n = st.news[i];
+    const take = Math.min(n.n, room);
+    keep.unshift(take === n.n ? n : { ...n, n: take });
+    room -= take;
+  }
+  if (keep.length) st.news = keep;
+  else delete st.news;
 }
 
 /** Fenster geschlossen: Vormerkung löschen (die Punkte bleiben auf dem Konto). */

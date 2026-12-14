@@ -238,3 +238,26 @@ w.models = await loadModels('models/').catch(() => false);
 w.ready = true;
 // Kamera frei setzen (Nahaufnahmen der fertigen Modelle)
 w.cam = (az: number, el: number, zoom: number, px = 0, pz = 0) => { if (!viewer) return 0; viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz; viewer.still(); return 1; };
+// Finaltag (stadium3d/ceremony.ts): Podest mit Pokal, Einlaufen, Siegerehrung; Zeit t nach dem Start des Ablaufs
+w.showFinal = (o: { year: number; phase: 'idle' | 'walkout' | 'award'; t?: number; trophy?: string; sample?: string; night?: boolean; az?: number; el?: number; zoom?: number; px?: number; pz?: number }) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
+  viewer.resize();
+  const base = SAMPLES[o.sample ?? 'arena'];
+  viewer.setNight(!!o.night);
+  const display = fanDisplay({ year: o.year, cc: 'ger', rivalHeat: 20, rate: 0.95, seed: 'finale' });
+  viewer.set({ blocks: base.blocks, primary: '#c8102e', styles: Object.fromEntries(base.blocks.map((b) => [b.id, o.year < 1988 ? 'A0' : o.year < 2003 ? 'C1' : 'E2'])), equipment: { ads: o.year < 1990 ? 'holz' : 'led', floodlight: 3, board: 'video', spots: ['south'] },
+    crowd: { rate: 0.97, home: '#c8102e', alt: '#f1f1ec', fanBlocks: ['north_w', 'north_e'], awayBlocks: ['south_w', 'south_e'], away: '#2f5fa8' }, fans: { display, awayAlt: '#f1f1ec' } });
+  viewer.setMarks({});
+  viewer.setCeremony({ year: o.year, trophy: (o.trophy ?? 'henkel') as never, kits: [{ shirt: '#c8102e', shorts: '#f4f4f0', socks: '#c8102e' }, { shirt: '#2f5fa8', shorts: '#f4f4f0', socks: '#2f5fa8' }],
+    keepers: [{ shirt: '#3d8a4e', shorts: '#1d1f24', socks: '#3d8a4e' }, { shirt: '#e0b43a', shorts: '#1d1f24', socks: '#e0b43a' }], winner: 0, colors: ['#c8102e', '#f1f1ec'] });
+  const t0 = 1000;
+  if (o.phase !== 'idle') viewer.playCeremony(o.phase, t0);
+  if (o.az != null) viewer.az = o.az;
+  if (o.el != null) viewer.el = o.el;
+  if (o.zoom != null) viewer.zoom = o.zoom;
+  if (o.px != null) viewer.px = o.px;
+  if (o.pz != null) viewer.pz = o.pz;
+  viewer.poseAt(t0 + (o.t ?? 0));
+  return new Promise((r) => setTimeout(() => { viewer!.poseAt(t0 + (o.t ?? 0)); viewer!.still(); r(cv.dataset.ceremony); }, o.phase === 'walkout' ? 1500 : 4000));
+};

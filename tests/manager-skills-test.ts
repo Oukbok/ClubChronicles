@@ -18,7 +18,7 @@ import { spendUse, useBlock } from '../src/game/managerSkills/uses';
 import { mgrFeeFactor, mgrIncomeFactor, mgrTrainFactor, mgrYouthPotBonus } from '../src/game/managerSkills/effects';
 import { levelCost, MGR_BASE, MGR_MAX, MGR_SKILLS, RANK_CAP, START_POINTS } from '../src/game/managerSkills/skills';
 import { MILESTONES } from '../src/game/managerSkills/milestones';
-import { ensureMgrSkills, mgrSkillsPeek, reachLevel, sanitizeStart, spendPoint, spentOf, startBonusFor, startBudget, startCanRaise } from '../src/game/managerSkills/state';
+import { ensureMgrSkills, mgrSkillsPeek, pendingSkillNews, trimSkillNews, reachLevel, sanitizeStart, spendPoint, spentOf, startBonusFor, startBudget, startCanRaise } from '../src/game/managerSkills/state';
 import { Game } from '../src/game/state';
 import { personOf } from '../src/game/person';
 
@@ -184,6 +184,17 @@ const m1 = JSON.stringify(mgrSkillsPeek(g));
 migrateManagerSkills(g);
 ok(!!mgrSkillsPeek(g) && JSON.stringify(mgrSkillsPeek(g)) === m1, 'migrateManagerSkills legt an und ist idempotent');
 ok(MGR_SKILLS.length === 8, 'Acht Fähigkeiten');
+
+// --- Fenster „Neue Fähigkeitspunkte“ zählt nur Punkte, die noch auf dem Konto liegen (Fehler 14.12.2026: „59 neue“) ---
+{
+  const st = ensureMgrSkills(g);
+  st.bank = [{ rank: 'xp', src: 'xp', date: d0 }, { rank: 'gold', src: 'x', date: d0 }];
+  st.news = [{ src: 'a', n: 1, date: d0 }, { src: 'xp', n: 16, date: d0 }, { src: 'b', n: 1, date: d0 }];
+  trimSkillNews(st); const once = JSON.stringify(st.news); trimSkillNews(st);
+  ok(st.news!.reduce((s, n) => s + n.n, 0) === 2 && st.news![1].src === 'b' && JSON.stringify(st.news) === once, `Vormerkungen auf Kontostand gekürzt, neueste bleiben (${once})`);
+  st.bank = [];
+  ok(!pendingSkillNews(g) && !st.news, 'Leeres Konto: kein Fenster');
+}
 
 console.log(fails ? `\n${fails} Fehler` : '\nAlles in Ordnung');
 process.exit(fails ? 1 : 0);

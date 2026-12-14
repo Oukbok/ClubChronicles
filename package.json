@@ -66,6 +66,7 @@
     "test:grounds": "node scripts/run-ts.mjs tests/grounds-test.ts",
     "test:fans": "node scripts/run-ts.mjs tests/fans-test.ts",
     "test:fandisplay": "node scripts/run-ts.mjs tests/fan-display-test.ts",
+    "test:ceremony": "node scripts/run-ts.mjs tests/final-ceremony-test.ts",
     "test:finance": "node scripts/run-ts.mjs tests/finance-test.ts",
     "test:finstart": "node scripts/run-ts.mjs tests/finstart-test.ts",
     "test:currency": "node scripts/run-ts.mjs tests/currency-test.ts",
