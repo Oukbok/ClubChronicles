@@ -175,6 +175,8 @@ function spendSkills(g: Game): void {
     const k = order.find((x) => st.lv[x] < MGR_MAX && fittingPoints(st, x) > 0);
     if (!k || !spendPoint(g, k)) break;
   }
+  // Der Autopilot hat das Fenster „Neuer Fähigkeitspunkt“ damit gesehen (sonst stauten sich die Gründe seit 1975).
+  delete st.news;
   // Übrige Punkte (nichts passt mehr) wie ein Mensch einsetzen, Reserve 2 für die nächste Stufe.
   if (MGR_SKILLS_ALL.some((k) => st.lv[k] < MGR_MAX && fittingPoints(st, k) > 0)) return;
   for (const u of MGR_USES) if (st.bank.length >= USE_COST + 2) spendUse(g, u);
