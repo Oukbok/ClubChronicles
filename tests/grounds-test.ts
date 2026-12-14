@@ -74,21 +74,17 @@ for (const year of [1975, 2025]) {
   tg.modules.parking = { level: 1, condition: 100, builtYear: 1975 };
   const before = c.finances.balance;
   const r = startGroundsBuild(t, 'parking');
-  ok(r.ok && tg.projects.length === 1 && tg.projects[0].phase === 'permit', `Asphaltierung braucht Genehmigung: ${r.text}`);
-  ok(c.finances.balance < before, 'Kosten beim Bauantrag gebucht');
-  tg.projects[0].protest = 'none';
+  ok(r.ok && tg.projects.length === 1 && tg.projects[0].phase === 'build', `Asphaltierung beginnt sofort mit dem Bau: ${r.text}`);
+  ok(c.finances.balance < before, 'Kosten beim Auftrag gebucht');
   let d = t.calendar.currentDate;
   for (let i = 0; i < 200; i++) { d = addDays(d, 1); t.calendar.currentDate = d; groundsDaily(t, d); }
-  ok(levelOf(tg, 'parking') === 2, `Parkplatz nach Genehmigung + Bau auf Stufe 2 (${tg.projects.length} offen)`);
-  // Abgelehnt → 90 % zurück
+  ok(levelOf(tg, 'parking') === 2, `Parkplatz nach der Bauzeit auf Stufe 2 (${tg.projects.length} offen)`);
+  // Alter Spielstand: Vorhaben im früheren Genehmigungsverfahren wird ohne Ablehnung gebaut
   tg.modules.vereinsheim = { level: 1, condition: 100, builtYear: 1975 };
-  const b2 = c.finances.balance;
   startGroundsBuild(t, 'vereinsheim');
-  tg.projects[0].protest = 'abgelehnt';
+  tg.projects[0].phase = 'permit'; tg.projects[0].protest = 'abgelehnt';
   for (let i = 0; i < 200; i++) { d = addDays(d, 1); t.calendar.currentDate = d; groundsDaily(t, d); }
-  ok(levelOf(tg, 'vereinsheim') === 1 && tg.projects.length === 0, 'Abgelehnter Bauantrag: keine neue Stufe');
-  ok(c.finances.balance < b2 && b2 - c.finances.balance < 30000, `Abgelehnt: nur 10 % Planungskosten verloren (${b2 - c.finances.balance})`);
-  ok(personOf(t).messages.some((m) => m.subject.startsWith('Bauantrag abgelehnt')), 'Nachricht über Ablehnung');
+  ok(levelOf(tg, 'vereinsheim') === 2 && tg.projects.length === 0, 'Altes Genehmigungsverfahren: wird trotzdem gebaut');
   // Fläche
   tg.area = areaUsed(c, tg);
   tg.modules.hospitality = undefined;

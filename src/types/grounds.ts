@@ -36,7 +36,7 @@ export interface GroundsModuleState {
   months?: number;
 }
 
-/** Laufendes Bauvorhaben (Genehmigung → Bau). */
+/** Laufendes Bauvorhaben. Phase 'permit' und `protest` gibt es nur noch in alten Spielständen (groundsGame stellt sie auf Bau um). */
 export interface GroundsProject {
   id: string;
   module: GroundsModuleKey;

@@ -1,6 +1,6 @@
 // =============================================================================
 // Stadionumfeld im Spielablauf: Nachrüstung, Tages-/Monats-/Saisonlauf,
-// Bauprojekte mit Genehmigung und Anwohnerprotest, ÖPNV-Verhandlung,
+// Bauprojekte (nur Bauzeit – Genehmigungen entfielen 14.12.2026, Wunsch Pascal), ÖPNV-Verhandlung,
 // Ausschreitungen/Strafen/Polizeigebühren, Lizenzauflagen, KI-Ausbau.
 // Rechenlogik: engine/grounds.ts · Katalog: data/groundsCatalog.ts.
 // Einstieg: groundsDaily() aus game/day.ts, migrateGrounds() beim Laden.
@@ -12,7 +12,7 @@ import { Club } from '../types';
 import { museumPullOf } from '../engine/museumPull';
 import { ClubGrounds, GroundsModuleKey, GroundsProject } from '../types/grounds';
 import {
-  FINE_BASE, GROUNDS_BY_KEY, GROUNDS_MODULES, LAND_PARCEL, LICENSE_FINE, LOCATIONS, POLICE_FEE_BASE, licenseMin, permitMonths, policeFeeShare,
+  FINE_BASE, GROUNDS_BY_KEY, GROUNDS_MODULES, LAND_PARCEL, LICENSE_FINE, LOCATIONS, POLICE_FEE_BASE, licenseMin, policeFeeShare,
 } from '../data/groundsCatalog';
 import {
   accessInfo, addGroundsStats, areaUsed, typicalAttendance, buildCost, checkNext, condMult, groundsAttendanceBonus, incidentRisk, landOffer, landPrice, levelDef, levelOf,
@@ -296,19 +296,11 @@ export function startGroundsBuild(g: Game, key: GroundsModuleKey, plotId?: strin
   noteBudgetSpend(g, 'infra', chk.cost ?? 0);
   if (chk.cost) book(club.finances, today, -chk.cost, 'facilities', `Bauvorhaben ${m.name}: ${chk.def!.name}`, true);
   const p: GroundsProject = { id: `gp_${today}_${key}`, module: key, targetLevel: chk.level, phase: 'build', phaseEnd: addDays(today, chk.def!.days), cost: chk.cost };
-  if (chk.def!.permit) {
-    p.phase = 'permit';
-    p.phaseEnd = addDays(today, permitMonths(year) * 30);
-    const risk = LOCATIONS[gr.location].protest * m.noise * (year >= 1990 ? 1.2 : 1);
-    p.protest = Math.random() < risk ? (Math.random() < 0.35 ? 'abgelehnt' : 'auflage') : 'none';
-  }
   gr.projects.push(p);
   if (plotId) (gr.sites ??= {})[plotId] = key;
   settle(club, gr, key, room);
   const where = gr.land?.home != null && chk.def!.area > 0 ? ` Standort: ${placeName(gr, key)}.` : '';
-  const text = (p.phase === 'permit'
-    ? `Bauantrag für „${chk.def!.name}“ gestellt. Die Genehmigung dauert etwa ${Math.round(permitMonths(year))} Monate, danach ${Math.round(chk.def!.days / 30)} Monate Bauzeit.`
-    : `Baubeginn: „${chk.def!.name}“, fertig in etwa ${Math.max(1, Math.round(chk.def!.days / 30))} Monat(en).`) + where;
+  const text = `Baubeginn: „${chk.def!.name}“, fertig in etwa ${Math.max(1, Math.round(chk.def!.days / 30))} Monat(en).` + where;
   return { ok: true, text };
 }
 
@@ -316,37 +308,9 @@ function advanceProjects(g: Game, club: Club, gr: ClubGrounds, today: string): v
   const year = yearOf(today);
   for (const p of [...gr.projects]) {
     const def = levelDef(p.module, p.targetLevel)!;
-    if (p.phase === 'permit' && p.protest && p.protest !== 'none' && !p.protestShown) {
-      const half = addDays(p.phaseEnd, -permitMonths(year) * 15);
-      if (today >= half) {
-        p.protestShown = true;
-        p.phaseEnd = addDays(p.phaseEnd, 30 + Math.round(Math.random() * 30));
-        msg(g, today, 'Bauamt', `Anwohner protestieren: ${def.name}`,
-          `Eine Bürgerinitiative wehrt sich gegen „${def.name}“ (Lärm, Verkehr, Licht). Das Genehmigungsverfahren verzögert sich um ein bis zwei Monate.`
-          + (LOCATIONS[gr.location].protest > 0.3 ? '\n\nIn deiner Lage sind die Nachbarn nah dran – Proteste sind hier häufiger.' : ''));
-      }
-    }
+    // Alte Spielstände: Vorhaben im früheren Genehmigungsverfahren gehen sofort in den Bau (Genehmigungen entfielen 14.12.2026)
+    if (p.phase === 'permit') { p.phase = 'build'; p.phaseEnd = addDays(today, def.days); delete p.protest; delete p.protestShown; }
     if (today < p.phaseEnd) continue;
-    if (p.phase === 'permit') {
-      if (p.protest === 'abgelehnt') {
-        const refund = Math.round(p.cost * 0.9);
-        if (refund) book(club.finances, today, refund, 'other', `Rückerstattung abgelehntes Bauvorhaben ${def.name}`, true);
-        gr.projects = gr.projects.filter((x) => x !== p);
-        cleanSites(gr);
-        msg(g, today, 'Bauamt', `Bauantrag abgelehnt: ${def.name}`, `Nach den Anwohnerprotesten lehnt die Stadt den Bauantrag ab. 90 % der Kosten (${formatMoney(refund, year)}) fließen zurück, die Planungskosten sind verloren. Du kannst es später erneut versuchen.`);
-        continue;
-      }
-      if (p.protest === 'auflage') {
-        const extra = Math.round(p.cost * 0.12);
-        if (extra) book(club.finances, today, -extra, 'facilities', `Auflagen (Lärmschutz) ${def.name}`, true);
-        p.cost += extra;
-      }
-      p.phase = 'build';
-      p.phaseEnd = addDays(today, def.days);
-      msg(g, today, 'Bauamt', `Baugenehmigung erteilt: ${def.name}`,
-        `Die Stadt genehmigt „${def.name}“${p.protest === 'auflage' ? ' unter Auflagen (Lärmschutz, Ruhezeiten). Die Mehrkosten von 12 % wurden gebucht' : ''}. Baubeginn ist sofort, Fertigstellung in etwa ${Math.max(1, Math.round(def.days / 30))} Monaten.`);
-      continue;
-    }
     gr.modules[p.module] = { level: p.targetLevel, condition: 100, builtYear: year, months: p.module === 'fanProject' ? gr.modules.fanProject?.months ?? 0 : undefined };
     gr.projects = gr.projects.filter((x) => x !== p);
     msg(g, today, 'Bauleitung', `Fertig: ${def.name}`, `„${def.name}“ (${GROUNDS_BY_KEY[p.module].name}, Stufe ${p.targetLevel}) ist fertig und ab sofort in Betrieb.`);

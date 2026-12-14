@@ -977,11 +977,6 @@ export const INFO_TEXTS = {
     text: 'Risiko für Ausschreitungen je Heimspiel, bei Derbys höher. Zwischenfälle bringen Verbandsstrafen; je nach Epoche stellt die Polizei Einsätze in Rechnung. Ordnungsdienst und Fanprojekte senken das Risiko.',
     wiki: 'facilities-surroundings',
   },
-  anwohner: {
-    title: 'Anwohner & Genehmigung',
-    text: 'Bauvorhaben am Stadion brauchen eine Genehmigung. Je näher die Anwohner wohnen, desto eher protestieren sie gegen Lärm und Verkehr – das kann Projekte verzögern oder verteuern.',
-    wiki: 'facilities-surroundings',
-  },
   lizenzauflagen: {
     title: 'Lizenzauflagen',
     text: 'Der Verband verlangt je nach Epoche bestimmte Ausstattung, etwa Flutlicht oder Plätze für Presse und Fernsehen. Fehlt sie, drohen Auflagen bis hin zur verweigerten Lizenz.',

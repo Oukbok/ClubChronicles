@@ -105,11 +105,11 @@ function Overview({ g, club, gr, year, onChange, onSelect }: Props) {
         <KV key={l.k} k={l.k === 'floodlight' ? 'Flutlicht' : 'Presse & TV'} v={l.have >= l.need ? 'erfüllt' : `fehlt: ${levelDef(l.k, l.need)?.name}`} color={l.have >= l.need ? 'var(--green)' : 'var(--red)'} />
       ))}
 
-      {(gr.projects.length > 0 || gr.talk) && <div className="gp-sec">Laufende Vorhaben<InfoTip k="anwohner" /></div>}
+      {(gr.projects.length > 0 || gr.talk) && <div className="gp-sec">Laufende Vorhaben</div>}
       {gr.projects.map((p) => (
         <button key={p.id} className="gp-row" onClick={() => onSelect(p.module)}>
           <Icon name="facilities" size={16} /><span className="grow">{levelDef(p.module, p.targetLevel)?.name}</span>
-          <span className="gp-st">{p.phase === 'permit' ? 'Genehmigung' : 'Bau'} bis {date(p.phaseEnd)}</span>
+          <span className="gp-st">Bau bis {date(p.phaseEnd)}</span>
         </button>
       ))}
       {gr.talk && <button className="gp-row" onClick={() => onSelect('transit')}><Icon name="transit" size={16} /><span className="grow">Verhandlung ÖPNV</span><span className="gp-st">bis {date(gr.talk.decideDate)}</span></button>}
@@ -128,7 +128,7 @@ function Overview({ g, club, gr, year, onChange, onSelect }: Props) {
 function BuildList({ club, gr, year, onSelect }: Props) {
   const status = (k: GroundsModuleKey): { text: string; tone?: string } => {
     const p = gr.projects.find((x) => x.module === k);
-    if (p) return { text: p.phase === 'permit' ? 'Genehmigung' : 'im Bau', tone: 'var(--accent-fg)' };
+    if (p) return { text: 'im Bau', tone: 'var(--accent-fg)' };
     if (k === 'transit' && gr.talk) return { text: 'Verhandlung', tone: 'var(--accent-fg)' };
     const c = checkNext(club, gr, k, year);
     if (!c.def) return { text: 'max.', tone: 'var(--green)' };

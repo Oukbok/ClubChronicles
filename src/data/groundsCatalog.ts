@@ -52,7 +52,7 @@ export interface GroundsLevelDef {
   area: number;
   /** Bauzeit in Tagen. */
   days: number;
-  /** Braucht eine Baugenehmigung. */
+  /** Früher: braucht eine Baugenehmigung. Seit 14.12.2026 ohne Wirkung (Genehmigungen entfielen, Wunsch Pascal). */
   permit: boolean;
   /** Ab diesem Ruf baut die KI diese Stufe. */
   aiRep: number;
@@ -330,16 +330,6 @@ export function policeFeeShare(year: number): number {
   return 0.7;
 }
 
-/** Genehmigungsdauer in Monaten je Epoche (Annahme: Verfahren werden länger). */
-export function permitMonths(year: number): number {
-  const a: [number, number][] = [[1975, 1.5], [1990, 2.5], [2005, 4], [2020, 6], [2060, 6]];
-  for (let i = 0; i < a.length - 1; i++) {
-    const [y0, v0] = a[i], [y1, v1] = a[i + 1];
-    if (year <= y0) return v0;
-    if (year < y1) return v0 + ((v1 - v0) * (year - y0)) / (y1 - y0);
-  }
-  return a[a.length - 1][1];
-}
 
 /** Lizenzauflagen (Mindeststufe) je Liga-Ebene und Jahr. */
 export function licenseMin(key: 'floodlight' | 'press', tier: number, year: number): number {
