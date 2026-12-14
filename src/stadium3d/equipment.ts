@@ -10,7 +10,7 @@
 import type { BlockId, StadiumBlock } from '../types';
 import { BLOCK_SIDE } from '../engine/stadiumBlocks';
 import { available } from './props';
-import { Acc, V } from './acc';
+import { Acc, Screen, V } from './acc';
 import { Dim, Frame, PITCH_X, PITCH_Y, Profile, frameOf, pointAt } from './layout';
 import type { Mat } from './palette';
 
@@ -23,30 +23,6 @@ export interface EquipmentInput {
 }
 
 const hash = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-const AD_MATS: Record<string, Mat[]> = {
-  holz: ['adWhite', 'adWhite', 'adClub', 'adYellow'], druck: ['adWhite', 'adClub', 'adBlue', 'adYellow', 'adRed'],
-  prisma: ['adClub', 'adBlue', 'adWhite', 'adRed', 'adYellow'], led: ['adLed', 'adLedB', 'adLed', 'adLedC'],
-};
-
-/** Banden: Felder von einigen Metern Länge an beiden Seitenlinien und hinter den Toren. */
-function ads(acc: Acc, kind: NonNullable<EquipmentInput['ads']>, track: boolean) {
-  const h = kind === 'led' ? 1 : kind === 'prisma' ? 0.95 : 0.8, len = kind === 'holz' ? 4 : kind === 'led' ? 8 : 6;
-  const off = track ? 2.5 : 4, mats = AD_MATS[kind];
-  const run = (f: Frame, half: number, seed: number) => {
-    const n = Math.floor((2 * half) / len);
-    for (let i = 0; i < n; i++) {
-      const u0 = -half + ((2 * half) - n * len) / 2 + i * len;
-      const m = mats[Math.floor(hash(seed + i * 3.7) * mats.length)];
-      acc.box(m, f, u0 + (kind === 'led' ? 0 : 0.06), u0 + len - (kind === 'led' ? 0 : 0.06), 0, 0.12, 0.05, h);
-      if (kind !== 'led') acc.box('steel', f, u0 - 0.05, u0 + 0.05, 0.02, 0.2, 0, h + 0.04);
-    }
-  };
-  // Gegengerade und Hintertor-Seiten ganz, an der Haupttribüne bleibt die Mitte frei (Trainerbänke)
-  run({ x: 0, y: -(PITCH_Y / 2 + off), nx: 0, ny: -1 }, PITCH_X / 2 - 2, 1);
-  run({ x: -(PITCH_X / 2 + off + 1), y: 0, nx: -1, ny: 0 }, PITCH_Y / 2 - 1, 2);
-  run({ x: PITCH_X / 2 + off + 1, y: 0, nx: 1, ny: 0 }, PITCH_Y / 2 - 1, 3);
-  for (const s of [-1, 1]) run({ x: s * (PITCH_X / 4 + 9), y: PITCH_Y / 2 + off, nx: 0, ny: 1 }, PITCH_X / 4 - 11, 4 + s);
-}
 
 /**
  * Anzeigetafel, Bildfläche zum Feld. Ohne Dach steht sie auf zwei Pfosten hinter der letzten Reihe. Unter einem Dach
@@ -59,16 +35,10 @@ function board(acc: Acc, kind: string, f: Frame, d: number, z0: number, under = 
   const zb = under ? z0 : z0 + (kind === 'hand' ? 1.2 : 2);
   if (!under) for (const u of [-w * 0.35, w * 0.35]) acc.box('steel', f, u - 0.2, u + 0.2, d + 0.1, d + 0.5, z0, zb + h * 0.5);
   acc.box('boardCase', f, -w / 2, w / 2, d - 0.3, d + 0.3, zb, zb + h);
-  // Bildfläche auf der Seite zum Feld (v kleiner = näher am Feld)
-  if (kind === 'hand') {
-    for (let i = 0; i < 4; i++) { const u = -w / 2 + 0.9 + i * ((w - 1.8) / 3); acc.box('adWhite', f, u - 0.55, u + 0.55, d - 0.36, d - 0.3, zb + 0.7, zb + h - 0.7); }
-  } else if (kind === 'elektro') {
-    acc.box('boardLit', f, -w / 2 + 0.6, w / 2 - 0.6, d - 0.36, d - 0.3, zb + h * 0.55, zb + h - 0.6);
-    acc.box('boardLit', f, -w / 2 + 0.6, -0.6, d - 0.36, d - 0.3, zb + 0.6, zb + h * 0.42);
-    acc.box('boardLit', f, 0.6, w / 2 - 0.6, d - 0.36, d - 0.3, zb + 0.6, zb + h * 0.42);
-  } else {
-    acc.box(kind === 'led' ? 'screenLed' : 'screen', f, -w / 2 + 0.4, w / 2 - 0.4, d - 0.36, d - 0.3, zb + 0.4, zb + h - 0.4);
-  }
+  // Bildfläche auf der Seite zum Feld (v kleiner = näher am Feld), Inhalt zeichnet scoreboards.ts
+  const m = kind === 'hand' ? 0.25 : 0.35, v = d - 0.32;
+  const p = (u: number, z: number): V => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u, z];
+  acc.screens.push({ kind: kind as Screen['kind'], pts: [p(-w / 2 + m, zb + m), p(w / 2 - m, zb + m), p(w / 2 - m, zb + h - m), p(-w / 2 + m, zb + h - m)] });
 }
 
 /** Videowürfel über dem Mittelkreis mit vier Bildflächen, an Seilen. */
@@ -76,10 +46,15 @@ function cube(acc: Acc, roofZ: number, reach: number) {
   const z0 = Math.max(16, roofZ - 14), w = 5, h = 5.5;
   const f: Frame = { x: 0, y: 0, nx: 0, ny: 1 };
   acc.box('boardCase', f, -w, w, -w, w, z0, z0 + h);
-  acc.box('screenLed', f, -w + 0.4, w - 0.4, -w - 0.06, -w, z0 + 0.4, z0 + h - 0.4);
-  acc.box('screenLed', f, -w + 0.4, w - 0.4, w, w + 0.06, z0 + 0.4, z0 + h - 0.4);
-  acc.box('screenLed', f, -w - 0.06, -w, -w + 0.4, w - 0.4, z0 + 0.4, z0 + h - 0.4);
-  acc.box('screenLed', f, w, w + 0.06, -w + 0.4, w - 0.4, z0 + 0.4, z0 + h - 0.4);
+  // Unterseite schließen (von unten sah man in den offenen Kasten), beide Drehrichtungen
+  const bl: V = [-w, -w, z0], br: V = [w, -w, z0], tr: V = [w, w, z0], tl: V = [-w, w, z0];
+  acc.quad('boardCase', bl, br, tr, tl); acc.quad('boardCase', tl, tr, br, bl);
+  // vier Bildflächen, je eine zu einer Seite (Rahmen um den Würfel: u quer, v nach außen)
+  for (const [nx, ny] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+    const g: Frame = { x: 0, y: 0, nx, ny }, v = w + 0.05, m = 0.35;
+    const p = (u: number, z: number): V => [g.x + g.nx * v - g.ny * u, g.y + g.ny * v + g.nx * u, z];
+    acc.screens.push({ kind: 'led', pts: [p(w - m, z0 + m), p(-w + m, z0 + m), p(-w + m, z0 + h - m), p(w - m, z0 + h - m)] });
+  }
   for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) acc.beam('steel', [sx * w, sy * w, z0 + h], [sx * (PITCH_X / 2 - 8), sy * reach, roofZ], 0.12);
 }
 
@@ -107,7 +82,7 @@ function mast(acc: Acc, x: number, y: number, hgt: number, lv: number) {
 export function buildEquipment(dim: Dim, blocks: StadiumBlock[], profiles: Record<string, Profile>, eq: EquipmentInput): Acc {
   const acc = new Acc();
   const by = Object.fromEntries(blocks.map((b) => [b.id, b])) as Record<BlockId, StadiumBlock>;
-  if (eq.ads) ads(acc, eq.ads, dim.track);
+  // Werbebanden: adboards.ts
   // Trainerbänke vor der Haupttribüne, Eckfahnen
   for (const s of [-1, 1]) {
     const f: Frame = { x: s * 9, y: PITCH_Y / 2 + 3.2, nx: 0, ny: 1 };

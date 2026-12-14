@@ -1,6 +1,6 @@
 // Stadion in 3D – Körper aus den Blöcken des Spiels (src/stadium3d/build.ts), ohne Browser.
 //   npm run test:stadium3d
-import type { Mesh } from 'three';
+import { Vector3, type Mesh } from 'three';
 import type { BlockId, StadiumBlock } from '../src/types';
 import { BLOCK_IDS } from '../src/engine/stadiumBlocks';
 import { SIZE_ROWS } from '../src/engine/stadiumRules';
@@ -15,10 +15,14 @@ const blk = (id: BlockId, rows: number[], o: Partial<StadiumBlock> = {}): Stadiu
 const all = (rows: number[], o: Partial<StadiumBlock> = {}) => BLOCK_IDS.map((id) => blk(id, rows, o));
 const bounds = (m: ReturnType<typeof buildStadium>) => {
   let lo = Infinity, hi = -Infinity, n = 0, bad = 0;
+  // Weltlage: Bauteile mit eigener Lage (Tore, Banden, Tafeln) liegen erst über die Matrix richtig; Punkte je Dreieck (Index zählt)
+  m.group.updateMatrixWorld(true);
+  const v = new Vector3();
   m.group.traverse((x) => {
     const g = (x as Mesh).geometry; if (!g) return;
     const p = g.getAttribute('position');
-    for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (!Number.isFinite(y) || !Number.isFinite(p.getX(i)) || !Number.isFinite(p.getZ(i))) bad++; lo = Math.min(lo, y); hi = Math.max(hi, y); n++; }
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(x.matrixWorld); const y = v.y; if (!Number.isFinite(y) || !Number.isFinite(v.x) || !Number.isFinite(v.z)) bad++; lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    n += g.index ? g.index.count : p.count;
   });
   return { lo, hi, n, bad };
 };
