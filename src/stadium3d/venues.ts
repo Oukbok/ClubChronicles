@@ -13,7 +13,7 @@ import { Acc, V } from './acc';
 import type { Dim, Frame } from './layout';
 import type { Mat } from './palette';
 import type { Prop } from './acc';
-import { clubBuilding } from './clubBuildings';
+import { clubBuilding, footprint } from './clubBuildings';
 
 export interface VenueInput { key: string; level: number; max: number }
 
@@ -131,7 +131,8 @@ export function venue(acc: Acc, key: string, lv: number, f: Frame, year?: number
 export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats: Record<Mat, MeshStandardMaterial>, year?: number): { groups: Group[]; anchors: Record<string, V>; triangles: number; props: Prop[] } {
   const groups: Group[] = [], anchors: Record<string, V> = {};
   let triangles = 0;
-  const taken: [number, number][] = [];
+  // belegte Kreise (Mitte, Halbmesser) der Plätze: Beete und Bäume halten Abstand zur ganzen Grundfläche
+  const taken: [number, number, number][] = [];
   const props: Prop[] = [];
   for (const v of venues) {
     const spot = SPOTS[v.key];
@@ -143,7 +144,8 @@ export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats:
     g.userData.venueKey = v.key;
     groups.push(g);
     anchors[`venue:${v.key}`] = [f.x + f.nx * 4, f.y + f.ny * 4, top + 2];
-    taken.push([f.x + f.nx * 5, f.y + f.ny * 5]);
+    const [hw, fd] = footprint(v.key, v.level);
+    taken.push([f.x + f.nx * fd * 0.5, f.y + f.ny * fd * 0.5, Math.max(17, Math.hypot(hw, fd / 2 + 4) + 2)]);
     triangles += acc.tris;
     props.push(...acc.props);
   }
@@ -153,7 +155,7 @@ export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats:
   let k = 0;
   const put = (x: number, y: number) => {
     k++;
-    if (hash(k * 1.7) < 0.3 || taken.some(([a, b]) => Math.hypot(a - x, b - y) < 30)) return;
+    if (hash(k * 1.7) < 0.3 || taken.some(([a, b, r]) => Math.hypot(a - x, b - y) < r + 13)) return;
     tree(trees, x + (hash(k) - 0.5) * 6, y + (hash(k + 9) - 0.5) * 6, 0.8 + hash(k + 3) * 0.6);
   };
   for (let x = -hx; x <= hx; x += 13) { put(x, -hy); put(x, hy); put(x + 6, -hy - 14); put(x + 6, hy + 14); }
@@ -162,7 +164,7 @@ export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats:
   const bo = depth + 25, bx = dim.fx + bo, by = dim.fy + bo;
   const bed = (f: Frame, u: number) => {
     const x = f.x - f.ny * u, y = f.y + f.nx * u;
-    if (taken.some(([a, b]) => Math.hypot(a - x, b - y) < 27)) return;
+    if (taken.some(([a, b, r]) => Math.hypot(a - x, b - y) < r + 10)) return;
     k++;
     const w = 6 + hash(k * 2.3) * 4;
     trees.box('curb', f, u - w - 0.3, u + w + 0.3, -3.3, 3.3, 0, 0.22);
