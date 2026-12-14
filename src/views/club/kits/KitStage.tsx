@@ -1,14 +1,14 @@
 // Bühne der Trikot-Seite: Trikot vorn und hinten nebeneinander, gezeichnet mit dem Trikot-Studio
 // (KitImage, dieselben Vorlagen wie überall im Spiel). Darüber eine SVG-Ebene im 200er-Raster
 // mit Brustsponsor, Ausrüstermarke, Rückennummer und Name im Stil der Epoche (data/kitEra.ts).
-// Wunsch Pascal 14.12.2026: saubere Trikots statt der gezeichneten 3D-Puppe.
+// Wunsch Pascal 14.12.2026: saubere Trikots statt der gezeichneten 3D-Puppe; ganzes Set übereinander (KitOutfit).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KitBuild } from '../../../data/kitEra';
 import { nameOnBack } from '../../../data/kitEra';
 import { CUT_GEOMETRY, sponsorRect } from '../../../data/kitStudio';
 import { drawOutfitterMark } from '../../../kit3d/kitTexture';
 import KitImage from '../../../components/kit/KitImage';
-import { KitShorts, KitSocks } from '../../../components/kit/KitBottoms';
+import { KitOutfit, OUTFIT } from '../../../components/kit/KitOutfit';
 import { SponsorLogo } from '../../finance/sponsor/SponsorLogo';
 import type { SponsorIndustry } from '../../../types/sponsor';
 
@@ -35,7 +35,7 @@ function useBoxSize(): [React.RefObject<HTMLDivElement>, number] {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const fit = () => setSize(Math.floor(Math.min(el.clientWidth / 2 - 48, (el.clientHeight - 70) / 1.42)));
+    const fit = () => setSize(Math.floor(Math.min(el.clientWidth / 2 - 48, (el.clientHeight - 44) / OUTFIT.height)));
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
@@ -68,6 +68,7 @@ export function KitStage({ build: b, print }: { build: KitBuild; print: KitPrint
         <>
         <div className="kb-pair">
           <figure className="kb-side">
+            <KitOutfit b={b} size={size}>
             <div className="kb-shirt" style={{ width: size, height: size }}>
               <KitImage kit={b.kit} crest={print.crest} size={size} />
               <svg className="kb-over" viewBox="0 0 200 200" aria-hidden>
@@ -79,9 +80,11 @@ export function KitStage({ build: b, print }: { build: KitBuild; print: KitPrint
                 )}
               </svg>
             </div>
+            </KitOutfit>
             <figcaption>Vorn</figcaption>
           </figure>
           <figure className="kb-side">
+            <KitOutfit b={b} size={size}>
             <div className="kb-shirt" style={{ width: size, height: size }}>
               <KitImage kit={back} crest={null} size={size} />
               <svg className="kb-over" viewBox="0 0 200 200" aria-hidden>
@@ -96,12 +99,9 @@ export function KitStage({ build: b, print }: { build: KitBuild; print: KitPrint
                 </text>
               </svg>
             </div>
+            </KitOutfit>
             <figcaption>Hinten</figcaption>
           </figure>
-        </div>
-        <div className="kb-lower">
-          <KitShorts b={b} width={Math.round(size * 0.56)} />
-          <KitSocks b={b} height={Math.round(size * 0.36)} />
         </div>
         </>
       )}
