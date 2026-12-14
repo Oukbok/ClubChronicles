@@ -4,6 +4,7 @@ import { loadModels } from '../src/stadium3d/props';
 import { setFacadeBase } from '../src/stadium3d/look';
 setFacadeBase('facades/');
 import { loadCeremonyModels } from '../src/stadium3d/ceremonyModels';
+import { setCeremonyPropBase } from '../src/stadium3d/ceremonyProps';
 import { kitBuild } from '../src/data/kitEra';
 import type { Club } from '../src/types';
 import { rebuildBlocks } from '../src/engine/stadiumStandard';
@@ -269,11 +270,12 @@ w.still = (name: string) => stadiumStill(SAMPLES[name], 640, 360).length;
 // fertige Modelle (props.ts) vor dem ersten Bild laden; die Testseite liefert sie unter /models/
 w.models = await loadModels('models/').catch(() => false);
 w.ceremonyModels = !!(await loadCeremonyModels('models/ceremony/'));
+setCeremonyPropBase('models/ceremony/');
 w.ready = true;
 // Kamera frei setzen (Nahaufnahmen der fertigen Modelle)
 w.cam = (az: number, el: number, zoom: number, px = 0, pz = 0) => { if (!viewer) return 0; viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz; viewer.still(); return 1; };
 // Finaltag (stadium3d/ceremony.ts): Podest mit Pokal, Einlaufen, Siegerehrung; Zeit t nach dem Start des Ablaufs
-w.showFinal = (o: { year: number; phase: 'idle' | 'walkout' | 'award'; t?: number; trophy?: string; sample?: string; night?: boolean; az?: number; el?: number; zoom?: number; px?: number; pz?: number }) => {
+w.showFinal = async (o: { year: number; phase: 'idle' | 'walkout' | 'award'; t?: number; trophy?: string; sample?: string; night?: boolean; az?: number; el?: number; zoom?: number; px?: number; pz?: number }) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
   viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
   viewer.resize();
@@ -297,5 +299,6 @@ w.showFinal = (o: { year: number; phase: 'idle' | 'walkout' | 'award'; t?: numbe
   if (o.px != null) viewer.px = o.px;
   if (o.pz != null) viewer.pz = o.pz;
   viewer.poseAt(t0 + (o.t ?? 0));
+  await (viewer as unknown as { ceremony?: { propsReady?: Promise<void> } }).ceremony?.propsReady?.catch(() => {});
   return new Promise((r) => setTimeout(() => { viewer!.poseAt(t0 + (o.t ?? 0)); viewer!.still(); r(cv.dataset.ceremony); }, o.phase === 'walkout' ? 1500 : 4000));
 };

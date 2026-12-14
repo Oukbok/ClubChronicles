@@ -16,6 +16,7 @@ import { awardScript, ceremonyLayout, walkoutScript, type CastMember, type Cerem
 import type { TrophyDesignId } from '../trophy3d/designs';
 import { CeremonyFigures, type FigureLook } from './ceremonyFigures';
 import { CeremonyModels, loadCeremonyModels } from './ceremonyModels';
+import { CeremonyGround, loadCeremonyProp } from './ceremonyProps';
 
 export interface CeremonyInput {
   year: number;
@@ -87,6 +88,10 @@ export class CeremonyView {
   private lastNow = 0;
   private trophy = new Group();
   private podium: Group; private stage: Group;
+  /** Gezeichnete Bühne bzw. Podest – weichen dem Tripo-Modell, sobald es geladen ist. */
+  private stageBody = new Group(); private podiumBody = new Group();
+  /** Höhe der Bühnenoberfläche unter jedem Punkt (aus dem Tripo-Modell): Treppen, Bühne, Podest. */
+  private ground: CeremonyGround | null = null;
   private mats: MeshStandardMaterial[] = [];
   private confetti: Points | null = null; private sparks: Points | null = null;
   private onLift: (() => void) | null = null; private lifted = false;
@@ -106,6 +111,7 @@ export class CeremonyView {
       this.trophy.add(t);
       this.onReady?.();
     }).catch(() => { /* ohne Pokal weiter */ });
+    this.propsReady = high ? this.loadProps() : Promise.resolve();
     if (high) void loadCeremonyModels().then((m) => {
       if (!m || this.gone) return;
       this.modelsMap = m;
@@ -113,6 +119,23 @@ export class CeremonyView {
       if (this.script && this.figures) { this.makeFigures(); this.tick(this.lastNow); this.onReady?.(); }
     });
   }
+  /** Tripo-Modelle für Bühne und Podest der Epoche; die gezeichneten Teile bleiben als Ersatz. */
+  private async loadProps() {
+    const era = this.layout.era, S = this.layout.stage, P = this.layout.podium, [c1] = this.input.colors;
+    const [stage, podium] = await Promise.all([
+      loadCeremonyProp(`stage-${era}`, { w: S.w, d: S.d, h: S.h, y: S.y, club: era === 'classic' ? null : c1 }),
+      loadCeremonyProp(`podium-${era}`, { w: P.h, d: P.h, h: P.h, x: P.x, y: P.y, club: null }),
+    ]);
+    if (this.gone) return;
+    if (stage) {
+      this.stageBody.visible = false; this.stage.add(stage.object);
+      this.ground = stage.ground;
+    }
+    if (podium) { this.podiumBody.visible = false; this.podium.add(podium.object); }
+    if (stage || podium) { if (this.script) this.tick(this.lastNow); this.onReady?.(); }
+  }
+  /** Bühne und Podest aus Tripo geladen (oder nicht vorhanden). */
+  propsReady: Promise<void>;
   /** Nach dem Laden des Pokals neu zeichnen. */
   onReady: (() => void) | null = null;
 
@@ -133,7 +156,8 @@ export class CeremonyView {
 
   /** Podest neben dem Tunnelmund; Oberkante = layout.podium.h. */
   private buildPodium(): Group {
-    const g = new Group(), P = this.layout.podium, era = this.layout.era;
+    const root = new Group(), g = this.podiumBody, P = this.layout.podium, era = this.layout.era;
+    root.add(g);
     if (era === 'classic') {
       // Tisch mit weißem Tuch bis zum Boden
       this.box(g, this.mat('#efeee9', { rough: 0.95 }), 0.95, P.h, 0.95, P.x, P.y, 0);
@@ -153,40 +177,42 @@ export class CeremonyView {
       const top = new Mesh(new CylinderGeometry(0.42, 0.42, 0.08, 48), this.mat('#f4f6fb', { glow: 0.9 }));
       top.position.set(P.x, P.h - 0.04, P.y); g.add(top);
     }
-    return g;
+    return root;
   }
 
   /** Bühne vor der Haupttribüne: Fläche, Podest hinten, Treppen links und rechts, Rückwand, Fahnen. */
   private buildStage(): Group {
-    const g = new Group(), S = this.layout.stage, era = this.layout.era, [c1, c2] = this.input.colors;
+    const g = new Group(), body = this.stageBody, S = this.layout.stage, era = this.layout.era, [c1, c2] = this.input.colors;
+    g.add(body);
     const deck = this.mat(era === 'classic' ? '#8a6a48' : '#2a2f38', { rough: 0.8 });
     const skirt = this.mat(era === 'classic' ? '#26365e' : '#151922', { rough: 0.95 });
-    const front = S.y + S.d / 2, back = S.y - S.d / 2;
-    this.box(g, skirt, S.w, S.h - 0.06, S.d, 0, S.y, 0);
-    this.box(g, deck, S.w + 0.1, 0.06, S.d + 0.1, 0, S.y, S.h - 0.06);
-    // Podest für die hintere Reihe
-    this.box(g, deck, S.w - 1.2, S.riser, 2.2, 0, back + 1.2, S.h);
-    // Treppen links und rechts (zur Seite hinab)
+    const back = S.y - S.d / 2;
+    this.box(body, skirt, S.w, S.h - 0.06, S.d, 0, S.y, 0);
+    this.box(body, deck, S.w + 0.1, 0.06, S.d + 0.1, 0, S.y, S.h - 0.06);
+    // Podest für die hintere Reihe (bis an die Rückwand)
+    if (S.riser > 0) { const d = (S.backY - back) * 2 + 0.4; this.box(body, deck, S.riserHalf * 2, S.riser, d, 0, back + d / 2, S.h); }
+    // Treppen dort, wo die Spieler hinaufgehen (zur Seite oder nach vorn)
     const stepN = Math.max(3, Math.round(S.h / 0.2));
-    for (const s of [-1, 1]) for (let k = 0; k < stepN; k++) {
-      const hgt = (S.h * (k + 1)) / stepN, x = s * (S.w / 2 + 1.6 - (k * 1.6) / stepN);
-      this.box(g, deck, 1.6 / stepN + 0.02, hgt, 2.2, x - s * (0.8 / stepN), front - 1.2, 0);
+    for (const st of S.stairs) {
+      const [fx, fy] = st.foot, [tx, ty] = st.top, side = Math.abs(fx - tx) > Math.abs(fy - ty);
+      const ex = side ? fx - Math.sign(fx - tx) * 0.4 : tx, ey = side ? ty : fy - Math.sign(fy - ty) * 0.4;
+      const sx = side ? tx + Math.sign(fx - tx) * 0.4 : tx, sy2 = side ? ty : ty + Math.sign(fy - ty) * 0.4;
+      for (let k = 0; k < stepN; k++) {
+        const f0 = k / stepN, f1 = (k + 1) / stepN, hgt = S.h * (1 - f0);
+        const x0 = sx + (ex - sx) * f0, x1 = sx + (ex - sx) * f1, y0 = sy2 + (ey - sy2) * f0, y1 = sy2 + (ey - sy2) * f1;
+        this.box(body, deck, side ? Math.abs(x1 - x0) + 0.02 : 2.2, hgt, side ? 2.2 : Math.abs(y1 - y0) + 0.02, (x0 + x1) / 2, (y0 + y1) / 2, 0);
+      }
     }
     if (era !== 'classic') {
-      // Geländer an der Front: schlanker Handlauf auf Pfosten (verdeckt die Spieler nicht)
-      const steel = this.mat('#b9bec7', { metal: 0.8, rough: 0.3 });
-      const rw = S.w - 3.4;
-      this.box(g, steel, rw, 0.05, 0.05, 0, front - 0.08, S.h + 0.95, false);
-      for (let k = 0; k <= 8; k++) this.box(g, steel, 0.04, 0.95, 0.04, -rw / 2 + (k * rw) / 8, front - 0.08, S.h, false);
       const wall = this.mat(era === 'show' ? '#0c0f16' : '#1f2b4d', { rough: 0.6 });
-      this.box(g, wall, S.w, S.back, 0.3, 0, back - 0.2, S.h);
+      this.box(body, wall, S.w, S.back, 0.3, 0, back - 0.2, S.h);
       if (era === 'show') {
         // Lichtwand: Bänder in den Vereinsfarben des Siegers, Sterne als leuchtende Punkte
-        this.box(g, this.mat(c1, { glow: 1.2 }), S.w - 0.6, 0.35, 0.05, 0, back - 0.02, S.h + S.back - 0.7, false);
-        this.box(g, this.mat(c2, { glow: 1.0 }), S.w - 0.6, 0.2, 0.05, 0, back - 0.02, S.h + 0.35, false);
+        this.box(body, this.mat(c1, { glow: 1.2 }), S.w - 0.6, 0.35, 0.05, 0, back - 0.02, S.h + S.back - 0.7, false);
+        this.box(body, this.mat(c2, { glow: 1.0 }), S.w - 0.6, 0.2, 0.05, 0, back - 0.02, S.h + 0.35, false);
         const star = this.mat('#f3f1e6', { glow: 1.6 });
-        for (let i = 0; i < 14; i++) this.box(g, star, 0.22, 0.22, 0.04, (i - 6.5) * ((S.w - 2) / 14), back - 0.01, S.h + S.back * 0.45 + Math.sin(i * 1.3) * 0.9, false);
-      } else this.box(g, this.mat('#e9e6dc', { rough: 0.9 }), S.w - 1, 0.5, 0.05, 0, back - 0.02, S.h + S.back - 0.9, false);
+        for (let i = 0; i < 14; i++) this.box(body, star, 0.22, 0.22, 0.04, (i - 6.5) * ((S.w - 2) / 14), back - 0.01, S.h + S.back * 0.45 + Math.sin(i * 1.3) * 0.9, false);
+      } else this.box(body, this.mat('#e9e6dc', { rough: 0.9 }), S.w - 1, 0.5, 0.05, 0, back - 0.02, S.h + S.back - 0.9, false);
     }
     // Fahnenmasten an den Ecken: Vereinsfarben des Siegers
     for (const s of [-1, 1]) {
@@ -285,6 +311,8 @@ export class CeremonyView {
     const t = now - this.start;
     this.lastNow = now;
     const f = s.at(t);
+    // auf den Stufen und Flächen des Bühnenmodells stehen (die Rechnung kennt nur Rampe und Bühnenhöhe)
+    if (this.ground) for (const a of f.actors) { const h = this.ground.heightAt(a.x, a.y); if (h !== null) a.z = h; }
     this.figures?.update(f.actors, now);
     this.models?.update(f.actors, now);
     const tr = f.trophy;
