@@ -2,8 +2,8 @@
    KNOPF-SYSTEM „modern“ (Wunsch Pascal: kleine orangene Kästchen ersetzen)
    – lädt nach 29-look.css, gilt im ganzen Spiel.
    Neue Klassen:  .b3 (Knopf, Größen .b3-s / Standard / .b3-l / .b3-xl groß 56 px, Zustand .on),
-                  .seg3 (Entweder-oder, Kinder <button class="on">, Look „Formular“: Kreis),
-                  .rad / .chk (einzelne Entweder-oder-Option bzw. An-aus/Mehrfachauswahl: Kästchen),
+                  .seg3 (Entweder-oder, Kinder <button class="on">, Segmentleiste, gewählt Navy),
+                  .rad / .chk (einzelne Entweder-oder-Option bzw. An-aus/Mehrfachauswahl: eckiger Knopf),
                   .sel3 (Auswahlliste, ui/Select.tsx).
    Altklassen werden hier auf dasselbe Aussehen gebracht (.dchip, .chip,
    .seg-group/.seg-btn, .lu-seg, .ng-seg, .lp-seg, .sv-seg, .mr-lu-toggle,
@@ -66,102 +66,121 @@ button.active:not(.tab):not(.b3-primary):not(.hd-nav-item):not(.tn-sub-item):not
 /* Reihen von Knöpfen */
 .dchips, .dbtnrow, .chip-row, .b3-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-/* ---- Wahl-Elemente „Formular“ (Wunsch Pascal 5.12.2026, Mockup 7) ----------------
-   Statt rot gefüllter Knöpfe: Entweder-oder = runder Kreis vor dem Text (Radio),
-   Mehrfachauswahl/An-Aus = eckiges Kästchen mit Häkchen (.chk). Kein Knopfrahmen,
-   gewählt = Kreis/Kästchen gefüllt + Text fett. Farben über --opt-* (00-base,
-   Papier-Fassung in 31-dossier, dunkle Bühnen/Boxköpfe hell umgekehrt).
-   Entweder-oder: .seg3 (ui/Seg.tsx) samt Altklassen, oder einzelne Knöpfe mit .rad. */
+/* ---- Wahl-Elemente „Segmentleiste“ (Wunsch Pascal 14.12.2026, ersetzt Look „Formular“) ----
+   Keine Kreise und Kästchen mehr. Entweder-oder (.seg3, ui/Seg.tsx, samt Altklassen) =
+   zusammenhängende Knopfleiste mit feinem Rahmen, gewählt Navy gefüllt, weiße Schrift.
+   Einzelne Optionen (.rad Entweder-oder, .chk An-aus/Mehrfachauswahl) = eigener eckiger
+   Knopf im selben Look. Wo der Platz nicht reicht: Auswahlliste (ui/Select, Seg maxSeg).
+   Farben über --opt-* (00-base; Papier 31-dossier, dunkle Bühnen/Boxköpfe hell umgekehrt,
+   Dark Mode 35-dark): --opt-line Rahmen, --opt-sel-bg/--opt-sel-ink gewählt.
+   Feste Maße: gewählt/ungewählt gleich breit und hoch (nichts verrutscht nach Klick). */
 .seg3, .seg-group, .lu-seg, .ng-seg, .lp-seg, .sv-seg, .mr-lu-toggle {
-  display: inline-flex; align-items: center; flex-wrap: wrap; column-gap: 16px; row-gap: 4px; padding: 0;
-  min-height: var(--btn-h-m); box-sizing: border-box;
-  border: 0; border-radius: 0; background: transparent; overflow: visible; box-shadow: none;
+  display: inline-flex; align-items: stretch; flex-wrap: nowrap; gap: 0; padding: 0;
+  min-height: calc(var(--btn-h-m) - 6px); box-sizing: border-box; max-width: 100%;
+  border: 1px solid var(--opt-line, var(--opt-ring)); border-radius: var(--r-s); background: var(--opt-bg, transparent);
+  overflow: hidden; box-shadow: none; vertical-align: middle;
 }
-.lu-seg { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; }
+.lu-seg { display: inline-grid; grid-template-columns: repeat(4, auto); justify-content: start; }
 .ng-seg, .lp-seg { display: flex; }
 .seg3 > button, .seg-group > .seg-btn, .seg-group > button, .lu-seg > button, .ng-seg > button,
 .lp-seg > button, .sv-seg > button, .mr-lu-toggle > button, .rad, .chk {
-  position: relative; display: inline-flex; align-items: center; justify-content: flex-start; gap: 0.45em;
-  min-height: calc(var(--btn-h-m) - 8px); padding: 0 2px; margin: 0;
-  border: 0; border-radius: var(--r-s); background: transparent; color: var(--opt-text);
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.45em;
+  min-height: 0; padding: 0 0.85em; margin: 0; box-sizing: border-box;
+  border: 0; border-radius: 0; background: transparent; color: var(--opt-text);
   font-family: var(--font-ui); font-size: var(--btn-font); font-weight: 600; letter-spacing: 0.1px;
   text-transform: none; white-space: nowrap; cursor: pointer; box-shadow: none; filter: none;
-  transition: color 0.14s;
+  transition: color 0.14s, background-color 0.14s;
 }
-/* Kreis bzw. Kästchen */
-.seg3 > button::before, .seg-group > .seg-btn::before, .seg-group > button::before, .lu-seg > button::before,
-.ng-seg > button::before, .lp-seg > button::before, .sv-seg > button::before, .mr-lu-toggle > button::before,
-.rad::before, .chk::before {
-  content: ''; flex: 0 0 auto; width: 0.95em; height: 0.95em; box-sizing: border-box;
-  border: 1.5px solid var(--opt-ring); border-radius: 50%; background: var(--opt-fill);
-  transition: border-color 0.14s, border-width 0.1s, background-color 0.14s;
+/* Trennlinien zwischen den Feldern einer Leiste */
+.seg3 > button + button, .seg-group > button + button, .seg-group > .seg-btn + .seg-btn, .ng-seg > button + button,
+.lp-seg > button + button, .sv-seg > button + button, .mr-lu-toggle > button + button {
+  border-left: 1px solid var(--opt-line, var(--opt-ring));
 }
-.chk::before { border-radius: var(--r-s); }
-/* Häkchen im Kästchen (Farbe über Token, Form als Maske) */
-.chk::after {
-  content: ''; position: absolute; left: 2px; top: 50%; width: 0.95em; height: 0.95em; margin-top: -0.475em;
-  background: var(--opt-tick); opacity: 0; pointer-events: none;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 8.3l2.9 2.9 5.9-6.3' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 86% no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 8.3l2.9 2.9 5.9-6.3' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 86% no-repeat;
+.lu-seg > button:not(:nth-child(4n + 1)) { border-left: 1px solid var(--opt-line, var(--opt-ring)); }
+.lu-seg > button:nth-child(n + 5) { border-top: 1px solid var(--opt-line, var(--opt-ring)); }
+/* Einzelne Optionen: eigener Knopf mit Rahmen */
+.rad, .chk {
+  min-height: calc(var(--btn-h-m) - 6px);
+  border: 1px solid var(--opt-line, var(--opt-ring)); border-radius: var(--r-s); background: var(--opt-bg, transparent);
 }
 /* Maus darüber */
 .seg3 > button:hover:not(:disabled), .seg-group > .seg-btn:hover:not(:disabled), .seg-group > button:hover:not(:disabled),
 .lu-seg > button:hover:not(:disabled), .ng-seg > button:hover:not(:disabled), .lp-seg > button:hover:not(:disabled),
 .sv-seg > button:hover:not(:disabled), .mr-lu-toggle > button:hover:not(:disabled), .rad:hover:not(:disabled), .chk:hover:not(:disabled) {
-  background: transparent; color: var(--opt-text-on);
+  background: var(--opt-hover, color-mix(in srgb, var(--opt-on) 10%, transparent)); color: var(--opt-text-on);
 }
-.seg3 > button:hover:not(:disabled)::before, .seg-group > .seg-btn:hover:not(:disabled)::before, .seg-group > button:hover:not(:disabled)::before,
-.lu-seg > button:hover:not(:disabled)::before, .ng-seg > button:hover:not(:disabled)::before, .lp-seg > button:hover:not(:disabled)::before,
-.sv-seg > button:hover:not(:disabled)::before, .mr-lu-toggle > button:hover:not(:disabled)::before, .rad:hover:not(:disabled)::before, .chk:hover:not(:disabled)::before {
-  border-color: var(--opt-on);
-}
-/* Gewählt */
+/* Gewählt: Navy gefüllt, weiße Schrift. „Fett“ über eine feine Kontur statt font-weight 700:
+   gleiche Breite gewählt/ungewählt, nebenstehende Felder verrutschen nie (Wunsch Pascal 8.12.2026). */
 .seg3 > button.on, .seg3 > button.active, .seg-group > .seg-btn.active, .seg-group > button.active, .seg-group > button.on,
 .lu-seg > button.on, .ng-seg > button.on, .lp-seg > button.on, .sv-seg > button.on, .mr-lu-toggle > button.on,
 .rad.on, .rad.active, .chk.on, .chk.active,
-.seg3 > button.on:hover:not(:disabled), .seg-group > .seg-btn.active:hover:not(:disabled), .seg-group > button.active:hover:not(:disabled),
-.lu-seg > button.on:hover:not(:disabled), .sv-seg > button.on:hover:not(:disabled), .rad.on:hover:not(:disabled), .chk.on:hover:not(:disabled) {
-  background: transparent; color: var(--opt-text-on); font-weight: 600; box-shadow: none; filter: none;
-  /* „Fett“ über eine feine Kontur statt font-weight 700: gleiche Breite gewählt/ungewählt,
-     damit nebenstehende Optionen nie verrutschen (Wunsch Pascal 8.12.2026, Newscenter-Filter). */
-  -webkit-text-stroke: 0.04em currentColor;
+.seg3 > button.on:hover:not(:disabled), .seg3 > button.active:hover:not(:disabled), .seg-group > .seg-btn.active:hover:not(:disabled),
+.seg-group > button.active:hover:not(:disabled), .seg-group > button.on:hover:not(:disabled), .lu-seg > button.on:hover:not(:disabled),
+.ng-seg > button.on:hover:not(:disabled), .lp-seg > button.on:hover:not(:disabled), .sv-seg > button.on:hover:not(:disabled),
+.mr-lu-toggle > button.on:hover:not(:disabled), .rad.on:hover:not(:disabled), .rad.active:hover:not(:disabled),
+.chk.on:hover:not(:disabled), .chk.active:hover:not(:disabled) {
+  background: var(--opt-sel-bg, var(--opt-on)); color: var(--opt-sel-ink, var(--opt-tick)); font-weight: 600; box-shadow: none; filter: none;
+  -webkit-text-stroke: 0.025em currentColor;
+  /* Nebentexte im gewählten Feld (Beschreibung, Zähler) hell statt grau */
+  --text: var(--opt-sel-ink, var(--opt-tick)); --text-2: var(--opt-sel-ink, var(--opt-tick));
+  --text-3: var(--opt-sel-ink, var(--opt-tick)); --text-4: var(--opt-sel-ink, var(--opt-tick));
 }
-.seg3 > button.on::before, .seg3 > button.active::before, .seg-group > .seg-btn.active::before, .seg-group > button.active::before,
-.seg-group > button.on::before, .lu-seg > button.on::before, .ng-seg > button.on::before, .lp-seg > button.on::before,
-.sv-seg > button.on::before, .mr-lu-toggle > button.on::before, .rad.on::before, .rad.active::before {
-  border: 0.3em solid var(--opt-on); background: var(--opt-fill);
-}
-.chk.on::before, .chk.active::before { border-color: var(--opt-on); background: var(--opt-on); }
-.chk.on::after, .chk.active::after { opacity: 1; }
+.rad.on, .rad.active, .chk.on, .chk.active { border-color: var(--opt-sel-bg, var(--opt-on)); }
 /* Gesperrt */
 .seg3 > button:disabled, .seg-group > button:disabled, .lu-seg > button:disabled, .ng-seg > button:disabled,
+.lp-seg > button:disabled, .sv-seg > button:disabled, .mr-lu-toggle > button:disabled,
 .rad:disabled, .chk:disabled { opacity: var(--btn-off-opacity); color: var(--btn-off-text); cursor: not-allowed; }
 /* Größen */
-.seg3-s { min-height: var(--btn-h-s); column-gap: 14px; }
-.seg3-s > button, .rad.b3-s, .chk.b3-s { min-height: calc(var(--btn-h-s) - 6px); font-size: var(--fs-m); }
-.seg3-l { min-height: var(--btn-h-l); column-gap: 20px; }
-.seg3-l > button { min-height: calc(var(--btn-h-l) - 8px); font-size: var(--fs-l); }
+.seg3-s { min-height: calc(var(--btn-h-s) - 4px); }
+.seg3-s > button, .rad.b3-s, .chk.b3-s { font-size: var(--fs-m); padding: 0 0.7em; }
+.rad.b3-s, .chk.b3-s { min-height: calc(var(--btn-h-s) - 4px); }
+.seg3-l { min-height: calc(var(--btn-h-l) - 6px); }
+.seg3-l > button { font-size: var(--fs-l); padding: 0 1em; }
 .seg3-fill { display: flex; width: 100%; }
-.seg3-fill > button { flex: 0 1 auto; min-width: 0; }
+.seg3-fill > button { flex: 1 1 0; min-width: 0; padding: 0 0.4em; }
 .rb2-seg .seg-btn.active .rb2-trend { color: inherit; }
 /* Zähler in der Option („Alle 80“) */
-.seg3 > button .b3-n, .rad .b3-n, .chk .b3-n { font-weight: 600; }
+.seg3 > button .b3-n, .rad .b3-n, .chk .b3-n { font-weight: 600; opacity: 0.75; }
+
+/* Markier-Feld ohne Text (Zeilen markieren in Editor-Tabellen): kleines Feld, gewählt Navy mit Häkchen.
+   Kein Filter, deshalb bleibt hier das Häkchen. */
+.chk:empty { width: 1.2em; height: 1.2em; min-height: 0; padding: 0; vertical-align: middle; }
+.chk:empty.on::after, .chk:empty.active::after {
+  content: ''; position: absolute; inset: 0; background: var(--opt-sel-ink, var(--opt-tick));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 8.3l2.9 2.9 5.9-6.3' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 80% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 8.3l2.9 2.9 5.9-6.3' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 80% no-repeat;
+}
+
+/* Echte Häkchen/Kreise (<label><input type=checkbox|radio> …) als An-aus-Knopf im selben Look:
+   Eingabe unsichtbar (bleibt bedienbar und vorlesbar), die Beschriftung ist der Knopf. */
+:is(.kt-check, .pp2-check, .pp3-chk, .tk-check, .res-check, .lu-check, .tw-chk, .cp-map-toggle, .ps-chk, .mc-auto, .ed-check, .tm-radio, .tm-check) {
+  position: relative; display: inline-flex; align-items: center; gap: 0.5em; width: fit-content; max-width: 100%;
+  min-height: calc(var(--btn-h-m) - 6px); padding: 0 0.85em; box-sizing: border-box;
+  border: 1px solid var(--opt-line, var(--opt-ring)); border-radius: var(--r-s); background: var(--opt-bg, transparent);
+  color: var(--opt-text); font-weight: 600; cursor: pointer; user-select: none;
+  transition: color 0.14s, background-color 0.14s;
+}
+:is(.kt-check, .pp2-check, .pp3-chk, .tk-check, .res-check, .lu-check, .tw-chk, .cp-map-toggle, .ps-chk, .mc-auto, .ed-check, .tm-radio, .tm-check) > input { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
+:is(.kt-check, .pp2-check, .pp3-chk, .tk-check, .res-check, .lu-check, .tw-chk, .cp-map-toggle, .ps-chk, .mc-auto, .ed-check, .tm-radio, .tm-check) > .tm-box { display: none; }
+:is(.kt-check, .pp2-check, .pp3-chk, .tk-check, .res-check, .lu-check, .tw-chk, .cp-map-toggle, .ps-chk, .mc-auto, .ed-check, .tm-radio, .tm-check):hover { background: var(--opt-hover, color-mix(in srgb, var(--opt-on) 10%, transparent)); color: var(--opt-text-on); }
+:is(.kt-check, .pp2-check, .pp3-chk, .tk-check, .res-check, .lu-check, .tw-chk, .cp-map-toggle, .ps-chk, .mc-auto, .ed-check, .tm-radio, .tm-check):has(> input:checked) {
+  background: var(--opt-sel-bg, var(--opt-on)); border-color: var(--opt-sel-bg, var(--opt-on)); color: var(--opt-sel-ink, var(--opt-tick));
+  -webkit-text-stroke: 0.025em currentColor;
+  --text: var(--opt-sel-ink, var(--opt-tick)); --text-2: var(--opt-sel-ink, var(--opt-tick)); --text-3: var(--opt-sel-ink, var(--opt-tick));
+}
+:is(.kt-check, .pp2-check, .pp3-chk, .tk-check, .res-check, .lu-check, .tw-chk, .cp-map-toggle, .ps-chk, .mc-auto, .ed-check, .tm-radio, .tm-check):has(> input:disabled) { opacity: var(--btn-off-opacity); cursor: not-allowed; }
+:is(.kt-check, .pp2-check, .pp3-chk, .tk-check, .res-check, .lu-check, .tw-chk, .cp-map-toggle, .ps-chk, .mc-auto, .ed-check, .tm-radio, .tm-check):has(> input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 /* ---- Fokus (Tastatur) -------------------------------------------------------- */
 .b3:focus-visible, .dchip:focus-visible, .chip:focus-visible, .sel3:focus-visible {
   outline: 2px solid var(--focus-ring); outline-offset: 2px;
 }
-/* Wahl-Elemente (Look „Formular“): Fokus als Ring um Kreis/Kästchen, kein Kasten um die
-   Beschriftung – sonst sieht die gewählte Option wie ein Knopf mit Rahmen aus. */
+/* Felder einer Leiste: Ring innen, damit der Rahmen der Leiste ihn nicht abschneidet */
 .seg3 > button:focus-visible, .seg-group > button:focus-visible, .lu-seg > button:focus-visible,
-.ng-seg > button:focus-visible, .lp-seg > button:focus-visible, .sv-seg > button:focus-visible, .rad:focus-visible, .chk:focus-visible {
-  outline: none;
+.ng-seg > button:focus-visible, .lp-seg > button:focus-visible, .sv-seg > button:focus-visible, .mr-lu-toggle > button:focus-visible {
+  outline: 2px solid var(--focus-ring); outline-offset: -3px;
 }
-.seg3 > button:focus-visible::before, .seg-group > button:focus-visible::before, .lu-seg > button:focus-visible::before,
-.ng-seg > button:focus-visible::before, .lp-seg > button:focus-visible::before, .sv-seg > button:focus-visible::before,
-.rad:focus-visible::before, .chk:focus-visible::before {
-  box-shadow: 0 0 0 2px var(--focus-ring);
-}
+.rad:focus-visible, .chk:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 /* ---- Auswahlliste (ui/Select.tsx) ---------------------------------------------- */
 .sel3 {

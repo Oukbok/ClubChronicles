@@ -82,7 +82,7 @@
 .cmx-modal .dlist-row { padding: 5px 2px; font-size: 15px; }
 .cmx-modal .dlist-row .meta { font-size: var(--fs-s); }
 .cmx-modal > .cmx-body .dbox > .dxh .rseg .seg3 { min-height: 24px; height: 24px; }
-.cmx-modal > .cmx-body .dbox > .dxh .rseg .seg3 button { height: 20px; min-height: 0; }
+.cmx-modal > .cmx-body .dbox > .dxh .rseg .seg3 button { height: auto; min-height: 0; }
 .cmx-modal .dkpis { gap: 8px; margin-bottom: 8px; }
 .cmx-modal .dkpi { padding: 8px 6px; }
 .cmx-modal .dkpi-val { font-family: var(--font-display); font-size: 30px; font-weight: 500; color: var(--text); }

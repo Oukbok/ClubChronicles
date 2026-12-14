@@ -490,7 +490,10 @@
   --opt-ring: rgba(255, 255, 255, 0.5);    /* leerer Kreis / leeres Kästchen */
   --opt-on: #eef1f5;                       /* gewählter Kreis / gefülltes Kästchen */
   --opt-fill: transparent;                 /* Innenfläche von Kreis/Kästchen */
-  --opt-tick: #10141a;                     /* Häkchen im gefüllten Kästchen */
+  --opt-tick: #10141a;                     /* Häkchen im gefüllten Kästchen / Schrift auf gewähltem Feld */
+  /* Segmentleiste (29-buttons.css) liest außerdem, falls gesetzt: --opt-line (Rahmen, sonst --opt-ring),
+     --opt-bg (Feld), --opt-hover, --opt-sel-bg/--opt-sel-ink (gewählt, sonst --opt-on/--opt-tick).
+     Nicht hier auf :root ableiten – var() würde sonst schon auf :root aufgelöst. */
   --seg-bg: rgba(var(--shade-rgb), 0.18);  /* Mulde der Segment-Gruppe */
   /* Gesperrte Knöpfe: klar erkennbar, aber lesbar (früher 0,42 → „Heute“ kaum lesbar) */
   --btn-off-opacity: 0.6;

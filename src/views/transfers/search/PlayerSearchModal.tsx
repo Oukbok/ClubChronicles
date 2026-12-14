@@ -227,7 +227,7 @@ export function PlayerSearchModal({ g, initial, onSearch, onClose }: {
               </Row>
               <div className="ps-checks">
                 {opt.releaseClause && <Chk on={c.releaseClause} label="Ausstiegsklausel" set={(v) => set('releaseClause', v)} />}
-                <span className="ps-chk"><Chk on={c.realistic} label="Nur realistische Transfers" set={(v) => set('realistic', v)} /><InfoTip k="realistisch" /></span>
+                <span className="ps-chk-wrap"><Chk on={c.realistic} label="Nur realistische Transfers" set={(v) => set('realistic', v)} /><InfoTip k="realistisch" /></span>
                 {opt.buyBack && <Chk on={c.buyBack} label="Eigener Verein besitzt Rückkaufoption" set={(v) => set('buyBack', v)} />}
               </div>
             </section>

@@ -6,8 +6,8 @@
 .mv-occ b { display: block; font: 700 19px var(--font-display); color: var(--text); margin-bottom: 4px; }
 .mv-occ p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text-2); }
 .mv-topics > .mv-topic { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; padding: 12px 10px; }
-.mv-topic .rad { grid-column: 1; justify-self: start; pointer-events: none; font-weight: 700; font-size: 15.5px; }
-.mv-topic i { grid-column: 1; font-style: normal; font-size: 14px; color: var(--text-2); line-height: 1.35; padding-left: 26px; }
+.mv-topic .rad, .mv-topic .rad.on { grid-column: 1; justify-self: start; pointer-events: none; font-weight: 700; font-size: 15.5px; min-height: 0; padding: 0; border: 0; background: none; color: var(--text); -webkit-text-stroke: 0; }
+.mv-topic i { grid-column: 1; font-style: normal; font-size: 14px; color: var(--text-2); line-height: 1.35; }
 .mv-topic em { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-style: normal; font-weight: 700; color: var(--text); }
 .mv-topics > .mv-topic.on { box-shadow: inset 0 0 0 1px var(--accent); }
 .mv-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--text-4); }

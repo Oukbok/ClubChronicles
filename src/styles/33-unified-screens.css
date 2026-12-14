@@ -45,6 +45,7 @@
   background: var(--navy); border-radius: var(--r-m) var(--r-m) 0 0;
   --text: var(--navy-ink); --text-hi: var(--navy-ink); --text-2: var(--navy-ink-2); --text-3: var(--navy-ink-2); --ink-rgb: var(--navy-ink-rgb);
   --opt-text: var(--navy-ink-2); --opt-text-on: var(--navy-ink); --opt-ring: var(--pick-on-ink-3); --opt-on: var(--navy-ink); --opt-fill: transparent; --opt-tick: var(--navy);
+  --opt-line: var(--pick-on-ink-3); --opt-sel-bg: var(--navy-ink); --opt-sel-ink: var(--navy); --opt-hover: rgba(255, 255, 255, 0.1);
 }
 .ng-panel > .ng-h:first-child, .ng-panel > .ng-h-row:first-child .ng-h { color: var(--navy-ink); font-weight: 600; letter-spacing: 2px; }
 .ng-panel > .ng-h-row:first-child .ng-h-side { color: var(--navy-ink-2); }
@@ -62,6 +63,7 @@
   --text: var(--pick-on-ink); --text-hi: var(--pick-on-ink); --text-2: var(--pick-on-ink-2); --text-3: var(--pick-on-ink-3); --text-4: var(--pick-on-ink-3);
   --accent: var(--pick-on-ink); --accent-fg: var(--pick-on-ink); --navy-fg: var(--pick-on-ink); --icon-base: var(--pick-on-ink); --ink-rgb: var(--navy-ink-rgb);
   --opt-text: var(--pick-on-ink-2); --opt-text-on: var(--pick-on-ink); --opt-ring: var(--pick-on-ink-3); --opt-on: var(--pick-on-ink); --opt-fill: transparent; --opt-tick: var(--navy);
+  --opt-line: var(--pick-on-ink-3); --opt-sel-bg: var(--pick-on-ink); --opt-sel-ink: var(--navy); --opt-hover: rgba(255, 255, 255, 0.1);
 }
 .ng-face-cell.on { border: 3px solid var(--navy); }
 .ng-btn { border-color: var(--btn-border); background: var(--elevated); }

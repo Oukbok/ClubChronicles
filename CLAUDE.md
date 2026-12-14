@@ -97,7 +97,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - Positionen: für eine Position wichtige Attribute mit Name + Wert eingefärbt (Wunsch Pascal: `--attr-core` dunkelgrün = Schlüsselattribut, `--attr-use` hellgrün = wichtig; kein Strich mehr), nicht Akzentfarbe; Positionsvertrautheit in Grünstufen `--fam-1` natürlich / `--fam-2` gut / `--fam-3` ausreichend, ungeeignet neutral (CSS `28-positions.css`).
 - **Listen & Tabellen im Stil „Paarungen“** (`styles/28-rows.css`). Details → `docs/systems/design.md`.
 - Pillen/Badges sparsam, eckig; **Positionskürzel** nur über `components/PosBadge.tsx`. Details → `docs/systems/design.md`.
-- **Knopf-System** `styles/29-buttons.css`; Umschalter im Look „Formular“ (Wunsch Pascal 12/2026): Entweder-oder = Kreis (`.seg3`/`ui/Seg.tsx`, `.rad`), Mehrfachauswahl = Kästchen (`.chk`), nie rot gefüllt; **nie natives `<select>`** – immer `ui/Select.tsx`. Details → `docs/systems/design.md`.
+- **Knopf-System** `styles/29-buttons.css`; Umschalter als **Segmentleiste** (Wunsch Pascal 14.12.2026, ersetzt „Formular“): keine Kreise/Kästchen, Entweder-oder = Knopfleiste `.seg3`/`ui/Seg.tsx` (passt sie nicht, automatisch Auswahlliste), einzelne `.rad`/`.chk` = eckiger Knopf, gewählt Navy gefüllt, nie rot; Prüfung `node tests/seg-audit.mjs`; **nie natives `<select>`** – immer `ui/Select.tsx`. Details → `docs/systems/design.md`.
 
 ### Design-Vorbild Spielerlisten
 Künftige Spielerlisten nach `views/transfers/MarketTable.tsx` (Bausteine `components/playerList/PlayerListCells.tsx`, CSS `28-playerlist.css`). Maße, Spalten, Bedienung → `docs/systems/design.md`.

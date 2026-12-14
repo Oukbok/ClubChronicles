@@ -231,3 +231,4 @@
 .ioff-counter-l { font-size: var(--fs-s); color: var(--text-3); margin-right: 2px; white-space: nowrap; }
 .ioff-counter .b3 { padding: 0 8px; min-width: 0; }
 .ioff-done { margin: 8px 14px 0; padding: 8px 12px; background: var(--btn-bg); color: var(--text); font-size: var(--fs-m); }
+.ps-chk-wrap { display: inline-flex; align-items: center; gap: 8px; }

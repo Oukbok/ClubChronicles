@@ -13,6 +13,7 @@
 // die Tribünen. Linke Maustaste verschiebt die Szene, das Mausrad zoomt (StadiumScene).
 // =============================================================================
 import { useRef, useState } from 'react';
+import Select from '../../ui/Select';
 import { yearOf } from '../../engine/economy';
 import { expectedSale, saleRevenue } from '../../engine/seating';
 import { BLOCK_NAME, BLOCK_SIDE, migrateBlocks, roofShare, seatedCapacity } from '../../engine/stadiumBlocks';
@@ -242,11 +243,11 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
             {editable && <button className={`b3 b3-xl sv-plan-btn ${planOn ? 'on' : 'b3-primary'}`} aria-pressed={planOn} onClick={() => (planOn ? exitPlan() : openPlan())}>
               {planOn ? 'Planung schließen' : 'Stadion planen'}{!planOn && pd.count > 0 && <em>{pd.count}</em>}
             </button>}
-            <div className="sv-seg sv-modes">
-              {([['alles', 'Alles'], ['tribuenen', 'Tribünen'], ...VENUE_GROUPS.map((v) => [v.key, v.name])] as [Mode, string][]).map(([k, n]) => (
-                <button key={k} className={mode === k && !planOn ? 'on' : ''} onClick={() => { exitPlan(); setMode(k); close(); }}>{n}</button>
-              ))}
-            </div>
+            {/* Ansicht: Auswahlliste statt Knopfleiste – die Leiste passt nicht neben die großen Knöpfe (Wunsch Pascal 14.12.2026) */}
+            <Select className="sv-modes" size="l" width={230} aria-label="Ansicht" placeholder="Ansicht"
+              value={planOn ? null : mode}
+              onChange={(k) => { exitPlan(); setMode(k as Mode); close(); }}
+              options={([['alles', 'Alles'], ['tribuenen', 'Tribünen'], ...VENUE_GROUPS.map((v) => [v.key, v.name])] as [Mode, string][]).map(([k, n]) => ({ value: k, label: n }))} />
             <button className="b3 b3-xl sv-big" onClick={() => onGoto?.('kartenverkauf')}>Kartenverkauf</button>
             <button className={`chk sv-matchday ${mdOn ? 'on' : ''}`} aria-pressed={mdOn} disabled={!sitesOn} onClick={toggleMatchday} title="Stadion am Spieltag zeigen: Zuschauer nach der Auslastung der letzten Heimspiele, Wetter und Tageszeit des nächsten Heimspiels">Spieltag</button>
             {wx && <WeatherPick weather={wxPick} time={timePick} info={wx} onWeather={setWxPick} onTime={setTimePick} />}
