@@ -18,7 +18,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { StadiumInput, StadiumModel, buildStadium } from './build';
 import { Dim, PITCH_X, PITCH_Y } from './layout';
 import { GROUND, LIGHT, Mat, SKY } from './palette';
-import { Surfaces, skyEnvironment } from './look';
+import { Surfaces, applyFacades, skyEnvironment } from './look';
 import type { BlockId } from '../types';
 import type { Object3D } from 'three';
 import { plotAt } from './neighbourhood';
@@ -224,6 +224,7 @@ export class StadiumViewer {
     const trackChanged = !this.field || this.model?.dim.track !== !!input.track;
     this.model = buildStadium({ ...input, year: input.year ?? this.opts.year, detail: this.high ? 'high' : 'low' });
     this.surfaces.apply(this.model.mats);
+    applyFacades(this.model.mats, this.renderer.capabilities.getMaxAnisotropy(), () => { if (!this.gone) this.still(); });
     this.scene.add(this.model.group);
     if (this.model.actors.length) { this.actors = new Actors(this.model.actors, this.model.mats); this.scene.add(this.actors.group); }
     if (this.model.props.length) { this.props = buildProps(this.model.props); this.scene.add(this.props); }

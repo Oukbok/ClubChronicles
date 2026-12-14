@@ -8,6 +8,7 @@
 // also dort. Nur viewer.ts ruft das hier auf; build.ts läuft weiter ohne DOM.
 // =============================================================================
 import {
+  TextureLoader,
   BackSide, CanvasTexture, Mesh, MeshBasicMaterial, PMREMGenerator, RepeatWrapping, SRGBColorSpace, Scene, SphereGeometry,
   type MeshStandardMaterial, type Texture, type WebGLRenderer,
 } from 'three';
@@ -132,6 +133,21 @@ const TILE_OF: Partial<Record<Mat, keyof typeof TILES>> = {
   seat: 'seat', seatComfort: 'seat', seatBusiness: 'seat', bench: 'bench', glass: 'glazing', glassClear: 'glazing', dark: 'plaster', hullGreen: 'leaves',
   asphalt: 'asphalt', bank: 'meadow', tree: 'leaves', treeDark: 'leaves', treeLight: 'leaves', hedge: 'leaves', trunk: 'rough', earth: 'rough', road: 'asphalt', lawn: 'meadow',
 };
+
+/** Fassadenbilder der Häuser (facadeHouses.ts): Material → Datei in `assets/stadium3d/facades/`. */
+const FACADES: Partial<Record<Mat, string>> = { fxBlock60: 'block60', fxHouse70: 'house70', fxOld1900: 'old1900' };
+const facadeCache = new Map<string, Texture>();
+let facadeBase = 'assets/stadium3d/facades/';
+/** Anderer Ablageort (Testseite). */
+export const setFacadeBase = (base: string) => { facadeBase = base; };
+/** Legt die Fassadenbilder auf ihre Materialien; `onLoad` meldet ein frisch geladenes Bild (neu zeichnen). */
+export function applyFacades(mats: Record<Mat, MeshStandardMaterial>, aniso: number, onLoad: () => void) {
+  for (const [m, name] of Object.entries(FACADES) as [Mat, string][]) {
+    let t = facadeCache.get(name);
+    if (!t) { t = new TextureLoader().load(`${facadeBase}${name}.jpg`, onLoad); t.colorSpace = SRGBColorSpace; t.anisotropy = aniso; facadeCache.set(name, t); }
+    mats[m].map = t; mats[m].needsUpdate = true;
+  }
+}
 
 /** Erzeugt die Kacheln einmal je Ansicht und hängt sie an die Materialien eines Stadions. */
 export class Surfaces {

@@ -15,6 +15,7 @@ const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://x').pathname;
   try {
     if (path.startsWith('/assets/trophies3d/')) { const glb = await readFile(`images/trophies3d/${path.slice(19)}`); res.writeHead(200, { 'Content-Type': 'model/gltf-binary' }).end(glb); return; }
+    if (path.startsWith('/facades/')) { const jpg = await readFile(`images/stadium3d${path}`); res.writeHead(200, { 'Content-Type': 'image/jpeg' }).end(jpg); return; }
     if (path.startsWith('/models/')) { const glb = await readFile(`images/stadium3d${path}`); res.writeHead(200, { 'Content-Type': 'model/gltf-binary' }).end(glb); return; }
     res.writeHead(200, { 'Content-Type': path.endsWith('.js') ? 'text/javascript' : 'text/html' }).end(await readFile(`${outDir}${path === '/' ? '/index.html' : path}`));
   }
@@ -164,6 +165,14 @@ if (!only || only === 'epoche') {
   for (const [tag, setup] of [['1975', () => window.showEra(1975)], ['2025', () => window.showEra(2025)], ['2025_stadt', () => window.showEra(2025, 'innenstadt')], ['1975_nah', () => window.showEra(1975, 'stadtteil', 0.6, 0.35, 0.5, 60, -330)], ['2025_nah', () => window.showEra(2025, 'stadtteil', 0.6, 0.35, 0.5, 60, -330)], ['2025_rand', () => window.showEra(2025, 'stadtrand', 2.2, 0.5, 2.5, 0, 0)], ['kiosk', () => window.show('boxes', 2.2, 0.5, 2.6)]]) {
     await page.evaluate(setup).catch((e) => errors.push(`Epoche ${tag}: ${e.message}`));
     await page.screenshot({ path: `${outDir}/epoche_${tag}.png` });
+  }
+}
+// Häuser mit Fassadenbild (facadeHouses.ts): Viertel 1975 aus der Nähe
+if (only === 'haeuser') {
+  for (const [tag, loc, az, el, zoom, px, pz] of [['nah1', 'stadtteil', 0.6, 0.22, 0.16, 75, -345], ['g1', 'stadtteil', 0.6, 0.25, 0.25, 0, -390], ['g2', 'stadtteil', 0.6, 0.25, 0.25, 120, -390], ['g3', 'stadtteil', 0.6, 0.25, 0.25, 0, -270], ['g4', 'stadtteil', 0.6, 0.25, 0.25, 120, -270], ['g5', 'stadtteil', 0.6, 0.25, 0.3, -60, -480]]) {
+    await page.evaluate(([l, a, e, z, x, y]) => window.showEra(1975, l, a, e, z, x, y), [loc, az, el, zoom, px, pz]).catch((e) => errors.push(`Häuser ${tag}: ${e.message}`));
+    await page.waitForTimeout(1500); await page.evaluate(() => window.stillAgain?.());
+    await page.screenshot({ path: `${outDir}/haeuser_${tag}.png` });
   }
 }
 // Außenhülle (hull.ts): drei Arten, Tag und Abend, von außen und von innen

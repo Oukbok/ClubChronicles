@@ -1,6 +1,8 @@
 // Testseite für tests/stadium3d-shots.mjs: zeigt Beispielstadien in der 3D-Ansicht (ohne Spiel).
 import type { BlockId, RoofType, SeatType, StadiumBlock } from '../src/types';
 import { loadModels } from '../src/stadium3d/props';
+import { setFacadeBase } from '../src/stadium3d/look';
+setFacadeBase('facades/');
 import { rebuildBlocks } from '../src/engine/stadiumStandard';
 import { StadiumViewer, stadiumStill } from '../src/stadium3d/viewer';
 import { sceneConditions, type WeatherKind } from '../src/weather3d/conditions';
@@ -226,6 +228,7 @@ w.showWeather = (weather: WeatherKind, date: string, time: string, sample = 'box
   return { frames: Number(cv.dataset.frames), weather: cv.dataset.weather, c };
 };
 w.dayAgain = () => { viewer?.setConditions(null); if (viewer) { viewer.px = 0; viewer.pz = 0; } };
+w.stillAgain = () => viewer?.still();
 // Baustellen: Gerüst an der Gegengerade, Nordseite abgeräumt und im Rohbau (Fortschritt 0–1)
 w.showSite = (progress: number, az = 2.3, el = 0.55, zoom = 2.4) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
