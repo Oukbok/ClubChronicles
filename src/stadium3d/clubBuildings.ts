@@ -318,12 +318,13 @@ function megastore(acc: Acc, f: Frame, lv: number, e: Era): number {
   canopy(acc, fw, 0.5, pc - pw / 2 - 0.2, 4.4, 2.6, e <= 1 ? 'roof' : 'dark', false, 'fascia');
   canopy(acc, fw, pc + pw / 2 + 0.2, fl - 0.5, 4.4, 2.6, e <= 1 ? 'roof' : 'dark', false, 'fascia');
   if (big) {
-    const sc = fl * 0.82, z0 = 5.4, z1 = h - 0.4;
-    acc.box('fascia', fw, sc - 4.6, sc + 4.6, -1.2, -0.2, z0 - 0.4, z1 + 0.4);
-    for (const x of [sc - 3, sc + 3]) acc.box('steel', fw, x - 0.12, x + 0.12, -0.2, 0, z0, z1);
-    acc.box('boardCase', fw, sc - 4.3, sc + 4.3, -1.25, -1.2, z0 - 0.1, z1 + 0.1);
-    broadcast(acc, fw, sc - 4.2, sc + 4.2, z0, z1, 1.25);
-    acc.box('lamp', fw, sc - 4.6, sc + 4.6, -1.25, -0.2, z0 - 0.46, z0 - 0.4);
+    // Leinwand zwischen rotem Portal und Gebäudeecke, mit Abstand zu beiden (Pascal 14.12.2026: verschwand im Portal)
+    const l0 = pc + pw / 2 + 0.6, l1 = fl - 0.6, sc = (l0 + l1) / 2, sw = (l1 - l0) / 2, z0 = 5.4, z1 = h - 0.4;
+    acc.box('fascia', fw, sc - sw, sc + sw, -1.2, -0.2, z0 - 0.4, z1 + 0.4);
+    for (const x of [sc - sw * 0.6, sc + sw * 0.6]) acc.box('steel', fw, x - 0.12, x + 0.12, -0.2, 0, z0, z1);
+    acc.box('boardCase', fw, sc - sw + 0.3, sc + sw - 0.3, -1.25, -1.2, z0 - 0.1, z1 + 0.1);
+    broadcast(acc, fw, sc - sw + 0.4, sc + sw - 0.4, z0, z1, 1.25);
+    acc.box('lamp', fw, sc - sw, sc + sw, -1.25, -0.2, z0 - 0.46, z0 - 0.4);
   }
   else for (let x = 2; x < pc - pw / 2 - 2; x += 3) acc.box('glass', fw, x, x + 1.6, -0.03, 0, 6, 7.4);
   // Seiten und Rückseite: Lieferzone, Fallrohre, schmale Fenster
