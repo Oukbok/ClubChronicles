@@ -120,6 +120,19 @@ const TILES: Record<string, Tile> = {
   } },
   // Wiese: große Flecken (Wuchs, Trockenstellen) und Halme
   meadow: { w: 512, h: 512, mu: 140, mv: 140, draw: (g, w, h, r) => { g.fillStyle = grey(236); g.fillRect(0, 0, w, h); blotch(g, w, h, r, 70, 208, 252, 70); blotch(g, w, h, r, 160, 214, 250, 16); speckle(g, w, h, r, 9000, 214, 252, 1); } },
+  // Gartenrasen: feine Halme, Mähstreifen alle 1,5 m, leichte Flecken
+  turf: { w: 256, h: 256, mu: 6, mv: 6, draw: (g, w, h, r) => {
+    g.fillStyle = grey(238); g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 4; i += 2) { g.fillStyle = grey(231); g.fillRect((i * w) / 4, 0, w / 4, h); }
+    blotch(g, w, h, r, 26, 214, 252, 30); speckle(g, w, h, r, 9000, 200, 255, 1);
+    for (let i = 0; i < 2600; i++) { g.fillStyle = grey(196 + r() * 50, 0.5); g.fillRect(r() * w, r() * h, 1, 2 + r() * 3); }
+  } },
+  // Gartenplatten: 60 cm mit dunkler Fuge
+  slabs: { w: 128, h: 128, mu: 1.2, mv: 1.2, draw: (g, w, h, r) => {
+    g.fillStyle = grey(168); g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { g.fillStyle = grey(228 + r() * 18); g.fillRect(i * 64 + 2, j * 64 + 2, 60, 60); }
+    speckle(g, w, h, r, 700, 205, 252, 1);
+  } },
   // Laub: dichte helle und dunkle Tupfen
   leaves: { w: 128, h: 128, mu: 3.2, mv: 3.2, draw: (g, w, h, r) => { g.fillStyle = grey(214); g.fillRect(0, 0, w, h); blotch(g, w, h, r, 90, 150, 255, 9); speckle(g, w, h, r, 1500, 160, 255, 2); } },
   // Rinde und Erde: grobe Körnung
@@ -131,7 +144,7 @@ const TILE_OF: Partial<Record<Mat, keyof typeof TILES>> = {
   concrete: 'concrete', deck: 'concrete', terrace: 'concrete', soffit: 'concrete', wall: 'concrete', pad: 'paving', facade: 'panel', fascia: 'plaster', plaster: 'plaster', shell: 'plaster',
   brick: 'brick', clad: 'ribbed', cladClub: 'ribbed', roof: 'seam', roofDark: 'seam', roofGreen: 'meadow', membrane: 'seam', tile: 'rooftile',
   seat: 'seat', seatComfort: 'seat', seatBusiness: 'seat', bench: 'bench', glass: 'glazing', glassClear: 'glazing', dark: 'plaster', hullGreen: 'leaves',
-  asphalt: 'asphalt', bank: 'meadow', tree: 'leaves', treeDark: 'leaves', treeLight: 'leaves', hedge: 'leaves', trunk: 'rough', earth: 'rough', road: 'asphalt', lawn: 'meadow',
+  asphalt: 'asphalt', bank: 'meadow', tree: 'leaves', treeDark: 'leaves', treeLight: 'leaves', hedge: 'leaves', trunk: 'rough', earth: 'rough', road: 'asphalt', lawn: 'turf', paved: 'slabs', sand: 'rough',
 };
 
 /** Fassadenbilder der Häuser (facadeHouses.ts): Material → Datei in `assets/stadium3d/facades/`. */
