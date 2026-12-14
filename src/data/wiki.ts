@@ -2102,6 +2102,9 @@ Ein Angriff besteht aus mehreren Schritten, und jeder Schritt wird zwischen **zw
 
 Ein Duell 60 gegen 85 gewinnt der Bessere in gut zwei von drei Fällen – deutlich, aber mit Zufall. Die Mannschaftsstärke (Angriff gegen Abwehr), der **Heimvorteil** und deine **Ausrichtung** verschieben alle Duelle ein wenig.
 
+## Wer am Ball entscheidet
+Den Angriffsweg (Kombination, Flanke, Steilpass, Dribbling, langer Ball) wählt der Spieler, der den Angriff aufbaut. Deine Taktik gibt die Richtung vor, er spielt aber zu den Stärken seiner Elf gegen diesen Gegner: Mit kopfballstarken Stürmern gegen eine kleine Abwehr wird öfter geflankt, mit guten Dribblern gegen langsame Verteidiger öfter gedribbelt. Wie gut er die passende Lösung erkennt, hängt an seinen **Entscheidungen**; den Steilpass sieht er nur mit guter **Übersicht**; **Flair** lockt ihn zu Dribbling und Steilpass, auch wenn es riskant ist. Eine Elf mit viel **Teamwork** hält sich enger an deine Vorgaben.
+
 ### Favorit gegen Außenseiter
 Ein Angriff besteht aus mehreren Duellen hintereinander, deshalb setzt sich die bessere Mannschaft klar durch – aber nicht grenzenlos:
 - **Abschluss:** Ein starker Schütze trifft gegen einen schwachen Torwart öfter, aber nur moderat über dem xG (Spitzenschützen etwa 10–20 %).
