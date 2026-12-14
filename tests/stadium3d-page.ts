@@ -1,6 +1,8 @@
 // Testseite für tests/stadium3d-shots.mjs: zeigt Beispielstadien in der 3D-Ansicht (ohne Spiel).
 import type { BlockId, RoofType, SeatType, StadiumBlock } from '../src/types';
 import { loadModels } from '../src/stadium3d/props';
+import { setFacadeBase } from '../src/stadium3d/look';
+setFacadeBase('facades/');
 import { rebuildBlocks } from '../src/engine/stadiumStandard';
 import { StadiumViewer, stadiumStill } from '../src/stadium3d/viewer';
 import { sceneConditions, type WeatherKind } from '../src/weather3d/conditions';
@@ -68,6 +70,20 @@ w.showStyle = (key: string, az = 0.6, el = 0.5, zoom = 2.3) => {
   const ep = Number(key[1]), base = SAMPLES[STYLE_BASE[ep]];
   const blocks = base.blocks.map((b) => (ep === 0 && b.tiers.length ? { ...b, roof: b.id.startsWith('main') ? 'full' as const : b.id.startsWith('opp') ? 'partial' as const : 'none' as const } : ep === 2 && !b.tiers.length ? { ...b, tiers: [{ seat: 'schale' as const, rows: 26 }], roof: 'full' as const } : ep === 2 ? { ...b, roof: 'full' as const } : b));
   viewer.set({ blocks, primary: base.primary, styles: Object.fromEntries(blocks.map((b) => [b.id, key])), equipment: { ads: (['holz', 'druck', 'prisma', 'led', 'led'] as const)[ep], floodlight: 2 } });
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
+// Außenhülle (hull.ts): großes Stadion mit Hülle, auf Wunsch am Abend mit Zuschauern
+w.showHull = (kind: 'lattice' | 'light' | 'green', night = false, az = 0.6, el = 0.42, zoom = 2.6, primary = '#c8102e') => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 2030, quality: 'high', animate: false });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom;
+  viewer.resize();
+  viewer.setNight(night);
+  const base = SAMPLES.arena;
+  viewer.set({ blocks: base.blocks, primary, hull: kind, venues: venuesOf(4), equipment: { ads: 'led' },
+    crowd: night ? { rate: 0.9, home: primary, alt: '#f1f1ec', fanBlocks: ['north_w', 'north_e'], awayBlocks: ['curve_se'], away: '#2f6fb5' } : undefined });
   viewer.setMarks({});
   viewer.still();
   return Number(cv.dataset.frames);
@@ -212,6 +228,7 @@ w.showWeather = (weather: WeatherKind, date: string, time: string, sample = 'box
   return { frames: Number(cv.dataset.frames), weather: cv.dataset.weather, c };
 };
 w.dayAgain = () => { viewer?.setConditions(null); if (viewer) { viewer.px = 0; viewer.pz = 0; } };
+w.stillAgain = () => viewer?.still();
 // Baustellen: Gerüst an der Gegengerade, Nordseite abgeräumt und im Rohbau (Fortschritt 0–1)
 w.showSite = (progress: number, az = 2.3, el = 0.55, zoom = 2.4) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;

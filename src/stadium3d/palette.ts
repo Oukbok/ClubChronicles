@@ -11,6 +11,10 @@ export type Mat = 'concrete' | 'terrace' | 'facade' | 'fascia' | 'soffit' | 'gla
   // Baustelle: Baugrund, Gerüst, Schutznetz, Bauzaun, Kran
   | 'earth' | 'scaffold' | 'siteNet' | 'siteFence' | 'crane'
   // Stufen unter Sitzen (dunkler, damit die Sitzfarbe aus der Ferne nicht ausbleicht); Umgebung und Pflanzen: weitere Grüntöne, Hecke, Straße, Bordstein, Rasen der Gärten, Hauswand, Schieferdach
+  // Außenhülle (hull.ts): helles Glas, Pflanzwand, Lichtkissen in Vereinsfarbe, Weiß und dunkler Vereinsfarbe
+  | 'hullGlass' | 'hullGreen' | 'hullLedA' | 'hullLedB' | 'hullLedC'
+  // Häuser mit Fassadenbild (facadeHouses.ts): je Bild ein Material, die Farbe kommt aus dem Bild
+  | 'fxBlock60' | 'fxHouse70' | 'fxOld1900'
   | 'deck' | 'treeDark' | 'treeLight' | 'hedge' | 'road' | 'curb' | 'lawn' | 'house' | 'slate';
 
 export interface Palette { color: Record<Mat, string>; rough: Partial<Record<Mat, number>>; metal: Partial<Record<Mat, number>>; /** Eigenleuchten (0–1) in der eigenen Farbe. */ glow: Partial<Record<Mat, number>> }
@@ -29,11 +33,13 @@ export function paletteOf(primary?: string): Palette {
       boardCase: '#23272c', boardLit: '#f0a63a', screen: '#4f86b8', screenLed: '#6fb2e8', lamp: '#fff4d6', glassClear: '#9fc4d6',
       brick: '#8d4f3d', dark: '#2d3136', clad: '#b4bac0', cladClub: seat, bank: '#739b5c', shell: '#f1f0eb', roofDark: '#454a50', roofGreen: '#78a062', solar: '#2a3a52', membrane: '#f6f5f0',
       deck: '#84827c', treeDark: '#3b6b43', treeLight: '#6c9c52', hedge: '#4a7847', road: '#63676b', curb: '#cfccc3', lawn: '#86a96d', house: '#d9cdb6', slate: '#565b63',
+      hullGlass: '#a9c8da', hullGreen: '#5c8c47', hullLedA: seat, hullLedB: '#f3f2ee', hullLedC: dark(seat, 0.55),
+      fxBlock60: '#ffffff', fxHouse70: '#ffffff', fxOld1900: '#ffffff',
       earth: '#b0a794', scaffold: '#8b9198', siteNet: '#7fa79a', siteFence: '#d67c3c', crane: '#e3b53c',
     },
-    rough: { glass: 0.12, glassClear: 0.1, roof: 0.6, steel: 0.45, clad: 0.55, cladClub: 0.55, roofDark: 0.6, solar: 0.25, seat: 0.6, seatComfort: 0.6, seatBusiness: 0.55, car: 0.35, slate: 0.7, goal: 0.5 },
-    metal: { glass: 0.5, glassClear: 0.4, steel: 0.6, clad: 0.5, cladClub: 0.35, solar: 0.6, car: 0.4 },
-    glow: { adLed: 0.55, adLedB: 0.5, adLedC: 0.55, boardLit: 0.6, screen: 0.45, screenLed: 0.7, lamp: 0.9 },
+    rough: { hullGlass: 0.08, hullLedA: 0.35, hullLedB: 0.35, hullLedC: 0.35, glass: 0.12, glassClear: 0.1, roof: 0.6, steel: 0.45, clad: 0.55, cladClub: 0.55, roofDark: 0.6, solar: 0.25, seat: 0.6, seatComfort: 0.6, seatBusiness: 0.55, car: 0.35, slate: 0.7, goal: 0.5 },
+    metal: { hullGlass: 0.55, glass: 0.5, glassClear: 0.4, steel: 0.6, clad: 0.5, cladClub: 0.35, solar: 0.6, car: 0.4 },
+    glow: { hullLedA: 0.3, hullLedB: 0.22, hullLedC: 0.3, adLed: 0.55, adLedB: 0.5, adLedC: 0.55, boardLit: 0.6, screen: 0.45, screenLed: 0.7, lamp: 0.9 },
   };
 }
 export const GROUND = { night: '#0f1826', sky: '#cfdbe4', land: '#869f6e', plaza: '#b4b1a8', apron: '#5d8f4e', grassA: '#4f9a45', grassB: '#57a54c', line: '#f3f6ef', track: '#b5523d', trackOld: '#8b6f5a' };

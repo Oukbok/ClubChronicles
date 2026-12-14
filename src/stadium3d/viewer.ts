@@ -18,7 +18,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { StadiumInput, StadiumModel, buildStadium } from './build';
 import { Dim, PITCH_X, PITCH_Y } from './layout';
 import { GROUND, LIGHT, Mat, SKY } from './palette';
-import { Surfaces, skyEnvironment } from './look';
+import { Surfaces, applyFacades, skyEnvironment } from './look';
 import type { BlockId } from '../types';
 import type { Object3D } from 'three';
 import { plotAt } from './neighbourhood';
@@ -224,6 +224,7 @@ export class StadiumViewer {
     const trackChanged = !this.field || this.model?.dim.track !== !!input.track;
     this.model = buildStadium({ ...input, year: input.year ?? this.opts.year, detail: this.high ? 'high' : 'low' });
     this.surfaces.apply(this.model.mats);
+    applyFacades(this.model.mats, this.renderer.capabilities.getMaxAnisotropy(), () => { if (!this.gone) this.still(); });
     this.scene.add(this.model.group);
     if (this.model.actors.length) { this.actors = new Actors(this.model.actors, this.model.mats); this.scene.add(this.actors.group); }
     if (this.model.props.length) { this.props = buildProps(this.model.props); this.scene.add(this.props); }
@@ -453,6 +454,10 @@ export class StadiumViewer {
     const ty = 1.7 + ((this.model?.height ?? 10) * 0.25 - 1.7) * near;
     this.camera.position.set(this.px + Math.sin(this.az) * Math.cos(this.el) * dist, Math.max(1.7, ty + Math.sin(this.el) * dist), this.pz + Math.cos(this.az) * Math.cos(this.el) * dist);
     this.camera.lookAt(this.px, ty, this.pz);
+    // Herausgezoomt flimmerten flach übereinander liegende Flächen (Vorplatz über Wiese) gestreift – Meldung Pascal
+    // 14.12.2026: die vordere Schnittebene wandert mit der Entfernung, so bleibt die Tiefe genau genug
+    const cn = Math.max(0.5, dist * 0.04);
+    if (Math.abs(this.camera.near - cn) > cn * 0.05) { this.camera.near = cn; this.camera.far = Math.max(4000, dist * 4); this.camera.updateProjectionMatrix(); }
     // Dunst beginnt hinter dem Stadion und schluckt den Rand der Landschaft (bei Nebel und Niederschlag näher)
     [this.fog.near, this.fog.far] = fogRange(this.cond, dist, r);
     this.camera.updateMatrixWorld();

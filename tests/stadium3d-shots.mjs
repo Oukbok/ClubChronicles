@@ -15,6 +15,7 @@ const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://x').pathname;
   try {
     if (path.startsWith('/assets/trophies3d/')) { const glb = await readFile(`images/trophies3d/${path.slice(19)}`); res.writeHead(200, { 'Content-Type': 'model/gltf-binary' }).end(glb); return; }
+    if (path.startsWith('/facades/')) { const jpg = await readFile(`images/stadium3d${path}`); res.writeHead(200, { 'Content-Type': 'image/jpeg' }).end(jpg); return; }
     if (path.startsWith('/models/')) { const glb = await readFile(`images/stadium3d${path}`); res.writeHead(200, { 'Content-Type': 'model/gltf-binary' }).end(glb); return; }
     res.writeHead(200, { 'Content-Type': path.endsWith('.js') ? 'text/javascript' : 'text/html' }).end(await readFile(`${outDir}${path === '/' ? '/index.html' : path}`));
   }
@@ -165,6 +166,22 @@ if (!only || only === 'epoche') {
     await page.evaluate(setup).catch((e) => errors.push(`Epoche ${tag}: ${e.message}`));
     await page.screenshot({ path: `${outDir}/epoche_${tag}.png` });
   }
+}
+// Häuser mit Fassadenbild (facadeHouses.ts): Viertel 1975 aus der Nähe
+if (only === 'haeuser') {
+  for (const [tag, loc, az, el, zoom, px, pz] of [['nah1', 'stadtteil', 0.6, 0.22, 0.16, 75, -345], ['g1', 'stadtteil', 0.6, 0.25, 0.25, 0, -390], ['g2', 'stadtteil', 0.6, 0.25, 0.25, 120, -390], ['g3', 'stadtteil', 0.6, 0.25, 0.25, 0, -270], ['g4', 'stadtteil', 0.6, 0.25, 0.25, 120, -270], ['g5', 'stadtteil', 0.6, 0.25, 0.3, -60, -480]]) {
+    await page.evaluate(([l, a, e, z, x, y]) => window.showEra(1975, l, a, e, z, x, y), [loc, az, el, zoom, px, pz]).catch((e) => errors.push(`Häuser ${tag}: ${e.message}`));
+    await page.waitForTimeout(1500); await page.evaluate(() => window.stillAgain?.());
+    await page.screenshot({ path: `${outDir}/haeuser_${tag}.png` });
+  }
+}
+// Außenhülle (hull.ts): drei Arten, Tag und Abend, von außen und von innen
+if (only === 'huelle') {
+  for (const kind of ['lattice', 'light', 'green']) for (const [tag, night, az, el, zoom] of [['tag', false, 0.6, 0.42, 2.6], ['nah', false, 1.57, 0.12, 1.5], ['abend', true, 0.6, 0.42, 2.6], ['oben', false, 0.9, 0.9, 2.4]]) {
+    await page.evaluate(([k, n, a, e, z]) => window.showHull(k, n, a, e, z), [kind, night, az, el, zoom]).catch((e) => errors.push(`Hülle ${kind}: ${e.message}`));
+    await page.screenshot({ path: `${outDir}/huelle_${kind}_${tag}.png` });
+  }
+  await page.evaluate(() => window.dayAgain());
 }
 // Animationen: Training auf Stufe 5 und eine Rodung zu zwei Zeitpunkten – die Bilder müssen sich unterscheiden
 if (!only || only === 'anim') {

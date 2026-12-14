@@ -271,6 +271,7 @@ Keine echten Gruppen, keine Schrift, keine Wappen: alle Motive sind Farbfelder i
 - **Torszene:** dieselbe Rechnung nutzbar – `buildCrowd(…, anim)` + `buildFans(dim, blocks, profiles, figs, input, high)`, je Bild `tick`, beim Tor `celebrate`.
 - Tests: `npm run test:fandisplay` (Regeln je Epoche/Land, Bau in beiden Stufen, Torjubel), Bilder `node tests/stadium3d-shots.mjs <ordner> fans`.
 
+
 ## Finaltag: Pokal-Podest, Einlaufen, Siegerehrung (14.12.2026, Wunsch Pascal)
 „Bei Finalspielen soll der Pokal auf einem Podest am Spielfeldrand stehen, an dem die Spieler beim Einlaufen vorbeilaufen, und bei
 der Siegerehrung recken die Spieler auf einer großen Bühne den Pokal in die Luft.“
@@ -297,3 +298,10 @@ der Siegerehrung recken die Spieler auf einer großen Bühne den Pokal in die Lu
   Kapitän reckt den Pokal über den Kopf, niemand schwebt), Bilder `node tests/stadium3d-shots.mjs <ordner> finale`, im Spiel
   `node tests/final-ceremony-shots.mjs [ordner]` (`QUALITY=high` am PC mit Grafikkarte zeigt die Bewegung).
 - Offen: dieselbe Zeremonie in der 3D-Torszene mit den Mixamo-/Tripo-Spielern; Finale auf neutralem Platz zeigt das eigene Stadion.
+
+## Häuser mit Fassadenbild (12/2026)
+Wunsch Pascal 14.12.2026: Die aus Bildern erzeugten 3D-Häuser hatten schiefe Fenster und Türen. Häuser entstehen deshalb so: Die Form wird gerechnet (`stadium3d/facadeHouses.ts`, `skinned`: Wände, Satteldach mit Überstand, Schornstein, Gauben – alle Kanten exakt gerade), die Fassade ist ein gerade von vorn erzeugtes Bild in `images/stadium3d/facades/<name>.jpg` (im Spiel `assets/stadium3d/facades/`). Je Bild gibt es ein Material (`fx…` in `palette.ts`), `look.ts` (`applyFacades`) legt das Bild darauf. `SKINS` nennt je Bild die wahre Wandgröße in Metern, einen Streifen freier Wand (`plain`, für Seitenwände und Giebel) und eine Fensterachse (`col`, Mitte der Seitenwand). Derzeit: `old1900` (Altbau), `house70`, `block60`; die alten GLB-Modelle dieser drei Typen werden nicht mehr benutzt. Neue Variante = neues Bild + Eintrag in `SKINS`, `FACADES` und `Mat`. Bilder vor dem Einbau auf gerade Linien prüfen. Probebilder: `node tests/stadium3d-shots.mjs test-output/stadium3d haeuser`.
+
+Die Außenhülle `stadium3d/hull.ts` (Glasgitter, Lichtfassade, Ringe; `StadiumInput.hull`) ist eine Probe und im Spiel noch nicht angeschlossen (Bilder: Filter `huelle`).
+
+Herausgezoomt flimmerten flach übereinander liegende Flächen gestreift: Die vordere Schnittebene der Kamera wandert deshalb mit der Entfernung (`viewer.ts` `place`).

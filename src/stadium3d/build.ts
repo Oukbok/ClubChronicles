@@ -27,6 +27,7 @@ import { BLOCK_SIDE } from '../engine/stadiumBlocks';
 import { loungeBand } from '../engine/stadiumRules';
 import { Dim, Frame, MAX_DEPTH, PITCH_X, Profile, SLAB, TREAD, TierProfile, dimOf, frameOf, lengthOf, pointAt, profileOf, sectionsOf } from './layout';
 import { Mat, Palette, paletteOf } from './palette';
+import { HullKind, buildHull } from './hull';
 import { buildSeats } from './seats';
 
 const SEAT_MAT: Record<string, Mat | null> = { steh: null, bank: 'bench', schale: 'seat', komfort: 'seatComfort', business: 'seatBusiness' };
@@ -53,7 +54,7 @@ function tierSolid(t: TierProfile, first: boolean): { edges: Edge[]; poly: P[] }
   return { edges, poly };
 }
 
-function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: StyleSpec | null, high = false, top = 0) {
+function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: StyleSpec | null, high = false, top = 0, hull = false) {
   if (!prof.tiers.length) {
     // Kein Rang (offene Ecke, fehlende Tribüne): flacher Bauplatz – so bleibt der Block anklickbar
     const pad: P[] = [[0.6, 0], [0.6, 0.12], [9, 0.12], [9, 0]];
@@ -83,6 +84,8 @@ function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: Styl
   // Rohbau (st = null): ohne Fassade und Dach
   if (!st) return;
   buildBlockDetails(acc, dim, b, prof);
+  // unter einer Außenhülle (hull.ts) entfallen Fassade und Dach des Blocks
+  if (hull) return;
   // Ring aus einem Guss: Fassade und Dach auf der Höhe der höchsten Tribüne (Stehränge sind flacher als Sitzränge)
   const outer = top > prof.height ? { ...prof, height: top } : prof;
   buildFacade(acc, dim, b, outer, st);
@@ -116,7 +119,9 @@ export interface StadiumInput { blocks: StadiumBlock[]; track?: boolean; primary
   /** Grafikstufe: `high` = einzelne Sitze und feinere Zuschauer (Desktop mit Grafikkarte); fehlt = einfache Stufe. */
   detail?: 'high' | 'low';
   /** Jahr im Spiel: bestimmt die Häuser der Nachbarschaft (houses.ts); fehlt = gerechnete Häuser. */
-  year?: number }
+  year?: number;
+  /** Außenhülle um das ganze Stadion (hull.ts, Probe): nur wenn alle Blöcke stehen und keiner im Bau ist. */
+  hull?: HullKind }
 export interface StadiumModel {
   /** Alles zusammen; Kinder mit `userData.blockId` sind die Blöcke. */
   group: Group;
@@ -151,8 +156,9 @@ export interface StadiumModel {
 export function materialsOf(pal: Palette): Record<Mat, MeshStandardMaterial> {
   const out = {} as Record<Mat, MeshStandardMaterial>;
   for (const m of Object.keys(pal.color) as Mat[])
-    out[m] = new MeshStandardMaterial({ color: pal.color[m], roughness: pal.rough[m] ?? 0.9, metalness: pal.metal[m] ?? 0, flatShading: true, side: DoubleSide,
+    { out[m] = new MeshStandardMaterial({ color: pal.color[m], roughness: pal.rough[m] ?? 0.9, metalness: pal.metal[m] ?? 0, flatShading: true, side: DoubleSide,
       emissive: pal.glow[m] ? pal.color[m] : '#000000', emissiveIntensity: pal.glow[m] ?? 0 });
+    if (m === 'hullGlass') { out[m].transparent = true; out[m].opacity = 0.5; out[m].depthWrite = false; } }
   return out;
 }
 
@@ -172,6 +178,8 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   const ring = input.blocks.length > 1 && !!input.blocks[0].tiers.length && input.blocks.every((b) => rowKey(b) === rowKey(input.blocks[0]) && !input.sites?.[b.id]);
   const ringBand = ring && input.blocks.some((b) => b.lounges > 0 || b.vip);
   const ringTop = ring ? Math.max(...input.blocks.map((b) => profileOf(b, ringBand).height)) : 0;
+  const hull = input.hull && input.blocks.every((b) => b.tiers.length && !input.sites?.[b.id]) ? input.hull : undefined;
+  let top = 0;
   for (const b of input.blocks) {
     const side = BLOCK_SIDE[b.id];
     // Logenband gilt je Tribüne; Ecken richten sich nach den eigenen Logen
@@ -193,7 +201,8 @@ export function buildStadium(input: StadiumInput): StadiumModel {
       buildGround(acc, dim, b.id, goal.depth);
       if (shown.tiers.length) buildBlock(acc, dim, shown, prof, null, high);
       if (shown.tiers.length < site!.target.tiers.length) buildColumns(acc, dim, b.id, prof.depth, goal.tiers[shown.tiers.length].d1, goal.tiers[shown.tiers.length].z1 * Math.min(1, 0.3 + site!.progress));
-    } else buildBlock(acc, dim, b, prof, specOf(input.styles?.[b.id]), high, ringTop);
+    } else buildBlock(acc, dim, b, prof, specOf(input.styles?.[b.id]), high, ringTop, !!hull);
+    top = Math.max(top, prof.height);
     if (site) {
       const goal = profileOf(site.target, withBand);
       buildScaffold(acc, dim, b.id, Math.max(prof.depth, bare ? 0 : goal.depth), Math.max(prof.height, bare ? 0 : goal.height));
@@ -209,6 +218,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     triangles += acc.tris;
   }
   const extra = new Acc();
+  if (hull) height = buildHull(extra, dim, hull, depth, top);
   buildGoals(extra);
   buildPitchDetails(extra, dim, input.blocks);
   group.add(extra.group(mats));
