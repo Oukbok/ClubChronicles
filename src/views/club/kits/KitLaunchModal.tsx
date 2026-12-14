@@ -43,7 +43,7 @@ export function KitLaunchModal({ g, rec, onClose }: { g: Game; rec: KitLaunchRec
                 <div className="kl-set">
                   {club ? (() => {
                     const b = { ...kitBuild(club, k.slot, rec.year), kit: k.kit } as ReturnType<typeof kitBuild>;
-                    return <KitOutfit b={b} size={212}><KitImage kit={k.kit} crest={crest} size={212} /></KitOutfit>;
+                    return <KitOutfit b={b} size={190}>{(ss) => <KitImage kit={k.kit} crest={crest} size={ss} />}</KitOutfit>;
                   })() : <KitImage kit={k.kit} crest={crest} size={300} />}
                 </div>
                 <button className="kl-cover" onClick={() => reveal(i)} disabled={shown[i]} aria-label={`${SLOT_LABEL[k.slot]} enthüllen`}>
