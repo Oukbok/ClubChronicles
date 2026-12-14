@@ -394,3 +394,11 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
   `trainingSquad.ts` führt sie über `CeremonyModels` (gehen, stehen); `viewer.ts` lädt die Figuren nach und baut dann nur
   die Darsteller neu. Ohne Modelle bleiben die einfachen Figuren aus `people.ts`. Tempo der Läufer 1,25 bis 2,15 m/s,
   weil die Aufnahme ein Gehen ist.
+
+## Stadien der Epoche ab 2003 (14.12.2026)
+- Zehn Vorschläge `PROPOSALS_03` (Kurzform „Z0“ … „Z9“, Testseite `showProposal('Z', …)`, Bilder `node tests/stadium3d-shots.mjs <ordner> nuller`).
+  Pascal wählte 01, 03, 04, 06, 08: Linie A Ziegelbögen mit Glasband, C hohe Masten, D runde weiße Hülle (alle drei wie bisher),
+  neu B „Wellendach über Lamellen“ (`wave` + `lamella`) und E „Stahlbögen über Glasfassade“ (`arch` + `glass`).
+- Anzeige im 3D-Modell (`equipment.ts`): `ledcube` = LED-Videowände und Würfel zusammen, `modcube` = moderner breiter Würfel
+  mit Laufband darunter. Noch nicht im Spiel wählbar (Katalog `engine/stadiumExtras.ts` folgt nach Pascals Freigabe);
+  Bilder mit dem Filter `anzeige`.
