@@ -108,8 +108,9 @@ function SkillRow({ k, v, tier, trend, prog, on, onClick }: {
 
 /**
  * Fähigkeiten passen immer ohne Scrollen in die Box: Reicht die Höhe nicht (andere Schrift,
- * kleines Fenster), werden die Zeilen schrittweise enger (Variable --sk-pad/--sk-lh), nie größer
- * als im Grundzustand. Läuft vor dem Zeichnen, damit nichts springt.
+ * kleines Fenster), werden die Zeilen schrittweise enger (Variable --sk-pad/--sk-lh). Ist Platz frei
+ * (Profil ohne eigenen zoom seit 14.12.2026), werden nur die Abstände größer, die Schrift bleibt.
+ * Läuft vor dem Zeichnen, damit nichts springt.
  */
 function useFitRows(deps: unknown[]) {
   const ref = useRef<HTMLDivElement>(null);
@@ -117,7 +118,7 @@ function useFitRows(deps: unknown[]) {
     const el = ref.current;
     if (!el) return;
     const fit = () => {
-      const steps: [number, number][] = [[1, 18], [0, 18], [0, 17], [0, 16], [0, 15], [0, 14], [0, 13]];
+      const steps: [number, number][] = [[3, 22], [3, 21], [2, 21], [2, 20], [2, 19], [1, 19], [1, 18], [0, 18], [0, 17], [0, 16], [0, 15], [0, 14], [0, 13]];
       for (const [pad, lh] of steps) {
         el.style.setProperty('--sk-pad', `${pad}px`);
         el.style.setProperty('--sk-lh', `${lh}px`);

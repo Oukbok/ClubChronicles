@@ -19,11 +19,10 @@
   width: 100%; height: auto; flex: 1 1 0; min-height: 0; max-width: none; max-height: none;
   animation: none; box-shadow: var(--desk-shadow);
 }
-.modal-overlay.prof-page > .modal.pp-modal,
-.modal-overlay.prof-page > .modal.cmx-modal { zoom: 1.18; }
+/* Größe wie die Standardseiten (Wunsch Pascal 14.12.2026: Profile nicht größer als andere Seiten):
+   kein eigener zoom mehr (vorher 1,18 als Seite, 1,13 am Verhandlungstisch, 1,3 als Fenster). */
+.modal.pp-modal, .modal.cmx-modal { zoom: 1; }
 .modal-overlay.prof-page-talk { padding-top: 16px; padding-bottom: 16px; }
-.modal-overlay.prof-page-talk > .modal.pp-modal,
-.modal-overlay.prof-page-talk > .modal.cmx-modal { zoom: 1.13; }
 /* Schließen/Zurück sitzen im Bereichskopf. */
 .prof-page :is(.pp2-close, .cmx-close, .cmx-back) { display: none; }
 
