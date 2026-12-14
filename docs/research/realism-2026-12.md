@@ -56,3 +56,30 @@ M = Manager-Autopilot, Seed 1975, 35 Saisons; jeweils `CLUB=fra BAL=1 TRANSFERS=
 - Aufsteiger noch etwa einen Platz zu schlecht.
 - München Rot (KI) in Lauf C 24 Titel in 50 Jahren (real ≈ 30), Frankfurt Rot als eigener Verein 9–14.
 - `npm run test:ai` scheitert auch auf main (Taktikstil Hamburg Blau, seit PR #421).
+
+## Runde 2 (PR #561) und Runde 3 (13./14.12.2026)
+Messung je 50 Saisons (A = standard/Seed 1975, C = historisch/Seed 42) bzw. 15 Saisons ab 1995 (M95).
+- **Torhüter:** Karriereende über `careerAge` (Torhüter 2 Jahre später), auch Ankündigung und KI-Verträge;
+  Weltpool entwickelt Torhüter ab 28 mit dem gleichen Versatz. Karriereende TW 1980er 33,4 → 36,1.
+- **Weltpool:** Angleichung an die Vereinsstärke zieht Ausnahmespieler (≥ Ø + 6, bis 31) nicht mehr runter.
+- **Aufsteiger:** Maßstab war der Median *aller* Ligen (Fehler) → jetzt Median der neuen Liga
+  (`floorOf(tier)`); Vorschuss 25 % vom Umsatz bzw. 80 % des Liga-Medians; Gehaltsrahmen im Aufstiegsjahr
+  ebenso; Mindest-Ruf 25-%-Perzentil. Ø Platz 15,4 → 15,1 (A), M95 15,7 → 15,1, Rückstand Top 11 8,0 → 6,5.
+- **Auslandsligen:** Vereinsgröße `home` kehrt langsam zur Ausgangsgröße zurück (`home0`), Kurven für
+  Nizza, Metz, Reims, Alicante, Cesena, Estoril (Serienmeister wie Estoril 14×, Nizza 8× verschwinden).
+- **Zuschauer:** Kurve nach echten Bundesliga-Schnitten × 1,06. 1975–84 20,7k → 22,6k (real 23,6k),
+  2005–14 ≈ 40–44k (real 42,3k).
+- **Trainerentlassungen:** Schwelle Druck 72 → 67 (Runde 2) → 63 (Runde 3). Entlassungen je Saison
+  A 3,1–4,5 → 4,4–6,6; M95 4,3/5,8 → 6,6/4,6 (real 1963–2017 Ø 7,5 während der Saison).
+- **Ausländer (Runde 3):** `pAbroad` 1995–2004 0,5 → 0,6, ab 2005 0,55 → 0,66. M95 2005–14 43 → 45 %
+  (real über 50 % seit 2008/09) – kleine Wirkung, Rest hängt an Meldung/Angebot.
+
+### Offen nach Runde 3
+- **Aufsteiger** ≈ 1,5 Plätze zu schwach (Ø 15 statt 13,6). Hauptbremse: Spielerwille (`clubAppeal`
+  „Verein unter seinem Niveau“, 57 von 62 Wunschspielern sagen ab) und Zweitliga-Simvereine, deren Stärke
+  sich kaum ändert.
+- **Realismus „Frei“:** Investoren übernehmen viele deutsche KI-Vereine (München, Köln, Braunschweig …),
+  Umsätze 2025 bis 1,7 Mrd., Ligaumsatz 6,3 Mrd. – deutlich zu hoch, eigener Strang.
+- **Personalquote** 60–65 % (real ≈ 41–50 %): nicht geändert, hängt an `marketWage` (gleich für Mensch und KI).
+- **Ausländeranteil** ab 2008 noch ≈ 5–8 Punkte unter real.
+- `test:history` (Liverpool Rot fehlt) und `test:leaguerep` (`cup.season`) scheitern auch auf main.

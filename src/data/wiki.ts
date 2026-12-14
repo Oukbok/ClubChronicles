@@ -2221,7 +2221,7 @@ Jeden Montag ab dem 4. Spieltag bewegt sich der Druck auf einen Zielwert zu:
 - Bekannte Trainer genießen etwas mehr Geduld.
 
 ### Entlassung während der Saison
-Ab Druck 67 (September bis April, frühestens 70 Tage nach Amtsantritt) wird es gefährlich – je höher, desto wahrscheinlicher. Nach etwa zehn Entlassungen in einer Saison wird die Liga zurückhaltender. Üblich sind wie in der echten 1. Liga **etwa fünf bis zehn Entlassungen pro Saison** (1963–2017 im Schnitt 7,5). Jede Entlassung meldet die Sportredaktion in deinen Nachrichten, samt Nachfolger.
+Ab Druck 63 (September bis April, frühestens 70 Tage nach Amtsantritt) wird es gefährlich – je höher, desto wahrscheinlicher. Nach etwa zehn Entlassungen in einer Saison wird die Liga zurückhaltender. Üblich sind wie in der echten 1. Liga **etwa fünf bis zehn Entlassungen pro Saison** (1963–2017 im Schnitt 7,5). Jede Entlassung meldet die Sportredaktion in deinen Nachrichten, samt Nachfolger.
 
 ### Zum Saisonende
 - **Ansehen** steigt oder fällt mit dem Abschneiden gegenüber der Erwartung (Meister +6).
