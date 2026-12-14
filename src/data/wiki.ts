@@ -1142,6 +1142,8 @@ Kompakt stehen Rang, Punkte und Startplätze auch neben der Pyramide und im Län
 ### Ligen der Welt
 Stand der höchsten Liga jedes anderen Landes: Spieltag, Tabellenführer und Ligaruf ± Vorsaison; ein Klick öffnet Tabelle und Begegnungen unter Wettbewerbe › Liga.
 
+**Brasilien, Argentinien, Mexiko, USA, Japan, China und Saudi-Arabien** spielen mit der echten Zahl an Vereinen ihrer Zeit, z. B. Brasilien seit 2006 mit 20, Argentinien 2015 und 2025 mit 30, Japan seit 2024 mit 20, Saudi-Arabien seit 2023 mit 18. In den USA spielen alle Profivereine des Landes (1975–1984 die alte Profiliga, ab 1996 die neue, die mit jedem neuen Verein wächst; Vereine aus Kanada fehlen). Vereinfacht: Brasilien spielt bis 1986 mit 24 Vereinen in einer Tabelle statt in Gruppen, Argentinien in einer Tabelle statt in Zonen. Abstieg gibt es dort nicht – je Saison spielen die stärksten Vereine, die es zu der Zeit gab.
+
 Die Zahlen folgen denselben Regeln wie der Saisonwechsel – was hier steht, passiert am Saisonende auch.`,
   },
 
