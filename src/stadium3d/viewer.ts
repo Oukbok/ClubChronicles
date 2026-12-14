@@ -27,6 +27,7 @@ import { buildProps, loadModels } from './props';
 import { turfMaterial } from './turf';
 import { bakeCrowdCards } from './crowdModels';
 import { CeremonyView, type CeremonyInput, type CeremonyPhase } from './ceremony';
+import { loadCeremonyModels } from './ceremonyModels';
 import { BoxGeometry, Group } from 'three';
 import { CLEAR_DAY, CLEAR_NIGHT, WeatherRig, compass, fogRange, lightingOf, type SceneConditions } from '../weather3d/rig';
 import { disposeGroup, lightCones, weatherSurfaces, type SurfaceKind } from '../weather3d/surfaces';
@@ -230,6 +231,13 @@ export class StadiumViewer {
     applyFacades(this.model.mats, this.renderer.capabilities.getMaxAnisotropy(), () => { if (!this.gone) this.still(); });
     this.scene.add(this.model.group);
     if (this.model.actors.length) { this.actors = new Actors(this.model.actors, this.model.mats); this.scene.add(this.actors.group); }
+    // Spieler im Training: fertige Figuren einmal nachladen, dann nur die Darsteller neu aufbauen
+    if (this.high && this.actors?.wantsPlayers) void loadCeremonyModels().then((got) => {
+      if (!got || this.gone || !this.model || !this.actors?.wantsPlayers) return;
+      this.scene.remove(this.actors.group); this.actors.dispose();
+      this.actors = new Actors(this.model.actors, this.model.mats); this.scene.add(this.actors.group);
+      this.actors.update(performance.now() / 1000); this.render();
+    });
     if (this.model.props.length) { this.props = buildProps(this.model.props); this.scene.add(this.props); }
     this.canvas.dataset.actors = String(this.model.actors.length);
     this.canvas.dataset.props = String(this.model.props.length);
@@ -386,7 +394,8 @@ export class StadiumViewer {
     let last = 0;
     const step = (now: number) => {
       this.anim = requestAnimationFrame(step);
-      if (now - last < 38 || this.drag) return;
+      // läuft auch beim Ziehen und Zoomen weiter (Fehler Pascal 14.12.2026: beim Verschieben hielt alles an)
+      if (now - last < 38) return;
       last = now;
       this.actors?.update(now / 1000);
       this.model?.fans?.tick(now / 1000);

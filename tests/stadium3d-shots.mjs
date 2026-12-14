@@ -214,7 +214,7 @@ if (only === 'huelle') {
 // Animationen: Training auf Stufe 5 und eine Rodung zu zwei Zeitpunkten – die Bilder müssen sich unterscheiden
 if (!only || only === 'anim') {
   const { readFile } = await import('node:fs/promises');
-  for (const [tag, setup] of [['training', () => window.showCampus(5, 1.57, 0.5, 0.75, -330, -60)], ['nah', () => window.showCampus(5, 1.2, 0.32, 0.22, -345, -110)], ['bahn', () => window.showTransit(4, 0.5, 0.3, 0.35, -20, 545)], ['rodung', () => window.showPlots('stadtteil', true, 1.57, 0.4, 0.7, -330, 60)]]) {
+  for (const [tag, setup] of [['training', () => window.showCampus(5, 1.57, 0.5, 0.75, -330, -60)], ['nah', () => window.showCampus(5, 1.57, 0.3, 0.16, -335, -35)], ['bahn', () => window.showTransit(4, 0.5, 0.3, 0.35, -20, 545)], ['rodung', () => window.showPlots('stadtteil', true, 1.57, 0.4, 0.7, -330, 60)]]) {
     await page.evaluate(setup);
     const n = await page.evaluate(() => window.pose(2));
     await page.screenshot({ path: `${outDir}/anim_${tag}_a.png` });

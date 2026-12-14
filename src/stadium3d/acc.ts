@@ -28,7 +28,9 @@ export interface Actor { kind: 'person' | 'truck' | 'digger' | 'tram' | 'train' 
   /** Zwischenpunkte des Wegs (people.ts): die Figur geht a → via… → b und biegt an jedem Punkt ab, statt quer über den Platz zu laufen. */
   via?: P[];
   /** Hemdfarbe als Hex (Vereinsfarbe am Spieltag); fehlt = Farbe von `tint`. */
-  shirt?: string; /** Höhe über dem Boden (Züge auf dem Damm). */ lift?: number }
+  shirt?: string; /** Höhe über dem Boden (Züge auf dem Damm). */ lift?: number;
+  /** Spieler im Training (trainingSquad.ts): 0 = Vereinstrikot, 1 = Leibchen. Mit geladenen Spielermodellen ersetzt die fertige Figur die einfache. */
+  player?: 0 | 1 }
 
 /** Sammelt Dreiecke je Material. Spiel-Koordinaten (z oben) → three.js (y oben). */
 export class Acc {

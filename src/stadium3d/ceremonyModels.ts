@@ -80,6 +80,8 @@ export function loadCeremonyModels(base = 'assets/stadium3d/models/ceremony/'): 
   return loading;
 }
 export const ceremonyModelsReady = () => !!loaded;
+/** Geladene Figuren (null, solange sie laden oder fehlen). */
+export const ceremonyAssets = () => loaded;
 
 const SKIN_TINT = ['#ffffff', '#f3dcc4', '#dcb99c', '#b88a6a', '#8a6048', '#f1d9b4'];
 const hash = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
