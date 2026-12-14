@@ -22,24 +22,49 @@ export interface CeremonyLayout {
   podium: { x: number; y: number; h: number };
   /** Tunnelmund (Vorderkante der Haupttribüne) – dort beginnt das Einlaufen. */
   tunnelY: number;
-  /** Bühne vor der Haupttribüne, Front zur Haupttribüne; hinten ein Podest (`riser`) für die zweite Reihe, `back` = Höhe der Rückwand (0 = keine). */
-  stage: { y: number; w: number; d: number; h: number; riser: number; back: number };
+  /**
+   * Bühne vor der Haupttribüne, Front zur Haupttribüne; hinten ein Podest (`riser` hoch, `riserHalf` halb breit) für die
+   * zweite Reihe, `back` = Höhe der Rückwand (0 = keine). Treppen, Reihen und Podest liegen dort, wo sie auch im
+   * Tripo-Modell der Bühne liegen (images/stadium3d/models/ceremony/stage-*.glb, gemessen mit
+   * scripts/stadium3d/ceremony/stage.mjs): `stairs` = links und rechts je Fuß und oberes Ende (x, y),
+   * `frontY`/`backY` = Lage der vorderen und hinteren Reihe.
+   */
+  stage: { y: number; w: number; d: number; h: number; riser: number; riserHalf: number; back: number; frontY: number; backY: number; stairs: [Stair, Stair] };
   /** Einlaufkinder an der Hand der Spieler (ab 1996). */
   kids: boolean;
   /** Konfetti beim Pokal-Recken (0 = keins), Funkenfontänen an der Bühnenkante. */
   confetti: number; sparks: boolean;
 }
 
+export interface Stair { foot: [number, number]; top: [number, number] }
+/**
+ * Maße der Bühne je Epoche in Bühnen-Anteilen (x je Breite, y je Tiefe, Mitte 0, Front +0,5), gemessen am Tripo-Modell.
+ * Klassisch: links eine Treppe zur Seite, rechts eine Treppe nach vorn; hinten mittig der Tisch mit Tuch, deshalb
+ * steht die zweite Reihe dahinter (kein Podest).
+ */
+const STAGE_FIT = {
+  classic: { w: 10, d: 6, h: 0.7, riser: 0, riserHalf: 0, back: 0, front: 0.18, backRow: -0.36, stairs: [{ x: -0.5, ext: 0.19, y: 0.01 }, { x: 0.265, ext: 0.31, y: 0.5, forward: true }] },
+  tv: { w: 14, d: 6.6, h: 1.1, riser: 0.41, riserHalf: 0.15, back: 4, front: 0.21, backRow: -0.25, stairs: [{ x: -0.5, ext: 0.16, y: -0.12 }, { x: 0.5, ext: 0.16, y: -0.12 }] },
+  show: { w: 20, d: 9, h: 1.5, riser: 0.38, riserHalf: 0.23, back: 4.4, front: 0.29, backRow: -0.15, stairs: [{ x: -0.5, ext: 0.15, y: 0.3 }, { x: 0.5, ext: 0.15, y: 0.3 }] },
+} as const;
+
 export function ceremonyLayout(year: number, frontY = 41): CeremonyLayout {
   const era = ceremonyEra(year);
   const side = 34; // Seitenlinie (PITCH_Y / 2)
-  const stage = era === 'classic' ? { w: 10, d: 5, h: 0.7, riser: 0.4, back: 0 }
-    : era === 'tv' ? { w: 14, d: 6.4, h: 1.1, riser: 0.5, back: 3.4 } : { w: 20, d: 8, h: 1.5, riser: 0.6, back: 6 };
+  const F = STAGE_FIT[era], sy = 16;
+  const stairs = F.stairs.map((st): Stair => {
+    const x = st.x * F.w, y = sy + st.y * F.d;
+    // nach vorn: Fuß vor der Front, oben 0,4 m hinter der Kante; zur Seite: Fuß außen neben der Treppe
+    if ('forward' in st) return { foot: [x, y + st.ext * F.d + 0.4], top: [x, y - 0.4] };
+    const s = Math.sign(st.x);
+    return { foot: [x + s * (st.ext * F.w + 0.4), y], top: [x - s * 0.4, y] };
+  }) as [Stair, Stair];
+  const stage = { w: F.w, d: F.d, h: F.h, riser: F.riser, riserHalf: F.riserHalf * F.w, back: F.back, frontY: sy + F.front * F.d, backY: sy + F.backRow * F.d, stairs };
   return {
     era,
     podium: { x: 0, y: side + Math.min(2.4, (frontY - side) * 0.32), h: era === 'classic' ? 0.9 : era === 'tv' ? 1.05 : 1.15 },
     tunnelY: frontY,
-    stage: { y: 16, ...stage },
+    stage: { y: sy, ...stage },
     kids: year >= 1996,
     confetti: era === 'classic' ? 0 : era === 'tv' ? 0.6 : 1,
     sparks: era === 'show',
@@ -140,7 +165,7 @@ export function walkoutScript(L: CeremonyLayout, players = 11): CeremonyScript {
   }
   let last = 0;
   for (let i = 0; i < players; i++) for (const team of [0, 1] as const) {
-    const s = team ? 1 : -1, x = s * 1.5, t0 = 3.4 + i * 1.15;
+    const s = team ? 1 : -1, x = s * (L.kids ? 1.02 : 1.3), t0 = 3.4 + i * 1.15;
     const spot: XYZ = [s * (2.4 + i * 1.1), lineY, 0];
     cast.push({ role: i === 1 ? 'keeper' : 'player', team, captain: i === 0, scale: 1 });
     const steps: Step[] = [{ to: [x, py, 0], speed: walk }, { to: [x, 27, 0], speed: walk }, { to: spot, speed: walk }, { hold: 0.01, pose: 'stand', face: 0 }];
@@ -149,7 +174,8 @@ export function walkoutScript(L: CeremonyLayout, players = 11): CeremonyScript {
     last = Math.max(last, segs[segs.length - 1].t0);
     if (L.kids) {
       cast.push({ role: 'kid', team, scale: 0.6 });
-      const kx = x + s * 0.62;
+      // Kind außen neben seinem Spieler, aber innerhalb des Tunnelmunds (±1,9 m) und der Vordach-Pfosten (±2,2 m)
+      const kx = s * 1.58;
       paths.push({ from: t0, segs: plan([kx, startY, 0], Math.PI, t0, [{ to: [kx, py, 0], speed: walk }, { to: [kx, 27, 0], speed: walk }, { to: [spot[0], lineY + 0.75, 0], speed: walk * 1.02 }, { hold: 0.01, pose: 'stand', face: 0 }]) });
     }
   }
@@ -170,15 +196,18 @@ export function walkoutScript(L: CeremonyLayout, players = 11): CeremonyScript {
 // ---- Siegerehrung ----------------------------------------------------------------------------
 /** Plätze auf der Bühne: vorn (Bühnenhöhe), hinten auf dem Podest; der Kapitän vorn in der Mitte. */
 export function stageSlots(L: CeremonyLayout, n: number): XYZ[] {
-  const S = L.stage, front = S.y + S.d / 2 - 1.9, back = S.y - S.d / 2 + 1.2;
+  const S = L.stage, front = S.frontY, back = S.backY;
   // Kapitän eine halbe Reihe weiter vorn, damit der Pokal über ihm frei steht
   const out: XYZ[] = [[0, front + 0.6, S.h]];
   const per = Math.max(2, Math.floor((S.w - 2) / 0.82));
   const rest = n - 1, nFront = Math.min(per - 1, Math.ceil(rest / 2)), nBack = rest - nFront;
   for (let k = 0; k < nFront; k++) { const side = k % 2 ? 1 : -1, r = Math.floor(k / 2) + 1; out.push([side * r * 0.82, front - (r % 2) * 0.12, S.h]); }
-  // hintere Reihe mit Lücke hinter dem Kapitän (dort reckt er den Pokal)
+  // hintere Reihe mit Lücke hinter dem Kapitän (dort reckt er den Pokal); auf dem Podest, soweit es reicht
   const half = Math.ceil(nBack / 2), gap = Math.min(0.82, (S.w / 2 - 1.8) / Math.max(1, half - 1));
-  for (let k = 0; k < nBack; k++) { const side = k % 2 ? 1 : -1, r = Math.floor(k / 2); out.push([side * (1.1 + r * gap), back, S.h + S.riser]); }
+  for (let k = 0; k < nBack; k++) {
+    const side = k % 2 ? 1 : -1, r = Math.floor(k / 2), x = side * (1.1 + r * gap);
+    out.push([x, back, S.h + (Math.abs(x) <= S.riserHalf - 0.25 ? S.riser : 0)]);
+  }
   return out;
 }
 
@@ -189,7 +218,7 @@ export function stageSlots(L: CeremonyLayout, n: number): XYZ[] {
  */
 export function awardScript(L: CeremonyLayout, winners = 18, losers = 11): CeremonyScript {
   const S = L.stage, slots = stageSlots(L, winners), cast: CastMember[] = [], paths: Seg[][] = [];
-  const front = S.y + S.d / 2, walk = 1.5, cap = 0;
+  const front = S.frontY, walk = 1.5, cap = 0;
   // Ankunft der Spieler; Übergabe, wenn alle oben sind
   const arrive: number[] = [];
   for (let i = 0; i < winners; i++) {
@@ -198,10 +227,12 @@ export function awardScript(L: CeremonyLayout, winners = 18, losers = 11): Cerem
     // Kapitän steigt rechts hinauf (dort wartet der Präsident nicht), sonst nach Lage des Platzes
     const side = i === cap ? -1 : slot[0] < 0 ? -1 : 1;
     // Start auf dem Rasen neben der Bühne auf der Seite der eigenen Treppe (Jubel nach dem Abpfiff)
-    const sx = side * (S.w / 2 + 3 + hash(i * 3.1) * 8), sy = front - 1.2 + (hash(i * 7.7) - 0.7) * 9;
-    const foot: XYZ = [side * (S.w / 2 + 1.75), front - 1.2, 0], top: XYZ = [side * (S.w / 2 - 0.4), front - 1.2, S.h];
+    const st = S.stairs[side < 0 ? 0 : 1];
+    const sx = side * (S.w / 2 + 3 + hash(i * 3.1) * 8), sy = st.foot[1] + (hash(i * 7.7) - 0.7) * 9;
+    const foot: XYZ = [st.foot[0], st.foot[1], 0], top: XYZ = [st.top[0], st.top[1], S.h];
     const steps: Step[] = [{ to: foot, speed: walk }, { to: top, speed: 0.9 }];
-    if (slot[2] > S.h) steps.push({ to: [slot[0], slot[1] + 1.1, S.h], speed: 1.2 }, { to: slot, speed: 0.8 });
+    // hintere Reihe: erst an der Seite entlang nach hinten, dann die Reihe entlang (nicht durch Tisch oder Podest)
+    if (slot[1] < S.y) steps.push({ to: [top[0], slot[1] + 0.5, S.h], speed: 1.2 }, { to: [slot[0], slot[1] + 0.5, S.h], speed: 1.2 }, { to: slot, speed: 0.8 });
     else steps.push({ to: slot, speed: 1.2 });
     const segs = plan([sx, sy, 0], 0, 0.6 + Math.floor(i / 2) * 0.55, steps);
     arrive.push(segs[segs.length - 1].t0);
@@ -227,11 +258,11 @@ export function awardScript(L: CeremonyLayout, winners = 18, losers = 11): Cerem
   });
   // Präsident: wartet mit dem Pokal vorn rechts, überreicht, tritt zur Seite und klatscht
   cast.push({ role: 'official', team: -1, scale: 1 });
-  const off: XYZ = [1.05, hand[1], S.h], aside: XYZ = [S.w / 2 - 1.2, front - 0.8, S.h];
+  const off: XYZ = [1.05, hand[1], S.h], aside: XYZ = [S.w / 2 - 1.2, front + 1.1, S.h];
   const offIdx = cast.length - 1;
   paths.push([
-    { t0: -Infinity, t1: take - 1.2, a: [2.4, front - 0.7, S.h], b: [2.4, front - 0.7, S.h], pose: 'hold', heading: -Math.PI / 2, moving: 0 },
-    { t0: take - 1.2, t1: take - 0.4, a: [2.4, front - 0.7, S.h], b: off, pose: 'hold', heading: -Math.PI / 2, moving: 1.6 },
+    { t0: -Infinity, t1: take - 1.2, a: [2.4, front + 1.2, S.h], b: [2.4, front + 1.2, S.h], pose: 'hold', heading: -Math.PI / 2, moving: 0 },
+    { t0: take - 1.2, t1: take - 0.4, a: [2.4, front + 1.2, S.h], b: off, pose: 'hold', heading: -Math.PI / 2, moving: 1.6 },
     { t0: take - 0.4, t1: take + 0.4, a: off, b: off, pose: 'hand', heading: -Math.PI / 2, moving: 0 },
     { t0: take + 0.4, t1: take + 2.6, a: off, b: aside, pose: 'stand', heading: Math.atan2(aside[0] - off[0], aside[1] - off[1]), moving: 0.9 },
     { t0: take + 2.6, t1: Infinity, a: aside, b: aside, pose: 'clap', heading: -Math.PI / 2, moving: 0 },

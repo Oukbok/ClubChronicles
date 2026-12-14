@@ -28,6 +28,15 @@ for (const year of [1978, 1999, 2015]) for (const fy of [41, 48]) {
   }
   ok(players.every((i) => (near.get(i) ?? 99) < 2.2), `${year}/${fy}: jeder Spieler läuft am Podest vorbei (Abstand < 2,2 m)`);
   ok([...near.values()].every((d) => d > 0.7), `${year}/${fy}: niemand läuft durch das Podest`);
+  // unter dem Vordach (Pfosten bei ±2,2 m, Tunnelmund ±1,9 m): niemand an den Wänden, niemand ineinander
+  let wall = 0, clash = 0;
+  for (let t = 0; t < w.duration; t += 0.1) {
+    const f = w.at(t).actors.filter((a) => a.visible && a.y > 35);
+    for (const a of f) if (Math.abs(a.x) > 1.9 - 0.2) wall++;
+    for (let i = 0; i < f.length; i++) for (let j = i + 1; j < f.length; j++) if (Math.hypot(f[i].x - f[j].x, f[i].y - f[j].y) < 0.42) clash++;
+  }
+  ok(wall === 0, `${year}/${fy}: niemand läuft durch Tunnelwand oder Pfosten (${wall})`);
+  ok(clash === 0, `${year}/${fy}: im Tunnel läuft niemand durch einen anderen (${clash})`);
   const end = w.at(w.duration + 5).actors;
   ok(players.every((i) => Math.abs(end[i].y - 10.6) < 0.01 && end[i].moving === 0 && Math.abs(end[i].heading) < 0.01), `${year}: Aufstellung vor der Haupttribüne, Blick zur Tribüne`);
   const xs = players.map((i) => end[i].x).sort((a, b) => a - b);
@@ -50,7 +59,13 @@ for (const year of [1978, 1999, 2015]) for (const fy of [41, 48]) {
   ok(s.at(s.liftAt + 1).actors.filter((a, i) => s.cast[i].team === 0 && i !== cap).every((a) => a.pose === 'jump'), `${year}: alle anderen springen beim Recken`);
   // Treppe: niemand schwebt neben der Bühne
   let floating = 0;
-  for (let t = 0; t < s.liftAt; t += 0.2) s.at(t).actors.forEach((a) => { const off = Math.abs(a.x) > S.w / 2 + 2.3 || a.y > S.y + S.d / 2 + 0.1 || a.y < S.y - S.d / 2 - 0.1; if (off && a.z > 0.05) floating++; });
+  const onDeck = (x: number, y: number) => Math.abs(x) <= S.w / 2 + 0.1 && Math.abs(y - S.y) <= S.d / 2 + 0.1;
+  // auf einer Treppe: im Streifen zwischen Fuß und oberem Ende (1,2 m zu jeder Seite)
+  const onStair = (x: number, y: number) => S.stairs.some(({ foot, top }) => {
+    const dx = top[0] - foot[0], dy = top[1] - foot[1], len = Math.hypot(dx, dy), u = ((x - foot[0]) * dx + (y - foot[1]) * dy) / len;
+    return u >= -0.2 && u <= len + 0.2 && Math.abs(((x - foot[0]) * dy - (y - foot[1]) * dx) / len) <= 1.2;
+  });
+  for (let t = 0; t < s.liftAt; t += 0.2) s.at(t).actors.forEach((a) => { if (a.z > 0.05 && !onDeck(a.x, a.y) && !onStair(a.x, a.y)) floating++; });
   ok(floating === 0, `${year}: niemand schwebt neben der Bühne (${floating})`);
 }
 
