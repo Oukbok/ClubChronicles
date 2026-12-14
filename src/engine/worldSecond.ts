@@ -19,8 +19,8 @@ import { COUNTRY_BY_KEY } from '../data/world/countries';
 import { assignToGroups, dataZoneOf, splitBySizes } from '../data/world/secondGroups';
 import { carriedGroups, worldExchangePlan, worldStructureOfKey } from '../data/world/structure';
 import { ensureCountryPool } from './worldCountries';
+import { lotteryOrder } from './amateurLottery';
 import { pickPromoted } from './worldDeep';
-import { gauss } from './worldRandom';
 import type { WorldCountry, WorldState } from './worldTypes';
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
@@ -110,8 +110,8 @@ export function exchangeSecond(w: WorldState, euroClubs: Record<string, EuroClub
         if (id && out.length < plan.out2 && g.length - k > 2) out.push(id);
       }
     }
-    const rank = pool.map((id) => ({ id, v: str(id) + gauss(r) * 3 })).sort((a, b) => b.v - a.v);
-    inn = rank.slice(0, plan.in2).map((x) => x.id);
+    // Amateur-Pool: Aufsteiger per Los gewichtet nach Stärke (engine/amateurLottery.ts, Wunsch Pascal 14.12.2026).
+    inn = lotteryOrder(pool, str, r).slice(0, plan.in2);
     const innSet = new Set(inn);
     c.pool = [...pool.filter((id) => !innSet.has(id)), ...out];
   }

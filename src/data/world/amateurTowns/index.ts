@@ -11,9 +11,13 @@ import { TOWNS_CENTRAL } from './central';
 import { TOWNS_EAST } from './east';
 import { TOWNS_NORTH } from './north';
 import { TOWNS_WEST } from './west';
+import { TOWNS_EXTRA } from './extra';
 
-/** Eingebaute Orte je Land (ohne Deutschland). */
-export const BUILTIN_AMATEUR_TOWNS: Record<string, string[]> = { ...TOWNS_WEST, ...TOWNS_NORTH, ...TOWNS_CENTRAL, ...TOWNS_EAST };
+const BASE: Record<string, string[]> = { ...TOWNS_WEST, ...TOWNS_NORTH, ...TOWNS_CENTRAL, ...TOWNS_EAST };
+/** Eingebaute Orte je Land (ohne Deutschland); Zusatzorte (./extra.ts) hinten angehängt – vorhandene Reihenfolge bleibt. */
+export const BUILTIN_AMATEUR_TOWNS: Record<string, string[]> = Object.fromEntries(
+  Object.entries(BASE).map(([cc, list]) => [cc, [...list, ...(TOWNS_EXTRA[cc] ?? []).filter((t) => !list.includes(t))]]),
+);
 
 /** Region eines deutschen Pool-Orts im Datensatz (englisch, Staffel bzw. DDR-Pool). */
 export type AmateurRegion = 'north' | 'west' | 'south' | 'northeast';

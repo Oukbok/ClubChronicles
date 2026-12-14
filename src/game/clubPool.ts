@@ -29,6 +29,7 @@ import { ensureArchive, leagueArchive } from './leagueArchive';
 import type { Game } from './state';
 import { isReserveId, poolPickAllowed } from './reserveIds';
 import { amateurPoolBonus } from './amateurLeagues';
+import { AMATEUR_SPREAD, lotteryScore } from '../engine/amateurLottery';
 
 export const isPoolClub = (s: SimClub | undefined) => !!s && (s.tier === POOL_TIER || s.tier === DDR_POOL_TIER);
 
@@ -43,8 +44,10 @@ function poolOf(g: Game, ddr: boolean, withReserves = true): SimClub[] {
 
 /** Pool-Kandidaten nach Stärke + Zufall (+ `bonus`), bevorzugt aus der Region der Staffel `group` (unter den Staffeln
  *  `groups` derselben Ebene, data/regionGeo.ts); `allow` filtert (zweite Mannschaften, game/reserveIds.ts). */
-function pickFromPool(pool: SimClub[], n: number, group: LeagueGroup, rnd: () => number, taken: Set<string>, allow?: (id: string) => boolean, bonus?: (id: string) => number, groups?: LeagueGroup[]): string[] {
-  const score = new Map(pool.map((s) => [s.id, s.strength + rnd() * 6 + (bonus?.(s.id) ?? 0)]));
+function pickFromPool(pool: SimClub[], n: number, group: LeagueGroup, rnd: () => number, taken: Set<string>, allow?: (id: string) => boolean, bonus?: (id: string) => number, groups?: LeagueGroup[], lottery?: boolean): string[] {
+  // Anderes Heimatland: Aufstieg aus dem Amateur-Pool per Los gewichtet nach Stärke (engine/amateurLottery.ts,
+  // Wunsch Pascal 14.12.2026); Deutschland wie bisher Stärke + Zufall + Vorrang der Amateurmeister.
+  const score = new Map(pool.map((s) => [s.id, lottery ? AMATEUR_SPREAD * lotteryScore(s.strength, rnd) + (bonus?.(s.id) ?? 0) : s.strength + rnd() * 6 + (bonus?.(s.id) ?? 0)]));
   const free = pool.filter((s) => !taken.has(s.id) && (!allow || allow(s.id)));
   const sorted = (xs: SimClub[]) => xs.sort((a, b) => score.get(b.id)! - score.get(a.id)!);
   const regional = !!groups && groups.length > 1; // mehrere Staffeln: nur Vereine der Region (Rest legt pickRegional an)
@@ -64,10 +67,11 @@ function pickRegional(
   g: Game, pool: SimClub[], n: number, group: LeagueGroup, groups: LeagueGroup[], rnd: () => number,
   taken: Set<string>, allow: (id: string) => boolean, strength: number, bonus?: (id: string) => number,
 ): string[] {
-  const out = pickFromPool(pool, n, group, rnd, taken, allow, bonus, groups);
+  const lottery = homeCountryOf(g) !== 'ger';
+  const out = pickFromPool(pool, n, group, rnd, taken, allow, bonus, groups, lottery);
   if (out.length >= n || groups.length <= 1) return out; // eine Staffel: pickFromPool nimmt schon alle
   // Anderes Heimatland: keine deutschen Amateurstädte – gleich ein Pool-Verein aus einer anderen Region.
-  if (homeCountryOf(g) !== 'ger') return out.concat(pickFromPool(pool, n - out.length, group, rnd, taken, allow, bonus));
+  if (lottery) return out.concat(pickFromPool(pool, n - out.length, group, rnd, taken, allow, bonus, undefined, true));
   const cities = new Set([...Object.values(g.clubs).map((c) => c.city), ...Object.values(g.simClubs).map((c) => c.city)]);
   const nameKeys = new Set([...Object.values(g.clubs), ...Object.values(g.simClubs)].map((c) => townKey(c.name)));
   for (const { town, group: tg } of poolTownList()) {

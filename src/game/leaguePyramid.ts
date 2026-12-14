@@ -33,6 +33,7 @@ import type { WorldCountry } from '../engine/worldTypes';
 import type { WorldStructure } from '../data/world/structure';
 import { deepMovesFor } from '../data/deepMoves';
 import { deepLevelsFor } from '../data/world/deepStructure';
+import { entryFor } from '../data/amateurAccess';
 
 export type PyramidSide = 'west' | 'ddr' | 'abroad';
 export type PyrZone = 'zone-cl' | 'zone-po' | 'zone-rel' | '';
@@ -124,7 +125,7 @@ export function westZones(levels: PyrDivision[][], euroChamp: number, euroMore: 
     const lower = levels[i + 1];
     if (!sim(lower)) {
       // Unterste simulierte Ebene ↔ Amateur-Pool (game/clubPool.ts poolExchange).
-      for (const d of lv) { d.down = poolSwapCount(lv.length); d.downTo = 'Tausch mit dem Amateur-Pool'; }
+      for (const d of lv) { d.down = poolSwapCount(lv.length); d.downTo = 'Tausch mit dem Unterbau'; }
       return;
     }
     const G = lower.length;
@@ -209,10 +210,19 @@ function abroadSystems(countries: { name: string; tiers: string[][]; groups?: nu
     if (pool.length && lv[1]) {
       const pd = div(`w:${c.name}:pool`, 'Unterbau', lv.length + 1, null, pool.sort(byStrength), 'pool');
       pd.pool = true;
+      pd.downTo = poolNote(cc, year, lv.length);
       lv.push([pd]);
     }
     return { side: 'abroad' as const, key: c.name, title: c.name, levels: withHistoricTiers(lv, cc, year, true), available: true };
   })];
+}
+
+/**
+ * Hinweis am Amateur-Pool unter der untersten angezeigten Ebene `lowest` (Wunsch Pascal 14.12.2026): Aufsteiger
+ * per Los nach Stärke (engine/amateurLottery.ts) bzw. kein Aufstieg, solange die Liga darüber geschlossen ist.
+ */
+export function poolNote(cc: string | undefined, year: number, lowest: number): string {
+  return entryFor(cc, year, lowest) === 0 ? 'Amateure – kein Aufstieg, Liga darüber geschlossen' : 'Amateure – Aufstieg per Los nach Stärke';
 }
 
 /**
@@ -232,10 +242,13 @@ export function abroadZones(lv: PyrDivision[][], cc: string | undefined, st: Wor
     const level = lv[2 + k] ?? [], nk = level.length;
     const size = level.reduce((a, d) => a + pyrSize(d), 0);
     const aboveN = (lv[1 + k] ?? []).reduce((a, d) => a + pyrSize(d), 0);
-    const upT = k === 0 ? Math.max(nk, st?.down2 ?? 2 * G) : Math.max(nk, Math.round(aboveN / 6));
+    // Zugang von unten je Staffel (data/amateurAccess.ts) wie engine/worldDeep.ts `exchangeDeep`.
+    const eUp = k > 0 ? entryFor(cc, year, k + 2) : null, eIn = entryFor(cc, year, k + 3);
+    const aboveG = (lv[1 + k] ?? []).length || 1;
+    const upT = eUp != null ? eUp * aboveG : k === 0 ? Math.max(nk, st?.down2 ?? 2 * G) : Math.max(nk, Math.round(aboveN / 6));
     const last = k === deepN - 1;
     const below = last ? 0 : (lv[3 + k] ?? []).length;
-    const down = last ? 2 : Math.max(1, Math.round(Math.max(below, Math.round(size / 6)) / nk));
+    const down = eIn != null ? eIn : last ? 2 : Math.max(1, Math.round(Math.max(below, Math.round(size / 6)) / nk));
     for (const d of level) {
       d.up = Math.floor(upT / nk); d.upChance = upT % nk ? 1 : 0; d.down = down;
       d.downTo = last ? 'Tausch mit dem Unterbau' : `Abstieg in die ${leagueName(cc, k + 4, year)}`;
@@ -373,6 +386,7 @@ function homeAbroadZones(lv: PyrDivision[][], cc: string, year: number, e: { cha
   abroadZones(simLv, cc, worldStructureFor(cc, year + 1), Math.max(0, simLv.length - 2), pool, year);
   if (simLv.length === 1 && pool) for (const d of simLv[0]) { d.down = poolSwapCount(1); d.downTo = 'Tausch mit dem Unterbau'; }
   for (const d of simLv[0] ?? []) { d.champion = e.champ; d.europe = e.more; }
+  if (pool && simLv.length > 2) for (const d of lv.filter((x) => x[0]?.pool).flat()) d.downTo = poolNote(cc, year, simLv.length);
   // Historische Zahlen der Ebenen 3/4 wie im Saisonwechsel (data/deepMoves.ts über game/homeStructure.ts).
   const mv = simLv.length > 2 ? deepMovesFor(cc, year) : null;
   if (!mv) return;
