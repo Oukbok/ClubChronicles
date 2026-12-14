@@ -68,6 +68,13 @@ if (only === 'siebziger' || only?.startsWith('x7')) for (let i = 0; i < 10; i++)
     await page.screenshot({ path: `${outDir}/siebziger_${i}${tag}_${v}.png` });
   }
 }
+// Zehn Vorschläge für die Epoche ab 1988: einheitlich (a) und gewachsen (b)
+if (only === 'achtziger' || only?.startsWith('y8')) for (let i = 0; i < 10; i++) for (const [tag, grown] of [['a', false], ['b', true]]) {
+  if (only !== 'achtziger' && only !== 'y8' + i) continue;
+  await page.evaluate(([n, g]) => window.showProposal('Y', n, g, 3.95, 0.42, n === 7 || n === 8 ? 1.9 : 1.55), [i, grown]).catch((e) => errors.push(`Achtziger ${i}${tag}: ${e.message}`));
+  await page.waitForTimeout(600); await page.evaluate(() => window.stillAgain?.());
+  await page.screenshot({ path: `${outDir}/achtziger_${i}${tag}_bild.png` });
+}
 // Von innen: weit hineingezoomt, Blick vom Rasen auf die Tribünen (leer und am Spieltag)
 if (!only || only === 'innen') {
   await page.evaluate(() => window.show('arena', 0.4, 0.12, 0.2));
