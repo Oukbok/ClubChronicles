@@ -28,7 +28,7 @@ page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') { if (!m.text().includes("Failed to load resource")) errors.push(m.text()); } });
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
 await page.waitForFunction(() => window.ready, null, { timeout: 30000 }).catch(() => errors.push('Testseite startet nicht'));
-const VIEW = { overview: [0.5, 0.7, 2.2], parkingNear: [0.3, 0.32, 0.2], carNear: [0.2, 0.22, 0.09], carNear2: [2.6, 0.3, 0.1], megastoreNear: [0.55, 0.15, 0.25], tickets: [0.9, 0.55, 0.45], parking: [0.5, 0.5, 0.75], fanZone: [0.4, 0.45, 0.6], megastore: [0.4, 0.3, 0.55], hospitality: [0.4, 0.3, 0.5] };
+const VIEW = { overview: [0.5, 0.7, 2.2], parkingNear: [0.3, 0.32, 0.2], carNear: [0.2, 0.22, 0.09], gate: [3.6, 0.3, 0.14], gateNear2: [0.5, 0.35, 0.14], carNear2: [2.6, 0.3, 0.1], megastoreNear: [0.55, 0.15, 0.25], tickets: [0.9, 0.55, 0.45], parking: [0.5, 0.5, 0.75], fanZone: [0.4, 0.45, 0.6], megastore: [0.4, 0.3, 0.55], hospitality: [0.4, 0.3, 0.5] };
 for (const y of years) for (const k of keys) {
   const [az, el, zoom] = VIEW[k] ?? [0.45, 0.28, 0.4];
   // Blick von außen auf die Front: Kamera-Azimut relativ zur Lage des Baus

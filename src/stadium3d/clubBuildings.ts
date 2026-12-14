@@ -29,13 +29,13 @@ function wallFrame(f: Frame, ua: number, va: number, ub: number, vb: number): [F
   return [{ x: xa, y: ya, nx: dy, ny: -dx }, l];
 }
 /** Die vier Wände eines Rechtecks, gegen den Uhrzeigersinn ab der Front. */
-const walls = (f: Frame, u0: number, u1: number, v0: number, v1: number) => [
+export const walls = (f: Frame, u0: number, u1: number, v0: number, v1: number) => [
   wallFrame(f, u0, v0, u1, v0), wallFrame(f, u1, v0, u1, v1), wallFrame(f, u1, v1, u0, v1), wallFrame(f, u0, v1, u0, v0),
 ];
 
 // ---------------------------------------------------------------- Bauteile an einer Wand (Rahmen aus wallFrame)
 /** Fenster: Rahmen, Glas, Sprossen, Bank. */
-function win(acc: Acc, w: Frame, u: number, z: number, wd: number, h: number, frame: Mat = 'fascia', bars = 0, sill = true) {
+export function win(acc: Acc, w: Frame, u: number, z: number, wd: number, h: number, frame: Mat = 'fascia', bars = 0, sill = true) {
   const t = 0.08, o = -0.07;
   acc.box('glass', w, u - wd / 2, u + wd / 2, -0.025, 0, z, z + h);
   acc.box(frame, w, u - wd / 2 - t, u + wd / 2 + t, o, 0, z + h, z + h + t);
@@ -52,7 +52,7 @@ function winRow(acc: Acc, w: Frame, u0: number, u1: number, z: number, wd: numbe
   for (let i = 0; i < n; i++) win(acc, w, u0 + s * (i + 0.5), z, wd, h, frame, bars);
 }
 /** Tür mit Rahmen; `glassy` = Glastür. */
-function door(acc: Acc, w: Frame, u: number, wd: number, h: number, frame: Mat = 'dark', glassy = true) {
+export function door(acc: Acc, w: Frame, u: number, wd: number, h: number, frame: Mat = 'dark', glassy = true) {
   acc.box(glassy ? 'glass' : 'dark', w, u - wd / 2, u + wd / 2, -0.03, 0, 0.02, h);
   acc.box(frame, w, u - wd / 2 - 0.1, u + wd / 2 + 0.1, -0.09, 0, h, h + 0.1);
   for (const x of [u - wd / 2 - 0.1, u + wd / 2]) acc.box(frame, w, x, x + 0.1, -0.09, 0, 0, h);
@@ -68,7 +68,7 @@ function curtain(acc: Acc, w: Frame, u0: number, u1: number, z0: number, z1: num
 }
 /** Wappen: Schild mit weißem Rand, Feld in Vereinsfarbe, weißem Querband und kleinem Ball; `r` = halbe Höhe, Mitte (u, z), `d` = Abstand vor der Wand. */
 const SHIELD: [number, number][] = [[-0.8, 1], [0.8, 1], [0.8, -0.1], [0.62, -0.55], [0.32, -0.85], [0, -1], [-0.32, -0.85], [-0.62, -0.55], [-0.8, -0.1]];
-function crest(acc: Acc, w: Frame, u: number, z: number, r: number, d = 0.12, mount = true) {
+export function crest(acc: Acc, w: Frame, u: number, z: number, r: number, d = 0.12, mount = true) {
   const fan = (s: number, dz: number, vv: number, m: Mat) => {
     for (let i = 0; i < SHIELD.length; i++) {
       const a = SHIELD[i], b = SHIELD[(i + 1) % SHIELD.length];
@@ -82,7 +82,7 @@ function crest(acc: Acc, w: Frame, u: number, z: number, r: number, d = 0.12, mo
   if (mount) acc.box('dark', w, u - r * 0.15, u + r * 0.15, -d, 0, z - r * 0.15, z + r * 0.15);
 }
 /** Schriftband in Vereinsfarbe mit Wappen links, weißem Schriftzug (als Balken angedeutet) und Lichtleiste. */
-function signBand(acc: Acc, w: Frame, u0: number, u1: number, z0: number, z1: number, d = 0.25, lit = true) {
+export function signBand(acc: Acc, w: Frame, u0: number, u1: number, z0: number, z1: number, d = 0.25, lit = true) {
   const h = z1 - z0;
   acc.box('awning', w, u0, u1, -d, 0, z0, z1);
   const cu = u0 + h * 0.75;
@@ -132,7 +132,7 @@ const downpipe = (acc: Acc, w: Frame, u: number, h: number) => acc.box('steel', 
 
 // ---------------------------------------------------------------- Baukörper
 /** Flachdach mit Attika, Kies und Technik. `units` = Lüftungsgeräte auf dem Dach. */
-function flatRoof(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, z: number, edge: Mat, units = 0, k = 0) {
+export function flatRoof(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, z: number, edge: Mat, units = 0, k = 0) {
   acc.box('roofDark', f, u0, u1, v0, v1, z, z + 0.25);
   const t = 0.3, h = 0.65;
   acc.box(edge, f, u0 - 0.05, u1 + 0.05, v0 - 0.05, v0 + t, z, z + h); acc.box(edge, f, u0 - 0.05, u1 + 0.05, v1 - t, v1 + 0.05, z, z + h);
@@ -145,7 +145,7 @@ function flatRoof(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: nu
   }
 }
 /** Quader mit Sockel. */
-function body(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, h: number, wall: Mat, plinth: Mat = 'concrete') {
+export function body(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, h: number, wall: Mat, plinth: Mat = 'concrete') {
   acc.box(plinth, f, u0 - 0.04, u1 + 0.04, v0 - 0.04, v1 + 0.04, 0, 0.45);
   acc.box(wall, f, u0, u1, v0, v1, 0.45, h);
 }
@@ -160,7 +160,7 @@ const bin = (acc: Acc, f: Frame, u: number, v: number) => { acc.box('steel', f, 
 function bikeRack(acc: Acc, f: Frame, u: number, v: number, n: number) {
   for (let i = 0; i < n; i++) { const x = u + i * 0.9; acc.box('steel', f, x - 0.03, x + 0.03, v - 0.4, v - 0.34, 0, 0.8); acc.box('steel', f, x - 0.03, x + 0.03, v + 0.34, v + 0.4, 0, 0.8); acc.box('steel', f, x - 0.03, x + 0.03, v - 0.4, v + 0.4, 0.74, 0.8); }
 }
-function lampPost(acc: Acc, f: Frame, u: number, v: number, era: Era) {
+export function lampPost(acc: Acc, f: Frame, u: number, v: number, era: Era) {
   const h = era >= 2 ? 5 : 4.2;
   acc.box('steel', f, u - 0.07, u + 0.07, v - 0.07, v + 0.07, 0, h);
   if (era >= 2) acc.box('dark', f, u - 0.18, u + 0.18, v - 0.6, v + 0.1, h - 0.12, h + 0.05), acc.box('lamp', f, u - 0.14, u + 0.14, v - 0.55, v + 0.05, h - 0.15, h - 0.12);
