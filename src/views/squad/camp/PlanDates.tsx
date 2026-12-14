@@ -16,6 +16,7 @@ import { checkCampDates } from '../../../game/trainingCampGame';
 import { CampSeason, daysBetween } from '../../../game/winterShared';
 import { MON_FULL, WD_SHORT, fmtDay } from '../../../ui/format';
 import { CAMP_DAY_CATS, campDayMap, rangeReport, spanText } from './campCalendar';
+import { t as tt, tr } from '../../../i18n';
 
 const dow = (iso: string) => new Date(iso + 'T00:00:00Z').getUTCDay();
 const monthOf = (iso: string) => iso.slice(0, 7);
@@ -151,7 +152,7 @@ export function PlanDates({ g, season, window: w, start, days, onStart, onDays, 
             {rep.conflicts.map((c) => <li key={c.date} className="bad">Konflikt {fmtDay(c.date)}: {c.line}</li>)}
             {rep.hints.map((h) => <li key={h.from} className="warn">{spanText(h.from, h.to)}: {h.text}</li>)}
             {!rep.conflicts.length && !rep.hints.length && <li className="ok">Keine Termine im Lagerzeitraum.</li>}
-            {rep.next && <li>Nächstes Pflichtspiel {fmtDay(rep.next.date)} ({rep.next.line}) – {rep.next.rest} {rep.next.rest === 1 ? 'Tag' : 'Tage'} nach der Rückkehr.</li>}
+            {rep.next && <li>{tt(rep.next.rest === 1 ? 'Nächstes Pflichtspiel {0} ({1}) – {2} Tag nach der Rückkehr.' : 'Nächstes Pflichtspiel {0} ({1}) – {2} Tage nach der Rückkehr.', fmtDay(rep.next.date), tr(rep.next.line), rep.next.rest)}</li>}
           </ul>
         )}
         {start && !check?.error && okCount != null && <span className="cp-dates-next">{okCount} {okCount === 1 ? 'Ziel kommt' : 'Ziele kommen'} in Frage – ein Klick auf einen Anreisetag zeigt sie direkt.</span>}
