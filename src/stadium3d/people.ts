@@ -29,8 +29,16 @@ export class People {
   private thigh: InstancedMesh; private shin: InstancedMesh; private arm: InstancedMesh;
   private m = new Matrix4(); private l = new Matrix4(); private q = new Quaternion(); private p = new Vector3(); private s = new Vector3();
 
+  /** Weg je Figur: Punkte und Länge bis zu jedem Punkt (Wunsch Pascal 14.12.2026: auf Wegen gehen, nicht durch Gebäude). */
+  private paths: { pts: [number, number][]; at: number[]; len: number }[];
+
   constructor(private list: Actor[], mats: Record<Mat, MeshStandardMaterial>) {
     const n = list.length;
+    this.paths = list.map((a) => {
+      const pts = [a.a, ...(a.via ?? []), a.b] as [number, number][], at = [0];
+      for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      return { pts, at, len: at[at.length - 1] || 1 };
+    });
     const mk = (geo: BufferGeometry, count: number, shadow = false) => {
       const im = new InstancedMesh(geo, this.mat, count);
       im.castShadow = shadow; im.frustumCulled = false; im.raycast = () => {};
@@ -66,7 +74,7 @@ export class People {
   update(t: number) {
     const { m, l, q, p, s } = this;
     this.list.forEach((a, i) => {
-      const dx = a.b[0] - a.a[0], dy = a.b[1] - a.a[1], len = Math.hypot(dx, dy) || 1;
+      const path = this.paths[i], len = path.len;
       let u: number, dir: number, sc = a.scale ?? 1;
       if (a.ride) {
         const c = t * a.ride.rate + a.ride.phase, x = c - Math.floor(c), w = (x - a.ride.from) / (a.ride.to - a.ride.from);
@@ -75,8 +83,16 @@ export class People {
       if (!a.speed) dir = 0;
       const w = t * (3.2 + a.speed * 2.4) + a.phase * 40, walk = dir ? 1 : 0;
       const amp = walk * Math.min(0.75, 0.3 + a.speed * 0.14), idle = Math.sin(t * 0.9 + a.phase * 30) * 0.04 * (1 - walk);
-      p.set(a.a[0] + dx * u, (a.lift ?? 0) + walk * Math.abs(Math.sin(w)) * 0.035 * sc, a.a[1] + dy * u);
-      q.setFromAxisAngle(UP, Math.atan2(dx, dy) + (dir < 0 ? Math.PI : 0) + idle * 4);
+      // Abschnitt des Wegs, auf dem die Figur gerade ist; an den Knicken dreht sie sich über einen Meter weich mit
+      const d = u * len; let k = 1; while (k < path.pts.length - 1 && path.at[k] < d) k++;
+      const p0 = path.pts[k - 1], p1 = path.pts[k], seg = path.at[k] - path.at[k - 1] || 1, r = (d - path.at[k - 1]) / seg;
+      const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+      let head = Math.atan2(dx, dy);
+      const turn = (j: number, w: number) => { const a0 = path.pts[j - 1], a1 = path.pts[j], h2 = Math.atan2(a1[0] - a0[0], a1[1] - a0[1]); let dh = h2 - head; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); head += dh * w; };
+      if (k < path.pts.length - 1 && path.at[k] - d < 1) turn(k + 1, 0.5 * (1 - (path.at[k] - d)));
+      else if (k > 1 && d - path.at[k - 1] < 1) turn(k - 1, 0.5 * (1 - (d - path.at[k - 1])));
+      p.set(p0[0] + dx * r, (a.lift ?? 0) + walk * Math.abs(Math.sin(w)) * 0.035 * sc, p0[1] + dy * r);
+      q.setFromAxisAngle(UP, head + (dir < 0 ? Math.PI : 0) + idle * 4);
       s.set(sc, sc, sc);
       m.compose(p, q, s);
       this.torso.setMatrixAt(i, m); this.head.setMatrixAt(i, m); this.hair.setMatrixAt(i, m);

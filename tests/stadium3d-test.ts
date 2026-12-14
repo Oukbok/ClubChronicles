@@ -5,7 +5,7 @@ import type { BlockId, StadiumBlock } from '../src/types';
 import { BLOCK_IDS } from '../src/engine/stadiumBlocks';
 import { SIZE_ROWS } from '../src/engine/stadiumRules';
 import { buildStadium } from '../src/stadium3d/build';
-import { dimOf, frameOf, profileOf } from '../src/stadium3d/layout';
+import { MAX_DEPTH, dimOf, frameOf, profileOf } from '../src/stadium3d/layout';
 
 let failed = 0;
 const ok = (cond: boolean, text: string) => { if (!cond) { failed++; console.log('FEHLER: ' + text); } };
@@ -68,6 +68,17 @@ for (const track of [false, true]) {
   const grown = buildStadium({ blocks: all([36, 36]), venues: [{ key: 'catering', level: 2, max: 5 }] });
   ok(grown.anchors['venue:catering'].join() === withVenues.anchors['venue:catering'].join() && grown.radius === withVenues.radius && grown.plaza === withVenues.plaza, 'Umfeld verschiebt sich beim Ausbau');
   withVenues.dispose(); grown.dispose();
+  // Leute auf dem Vorplatz gehen über den Rundweg: kein Wegstück führt durch das Stadion oder die Buden davor
+  {
+    const m = buildStadium({ blocks: all([26]), land: 0, venues: ['merchandising', 'megastore', 'catering', 'museum', 'vereinsheim', 'fanZone'].map((key) => ({ key, level: 3, max: 5 })) });
+    const walkers = m.actors.filter((a) => a.kind === 'person' && a.via);
+    // innen = näher als 27 m hinter der größtmöglichen Tribüne (gerundetes Rechteck wie der Vorplatz)
+    const sx = m.dim.fx - m.dim.r, sy = m.dim.fy - m.dim.r, lim = m.dim.r + MAX_DEPTH + 27;
+    let inside = 0;
+    for (const a of walkers) { const pts = [a.a, ...a.via!, a.b]; for (let i = 1; i < pts.length; i++) for (let s = 0; s <= 20; s++) { const x = pts[i - 1][0] + ((pts[i][0] - pts[i - 1][0]) * s) / 20, y = pts[i - 1][1] + ((pts[i][1] - pts[i - 1][1]) * s) / 20; if (Math.hypot(Math.max(0, Math.abs(x) - sx), Math.max(0, Math.abs(y) - sy)) < lim) inside++; } }
+    ok(walkers.length >= 18 && inside === 0, `Leute laufen durch Stadion oder Buden (${walkers.length} Figuren, ${inside} Punkte innen)`);
+    m.dispose();
+  }
   // Stile: alle 25 Ausprägungen bauen sich mit jedem Dach, bleiben über dem Boden und unterscheiden sich
   const seen = new Set<number>();
   for (const line of 'ABCDE') for (let ep = 0; ep < 5; ep++) {

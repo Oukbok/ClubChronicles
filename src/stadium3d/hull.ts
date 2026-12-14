@@ -16,7 +16,7 @@ import type { Mat } from './palette';
 export type HullKind = 'lattice' | 'light' | 'green';
 
 /** Umlauf um das Stadion: Rahmen an der Stelle s (Meter, gemessen im Abstand D von der Vorderkante). */
-function ringOf(dim: Dim, D: number) {
+export function ringOf(dim: Dim, D: number) {
   const sx = dim.fx - dim.r, sy = dim.fy - dim.r, arc = ((dim.r + D) * Math.PI) / 2;
   type Seg = { len: number; at: (t: number) => Frame };
   const corner = (cx: number, cy: number, a0: number): Seg => ({ len: arc, at: (t) => { const a = a0 + (t * Math.PI) / 2, c = Math.cos(a), s = Math.sin(a); return { x: cx + dim.r * c, y: cy + dim.r * s, nx: c, ny: s }; } });
