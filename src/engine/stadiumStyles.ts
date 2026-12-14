@@ -22,10 +22,10 @@ export const EPOCH_NAME = ['bis 1987', 'ab 1988', 'ab 2003', 'ab 2022', '2030er'
 /** Ausprägung je Linie und Epoche. */
 export const STYLE_TEXT: Record<StyleLine, string[]> = {
   A: ['Giebeldach auf Stützen, Ziegelwände', 'Weißes Raumfachwerk, Ziegelsockel mit Bögen', 'Ziegelsockel mit Bögen, Glasband', 'Geschlossener Ring, dunkles Dach', 'Geschwungenes Gründach über Ziegelbögen'],
-  B: ['Betonschüssel mit auskragendem Dach', 'Schräge Betonrippen', 'Betonrippen mit hellem Dach', 'Weiße Lamellenhülle', 'V-Stützen, Betonband, Gründach'],
+  B: ['Betonschüssel mit auskragendem Dach', 'Schräge Betonrippen', 'Wellendach über Lamellen', 'Weiße Lamellenhülle', 'V-Stützen, Betonband, Gründach'],
   C: ['Stahlfachwerk über dem Dach, Blechwände in Vereinsfarbe', 'Pylonen mit Abspannung, Blechwände in Vereinsfarbe', 'Hohe Masten tragen das Dach', 'Seilnetzdach, Glasfassade', 'Gefaltetes Stahldach, Rautengitter'],
   D: ['Erdwall, Tribüne mit Ziegeldach', 'Dach am Stahlbogen, Putzfassade mit Stufengiebeln', 'Runde weiße Hülle', 'Hülle mit Membranring', 'Geschwungene Dachkante'],
-  E: ['Tonnendächer aus Blech, Wände in Vereinsfarbe', 'Treppentürme aus Beton, Trägerrost über dem Dach', 'Glasfassade', 'Lamellenfassade', 'Medienfassade mit Leuchtbändern'],
+  E: ['Tonnendächer aus Blech, Wände in Vereinsfarbe', 'Treppentürme aus Beton, Trägerrost über dem Dach', 'Stahlbögen über Glasfassade', 'Lamellenfassade', 'Medienfassade mit Leuchtbändern'],
 };
 /** Linie, die zur früheren Bauweise einer Epoche passt (alte Spielstände, KI). */
 const DEFAULT_LINE: StyleLine[] = ['B', 'C', 'E', 'E', 'E'];

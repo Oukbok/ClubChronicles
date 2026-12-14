@@ -18,10 +18,10 @@ export interface StyleSpec { roof: Roof; facade: Facade; roofMat?: Mat; /** Mate
 const S = (roof: Roof, facade: Facade, o: Partial<StyleSpec> = {}): StyleSpec => ({ roof, facade, ...o });
 export const STYLE_SPECS: Record<string, StyleSpec[]> = {
   A: [S('gable', 'brick', { roofMat: 'roofDark' }), S('grid', 'brickarch', { frame: 'shell' }), S('truss', 'brickarch', { roofMat: 'roofDark' }), S('ring', 'brickarch', { roofMat: 'roofDark' }), S('wave', 'brickarch', { roofMat: 'roofGreen', amp: 3 })],
-  B: [S('cantilever', 'plain', { roofMat: 'concrete' }), S('truss', 'fins', { roofMat: 'concrete' }), S('truss', 'fins'), S('ring', 'fins', { skin: 'shell' }), S('wave', 'vcol', { roofMat: 'roofGreen', amp: 4 })],
+  B: [S('cantilever', 'plain', { roofMat: 'concrete' }), S('truss', 'fins', { roofMat: 'concrete' }), S('wave', 'lamella', { amp: 3 }), S('ring', 'fins', { skin: 'shell' }), S('wave', 'vcol', { roofMat: 'roofGreen', amp: 4 })],
   C: [S('truss', 'clad', { skin: 'cladClub', frame: 'steel' }), S('pylon', 'clad', { skin: 'cladClub' }), S('mast', 'glass'), S('ring', 'glass', { roofMat: 'membrane', spokes: true }), S('fold', 'diagrid', { roofMat: 'membrane' })],
   D: [S('gable', 'bank', { roofMat: 'tile' }), S('arch', 'postmodern', { frame: 'shell' }), S('ring', 'shell', { roofMat: 'membrane' }), S('ring', 'shell', { roofMat: 'membrane', spokes: true }), S('wave', 'shell', { roofMat: 'membrane', amp: 6 })],
-  E: [S('barrel', 'clad', { skin: 'cladClub' }), S('grid', 'towers', { frame: 'steel' }), S('truss', 'glass'), S('ring', 'lamella'), S('ring', 'media', { roofMat: 'solar' })],
+  E: [S('barrel', 'clad', { skin: 'cladClub' }), S('grid', 'towers', { frame: 'steel' }), S('arch', 'glass', { frame: 'shell' }), S('ring', 'lamella'), S('ring', 'media', { roofMat: 'solar' })],
 };
 /**
  * Vorschläge für die Siebziger (Auftrag Pascal 14.12.2026: zehn Stadien je Epoche, er wählt fünf). Noch nicht im Spiel wählbar,
@@ -38,8 +38,13 @@ export const PROPOSALS_88: StyleSpec[] = [
   S('goalpost', 'brick', { frame: 'shell' }), S('arch', 'postmodern', { frame: 'shell' }), S('grid', 'brickarch', { frame: 'shell' }), S('vault', 'fins', { roofMat: 'membrane' }),
   S('grid', 'towers', { frame: 'steel' }), S('truss', 'clad', { skin: 'cladClub' }),
 ];
+/** Vorschläge für die Epoche ab 2003 (Kurzform „Z0“ … „Z9“, Testseite `showProposal('Z', …)`). */
+export const PROPOSALS_03: StyleSpec[] = [
+  S('truss', 'brickarch', { roofMat: 'roofDark' }), S('truss', 'fins'), S('mast', 'glass'), S('ring', 'shell', { roofMat: 'membrane' }), S('truss', 'glass'),
+  S('arch', 'glass', { frame: 'shell' }), S('pylon', 'diagrid'), S('wave', 'lamella', { amp: 3 }), S('goalpost', 'clad', { skin: 'cladClub', frame: 'shell' }), S('vault', 'vcol', { roofMat: 'membrane' }),
+];
 /** Stil aus der Kurzform „C3“; unbekannt = neutraler Sichtbeton. */
-export const specOf = (key?: string): StyleSpec => (key?.[0] === 'X' ? PROPOSALS_70[Number(key[1])] : key?.[0] === 'Y' ? PROPOSALS_88[Number(key[1])] : undefined) ?? STYLE_SPECS[key?.[0] ?? 'B']?.[Number(key?.[1] ?? 0)] ?? STYLE_SPECS.B[0];
+export const specOf = (key?: string): StyleSpec => (key?.[0] === 'X' ? PROPOSALS_70[Number(key[1])] : key?.[0] === 'Y' ? PROPOSALS_88[Number(key[1])] : key?.[0] === 'Z' ? PROPOSALS_03[Number(key[1])] : undefined) ?? STYLE_SPECS[key?.[0] ?? 'B']?.[Number(key?.[1] ?? 0)] ?? STYLE_SPECS.B[0];
 
 /** Rahmen eines Blocks zwischen t0 und t1: gerade Blöcke zwei, Ecken in Bogenstücken. */
 export function framesOf(dim: Dim, id: BlockId, t0 = 0, t1 = 1): Frame[] {
