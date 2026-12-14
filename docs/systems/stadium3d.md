@@ -355,3 +355,11 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
 - Flutlichtmast: Wunsch Pascal „cleane Flutlichtmasten und Lichter“. Das fertige Modell `floodlight.glb` ist entfernt,
   `mast()` in `equipment.ts` rechnet einen schlanken, nach oben verjüngten Stahlmast mit Lampenfeld im Raster
   (Spalten 4 + Stufe, Reihen 2 + Stufe) und Wartungsbühne.
+
+## Stadien der Epoche ab 1988 (14.12.2026)
+- Zehn Vorschläge in `PROPOSALS_88` (Kurzform „Y0“–„Y9“), Testseite `showProposal('Y', i, grown)`, Bilder mit dem Filter `achtziger`.
+- Pascals Wahl (01, 03, 06, 07, 09) als Epoche 1 der Linien: A weißes Raumfachwerk über Ziegelsockel mit Bögen (`grid`),
+  B schräge Betonrippen (unverändert), C Pylonen mit Blechwänden in Vereinsfarbe, D Dach am Stahlbogen mit Putzfassade
+  und Stufengiebeln (`arch`, `postmodern`), E Treppentürme aus Beton mit Trägerrost (`grid`, `towers`).
+- Tragwerke über mehrere Blöcke: `buildRoof` bekommt `run` (zusammenhängende überdachte Blöcke derselben Seite im selben
+  Stil, aus `build.ts`); Bogen und großer Fachwerkträger (`goalpost`) zeichnet nur der erste Block der Reihe über alle.
