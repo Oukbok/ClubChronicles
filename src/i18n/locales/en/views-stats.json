@@ -465,5 +465,6 @@
 "Davor liegen {0} ({1}) und {2} ({3}).": "Ahead are {0} ({1}) and {2} ({3}).",
 "Davor liegt {0} ({1}).": "Ahead is {0} ({1}).",
 "Dahinter folgen {0} ({1}) und {2} ({3}).": "Behind come {0} ({1}) and {2} ({3}).",
-"{0} {1}. Ebene": "{0} tier {1}"
+"{0} {1}. Ebene": "{0} tier {1}",
+"Keine Veränderung in den letzten fünf Saisons.": "No change in the last five seasons."
 }

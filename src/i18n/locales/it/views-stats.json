@@ -465,5 +465,6 @@
  "Davor liegen {0} ({1}) und {2} ({3}).": "Davanti ci sono {0} ({1}) e {2} ({3}).",
  "Davor liegt {0} ({1}).": "Davanti c'è {0} ({1}).",
  "Dahinter folgen {0} ({1}) und {2} ({3}).": "Dietro seguono {0} ({1}) e {2} ({3}).",
- "{0} {1}. Ebene": "{0}, livello {1}"
+ "{0} {1}. Ebene": "{0}, livello {1}",
+ "Keine Veränderung in den letzten fünf Saisons.": "Nessun cambiamento nelle ultime cinque stagioni."
 }

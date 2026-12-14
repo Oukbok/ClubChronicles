@@ -90,3 +90,4 @@
 .lrs-drv-name b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Rechte Spalte: Steckbrief groß (mit fünf Ursachen-Zeilen ohne Scrollen), Geld im Weltfußball darunter kleiner */
 .dpage.lrp-page { grid-template-rows: minmax(0, 3fr) minmax(0, 1fr); }
+.lrs-drv-none > span { grid-column: 1 / -1; color: var(--text-3); }

@@ -465,5 +465,6 @@
  "Davor liegen {0} ({1}) und {2} ({3}).": "Devant se trouvent {0} ({1}) et {2} ({3}).",
  "Davor liegt {0} ({1}).": "Devant se trouve {0} ({1}).",
  "Dahinter folgen {0} ({1}) und {2} ({3}).": "Derrière suivent {0} ({1}) et {2} ({3}).",
- "{0} {1}. Ebene": "{0}, niveau {1}"
+ "{0} {1}. Ebene": "{0}, niveau {1}",
+ "Keine Veränderung in den letzten fünf Saisons.": "Aucun changement sur les cinq dernières saisons."
 }

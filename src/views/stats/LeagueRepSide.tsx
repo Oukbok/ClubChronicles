@@ -51,8 +51,10 @@ function Chart({ info, name, homeName }: { info: RepInfo; name: string; homeName
 }
 
 /** „Was das Ansehen bewegt“: je Ursache die Punkte der letzten fünf Saisons (wann sie kamen) und die Summe. */
-function Drivers({ list }: { list: RepDriver[] }) {
-  const ys = list[0]?.seasons.map((s) => s.y) ?? [];
+function Drivers({ list: all }: { list: RepDriver[] }) {
+  const ys = all[0]?.seasons.map((s) => s.y) ?? [];
+  // Wunsch Pascal 14.12.2026: Ursachen ohne Punkte (z. B. Titelserie ohne Serie) weglassen
+  const list = all.filter((d) => d.seasons.some((s) => Math.abs(s.v) >= 0.05));
   return (
     <div className="lrs-drv">
       <div className="lrs-drv-row lrs-drv-head"><span /> {ys.map((y) => <span key={y}>{seasonShort(y)}</span>)}<span>Summe</span></div>
@@ -63,8 +65,9 @@ function Drivers({ list }: { list: RepDriver[] }) {
           <b className={`lrs-drv-sum ${tone(d.total)}`}>{signed(d.total, 1)}</b>
         </div>
       ))}
+      {!list.length && <div className="lrs-drv-row lrs-drv-none"><span>Keine Veränderung in den letzten fünf Saisons.</span></div>}
       {/* Wunsch Pascal 14.12.2026: immer fünf Zeilen, damit beim Wechsel der Liga nichts springt */}
-      {Array.from({ length: Math.max(0, 5 - list.length) }, (_, i) => <div key={`pad${i}`} className="lrs-drv-row lrs-drv-pad" aria-hidden="true" />)}
+      {Array.from({ length: Math.max(0, 5 - Math.max(1, list.length)) }, (_, i) => <div key={`pad${i}`} className="lrs-drv-row lrs-drv-pad" aria-hidden="true" />)}
     </div>
   );
 }
