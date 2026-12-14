@@ -131,6 +131,7 @@
     "test:merch": "node scripts/run-ts.mjs tests/merch-test.ts",
     "test:budget": "node scripts/run-ts.mjs tests/budget-test.ts",
     "test:budgetspecial": "node scripts/run-ts.mjs tests/budget-special-test.ts",
+    "test:stadiumevents": "node scripts/run-ts.mjs tests/stadium-events-test.ts",
     "test:faces": "node scripts/run-ts.mjs tests/faces-test.ts",
     "test:ethnicity": "node scripts/run-ts.mjs tests/ethnicity-test.ts",
     "test:former": "node scripts/run-ts.mjs tests/former-players-test.ts",

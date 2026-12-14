@@ -91,11 +91,21 @@ Epochen sind nur wählbar, solange noch Teile aus dieser Zeit stehen (`epochChoi
 - `stadium3d/land.ts` `buildLand`: Zaun an der Grundstücksgrenze (64 m hinter der größtmöglichen Tribüne, Tor je Seite) und
   je zugekauftem Nachbargrundstück (`ClubGrounds.plots`, Kauf unter Verein › Vereinsgelände) eine eingezäunte Fläche an
   einer von zwölf festen Lagen. `StadiumInput.land` = Anzahl; fehlt es (Standbilder), wird nichts davon gebaut.
-- Veranstaltungen: Regeln `engine/stadiumEvents.ts` (Sportfest nur mit Laufbahn: 4.000 + 0,25 je Platz; Konzerte ab 1978
-  und 20.000 Plätzen: 0,60 je Platz und Abend, 1/2/3 Abende ab 1978/1990/2005, 20 % der Miete für neuen Rasen,
-  Fanstimmung −1; alles 1975-Basis). Ablauf `game/stadiumEvents.ts`: Schalter in `Stadium.events` (optional),
-  Abrechnung einmal je Jahr zwischen 10. und 31. Juli über `stadiumDaily`, nicht während eines Umbaus; Nachricht der
-  Geschäftsstelle. Fenster `views/club/stadium/EventsPanel.tsx` (Knopf „Veranstaltungen“ in der Leiste).
+- Veranstaltungen (Umbau 14.12.2026, Wunsch Pascal: Qualität des Stadions entscheidet über die Anfragen):
+  `engine/stadiumEvents.ts` `eventQuality` = Veranstaltungswert 0–100 aus Größe (Plätze/60.000), Modernität (Komfort ÷
+  `standardCap(Jahr)`), Dach, Logen & VIP (ab 1980, Logen-Norm je Epoche), Anzeigetafel (gegen die beste der Epoche) und
+  Verkehrsanbindung (ÖPNV/Parkplätze). 14 Arten `EVENT_KINDS` je Fenster (Sommer: Konzert, Sportfest, Speedway bis 1995,
+  Länderspiel, Endspiel, Rugby, Football, Boxen, Public Viewing ab 2006, Firmenveranstaltungen; Winter: Weihnachtsfeiern,
+  Eishockey ab 2008, Motorsport-Show und Konzert nur unter vollem Dach) mit Jahr, Ländern, Mindestplätzen/-wert;
+  Erwartung = Rate(Jahr) × Land × Markt (`eventMarket`: Ostblock vor 1990 0,3, kleine Märkte 0,45–0,75) × (0,25 + 1,5 ×
+  Qualität über Mindestwert). Miete in 1975-Basis × 0,55 × √(revenueScale matchday × commercial); neuer Rollrasen
+  einmal je Fenster (25.000 Basis). Messung `npm run test:stadiumevents`: altes Stadion ≈ 1,5 % vom Umsatz, Neubau ≈ 6 % (1985)
+  bis 9–11 % (2005–2025).
+  Ablauf `game/stadiumEvents.ts`: Anfragen am 1. Mai (Termine 20.5.–31.7.) und 1. November (Winterpause der Liga, sonst
+  nur Weihnachtsfeiern bis 22.12.), Frist drei Wochen, „Geschäftsstelle sagt zu“ (`StadiumEventsState.auto`); am Termin
+  Buchung `stadium_events` → Bilanz-Zeile „Veranstaltungen im Stadion“ (`ClubFinances.income.events`), am Ende des
+  Fensters Rollrasen und Abrechnung im Postfach; Baustelle = keine Anfragen, Zusagen fallen aus. Alte Schalter →
+  `migrateStadiumEvents`. Fenster `views/club/stadium/EventsPanel.tsx`, Screenshots `tests/stadium-events-shots.mjs`.
 - Tests: `npm run test:stadium` (Angebote je Jahr, Abrechnung genau einmal), `node tests/stadium3d-shots.mjs … land`.
 
 ## Bibliothek

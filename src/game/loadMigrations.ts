@@ -3,6 +3,7 @@
 // (vorher inline in App.tsx). Reihenfolge ist verbindlich; jede Migration ist
 // idempotent. Genutzt von App.tsx (Laden) und tests/season-test.ts.
 // =============================================================================
+import { migrateEventsState } from './stadiumEvents';
 import { worldPoolBusy } from './worldPool';
 import { migrateManagerName } from './private/privateState';
 import { migrateManagerSkills } from './managerSkills/apply';
@@ -525,6 +526,8 @@ function prepareLoadedGameInner(g: Game): void {
   try { migrateFamilies(g); } catch (err) { console.error('Familien-Nachtrag fehlgeschlagen:', err); }
   // Manager-Fähigkeiten (game/managerSkills/apply.ts): Zustand anlegen, frühere Titel als Meilensteine nachtragen (idempotent).
   try { migrateManagerSkills(g); } catch (err) { console.error('Manager-Fähigkeiten-Nachtrag fehlgeschlagen:', err); }
+  // Stadion-Veranstaltungen (12/2026): alte Schalter Sportfest/Konzerte → „Geschäftsstelle sagt zu“.
+  migrateStadiumEvents(g);
 }
 
 /** Abgelaufene Verträge von Kaderspielern (sollte es nicht geben): bis zum Ende der nächsten Saison verlängern. */
@@ -549,6 +552,11 @@ export function migrateManagerFaceSet(g: Game): void {
     if (nr && Number(nr) >= 13 && Number(nr) <= 18) m.faceKey = `manager/${String(Number(nr) + 8).padStart(2, '0')}`;
     m.faceSet = MANAGER_FACE_SET;
   }
+}
+
+/** Alte Schalter der Stadion-Veranstaltungen in die Einstellung übernehmen (idempotent, game/stadiumEvents.ts). */
+export function migrateStadiumEvents(g: Game): void {
+  for (const c of Object.values(g.clubs)) if (c.stadium?.events) migrateEventsState(c.stadium.events);
 }
 
 export function migrateMenuPaths(g: Game): void {

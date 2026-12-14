@@ -441,3 +441,31 @@
 .sv-final-btns { display: flex; gap: 8px; margin-top: auto; }
 .sv-final-btns .b3 { flex: 1; justify-content: center; }
 .sv-final-btns .b3.on { background: var(--btn-on-bg); border-color: var(--btn-on-border); color: var(--btn-on-text); }
+
+/* Veranstaltungen (views/club/stadium/EventsPanel.tsx, Wunsch Pascal 14.12.2026) */
+.sev-score { display: flex; align-items: center; gap: 14px; }
+.sev-score > b { font-family: var(--font-display); font-size: 44px; font-weight: 600; line-height: 1; color: var(--text); min-width: 64px; }
+.sev-score > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sev-score em { font-style: normal; font-weight: 700; font-size: var(--fs-m); color: var(--text); }
+.sev-score small { font-size: var(--fs-s); color: var(--text-3); line-height: 1.4; }
+.sev-parts { display: flex; flex-direction: column; gap: 5px; }
+.sev-part { display: grid; grid-template-columns: 120px 1fr 32px; align-items: center; gap: 10px; font-size: var(--fs-s); color: var(--text-2); }
+.sev-part i { height: 6px; border-radius: 3px; background: var(--bar-track); overflow: hidden; }
+.sev-part s { display: block; height: 100%; text-decoration: none; }
+.sev-part b { text-align: right; color: var(--text); font-weight: 600; }
+.sev-earned { text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--text-2); }
+.sev-list { display: flex; flex-direction: column; }
+.sev-req { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 22px 30px; align-items: center; column-gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border-soft); }
+.sev-req.past { opacity: .6; }
+.sev-req-name { font-size: var(--fs-m); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sev-req-fee { font-size: var(--fs-m); font-weight: 600; color: var(--text); text-align: right; }
+.sev-req-date { font-size: var(--fs-s); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sev-req-act { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+.sev-req-act .b3-s { min-height: 28px; padding: 0 10px; }
+.sev-req-act em { font-style: normal; font-size: var(--fs-s); font-weight: 600; color: var(--text-2); }
+.sev-out { display: flex; flex-direction: column; }
+.sev-out-h { font-size: var(--fs-s); font-weight: 700; color: var(--text-2); padding: 4px 0; }
+.sev-out-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; font-size: var(--fs-s); border-bottom: 1px solid var(--border-soft); }
+.sev-out-name { color: var(--text); }
+.sev-out-val { color: var(--text-2); text-align: right; }
+.sev-out-row.off .sev-out-name, .sev-out-row.off .sev-out-val { color: var(--text-4); }

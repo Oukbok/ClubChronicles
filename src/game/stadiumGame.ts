@@ -267,7 +267,7 @@ export function stadiumDaily(g: Game, today: string): void {
   if (!club) return;
   convertLegacyBlocks(club);
   convertToRules(club);
-  stadiumEventsDaily(g, today); // Sportfest und Konzerte im Juli (game/stadiumEvents.ts)
+  stadiumEventsDaily(g, today); // Anfragen für Fremdveranstaltungen (game/stadiumEvents.ts)
   stadiumBuildDaily(g, today); // Etappen, Miete Ausweichstadion (game/stadiumBuild.ts)
   const p = club.stadium.blockProject;
   if (p && today >= p.finishDate && club.stadium.blocks) {
