@@ -25,7 +25,7 @@ import type { BuildKind, ChanceKind, MPlayer, ShotOutcome } from './types';
 import { cardF, gkLongF } from './instr';
 
 /** Gesamtskala der Torgefahr (Kalibrierung über `node scripts/matchbench.mjs`). */
-const GOAL_SCALE = 0.86;
+const GOAL_SCALE = 0.834;
 /**
  * Wie stark Schütze und Torwart durchschlagen (Exponenten auf das Verhältnis zu 62). 12/2026 von 1,3/1,15
  * auf 0,7/0,6 (Wunsch Pascal): Schütze und Torwart multiplizieren sich – ein Spitzenteam traf sonst weit

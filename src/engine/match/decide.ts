@@ -1,0 +1,111 @@
+// =============================================================================
+// Entscheidung am Ball (Plan „Spieler entscheiden nach ihren Werten“, P2, 12/2026):
+// Vorher würfelte die Taktik den Angriffsweg; jetzt wählt der Spieler am Ball, der den
+// Angriff aufbaut („Entscheider“). Die Taktik bleibt die Vorgabe, aber:
+//   • Passung je Weg (`routeFit`): wie gut liegt jeder Weg der eigenen Elf gegen diesen
+//     Gegner (Pass gegen Spielgespür, Flanke + Kopfball gegen Außen + Luft, Dribbling
+//     gegen Tackling, langer Ball + Kopfball, Steilpass gegen Abfangen) – in Logit-Punkten,
+//     um typische Ligawerte zentriert (ROUTE_REF), so bleibt der Ligamix gleich.
+//   • Entscheidungen: wie stark der Entscheider die passendere Lösung wählt (β).
+//   • Übersicht: ob er den Steilpass überhaupt sieht.
+//   • Flair: Vorliebe für Dribbling und Steilpass (Risiko).
+//   • Teamwork der Elf: wie eng sie sich an die Taktik hält.
+// Kein zusätzlicher Zufall außer der einen Wahl; die Passung wird je Mannschaft und Gegner
+// zwischengespeichert (neu bei refreshSkills und alle 5 Minuten wegen der Energie).
+// =============================================================================
+import type { MatchSim } from './sim';
+import { fieldPlayers, type TeamState } from './state';
+import {
+  aerialSkill, crossSkill, DUEL_K, dribbleSkill, interceptSkill, longPassSkill, passSkill, skillGen, tackleSkill, boxSkill,
+} from './skills';
+import { ROUTES, type Route } from './tacticPlan';
+import { isWidePosition, isCentreForward } from '../positions';
+import { REF } from './traits';
+import type { MPlayer } from './types';
+
+const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+
+/**
+ * Typische Passung je Weg (Logit-Punkte; gemessen über alle Ligapaarungen 1975–2030 mit
+ * tests/routefitref.ts). Abgezogen, damit eine durchschnittliche Elf wie vorher spielt.
+ */
+export const ROUTE_REF: Record<Route, number> = { kurz: -0.062, flanke: -0.119, steil: -0.038, dribbling: -0.311, weit: -0.021 };
+/** Wie stark ein durchschnittlicher Entscheider die passendere Lösung bevorzugt (je Logit-Punkt Passung). */
+export const BETA = 1.6;
+/** Typischer Wert „Entscheidungen“ der Entscheider (Mittelfeld, gemessen wie ROUTE_REF). */
+export const DEC_REF = 71;
+
+/** Gewichteter Mittelwert `val` über `ms` mit Gewicht `w`. */
+function avgW(ms: MPlayer[], w: (m: MPlayer) => number, val: (m: MPlayer) => number, d = 60): number {
+  let s = 0, n = 0;
+  for (const m of ms) { const x = w(m); if (x > 0) { s += x * val(m); n += x; } }
+  return n > 0 ? s / n : d;
+}
+const passW = (m: MPlayer) => (m.group === 'MID' ? 2 : m.group === 'DEF' ? 0.9 : m.group === 'ATT' ? 0.8 : 0);
+const attW = (m: MPlayer) => (m.group === 'ATT' ? (isCentreForward(m.pos) ? 3 : 2.2) : m.group === 'MID' ? (m.pos === 'OM' ? 1.8 : isWidePosition(m.pos) ? 1.2 : 0.6) : 0);
+const defW = (m: MPlayer) => (m.group === 'DEF' ? 2.5 : m.group === 'MID' ? (m.pos === 'DM' ? 1.8 : 0.9) : 0);
+const wideW = (m: MPlayer) => (isWidePosition(m.pos) && m.group !== 'GK' ? 2 : 0);
+const airAttW = (m: MPlayer) => (m.group === 'ATT' ? (isCentreForward(m.pos) ? 4 : 1.5) : m.group === 'MID' ? 0.6 : 0);
+const airDefW = (m: MPlayer) => (m.group === 'DEF' ? (isWidePosition(m.pos) ? 1.2 : 3) : m.pos === 'DM' ? 1.4 : 0);
+const longW = (m: MPlayer) => (m.group === 'DEF' ? 2 : m.pos === 'DM' ? 1.5 : m.group === 'MID' ? 0.8 : 0);
+
+/** Rohe Passung je Weg der Elf T gegen O (Logit-Punkte, ohne Zentrierung). */
+export function routeFitRaw(T: TeamState, O: TeamState): Record<Route, number> {
+  const fT = fieldPlayers(T), fO = fieldPlayers(O);
+  const pass = avgW(fT, passW, passSkill), icp = avgW(fO, defW, interceptSkill);
+  const steilQ = avgW(fT, passW, (m) => passSkill(m) * 0.7 + m.p.attributes.vision * 0.3 * (m.cond ?? 1));
+  const box = avgW(fT, attW, boxSkill), drib = avgW(fT, attW, dribbleSkill), tack = avgW(fO, defW, tackleSkill);
+  const cross = avgW(fT, wideW, crossSkill), wideTack = avgW(fO, wideW, tackleSkill);
+  const airA = avgW(fT, airAttW, aerialSkill), airD = avgW(fO, airDefW, aerialSkill);
+  const lp = avgW(fT, longW, longPassSkill);
+  const K = DUEL_K;
+  return {
+    kurz: ((pass - icp) * 0.6 + (box - tack) * 0.4) / K,
+    steil: (steilQ - icp) / K,
+    flanke: ((cross - wideTack) * 0.4 + (airA - airD) * 0.6) / K,
+    dribbling: (drib - tack) / K,
+    weit: ((lp - 62) * 0.35 + (airA - airD) * 0.65) / K,
+  };
+}
+
+interface FitCache { gen: number; slot: number; vs: TeamState; f: Record<Route, number> }
+const CACHE = new WeakMap<TeamState, FitCache>();
+
+/** Passung je Weg, um typische Ligawerte zentriert (zwischengespeichert). */
+export function routeFit(sim: MatchSim, T: TeamState, O: TeamState): Record<Route, number> {
+  const gen = skillGen(), slot = Math.floor(sim.minute / 5);
+  const c = CACHE.get(T);
+  if (c && c.gen === gen && c.slot === slot && c.vs === O) return c.f;
+  const raw = routeFitRaw(T, O);
+  const f = {} as Record<Route, number>;
+  for (const k of ROUTES) f[k] = raw[k] - ROUTE_REF[k];
+  CACHE.set(T, { gen, slot, vs: O, f });
+  return f;
+}
+
+/**
+ * Der Entscheider wählt den Weg. `base` = Wege aus Taktik/Tempo/Einzelanweisungen (Summe beliebig).
+ * Gewicht je Weg = base^τ × exp(β × Passung) × Übersicht/Flair, τ aus Teamwork, β aus Entscheidungen.
+ */
+export function chooseRoute(sim: MatchSim, T: TeamState, O: TeamState, decider: MPlayer, base: Record<Route, number>): Route {
+  const fit = routeFit(sim, T, O);
+  const a = decider.p.attributes;
+  const beta = BETA * clamp(a.decisions / DEC_REF, 0.5, 1.4) ** 1.5;
+  // Teamwork: eingespielte, mannschaftsdienliche Elf hält sich enger an die Taktik (τ > 1 schärft die Vorgabe)
+  const tau = clamp(1 + (T.tr.teamwork - 68) / 80, 0.7, 1.3);
+  const vis = clamp((a.vision / REF.vision) ** 2, 0.5, 1.5);
+  const flair = Math.exp(clamp((a.flair - REF.flair) / 40, -1, 1) * 0.35);
+  const w = WBUF;
+  let sum = 0, i = 0;
+  for (const k of ROUTES) {
+    let x = Math.pow(Math.max(0, base[k]), tau) * Math.exp(beta * fit[k]);
+    if (k === 'steil') x *= vis * flair;
+    else if (k === 'dribbling') x *= flair;
+    w[i++] = x; sum += x;
+  }
+  let r = sim.rng() * sum;
+  i = 0;
+  for (const k of ROUTES) { r -= w[i++]; if (r <= 0) return k; }
+  return 'kurz';
+}
+const WBUF = new Float64Array(5);

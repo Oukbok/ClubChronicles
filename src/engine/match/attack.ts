@@ -22,6 +22,7 @@ import {
   paceSkill, passSkill, recoverSkill, tackleSkill, timingSkill, weighted,
 } from './skills';
 import { ROUTES, type Route } from './tacticPlan';
+import { chooseRoute } from './decide';
 import { laneAdv, pressResist, type Lane } from '../defCover';
 import type { MPlayer, Side } from './types';
 import { bigI, dBias, dribF, forcesShot, foulF, gkKickF, layF, laysOff, longF, markerOf, offF, passBiasI, runF, shotQ, steilPassF, steilQ } from './instr';
@@ -174,6 +175,7 @@ function fail(sim: MatchSim, T: TeamState, O: TeamState, kind: FailKind, loser?:
   if (sim.rng() < 0.11 * kindF * eraF * O.plan.counter * T.mods.exposed * counterPaceF(O.tr, T.tr)) counter(sim, O, T, winner);
 }
 
+const RBASE = { kurz: 0, flanke: 0, steil: 0, dribbling: 0, weit: 0 } as Record<Route, number>;
 const FLANK_LANES: readonly Lane[] = [0, 2], ALL_LANES: readonly Lane[] = [0, 1, 2];
 
 /** O erobert den Ball im Aufbau von T (Pressing vorn); kurzer Weg zum Tor → oft ein Gegenangriff. */
@@ -228,18 +230,16 @@ export function attack(sim: MatchSim, T: TeamState, O: TeamState): void {
   if (O.pressWin && rng() < O.pressWin * pressResist(tacticsOf(T)?.buildup, T.units.control)) return pressWin(sim, T, O);
 
   const r = T.plan.route;
-  // Schnelle Angreifer suchen gegen langsame bzw. hoch stehende Abwehr öfter den Steilpass (traits.ts).
-  const sf = steilRouteF(T.tr, O.tr, O.plan.lineHigh);
-  let route: Route = 'kurz';
-  if (T.insAny && (T.rDr !== 1 || T.rSt !== 1)) {
-    // Einzelanweisungen „Dribbling“/„Läufe in die Tiefe“ verschieben die Wege der Mannschaft leicht
-    const fs = sf * T.rSt!, fd = T.rDr!;
-    let x = rng() * (1 + r.steil * (fs - 1) + r.dribbling * (fd - 1));
-    for (const k of ROUTES) { x -= k === 'steil' ? r[k] * fs : k === 'dribbling' ? r[k] * fd : r[k]; if (x <= 0) { route = k; break; } }
-  } else {
-    let x = rng() * (1 + r.steil * (sf - 1));
-    for (const k of ROUTES) { x -= k === 'steil' ? r[k] * sf : r[k]; if (x <= 0) { route = k; break; } }
-  }
+  // Schnelle Angreifer suchen gegen langsame bzw. hoch stehende Abwehr öfter den Steilpass (traits.ts);
+  // Einzelanweisungen „Dribbling“/„Läufe in die Tiefe“ verschieben die Wege der Mannschaft leicht.
+  const sf = steilRouteF(T.tr, O.tr, O.plan.lineHigh) * (T.insAny ? T.rSt ?? 1 : 1);
+  const fd = T.insAny ? T.rDr ?? 1 : 1;
+  const base = RBASE;
+  for (const k of ROUTES) base[k] = r[k] * (k === 'steil' ? sf : k === 'dribbling' ? fd : 1);
+  // Entscheidung am Ball (P2, decide.ts): der Spieler, der den Angriff aufbaut, wählt den Weg nach Passung,
+  // Entscheidungen, Übersicht und Flair; die Taktik bleibt die Vorgabe.
+  const decider = pickMust(sim, T, 2, (m) => passRole(m) * sq(passSkill(m)));
+  const route: Route = chooseRoute(sim, T, O, decider, base);
   // Angriffsweg (Wunsch Pascal 13.12.2026, match/cover.ts): wo der Gegner den Raum nicht abdeckt, Bonus; Flanken nur außen.
   const ln = T.lanes;
   if (ln) {
@@ -249,9 +249,9 @@ export function attack(sim: MatchSim, T: TeamState, O: TeamState): void {
     adv += laneAdv(ln.red[lane], lane);
   }
   switch (route) {
-    case 'kurz': return kurz(sim, T, O, fT, fO, adv);
+    case 'kurz': return kurz(sim, T, O, fT, fO, adv, decider);
     case 'flanke': return flanke(sim, T, O, fT, fO, adv);
-    case 'steil': return steil(sim, T, O, fT, fO, adv);
+    case 'steil': return steil(sim, T, O, fT, fO, adv, decider);
     case 'dribbling': return dribbling(sim, T, O, fT, fO, adv);
     case 'weit': return weit(sim, T, O, fT, fO, adv);
   }
@@ -299,9 +299,8 @@ function foulP(m: MPlayer, O: TeamState, base: number, victim?: MPlayer): number
 }
 
 // --- Kombination durch die Mitte ------------------------------------------------
-function kurz(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO: MPlayer[], adv: number): void {
+function kurz(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO: MPlayer[], adv: number, passer: MPlayer): void {
   const rng = sim.rng;
-  const passer = pickMust(sim, T, 2, (m) => passRole(m) * sq(passSkill(m)));
   const recv = pickC(sim, T, 3, attRole, passer) ?? passer;
   const icp = pickMust(sim, O, 4, (m) => defRole(m) * (interceptSkill(m) / 60));
   // Ballannahme des Empfängers und Teamwork der Elf helfen dem Pass (traits.ts)
@@ -415,9 +414,10 @@ export function aerial(T: TeamState, O: TeamState, win: MPlayer, lose: MPlayer, 
 }
 
 // --- Steilpass -------------------------------------------------------------------
-function steil(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO: MPlayer[], adv: number): void {
+function steil(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO: MPlayer[], adv: number, decider: MPlayer): void {
   const rng = sim.rng;
-  const passer = pickMust(sim, T, 12, (m) => passRole(m) * sq(passSkill(m) * 0.7 + m.p.attributes.vision * 0.3) * steilPassF(m));
+  // Der Entscheider spielt den Steilpass selbst – außer ein Mitspieler hat die Anweisung „Steilpässe“ (instr.ts).
+  const passer = steilPassF(decider) >= 1 ? decider : pickMust(sim, T, 12, (m) => passRole(m) * sq(passSkill(m) * 0.7 + m.p.attributes.vision * 0.3) * steilPassF(m));
   const runner = pickC(sim, T, 13, (m) => attRole(m) * sq(paceSkill(m)) * runF(m), passer) ?? passer;
   const icp = pickMust(sim, O, 14, (m) => defRole(m) * (interceptSkill(m) / 60));
   const vis = (passer.p.attributes.vision - 60) * 0.25;
