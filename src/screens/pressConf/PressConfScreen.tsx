@@ -33,7 +33,7 @@ export function PressConfScreen({ g, c, onClose }: { g: Game; c: PressConference
   const me = g.clubs[g.managedClubId];
   const opp = c.oppId ? g.clubs[c.oppId] : undefined;
   // Podium vor der Wand in den Farben des eigenen Vereins (data/clubPhotos.ts), sonst Pressefoto.
-  const photo = useMemo(() => clubPhoto(year, me?.colors, 'press') ?? pressPhoto(year, ['pressekonferenz'], c.id), [year, c.id, me?.colors]);
+  const photo = useMemo(() => clubPhoto(year, me?.colors, 'press') ?? pressPhoto(year, ['pressekonferenz'], c.id, me?.colors), [year, c.id, me?.colors]);
   const [qi, setQi] = useState(0);
   const [picks, setPicks] = useState<(number | null)[]>(() => c.questions.map(() => null));
   const [done, setDone] = useState(false);

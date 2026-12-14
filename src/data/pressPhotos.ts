@@ -8,6 +8,8 @@
 // =============================================================================
 import type { InboxMessage } from '../types';
 import { PHOTO_INDEX } from './photoIndex';
+import { CLUB_MOTIF_OF, clubPhoto, type ClubMotif, type PhotoColors } from './clubPhotos';
+import { kitFits } from './pressPhotoKits';
 
 export type PressMotif =
   | 'zweikampf' | 'torschuss' | 'torjubel' | 'torwart' | 'kopfball' | 'abpfiff'
@@ -43,13 +45,53 @@ export function pickPhoto(kind: 'press' | 'news' | 'topics', folder: string, yea
 
 /** Torfotos je Torart (Spielbericht-Torkarten, Wunsch Pascal 6.12.2026): `press/<epoche>/goal-<art>_NN.webp`. */
 export type GoalPhotoKind = 'header' | 'longshot' | 'penalty' | 'freekick' | 'tapin' | 'counter' | 'owngoal';
-export function goalPhoto(year: number, kinds: GoalPhotoKind[], seed: string): string | null {
-  return kinds.length ? pickPhoto('press', 'press', year, kinds.map((k) => `goal-${k}`), seed) : null;
+/** Mit `colors` nur Fotos, deren Trikots zu den Vereinsfarben passen (data/pressPhotoKits.ts), sonst null. */
+export function goalPhoto(year: number, kinds: GoalPhotoKind[], seed: string, colors?: PhotoColors | null): string | null {
+  if (!kinds.length) return null;
+  const files = kinds.map((k) => `goal-${k}`);
+  if (!colors) return pickPhoto('press', 'press', year, files, seed);
+  const pool = fittingPress(year, files, colors);
+  return pool.length ? pool[hashStr(seed) % pool.length] : null;
 }
 
-/** Pressefoto zu Motiven (beste zuerst gleichrangig) oder null. */
-export function pressPhoto(year: number, motifs: PressMotif[], seed: string): string | null {
-  return pickPhoto('press', 'press', year, motifs.map((m) => PRESS_FILES[m]), seed);
+/** Alle Pressefotos der Epoche zu den Dateien, deren Trikots zu `colors` passen (Epoche = jüngste ≤ Jahr,
+ *  die eines der Motive hat; passt dort keins, bleibt die Liste leer – ältere Epochen wären falsch). */
+function fittingPress(year: number, files: string[], colors: PhotoColors): string[] {
+  const idx = PHOTO_INDEX.press;
+  const era = Object.keys(idx).map(Number).filter((e) => e <= year).sort((a, b) => b - a)
+    .find((e) => files.some((f) => idx[e]?.[f]?.length));
+  if (era == null) return [];
+  const out: string[] = [];
+  for (const f of files) for (const v of idx[era]?.[f] ?? []) {
+    if (kitFits(era, f, v, colors)) out.push(`assets/press/${era}/${f}${v ? `_${String(v).padStart(2, '0')}` : ''}.webp`);
+  }
+  return out;
+}
+
+/** Ersatz in Vereinsfarben, wenn kein Pressefoto passende Trikots zeigt (Motive ohne eigenes Vereinsfarben-Foto). */
+const CLUB_FALLBACK: Partial<Record<PressMotif, ClubMotif>> = {
+  torschuss: 'duel', kopfball: 'duel', torwart: 'duel', abpfiff: 'duel', schiedsrichter: 'duel',
+  pokal: 'celebration', trainer: 'training', vertrag: 'press',
+};
+
+/**
+ * Pressefoto zu Motiven (beste zuerst gleichrangig) oder null.
+ * Mit `colors` (Foto zum eigenen oder einem bestimmten Verein, Wunsch Pascal 14.12.2026): nur Pressefotos mit
+ * Trikots in der Hauptfarbe oder ohne Mannschaftstrikots, dazu die Vereinsfarben-Fotos der Motive; passt
+ * nichts, das Vereinsfarben-Foto eines verwandten Motivs (Torschuss → Zweikampf …), sonst null.
+ */
+export function pressPhoto(year: number, motifs: PressMotif[], seed: string, colors?: PhotoColors | null): string | null {
+  if (!colors) return pickPhoto('press', 'press', year, motifs.map((m) => PRESS_FILES[m]), seed);
+  const club = [...new Set(motifs.map((m) => CLUB_MOTIF_OF[m]).filter((c): c is ClubMotif => !!c))]
+    .map((c) => clubPhoto(year, colors, c)).filter((x): x is string => !!x);
+  const pool = [...fittingPress(year, motifs.map((m) => PRESS_FILES[m]), colors), ...club];
+  if (pool.length) return pool[hashStr(seed) % pool.length];
+  for (const m of motifs) {
+    const c = CLUB_FALLBACK[m];
+    const pic = c ? clubPhoto(year, colors, c) : null;
+    if (pic) return pic;
+  }
+  return null;
 }
 
 const MOTIFS_BY_CATEGORY: Partial<Record<InboxMessage['category'], PressMotif[]>> = {
@@ -112,8 +154,9 @@ export function storyPoses(kind: string, opts?: { keeper?: boolean }): PhotoPose
   }
 }
 
-/** Bildpfad für eine Nachricht oder null (kein passendes Foto vorhanden). `won` = eigenes Spiel gewonnen. */
-export function pressPhotoFor(m: InboxMessage, opts?: { won?: boolean }): string | null {
+/** Bildpfad für eine Nachricht oder null (kein passendes Foto vorhanden). `won` = eigenes Spiel gewonnen,
+ *  `colors` = Vereinsfarben des Empfängers (Trikots passend, siehe `pressPhoto`). */
+export function pressPhotoFor(m: InboxMessage, opts?: { won?: boolean; colors?: PhotoColors | null }): string | null {
   const year = +m.date.slice(0, 4);
   const text = `${m.subject} ${m.shortText}`;
   let wanted = MOTIFS_BY_CATEGORY[m.category];
@@ -125,5 +168,5 @@ export function pressPhotoFor(m: InboxMessage, opts?: { won?: boolean }): string
   if (!wanted) return null;
   // Jubel nur nach einem Sieg des eigenen Vereins (Ergebnis unbekannt → kein Jubel).
   if (m.category === 'match' && !opts?.won) wanted = wanted.filter((x) => x !== 'torjubel');
-  return pressPhoto(year, wanted, m.id + '|' + m.date);
+  return pressPhoto(year, wanted, m.id + '|' + m.date, opts?.colors);
 }

@@ -21,6 +21,7 @@ import { campPhoto } from '../data/campImages';
 import { TOURS, type TourDef, type XmasDef, type XmasGuest, scandalText, xmasDefs } from '../data/clubTrips';
 import { stadiumPhoto } from '../data/prematchImages';
 import { pickPhoto, pressPhoto } from '../data/pressPhotos';
+import { photoClubColors } from '../data/clubPhotos';
 import { CalendarEngine } from '../engine/calendar';
 import { ensureBrand } from '../engine/clubBrand';
 import { lastRevenue } from '../engine/clubEconomy';
@@ -142,7 +143,7 @@ export function xmasRisk(g: Game, d: XmasDef, guests: XmasGuest[]): number {
 export const riskLevel = (p: number): 0 | 1 | 2 => (p < 0.06 ? 0 : p < 0.14 ? 1 : 2);
 export function xmasPhoto(g: Game, id?: string): string | null {
   const y = yearOf(g.calendar.currentDate);
-  return id === 'fans' ? pressPhoto(y, ['fans'], 'plan-xmas-fans') : pickPhoto('news', 'news', y, ['fan-relations'], 'plan-xmas');
+  return id === 'fans' ? pressPhoto(y, ['fans'], 'plan-xmas-fans', photoClubColors()) : pickPhoto('news', 'news', y, ['fan-relations'], 'plan-xmas');
 }
 
 // -----------------------------------------------------------------------------

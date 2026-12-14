@@ -9,7 +9,7 @@
 // CSS: styles/28-photo.css, Farben über Tokens `--pk-*` (00-base.css).
 // =============================================================================
 import type { ReactNode } from 'react';
-import { hashStr, pickPhoto, PRESS_FILES, type PressMotif } from '../../data/pressPhotos';
+import { hashStr, pickPhoto, pressPhoto, PRESS_FILES, type PressMotif } from '../../data/pressPhotos';
 import { CLUB_MOTIF_OF, clubPhoto, photoClubColors, type ClubMotif, type PhotoColors } from '../../data/clubPhotos';
 import type { NewsKind } from '../../data/newsPhotos';
 
@@ -26,7 +26,8 @@ export function photoFor(year: number, src: { press?: PressMotif[]; news?: NewsK
     if (c) return c;
   }
   if (src.press?.length) {
-    const p = pickPhoto('press', 'press', year, src.press.map((m) => PRESS_FILES[m]), seed);
+    // Mit Vereinsfarben nur Pressefotos mit passenden Trikots (data/pressPhotoKits.ts).
+    const p = colors ? pressPhoto(year, src.press, seed, colors) : pickPhoto('press', 'press', year, src.press.map((m) => PRESS_FILES[m]), seed);
     if (p) return p;
   }
   if (src.news?.length) return pickPhoto('news', 'news', year, src.news, seed);

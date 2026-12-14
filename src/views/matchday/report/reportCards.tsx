@@ -65,7 +65,9 @@ export function GoalCards({ g, m, year, clubs, shots }: { g: Game; m: Match; yea
   // Mehr als drei Tore: Leiste blättert seitwärts, auch mit dem Mausrad (Wunsch Pascal 8.12.2026)
   const wheelRef = useWheelX<HTMLDivElement>(goals.length > 3);
   if (!goals.length) {
-    const pic = pressPhoto(year, ['abpfiff'], `${m.id}|nil`);
+    // Trikots in den Farben des eigenen Vereins, sonst der Heimelf (data/pressPhotoKits.ts)
+    const own = clubs[g.managedClubId] ?? clubs[m.homeClubId];
+    const pic = pressPhoto(year, ['abpfiff'], `${m.id}|nil`, own?.colors) ?? pressPhoto(year, ['abpfiff'], `${m.id}|nil`);
     return (
       <div className="mrs-gcs"><div className="mrs-gc nil">
         <div className="mrs-gc-ph" style={pic ? { backgroundImage: `url(${pic})` } : undefined}><b>0:0</b></div>
@@ -76,10 +78,16 @@ export function GoalCards({ g, m, year, clubs, shots }: { g: Game; m: Match; yea
   }
   const used = new Set<string>();
   const cards = goals.map((e) => {
+    // Erst Fotos mit Trikots in den Farben des Torschützen-Vereins (Wunsch Pascal 14.12.2026), dann beliebige.
+    const colors = clubs[e.clubId]?.colors;
     let pic: string | null = null;
-    for (let k = 0; k < 6; k++) {
-      pic = goalPhoto(year, goalKinds(e), `${m.id}|${e.id}|${k}`) ?? pressPhoto(year, motifsFor(e), `${m.id}|${e.id}|${k}`) ?? pressPhoto(year, ['torjubel'], `${m.id}|${e.id}|${k}`);
-      if (!pic || !used.has(pic)) break;
+    for (const c of colors ? [colors, null] : [null]) {
+      for (let k = 0; k < 6; k++) {
+        const seed = `${m.id}|${e.id}|${k}`;
+        pic = goalPhoto(year, goalKinds(e), seed, c) ?? pressPhoto(year, motifsFor(e), seed, c) ?? pressPhoto(year, ['torjubel'], seed, c);
+        if (!pic || !used.has(pic)) break;
+      }
+      if (pic && !used.has(pic)) break;
     }
     if (pic) used.add(pic);
     return { e, pic };
