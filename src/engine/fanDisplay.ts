@@ -73,6 +73,10 @@ export interface FanDisplay {
   capo: boolean;
   /** Trommeln in den vorderen Reihen. */
   drums: number;
+  /** Anteil der Kurve im Vereinstrikot (Wunsch Pascal 14.12.2026: im Fanblock mehr Trikots; Nachbauten erst ab den 80ern üblich). */
+  jerseys: number;
+  /** Anteil vermummter Ultras in der Kurve (Kapuze/Schal vor dem Gesicht; mit Ultras ab den 90ern). */
+  masked: number;
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -110,12 +114,13 @@ export function fanDisplay(inp: FanDisplayInput): FanDisplay {
 
   const scarves = clamp((british ? 0.38 : 0.2) + fanclub * 0.25 + ultras * 0.15 + (derby ? 0.1 : 0) + (year >= 1995 ? 0.06 : 0), 0.08, 0.7) * (0.7 + rate * 0.3);
   // Fahnen: große Schwenkfahnen an langen Stangen bis Ende der 80er, danach weniger und kürzer; auf den Britischen Inseln selten
-  const flagEra = year < 1990 ? 1 : year < 2000 ? 0.75 : 0.55;
+  const flagEra = year < 1990 ? 1.6 : year < 2000 ? 1.3 : 1.1;
   const swingFlags = Math.round((british ? (year < 1985 ? 4 : 1) : 6 + fanclub * 10 + ultras * 14) * flagEra * (derby ? 1.35 : 1) * (0.5 + rate * 0.5));
-  const flags = +(clamp((year < 1985 ? 2.2 : year < 1995 ? 1.2 : 0.5) * (british ? 0.3 : 1) * (derby ? 1.3 : 1), 0, 3)).toFixed(2);
+  const flags = +(clamp((year < 1985 ? 3.2 : year < 1995 ? 2.4 : 1.6) * (british ? 0.3 : 1) * (derby ? 1.3 : 1), 0, 4.5)).toFixed(2);
   const poleLength = year < 1992 ? 3.2 : 2.2;
   const banners = Math.round(clamp(3 + fanclub * 8 + ultras * 10 + (year >= 1995 ? 2 : 0), 3, 18));
-  const doubles = ultraYears <= 3 || british ? 0 : Math.round(clamp(ultras * 40 * clamp(ultraYears / 12, 0, 1) * (derby ? 1.3 : 1), 0, 24));
+  // Doppelhalter sparsam (Pascal 14.12.2026: „mehr Fahnen als diese Plakate“)
+  const doubles = ultraYears <= 3 || british ? 0 : Math.round(clamp(ultras * 16 * clamp(ultraYears / 12, 0, 1) * (derby ? 1.3 : 1), 0, 8));
 
   // Choreo: braucht eine Gruppe, die sie vorbereitet – Ultras (oder in den 70ern/80ern die Curva Südeuropas)
   const choreoBase = ultras * 1.6 * clamp(ultraYears / 10, 0, 1) + (south && year < 1995 ? 0.25 : 0) + (year >= 2005 ? 0.08 : 0);
@@ -141,5 +146,7 @@ export function fanDisplay(inp: FanDisplayInput): FanDisplay {
   const away = clamp(0.5 + heat / 150, 0.4, 1);
   const capo = !british && (ultraYears > 3 || (south && year >= 1975)) && ultras + (south ? 0.1 : 0) > 0.08;
   const drums = british && year >= 1990 ? 0 : Math.round(clamp((south ? 2 : year >= 1980 ? 1 : 0) + ultras * 4, 0, 4));
-  return { capo, drums, scarves: +scarves.toFixed(3), scarfKind: year < 1995 ? 'knit' : 'printed', flags, swingFlags, poleLength, banners, doubles, tifo, tifoPattern, flares, smoke: +smoke.toFixed(2), paper: +paper.toFixed(2), away: +away.toFixed(2), passion: +passion.toFixed(2) };
+  const jerseys = +clamp((year < 1980 ? 0.06 : year < 1990 ? 0.18 : year < 2000 ? 0.35 : 0.5) + fanclub * 0.1 - hools * 0.1, 0.03, 0.65).toFixed(2);
+  const masked = +clamp(ultraYears > 3 ? ultras * (year >= 2000 ? 0.45 : 0.2) * (derby ? 1.3 : 1) + hools * 0.1 : 0, 0, 0.3).toFixed(2);
+  return { jerseys, masked, capo, drums, scarves: +scarves.toFixed(3), scarfKind: year < 1995 ? 'knit' : 'printed', flags, swingFlags, poleLength, banners, doubles, tifo, tifoPattern, flares, smoke: +smoke.toFixed(2), paper: +paper.toFixed(2), away: +away.toFixed(2), passion: +passion.toFixed(2) };
 }

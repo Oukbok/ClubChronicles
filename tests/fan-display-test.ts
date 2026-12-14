@@ -24,6 +24,13 @@ const ita85 = many(1985, 'ita', 80), eng10 = many(2010, 'eng', 80);
 ok(share(ita85, (d) => d.flares > 0) > 0.4 && ita85.every((d) => d.capo), 'Italien 1985 im Derby: oft Bengalos, Vorsänger');
 ok(eng10.every((d) => d.flares === 0 && d.drums === 0 && d.swingFlags <= 2 && !d.capo), 'England 2010: keine Pyro, keine Trommel, kaum Fahnen');
 ok(share(many(2020, 'ger', 80), (d) => d.flares > 0) < share(ita85, (d) => d.flares > 0), 'Pyro in Deutschland 2020 seltener als in Italien 1985');
+// 3b) Trikots und Vermummte im Fanblock (Wunsch Pascal 14.12.2026): Trikots nehmen zu, Vermummte nur mit Ultraszene; mehr Fahnen als Doppelhalter
+const avg = (xs: ReturnType<typeof many>, f: (d: ReturnType<typeof fanDisplay>) => number) => xs.reduce((a, d) => a + f(d), 0) / xs.length;
+ok(avg(many(2024, 'ger'), (d) => d.jerseys) > avg(ger78, (d) => d.jerseys) + 0.25, 'Trikotanteil 2024 nicht deutlich höher als 1978');
+ok(ger78.every((d) => d.masked === 0), '1978: keine Vermummten');
+ok(avg(many(2015, 'ita', 80), (d) => d.masked) > 0.05, 'Italien 2015 im Derby: Vermummte fehlen');
+ok(eng10.every((d) => d.masked < 0.05), 'England 2010: kaum Vermummte');
+ok(ger08.every((d) => d.swingFlags > d.doubles * 1.5), '2008: Doppelhalter überwiegen die Schwenkfahnen');
 // 4) gleiche Eingabe = gleiches Bild
 ok(JSON.stringify(fanDisplay({ year: 1999, cc: 'ger', rate: 1, seed: 'x' })) === JSON.stringify(fanDisplay({ year: 1999, cc: 'ger', rate: 1, seed: 'x' })), 'Gleiche Eingabe, anderes Ergebnis');
 

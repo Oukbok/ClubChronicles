@@ -29,7 +29,7 @@ const hash = (a: number, b: number, c: number) => { const x = Math.sin(a * 127.1
 
 /** Eine Figur: Ort (Spiel-Koordinaten, z oben), Blickrichtung, Größe; `side` 0 = Zuschauer, 1 = Heimkurve, 2 = Gäste;
  *  `t` = Lage entlang des Blocks (0–1), `rf` = Reihe im Block von unten (0–1) – für Choreos (stadium3d/fans.ts). */
-export interface Fig { x: number; y: number; z: number; rot: number; stand: boolean; col: string; skin: string; hgt: number; side: 0 | 1 | 2; block: BlockId; t: number; rf: number; nx: number; ny: number }
+export interface Fig { x: number; y: number; z: number; rot: number; stand: boolean; col: string; skin: string; hgt: number; side: 0 | 1 | 2; block: BlockId; t: number; rf: number; nx: number; ny: number; vip?: boolean }
 
 /** Gebaute Zuschauer; `hide(ids, on)` blendet Figuren aus (für die Modelle nahe der Kamera, crowdModels.ts). */
 export interface CrowdBuilt { group: Group; count: number; triangles: number; figs: Fig[]; hide: (ids: number[], on: boolean) => void }
@@ -47,6 +47,8 @@ export function buildCrowd(dim: Dim, blocks: StadiumBlock[], profiles: Record<st
     let rowBase = 0;
     prof.tiers.forEach((t, ti) => {
       const stand = t.seat === 'steh';
+      // VIP-Plätze: Business-/Komfortsitze, im VIP-Bereich eines Blocks die mittleren Reihen des untersten Rangs (Kleidung der Zuschauermodelle)
+      const vipTier = t.seat === 'business' || t.seat === 'komfort';
       const pitch = stand ? 0.45 : 0.5;
       for (let r = 0; r < t.rows; r++) {
         const d = t.d0 + r * TREAD + 0.44, z = t.z0 + r * t.rise + (stand ? 0 : 0.42);
@@ -62,7 +64,7 @@ export function buildCrowd(dim: Dim, blocks: StadiumBlock[], profiles: Record<st
             const u = hash(k, bi, r * 3 + ti);
             const col = away ? (u < 0.8 ? c.away ?? '#2f6fb5' : EVERYDAY[Math.floor(u * 50) % EVERYDAY.length])
               : u < (fan ? 0.62 : 0.3) ? c.home : u < (fan ? 0.85 : 0.42) ? alt : EVERYDAY[Math.floor(u * 97) % EVERYDAY.length];
-            figs.push({ x: p[0], y: p[1], z: p[2], rot: Math.atan2(-f.nx, -f.ny), stand, col, skin: SKIN[Math.floor(hash(r, k, bi) * SKIN.length)], hgt: stand ? 1.35 : 0.62, side: away ? 2 : fan ? 1 : 0, block: b.id, t: tt, rf: (rowBase + r + 0.5) / rowsAll, nx: f.nx, ny: f.ny });
+            figs.push({ x: p[0], y: p[1], z: p[2], rot: Math.atan2(-f.nx, -f.ny), stand, col, skin: SKIN[Math.floor(hash(r, k, bi) * SKIN.length)], hgt: stand ? 1.35 : 0.62, side: away ? 2 : fan ? 1 : 0, block: b.id, t: tt, rf: (rowBase + r + 0.5) / rowsAll, nx: f.nx, ny: f.ny, vip: vipTier || (b.vip && ti === 0 && r > t.rows * 0.3 && r < t.rows * 0.8 && Math.abs(tt - 0.5) < 0.25) || undefined });
           }
         }
       }

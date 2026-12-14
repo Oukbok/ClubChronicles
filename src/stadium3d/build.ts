@@ -230,7 +230,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     }
     if (high && crowdModelsReady()) {
       const f = fans;
-      lod = crowdLod(cr.figs, (ids, on) => { cr.hide(ids, on); f?.hideFigs(ids.map((i) => cr.figs[i]), on); }, u) ?? undefined;
+      lod = crowdLod(cr.figs, (ids, on) => { cr.hide(ids, on); f?.hideFigs(ids.map((i) => cr.figs[i]), on); }, u, input.fans ? { jerseys: input.fans.display.jerseys, masked: input.fans.display.masked } : undefined) ?? undefined;
       if (lod) { const g = new Group(); g.userData.crowd = true; lod.meshes.forEach((m) => g.add(m)); group.add(g); }
     }
   }

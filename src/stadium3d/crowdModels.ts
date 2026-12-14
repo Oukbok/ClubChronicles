@@ -14,27 +14,39 @@ import type { Group, Texture } from 'three';
 import type { Fig } from './crowd';
 import { FanUniforms, fanMaterial } from './fanShader';
 
-/** Die 20 Figuren: Datei `crowdNN.glb` in images/stadium3d/models/, sitzend ja/nein, Größe in Metern (Boden bis Kopf bzw. Hände). */
-export const CROWD_MODELS: { name: string; seat: boolean; h: number }[] = [
-  ...Array.from({ length: 15 }, (_, i) => ({ name: `crowd${String(i + 1).padStart(2, '0')}`, seat: false, h: 0 })),
-  ...Array.from({ length: 5 }, (_, i) => ({ name: `crowd${String(i + 16).padStart(2, '0')}`, seat: true, h: 0 })),
+/** Art der Figur: normale Zuschauer, Kinder, Trikotträger, vermummte Ultras, VIP in Casual Schick (Wunsch Pascal 14.12.2026). */
+export type CrowdKind = 'normal' | 'kid' | 'jersey' | 'ultra' | 'vip';
+const def = (n: number, seat: boolean, kind: CrowdKind) => ({ name: `crowd${String(n).padStart(2, '0')}`, seat, kind });
+/** Die Figuren: Datei `crowdNN.glb` in images/stadium3d/models/, sitzend ja/nein, Art. 01–20 erste Runde, 21–55 zweite Runde (aus Vorlagebildern). */
+export const CROWD_MODELS: { name: string; seat: boolean; kind: CrowdKind }[] = [
+  ...Array.from({ length: 15 }, (_, i) => def(i + 1, false, i + 1 === 9 ? 'kid' : 'normal')),
+  ...Array.from({ length: 5 }, (_, i) => def(i + 16, true, i + 16 === 19 ? 'kid' : 'normal')),
+  // zweite Runde: VIP sitzend (Mantel), VIP stehend (Dame im Mantel), VIP sitzend (Sakko), Ultras stehend, Trikot sitzend, Trikot stehend
+  ...Array.from({ length: 4 }, (_, i) => def(21 + i, true, 'vip')),
+  ...Array.from({ length: 4 }, (_, i) => def(25 + i, false, 'vip')),
+  ...Array.from({ length: 4 }, (_, i) => def(29 + i, true, 'vip')),
+  ...Array.from({ length: 8 }, (_, i) => def(33 + i, false, 'ultra')),
+  ...Array.from({ length: 3 }, (_, i) => def(41 + i, true, 'jersey')),
+  ...Array.from({ length: 12 }, (_, i) => def(44 + i, false, 'jersey')),
 ];
+/** Anteile je Platz: Fanblock (Trikots/Vermummte aus der Fanszene, kaum Kinder), VIP-Plätze (Schick), übrige Plätze. */
+export interface CrowdMix { jerseys: number; masked: number }
 /** So viele Figuren nahe der Kamera bekommen ein Modell. */
 export const NEAR_MAX = 3000;
 
-interface Loaded { geo: BufferGeometry; map: Texture | null; seat: boolean }
+interface Loaded { geo: BufferGeometry; map: Texture | null; seat: boolean; kind: CrowdKind }
 const loaded = new Map<string, Loaded>();
 /** Eine geladene GLB-Szene als Figur übernehmen (props.ts lädt; ein Netz mit Farbtextur, Boden 0, Blick +z). */
 export function registerCrowdModel(name: string, scene: Group) {
-  const def = CROWD_MODELS.find((m) => m.name === name);
-  if (!def) return;
+  const d = CROWD_MODELS.find((m) => m.name === name);
+  if (!d) return;
   scene.updateMatrixWorld(true);
   let mesh: Mesh | null = null;
   scene.traverse((o) => { if (!mesh && (o as Mesh).isMesh) mesh = o as Mesh; });
   if (!mesh) return;
   const m = mesh as Mesh;
   const geo = m.geometry.clone().applyMatrix4(m.matrixWorld);
-  loaded.set(name, { geo, map: (m.material as MeshStandardMaterial).map ?? null, seat: def.seat });
+  loaded.set(name, { geo, map: (m.material as MeshStandardMaterial).map ?? null, seat: d.seat, kind: d.kind });
 }
 export const crowdModelsReady = () => loaded.size >= 2;
 
@@ -90,13 +102,24 @@ export interface CrowdLod {
  * Nahe Figuren als Modelle. `hide(i, on)` blendet die schlichte Figur `i` aus crowd.ts aus oder wieder ein.
  * Figuren werden fest einem Modell zugeordnet (Zufall je Platz), stehend/sitzend passend zur Tribüne.
  */
-export function crowdLod(figs: Fig[], hide: (ids: number[], on: boolean) => void, u?: FanUniforms): CrowdLod | null {
+export function crowdLod(figs: Fig[], hide: (ids: number[], on: boolean) => void, u?: FanUniforms, mix: CrowdMix = { jerseys: 0.3, masked: 0 }): CrowdLod | null {
   if (!crowdModelsReady() || !figs.length) return null;
-  const stand = [...loaded.entries()].filter(([, l]) => !l.seat), seat = [...loaded.entries()].filter(([, l]) => l.seat);
-  const pool = (f: Fig) => (f.stand || !seat.length ? stand : seat).length ? (f.stand || !seat.length ? stand : seat) : [...loaded.entries()];
   const h = (x: number, y: number) => { const v = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return v - Math.floor(v); };
-  // Zuordnung Figur → Modell
-  const names = [...loaded.keys()];
+  const entries = [...loaded.entries()], names = [...loaded.keys()];
+  const of = (seat: boolean, kind: CrowdKind) => entries.filter(([, l]) => l.seat === seat && l.kind === kind);
+  /** Art nach Platz: VIP-Plätze schick, Fanblock nach Fanszene, sonst gemischt; fehlt ein Modell, die nächste passende Art. */
+  const kindOf = (f: Fig, r: number): CrowdKind => {
+    if (f.vip) return r < 0.6 ? 'vip' : 'normal';
+    if (f.side > 0) return r < mix.masked ? 'ultra' : r < mix.masked + mix.jerseys ? 'jersey' : r < mix.masked + mix.jerseys + 0.02 ? 'kid' : 'normal';
+    const j = mix.jerseys * 0.35;
+    return r < j ? 'jersey' : r < j + 0.06 ? 'kid' : r < j + 0.1 ? 'vip' : 'normal';
+  };
+  const pool = (f: Fig) => {
+    const k = kindOf(f, h(f.y * 1.7, f.x * 0.3)), seat = !f.stand;
+    for (const c of [k, k === 'ultra' ? 'jersey' : 'normal', 'normal'] as CrowdKind[]) { const p = of(seat, c); if (p.length) return p; }
+    const any = entries.filter(([, l]) => l.seat === seat);
+    return any.length ? any : entries;
+  };
   const which = figs.map((f) => { const p = pool(f); return names.indexOf(p[Math.floor(h(f.x, f.y) * p.length) % p.length][0]); });
   const meshes = names.map((n) => {
     const l = loaded.get(n)!;
