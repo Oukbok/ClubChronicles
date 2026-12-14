@@ -407,27 +407,3 @@ export function tacticMods(t: Tactics | undefined, mentality: Mentality, shout: 
   m.att *= talk; m.def *= talk; m.ctrl *= talk;
   return m;
 }
-
-// -----------------------------------------------------------------------------
-// Einzelwerte für Abschluss & Torwart
-// -----------------------------------------------------------------------------
-
-export function finishing(m: MPlayer, kind: 'foot' | 'header' | 'long' | 'penalty' | 'freekick'): number {
-  const a = m.p.attributes;
-  const phys = m.cond * (0.85 + 0.15 * m.energy / 100);
-  let v: number;
-  switch (kind) {
-    case 'header': v = a.heading * 0.6 + a.jumping * 0.25 + a.strength * 0.15; break;
-    case 'long': v = a.longShots * 0.6 + a.shotPower * 0.3 + a.technique * 0.1; break;
-    case 'penalty': v = (a.penalties ?? 55) * 0.7 + a.composure * 0.3; break;
-    case 'freekick': v = (a.freeKicks ?? 50) * 0.75 + a.shotPower * 0.15 + a.technique * 0.1; break;
-    default: v = a.shooting * 0.45 + a.composure * 0.25 + a.technique * 0.15 + a.firstTouch * 0.15;
-  }
-  return v * phys;
-}
-
-export function keeperSkill(m: MPlayer | undefined): number {
-  if (!m) return 25;
-  if (m.group !== 'GK') return 25 + m.p.attributes.agility * 0.15;
-  return rating(m);
-}

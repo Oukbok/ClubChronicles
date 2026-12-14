@@ -32,6 +32,20 @@ const GOAL_SCALE = 0.86;
  * über seinem xG (6,7 Tore aus 4,5 xG bei Stärkeunterschied 30). Echte Spitzenschützen liegen ≈ 10–20 % darüber.
  */
 const FIN_EXP = 0.7, GK_EXP = 0.6;
+/**
+ * Schütze und Torwart um ihre typischen Werte zentriert (Plan „Spieler entscheiden nach ihren Werten“, P1, 12/2026):
+ * Abschluss/Reflexe wirkten 60 → 85 kaum (Verwertung +0,6 Punkte). Um den typischen Schützen (≈ 70, tests/shotref.ts)
+ * bzw. Torwart (≈ 80) schlagen sie jetzt stärker durch ({@link FIN_IND}/{@link GK_IND}); am typischen Wert ist der Faktor
+ * gleich wie vorher, die Torzahl bleibt. Den größeren Abstand zwischen starken und schwachen Teams gleicht
+ * `attack.ts` `LAMBDA` (abstrakte Mannschaftsstärke) aus – Gewicht wandert von der Stärke-Zahl zu den echten Werten.
+ */
+const FIN_REF = 70, GK_REF = 80, FIN_IND = 0.9, GK_IND = 0.85;
+const FIN_BASE = Math.pow(FIN_REF / 62, FIN_EXP) * Math.pow(62 / GK_REF, GK_EXP);
+/** Faktor Schütze gegen Torwart auf die Torwahrscheinlichkeit. */
+export const finGkF = (fin: number, gk: number): number =>
+  FIN_BASE * Math.pow(Math.max(1, fin) / FIN_REF, FIN_IND) * Math.pow(GK_REF / Math.max(20, gk), GK_IND);
+/** Messhaken für Benchmarks (tests/shotref.ts): Schütze/Torwart-Werte je Schuss; im Spiel leer. */
+export const shotTap: { f?: (fin: number, gk: number, kind: ChanceKind) => void } = {};
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
@@ -90,7 +104,8 @@ export function shot(sim: MatchSim, T: TeamState, O: TeamState, s: ShotSpec): vo
   // Schusskraft (Wunsch Pascal 12/2026): ein harter Schuss ist bei jedem Abschluss mit dem Fuß schwerer
   // zu halten – um den üblichen Schützen zentriert (85 ≈ +4 %, 55 ≈ −6 %), Kopfball/Elfmeter ohne.
   const powF = KIND[type] === 'header' || KIND[type] === 'penalty' ? 1 : clamp(1 + (shooter.p.attributes.shotPower - REF.power) / 300, 0.85, 1.12);
-  const pGoal = clamp(xg * Math.pow(fin / 62, FIN_EXP) * Math.pow(62 / Math.max(20, gk), GK_EXP) * sim.era.goalFactor * GOAL_SCALE * wetBoost * fkF * powF * (type === 'long' ? gkLongF(keeper) : 1), 0.006, 0.92);
+  shotTap.f?.(fin, gk, type);
+  const pGoal = clamp(xg * finGkF(fin, gk) * sim.era.goalFactor * GOAL_SCALE * wetBoost * fkF * powF * (type === 'long' ? gkLongF(keeper) : 1), 0.006, 0.92);
   const big = xg >= 0.3;
   // Verhinderte Tore (Note des Torwarts, rating.ts): Torwahrscheinlichkeit dieses Schusses gegen den Torwart der
   // anderen Seite minus der gegen diesen – was er mehr (oder weniger) hält als sein Gegenüber, auch wenn der Schuss
@@ -98,7 +113,7 @@ export function shot(sim: MatchSim, T: TeamState, O: TeamState, s: ShotSpec): vo
   if (keeper && keeper.group === 'GK') {
     const ko = keeperOf(T);
     const ref = ko && ko.group === 'GK' ? keeperValue(ko, SIT[type], press) : gk;
-    const pRef = clamp(xg * Math.pow(fin / 62, FIN_EXP) * Math.pow(62 / Math.max(20, ref), GK_EXP) * sim.era.goalFactor * GOAL_SCALE * wetBoost * fkF * powF * (type === 'long' ? gkLongF(keeper) : 1), 0.006, 0.92);
+    const pRef = clamp(xg * finGkF(fin, ref) * sim.era.goalFactor * GOAL_SCALE * wetBoost * fkF * powF * (type === 'long' ? gkLongF(keeper) : 1), 0.006, 0.92);
     keeper.gkPrev = (keeper.gkPrev ?? 0) + pRef - pGoal;
   }
 
