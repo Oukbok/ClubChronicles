@@ -347,7 +347,16 @@ export function investorHomeMoney(g: Game, year: number, date: string): void {
 export function activeInvestors(g: Game, year: number): { id: string; label: string; clubs: string[]; clubIds: string[]; since: number; mult: number }[] {
   const st = investState(g);
   if (!st) return [];
-  const out = ALL_INVESTORS.flatMap((d) => { const p = st.a[d.id]; return p && activeAt(p, year) ? [{ id: d.id, label: d.label, clubs: p.c.map((id) => nameOf(g, id)), clubIds: p.c, since: p.y, mult: d.mult }] : []; });
+  // Sitzt der Investor nicht an seinem echten Verein (Realismus Standard/Frei), passt die Beschreibung
+  // des Originals nicht („Hauptstadtverein in Paris“ bei einem Verein aus Newcastle) – dann allgemein.
+  const moved = (d: InvestorDef, p: InvestorPlace) => { const hist = d.clubs.map((rid) => gameIdOf(g, rid)); return !p.c.some((id) => hist.includes(id)); };
+  const who = (m: number) => m >= 1.8 ? 'Ein Staatsfonds übernimmt' : m >= 1.25 ? 'Ein Milliardär übernimmt' : m < 1 ? 'Ein Finanzinvestor übernimmt' : 'Ein Investor übernimmt';
+  const out = ALL_INVESTORS.flatMap((d) => {
+    const p = st.a[d.id];
+    if (!p || !activeAt(p, year)) return [];
+    const names = p.c.map((id) => nameOf(g, id));
+    return [{ id: d.id, label: moved(d, p) ? `${who(d.mult)} ${names.join(', ')}` : d.label, clubs: names, clubIds: p.c, since: p.y, mult: d.mult }];
+  });
   for (const n of st.gn ?? []) {
     if (!activeAt(n, year)) continue;
     out.push({ id: `g${n.y}-${n.c}`, label: `${GEN_KINDS[n.k]?.label ?? 'Ein Investor übernimmt'} ${nameOf(g, n.c)}`, clubs: [nameOf(g, n.c)], clubIds: [n.c], since: n.y, mult: n.m / 100 });

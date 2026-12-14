@@ -102,6 +102,11 @@ export const INFO_TEXTS = {
     text: 'Alle Ligen der Welt nach Ansehen (0–100; die beste Liga einer Zeit steht bei rund 90 – bis 100 kommt nur, wer mehrere Jahre hintereinander fast alle Europapokale gewinnt): Europa, die großen Ligen in Übersee (Brasilien, Argentinien, Mexiko, USA, Japan, China, Saudi-Arabien), dein Heimatland und darunter die 2. bis 4. Ligen, die das Spiel führt. Eine untere Liga erbt einen Anteil am Ansehen der Liga darüber: mehr in reichen Ländern, weniger bei Halbprofis und Amateuren – so steht die deutsche 2. Liga weit vor vielen ersten Ligen. „Vorjahr“ und „5 Jahre“ zeigen, wie sich das Ansehen verändert hat. Die Kaufkraft sagt, wie viel Ablöse und Gehalt die Vereine im Weltvergleich zahlen können – sie entscheidet mit, wohin die Stars wechseln. Übersee-Ligen werden erst mit ihrer Zeit wichtig: die nordamerikanische Liga 1975–1984 und wieder ab 1996, Japan ab 1993, China mit dem Geldschub ab 2015, Saudi-Arabien ab 2023.',
     wiki: 'world-investors',
   },
+  ligaansehenLand: {
+    title: 'Die gewählte Liga',
+    text: 'Klick links auf eine Liga, um sie hier zu sehen. Der erste Reiter zeigt Ansehen, Veränderung, Platz in der Fünfjahreswertung und Kaufkraft, den Verlauf seit 1975 neben deinem Land und darunter, was das Ansehen bewegt: je Ursache die Punkte der letzten fünf Saisons, also wann sie dazukamen oder verloren gingen. „Vergleich“ stellt die Liga deinem Land gegenüber, „Geld im Weltfußball“ zeigt die großen Investoren.',
+    wiki: 'league-reputation',
+  },
   investorenWelt: {
     title: 'Investoren im Weltfußball',
     text: 'Viele Vereine haben einen Eigentümer von außen – heute vor allem in England (drei von vier Vereinen), dann Italien und Frankreich; in Deutschland wegen 50+1 nur wenige. Je nach Art bringt er kaum (fremdfinanzierter Kauf), etwas (Finanzinvestor, Mehrvereins-Gruppe), viel (Mäzen, Unternehmer) oder sehr viel frisches Geld (Staatsfonds) – damit zahlt der Verein höhere Gehälter und Ablösen, und Stars wechseln eher dorthin. Historisch: jede Übernahme wie in echt; Standard: überwiegend wie in echt; Frei: Investoren suchen sich den gerade attraktivsten Verein der Welt – auch in deiner Liga, nie deinen Verein. Ab 2026 kommen jedes Jahr neue Übernahmen dazu.',

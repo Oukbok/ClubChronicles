@@ -19,7 +19,7 @@
   .camp-table tr.camp-row-sel, .dlist-row.win-sel, .pv-shop tr.pv-cur, .sp3-trow.on,
   .sp3-otable tr.sp3-orow2.on, .cp-hist-row.on, .alb-srow.active, .chm-row.current,
   .fx-rivals .fx-riv-row.on, .ix-pick-t tbody tr.on, .rgm-p.on, .dmsg.sel, .srch-row.on,
-  .tr3-wrow.sel, .sf-table tbody tr.sel, .tro-row.sel, .aw-years tbody tr.sel
+  .tr3-wrow.sel, .sf-table tbody tr.sel, .tro-row.sel, .aw-years tbody tr.sel, .lrp-row.sel
 ):not(.tm-pl *, .ms-root *) {
   background: var(--pick-hl-bg) !important;
   box-shadow: none !important;
@@ -61,7 +61,7 @@
   .camp-table tr.camp-row-sel, .dlist-row.win-sel, .pv-shop tr.pv-cur, .sp3-trow.on,
   .sp3-otable tr.sp3-orow2.on, .cp-hist-row.on, .alb-srow.active, .chm-row.current,
   .fx-rivals .fx-riv-row.on, .ix-pick-t tbody tr.on, .rgm-p.on, .dmsg.sel, .srch-row.on,
-  .tr3-wrow.sel, .sf-table tbody tr.sel, .tro-row.sel, .aw-years tbody tr.sel
+  .tr3-wrow.sel, .sf-table tbody tr.sel, .tro-row.sel, .aw-years tbody tr.sel, .lrp-row.sel
 ):not(.tm-pl *, .ms-root *) .lu-cap {
   color: var(--primary-ink);
 }

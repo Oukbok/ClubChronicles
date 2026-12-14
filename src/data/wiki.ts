@@ -2429,6 +2429,9 @@ Die Tabelle **Ligaansehen** zeigt auch die **2. bis 4. Ligen**, die das Spiel f�
 
 So steht die deutsche 2. Liga heute um Platz 15 der Welt, die englische 2. Liga in den Top 10 – wie in den Ranglisten der Datenanbieter, die Ligen nach der Stärke ihrer Vereine ordnen. Das Ansehen der unteren Ligen ist eine Anzeige und wirkt noch auf nichts im Spiel. Über **Nur 1. Ligen** blendest du sie aus.
 
+### Die gewählte Liga
+Klick links auf eine Liga: Die Box rechts zeigt Ansehen, Veränderung, Platz in der Fünfjahreswertung und Kaufkraft, den Verlauf seit 1975 neben deinem Land und die **Topvereine** mit ihrem besten Spieler. Darunter steht **Was das Ansehen bewegt**: je Ursache die Punkte der letzten fünf Saisons, also **wann** sie dazukamen oder verloren gingen – Europapokal, Titelserie, Geschichte, Größe des Landes sowie Wirtschaft und Generationen. Einzeln festgehalten werden die Ursachen mit der Option **Entwicklung der Ligen**; ohne sie folgt das Ansehen der Geschichte. Bei unteren Ligen zeigt die Box, wie viel vom Ansehen der 1. Liga kam und wie viel von Kaufkraft und Status. **Vergleich** stellt die Liga deinem Land gegenüber, **Geld im Weltfußball** zeigt die großen Investoren.
+
 ### Grundlage
 Die historische Kurve ist aus der Fünfjahreswertung je Jahrzehnt abgeleitet (z. B. 1975–79 Westdeutschland vor England und Belgien, 1991–95 Italien klar vorn, 1996–2000 Spanien vor Italien, 2004–08 England knapp vor Spanien, 2020–24 England vor Italien und Spanien) – grob übersetzt, keine Messwerte.`,
   },
