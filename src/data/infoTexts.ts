@@ -634,7 +634,7 @@ export const INFO_TEXTS = {
   },
   mgrUses: {
     title: 'Punkte einsetzen',
-    text: 'Punkte, die du nicht in eine Fähigkeit steckst, setzt du hier für einen einmaligen kleinen Vorteil ein: Moral der Mannschaft, Vertrauen des Vorstands, Stimmung der Fans oder eine Einnahme. Ziehe eine Münze aus dem Konto auf eine Aktion. Je stärker die Münze, desto größer die Wirkung. Jede Aktion geht einmal je Saison.',
+    text: 'Punkte, die du nicht in eine Fähigkeit steckst, setzt du hier für einen einmaligen kleinen Vorteil ein: Moral der Mannschaft, Vertrauen des Vorstands, Stimmung der Fans oder eine Einnahme. Ziehe zwei Münzen aus dem Konto in die Felder einer Aktion. Je stärker die Münzen, desto größer die Wirkung. Jede Aktion geht einmal je Saison.',
     wiki: 'manager-skills',
   },
   mgrMilestones: {
