@@ -19,6 +19,9 @@
 .lrp-rep b { width: 26px; text-align: right; font-weight: 700; }
 .lrp-bar { flex: 1; height: 8px; border-radius: var(--r-s); background: var(--border-soft); overflow: hidden; }
 .lrp-bar i { display: block; height: 100%; border-radius: var(--r-s); background: var(--navy-mark); }
+/* markierte Zeile (Lila voll): Balken hell wie die Schrift, Spur dezent */
+:is(.lrp-row.mine, .lrp-row.sel) .lrp-bar { background: var(--bar-track); }
+:is(.lrp-row.mine, .lrp-row.sel) .lrp-bar i { background: var(--pick-on-ink-2); }
 .lrp-d { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-3); }
 .lrp-d.up { color: var(--pos); }
 .lrp-d.down { color: var(--neg); }
@@ -38,3 +41,56 @@
 /* Ebenen-Umschalter im Box-Kopf (Wunsch Pascal 14.12.2026: auch 2.–4. Ligen), feste Breite der Zahl */
 .lrp-right { display: inline-flex; align-items: center; gap: 14px; }
 .lrp-count { display: inline-block; min-width: 74px; text-align: right; }
+
+/* Rechte Box „Reiter in der Box“ (Wahl Pascal 14.12.2026, Mockup 02): feste Größe, Reiter-Inhalt scrollt intern */
+.lrp-row[role=button] { cursor: pointer; }
+.lrs-box .dbox-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.lrs-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.lrs-hint { font-size: var(--fs-s); color: var(--text-3); white-space: nowrap; }
+.lrs-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.lrs-band { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; padding: 4px 2px 12px; border-bottom: 1px solid var(--border-soft); }
+.lrs-kv { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.lrs-kv > span { font: 600 var(--fs-s) var(--font-ui); color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; }
+.lrs-kv > b { font: 600 28px/1 var(--font-display); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lrs-kv > small { font-size: var(--fs-s); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.2em; }
+.lrs-sec { flex: none; display: flex; justify-content: space-between; align-items: baseline; margin: 12px 0 6px; }
+.lrs-sec > span { font: 600 var(--fs-s) var(--font-ui); color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; }
+.lrs-sec > small { font-size: var(--fs-s); color: var(--text-3); }
+.lrs-chart { flex: none; }
+.lrs-chart svg { display: block; width: 100%; height: auto; }
+.lrs-chart text { font: 13px var(--font-ui); fill: var(--text-3); }
+.lrs-grid { stroke: var(--border-soft); }
+.lrs-line { fill: none; stroke: var(--navy-mark); stroke-width: 3; stroke-linejoin: round; }
+.lrs-home { fill: none; stroke: var(--text-3); stroke-width: 2.2; stroke-dasharray: 6 5; }
+.lrs-dot { fill: var(--navy-mark); }
+.lrs-legend { display: flex; gap: 16px; font-size: var(--fs-s); color: var(--text-2); margin-top: 2px; }
+.lrs-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.lrs-legend i { display: inline-block; width: 18px; height: 0; }
+.lrs-lg-line { border-top: 3px solid var(--navy-mark); }
+.lrs-lg-home { border-top: 2px dashed var(--text-3); }
+.lrs-drv { flex: none; }
+.lrs-drv-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(5, 46px) 52px; align-items: center; column-gap: 4px; min-height: 42px; border-bottom: 1px solid var(--border-soft); font-variant-numeric: tabular-nums; }
+.lrs-drv-head { min-height: 24px; font: 600 12.5px var(--font-ui); color: var(--text-3); border-bottom-color: var(--border); }
+.lrs-drv-head > span { text-align: right; }
+.lrs-drv-name { display: flex; flex-direction: column; min-width: 0; padding: 4px 0; }
+.lrs-drv-name b { font-weight: 600; color: var(--text); }
+.lrs-drv-name small { font-size: var(--fs-s); color: var(--text-3); line-height: 1.25; }
+.lrs-drv-v { text-align: right; color: var(--text-4); }
+.lrs-drv-v.up, .lrs-drv-sum.up { color: var(--pos); }
+.lrs-drv-v.down, .lrs-drv-sum.down { color: var(--neg); }
+.lrs-drv-sum { text-align: right; font-weight: 700; color: var(--text-3); }
+.lrs-clubs { flex: none; }
+.lrs-club { display: grid; grid-template-columns: 18px 28px minmax(0, 1fr) minmax(0, 170px) 36px; align-items: center; gap: 10px; height: 40px; border-bottom: 1px solid var(--border-soft); }
+.lrs-club-n { color: var(--text-3); text-align: right; }
+.lrs-club-name { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.lrs-club-name b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lrs-club-name small { font-size: var(--fs-s); color: var(--text-3); }
+.lrs-club-star { font-size: var(--fs-s); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lrs-club-star b { color: var(--text); }
+.lrs-club-s { text-align: right; font-variant-numeric: tabular-nums; }
+.lrs-cmp { flex: none; }
+.lrs-cmp-row { display: grid; grid-template-columns: minmax(0, 1fr) 150px 150px; align-items: center; gap: 10px; height: 38px; border-bottom: 1px solid var(--border-soft); }
+.lrs-cmp-row > b { text-align: right; font-variant-numeric: tabular-nums; }
+.lrs-cmp-row > span:first-child { color: var(--text-2); }
+.lrs-cmp-head { height: 30px; font: 600 12.5px var(--font-ui); color: var(--text-3); border-bottom-color: var(--border); }
+.lrs-cmp-head > span { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

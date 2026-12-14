@@ -3,15 +3,14 @@
 // der Welt (Europa + Übersee + Heimatland) mit Veränderung zur Vorsaison und über fünf Saisons,
 // Kaufkraft als Stufe; daneben die aktiven Investoren. Daten game/leagueRepTable.ts.
 // =============================================================================
-import { LinkedText } from '../../ui/LinkedText';
-import { ClubLink } from '../../components/club/ClubLink';
-import { Fragment, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Seg from '../../ui/Seg';
 import { STATUS_LABEL } from '../../data/tierStatus';
 import { CountryFlag, CountryName } from '../../components/competition/CountryFlag';
-import { leagueRepRows, investorRows, MONEY_LABEL, type LeagueRepRow } from '../../game/leagueRepTable';
+import { leagueRepRows, MONEY_LABEL, type LeagueRepRow } from '../../game/leagueRepTable';
 import type { Game } from '../../game/state';
 import { DashBox, DashPage, Empty } from '../../ui/DashPage';
+import { LeagueRepSide } from './LeagueRepSide';
 import { LevelBoxes } from '../../ui/StepBoxes';
 
 function Delta({ v, title }: { v: number | null; title: string }) {
@@ -21,9 +20,10 @@ function Delta({ v, title }: { v: number | null; title: string }) {
   return <span className={`lrp-d ${cls}`} title={title}>{txt}</span>;
 }
 
-function Row({ r, i }: { r: LeagueRepRow; i: number }) {
+function Row({ r, i, sel, onPick }: { r: LeagueRepRow; i: number; sel: boolean; onPick: (k: string) => void }) {
   return (
-    <div className={`lrp-row${r.own ? ' mine' : ''}${r.tier > 1 ? ' lower' : ''}`} data-key={r.key}>
+    <div className={`lrp-row${r.own ? ' mine' : ''}${sel ? ' sel' : ''}${r.tier > 1 ? ' lower' : ''}`} data-key={r.key} role="button" tabIndex={0}
+      onClick={() => onPick(r.key)} onKeyDown={(e) => { if (e.key === 'Enter') onPick(r.key); }}>
       <span className="lrp-pos">{i + 1}</span>
       <span className="lrp-league">
         <CountryFlag country={r.country} height={14} />
@@ -43,15 +43,14 @@ function Row({ r, i }: { r: LeagueRepRow; i: number }) {
   );
 }
 
-/** Größe des Geldschubs in Worten (Kaufkraft-Faktor des Investors). */
-const sizeText = (m: number) => (m >= 1.8 ? 'sehr viel frisches Geld' : m >= 1.3 ? 'viel frisches Geld' : m > 1.02 ? 'etwas frisches Geld' : 'kaum frisches Geld (fremdfinanziert)');
 
 export function LeagueRepPage({ g }: { g: Game }) {
   const today = g.calendar.currentDate;
   const all = useMemo(() => leagueRepRows(g), [g, g.season, today]); // eslint-disable-line react-hooks/exhaustive-deps
   const [scope, setScope] = useState<'all' | 'top'>('all');
   const rows = scope === 'top' ? all.filter((r) => r.tier === 1) : all;
-  const inv = useMemo(() => investorRows(g), [g, g.season]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [pick, setPick] = useState<string | null>(null);
+  const picked = rows.find((r) => r.key === pick) ?? rows.find((r) => r.own && (scope === 'all' || r.tier === 1)) ?? rows.find((r) => r.home && r.tier === 1);
   return (
     <DashPage>
       <DashBox title="Ansehen der Ligen" info="ligaansehen" span={2} rows={2} flush className="lrp-box" right={<span className="lrp-right"><Seg<'all' | 'top'> size="s" value={scope} onChange={setScope} aria-label="Ebenen"
@@ -65,21 +64,10 @@ export function LeagueRepPage({ g }: { g: Game }) {
             <span className="lrp-d" title="Trend: Veränderung über fünf Saisons">5 Jahre</span>
             <span className="lrp-money">Kaufkraft</span>
           </div>
-          <div className="lrp-list">{rows.map((r, i) => <Row key={r.key} r={r} i={i} />)}</div>
+          <div className="lrp-list">{rows.map((r, i) => <Row key={r.key} r={r} i={i} sel={r.key === picked?.key && !r.own} onPick={setPick} />)}</div>
         </div> : <Empty icon="stats">Keine Ligen in diesem Spielstand.</Empty>}
       </DashBox>
-      <DashBox title="Geld im Weltfußball" info="investorenWelt" rows={2} className="lrp-inv" right={inv.length ? `${inv.length} Eigentümer` : undefined}>
-        {inv.length ? <ul className="lrp-invlist">
-          {inv.map((x) => (
-            <li key={x.id}>
-              <b>{x.clubIds.map((id, k) => <Fragment key={id}>{k ? ', ' : ''}<ClubLink id={id}>{x.clubs[k]}</ClubLink></Fragment>)}</b>
-              <span>{x.clubIds.length === 1 && x.label.endsWith(x.clubs[0]) ? <>{x.label.slice(0, -x.clubs[0].length)}<ClubLink id={x.clubIds[0]}>{x.clubs[0]}</ClubLink></> : <span data-nolink><LinkedText g={g} text={x.label} /></span>}</span>
-              <small>seit {x.since} · {sizeText(x.mult)}</small>
-            </li>
-          ))}
-        </ul> : <Empty icon="finance">Zurzeit kein Verein mit großem Investor.</Empty>}
-        <p className="lrp-note">Investoren und reiche Ligen zahlen höhere Gehälter und Ablösen – Stars wechseln eher dorthin. Jeder Verein hat nur Platz für so viele Spitzenkräfte, wie sein Geld trägt.</p>
-      </DashBox>
+      <LeagueRepSide g={g} rows={rows} row={picked} />
     </DashPage>
   );
 }

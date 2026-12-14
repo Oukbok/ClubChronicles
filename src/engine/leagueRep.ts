@@ -141,8 +141,14 @@ export function seasonLeagueRep(w: WorldState, year: number, mode: LeagueRepMode
     if (!c.active || c.rep == null || c.ovs) continue; // Übersee-Ligen: game/overseasLeagues.ts
     const r = rng(hash(`rep|${year}|${c.name}`));
     const full = Math.min(5, c.coef.length) / 5;
-    let v = c.rep + FREE_PULL * full * ((earned[c.name] ?? c.rep) - c.rep)
-      + STRUCT_PULL * ((c.repStart ?? c.rep) - c.rep) + gauss(r) * REP_NOISE;
+    // Ursachen getrennt festhalten (Anzeige Ligaansehen › „Was das Ansehen bewegt“, Wunsch Pascal 14.12.2026).
+    const domB = earned[c.name] != null ? dominanceBonus(w, c.name) : 0;
+    const eu = FREE_PULL * full * ((earned[c.name] ?? c.rep) - domB - c.rep);
+    const dom = FREE_PULL * full * domB;
+    const base = STRUCT_PULL * ((c.repStart ?? c.rep) - c.rep);
+    const luck = gauss(r) * REP_NOISE;
+    const v0 = c.rep + eu + dom + base + luck;
+    let v = v0;
     if (mode === 'standard') {
       // Kleine Auf-/Abwertung aller Länder Richtung Kurve, höchstens ±STD_MAX_STEP.
       const fade = historicFade(year);
@@ -160,8 +166,14 @@ export function seasonLeagueRep(w: WorldState, year: number, mode: LeagueRepMode
       if (dev0 > 0) v = Math.min(v, c.rep - dev0 * MIN_SHARE * fade);
       else if (dev0 < 0) v = Math.max(v, c.rep - dev0 * MIN_SHARE * fade);
     }
+    const before = c.rep;
     c.rep = Math.round(clamp(v, 0, 100) * 10) / 10;
     (c.repHist ??= []).push(c.rep);
     while (c.repHist.length > 10) c.repHist.shift();
+    // Lenkung Richtung Geschichte = alles nach den eigenen Ursachen, dazu Rundung/Grenzen.
+    const hist = c.rep - before - (eu + dom + base + luck);
+    const r1 = (x: number) => Math.round(x * 10) / 10;
+    (c.repWhy ??= []).push([year, r1(eu), r1(dom), r1(mode === 'free' ? 0 : hist), r1(base), r1(luck + (mode === 'free' ? hist : 0))]);
+    while (c.repWhy.length > 10) c.repWhy.shift();
   }
 }

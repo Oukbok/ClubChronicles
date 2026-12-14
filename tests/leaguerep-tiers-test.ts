@@ -8,6 +8,8 @@ import { prepareLoadedGame } from '../src/game/loadMigrations';
 import type { Game } from '../src/game/state';
 import { leagueRepRows } from '../src/game/leagueRepTable';
 import { countryRepBoard } from '../src/game/countryRepBoard';
+import { leagueRepInfo2 } from '../src/game/leagueRepInfo';
+import { startLeagueRep, leagueRepHook } from '../src/game/leagueRepGame';
 
 let fails = 0;
 const ok = (c: boolean, msg: string) => { if (!c) { fails++; console.log('FEHLER: ' + msg); } else console.log('ok   ' + msg); };
@@ -34,6 +36,21 @@ for (const name of ['test-1980', 'test-2030']) {
     const gi = rows.indexOf(ger2!) + 1;
     ok(gi >= 10 && gi <= 25, `${name}: deutsche 2. Liga Platz 10–25 (Platz ${gi})`);
     ok(idx('Italien#2') >= 12 && idx('Italien#2') <= 30, `${name}: italienische 2. Liga Platz 12–30 (Platz ${idx('Italien#2')})`);
+  }
+  // Rechte Box (Wunsch Pascal 14.12.2026): Infos für jede Zeile, Ursachen je Saison mit „Entwicklung der Ligen“.
+  ok(rows.every((x) => { const i = leagueRepInfo2(g, x); return i.curve.length > 0 && i.drivers.length > 0 && i.drivers.every((d) => d.seasons.length === 5); }), `${name}: Box-Infos für alle Zeilen`);
+  if (name === 'test-1980') {
+    g.leagueRepMode = 'historic';
+    startLeagueRep(g, 1975);
+    const hook = leagueRepHook(g)!;
+    for (let y = 1976; y <= 1980; y++) hook(y);
+    const es = g.world!.countries['Spanien'];
+    ok((es.repWhy ?? []).length === 5, `${name}: Ursachen für 5 Saisons festgehalten`);
+    const sum = (es.repWhy ?? []).reduce((a, w) => a + w[1] + w[2] + w[3] + w[4] + w[5], 0);
+    ok(Math.abs(sum - (es.rep! - (es.repStart ?? es.rep!))) < 1, `${name}: Ursachen ergeben die Veränderung (${sum.toFixed(1)})`);
+    const row = leagueRepRows(g).find((x) => x.key === 'Spanien')!;
+    const drv = leagueRepInfo2(g, row).drivers;
+    ok(drv.length === 5 && drv.some((d) => d.seasons.some((s) => s.v !== 0)), `${name}: Box zeigt die Ursachen je Saison (${drv.map((d) => d.label).join(', ')})`);
   }
 }
 console.log(fails ? `${fails} Fehler` : 'OK');

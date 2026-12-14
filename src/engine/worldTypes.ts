@@ -1,6 +1,9 @@
 // Typen und Konstanten der Hintergrund-Welt (engine/world.ts).
 import { EuroCompId } from '../data/europe';
 
+/** Ursachen einer Ruf-Veränderung: [Jahr, Europapokal, Titelserie, Geschichte, Grundgröße, Zufall]. */
+export type RepWhy = [year: number, eu: number, dom: number, hist: number, base: number, luck: number];
+
 export interface WorldCountry {
   name: string;
   origin: string;
@@ -36,6 +39,11 @@ export interface WorldCountry {
   repStart?: number;
   /** Ligaruf der letzten Saisonwechsel (neueste zuletzt, höchstens 10). */
   repHist?: number[];
+  /**
+   * Ursachen der letzten Saisonwechsel (neueste zuletzt, höchstens 10; engine/leagueRep.ts): [Jahr des Saisonendes,
+   * Europapokal, Titelserie, Lenkung Geschichte, Grundgröße, Zufall] in Ruf-Punkten. Fehlt in älteren Spielständen.
+   */
+  repWhy?: RepWhy[];
   /** Überraschungsland (nur „Lebendige Geschichte“, engine/leagueRep.ts): Verschiebung der Zielkurve in Ruf-Punkten. */
   repSurprise?: number;
   /**
