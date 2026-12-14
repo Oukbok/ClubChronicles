@@ -65,6 +65,14 @@ function armsGeometry(): BufferGeometry {
   return mergeGeometries([l, r])!;
 }
 
+/** Schal über dem Kopf: schmales Band zwischen den Händen, an beiden Händen hängen die Enden herab
+ *  (vorher ein breiter Kasten, sah von Weitem aus wie eine Tafel – Pascal 14.12.2026). */
+function scarfGeometry(): BufferGeometry {
+  const band = new PlaneGeometry(0.86, 0.1); band.translate(0, 0.52, 0.04);
+  const end = (x: number) => { const g = new PlaneGeometry(0.42, 0.1); g.rotateZ(Math.PI / 2); g.translate(x, 0.31, 0.05); return g; };
+  return mergeGeometries([band, end(-0.4), end(0.4)])!;
+}
+
 function instanced(geo: BufferGeometry, mat: MeshStandardMaterial, mats: number[][], sides: number[], colors?: string[]): InstancedMesh {
   const m = new InstancedMesh(geo, mat, mats.length);
   const c = new Color();
@@ -111,10 +119,9 @@ export function buildFans(dim: Dim, blocks: StadiumBlock[], profiles: Record<str
     for (const [side, home, sec] of [[1, inp.home, alt], [2, away, awayAlt], [0, inp.home, alt]] as const) {
       const list = scarves.filter((h) => h.f.side === side);
       if (!list.length) continue;
-      const geo = new BoxGeometry(1.05, 0.17, 0.03); geo.translate(0, 0.5, 0.04);
-      const sm = instanced(geo, mat({ map: scarfTexture(d.scarfKind, home, sec) }), list.map((h) => place(h.f, 0).toArray()), list.map((h) => h.f.side));
+      const sm = instanced(scarfGeometry(), mat({ map: scarfTexture(d.scarfKind, home, sec), side: DoubleSide }), list.map((h) => place(h.f, 0).toArray()), list.map((h) => h.f.side));
       group.add(sm); reg(sm, list.map((h) => h.f));
-      counts.scarves += list.length; triangles += list.length * 12;
+      counts.scarves += list.length; triangles += list.length * 6;
     }
     const cards = holders.filter((h) => h.kind === 'card');
     if (cards.length) {
