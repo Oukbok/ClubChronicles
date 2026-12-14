@@ -261,7 +261,8 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   const actors: Actor[] = [];
   if (input.land != null) {
     const la = new Acc();
-    buildLand(la, dim, MAX_DEPTH + 64, input.land);
+    buildLand(la, dim, MAX_DEPTH + 64, input.land, input.year);
+    anchors['gate:0'] = [0, dim.fy + MAX_DEPTH + 64, 4];
     plotRects = buildSurroundings(la, dim, MAX_DEPTH + 64, input.plots, (input.venues ?? []).find((v) => v.key === 'transit')?.level ?? 0, input.crowd ? { busy: true, shirt: input.crowd.home } : {}, input.year);
     group.add(la.group(mats)); triangles += la.tris;
     actors.push(...la.actors); props.push(...la.props);

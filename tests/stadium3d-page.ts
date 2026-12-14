@@ -400,7 +400,7 @@ w.showVenues = (year: number, lv: number, key?: string, az = 0.6, el = 0.35, zoo
   viewer.resize();
   const base = SAMPLES.boxes;
   viewer.set({ blocks: base.blocks, primary: base.primary, land: 0, year, venues: VENUES.map((k) => ({ key: k, level: k === 'tickets' ? 1 : lv, max: 5 })), plots: plotViews(landMapOf('probe', 'stadtteil'), emptyLand(), '1990-07-01') });
-  const at = key ? (viewer as unknown as { model: { anchors: Record<string, [number, number, number]> } }).model.anchors[`venue:${key}`] : null;
+  const at = key ? (viewer as unknown as { model: { anchors: Record<string, [number, number, number]> } }).model.anchors[key === 'gate' ? 'gate:0' : `venue:${key}`] : null;
   // mit `key`: `az` ist der Versatz zur Blickrichtung vom Stadion auf die Front des Baus
   viewer.az = at ? Math.atan2(-at[0], -at[1]) + az : az; viewer.el = el; viewer.zoom = zoom; viewer.px = at ? at[0] : 0; viewer.pz = at ? at[1] : 0;
   viewer.setMarks({});

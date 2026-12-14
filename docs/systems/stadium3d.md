@@ -29,6 +29,7 @@ Grundstücke (Etappe 8).
   Hospitality 1 Zelt, 2 Business-Club, 3 Premium mit Dachterrasse; Vereinsheim 1–3; Megastore 1 Laden, 2–3 Kaufhaus
   mit Portal und Leinwand). Buden und Haltestelle bleiben in `venues.ts`. Bilder: `GPU=1 node tests/venue-shots.mjs
   <ordner> <jahr,jahr> <stufe> [bau,bau]` (Testseite `showVenues`).
+- `entryGate.ts` – Eingangstor in jeder Lücke des Grenzzauns (Pascal 14.12.2026, ersetzt das Modell `gate`): zwei Kassenhäuschen, je drei Drehkreuze, freie Zufahrt; 1970er Ziegel mit Stahlportal und Gittertoren, 1990er Putz mit Fachwerkträger, ab 2001 Vordach mit Schriftband und hüfthohen Sperren. Autos: `cars.ts` (`parkedCar`, Form und Lack je Epoche).
 - `equipment.ts` – Ausstattung: Banden siehe `adboards.ts`, Anzeigetafeln an ihren Orten (über der Rückwand bzw. auf dem Dach, ohne Tribüne frei auf dem
   Bauplatz), Videowürfel an Seilen unter dem Dach, Flutlicht nach Stufe des Geländemoduls `floodlight` (vier Masten in
   den Ecken; sind beide Geraden voll überdacht, stattdessen ein Lichtband an der Dachkante), Trainerbänke, Eckfahnen.
@@ -219,7 +220,7 @@ Fassade stehen auf der Höhe der höchsten Tribüne (`ringTop`; Stehränge sind 
 ## Fertige Modelle (13.12.2026, Wunsch Pascal: realistische Strukturen)
 Sieben Modelle liegen als kleine GLB-Dateien in `images/stadium3d/models/` (im Spiel `assets/stadium3d/models/`, zusammen ≈ 3,6 MB):
 `train`, `tram`, `bus` (ersetzen die gerechneten Fahrzeuge in `actors.ts`, `RIG_MODEL`), (der Flutlichtmast ist seit 14.12.2026 wieder gerechnet, siehe unten),
-`gate` (Eingang in jedem Tor des Zauns, `land.ts`), `car` (Stellflächen, `land.ts`), `dugout` (Trainerbänke, `details.ts`).
+`gate` (nicht mehr benutzt, Tor jetzt `entryGate.ts`), `car` (Stellflächen, `land.ts`), `dugout` (Trainerbänke, `details.ts`).
 - **Ablauf:** `props.ts` lädt sie einmal (`loadModels`, nur hohe Grafikstufe; `viewer.ts` baut danach neu auf). Bauteile fragen
   `available.has(name)` und melden dann ein `Prop` (`acc.props`, Ort, Drehung, Maßstab) statt ihrer gerechneten Fassung; fehlt eine
   Datei oder WebGL, bleibt alles wie bisher. `buildProps` zeichnet je Modell ein `InstancedMesh`.

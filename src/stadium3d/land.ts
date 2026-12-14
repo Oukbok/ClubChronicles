@@ -7,6 +7,7 @@
 import { Acc } from './acc';
 import { available } from './props';
 import type { Dim, Frame } from './layout';
+import { entryGate } from './entryGate';
 
 /** Höchstzahl gezeigter Grundstücke (so viele Lagen gibt es). */
 export const LAND_SLOTS = 12;
@@ -20,7 +21,7 @@ function fence(acc: Acc, f: Frame, u0: number, u1: number, v: number, h = 1.6) {
 }
 
 /** Zaun an der Grundstücksgrenze und die zugekauften Grundstücke. `o` = Abstand der Grenze vom Spielfeldrand. */
-export function buildLand(acc: Acc, dim: Dim, o: number, plots: number) {
+export function buildLand(acc: Acc, dim: Dim, o: number, plots: number, year?: number) {
   const hx = dim.fx + o, hy = dim.fy + o;
   // Frames der vier Seiten: Ursprung in der Seitenmitte auf der Grenze, Normale nach außen
   const sides: [Frame, number][] = [
@@ -29,9 +30,9 @@ export function buildLand(acc: Acc, dim: Dim, o: number, plots: number) {
   ];
   // Grenze: Zaun mit einem Tor in der Mitte jeder Seite
   for (const [f, half] of sides) {
-    fence(acc, f, -half, -6, 0); fence(acc, f, 6, half, 0);
-    // fertiges Eingangsbauwerk im Tor (props.ts), lange Seite entlang des Zauns
-    if (available.has('gate')) acc.props.push({ model: 'gate', x: f.x, y: f.y, rot: f.ny ? Math.PI / 2 : 0, scale: 0.8 });
+    fence(acc, f, -half, -9.9, 0); fence(acc, f, 9.9, half, 0);
+    // Eingangstor je Epoche (entryGate.ts): Kassenhäuschen, Drehkreuze, freie Zufahrt in der Mitte
+    entryGate(acc, f, year);
   }
   const n = Math.max(0, Math.min(LAND_SLOTS, Math.floor(plots)));
   for (let i = 0; i < n; i++) {
