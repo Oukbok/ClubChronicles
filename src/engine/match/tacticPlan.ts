@@ -47,6 +47,8 @@ export interface TacticPlan {
   foul: number;
   /** Gegenpressing: Anteil sofort zurückeroberter Bälle nach eigenem Ballverlust im Spiel nach vorn (0 = aus). */
   regain: number;
+  /** Tempo der Taktik −1 … +1 (Geduld im Ballbesitz, decide.ts). */
+  tempo: number;
 }
 
 const norm = (v: number | undefined) => ((v ?? 50) - 50) / 50;
@@ -129,5 +131,6 @@ export function tacticPlan(t: Tactics | undefined, year: number, mods?: TacticMo
     foul: (1 + 0.3 * hard + 0.15 * press) * (1 + 0.1 * eff) * (zoneOn ? 0.94 : 1),
     // Gegenpressing (ab 2008): laufstarke Elf holt den Ball öfter sofort zurück; Einsatz hilft.
     regain: t?.counterPress ? 0.06 * (1 + 0.5 * fit.engine) * (1 + 0.2 * eff) : 0,
+    tempo,
   };
 }

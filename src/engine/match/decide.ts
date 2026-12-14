@@ -109,3 +109,44 @@ export function chooseRoute(sim: MatchSim, T: TeamState, O: TeamState, decider: 
   return 'kurz';
 }
 const WBUF = new Float64Array(5);
+
+// -----------------------------------------------------------------------------
+// Ballbesitz in Phasen (P3, 12/2026)
+//   • Pressingresistenz je Spieler: wer im Aufbau den Ball hat (Ballannahme, Ruhe, Technik,
+//     Entscheidungen), gegen den Jäger des Gegners (Laufbereitschaft, Aggressivität, Antritt,
+//     Stellungsspiel) – vorher zählte nur die Spielkontrolle der ganzen Elf.
+//   • Geduld: passt der gewählte Weg schlecht, lässt der Entscheider den Ball laufen und ein
+//     Mitspieler sucht neu (einmal je Angriff). Kluge, ruhige Spieler tun das öfter, Flair und
+//     hohes Tempo seltener. Gegen Pressing kostet das Risiko.
+// -----------------------------------------------------------------------------
+
+/** Pressingresistenz am Ball (0–99-Mischung). */
+export function pressResSkill(m: MPlayer): number {
+  const a = m.p.attributes;
+  return (a.firstTouch * 0.3 + a.composure * 0.3 + a.technique * 0.2 + a.decisions * 0.2) * (m.cond ?? 1);
+}
+/** Güte des Pressingjägers (0–99-Mischung, Energie zählt). */
+export function pressHuntSkill(m: MPlayer): number {
+  const a = m.p.attributes;
+  return (a.workRate * 0.35 + a.aggression * 0.2 + a.acceleration * 0.25 + a.positioning * 0.2) * (0.6 + m.energy / 250);
+}
+/** Typische Werte (Aufbauspieler ≈ 71, Jäger ≈ 68; Jäger-Bezug so gesetzt, dass der mittlere Duellfaktor ≈ 1 ist, tests/pressref.ts). */
+export const PRESS_RES_REF = 71, PRESS_HUNT_REF = 70;
+/** Wahrscheinlichkeitsfaktor für einen Ballgewinn im Pressing: Jäger gegen Spieler am Ball. */
+export function pressDuelF(carrier: MPlayer | undefined, hunter: MPlayer | undefined): number {
+  if (!carrier || !hunter) return 1;
+  const x = (pressHuntSkill(hunter) - PRESS_HUNT_REF) * 0.6 - (pressResSkill(carrier) - PRESS_RES_REF);
+  return clamp(Math.exp(x / 18), 0.45, 2);
+}
+
+/** Wie stark die Geduld wirkt (je Logit-Punkt schlechter Passung). */
+export const HOLD_K = 1.1;
+/** Wahrscheinlichkeit, dass der Entscheider den schlecht passenden Weg abbricht und den Ball laufen lässt. */
+export function holdP(T: TeamState, decider: MPlayer, fit: number): number {
+  if (fit >= 0) return 0;
+  const a = decider.p.attributes;
+  const dec = clamp(a.decisions / DEC_REF, 0.5, 1.4) ** 2;
+  const calm = clamp(a.composure / REF.composure, 0.6, 1.3);
+  const flair = clamp(1 - (a.flair - REF.flair) / 80, 0.6, 1.3);
+  return clamp(-fit * HOLD_K * dec * calm * flair * (1 - 0.5 * clamp(T.plan.tempo, -1, 1)), 0, 0.6);
+}

@@ -22,7 +22,7 @@ import {
   paceSkill, passSkill, recoverSkill, tackleSkill, timingSkill, weighted,
 } from './skills';
 import { ROUTES, type Route } from './tacticPlan';
-import { chooseRoute } from './decide';
+import { chooseRoute, holdP, pressDuelF, pressResSkill, routeFit } from './decide';
 import { laneAdv, pressResist, type Lane } from '../defCover';
 import type { MPlayer, Side } from './types';
 import { bigI, dBias, dribF, forcesShot, foulF, gkKickF, layF, laysOff, longF, markerOf, offF, passBiasI, runF, shotQ, steilPassF, steilQ } from './instr';
@@ -178,10 +178,24 @@ function fail(sim: MatchSim, T: TeamState, O: TeamState, kind: FailKind, loser?:
 const RBASE = { kurz: 0, flanke: 0, steil: 0, dribbling: 0, weit: 0 } as Record<Route, number>;
 const FLANK_LANES: readonly Lane[] = [0, 2], ALL_LANES: readonly Lane[] = [0, 1, 2];
 
-/** O erobert den Ball im Aufbau von T (Pressing vorn); kurzer Weg zum Tor → oft ein Gegenangriff. */
-function pressWin(sim: MatchSim, T: TeamState, O: TeamState): void {
+/** Anteil des Pressingrisikos beim Umlaufenlassen (Geduld, P3). */
+const HOLD_PRESS = 0.5;
+/** Grundwert fürs sichere Umlaufen (Logit; ≈ 88 % bei gleich starken Spielern). */
+const HOLD_B = 2;
+/**
+ * Pressing des Gegners im Aufbau (P3): Jäger von O gegen den Spieler am Ball von T. Taktik (lange Bälle) und
+ * Spielkontrolle der Elf zählen wie bisher, dazu das Duell der beiden (decide.ts `pressDuelF`).
+ */
+function tryPress(sim: MatchSim, T: TeamState, O: TeamState, k: number): boolean {
   const hunter = pickC(sim, O, 6, (m) => (m.group === 'DEF' ? 0.15 : m.group === 'MID' ? 1 : 1.2) * (0.4 + m.p.attributes.workRate / 100) * (0.5 + m.energy / 200));
-  const lost = pickC(sim, T, 6, (m) => (m.group === 'ATT' ? 0.3 : m.group === 'DEF' ? 1.3 : 1) * (130 - m.p.attributes.composure * 0.6));
+  const carrier = pickC(sim, T, 6, (m) => (m.group === 'ATT' ? 0.3 : m.group === 'DEF' ? 1.3 : 1));
+  const p = O.pressWin * k * pressResist(tacticsOf(T)?.buildup, T.units.control) * pressDuelF(carrier, hunter);
+  if (sim.rng() >= p) return false;
+  pressWin(sim, T, O, hunter, carrier);
+  return true;
+}
+/** O erobert den Ball im Aufbau von T (Pressing vorn); kurzer Weg zum Tor → oft ein Gegenangriff. */
+function pressWin(sim: MatchSim, T: TeamState, O: TeamState, hunter?: MPlayer, lost?: MPlayer): void {
   if (hunter) hunter.tackles++;
   sim.note('regain', { side: O.side, player: hunter?.id, other: lost?.id, detail: 'press' });
   if (sim.rng() < PRESS_COUNTER) counter(sim, O, T, hunter);
@@ -227,7 +241,8 @@ export function attack(sim: MatchSim, T: TeamState, O: TeamState): void {
   }
 
   // Ballgewinn vorn (Pressing, Pascal 13.12.2026, match/cover.ts): der Angriff endet schon im Aufbau, oft mit Gegenangriff.
-  if (O.pressWin && rng() < O.pressWin * pressResist(tacticsOf(T)?.buildup, T.units.control)) return pressWin(sim, T, O);
+  // P3 (decide.ts): Spieler am Ball gegen den Jäger des Gegners – Pressingresistenz je Spieler statt nur der Elf.
+  if (O.pressWin && tryPress(sim, T, O, 1)) return;
 
   const r = T.plan.route;
   // Schnelle Angreifer suchen gegen langsame bzw. hoch stehende Abwehr öfter den Steilpass (traits.ts);
@@ -238,8 +253,22 @@ export function attack(sim: MatchSim, T: TeamState, O: TeamState): void {
   for (const k of ROUTES) base[k] = r[k] * (k === 'steil' ? sf : k === 'dribbling' ? fd : 1);
   // Entscheidung am Ball (P2, decide.ts): der Spieler, der den Angriff aufbaut, wählt den Weg nach Passung,
   // Entscheidungen, Übersicht und Flair; die Taktik bleibt die Vorgabe.
-  const decider = pickMust(sim, T, 2, (m) => passRole(m) * sq(passSkill(m)));
-  const route: Route = chooseRoute(sim, T, O, decider, base);
+  let decider = pickMust(sim, T, 2, (m) => passRole(m) * sq(passSkill(m)));
+  let route: Route = chooseRoute(sim, T, O, decider, base);
+  // Ballbesitz in Phasen (P3): passt der Weg schlecht, lässt der Entscheider den Ball laufen; ein Mitspieler
+  // sucht neu (einmal). Gegen Pressing kostet das Umlaufen Risiko.
+  if (rng() < holdP(T, decider, routeFit(sim, T, O)[route])) {
+    if (O.pressWin && tryPress(sim, T, O, HOLD_PRESS)) return;
+    // Umlaufen ist nicht umsonst: wer schwach passt oder hektisch ist, verliert den Ball dabei (typisch ≈ 12 %).
+    const icp = pickMust(sim, O, 4, (m) => defRole(m) * (interceptSkill(m) / 60));
+    if (rng() >= duelP(passSkill(decider) * 0.6 + pressResSkill(decider) * 0.4, interceptSkill(icp), HOLD_B + T.plan.passBias - O.plan.pressBias)) {
+      icp.tackles++; icp.impact += 0.04;
+      return fail(sim, T, O, 'recycle', decider, icp);
+    }
+    const d2 = pickMust(sim, T, 2, (m) => passRole(m) * sq(passSkill(m)), decider);
+    decider = d2;
+    route = chooseRoute(sim, T, O, decider, base);
+  }
   // Angriffsweg (Wunsch Pascal 13.12.2026, match/cover.ts): wo der Gegner den Raum nicht abdeckt, Bonus; Flanken nur außen.
   const ln = T.lanes;
   if (ln) {
