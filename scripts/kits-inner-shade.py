@@ -22,8 +22,9 @@ for cut in sys.argv[2:]:
     t = np.clip((yy - y0) / max(1, y1 - y0), 0, 1)
     v = 0.31 + 0.12 * t ** 0.8 - 0.05 * np.clip(np.abs(xx - cx) / hw, 0, 1) ** 2
     # weiche Mischung: Innenmaske leicht weichgezeichnet, damit kein harter Rand entsteht
-    soft = np.array(m2img.filter(ImageFilter.GaussianBlur(2.0))).astype(np.float32) / 255
-    w = np.clip(soft * 1.6, 0, 1)
+    # Verlauf reicht 2 px unter den Kragenrand: kein heller Rest der alten Vorlage an der Kante
+    soft = np.array(m2img.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1.0))).astype(np.float32) / 255
+    w = np.clip(soft * 1.3, 0, 1)
     out = sh * (1 - w) + v * w
     Image.fromarray((out * 255).clip(0, 255).astype(np.uint8)).save(f'{d}/{cut}_shade.webp', quality=90, method=6)
     # Maske: Kante glätten (Shader nimmt smoothstep 0,1–0,6)

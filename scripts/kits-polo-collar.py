@@ -30,8 +30,12 @@ def poly_mask(polys):
         dr.polygon([(x * SS, y * SS) for x, y in p], fill=255)
     return np.array(im.resize((1024, 1024), Image.LANCZOS)) > 127
 
-collar = poly_mask([BACK, FLAP, FLAP_R, VBAND])
+GUSSET = [(433, 124), (451, 128), (444, 137), (440, 137)]  # Zwickel zwischen Kragenspitze und V-Leiste
+collar = poly_mask([BACK, FLAP, FLAP_R, VBAND, GUSSET, [(2 * CX - x, y) for x, y in GUSSET]])
+OPEN_SQ = sym([(CX, 46), (433, 46), (433, 126), (450, 129), (CX, 174)])
 inner = poly_mask([OPEN]) & ~collar
+# Ecken zwischen gerundeter Öffnung und Kragen gehören zum Kragen (keine Lücke mit Stoffmuster)
+collar |= poly_mask([OPEN_SQ]) & ~inner
 mk = np.array(Image.open(f'{d}/polo_mask.webp').convert('RGBA'))
 m2 = np.zeros((1024, 1024), np.uint8)
 # Halsbereich neu: bisherige Kragen-/Innenmasken oben weg, dann die Vielecke
