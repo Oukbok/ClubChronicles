@@ -33,8 +33,11 @@ Reihen und des hinteren Podests stehen danach als Anteile in `STAGE_FIT` (engine
 Modell dort nachmessen. `prep-prop.mjs <roh> <ziel> <länge m> <drehung°>` bringt Requisiten wie die Trainerbank
 (`../../../images/stadium3d/models/dugout.glb`, Tripo-Auftrag 61c7a61b-9825-4ed7-b751-e403d278374d) auf echte Länge.
 
-## Gehen ruhiger (`damp-walk.mjs`)
-Der Mixamo-Gang „Unarmed Walk Forward“ hebt die Knie stark und lässt die Beine dauernd gebeugt (sah im Spiel
-„gespenstisch“ aus, Pascal 14.12.2026). `damp-walk.mjs <in.glb> <out.glb>` zieht im Clip `walk` Beine (60 %),
-Rumpf/Hüfte (40 %) und Kopf (50 %) je Bild zur Ruhehaltung und halbiert die Höhenschwankung der Hüfte. Nach jedem
-neuen Lauf von `build.mjs` erneut anwenden.
+## Rumpf aufrecht + Gehen ruhiger (`upright-walk.mjs`)
+Die Umrechnung trifft die Knochenrichtungen von Mixamo, übernimmt dabei aber ein hohles Kreuz: Becken vor, Brust
+zurück, Kopf vor – die Figuren standen „schief wie ein S“ (Pascal 14.12.2026). `upright-walk.mjs <in.glb> <out.glb>`
+legt je Rumpfknochen (Hips, Spine*, Neck, Head) eine feste Weltdrehung an, die den mittleren idle-Stand auf die
+aufrechte Ruhehaltung des Modells bringt, in allen Bewegungen; Beine und Arme behalten ihre Weltdrehung. Danach im
+Clip `walk`: Beine 60 %, Rumpf 50 %, Oberarm 60 %, Unterarm 30 % der Bewegung um den idle-Stand, Hüftwippen halb
+(der Mixamo-Gang hebt die Knie stark). Nach jedem neuen Lauf von `build.mjs` erneut anwenden (Eingabe = frische
+Ausgabe von build.mjs, nicht zweimal anwenden).
