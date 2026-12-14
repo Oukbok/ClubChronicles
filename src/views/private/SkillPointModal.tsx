@@ -18,7 +18,7 @@ import { LevelBoxes } from '../../ui/StepBoxes';
 import { modalHost } from '../../ui/modalHost';
 import { AREA_DE } from './SkillsView';
 import { coinOf, COIN_LABEL, COIN_PLURAL, CostCoins, lockReason, PointCoin, stepCostText, type CoinRank } from './PointCoin';
-import { CoinBank, SkillUses } from './SkillUses';
+import { CoinBank, SkillUses, useCoinStage } from './SkillUses';
 
 /** Texte des Fensters (an einer Stelle, für die Übersetzung). */
 export const SKILL_POP_TEXT = {
@@ -39,7 +39,7 @@ export const SKILL_POP_TEXT = {
   costs: (lv: number) => `Stufe ${lv} kostet`,
   bank: 'Verfügbare Punkte',
   uses: 'Übrige Punkte einsetzen',
-  usesNote: 'Münze aus dem Konto auf eine Aktion ziehen, je Aktion einmal je Saison. Je stärker die Münze, desto größer die Wirkung.',
+  usesNote: 'Zwei Münzen aus dem Konto in die Felder einer Aktion ziehen. Je stärker die Münzen, desto größer die Wirkung. Jede Aktion einmal je Saison.',
   later: 'Später verteilen',
   done: 'Fertig',
   close: 'Schließen',
@@ -120,7 +120,7 @@ export function SkillPointModal({ g, news, onClose }: { g: Game; news: MgrPointN
   }, [onClose]);
   const total = news.reduce((s, n) => s + n.n, 0);
   const title = total > 1 ? T.many(total) : T.one;
-  const [picked, setPicked] = useState<CoinRank | null>(null);
+  const cs = useCoinStage();
   return createPortal(
     <div className="modal-overlay skp-overlay">
       <div className="modal modal-xl skp-modal" role="dialog" aria-label={title}>
@@ -133,7 +133,7 @@ export function SkillPointModal({ g, news, onClose }: { g: Game; news: MgrPointN
             <Reasons st={st} news={news} />
             <div className="skp-bank">
               <h5 className="skp-h">{T.bank}</h5>
-              <CoinBank st={st} picked={picked} onPick={setPicked} />
+              <CoinBank st={st} cs={cs} />
             </div>
           </div>
           <div className="skp-tiles">
@@ -141,7 +141,7 @@ export function SkillPointModal({ g, news, onClose }: { g: Game; news: MgrPointN
           </div>
           <section className="skp-uses">
             <h5>{T.uses} <small>{T.usesNote}</small></h5>
-            <SkillUses g={g} strip picked={picked} onPick={setPicked} onUse={() => bump((x) => x + 1)} />
+            <SkillUses g={g} strip cs={cs} onUse={() => bump((x) => x + 1)} />
           </section>
         </div>
         <div className="mx-foot skp-foot">

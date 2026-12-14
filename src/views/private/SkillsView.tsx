@@ -116,7 +116,7 @@ export function SkillsView({ g, onChange }: { g: Game; onChange: () => void }) {
         </PhotoStage>
       </DashBox>
       <DashBox title="Punkte einsetzen" info="mgrUses" className="msu-box">
-        <p className="msu-intro">Münze auf eine Aktion ziehen: einmaliger Vorteil, jede Aktion einmal je Saison. Je stärker die Münze, desto größer die Wirkung.</p>
+        <p className="msu-intro">Zwei Münzen in die Felder einer Aktion ziehen: einmaliger Vorteil, je stärker die Münzen, desto größer die Wirkung. Jede Aktion einmal je Saison.</p>
         <SkillUses g={g} onUse={() => { bump((n) => n + 1); onChange(); }} />
       </DashBox>
       <DashBox title="Meilensteine" span={2} info="mgrMilestones" right={`${done.length} von ${MILESTONES.length} erreicht`}>
