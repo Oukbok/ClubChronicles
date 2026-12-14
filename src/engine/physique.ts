@@ -50,7 +50,9 @@ export function physiqueOf(a: Partial<PlayerAttributes>, o: PhysiqueOpts = {}): 
   const pace = o.pace ?? 60;
   const nimble = dev(mix(a.agility, a.balance));
   return {
-    top: (6.6 + 1.8 * dev(a.speed, pace)) * fresh,
+    // Echte Sprintwerte (Profis 32–33 km/h): 60 = 8,9 m/s, 100 = 10,1, 20 = 7,7 – voller Sprint; die 3D-Szene läuft im
+    // normalen Spielzug × 0,76, im Konter × 0,93 davon (match3d/abilities.ts EFFORT/EFFORT_BREAK).
+    top: (8.9 + 1.2 * dev(a.speed, pace)) * fresh,
     accel: (6.0 + 2.0 * dev(a.acceleration, pace)) * fresh,
     decel: 7.5 + 1.5 * nimble,
     turn: 6.5 + 2.5 * nimble,
