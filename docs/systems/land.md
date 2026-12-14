@@ -2,6 +2,13 @@
 
 Plan „Ein Gelände für alles“ (Wunsch Pascal 13.12.2026): Stadion und Vereinsgelände werden eine Welt, alle Gebäude stehen auf einem Gelände, Bauplätze kauft der Verein aus der Nachbarschaft, auf einer Seite liegt ein Wald, der gekauft und gerodet wird. Der Umbau läuft in sechs Etappen.
 
+## U-Bahn (14.12.2026)
+Ab Verkehrsstufe 3 (Kombiticket) steht an der Hauptstraße im Süden ein **U-Bahn-Abgang** (`stadium3d/transit.ts`): Treppe mit
+Brüstung, Glasdach und blauer Säule ohne Schrift. Im Takt einer gedachten Bahn kommt ein Schwung Leute herauf und verteilt sich
+über den Gehweg (`alight` mit einem Wagen ohne Modell), am Spieltag dreimal so viele. Der Katalog der Verkehrsanbindung
+(`data/groundsCatalog.ts`, vier Stufen) bleibt unverändert – eine eigene Ausbaustufe „U-Bahn“ wäre eine Regeländerung mit
+Umstellung der Spielstände und wartet auf Pascals Ja. Bild: `node tests/stadium3d-shots.mjs test-output/stadium3d leute` (`leute_ubahn.png`).
+
 ## Etappe 1: Karte und Regeln (`src/engine/landMap.ts`)
 
 Reine Regeln ohne Zugriff auf den Spielstand. Noch **nicht** im Spiel verdrahtet: bis Etappe 2 gilt weiter die Zwölf-Grundstücke-Karte aus `engine/groundsPlots.ts`.

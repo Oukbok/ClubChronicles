@@ -86,6 +86,18 @@ export function buildTransit(acc: Acc, f: Frame, ext: number, v0: number, level:
       alight(t2, 4, [-35, mid + 3.4], 18, (k) => [-35 + (hash(k + 4) < 0.5 ? -1 : 1) * (20 + hash(k + 5) * 26), road1 + 0.6 + hash(k + 6) * 1.2], 600);
     }
   }
+  if (level >= 3) { // U-Bahn (Wunsch Pascal): Treppenabgang am Gehweg mit Glasdach und blauer Säule; alle paar Minuten kommt ein Schwung Leute herauf
+    const u0 = 62, u1 = 74, s0 = road0 - 9, s1 = road0 - 2.6; // offen zur Straße hin (s1), Rückwand bei s0
+    acc.box('dark', f, u0, u1, s0, s1, 0.03, 0.09);
+    for (let i = 0; i < 6; i++) acc.box('concrete', f, u0 + 0.3, u1 - 0.3, s0 + 0.2 + i * 0.75, s0 + 0.9 + i * 0.75, 0.09, 0.2 + i * 0.15); // Stufen, zur Rückwand hin abfallend
+    acc.box('concrete', f, u0 - 0.3, u0, s0 - 0.3, s1, 0, 1.05); acc.box('concrete', f, u1, u1 + 0.3, s0 - 0.3, s1, 0, 1.05); acc.box('concrete', f, u0 - 0.3, u1 + 0.3, s0 - 0.3, s0, 0, 1.05);
+    for (const u of [u0 - 0.15, u1 + 0.15]) for (const v of [s0 - 0.1, s1 - 0.2]) acc.box('steel', f, u - 0.08, u + 0.08, v - 0.08, v + 0.08, 1.05, 3);
+    acc.box('glassClear', f, u0 - 0.6, u1 + 0.6, s0 - 0.6, s1 + 0.4, 3, 3.08); acc.box('steel', f, u0 - 0.6, u1 + 0.6, s1 + 0.25, s1 + 0.4, 2.9, 3.14); acc.box('steel', f, u0 - 0.6, u1 + 0.6, s0 - 0.6, s0 - 0.45, 2.9, 3.14);
+    acc.box('adBlue', f, u1 + 1.6, u1 + 2.1, s1 - 0.6, s1 - 0.1, 0, 4.4); acc.box('adWhite', f, u1 + 1.45, u1 + 2.25, s1 - 0.75, s1 + 0.05, 3.3, 4.1);
+    const sub = { speed: 12, len: 2 * L, phase: 0.2, stop: 0.5, pause: 0.1 };
+    alight(sub, 7, [(u0 + u1) / 2, s1 + 0.3], u1 - u0 - 2, (k) => [(u0 + u1) / 2 + (hash(k + 5) < 0.5 ? -1 : 1) * (18 + hash(k + 6) * 34), road0 - 0.5 - hash(k + 7) * 1.3], 700, 0, 4);
+    waiting(2, u0 - 4, u0 - 1.5, s1, 760);
+  }
   // Bahndamm mit zwei Gleisen, Böschung und Masten
   const d0 = road1 + 14, d1 = d0 + 14, h = 3, tv = [d0 + 4.2, d0 + 9.8];
   acc.box('bank', f, -L - 200, L + 200, d0 - 5, d1 + 5, 0, h * 0.5); acc.box('bank', f, -L - 200, L + 200, d0, d1, 0, h);
