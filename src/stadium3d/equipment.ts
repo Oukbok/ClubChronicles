@@ -106,7 +106,7 @@ export function buildEquipment(dim: Dim, blocks: StadiumBlock[], profiles: Recor
     nw: { ids: ['curve_nw'], t: 0.5 }, ne: { ids: ['curve_ne'], t: 0.5 }, sw: { ids: ['curve_sw'], t: 0.5 }, se: { ids: ['curve_se'], t: 0.5 },
   };
   const wall = eq.board === 'ledcube' ? 'led' : eq.board;
-  if (wall && wall !== 'none' && wall !== 'cube' && wall !== 'modcube') for (const s of eq.spots ?? []) {
+  if (wall && wall !== 'none' && wall !== 'cube' && wall !== 'modcube') for (const s of eq.board === 'ledcube' ? ['north', 'south'] : eq.spots ?? []) {
     const sp = SPOT[s];
     if (!sp) continue;
     const p = profiles[sp.ids[0]];

@@ -163,6 +163,8 @@ for (const track of [false, true]) {
   ok(count({ board: 'cube', spots: ['center'] }) === bare, 'Videowürfel ohne Dach darf nicht hängen');
   const fullRoof = all([26]).map((b) => ({ ...b, roof: 'full' as const }));
   ok(count({ board: 'cube', spots: ['center'] }, fullRoof) > count({}, fullRoof), 'Videowürfel unter dem Dach fehlt');
+  ok(count({ board: 'ledcube', spots: ['center'] }, fullRoof) > count({ board: 'cube', spots: ['center'] }, fullRoof), 'Videowände plus Würfel: die Wände fehlen');
+  ok(count({ board: 'modcube', spots: ['center'] }, fullRoof) > count({ board: 'cube', spots: ['center'] }, fullRoof), 'Großer Videowürfel: das Laufband fehlt');
   ok(count({ floodlight: 2 }) > bare && count({ floodlight: 2 }, fullRoof) < count({ floodlight: 2 }) - bare + count({}, fullRoof), 'Flutlicht: Masten ohne Dach, Lichtband unter dem Dach');
   ok(bounds(mid).hi < bounds(big).hi && mid.depth < big.depth, 'Großes Stadion ist nicht größer als das mittlere');
   ok(bounds(big).hi < 80, 'Größtes Stadion ist unglaubwürdig hoch');

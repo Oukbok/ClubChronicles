@@ -43,8 +43,13 @@ export const PROPOSALS_03: StyleSpec[] = [
   S('truss', 'brickarch', { roofMat: 'roofDark' }), S('truss', 'fins'), S('mast', 'glass'), S('ring', 'shell', { roofMat: 'membrane' }), S('truss', 'glass'),
   S('arch', 'glass', { frame: 'shell' }), S('pylon', 'diagrid'), S('wave', 'lamella', { amp: 3 }), S('goalpost', 'clad', { skin: 'cladClub', frame: 'shell' }), S('vault', 'vcol', { roofMat: 'membrane' }),
 ];
+/** Vorschläge für die Epoche ab 2022 (Kurzform „W0“ … „W9“, Testseite `showProposal('W', …)`). */
+export const PROPOSALS_22: StyleSpec[] = [
+  S('ring', 'brickarch', { roofMat: 'roofDark' }), S('ring', 'fins', { skin: 'shell' }), S('ring', 'glass', { roofMat: 'membrane', spokes: true }), S('ring', 'shell', { roofMat: 'membrane', spokes: true }), S('ring', 'lamella'),
+  S('wave', 'timber', { roofMat: 'roofGreen', amp: 3 }), S('ring', 'media', { roofMat: 'solar' }), S('fold', 'diagrid', { roofMat: 'membrane' }), S('vault', 'timber', { roofMat: 'solar' }), S('grid', 'glass', { frame: 'shell' }),
+];
 /** Stil aus der Kurzform „C3“; unbekannt = neutraler Sichtbeton. */
-export const specOf = (key?: string): StyleSpec => (key?.[0] === 'X' ? PROPOSALS_70[Number(key[1])] : key?.[0] === 'Y' ? PROPOSALS_88[Number(key[1])] : key?.[0] === 'Z' ? PROPOSALS_03[Number(key[1])] : undefined) ?? STYLE_SPECS[key?.[0] ?? 'B']?.[Number(key?.[1] ?? 0)] ?? STYLE_SPECS.B[0];
+export const specOf = (key?: string): StyleSpec => (key?.[0] === 'X' ? PROPOSALS_70[Number(key[1])] : key?.[0] === 'Y' ? PROPOSALS_88[Number(key[1])] : key?.[0] === 'Z' ? PROPOSALS_03[Number(key[1])] : key?.[0] === 'W' ? PROPOSALS_22[Number(key[1])] : undefined) ?? STYLE_SPECS[key?.[0] ?? 'B']?.[Number(key?.[1] ?? 0)] ?? STYLE_SPECS.B[0];
 
 /** Rahmen eines Blocks zwischen t0 und t1: gerade Blöcke zwei, Ecken in Bogenstücken. */
 export function framesOf(dim: Dim, id: BlockId, t0 = 0, t1 = 1): Frame[] {

@@ -273,6 +273,7 @@ ok(maxEuro <= seated + hosp && maxLiga > seated, `Europapokal max. ${maxEuro} �
     const c2 = stadiumComfort(c, year)!;
     ok(c2.parts.find((p) => p.key === 'board')!.value >= comfort0.parts.find((p) => p.key === 'board')!.value, 'zwei elektronische Tafeln: Komfortteil Anzeigetafel nicht kleiner');
     ok(planExtras(x1, { ...x1, board: 'cube', spots: ['center'] }, 2010, c.stadium.blocks!).errors.length > 0, 'Videowürfel ohne volles Dach über den Geraden wird abgelehnt');
+    for (const k of ['ledcube', 'modcube'] as const) ok(planExtras(x1, { ...x1, board: k, spots: ['center'] }, 2025, c.stadium.blocks!).errors.length > 0, `${k} ohne volles Dach wird abgelehnt`);
     ok(planExtras(x1, { ...x1, board: 'video' }, 1980, c.stadium.blocks!).errors.length > 0, 'Videowand 1980 noch nicht erhältlich');
   }
   // Gästeblock auf der Haupttribüne nimmt dort Plätze, Fankurve mit günstigen Stehplätzen hebt die Stimmung

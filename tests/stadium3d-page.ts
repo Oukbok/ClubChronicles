@@ -124,8 +124,21 @@ export const NOUGHTIES: typeof SEVENTIES = [
   { name: 'Großer Träger, Blech in Vereinsfarbe', primary: '#c0392b', ...ar(sc(26, 26), sc(26, 16), true) },
   { name: 'Membrandach auf V-Stützen', track: true, primary: '#2e7d4f', ...ar(sc(26, 26), sc(26, 26), true) },
 ];
+// Epoche ab 2022: geschlossene Arenen mit steilen Rängen, Dachring, Holz, Grün und Licht
+export const TWENTIES: typeof SEVENTIES = [
+  { name: 'Ziegelbögen, dunkler Dachring', primary: '#a3262a', ...ar(sc(36, 26), sc(36, 26), true) },
+  { name: 'Weiße Rippenhülle', primary: '#2e7d4f', ...ar(sc(36, 26), sc(36, 26), true) },
+  { name: 'Seilnetzdach, Glasfassade', primary: '#1f5fa8', ...ar(sc(26, 16, 26), sc(26, 16, 26), true) },
+  { name: 'Hülle mit Membranring', primary: '#c0392b', ...ar(sc(36, 16, 26), sc(36, 16, 26), true) },
+  { name: 'Lamellenfassade mit Dachring', primary: '#d4a017', ...ar(sc(36, 26), sc(36, 26), true) },
+  { name: 'Holzlamellen und Gründach', primary: '#0e7c86', ...ar(sc(36, 26), sc(36, 26), true) },
+  { name: 'Medienfassade, Solardach', primary: '#5b3fa0', ...ar(sc(26, 16, 26), sc(26, 16, 26), true) },
+  { name: 'Faltdach über Rautengitter', primary: '#1f5fa8', ...ar(sc(36, 26), sc(36, 26), true) },
+  { name: 'Holzbau mit Solargewölbe', primary: '#c0392b', ...ar(sc(26, 26), sc(26, 26), true) },
+  { name: 'Weißes Raumfachwerk über Glas', primary: '#2e7d4f', ...ar(sc(36, 26), sc(36, 26), true) },
+];
 const PROPOSALS: Record<string, { list: typeof SEVENTIES; year: number; board: string; ads: string; floodlight: number }> = {
-  X: { list: SEVENTIES, year: 1975, board: 'elektro', ads: 'holz', floodlight: 2 }, Y: { list: EIGHTIES, year: 1990, board: 'video', ads: 'prisma', floodlight: 3 }, Z: { list: NOUGHTIES, year: 2006, board: 'led', ads: 'led', floodlight: 4 },
+  X: { list: SEVENTIES, year: 1975, board: 'elektro', ads: 'holz', floodlight: 2 }, Y: { list: EIGHTIES, year: 1990, board: 'video', ads: 'prisma', floodlight: 3 }, Z: { list: NOUGHTIES, year: 2006, board: 'led', ads: 'led', floodlight: 4 }, W: { list: TWENTIES, year: 2024, board: 'cube', ads: 'led', floodlight: 4 },
 };
 function seventiesBlocks(i: number, grown: boolean, list = SEVENTIES): StadiumBlock[] {
   const s = list[i], blk = (id: string, [tiers, roof]: Part): StadiumBlock => ({ id: id as StadiumBlock['id'], tiers: tiers.map(([seat, rows]) => ({ seat, rows })), roof, vip: false, lounges: 0 });
@@ -149,7 +162,7 @@ w.showProposal = (set: string, i: number, grown = false, az = 0.6, el = 0.5, zoo
   viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz;
   viewer.resize();
   const s = P.list[i], blocks = seventiesBlocks(i, grown, P.list);
-  viewer.set({ blocks, primary: s.primary, track: s.track, styles: Object.fromEntries(blocks.map((b) => [b.id, set + i])), equipment: { board: w.proposalBoard ?? P.board, spots: w.proposalBoard ? ['north', 'south'] : ['north'], ads: P.ads, floodlight: P.floodlight } });
+  viewer.set({ blocks, primary: s.primary, track: s.track, styles: Object.fromEntries(blocks.map((b) => [b.id, set + i])), equipment: { board: w.proposalBoard ?? (grown && P.board === 'cube' ? 'led' : P.board), spots: w.proposalBoard ? ['north', 'south'] : ['north'], ads: P.ads, floodlight: P.floodlight } });
   viewer.setMarks({});
   viewer.still();
   return Number(cv.dataset.frames);
