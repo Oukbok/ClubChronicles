@@ -35,10 +35,9 @@ export const TROPHY_CATS: { key: TrophyCat; label: string }[] = [
   { key: 'jugend', label: 'Jugend' }, { key: 'andere', label: 'Andere' },
 ];
 
-/** Form der gezeichneten Trophäe = Name des Foto-Slots (`images/trophies/<shape>.webp`). */
-export type TrophyShape =
-  | 'schale' | 'ddr' | 'teller' | 'pokal' | 'henkel' | 'cwc' | 'konferenz' | 'uefa'
-  | 'halle' | 'jugend' | 'uyl' | 'aufstieg' | 'welt';
+import type { TrophyShape } from '../data/trophyLabels';
+export type { TrophyShape } from '../data/trophyLabels';
+export { TROPHY_LABEL } from '../data/trophyLabels';
 
 export interface TrophyEntry {
   id: string;
@@ -90,12 +89,6 @@ export function leagueTrophyShape(level: number, ddr = false): TrophyShape | nul
   return level > 1 ? 'teller' : null;
 }
 
-/** Anzeigename der Trophäe (Titel/Tooltip). */
-export const TROPHY_LABEL: Record<TrophyShape, string> = {
-  schale: 'Meisterschale', ddr: 'DDR-Meisterpokal', teller: 'Meisterteller der Staffel', pokal: 'Pokal', henkel: 'Henkelpokal',
-  cwc: 'Pokal der Pokalsieger', konferenz: 'Europa-Trophäe', uefa: 'Europa-Pokal', halle: 'Hallenpokal', jugend: 'Jugendpokal',
-  uyl: 'Jugend-Meisterliga', aufstieg: 'Aufstiegsmedaille', welt: 'Weltkugel-Trophäe',
-};
 
 function catOf(kind: TitleKind): TrophyCat {
   if (kind === 'meister' || kind === 'ddr') return 'liga';
