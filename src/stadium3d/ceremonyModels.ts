@@ -137,7 +137,8 @@ export class CeremonyModels {
           const m = o as Mesh; if (!m.isMesh) return;
           const src = m.material as MeshStandardMaterial;
           if (src.name === 'shirt') { const mat = src.clone(); mat.map = tex; mat.color.set('#ffffff'); this.owned.push(mat); m.material = mat; }
-          else if (src.name === 'shorts' || src.name === 'socks') { const mat = src.clone(); mat.color.set(src.name === 'shorts' ? look.shorts : look.socks); this.owned.push(mat); m.material = mat; }
+          // ohne Textur: beim Schiedsrichter liegen Teile des Hemds im Material der Hose, die Tripo-Textur hat dort Flecken
+          else if (src.name === 'shorts' || src.name === 'socks') { const mat = src.clone(); mat.map = null; mat.color.set(src.name === 'shorts' ? look.shorts : look.socks); this.owned.push(mat); m.material = mat; }
         });
       }
       model.traverse((o) => {

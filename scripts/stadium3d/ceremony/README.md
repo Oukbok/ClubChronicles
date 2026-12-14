@@ -32,3 +32,9 @@ und normiert sie auf x, z ∈ [−0,5; 0,5], Oberkante y = 1; `podium.mjs` normi
 Reihen und des hinteren Podests stehen danach als Anteile in `STAGE_FIT` (engine/finalCeremony.ts) – bei einem neuen
 Modell dort nachmessen. `prep-prop.mjs <roh> <ziel> <länge m> <drehung°>` bringt Requisiten wie die Trainerbank
 (`../../../images/stadium3d/models/dugout.glb`, Tripo-Auftrag 61c7a61b-9825-4ed7-b751-e403d278374d) auf echte Länge.
+
+## Gehen ruhiger (`damp-walk.mjs`)
+Der Mixamo-Gang „Unarmed Walk Forward“ hebt die Knie stark und lässt die Beine dauernd gebeugt (sah im Spiel
+„gespenstisch“ aus, Pascal 14.12.2026). `damp-walk.mjs <in.glb> <out.glb>` zieht im Clip `walk` Beine (60 %),
+Rumpf/Hüfte (40 %) und Kopf (50 %) je Bild zur Ruhehaltung und halbiert die Höhenschwankung der Hüfte. Nach jedem
+neuen Lauf von `build.mjs` erneut anwenden.
