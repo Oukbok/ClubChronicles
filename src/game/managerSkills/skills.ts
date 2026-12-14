@@ -64,6 +64,17 @@ export function shareOf(level: number): number {
   return STEP_SHARE[l - 1];
 }
 
+/**
+ * Punkte je Stufe (Wunsch Pascal 13.12.2026: zu viele Punkte, nach ~20 Jahren alles auf 10).
+ * Bis Stufe 6 kostet eine Stufe einen Punkt, ab Stufe 7 zwei – von 1 auf 10 also 13 Punkte,
+ * alle acht Fähigkeiten auf 10 = 104 Punkte (nur in einer Ausnahmekarriere mit fast allen Meilensteinen).
+ * Einer der Punkte (der „Schlüsselpunkt“) muss vom passenden Rang sein (RANK_CAP), die übrigen
+ * dürfen jeden Rang haben. So bleiben Erfahrungspunkte auch auf hohen Stufen nützlich.
+ */
+export function levelCost(level: number): number {
+  return level <= 6 ? 1 : 2;
+}
+
 /** Höchste Stufe, bis zu der ein Punkt dieses Rangs reicht. */
 // Startpunkte frei bis 10 (Wunsch Pascal 12.12.2026: beim Start keine Obergrenze).
 export const RANK_CAP: Record<PointRank, number> = { start: 10, xp: 6, bronze: 6, silver: 7, gold: 9, platinum: 10 };

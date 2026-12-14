@@ -7,12 +7,14 @@
 // Maße und Querschnitte: layout.ts. Anzeige: viewer.ts.
 // =============================================================================
 import { DoubleSide, Group, Mesh, MeshStandardMaterial } from 'three';
-import { Acc, Actor, Edge, P, V } from './acc';
+import { Acc, Actor, Edge, P, Prop, V } from './acc';
 import { hash } from './plants';
 import { VenueInput, buildVenues } from './venues';
 import { EquipmentInput, buildEquipment } from './equipment';
 import type { BlockSite } from '../engine/stadiumSites';
 import { CrowdInput, buildCrowd } from './crowd';
+import { FansInput, FansModel, buildFans } from './fans';
+import { fanUniforms } from './fanShader';
 import { buildLand } from './land';
 import { buildBlockDetails, buildPitchDetails } from './details';
 import { buildSurroundings } from './surroundings';
@@ -104,12 +106,16 @@ export interface StadiumInput { blocks: StadiumBlock[]; track?: boolean; primary
   plots?: PlotView[];
   /** Zuschauer (Spieltagsansicht): Auslastung und Farben; fehlt = leeres Stadion. */
   crowd?: CrowdInput;
+  /** Fans und Choreos in der Kurve (nur mit `crowd`): Schals, Fahnen, Choreo, Pyro – stadium3d/fans.ts. */
+  fans?: Omit<FansInput, 'fanBlocks' | 'awayBlocks' | 'home' | 'alt' | 'away'>;
   /** Baustellen je Block (engine/stadiumSites.ts): Gerüst am Bestand oder wachsender Rohbau. */
   sites?: Partial<Record<BlockId, BlockSite>>;
   /** Stil je Block als Kurzform Linie + Epoche, z. B. „C3“ (engine/stadiumStyles.ts styleKey); fehlt = schlichter Sichtbeton. */
   styles?: Partial<Record<BlockId, string>>;
   /** Grafikstufe: `high` = einzelne Sitze und feinere Zuschauer (Desktop mit Grafikkarte); fehlt = einfache Stufe. */
-  detail?: 'high' | 'low' }
+  detail?: 'high' | 'low';
+  /** Jahr im Spiel: bestimmt die Häuser der Nachbarschaft (houses.ts); fehlt = gerechnete Häuser. */
+  year?: number }
 export interface StadiumModel {
   /** Alles zusammen; Kinder mit `userData.blockId` sind die Blöcke. */
   group: Group;
@@ -127,9 +133,13 @@ export interface StadiumModel {
   plots: PlotRect[];
   /** Darsteller der kleinen Animationen (actors.ts baut daraus Figuren und Fahrzeuge). */
   actors: Actor[];
+  /** Fertige Modelle an ihren Orten (props.ts stellt sie auf). */
+  props: Prop[];
   triangles: number;
   /** Gezeichnete Zuschauer. */
   crowd: number;
+  /** Fans und Choreos (fehlt ohne `input.fans`): `tick(t)` bewegt, `celebrate` löst den Torjubel aus. */
+  fans?: FansModel;
   /** Querschnitte je Block (für Flutlicht und Tests). */
   profiles: Record<string, Profile>;
   dispose: () => void;
@@ -203,10 +213,17 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   const eq = buildEquipment(dim, input.blocks, profiles, input.equipment ?? {});
   group.add(eq.group(mats));
   triangles += eq.tris;
+  const props: Prop[] = [...extra.props, ...eq.props];
   let crowd = 0;
+  let fans: FansModel | undefined;
   if (input.crowd) {
-    const cr = buildCrowd(dim, input.blocks, profiles, input.crowd, (id) => !!input.sites?.[id], high);
+    const c = input.crowd, u = input.fans ? fanUniforms() : undefined;
+    const cr = buildCrowd(dim, input.blocks, profiles, c, (id) => !!input.sites?.[id], high, u);
     group.add(cr.group); triangles += cr.triangles; crowd = cr.count;
+    if (input.fans) {
+      fans = buildFans(dim, input.blocks.filter((b) => !input.sites?.[b.id]), profiles, cr.figs, { ...input.fans, home: c.home, alt: c.alt, away: c.away, fanBlocks: c.fanBlocks ?? [], awayBlocks: c.awayBlocks }, high, u);
+      group.add(fans.group); triangles += fans.triangles; props.push(...fans.props);
+    }
   }
   const plaza = MAX_DEPTH + 42;
   const env = buildVenues(dim, MAX_DEPTH, input.venues ?? [], mats);
@@ -218,9 +235,9 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   if (input.land != null) {
     const la = new Acc();
     buildLand(la, dim, MAX_DEPTH + 64, input.land);
-    plotRects = buildSurroundings(la, dim, MAX_DEPTH + 64, input.plots, (input.venues ?? []).find((v) => v.key === 'transit')?.level ?? 0);
+    plotRects = buildSurroundings(la, dim, MAX_DEPTH + 64, input.plots, (input.venues ?? []).find((v) => v.key === 'transit')?.level ?? 0, input.crowd ? { busy: true, shirt: input.crowd.home } : {}, input.year);
     group.add(la.group(mats)); triangles += la.tris;
-    actors.push(...la.actors);
+    actors.push(...la.actors); props.push(...la.props);
     // Leute zwischen den Toren und den Läden, Buden und dem Museum auf dem Vorplatz
     const hx = dim.fx + MAX_DEPTH + 64, hy = dim.fy + MAX_DEPTH + 64, gates: [number, number][] = [[0, hy], [0, -hy], [-hx, 0], [hx, 0]];
     const TINTS: Mat[] = ['dark', 'adBlue', 'adRed', 'plaster', 'awning', 'car'];
@@ -235,12 +252,13 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     }
   }
   return {
-    group, dim, height, depth, triangles, plaza, anchors, mats, pal, crowd, profiles, plots: plotRects, actors,
+    group, dim, height, depth, triangles, plaza, anchors, mats, pal, crowd, fans, profiles, plots: plotRects, actors, props,
     // fester Bezug für die Kamera: Feld plus mittlere Tribünen – unabhängig vom Ausbau
     radius: Math.hypot(dim.fx + 45, dim.fy + 45),
     dispose: () => {
       group.traverse((o) => { if ((o as Mesh).isMesh) { (o as Mesh).geometry.dispose(); if (o.parent?.userData.crowd) ((o as Mesh).material as MeshStandardMaterial).dispose(); } });
       for (const m of Object.values(mats)) m.dispose();
+      fans?.dispose();
     },
   };
 }

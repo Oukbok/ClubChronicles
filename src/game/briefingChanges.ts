@@ -205,7 +205,7 @@ function groundsChanges(y: number, tier: number): GameChange[] {
         const short = lv.name.toLowerCase().includes(m.name.split(/[ &]/)[0].toLowerCase());
         const firstLv = lv === m.levels[0];
         const gain = groundsGain(lv);
-        out.push({ kind: 'umfeld', icon: 'facilities', source: 'Stadionumfeld', where: 'Verein › Vereinsgelände', title: short ? L(lv.name) : `${L(m.name)}: ${L(lv.name)}`,
+        out.push({ kind: 'umfeld', icon: 'facilities', source: 'Stadionumfeld', where: 'Verein › Stadion & Gelände', title: short ? L(lv.name) : `${L(m.name)}: ${L(lv.name)}`,
           text: firstLv ? tt('Neu auf dem Vereinsgelände baubar: {0}', L(m.desc)) : tt('Neue Ausbaustufe für {0} auf dem Vereinsgelände. {1}', L(m.name), gain || L(m.desc)) });
       }
     }
@@ -216,9 +216,9 @@ function groundsChanges(y: number, tier: number): GameChange[] {
     if (now <= prev || y <= 1975) continue;
     const mod = GROUNDS_BY_KEY[key];
     out.push({
-      kind: 'umfeld', icon: 'facilities', source: 'Lizenzauflage', where: 'Verein › Vereinsgelände',
+      kind: 'umfeld', icon: 'facilities', source: 'Lizenzauflage', where: 'Verein › Stadion & Gelände',
       title: tt('Lizenz: {0} „{1}“', L(mod.name), mod.levels[now - 1] ? L(mod.levels[now - 1].name) : tt('Stufe {0}', now)),
-      text: 'Für die Lizenz musst du mindestens diese Stufe haben (Verein › Vereinsgelände). Sonst droht jede Saison eine Geldstrafe.',
+      text: 'Für die Lizenz musst du mindestens diese Stufe haben (Verein › Stadion & Gelände). Sonst droht jede Saison eine Geldstrafe.',
     });
   }
   return out;
@@ -227,8 +227,8 @@ function groundsChanges(y: number, tier: number): GameChange[] {
 function facilityChanges(y: number): GameChange[] {
   const out: GameChange[] = [];
   for (const f of FACILITIES) {
-    if (f.unlockYear === y) out.push({ kind: 'einrichtung', icon: f.iconName ?? 'facilities', source: 'Einrichtungen', where: 'Verein › Vereinsgelände', title: tt('Neu baubar: {0}', L(f.name)), text: L(f.desc) });
-    if (f.obsoleteYear === y) out.push({ kind: 'einrichtung', icon: 'facilities', source: 'Einrichtungen', where: 'Verein › Vereinsgelände', title: tt('Veraltet: {0}', L(f.name)), text: 'Nicht mehr bau- oder ausbaubar.' });
+    if (f.unlockYear === y) out.push({ kind: 'einrichtung', icon: f.iconName ?? 'facilities', source: 'Einrichtungen', where: 'Verein › Stadion & Gelände', title: tt('Neu baubar: {0}', L(f.name)), text: L(f.desc) });
+    if (f.obsoleteYear === y) out.push({ kind: 'einrichtung', icon: 'facilities', source: 'Einrichtungen', where: 'Verein › Stadion & Gelände', title: tt('Veraltet: {0}', L(f.name)), text: 'Nicht mehr bau- oder ausbaubar.' });
   }
   return out;
 }

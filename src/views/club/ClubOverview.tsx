@@ -6,6 +6,7 @@
 // CSS: styles/28-club-overview.css
 // =============================================================================
 import type { ReactNode } from 'react';
+import { requestGrounds } from '../../ui/groundsRequest';
 import ClubCrest from '../../components/ClubCrest';
 import { ClubLink } from '../../components/club/ClubLink';
 import { STAFF_BY_ID, staffMonthlyTotal } from '../../data/staff';
@@ -28,7 +29,7 @@ import { fmtDMfull, fmtRep, fmtStaffWageShort } from '../../ui/format';
 import { PhotoCard, PhotoFigure, PhotoStage, photoFor } from '../../ui/photo/PhotoKit';
 import type { ClubMotif } from '../../data/clubPhotos';
 import { CorporateBox } from '../finance/businessBoxes';
-import { t as tt, tr } from '../../i18n';
+import { decSep, t as tt, tr } from '../../i18n';
 
 const FAC_SHORT: Record<string, string> = {
   stadium: 'Stadion', trainingCenter: 'Training', youthAcademy: 'Akademie', medical: 'Medizin', merchandising: 'Fanshop',
@@ -102,13 +103,13 @@ export function VereinDashboard({ g, onGoto, onChange, onOpenKits }: { g: Game; 
         </PhotoStage>
       </DashBox>
 
-      <DashBox title="Vereinsgelände" info="einrichtungen" onTitle={() => onGoto('facilities')} right={tt('{0} von {1} voll ausgebaut', full, facs.length)} className="cov-fac">
+      <DashBox title="Vereinsgelände" info="einrichtungen" onTitle={() => { requestGrounds(); onGoto('stadium'); }} right={tt('{0} von {1} voll ausgebaut', full, facs.length)} className="cov-fac">
         <div className="cov-tiles" style={{ gridTemplateColumns: `repeat(${Math.max(1, Math.ceil(facs.length / 2))}, minmax(0, 1fr))` }}>
           {facs.map((f) => {
             const lv = infra[f.key] ?? 0;
             return (
               <PhotoCard key={f.key} src={photoFor(year, FAC_PHOTO[f.key] ?? { news: ['construction'] }, `fac|${f.key}`)} title={FAC_SHORT[f.key] ?? f.name}
-                tag={`${lv}/${MAX_LEVEL}`} dim={lv < MAX_LEVEL} onClick={() => onGoto('facilities')} className="cov-tile">
+                tag={`${lv}/${MAX_LEVEL}`} dim={lv < MAX_LEVEL} onClick={() => { requestGrounds(); onGoto('stadium'); }} className="cov-tile">
                 <span className="cov-steps">{Array.from({ length: MAX_LEVEL }, (_, i) => <i key={i} className={i < lv ? 'on' : ''} />)}</span>
               </PhotoCard>
             );
@@ -119,7 +120,7 @@ export function VereinDashboard({ g, onGoto, onChange, onOpenKits }: { g: Game; 
       <DashBox title="Fans" info="fanStimmung" onTitle={() => onGoto('fans')} right="Heimspiele" className="cov-fans">
         <div className="cov-figs">
           <div><span>Ø Zuschauer</span><b>{de(avgAtt)}</b><i>{tt('{0} % Auslastung', rate)}</i></div>
-          <div><span>Mitglieder</span><b>{de(env.members)}</b><i>{`${trend >= 0 ? '+' : '−'}${Math.abs(trend).toFixed(1).replace('.', ',')} % im Jahr`}</i></div>
+          <div><span>Mitglieder</span><b>{de(env.members)}</b><i>{`${trend >= 0 ? '+' : '−'}${Math.abs(trend).toFixed(1).replace('.', decSep())} % im Jahr`}</i></div>
           <div><span>Stimmung</span><b>{moodWord(mood)}</b><i>{tt('{0} von 100', mood)}</i></div>
         </div>
         <div className="dsec">Meiste Zuschauer gegen</div>

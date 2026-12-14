@@ -13,7 +13,10 @@ await esbuild.build({ entryPoints: ['tests/stadium3d-page.ts'], bundle: true, fo
 await writeFile(`${outDir}/index.html`, '<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%}canvas{width:100vw;height:100vh;display:block}</style><canvas id="cv"></canvas><script type="module" src="page.js"></script>');
 const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://x').pathname;
-  try { res.writeHead(200, { 'Content-Type': path.endsWith('.js') ? 'text/javascript' : 'text/html' }).end(await readFile(`${outDir}${path === '/' ? '/index.html' : path}`)); }
+  try {
+    if (path.startsWith('/models/')) { const glb = await readFile(`images/stadium3d${path}`); res.writeHead(200, { 'Content-Type': 'model/gltf-binary' }).end(glb); return; }
+    res.writeHead(200, { 'Content-Type': path.endsWith('.js') ? 'text/javascript' : 'text/html' }).end(await readFile(`${outDir}${path === '/' ? '/index.html' : path}`));
+  }
   catch { res.writeHead(404).end(); }
 }).listen(0);
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -52,6 +55,15 @@ for (const line of 'ABCDE') for (let ep = 0; ep < 5; ep++) {
   const png = await page.screenshot({ path: `${outDir}/style_${key}.png` });
   if (png.length < 40000) errors.push(`Stil ${key}: Bild wirkt leer`);
 }
+// Von innen: weit hineingezoomt, Blick vom Rasen auf die Tribünen (leer und am Spieltag)
+if (!only || only === 'innen') {
+  await page.evaluate(() => window.show('arena', 0.4, 0.12, 0.2));
+  await page.screenshot({ path: `${outDir}/innen_leer.png` });
+  await page.evaluate(() => window.showCrowd(0.9, false, 'boxes', 2.2, 0.08, 0.12));
+  const png = await page.screenshot({ path: `${outDir}/innen_spieltag.png` });
+  if (png.length < 40000) errors.push('Innenansicht: Bild wirkt leer');
+  await page.evaluate(() => window.dayAgain());
+}
 // Neubau aus einem Guss: rundum dieselben Ränge
 for (const [cap, standing] of [[49500, 2], [30000, 0]]) {
   if (only && only !== 'neubau') continue;
@@ -64,6 +76,28 @@ for (const [tag, rate, night, sample] of [['tag', 0.5, false, 'boxes'], ['abend'
   const n = await page.evaluate(([r, nt, s]) => window.showCrowd(r, nt, s), [rate, night, sample]).catch((e) => { errors.push(`Spieltag: ${e.message}`); return 0; });
   if (!n) errors.push(`Spieltag ${tag}: keine Zuschauer`);
   await page.screenshot({ path: `${outDir}/crowd_${tag}.png` });
+}
+await page.evaluate(() => window.dayAgain());
+// Fans und Choreos: Epochen und Länder, Derby mit Choreo und Pyro, Torjubel
+for (const [tag, o] of [
+  ['1978_ger', { year: 1978, cc: 'ger', sample: 'bowl' }],
+  ['1986_ita_derby', { year: 1986, cc: 'ita', heat: 80, sample: 'bowl', set: { tifo: 'streamers' } }],
+  ['1999_ger_mosaik', { year: 1999, cc: 'ger', heat: 75, set: { tifo: 'mosaic', tifoPattern: 'ring' } }],
+  ['2008_ger_blockfahne', { year: 2008, cc: 'ger', heat: 75, set: { tifo: 'sheet', tifoPattern: 'diagonal' } }],
+  ['2012_ger_pyro_abend', { year: 2012, cc: 'ger', heat: 90, night: true, set: { tifo: null, flares: 18, smoke: 0.5 } }],
+  ['2024_eng', { year: 2024, cc: 'eng', heat: 50 }],
+  ['2024_ger_tor', { year: 2024, cc: 'ger', heat: 40, set: { tifo: null }, goal: true }],
+  ['2024_ger_nah', { year: 2024, cc: 'ger', heat: 60, set: { tifo: null }, goal: true, el: 0.12, zoom: 0.3, px: -70 }],
+  ['1985_ita_nah', { year: 1985, cc: 'ita', heat: 80, sample: 'bowl', set: { tifo: null, flares: 14, smoke: 0.6 }, el: 0.14, zoom: 0.32, px: -70 }],
+  ['2005_ger_vorsaenger', { year: 2005, cc: 'ger', heat: 30, set: { tifo: null, capo: true, drums: 3 }, el: 0.12, zoom: 0.14, px: -50 }],
+  ['2005_ger_vorsaenger_seite', { year: 2005, cc: 'ger', heat: 30, set: { tifo: null, capo: true, drums: 3 }, az: 2.3, el: 0.2, zoom: 0.14, px: -55 }],
+  ['2024_ger_weit', { year: 2024, cc: 'ger', heat: 75, set: { tifo: 'sheet', tifoPattern: 'halves' }, az: 0.9, el: 0.55, zoom: 2.0, px: 0 }],
+]) {
+  if (only && only !== 'fans') continue;
+  const r = await page.evaluate((x) => window.showFans(x), o).catch((e) => { errors.push(`Fans ${tag}: ${e.message}`); return null; });
+  if (!r?.counts) errors.push(`Fans ${tag}: nichts gebaut`);
+  else console.log(`fans_${tag}`, JSON.stringify(r.counts));
+  await page.screenshot({ path: `${outDir}/fans_${tag}.png` });
 }
 await page.evaluate(() => window.dayAgain());
 // Grundstück: Grenze ohne Zukauf, mit vier und mit zwölf Grundstücken
@@ -91,6 +125,23 @@ for (const lv of [0, 1, 2, 4]) {
   if (!(await page.evaluate((x) => window.showTransit(x), lv).catch((e) => { errors.push(`Verkehr: ${e.message}`); return 0; }))) errors.push('Verkehr: keine Fahrzeuge');
   await page.screenshot({ path: `${outDir}/transit_${lv}.png` });
 }
+// Leute: Fahrgäste an Bushalt, Straßenbahn und Bahnhof (zwei Zeitpunkte), Figuren aus der Nähe
+if (!only || only === 'leute') {
+  for (const [tag, setup, t] of [['bus', () => window.showTransit(1, 0.3, 0.3, 0.13, -40, 492), 3], ['tram', () => window.showTransit(3, 0.3, 0.45, 0.2, 35, 512), 5], ['bahnhof', () => window.showTransit(4, 0.5, 0.3, 0.2, -6, 530), 9], ['ubahn', () => window.showTransit(3, 0.4, 0.35, 0.2, -68, 484), 42], ['nah', () => window.showCampus(5, 1.2, 0.2, 0.07, -345, -110), 2]]) {
+    await page.evaluate(setup);
+    const n = await page.evaluate((x) => window.pose(x), t);
+    const png = await page.screenshot({ path: `${outDir}/leute_${tag}.png` });
+    if (!n) errors.push(`Leute ${tag}: keine Darsteller`);
+    if (png.length < 40000) errors.push(`Leute ${tag}: Bild wirkt leer`);
+  }
+}
+// Häuser je Epoche und unkaufbare Viertel außen herum
+if (!only || only === 'epoche') {
+  for (const [tag, setup] of [['1975', () => window.showEra(1975)], ['2025', () => window.showEra(2025)], ['2025_stadt', () => window.showEra(2025, 'innenstadt')], ['1975_nah', () => window.showEra(1975, 'stadtteil', 0.6, 0.35, 0.5, 60, -330)], ['2025_nah', () => window.showEra(2025, 'stadtteil', 0.6, 0.35, 0.5, 60, -330)], ['2025_rand', () => window.showEra(2025, 'stadtrand', 2.2, 0.5, 2.5, 0, 0)], ['kiosk', () => window.show('boxes', 2.2, 0.5, 2.6)]]) {
+    await page.evaluate(setup).catch((e) => errors.push(`Epoche ${tag}: ${e.message}`));
+    await page.screenshot({ path: `${outDir}/epoche_${tag}.png` });
+  }
+}
 // Animationen: Training auf Stufe 5 und eine Rodung zu zwei Zeitpunkten – die Bilder müssen sich unterscheiden
 if (!only || only === 'anim') {
   const { readFile } = await import('node:fs/promises');
@@ -113,6 +164,19 @@ for (const [tag, p] of [['a', 0.1], ['b', 0.5], ['c', 0.9]]) {
   if (!frames) errors.push('Baustelle: kein Bild gezeichnet');
   await page.screenshot({ path: `${outDir}/site_${tag}.png` });
 }
+// Wetter und Tageszeit (src/weather3d): je ein Spieltag, Tribüne und Feld nah genug für Regen/Schnee
+for (const [tag, wx, date, time, az, el, zoom] of [['sonne_mittag', 'sonnig', '1990-08-18', '15:30', 0.6, 0.5, 2.2], ['sonne_abend', 'sonnig', '1990-08-18', '19:30', 0.6, 0.45, 2.2],
+  ['bewoelkt', 'bewoelkt', '1990-10-20', '15:30', 0.6, 0.5, 2.2], ['regen_tag', 'regen', '1990-10-20', '15:30', 0.6, 0.35, 1.3], ['regen_abend', 'regen', '1990-11-24', '20:30', 0.6, 0.35, 1.3],
+  ['schnee', 'schnee', '1991-01-26', '15:30', 0.6, 0.45, 1.6], ['schnee_abend', 'schnee', '1991-02-02', '20:00', 0.6, 0.4, 1.4], ['nebel', 'nebel', '1990-11-24', '15:30', 0.6, 0.45, 2.0],
+  ['nebel_abend', 'nebel', '1990-12-08', '19:30', 0.6, 0.4, 2.0], ['wind', 'wind', '1990-03-31', '15:30', 0.6, 0.5, 2.2], ['flutlicht', 'bewoelkt', '1990-12-08', '20:30', 0.6, 0.45, 2.2],
+  ['himmel_abend', 'sonnig', '1990-08-18', '20:15', 2.6, 0.12, 1.6], ['himmel_wolken', 'wind', '1990-03-31', '15:30', 0.6, 0.12, 1.6], ['himmel_nacht', 'bewoelkt', '1990-12-08', '20:30', 2.6, 0.12, 1.6]]) {
+  if (only && only !== 'weather' && only !== tag) continue;
+  const r = await page.evaluate(([w, d, t, a, e, z]) => window.showWeather(w, d, t, 'boxes', a, e, z, 12.5), [wx, date, time, az, el, zoom]).catch((e) => { errors.push(`Wetter ${tag}: ${e.message}`); return null; });
+  if (!r?.frames) errors.push(`Wetter ${tag}: kein Bild gezeichnet`);
+  await page.screenshot({ path: `${outDir}/weather_${tag}.png` });
+  if (r) console.log(`weather_${tag}.png  ${r.weather}  Sonne ${r.c.sunElevation.toFixed(1)}°  ${r.c.temp} °C${r.c.floodOn ? '  Flutlicht' : ''}`);
+}
+await page.evaluate(() => window.dayAgain());
 // Anklicken: Jeder Block und jeder Platz hat einen sichtbaren Punkt, an dem er getroffen wird (auch leere Bauplätze)
 if (!only) {
   await page.evaluate(() => window.show('boxes', 0.5, 0.75, 2.6));

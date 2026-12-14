@@ -103,6 +103,7 @@ import './28-gala-programme.css'; // Gala ab 1990 als Programmheft (Wahl Pascal 
 import './28-promises.css';
 import './28-talk.css';
 import './28-trophies.css';
+import './28-trophy3d.css'; // Pokale in 3D (trophy3d/)
 import './28-merch.css';
 import './28-ledger.css';
 import './28-credit.css';

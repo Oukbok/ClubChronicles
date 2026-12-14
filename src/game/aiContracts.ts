@@ -14,6 +14,7 @@
 //   Spielern (Wechsel am 1. Juli ablösefrei).
 // Der eigene Verein ist nie betroffen (außer in der Simulation `simAutoManage`).
 // =============================================================================
+import { careerAge } from '../engine/ageCurve';
 import { aiMedical, aiMedNews, noteAiMedMiss } from './aiMedical';
 import { aiJudgeOf, judgeNoise } from './aiJudgement';
 import { bookAiSigning } from './signingFees';
@@ -105,7 +106,8 @@ export function aiEarlyRenewals(g: Game, today: string): void {
       if (months <= 0 || months > 20) continue;
       const rank = byOv.indexOf(p);
       // Altstars: ab 34 immer, ab 32 außerhalb der Stammelf – kein neuer Vertrag.
-      if (p.age >= 34 || (p.age >= 32 && rank >= 11)) {
+      const cAge = careerAge(p.age, p.naturalPosition); // Torhüter zählen jünger
+      if (cAge >= 34 || (cAge >= 32 && rank >= 11 && p.naturalPosition !== 'TW')) {
         if (Number(p.contract.expiryDate.slice(0, 4)) <= endYear) { p.contract.aiLetGo = true; noteSquad(g, 'letGo'); }
         continue;
       }

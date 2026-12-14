@@ -167,3 +167,100 @@ Ausgelegt wird für den Desktop-PC mit Grafikkarte; die einfache Stufe ist nur d
 gleich (bevorzugt geschlossen); nur wenn es über 1,5 % genauer ist, weichen die Geraden im obersten Rang um eine Größe ab.
 Im Modell (`build.ts`): haben alle 14 Blöcke dieselben Reihen (`ring`), läuft das Logenband rundum (`ringBand`) und Dach und
 Fassade stehen auf der Höhe der höchsten Tribüne (`ringTop`; Stehränge sind flacher als Sitzränge). Bild: `node tests/stadium3d-shots.mjs <ordner> neubau`.
+
+## Fertige Modelle (13.12.2026, Wunsch Pascal: realistische Strukturen)
+Sieben Modelle liegen als kleine GLB-Dateien in `images/stadium3d/models/` (im Spiel `assets/stadium3d/models/`, zusammen ≈ 3,6 MB):
+`train`, `tram`, `bus` (ersetzen die gerechneten Fahrzeuge in `actors.ts`, `RIG_MODEL`), `floodlight` (Masten in `equipment.ts`),
+`gate` (Eingang in jedem Tor des Zauns, `land.ts`), `car` (Stellflächen, `land.ts`), `dugout` (Trainerbänke, `details.ts`).
+- **Ablauf:** `props.ts` lädt sie einmal (`loadModels`, nur hohe Grafikstufe; `viewer.ts` baut danach neu auf). Bauteile fragen
+  `available.has(name)` und melden dann ein `Prop` (`acc.props`, Ort, Drehung, Maßstab) statt ihrer gerechneten Fassung; fehlt eine
+  Datei oder WebGL, bleibt alles wie bisher. `buildProps` zeichnet je Modell ein `InstancedMesh`.
+- **Herkunft:** mit Tripo3D aus Textvorgaben erzeugt (bezahlter Tarif, Konto Pascal; für Steam als KI-erzeugter Inhalt anzugeben).
+  Rohdateien außerhalb des Repos unter `C:\Legacy FC\stadium-assets\raw\`.
+- **Aufbereitung:** `blender -b -P scripts/stadium3d/prep_model.py -- <roh.glb> <ziel.glb> <länge m> [dreiecke] [textur] [farbton]`
+  (Dreiecke verringern, **Farbe neu backen**, echte Maße, lange Seite entlang y, Boden auf 0; `farbton` dreht die Farbe – der Zug ist
+  damit von Rot auf Türkis gedreht, damit er keiner echten Bahngesellschaft gleicht).
+- **Nicht übernommen:** Linde, Kiosk, Anzeigetafel und Bagger – dünne oder durchsichtige Teile zerfallen beim Verkleinern und
+  sahen schlechter aus als die gerechneten Fassungen (der gerechnete Bagger schwenkt außerdem).
+- Testseite: `tests/stadium3d-shots.mjs` liefert die Modelle unter `/models/`, `window.cam(az, el, zoom, px, pz)` für Nahaufnahmen.
+
+- **Farbe backen (14.12.2026, Pascal: „der Bus sieht dreckig aus“):** Das einfache Verkleinern zerriss die Bemalung an den Nähten
+  (schwarze und weiße Fetzen auf Dach und Seiten). `prep_model.py` gibt dem verkleinerten Netz jetzt eine neue Abwicklung und
+  überträgt die Farbe vom Original (Cycles, „selected to active“, Käfig 3 % der Diagonale). Ergebnis: eine Farbtextur je Modell.
+  Bus 12 000 Dreiecke, Straßenbahn und Zug 14 000 (Textur 1024), Auto 5 000 (512). Der Zug bleibt mit `farbton 0.5` türkis.
+
+## Häuser je Epoche und Stadt außen herum (14.12.2026, Wünsche Pascal)
+- **Häuser je Epoche** (`houses.ts` `houseStyle`, `HOUSE_MODELS`): Jede Parzelle hat ein festes Jahr zwischen 1979 und 2036, in dem
+  dort neu gebaut wird. Davor steht ein Haus der Siebziger (oder ein Altbau), danach das Haus seiner Zeit: Bungalow (bis 1988),
+  Reihenhaus (bis 2003), Würfelhaus mit Flachdach (danach). Wohnblöcke ab 2016 zur Hälfte als Neubau-Wohnhaus. Das Jahr kommt
+  über `StadiumInput.year` (der Betrachter setzt sein `opts.year`). Fehlt ein Modell, bleibt das gerechnete Haus.
+- Modelle aus Tripo (eigene Aufträge, erfundene Häuser): `house70`, `terrace90`, `cube10`, `flats20`, `kiosk` (Buden des
+  Caterings, `venues.ts`). Noch ohne Farbe und deshalb nicht eingebaut: Altbau (`houseOld`), Bungalow (`bungalow80`),
+  Wohnblock (`block60`), Fichte, Linde, Anzeigetafel, Bagger. Namen in `props.ts` `MODELS` ergänzen, sobald die Datei da ist.
+- **Aufbereitung**: `prep_model.py` verschweißt jetzt die Nähte vor dem Verkleinern (sonst Splitter), glättet nur bis 40° und
+  kann mit `dach=<Anteil>` eine Dachplatte einlegen (das erzeugte Würfelhaus hatte ein eingesunkenes Dach, `dach 0.94`).
+- **Unkaufbare Gebiete** (`surroundings.ts`, `neighbourhood.ts` `quarter`): hinter den beiden Grundstücksreihen läuft im
+  Norden, Osten und Westen eine Außenstraße, dahinter ein 104 m tiefer Streifen aus Vierteln, gezeichnet wie fremde Grundstücke.
+  Ihre Art folgt der Lage (viele Wohnblöcke und Gewerbe auf der Karte = Stadt, viel Wald und Gärten = Rand). Im Süden liegt der
+  Streifen hinter Straße und Bahndamm. Sie sind keine `PlotView`, also weder anklickbar noch zu kaufen.
+- Bilder: `node tests/stadium3d-shots.mjs test-output/stadium3d epoche`.
+
+## Leute (14.12.2026, Wunsch Pascal: besser aussehen und sich bewegen, ohne die Grafikkarte zu belasten)
+- `stadium3d/people.ts` `People`: runde Figuren aus Rumpf, Kopf, Haaren, Ober- und Unterschenkeln, Armen. Beim Gehen schwingen
+  Beine und Arme gegengleich, das Knie beugt sich im Vorschwung, der Körper wippt; Stehende wiegen sich leicht.
+- **Sechs Netze für alle** (`InstancedMesh`, ein Material): Hemd, Hose, Haut und Haar kommen als Farbe je Figur
+  (`setColorAt`). Vorher sechs Netze je Hemdfarbe. `Actor.shirt` (Hex) setzt die Hemdfarbe direkt, sonst gilt `tint`.
+- **Fahrgäste** (`Actor.ride`): nur im Zeitfenster `from`–`to` des Umlaufs ihres Wagens zu sehen; sie steigen aus, sobald er
+  hält, gehen ihren Weg und verschwinden am Ziel. `transit.ts` `alight` (Bus: Gehweg an der Haltebucht, Straßenbahn: vom
+  Bahnsteig zum Gehweg, Zug: Bahnsteig → Treppe → Vorplatz) und `waiting` (Wartende je Haltestelle). Am Spieltag
+  (`StadiumInput.crowd` gesetzt) dreimal so viele, zwei Drittel im Hemd der Vereinsfarbe.
+- **Straßenbahn**: eigenes Gleisbett mit Schwellen in der Straßenmitte (Hauptstraße jetzt 22 m breit), Bahnsteige zwischen
+  Gleis und Fahrspur; Wagen dicht gekuppelt mit Faltenbalg (`actors.ts`).
+- Bilder: `node tests/stadium3d-shots.mjs test-output/stadium3d leute`.
+
+## Kamera (Wunsch Pascal 13.12.2026)
+- Linke Maustaste gedrückt verschiebt den Blickpunkt, rechte Maustaste (oder Umschalt + Ziehen) dreht, das Mausrad zoomt.
+- Der Zoom reicht bis ins Stadion (`ZOOM_IN` in `viewer.ts`, rund 12 m Abstand): nah herangezoomt sinkt der Blickpunkt auf Augenhöhe, der Höhenwinkel geht bis fast waagerecht. Das gilt auch im Planer, das Modell zeigt dort den Entwurf.
+- Bilder: `node tests/stadium3d-shots.mjs test-output/stadium3d innen`.
+
+## Wetter und Tageszeit (12/2026, `src/weather3d/`)
+Gemeinsamer Baustein für alle 3D-Szenen (Stadion, 3D-Torszene), ohne Abhängigkeit vom Stadion.
+- `conditions.ts` – reine Rechnung: `sceneConditions({ weather, date, time, minute, lat, lon, floodlight, heated, seed })` → Phase
+  (Tag/Dämmerung/Nacht), Sonnenhöhe und -richtung (Näherung mit Deklination, Zeitgleichung, MEZ/Sommerzeit ab 1980), Bewölkung,
+  Regen, Schnee, Nebel, Wind, Nässe, Schneedecke (Feld nur ohne Rasenheizung), Temperatur (Atemwolken unter 7 °C), Flutlicht an.
+  Wetter = `Weather` der Match-Engine, also dasselbe wie in der Vorschau. `CLEAR_DAY`/`CLEAR_NIGHT` = bisheriger Tag/Abend.
+- `rig.ts` – `WeatherRig` (Gruppe in die Szene hängen, `set(cond)`, vor jedem Bild `update(t, camera, halbeBildhöhe, figuren)`),
+  `lightingOf(cond)` (Sonnenfarbe/-stärke, Schattenstärke, Fülllicht, Dunstfarbe), `fogRange`, `compass` (Nord = −x, Ost = −z;
+  andere Szenen drehen mit `northAngle`). Teile: `sky.ts` (Kuppel mit Wolken im Shader), `precip.ts` (Regen als Striche, Schnee als
+  Punkte in einem Kasten vor der Kamera, Lage rechnet der Shader), `surfaces.ts` (Nässe/Schnee auf Materialien, umkehrbar;
+  Schneedecke des Felds mit freien Linien; Lichtkegel), `breath.ts` (Atemwolken an Mundpositionen, für Nahaufnahmen).
+- Stadion: `StadiumViewer.setConditions(cond | null)` (`setNight` bleibt als Kurzform). Animiert wird nur bei Regen/Schnee und mit
+  Animationen an; niedrige Stufe: weniger Teilchen, Niederschlag steht still, keine Lichtkegel/Atemwolken.
+- Spiel: `views/club/stadium/matchWeather.ts` (nächstes Heimspiel: Wetter `forecastWeather`, Anstoß `kickoffOf`, Lage `cityGeo`,
+  Flutlicht-Modul, `hasHeating`), Auswahl `WeatherPick.tsx` in der Leiste (nur mit „Spieltag“).
+- Tests: `npm run test:weather3d` (Sonnenstand, Phasen, Flutlicht, Schnee/Heizung), Bilder `node tests/stadium3d-shots.mjs [ordner] weather`,
+  im Spiel `node tests/stadium-shots.mjs` (Schritt 9b/9c).
+
+## Fans und Choreos (13.12.2026, Wunsch Pascal)
+In der Spieltagsansicht zeigt die Kurve, was zur Epoche, zum Land, zur Fanszene und zur Rivalität mit dem nächsten Heimgegner passt.
+Keine echten Gruppen, keine Schrift, keine Wappen: alle Motive sind Farbfelder in den Vereinsfarben.
+- **Regeln** `engine/fanDisplay.ts` (ohne three): `fanDisplay({ year, cc, scene, rivalHeat, rate, seed })` → Anteil Schals (Strick bis 1994,
+  danach bedruckt), Fähnchen, Schwenkfahnen und Stangenlänge (lang bis 1991), Zaunfahnen, Doppelhalter (ab `ultrasFrom(cc)` + 4 Jahre),
+  Choreo (`mosaic` Papptafeln, `sheet` Blockfahne über den Unterrang, `streamers` Folienbahnen; Wahrscheinlichkeit nach Ultra-Anteil, Derby
+  ≥ 40 ×1,5, Erzfeind ≥ 70 ×2,2), Bengalos/Rauch (Verbot je Land und Jahr `pyroBan`: Britische Inseln nach 1985 nie), Papierschnipsel
+  (bis 1995, Süden mehr), Vorsänger (`capo`) und Trommeln. Fest je Spiel über `seed` (Spiel-ID).
+- **Daten aus dem Spiel** `game/stadiumFans.ts` `matchdayFans(g, rate)`: nächstes Heimspiel (Gegner, Farben), Hitze aus `feudHeat`
+  (fester Derbygegner mindestens 55), Fanszene aus `g.environment.scene`. Nur lesen, nichts im Spielstand.
+- **3D** `stadium3d/fans.ts` `buildFans` aus den Figuren von `crowd.ts` (`figs`: Ort, Blickrichtung, Block, Lage `t`, Reihe `rf`):
+  Arme + Schal oder Tafel als Instanz-Netze, Fahnen (Stange + Tuch je Motiv), Doppelhalter, Zaunfahnen (ein Netz mit Motiv-Atlas),
+  Blockfahne über die Reihen des Unterrangs. Motive `stadium3d/fanTextures.ts` als `DataTexture` (Bau läuft auch unter Node).
+  Bengalos, Rauch (Bengalo-Rauch rötlich, Rauchtöpfe in Vereinsfarben) und Papier `stadium3d/fanFx.ts` als `Points` mit eigenem Shader.
+- **Bewegung** `stadium3d/fanShader.ts`: je Instanz `aFan` (0 Zuschauer, 1 Heimkurve, 2 Gäste); die Grafikkarte rechnet Hüpfen, Wippen,
+  Wehen und Schwenken aus `uTime`, `uJumpHome`/`uJumpAway`, `uSing`. `StadiumModel.fans.tick(t)` (im Viewer-Takt), `viewer.celebrate(1|2)`
+  = Torjubel (7 s voll, 5 s abklingen, Papier rieselt). Ohne Animation (einfache Stufe) steht alles in Ruhe.
+- **Grafikstufen:** einfach ohne Arme, halb so viele Fahnen, wenig Rauch, keine Lichter; hoch mit flackernden Punktlichtern an den Bengalos.
+- **Fertige Modelle** (Tripo3D, Konto Pascal, KI-erzeugt): `fanPodium` (Vorsänger-Podest), `fanCapo` (Fan mit Schal, steht auf dem Podest),
+  `fanDrum` (Trommel) über `props.ts`, ohne Farbtextur (Tripo lieferte nur Formen) – Grundfarbe `TINT` in props.ts; aufbereitet mit `prep_model.py` (Podest 2,0 m, Trommel 0,75 m, Vorsänger 1,78 m groß, steht auf 0,9 m); Vorderseite nach der Aufbereitung entlang x, daher `PODIUM_TURN`/`CAPO_TURN`. Fehlen sie, entfällt nur das. Rohdateien `C:\Legacy FC\stadium-assets\raw\fans\`.
+- **Seite:** `views/club/StadiumView.tsx` reicht `fans` an `Stadium3D`, Knopf „Tor!“ (`.sv-goal`) neben „Spieltag“.
+- **Torszene:** dieselbe Rechnung nutzbar – `buildCrowd(…, anim)` + `buildFans(dim, blocks, profiles, figs, input, high)`, je Bild `tick`, beim Tor `celebrate`.
+- Tests: `npm run test:fandisplay` (Regeln je Epoche/Land, Bau in beiden Stufen, Torjubel), Bilder `node tests/stadium3d-shots.mjs <ordner> fans`.

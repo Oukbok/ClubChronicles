@@ -88,7 +88,7 @@ export const ERA_TIPS: EraTipSet[] = [
       { topic: 'taktik', title: 'Raumdeckung aus Italien', where: 'Aufstellung › Taktik',
         text: 'Mailand Rot-Schwarz zeigt Viererkette und Pressing; in Deutschland bleibt der Libero vorerst Standard.',
         inGame: 'Wer früh moderne Formationen probiert, braucht schnelle, taktisch kluge Verteidiger.' },
-      { topic: 'taktik', title: 'Sportmedizin holt auf', where: 'Verein › Vereinsgelände',
+      { topic: 'taktik', title: 'Sportmedizin holt auf', where: 'Verein › Stadion & Gelände',
         text: 'Reha-Zentren und moderne Diagnostik verkürzen die Ausfallzeiten.',
         inGame: 'Ein Ausbau der medizinischen Abteilung bringt Verletzte schneller zurück.', from: 1990 },
       { topic: 'politik', title: 'Der Osten öffnet sich', where: 'Transfermarkt › Transfermarkt',
@@ -150,7 +150,7 @@ export const ERA_TIPS: EraTipSet[] = [
   {
     from: 2005, to: 2010, label: 'Neue Arenen und volle Stadien', motif: 'digital',
     tips: [
-      { topic: 'geld', title: 'Das Stadion als Geldquelle', where: 'Verein › Stadion',
+      { topic: 'geld', title: 'Das Stadion als Geldquelle', where: 'Verein › Stadion & Gelände',
         text: 'Rund um die WM 2006 entstehen im ganzen Land moderne Arenen mit Logen und Business-Seats.',
         inGame: 'Logen, Sitzplätze und Namensrechte bringen deutlich mehr pro Zuschauer als früher.' },
       { topic: 'taktik', title: 'Sportwissenschaft im Alltag', where: 'Verein › Mitarbeiter',
@@ -198,7 +198,7 @@ export const ERA_TIPS: EraTipSet[] = [
       { topic: 'geld', title: 'Gehälter unter Aufsicht', where: 'Kader › Verträge',
         text: 'Lizenzauflagen begrenzen den Anteil der Gehälter am Umsatz (fiktive Entwicklung).',
         inGame: 'Achte auf das Verhältnis von Gehältern zu Einnahmen.', from: 2034 },
-      { topic: 'liga', title: 'Nachhaltige Stadien', where: 'Verein › Stadion',
+      { topic: 'liga', title: 'Nachhaltige Stadien', where: 'Verein › Stadion & Gelände',
         text: 'Neue Auflagen verlangen klimafreundlichen Betrieb (fiktive Entwicklung).',
         inGame: 'Plane Umbauten langfristig und mit Puffer.', from: 2038 },
       { topic: 'medien', title: 'Die weltweite Bühne', where: 'Finanzen › Marketing',

@@ -13,6 +13,7 @@ import { PITCH_X, PITCH_Y } from './layout';
 import type { Frame } from './layout';
 import type { Mat } from './palette';
 import { hash, tree } from './plants';
+import { venue } from './venues';
 import { carAt } from './houses';
 
 export interface CampusSite { key: string; level: number; parcels: number }
@@ -52,8 +53,18 @@ function drill(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: numbe
   for (let i = 0; i < 6; i++) { const u = u0 + L * 0.2 + i * 1.8, v = v0 + B * 0.72 + (i % 2 ? 0.5 : -0.5); acc.box('adRed', f, u - 0.03, u + 0.03, v - 0.03, v + 0.03, 0.11, 1.7); }
   for (const u of [u0 + L * 0.58 - 2, u0 + L * 0.58 + Math.min(20, L * 0.2) + 2]) { const v = v0 + B * 0.55 + Math.min(15, B * 0.25) / 2; for (const o of [-1, 1]) acc.box('goal', f, u - 0.04, u + 0.04, v + o - 0.04, v + o + 0.04, 0.11, 1.1); acc.box('goal', f, u - 0.04, u + 0.04, v - 1, v + 1, 1.04, 1.12); }
   acc.box('siteNet', f, (u0 + u1) / 2 + 8, (u0 + u1) / 2 + 9, v0 - 2.2, v0 - 1.2, 0, 0.5);
-  // Bälle: zwei flache Pässe und ein hoher Ball
-  for (let i = 0; i < 3; i++) { const k = seed + 90 + i * 4.1; acc.actors.push({ kind: 'ball', a: pt(k), b: pt(k + 1.7), speed: 9 + i * 3, phase: hash(k + 2), tint: 'goal', pause: 0.25, lift: i === 2 ? 4 : 0 }); }
+  // Bälle nur zwischen zwei Spielern (Wunsch Pascal 13.12.2026): je Ball ein Paar, das sich gegenübersteht und passt –
+  // zwei flache Pässe über 12–16 m und ein hoher Ball über 28 m; der Ball ruht kurz beim Annehmen
+  for (let i = 0; i < 3; i++) {
+    const k = seed + 90 + i * 4.1, d = i === 2 ? 28 : 12 + i * 4, ang = hash(k + 5) * 6.28;
+    const ua = u0 + 4 + d / 2 + hash(k) * Math.max(0, L - 8 - d), va = v0 + 4 + d / 2 + hash(k + 0.37) * Math.max(0, B - 8 - d);
+    const p = (s: number): [number, number] => world(f, ua + Math.cos(ang) * s, va + Math.sin(ang) * s);
+    const a = p(-d / 2), b = p(d / 2), tint: Mat = i % 2 ? 'awning' : 'adYellow';
+    // die beiden Spieler stehen 0,6 m hinter dem Ball und schauen einander an
+    acc.actors.push({ kind: 'person', a: p(-d / 2 - 0.6), b: p(-d / 2 - 0.59), speed: 0, phase: 0, tint, scale, pause: 0.45 });
+    acc.actors.push({ kind: 'person', a: p(d / 2 + 0.6), b: p(d / 2 + 0.59), speed: 0, phase: 0, tint, scale, pause: 0.45 });
+    acc.actors.push({ kind: 'ball', a, b, speed: i === 2 ? 16 : 11, phase: hash(k + 2), tint: 'goal', pause: 0.22, lift: i === 2 ? 4 : 0 });
+  }
   acc.actors.push({ kind: 'person', a: world(f, (u0 + u1) / 2 - 6, v0 - 1.5), b: world(f, (u0 + u1) / 2 + 6, v0 - 1.5), speed: 0.8, phase: hash(seed), tint: 'dark', pause: 0.3 });
 }
 function mast(acc: Acc, f: Frame, u: number, v: number, h: number) {
@@ -200,7 +211,12 @@ export function buildCampus(acc: Acc, f: Frame, w: number, d: number, size: numb
     else if (s.key === 'nlz') youth(acc, f, u, u1, d, lv, true);
     else if (s.key === 'performanceCenter') performance(acc, f, u, u1, d, lv);
     else if (s.key === 'medical' || s.key === 'rehaCenter') clinic(acc, f, u, u1, d, lv, s.key === 'rehaCenter');
-    else acc.box('pad', f, u + 1, u1 - 1, 4, d - 4, 0.05, 0.12);
+    else {
+      // Anlage des Umfelds (Parkplatz, Museum, Vereinsheim …) auf einem Grundstück: derselbe Bau wie auf dem Vorplatz, Front zur Straße
+      const um = (u + u1) / 2, v0 = s.key === 'parking' ? 6 : 12;
+      acc.box('pad', f, u + 2, u1 - 2, 3, Math.min(d - 4, 46), 0.05, 0.1);
+      venue(acc, s.key, lv, { x: f.x + f.nx * v0 - f.ny * um, y: f.y + f.ny * v0 + f.nx * um, nx: f.nx, ny: f.ny });
+    }
     u = u1;
   }
   void P;

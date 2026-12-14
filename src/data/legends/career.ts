@@ -20,6 +20,7 @@
 // Logik im Spiel: game/legendCareer.ts.
 // =============================================================================
 
+import { intern } from './intern';
 export interface LegendStation {
   from: string;
   club: string;
@@ -33,7 +34,7 @@ export interface LegendStation {
 
 /** Kennzeichen „Karriereende“ im Feld `club`. */
 export const CAREER_END = '-';
-/** Kennzeichen „Verein außerhalb der Spielwelt“ im Feld `club` (z. B. Liga ohne Daten): beim Spielstart nicht dabei. */
+/** Kennzeichen „Verein unbekannt (Datenlücke)“ im Feld `club`: Station aus keiner Quelle bekannt; beim Spielstart nicht dabei. */
 export const CAREER_ELSEWHERE = '?';
 
 /** Datum einer Station als JJJJ-MM-TT („JJJJ“ oder „JJJJ-MM“ werden ergänzt). */
@@ -57,7 +58,7 @@ export function parseCareer(src: string): LegendStation[] {
   for (const part of src.split('|')) {
     const f = part.trim().split(/\s+/).filter(Boolean);
     if (f.length < 2) continue;
-    const st: LegendStation = { from: stationDate(f[0]), club: f[1] };
+    const st: LegendStation = { from: intern(stationDate(f[0])), club: intern(f[1]) };
     for (const x of f.slice(2)) {
       const m = /^(\d+(?:\.\d+)?)([mk])$/i.exec(x);
       const w = /^w(\d+(?:\.\d+)?)([mk])$/i.exec(x);
@@ -66,7 +67,7 @@ export function parseCareer(src: string): LegendStation[] {
       else if (x === 'L') st.kind = 'loan';
       else if (x === 'B') st.kind = 'back';
       else if (x === 'J') st.youth = true;
-      else if (x.startsWith('>')) st.to = stationDate(x.slice(1));
+      else if (x.startsWith('>')) st.to = intern(stationDate(x.slice(1)));
     }
     out.push(st);
   }

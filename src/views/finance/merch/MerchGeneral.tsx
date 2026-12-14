@@ -194,7 +194,7 @@ function StoreBox({ club, shop, year }: Props) {
         </div>
         <MerchImage name="lager" year={year} alt="Fanartikel-Lager" icon="facilities" className="mc-img-store" />
       </div>
-      <div className="dnote mt8">Mehr Platz bringt der Ausbau des Fanshops (Verein › Vereinsgelände) und ab 1990 ein Megastore im Umfeld.</div>
+      <div className="dnote mt8">Mehr Platz bringt der Ausbau des Fanshops (Verein › Stadion & Gelände) und ab 1990 ein Megastore im Umfeld.</div>
     </DashBox>
   );
 }

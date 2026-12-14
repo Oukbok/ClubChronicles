@@ -18,13 +18,15 @@ import { fmtDateShort } from '../../ui/format';
 import ClubCrest from '../ClubCrest';
 import FaceThumb from '../FaceThumb';
 import { instrLabel } from './instructions';
-import { t as tt, tr } from '../../i18n';
 import { THIRD_LABEL, energyWord, thirdEffects } from './tacticInfo';
+import { t as tt, tr } from '../../i18n';
 
 export interface OppInfo { name: string; home: boolean; t: Tactics | null; club?: Club | null; date?: string; comp?: string }
 
 const ENERGY_TONE = { Gering: [1, 4], Mittel: [2, 3], Hoch: [3, 2], 'Sehr hoch': [4, 1] } as const;
 const THIRD_IDX = { att: 0, mid: 1, def: 2 } as const;
+/** Feste Zeilenzahl je Drittel (= Höchstzahl aus `thirdEffects`). */
+const FX_SLOTS = 3;
 
 /** Kleines Feld, ein Drittel gefüllt (0 = vorn). */
 function ThirdMark({ k }: { k: 0 | 1 | 2 }) {
@@ -39,7 +41,8 @@ function ThirdMark({ k }: { k: 0 | 1 | 2 }) {
 /** Kraftkurve: Ø Feldspieler und der zuerst Müde (ab der Minute rot), Zone unter der Müdigkeitsgrenze. */
 function EnergyCurve({ facts, tiredName }: { facts: LineupFacts; tiredName: string | null }) {
   const field = facts.lines.filter((l) => !l.gk && l.curve.length > 1);
-  if (!field.length) return null;
+  // Ohne Elf bleibt die Fläche frei (fester Platz, nichts rutscht nach oben).
+  if (!field.length) return <div className="tov-ec tov-ec-empty" aria-hidden="true" />;
   const w = 488, h = 110, L = 30, R = 6, Tp = 8, B = 20, PW = w - L - R, PH = h - Tp - B;
   const n = field[0].curve.length;
   const avg = Array.from({ length: n }, (_, i) => field.reduce((a, l) => a + (l.curve[i] ?? 0), 0) / field.length);
@@ -78,7 +81,7 @@ export function TacticOverview({ t, year, players, facts, cohesion, tiredName, o
   focus: ReactNode;
 }) {
   const lim = tacticLimits(t, year);
-  const fx = thirdEffects(t, year, (k) => k !== 'cpress' || lim.counterPress);
+  const fx = thirdEffects(t, year, (k) => k !== 'cpress' || lim.counterPress, FX_SLOTS);
   const none = facts.n === 0;
   const takers = TAKER_KINDS.filter((x) => x.kind !== 'cornerR' && x.kind !== 'fkCross');
   const ew = none ? null : energyWord(facts.energyLoss);
@@ -91,13 +94,20 @@ export function TacticOverview({ t, year, players, facts, cohesion, tiredName, o
         {(['att', 'mid', 'def'] as const).map((z) => (
           <div key={z} className="tov-third" data-third={z}>
             <div className="tov-t"><ThirdMark k={THIRD_IDX[z]} />{THIRD_LABEL[z]}</div>
-            {fx[z].length ? fx[z].map((e) => (
-              <div key={e.label} className="tov-fx" title={tt(e.v > 0 ? '{0}: hilft dir – durch {1}' : '{0}: Risiko – durch {1}', tr(e.label), e.why.map(tr).join(', '))}>
-                <b>{e.label}</b><span>{e.why.map(tr).join(', ')}</span><SignBoxes value={e.v} size="s" />
-              </div>
-            )) : <p className="twz-note tov-none">Alles ausgewogen, keine besondere Wirkung.</p>}
-            {/* Platz für immer drei Zeilen halten: sonst springen die Drittel darunter beim Umstellen der Taktik. */}
-            {Array.from({ length: 3 - Math.max(1, fx[z].length) }, (_, i) => <div key={'pad' + i} className="tov-fx tov-pad" aria-hidden="true"><b>&nbsp;</b><span /></div>)}
+            {/* Immer FX_SLOTS Zeilen (Wunsch Pascal 13.12.2026: jeder Block behält Platz und Höhe); freie Plätze ruhig leer. */}
+            {Array.from({ length: FX_SLOTS }, (_, i) => {
+              const e = fx[z][i];
+              if (!e) return (
+                <div key={`empty-${i}`} className="tov-fx tov-fx-empty" aria-hidden={i > 0 || fx[z].length > 0 ? true : undefined}>
+                  <b>{i === 0 && !fx[z].length ? 'Ausgewogen, keine besondere Wirkung' : '\u00a0'}</b><span /><SignBoxes value={0} size="s" className="tov-ghost" />
+                </div>
+              );
+              return (
+                <div key={e.label} className="tov-fx" title={tt(e.v > 0 ? '{0}: hilft dir – durch {1}' : '{0}: Risiko – durch {1}', tr(e.label), e.why.map(tr).join(', '))}>
+                  <b>{e.label}</b><span>{e.why.map(tr).join(', ')}</span><SignBoxes value={e.v} size="s" />
+                </div>
+              );
+            })}
           </div>
         ))}
         <div className="tov-kpis">
@@ -105,29 +115,27 @@ export function TacticOverview({ t, year, players, facts, cohesion, tiredName, o
             <LevelBoxes level={cohesion == null ? null : Math.round(cohesion / 10)} of={10} tone="plain" size="xs" /></div>
           <div data-kpi="energy" title={none ? undefined : 'Wie viel Kraft die Elf in 90 Minuten verliert – aus Einsatz, Pressing, Tempo, Gegenpressing, Rollen und Einzelanweisungen.'}>
             <span>Energieverlust</span><b>{ew ?? '–'}</b>
-            {ew && <span className="stepbox sb-s tov-eb" data-tone={ENERGY_TONE[ew][1]} role="img" aria-label={ew}>
-              {[0, 1, 2, 3].map((i) => <i key={i} className={i < ENERGY_TONE[ew][0] ? 'on' : undefined} />)}</span>}
+            <span className={`stepbox sb-s tov-eb${ew ? '' : ' tov-ghost'}`} data-tone={ew ? ENERGY_TONE[ew][1] : undefined} role="img" aria-label={ew ?? undefined}>
+              {[0, 1, 2, 3].map((i) => <i key={i} className={ew && i < ENERGY_TONE[ew][0] ? 'on' : undefined} />)}</span>
           </div>
           <div title={facts.firstTired && tiredName ? `${tiredName} wird voraussichtlich als Erster müde.` : undefined}>
             <span>Müde ab</span><b>{none ? '–' : facts.firstTired ? `${facts.firstTired.minute}. Min.` : 'Keiner'}</b>
-            {facts.firstTired && tiredName && <em>{tiredName}</em>}
+            <em>{facts.firstTired && tiredName ? tiredName : '\u00a0'}</em>
           </div>
         </div>
-        {!none && <EnergyCurve facts={facts} tiredName={tiredName} />}
+        {none ? <div className="tov-ec tov-ec-empty" aria-hidden="true" /> : <EnergyCurve facts={facts} tiredName={tiredName} />}
         <div className="tov-h">Nächster Gegner</div>
-        {opp ? (
-          <div className="tov-opp">
-            {opp.club && <ClubCrest club={opp.club} size={30} />}
-            <div><b>{opp.name}</b><span>{[opp.home ? 'Heimspiel' : 'Auswärts', opp.comp, when].filter(Boolean).join(' · ')}</span></div>
-          </div>
-        ) : null}
-        {opp?.t ? (
-          <div className="twz-kv tov-kv">
-            <span>Spielweise</span><b>{instrLabel('style', opp.t, year)}, {instrLabel('tempo', opp.t, year).toLowerCase()}</b>
-            <span>Formation</span><b>{getFormation(opp.t.formation).label}</b>
-            <span>Pressing</span><b>{instrLabel('pressing', opp.t, year)}</b>
-          </div>
-        ) : <p className="twz-note">{opp ? 'Keine Angaben zur Spielweise.' : 'Kein Spiel angesetzt.'}</p>}
+        {/* Gegnerblock immer gleich hoch: Kopfzeile + drei Wertzeilen, ohne Angaben ruhige Striche. */}
+        <div className="tov-opp">
+          <span className="tov-opp-crest">{opp?.club && <ClubCrest club={opp.club} size={30} />}</span>
+          <div><b>{opp ? opp.name : 'Kein Spiel angesetzt'}</b>
+            <span>{opp ? [opp.home ? 'Heimspiel' : 'Auswärts', opp.comp, when].filter(Boolean).join(' · ') : '\u00a0'}</span></div>
+        </div>
+        <div className="twz-kv tov-kv" title={opp && !opp.t ? 'Keine Angaben zur Spielweise.' : undefined}>
+          <span>Spielweise</span><b>{opp?.t ? `${instrLabel('style', opp.t, year)}, ${instrLabel('tempo', opp.t, year).toLowerCase()}` : '–'}</b>
+          <span>Formation</span><b>{opp?.t ? getFormation(opp.t.formation).label : '–'}</b>
+          <span>Pressing</span><b>{opp?.t ? instrLabel('pressing', opp.t, year) : '–'}</b>
+        </div>
         <div className="tov-focus">{focus}</div>
         <div className="tov-h">Kapitän und Standards</div>
         <div className="tov-takers">

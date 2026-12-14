@@ -65,7 +65,21 @@
 .msk-card-plus:disabled { opacity: 0.35; cursor: default; }
 .msk-card-plus:not(:disabled):hover { background: var(--pk-ink); color: var(--navy); }
 .msk-xp-photo { display: flex; flex-direction: column; gap: 6px; max-width: 640px; }
-.msk-ms-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.msk-ms-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+/* Punkte einsetzen (Wunsch Pascal 13.12.2026): feste Zeilen, der Knopf hat feste Breite (nichts verschiebt sich). */
+.msu-intro { margin: 0 0 10px; font-size: 14px; color: var(--text-3); line-height: 1.35; }
+.msu-list { display: flex; flex-direction: column; gap: 10px; }
+.msu-row { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+.msu-txt { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.msu-txt b { font: 600 17px var(--font-display); letter-spacing: 0.4px; color: var(--text); }
+.msu-txt small { font-size: 14px; color: var(--text-2); line-height: 1.3; }
+.msu-btn { flex: none; width: 170px; justify-content: center; }
+.skp-uses { flex: none; display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border-soft); }
+.skp-uses h5 { margin: 0; font: 600 13px var(--font-ui); letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
+.msu-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.msu-strip .msu-row { flex-direction: column; align-items: stretch; gap: 8px; min-height: 0; }
+.msu-strip .msu-txt small { min-height: 2.6em; }
+.msu-strip .msu-btn { width: 100%; }
 .msk-ms-tile { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-s); }
 .msk-ms-tile:not(.on) { opacity: 0.55; }
 .msk-ms-tile .msk-ms-rank { align-self: flex-start; padding: 2px 7px; border: 1px solid var(--border); border-radius: 3px; }

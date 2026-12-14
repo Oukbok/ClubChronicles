@@ -92,6 +92,15 @@ export function shot(sim: MatchSim, T: TeamState, O: TeamState, s: ShotSpec): vo
   const powF = KIND[type] === 'header' || KIND[type] === 'penalty' ? 1 : clamp(1 + (shooter.p.attributes.shotPower - REF.power) / 300, 0.85, 1.12);
   const pGoal = clamp(xg * Math.pow(fin / 62, FIN_EXP) * Math.pow(62 / Math.max(20, gk), GK_EXP) * sim.era.goalFactor * GOAL_SCALE * wetBoost * fkF * powF * (type === 'long' ? gkLongF(keeper) : 1), 0.006, 0.92);
   const big = xg >= 0.3;
+  // Verhinderte Tore (Note des Torwarts, rating.ts): Torwahrscheinlichkeit dieses Schusses gegen den Torwart der
+  // anderen Seite minus der gegen diesen – was er mehr (oder weniger) hält als sein Gegenüber, auch wenn der Schuss
+  // danebengeht. Über eine Saison liegt ein üblicher Torwart so bei 0. Kostet keinen Zufall.
+  if (keeper && keeper.group === 'GK') {
+    const ko = keeperOf(T);
+    const ref = ko && ko.group === 'GK' ? keeperValue(ko, SIT[type], press) : gk;
+    const pRef = clamp(xg * Math.pow(fin / 62, FIN_EXP) * Math.pow(62 / Math.max(20, ref), GK_EXP) * sim.era.goalFactor * GOAL_SCALE * wetBoost * fkF * powF * (type === 'long' ? gkLongF(keeper) : 1), 0.006, 0.92);
+    keeper.gkPrev = (keeper.gkPrev ?? 0) + pRef - pGoal;
+  }
 
   // Angezeigter xG-Wert = Torwahrscheinlichkeit für einen durchschnittlichen Schützen
   xg *= GOAL_SCALE * sim.era.goalFactor;
@@ -140,7 +149,8 @@ export function shot(sim: MatchSim, T: TeamState, O: TeamState, s: ShotSpec): vo
       shooter.impact += type === 'long' || type === 'freekick' ? 1.1 : big ? 0.8 : 0.95;
       if (assister) { assister.assists++; assister.impact += 0.45; }
     }
-    if (keeper) keeper.impact -= big ? 0.15 : type === 'long' ? 0.45 : 0.3;
+    // Torwart: nur ein kleiner Abzug je Gegentor – was er hätte halten können, zählen die verhinderten Tore (rating.ts)
+    if (keeper) keeper.impact -= big ? 0.1 : type === 'long' ? 0.35 : 0.2;
     for (const d of onPitch(O)) if (d.group === 'DEF') d.impact -= 0.1;
     sim.incident(1);
     pulse(sim, T.side, 1.5);

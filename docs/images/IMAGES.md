@@ -144,6 +144,7 @@ Je mehr Personen eine Gruppe hat, desto seltener sehen zwei Spieler gleich aus (
 |---|---|---|---|
 | `trophies/{league-champions-plate,gdr-champions-cup,division-winners-plate,national-cup,continental-champions-cup,cup-winners-cup,continental-league-cup,europe-trophy,world-club-cup,indoor-cup,youth-cup,youth-champions-cup,promotion-plaque}.webp` (Zuordnung Form → Datei in `src/data/trophyImages.ts`) | Trophäe frontal, mittig, Licht von links oben, dunkler Schiefersockel, ohne Schrift | 1000×1100, Alpha | Verein › Erfolge, Saisonehrung, Gala |
 | `trophies/player-of-the-year.webp` | Goldene Kugel-Trophäe auf schwarzem Sockel | 1000×1100, Alpha | Gala Kristallstern |
+| `trophies3d/<form>.glb` (+ `stern.glb`) | 3D-Modell der Trophäe, aus dem Foto oben per Tripo3D Bild-zu-3D, Aufbereitung `scripts/trophy3d-import.mjs` | ≈ 60 000 Dreiecke, ≤ 3 MB | Vitrine, Museum, Gala (freischalten in `src/data/trophyModels.ts`) |
 | `draw/lostopf.webp` | Glaskugeln/Lostopf auf Bühne | 1200×900, Alpha | Auslosung |
 | `draw/desk-bg.webp` (Wunsch Pascal 12.12.2026, **offen**) | Tisch im Sitzungssaal des Verbands von oben: dunkles Holz, nur am Rand Lostopf aus Glas mit Kugeln, Pokalsockel, Papierstapel, Füller, Namenskärtchen ohne Schrift; Mitte frei (dort liegt die Ziehungstafel), ruhig, leicht unscharf, keine Logos/Schrift | 3840×2160 | Hintergrund der Auslosung. Einbau: in `31-dossier.css` `--draw-desk-bg: url('assets/draw/desk-bg.webp')`; Ersatz bis dahin = Holz der Tischplatte |
 | `awards/podest.webp` | Podest mit Spotlights | 1600×900 | Saisonehrung |
@@ -341,3 +342,9 @@ Liste der API-Namen: `node scripts/run-ts.mjs scripts/steam-achievements.ts` (28
 - Prompt: Projektordner `bilder/vereinsfarben/prompt-vereinsfarben.md`.
 - **Vorhanden** (13.12.2026): alle 768, WebP 1200×800 (3:2). Verzeichnis `PHOTO_INDEX.club` (`node scripts/photo-index.mjs`), Zuordnung `src/data/clubPhotos.ts`: Haupt-/Zweitfarbe → Farbfamilie (HSL-Regeln), genaues Paar oder Paar der Hauptfarbe (Weiß-Rot → white-black, Navy-Weiß → blue-white). Bei 4.325 Vereinen (Start 2025) haben 84 % ihr genaues Paar.
 - Einsatz: `photoFor` (ui/photo/PhotoKit.tsx) nimmt für die Pressemotive fans/torjubel/zweikampf/training/nachwuchs/stadion/pressekonferenz das Foto in den Farben des eigenen Vereins (in der Ansicht Nationalteam keins; Spielerprofil-Reiter in den Farben des Spielervereins; Nationenturniere nie), Motiv `shop` über `club: ['shop']` (Fanartikel-Anlage, Merchandising-Kampagne), `youth` auch für das Jugendinternat. Dazu das Fanbild in Aufstellung › Spielplan (ohne Farbschleier) und die Bühne der Pressekonferenz (`press`). Test `npm run test:clubphotos`.
+
+## Stadion in 3D – fertige Modelle (12/2026)
+Ordner `images/stadium3d/models/` (GLB, Boden auf Höhe 0, lange Seite entlang y; Aufbereitung `scripts/stadium3d/prep_model.py`):
+`train.glb` (Triebwagen 17,5 m), `tram.glb` (12,5 m), `bus.glb` (9,6 m), `car.glb` (4,2 m), `floodlight.glb` (Mast 31,6 m),
+`gate.glb` (Eingang 16 m), `dugout.glb` (Trainerbank 6 m). Ersatz ohne Datei: die gerechneten Fassungen in `src/stadium3d/`.
+Wünsche: Anzeigetafel, Kiosk, Bagger und Laubbaum in besserer Fassung (ohne dünne, durchsichtige Teile).

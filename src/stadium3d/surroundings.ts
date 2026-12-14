@@ -10,9 +10,9 @@ import { Acc, V } from './acc';
 import type { Dim, Frame } from './layout';
 import type { Mat } from './palette';
 import { hash, tree } from './plants';
-import { buildTransit } from './transit';
+import { buildTransit, TransitDay } from './transit';
 import { ROW_DEPTH } from '../engine/landMap';
-import { buildNeighbourhood, PlotRect, PlotView } from './neighbourhood';
+import { buildNeighbourhood, PlotKind, PlotRect, PlotView, quarter } from './neighbourhood';
 
 /** Abstand der Ringstraße von der Grundstücksgrenze (dahinter liegen die Grundstücke bis 42 m). */
 const RING = 50, ROAD = 8;
@@ -65,12 +65,15 @@ function lot(acc: Acc, f: Frame, u: number, w: number, v: number, depth: number,
 }
 
 /** Straßen, Häuser und Bäume rund um das Grundstück. `o` = Abstand der Grundstücksgrenze vom Spielfeldrand. */
-export function buildSurroundings(acc: Acc, dim: Dim, o: number, plots?: PlotView[], transit = 0): PlotRect[] {
+export function buildSurroundings(acc: Acc, dim: Dim, o: number, plots?: PlotView[], transit = 0, day: TransitDay = {}, year?: number): PlotRect[] {
   const hx = dim.fx + o, hy = dim.fy + o;
   const sides: [Frame, number][] = [
     [{ x: 0, y: hy, nx: 0, ny: 1 }, hx], [{ x: 0, y: -hy, nx: 0, ny: -1 }, hx],
     [{ x: -hx, y: 0, nx: -1, ny: 0 }, hy], [{ x: hx, y: 0, nx: 1, ny: 0 }, hy],
   ];
+  // Art der Lage aus der Karte: viele Blöcke und Gewerbe = Stadt, viel Wald und Brache = Rand
+  const share = (kinds: PlotKind[]) => (plots?.length ? plots.filter((p) => kinds.includes(p.kind)).length / plots.length : 0);
+  const urban = share(['wohnblock', 'gewerbe']), green = share(['wald', 'brache', 'garten']);
   sides.forEach(([f, half], s) => {
     const ext = half + RING + ROAD;
     // Zufahrt vom Vorplatz durch das Tor zur Ringstraße
@@ -94,11 +97,22 @@ export function buildSurroundings(acc: Acc, dim: Dim, o: number, plots?: PlotVie
       acc.box('road', f, -ext - 260, ext + 260, b + R + 5, b + R + 11, 0.02, 0.07);
       for (let u = -ext - 256; u < ext + 256; u += 8) acc.box('mark', f, u, u + 3.2, b + R + 7.92, b + R + 8.08, 0.07, 0.09);
       // Südseite: Hauptstraße und Bahndamm hinter der zweiten Reihe (transit.ts)
-      if (s === 0) buildTransit(acc, f, ext, b + 2 * R + 20, transit, R + 9);
+      if (s === 0) buildTransit(acc, f, ext, b + 2 * R + 20, transit, R + 9, day);
+      // Außen herum Stadt und Landschaft, die nicht zu kaufen sind (Wunsch Pascal 14.12.2026): hinter einer
+      // Außenstraße (im Süden hinter dem Bahndamm) ein Streifen aus Vierteln nach Art der Lage
+      const q0 = b + 2 * R + (s === 0 ? 84 : 24), qd = 104;
+      if (s !== 0) { acc.box('road', f, -ext - 260, ext + 260, q0 - 8, q0 - 2, 0.02, 0.07); for (let u = -ext - 256; u < ext + 256; u += 8) acc.box('mark', f, u, u + 3.2, q0 - 5.08, q0 - 4.92, 0.07, 0.09); }
+      for (let u = -ext - 1, i = 0; u < ext - 30; i++) {
+        const k = 9000 + s * 500 + i * 37.3, w = Math.min(70 + Math.floor(hash(k) * 3) * 15, ext - u), r = hash(k + 1);
+        const kind: PlotKind = r < urban * 1.3 ? (hash(k + 2) < 0.3 ? 'gewerbe' : 'wohnblock') : r > 1 - green * 0.9 ? (hash(k + 3) < 0.6 ? 'wald' : 'garten') : 'haeuser';
+        const [ox, oy] = world(f, u + w / 2, q0);
+        quarter(acc, { x: ox, y: oy, nx: f.nx, ny: f.ny }, w / 2 - 1.5, qd, k, kind, year);
+        u += w;
+      }
       for (let i = 0; i < 120; i++) {
         const k = s * 77 + i * 3.1, corner = i % 2 === 0;
         const u = corner ? (hash(k) < 0.5 ? -1 : 1) * (ext + 6 + hash(k + 4) * (2 * R + 6)) : (hash(k) * 2 - 1) * (ext + 2 * R);
-        const v = corner ? b + 2 + hash(k + 1) * (R - 4) + (hash(k + 5) < 0.5 ? R + 12 : 0) : b + 2 * R + (s === 0 ? 75 : 18) + hash(k + 1) * 110;
+        const v = corner ? b + 2 + hash(k + 1) * (R - 4) + (hash(k + 5) < 0.5 ? R + 12 : 0) : q0 + qd + 8 + hash(k + 1) * 110;
         const [x, y] = world(f, u, v);
         tree(acc, x, y, 0.8 + hash(k + 2) * 0.8);
       }
@@ -124,5 +138,5 @@ export function buildSurroundings(acc: Acc, dim: Dim, o: number, plots?: PlotVie
       tree(acc, x, y, 0.8 + hash(k + 2) * 0.8);
     }
   });
-  return plots ? buildNeighbourhood(acc, sides, RING + ROAD + 1.8, (half) => half + RING + ROAD, plots) : [];
+  return plots ? buildNeighbourhood(acc, sides, RING + ROAD + 1.8, (half) => half + RING + ROAD, plots, year) : [];
 }

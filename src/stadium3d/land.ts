@@ -1,10 +1,11 @@
 // =============================================================================
 // STADION IN 3D – GRUNDSTÜCK. Die Grundstücksgrenze ist ein Zaun am Rand des
-// Vorplatzes. Jedes zugekaufte Nachbargrundstück (Verein › Vereinsgelände,
+// Vorplatzes. Jedes zugekaufte Nachbargrundstück (Verein › Stadion & Gelände,
 // engine/groundsPlots.ts) liegt als eingezäunte, befestigte Fläche außerhalb
 // der Baumreihe – zwölf feste Lagen rund um das Stadion, in fester Reihenfolge.
 // =============================================================================
 import { Acc } from './acc';
+import { available } from './props';
 import type { Dim, Frame } from './layout';
 
 /** Höchstzahl gezeigter Grundstücke (so viele Lagen gibt es). */
@@ -27,7 +28,11 @@ export function buildLand(acc: Acc, dim: Dim, o: number, plots: number) {
     [{ x: -hx, y: 0, nx: -1, ny: 0 }, hy], [{ x: hx, y: 0, nx: 1, ny: 0 }, hy],
   ];
   // Grenze: Zaun mit einem Tor in der Mitte jeder Seite
-  for (const [f, half] of sides) { fence(acc, f, -half, -6, 0); fence(acc, f, 6, half, 0); }
+  for (const [f, half] of sides) {
+    fence(acc, f, -half, -6, 0); fence(acc, f, 6, half, 0);
+    // fertiges Eingangsbauwerk im Tor (props.ts), lange Seite entlang des Zauns
+    if (available.has('gate')) acc.props.push({ model: 'gate', x: f.x, y: f.y, rot: f.ny ? Math.PI / 2 : 0, scale: 0.8 });
+  }
   const n = Math.max(0, Math.min(LAND_SLOTS, Math.floor(plots)));
   for (let i = 0; i < n; i++) {
     const [s, t] = SLOTS[i], [f, half] = sides[s];
@@ -41,5 +46,10 @@ export function buildLand(acc: Acc, dim: Dim, o: number, plots: number) {
     // Zufahrt zur Grenze und Markierung als Stellfläche
     acc.box('asphalt', f, c - 3, c + 3, 0.5, v0, 0, 0.1);
     for (let k = -2; k <= 2; k++) acc.box('mark', f, c + k * (w / 3) - 0.08, c + k * (w / 3) + 0.08, v0 + 6, v1 - 6, 0.12, 0.14);
+    // ein paar abgestellte Wagen auf der Stellfläche
+    if (available.has('car')) for (let k = 0; k < 6; k++) {
+      const u = c - w + 3 + ((k * 7 + i * 3) % 11) * ((2 * w - 6) / 11), v = v0 + 9 + (k % 3) * 9;
+      acc.props.push({ model: 'car', x: f.x + f.nx * v - f.ny * u, y: f.y + f.ny * v + f.nx * u, rot: f.ny ? 0 : Math.PI / 2 });
+    }
   }
 }

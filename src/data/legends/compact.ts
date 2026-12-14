@@ -11,6 +11,7 @@
 // Potenzial: fest gewählt in der Bezugsspanne der Sterne (types.ts `STAR_REF`, alte Skala – Spielwert
 // `legendGamePot` legt ihn verhältnisgleich in die Spanne `STAR_POT`).
 // =============================================================================
+import { intern } from './intern';
 import type { Position } from '../../types';
 import { gameToDataPot, starRefRange, type LegendDef, type LegendType } from './types';
 
@@ -68,7 +69,7 @@ export function S(
     hidden: { consistency: k(h.consistency), nerves: k(h.nerves), injury: k(h.injury), tempo: k(h.tempo), professionalism: k(h.professionalism), ambition: k(h.ambition), adaptability: k(h.adaptability) },
     persona: { loyalitaet: k(pe.loyalitaet), geld: k(pe.geld), heimat: k(pe.heimat), abenteuer: k(pe.abenteuer), rampenlicht: k(pe.rampenlicht), familie: k(pe.familie) },
   };
-  const p2 = pos2.split(/\s+/).filter(Boolean) as Position[];
+  const p2 = pos2.split(/\s+/).filter(Boolean).map(intern) as Position[];
   if (p2.length) d.pos2 = p2;
   if (face) d.face = face;
   return d;

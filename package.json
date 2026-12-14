@@ -26,7 +26,7 @@
     "test:steam": "node tests/steam-test.mjs",
     "test:achievements": "node scripts/run-ts.mjs tests/achievements-test.ts",
     "test:images": "node tests/image-assets-check.mjs",
-    "test:editor": "node scripts/build.mjs && node tests/editor-ui.mjs && node tests/editor-qol.mjs && node tests/editor-i18n.mjs && node tests/dataset-combine-ui.mjs && node tests/dataset-lib.mjs",
+    "test:editor": "node scripts/build.mjs && node tests/editor-ui.mjs && node tests/editor-qol.mjs && node tests/editor-changes.mjs && node tests/editor-i18n.mjs && node tests/dataset-combine-ui.mjs && node tests/dataset-lib.mjs",
     "test:business": "node scripts/run-ts.mjs tests/club-business-test.ts",
     "test:credit": "node scripts/run-ts.mjs tests/credit-test.ts",
     "test:registration": "node scripts/run-ts.mjs tests/registration-test.ts",
@@ -65,6 +65,7 @@
     "test:land": "node scripts/run-ts.mjs tests/land-test.ts",
     "test:grounds": "node scripts/run-ts.mjs tests/grounds-test.ts",
     "test:fans": "node scripts/run-ts.mjs tests/fans-test.ts",
+    "test:fandisplay": "node scripts/run-ts.mjs tests/fan-display-test.ts",
     "test:finance": "node scripts/run-ts.mjs tests/finance-test.ts",
     "test:finstart": "node scripts/run-ts.mjs tests/finstart-test.ts",
     "test:currency": "node scripts/run-ts.mjs tests/currency-test.ts",
@@ -159,7 +160,8 @@
     "test:realsquads": "node scripts/run-ts.mjs tests/real-squads-test.ts",
     "test:crests": "node scripts/run-ts.mjs tests/ai-crests-test.ts",
     "test:clubphotos": "node scripts/run-ts.mjs tests/club-photos-test.ts",
-    "prepare": "node scripts/install-hooks.mjs"
+    "prepare": "node scripts/install-hooks.mjs",
+    "test:weather3d": "node scripts/run-ts.mjs tests/weather3d-test.ts"
   },
   "dependencies": {
     "fflate": "^0.8.2",

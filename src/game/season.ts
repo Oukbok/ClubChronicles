@@ -323,7 +323,9 @@ function startNextSeasonInner(g: Game): void {
   // Ruf der Liga (ohne Neue): Aufsteiger ziehen mit der neuen Liga mehr an, ihr Ruf steigt mindestens bis knapp
   // unter den der Schwächsten (sonst lockte ein Aufsteiger mit Ruf 53 keinen Erstliga-Spieler an).
   const leagueReps = playerIds.map((id) => g.clubs[id]?.reputation).filter((r): r is number => r != null).sort((a, b) => a - b);
-  const promoRep = leagueReps.length ? leagueReps[Math.floor(leagueReps.length * 0.15)] - 4 : 0;
+  // Realismus 12/2026: unteres Viertel der Liga (vorher 15 %-Wert − 4) – mit dem alten Wert sagten neun von zehn
+  // Wunschspielern eines Aufsteigers ab („Verein unter seinem Niveau“).
+  const promoRep = leagueReps.length ? leagueReps[Math.floor(leagueReps.length * 0.25)] : 0;
   for (const id of playerIds) {
     if (!g.clubs[id]) {
       const sc = g.simClubs[id];

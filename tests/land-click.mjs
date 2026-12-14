@@ -54,6 +54,52 @@ if (bought) {
   if (!/Räumung/.test(state ?? '')) errors.push(`Nach dem Kauf zeigt das Fenster „${state}“ statt der Räumung`);
   await page.screenshot({ path: `${outDir}/plot_clearing.png` });
 }
+// Eigenes Grundstück (Neuplanung 14.12.2026): heißt nach seiner Bebauung, „Hier bauen“ öffnet das Gebäude mit Standort
+{
+  await page.mouse.click(700, 140); await page.waitForTimeout(150);
+  let own = null;
+  for (const id of ids) {
+    const p = await find(id);
+    if (!p) continue;
+    await page.mouse.click(p.x, p.y); await page.waitForTimeout(300);
+    if (await page.locator('.sv-pop .bc-sec-h:has-text("Hier bauen")').count()) { own = id; break; }
+    await page.locator('.sv-pop .bc-x').click().catch(() => {}); await page.waitForTimeout(120);
+  }
+  if (!own) errors.push('Kein eigenes Grundstück mit „Hier bauen“ gefunden');
+  else {
+    const title = await page.locator('.sv-pop .bc-title b').first().textContent();
+    if (/^(Wald|Wohnhäuser|Brachland|Kleingärten|Gewerbe|Wohnblock)$/.test(title ?? '')) errors.push(`Eigenes Grundstück heißt noch „${title}“`);
+    await page.screenshot({ path: `${outDir}/plot_build.png` });
+    const plan = page.locator('.sv-pop button:has-text("Planen")').first();
+    if (!(await plan.count())) errors.push('„Hier bauen“ bietet nichts an');
+    else {
+      await plan.click(); await page.waitForTimeout(300);
+      if (!(await page.locator('.sv-pop .gd').count())) errors.push('„Planen“ öffnet das Gebäude nicht');
+      if (!(await page.locator('.sv-pop .gd :text("Standort")').count())) errors.push('Das Gebäude nennt keinen Standort');
+      if (await page.locator('.sv-pop .gd :text("Keine Fläche frei")').count()) errors.push('Freies Grundstück gewählt, trotzdem „Keine Fläche frei“');
+      await page.screenshot({ path: `${outDir}/plot_build_detail.png` });
+    }
+  }
+}
+// Gelände-Übersicht (früher eigener Reiter „Vereinsgelände“): Knopf „Gelände“, Bauliste, ein Modul, zurück
+await page.mouse.click(700, 140);
+await page.locator('.sv-grounds').click();
+await page.waitForTimeout(300);
+if (!(await page.locator('.sv-pop .gp').count())) errors.push('Knopf „Gelände“ öffnet die Übersicht nicht');
+else {
+  await page.screenshot({ path: `${outDir}/gelaende_lage.png` });
+  await page.locator('.gp-tabs .seg-btn:has-text("Bauliste")').click();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: `${outDir}/gelaende_bauliste.png` });
+  await page.locator('.gp-row:has-text("Parkplätze")').first().click();
+  await page.waitForTimeout(200);
+  if (!(await page.locator('.sv-pop .gd').count())) errors.push('Bauliste öffnet die Parkplätze nicht');
+  await page.screenshot({ path: `${outDir}/gelaende_parken.png` });
+  await page.locator('.gd-back').first().click();
+  await page.waitForTimeout(200);
+  if (!(await page.locator('.sv-pop .gp').count())) errors.push('„Übersicht“ führt nicht zur Gelände-Übersicht zurück');
+}
+if (await page.locator('.tn-sub-item:has-text("Vereinsgelände")').count()) errors.push('Der Reiter „Vereinsgelände“ ist noch da');
 console.log(errors.length ? 'FEHLER:\n' + errors.join('\n') : `ok, ${opened} Fenster geöffnet, ${bought ? bought + ' gekauft' : 'Kauf vom Saisonbudget abgelehnt'}`);
 await browser.close(); server.close();
 process.exit(errors.length ? 1 : 0);

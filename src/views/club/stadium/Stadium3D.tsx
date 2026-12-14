@@ -13,8 +13,10 @@ import type { Venue } from './venues';
 import { blockStyle, styleKey } from '../../../engine/stadiumStyles';
 import type { BlockSite } from '../../../engine/stadiumSites';
 import type { CrowdInput } from '../../../stadium3d/crowd';
+import type { StadiumInput } from '../../../stadium3d/build';
 import type { PlotView } from '../../../stadium3d/neighbourhood';
 import type { EquipmentInput } from '../../../stadium3d/equipment';
+import type { SceneConditions } from '../../../weather3d/conditions';
 
 interface Pt { clientX: number; clientY: number }
 interface Props {
@@ -27,8 +29,10 @@ interface Props {
   land?: number;
   /** Gelände-Karte: Grundstücke der Nachbarschaft (stadium3d/neighbourhood.ts). */
   plots?: PlotView[];
-  /** Spieltagsansicht: Zuschauer nach Auslastung; `night` = Abendspiel unter Flutlicht. */
-  crowd?: CrowdInput; night?: boolean;
+  /** Spieltagsansicht: Zuschauer nach Auslastung; Wetter und Tageszeit (weather3d/conditions.ts), fehlt = klarer Nachmittag. */
+  crowd?: CrowdInput; weather?: SceneConditions | null;
+  /** Fans und Choreos in der Kurve (nur mit `crowd`, stadium3d/fans.ts); `goal` hochzählen löst den Torjubel aus. */
+  fans?: StadiumInput['fans']; goal?: number;
   /** Baustellen des laufenden Umbaus (engine/stadiumSites.ts). */
   sites?: Partial<Record<BlockId, BlockSite>>;
   venues?: Venue[]; venueActive?: (v: Venue) => boolean; selectedVenue?: string | null;
@@ -50,8 +54,8 @@ export function Stadium3D(p: Props) {
   props.current = p;
   const venues = p.venues ?? [];
   // Schlüssel der sichtbaren Form: neu bauen nur, wenn sich daran etwas ändert
-  const key = JSON.stringify([p.blocks.map((b) => [b.id, b.tiers.map((t) => [t.seat, t.rows]), b.roof, b.lounges, b.vip]), p.primary, !!p.track, p.crowd ?? null, p.land ?? null, (p.plots ?? []).map((x) => [x.id, x.kind, x.state, Math.round((x.progress ?? 0) * 10), x.sites ?? null]), Object.entries(p.sites ?? {}).map(([id, s]) => [id, s!.kind, Math.round(s!.progress * 20)]), p.blocks.map((b) => styleKey(blockStyle(b, { built: p.built }))), venues.map((v) => [v.key, v.level]), p.equipment]);
-  const input = () => ({ blocks: props.current.blocks, primary: props.current.primary, track: props.current.track, crowd: props.current.crowd, land: props.current.land, plots: props.current.plots, sites: props.current.sites, styles: Object.fromEntries(props.current.blocks.map((b) => [b.id, styleKey(blockStyle(b, { built: props.current.built }))])), equipment: props.current.equipment, venues: (props.current.venues ?? []).map((v) => ({ key: v.key, level: v.level, max: v.max })) });
+  const key = JSON.stringify([p.blocks.map((b) => [b.id, b.tiers.map((t) => [t.seat, t.rows]), b.roof, b.lounges, b.vip]), p.primary, !!p.track, p.crowd ?? null, p.fans ?? null, p.land ?? null, (p.plots ?? []).map((x) => [x.id, x.kind, x.state, Math.round((x.progress ?? 0) * 10), x.sites ?? null]), Object.entries(p.sites ?? {}).map(([id, s]) => [id, s!.kind, Math.round(s!.progress * 20)]), p.blocks.map((b) => styleKey(blockStyle(b, { built: p.built }))), venues.map((v) => [v.key, v.level]), p.equipment]);
+  const input = () => ({ blocks: props.current.blocks, primary: props.current.primary, track: props.current.track, crowd: props.current.crowd, fans: props.current.fans, land: props.current.land, plots: props.current.plots, sites: props.current.sites, styles: Object.fromEntries(props.current.blocks.map((b) => [b.id, styleKey(blockStyle(b, { built: props.current.built }))])), equipment: props.current.equipment, venues: (props.current.venues ?? []).map((v) => ({ key: v.key, level: v.level, max: v.max })) });
   const active = venues.filter((v) => (p.venueActive ? p.venueActive(v) : true)).map((v) => v.key);
   const marks: Marks = { selected: p.selected, group: p.group, ghost: p.ghost, building: p.building, venue: p.selectedVenue, blocksActive: p.blocksActive !== false, venuesActive: active, plot: p.selectedPlot ?? null, plotsActive: !!p.plotsActive };
   const marksKey = JSON.stringify(marks);
@@ -84,7 +88,7 @@ export function Stadium3D(p: Props) {
       viewer.current = v;
       (cv as unknown as { stadium: StadiumViewer }).stadium = v; // für Tests: screenOf()
       v.resize();
-      v.setNight(!!props.current.night);
+      v.setConditions(props.current.weather ?? null);
       v.set(input());
       v.setMarks(marks);
       ro = new ResizeObserver(() => v.resize());
@@ -98,7 +102,10 @@ export function Stadium3D(p: Props) {
   useEffect(() => { viewer.current?.set(input()); }, [key]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { viewer.current?.setMarks(marks); }, [marksKey]);
-  useEffect(() => { viewer.current?.setNight(!!p.night); }, [p.night]);
+  const wxKey = JSON.stringify(p.weather ?? null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { viewer.current?.setConditions(p.weather ?? null); }, [wxKey]);
+  useEffect(() => { if (p.goal) viewer.current?.celebrate(1); }, [p.goal]);
   // Neue Beschriftungen (Hover, Auswahl) brauchen ein Bild, damit sie ihre Lage bekommen
   useEffect(() => { viewer.current?.render(); }, [hover, p.selected, p.selectedVenue, marksKey, key]);
 

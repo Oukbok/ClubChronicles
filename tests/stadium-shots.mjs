@@ -8,6 +8,7 @@ import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
 import { startNewGame } from './newgame-flow.mjs';
 import { clickStadium, waitStadium } from './stadium3d-click.mjs';
+import { pickOption } from './select3.mjs';
 
 const outDir = process.argv[2] || 'test-output/stadium';
 await mkdir(outDir, { recursive: true });
@@ -167,6 +168,30 @@ if (await page.locator('.sv-kpi-comfort').count()) {
     await btn.click(); await page.waitForTimeout(900);
     if (!((await cnt()) > 100)) errors.push('Spieltag an: keine Zuschauer (' + (await cnt()) + ')');
     await page.screenshot({ path: `${outDir}/${tag}_9_spieltag.png` });
+    // Wetter und Uhrzeit (src/weather3d): Standard = nächstes Heimspiel, von Hand Regen am Abend und Schnee
+    const wxOf = () => page.evaluate(() => document.querySelector('.s3d canvas')?.dataset.weather ?? '');
+    if (!(await page.locator('.sv-weather').count())) errors.push('Spieltag: Wetter-Auswahl fehlt');
+    else {
+      const auto = await wxOf();
+      await pickOption(page, page.locator('.sv-weather .sv-wx .sel3, .sv-weather .sel3').first(), 'regen');
+      await pickOption(page, page.locator('.sv-weather .sel3').nth(1), '20:45');
+      await page.waitForTimeout(800);
+      if (!(await wxOf()).startsWith('regen:')) errors.push(`Wetter Regen nicht übernommen (${await wxOf()}, vorher ${auto})`);
+      await page.screenshot({ path: `${outDir}/${tag}_9b_regen_abend.png` });
+      await pickOption(page, page.locator('.sv-weather .sel3').first(), 'schnee');
+      await pickOption(page, page.locator('.sv-weather .sel3').nth(1), '15:30');
+      await page.waitForTimeout(800);
+      if (!(await wxOf()).startsWith('schnee:day')) errors.push(`Wetter Schnee am Tag nicht übernommen (${await wxOf()})`);
+      await page.screenshot({ path: `${outDir}/${tag}_9c_schnee.png` });
+      await pickOption(page, page.locator('.sv-weather .sel3').first(), 'auto');
+      await pickOption(page, page.locator('.sv-weather .sel3').nth(1), 'auto');
+    }
+    // Fans und Choreos: Zaunfahnen/Schals gebaut, Knopf „Tor!“ löst den Torjubel aus
+    const fans = await page.evaluate(() => document.querySelector('.s3d canvas')?.stadium?.fanCounts ?? null);
+    if (!fans || !(fans.banners > 0)) errors.push('Spieltag: keine Fans/Zaunfahnen in der Kurve (' + JSON.stringify(fans) + ')');
+    const goal = page.locator('.sv-bar .sv-goal');
+    if (await goal.count()) { await goal.click(); await page.waitForTimeout(1200); await page.screenshot({ path: `${outDir}/${tag}_9d_torjubel.png` }); }
+    else errors.push('Knopf „Tor!“ fehlt in der Spieltagsansicht');
     await btn.click(); await page.waitForTimeout(400);
     if ((await cnt()) !== 0) errors.push('Spieltag wieder aus: Zuschauer bleiben sitzen');
   } else errors.push('Schalter Spieltag fehlt oder ist gesperrt');

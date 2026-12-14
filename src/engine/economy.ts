@@ -291,16 +291,23 @@ export function revenueScale(kind: RevenueKind, year: number): number {
 // (rund 40.000 ab 2010). Weil mehr Zuschauer kommen, wachsen die Preise je Besucher
 // entsprechend langsamer als der Stadionumsatz (matchdayPriceScale).
 export const ATTENDANCE_DEMAND: Anchor[] = [
-  { year: 1975, value: 1.0 },
-  { year: 1980, value: 1.05 },
-  { year: 1985, value: 0.85 },
-  { year: 1990, value: 0.9 },
-  { year: 1995, value: 1.3 },
-  { year: 2000, value: 1.4 },
-  { year: 2005, value: 1.6 },
-  { year: 2010, value: 1.8 },
-  { year: 2015, value: 1.85 },
-  { year: 2024, value: 1.75 },
+  // Realismus 12/2026: echte Saisonschnitte (Wikipedia „Bundesliga attendance“) / 23.180 (1975/76),
+  // Stützpunkt = Saisonmitte (Jahr + 0,5); vorher fehlten der Boom 1977/78 und das Tal 1985/86. Alle Werte × 1,06:
+  // das Spiel lag in allen Epochen ≈ 6–11 % unter den echten Schnitten (Grundauslastung der Vereine).
+  { year: 1975.5, value: 1.06 },
+  { year: 1977.5, value: 1.24 },
+  { year: 1980.5, value: 1.1 },
+  { year: 1983.5, value: 0.94 },
+  { year: 1985.5, value: 0.85 },
+  { year: 1988.5, value: 0.88 },
+  { year: 1990.5, value: 1.0 },
+  { year: 1993.5, value: 1.24 },
+  { year: 1995.5, value: 1.38 },
+  { year: 2000.5, value: 1.44 },
+  { year: 2005.5, value: 1.72 },
+  { year: 2011.5, value: 1.95 },
+  { year: 2016.5, value: 1.93 },
+  { year: 2024.5, value: 1.8 },
 ];
 
 /** Zuschauer-Nachfrage im Jahr X gegenüber 1975 (linear interpoliert). */

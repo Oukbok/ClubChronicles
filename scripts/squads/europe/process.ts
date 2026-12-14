@@ -67,7 +67,7 @@ Object.assign(DE2C, {
 const CODE_CC: Record<string, string> = {
   GB1: 'ENG', ES1: 'ESP', IT1: 'ITA', L1: 'GER', FR1: 'FRA', PO1: 'POR', TR1: 'TUR', NL1: 'NED', BE1: 'BEL', RU1: 'RUS', GR1: 'GRE', UKR1: 'UKR', TS1: 'CZE',
   DK1: 'DEN', SC1: 'SCO', A1: 'AUT', PL1: 'POL', NO1: 'NOR', C1: 'SUI', SE1: 'SWE', SER1: 'SRB', RO1: 'ROU', KR1: 'CRO', BU1: 'BUL', ISR1: 'ISR', ZYP1: 'CYP',
-  UNG1: 'HUN', AZ1: 'AZE', SLO1: 'SVK', KAS1: 'KAZ', WER1: 'BLR', SL1: 'SVN', LET1: 'LVA', ARM1: 'ARM', BOS1: 'BIH', MT1N: 'MLT', ALB1: 'ALB', LI1: 'LTU',
+  UNG1: 'HUN', AZ1: 'AZE', SLO1: 'SVK', KAS1: 'KAZ', WER1: 'BLR', SL1: 'SVN', LET1: 'LVA', ARM1: 'ARM', BOS1: 'BIH', MT1N: 'MLT', MAL1: 'MLT', ALB1: 'ALB', LI1: 'LTU',
   FI1: 'FIN', GE1N: 'GEO', KO1: 'KOS', IR1: 'IRL', MAZ1: 'MKD', AND1: 'AND', EST1: 'EST', IS1: 'ISL', MNE1: 'MNE', MO1N: 'MDA', LUX1: 'LUX', NIR1: 'NIR',
   WAL1: 'WAL', FARO: 'FRO', GI1: 'GIB', SMR1: 'SMR',
 };

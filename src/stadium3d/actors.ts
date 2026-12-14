@@ -6,12 +6,16 @@
 // die `update(t)` bewegt. Ohne Bewegung (Zeit 0) stehen alle an ihrem Platz –
 // Standbilder und schwache Rechner zeigen dasselbe Bild in Ruhe.
 // =============================================================================
-import { BoxGeometry, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, Quaternion, SphereGeometry, Vector3 } from 'three';
+import { BoxGeometry, CylinderGeometry, Group, Mesh, SphereGeometry } from 'three';
 import type { MeshStandardMaterial } from 'three';
 import type { Actor } from './acc';
 import type { Mat } from './palette';
+import { cloneModel } from './props';
+import { People } from './people';
 
-const UP = new Vector3(0, 1, 0);
+/** Fertige Modelle der Fahrzeuge (props.ts): Datei, Länge eines Wagens und Zahl der Wagen. */
+const RIG_MODEL: Partial<Record<Actor['kind'], [string, number, number]>> = { train: ['train', 17.5, 3], tram: ['tram', 12.5, 2], bus: ['bus', 9.6, 1] };
+
 /** Hin und zurück mit kurzem Halt an beiden Enden: 0 → 1 → 0, dazu die Laufrichtung (+1 hin, −1 zurück, 0 Halt). */
 function sway(x: number, pause: number): [number, number] {
   const s = x - Math.floor(x), h = s < 0.5 ? s * 2 : 2 - s * 2, p = Math.min(0.45, pause);
@@ -19,29 +23,28 @@ function sway(x: number, pause: number): [number, number] {
   return [u, u <= 0 || u >= 1 ? 0 : s < 0.5 ? 1 : -1];
 }
 
+/** Einbahn-Fahrt: 0 → 1, dann von vorn; mit `stop` bremst der Wagen dorthin, hält und fährt wieder an. */
+export function oneWay(x: number, stop: number | undefined, pause: number): number {
+  const s = x - Math.floor(x);
+  if (stop == null) return s;
+  const p1 = (1 - pause) * stop, p2 = p1 + pause;
+  if (s < p1) { const k = 1 - s / p1; return stop * (1 - k * k); }
+  if (s < p2) return stop;
+  const k = (s - p2) / (1 - p2);
+  return stop + (1 - stop) * k * k;
+}
+
 export class Actors {
   group = new Group();
   count = 0;
-  private people: { parts: InstancedMesh[]; list: Actor[] }[] = [];
+  private people: People | null = null;
   private balls: { mesh: Mesh; a: Actor }[] = [];
-  private rigs: { a: Actor; g: Group; arm?: Group }[] = [];
-  private m = new Matrix4(); private q = new Quaternion(); private p = new Vector3(); private s = new Vector3(); private l = new Matrix4();
+  private rigs: { a: Actor; g: Group; arm?: Group; shared?: boolean }[] = [];
 
   constructor(specs: Actor[], mats: Record<Mat, MeshStandardMaterial>) {
     this.count = specs.length;
-    // Figur aus sechs Teilen; Beine und Arme hängen am Gelenk (Ursprung der Geometrie) und schwingen beim Gehen
-    const torso = new BoxGeometry(0.44, 0.62, 0.26).translate(0, 1.16, 0), head = new SphereGeometry(0.15, 8, 6).translate(0, 1.66, 0);
-    const leg = new BoxGeometry(0.17, 0.86, 0.19).translate(0, -0.43, 0), arm = new BoxGeometry(0.12, 0.6, 0.14).translate(0, -0.3, 0);
-    const byTint = new Map<Mat, Actor[]>();
-    for (const a of specs) if (a.kind === 'person') byTint.set(a.tint, [...(byTint.get(a.tint) ?? []), a]);
-    for (const [tint, list] of byTint) {
-      const parts = [[torso, mats[tint]], [head, mats.house], [leg, mats.dark], [leg, mats.dark], [arm, mats[tint]], [arm, mats[tint]]].map(([geo, mat], i) => {
-        const m = new InstancedMesh(geo as BoxGeometry, mat as MeshStandardMaterial, list.length);
-        m.castShadow = i === 0; m.frustumCulled = false; m.raycast = () => {};
-        return m;
-      });
-      this.people.push({ parts, list }); this.group.add(...parts);
-    }
+    const folk = specs.filter((a) => a.kind === 'person');
+    if (folk.length) { this.people = new People(folk, mats); this.group.add(this.people.group); }
     for (const a of specs) if (a.kind === 'ball') { const mesh = new Mesh(new SphereGeometry(0.16, 8, 6), mats.goal); mesh.raycast = () => {}; this.balls.push({ mesh, a }); this.group.add(mesh); }
     const wheel = new CylinderGeometry(0.48, 0.48, 0.3, 10).rotateZ(Math.PI / 2);
     const wheels = (g: Group, wd: number, zs: number[]) => { for (const z of zs) for (const x of [-wd / 2, wd / 2]) { const w = new Mesh(wheel, mats.dark); w.position.set(x, 0.48, z); w.raycast = () => {}; g.add(w); } };
@@ -50,6 +53,18 @@ export class Actors {
       if (a.kind === 'person' || a.kind === 'ball') continue;
       const g = new Group();
       let arm: Group | undefined;
+      const rm = RIG_MODEL[a.kind], first = rm && cloneModel(rm[0]);
+      if (rm && first) {
+        // Wagen dicht gekuppelt (die Enden der Modelle sind rund): Faltenbalg und Kupplung dazwischen
+        const train = a.kind === 'train', pitch = rm[1] - (train ? 0.15 : 0.3);
+        for (let i = 0; i < rm[2]; i++) {
+          const z = (i - (rm[2] - 1) / 2) * pitch, o = i ? cloneModel(rm[0])! : first;
+          o.position.z = z; g.add(o);
+          if (i < rm[2] - 1) { box(g, 'dark', train ? 1.4 : 1.7, train ? 1.8 : 2, 1.1, 0, train ? 1.8 : 1.65, z + pitch / 2).castShadow = false; box(g, 'steel', 0.3, 0.22, 1.4, 0, 0.55, z + pitch / 2); }
+        }
+        this.rigs.push({ a, g, shared: true }); this.group.add(g);
+        continue;
+      }
       if (a.kind === 'truck') { // Kipper, Front in +z
         box(g, 'dark', 2.3, 0.8, 7.4, 0, 0.5, 0); box(g, 'car', 2.5, 2.1, 2.4, 0, 1.95, 2.4); box(g, 'glass', 2.3, 0.8, 0.1, 0, 2.3, 3.62); box(g, 'scaffold', 2.5, 1.4, 4.6, 0, 1.6, -1.3);
         wheels(g, 2.3, [2.4, -1.2, -2.6]); for (const x of [-0.85, 0.85]) box(g, 'lamp', 0.4, 0.25, 0.06, x, 1.15, 3.62);
@@ -81,24 +96,7 @@ export class Actors {
 
   /** Alle Darsteller auf die Zeit `t` (Sekunden) stellen. */
   update(t: number) {
-    for (const { parts, list } of this.people) {
-      list.forEach((a, i) => {
-        const dx = a.b[0] - a.a[0], dy = a.b[1] - a.a[1], len = Math.hypot(dx, dy) || 1;
-        const [u, dir] = sway((t * a.speed) / (2 * len) + a.phase, a.pause ?? 0.04);
-        const sc = a.scale ?? 1, step = dir ? Math.sin(t * (4 + a.speed * 2.2) + a.phase * 40) : 0;
-        this.p.set(a.a[0] + dx * u, Math.abs(step) * 0.04, a.a[1] + dy * u);
-        this.q.setFromAxisAngle(UP, Math.atan2(dx, dy) + (dir < 0 ? Math.PI : 0));
-        this.s.set(sc, sc, sc);
-        this.m.compose(this.p, this.q, this.s);
-        parts[0].setMatrixAt(i, this.m); parts[1].setMatrixAt(i, this.m);
-        const swing = step * Math.min(0.9, 0.35 + a.speed * 0.12);
-        for (const [k, x, y, ang] of [[2, -0.11, 0.86, swing], [3, 0.11, 0.86, -swing], [4, -0.29, 1.44, -swing * 0.8], [5, 0.29, 1.44, swing * 0.8]]) {
-          this.l.makeRotationX(ang).setPosition(x, y, 0);
-          parts[k].setMatrixAt(i, this.l.premultiply(this.m));
-        }
-      });
-      for (const p of parts) p.instanceMatrix.needsUpdate = true;
-    }
+    this.people?.update(t);
     for (const { mesh, a } of this.balls) {
       const dx = a.b[0] - a.a[0], dy = a.b[1] - a.a[1], len = Math.hypot(dx, dy) || 1;
       const [u] = sway((t * a.speed) / (2 * len) + a.phase, a.pause ?? 0.2);
@@ -111,6 +109,11 @@ export class Actors {
         if (arm) arm.rotation.y = Math.sin(t * 0.45 + a.phase * 6) * 1.1;
         continue;
       }
+      if (a.oneWay) {
+        const w = oneWay((t * a.speed) / len + a.phase, a.stop, a.pause ?? 0.1);
+        g.position.set(a.a[0] + dx * w, a.lift ?? 0, a.a[1] + dy * w); g.rotation.y = yaw;
+        continue;
+      }
       const [u, dir] = sway((t * a.speed) / (2 * len) + a.phase, a.pause ?? 0.12);
       g.position.set(a.a[0] + dx * u, a.lift ?? 0, a.a[1] + dy * u);
       // Bahnen fahren vor und zurück ohne zu wenden, Lastwagen wenden am Ende
@@ -119,6 +122,10 @@ export class Actors {
   }
 
   dispose() {
-    this.group.traverse((o) => { const m = o as Mesh; if (m.geometry) m.geometry.dispose(); });
+    // Geometrie der fertigen Modelle gehört allen Kopien (props.ts) und bleibt
+    const keep = new Set<unknown>();
+    for (const r of this.rigs) if (r.shared) r.g.traverse((o) => keep.add(o));
+    this.group.traverse((o) => { const m = o as Mesh; if (m.geometry && !keep.has(o)) m.geometry.dispose(); });
+    this.people?.dispose();
   }
 }

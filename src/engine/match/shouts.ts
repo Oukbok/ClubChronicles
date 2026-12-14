@@ -173,11 +173,12 @@ export const FX_LABEL: Partial<Record<keyof TacticMods, string>> = {
 };
 
 /** „+7 %“, „−3,5 %“ (Anteil → Prozent mit deutschem Komma). */
-export function pctText(v: number): string {
+export function pctText(v: number, sep: string = decSep()): string {
   const p = Math.round(v * 1000) / 10;
-  return `${p > 0 ? '+' : p < 0 ? '−' : '±'}${String(Math.abs(p)).replace('.', decSep())} %`;
+  return `${p > 0 ? '+' : p < 0 ? '−' : '±'}${String(Math.abs(p)).replace('.', sep)} %`;
 }
 
-/** Wirkung eines Zurufs bei voller Stärke in Worten, z. B. „Angriffsstärke +30 %, …“ (Faktor nie unter 0,1). */
-export const shoutFxText = (id: ShoutId): string =>
-  SHOUT_FX[id].map(([k, c]) => `${FX_LABEL[k] ?? k} ${pctText(shoutFactor(c, 1) - 1)}`).join(', ');
+/** Wirkung eines Zurufs bei voller Stärke in Worten, z. B. „Angriffsstärke +30 %, …“ (Faktor nie unter 0,1).
+ *  `sep` fest ',' für deutsche Quelltexte (Wiki-Schlüssel), sonst Trennzeichen der Sprache. */
+export const shoutFxText = (id: ShoutId, sep?: string): string =>
+  SHOUT_FX[id].map(([k, c]) => `${FX_LABEL[k] ?? k} ${pctText(shoutFactor(c, 1) - 1, sep)}`).join(', ');

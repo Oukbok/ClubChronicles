@@ -11,6 +11,9 @@ import { DashBox, DashPage, Empty } from '../../../ui/DashPage';
 import Icon, { type IconName } from '../../../components/Icon';
 import { PlayerLink } from '../../../components/playerMenu/PlayerLink';
 import { levelDef } from '../../../engine/grounds';
+import { useState } from 'react';
+import { Trophy3D, TrophyStill } from '../../../components/trophy3d/Trophy3D';
+import { museumTrophyDesign } from '../../../trophy3d/designs';
 
 const KIND_ICON: Record<ExhibitKind, IconName> = {
   ball: 'matchball', trikot: 'squad', pokal: 'trophy', schal: 'fans', karte: 'ticket', plakette: 'captain', wimpel: 'pin',
@@ -25,10 +28,22 @@ const SOURCES: [string, number][] = [
   ['Jugend- und Hallentitel', 1],
 ];
 
-function Tile({ x }: { x: Exhibit }) {
+/** Pokal-Nachbildungen zeigen den Pokal des Wettbewerbs in 3D: Standbild, ein Klick lässt ihn drehen. */
+function TileObject({ x, live, onLive }: { x: Exhibit; live: boolean; onLive: () => void }) {
+  const icon = <Icon name={KIND_ICON[x.k]} size={44} />;
+  if (x.k !== 'pokal') return <div className="mus-obj">{icon}</div>;
+  const { design, year } = museumTrophyDesign(x.id);
+  return (
+    <div className="mus-obj mus-obj-3d" title={live ? undefined : 'Klicken zum Drehen'} onClick={onLive}>
+      {live ? <Trophy3D className="mus-t3d" design={design} year={year} fallback={icon} /> : <TrophyStill design={design} year={year} fallback={icon} />}
+    </div>
+  );
+}
+
+function Tile({ x, live, onLive }: { x: Exhibit; live: boolean; onLive: () => void }) {
   return (
     <div className={`mus-tile v${x.v}`}>
-      <div className="mus-obj"><Icon name={KIND_ICON[x.k]} size={44} /></div>
+      <TileObject x={x} live={live} onLive={onLive} />
       <div className="mus-label">
         <b>{x.pid ? <PlayerLink id={x.pid} mark={false}>{x.t}</PlayerLink> : x.t}</b>
         <span className="mus-season">{x.s}</span>
@@ -63,6 +78,7 @@ export function MuseumView({ g }: { g: Game }) {
   const pull = Math.round(museumPullOf(club) * 100);
   const kids = new Map(familiesOf(g).kids.map((k) => [k.f, k]));
   const legends = items.filter((x) => x.k === 'trikot' && x.pid);
+  const [live, setLive] = useState<string | null>(null);
   return (
     <DashPage className="mus-dash">
       <DashBox title="Museum" info="museum">
@@ -82,7 +98,7 @@ export function MuseumView({ g }: { g: Game }) {
         </div>
       </DashBox>
       <DashBox title="Vitrine" span={2} rows={2} flush right={items.length ? `${items.length} Stücke` : undefined}>
-        {items.length ? <div className="mus-grid sb-out">{items.map((x) => <Tile key={x.id} x={x} />)}</div>
+        {items.length ? <div className="mus-grid sb-out">{items.map((x) => <Tile key={x.id} x={x} live={live === x.id} onLive={() => setLive(x.id)} />)}</div>
           : <Empty>Noch keine Erinnerungsstücke. Titel, Aufstiege, Rekordsiege, das erste Europapokalspiel und die Trikots deiner Legenden landen hier.</Empty>}
       </DashBox>
       <DashBox title="Legenden und ihre Söhne" flush right={legends.length ? `${legends.length}` : undefined}>

@@ -2,6 +2,13 @@
 
 Plan „Ein Gelände für alles“ (Wunsch Pascal 13.12.2026): Stadion und Vereinsgelände werden eine Welt, alle Gebäude stehen auf einem Gelände, Bauplätze kauft der Verein aus der Nachbarschaft, auf einer Seite liegt ein Wald, der gekauft und gerodet wird. Der Umbau läuft in sechs Etappen.
 
+## U-Bahn (14.12.2026)
+Ab Verkehrsstufe 3 (Kombiticket) steht an der Hauptstraße im Süden ein **U-Bahn-Abgang** (`stadium3d/transit.ts`): Treppe mit
+Brüstung, Glasdach und blauer Säule ohne Schrift. Im Takt einer gedachten Bahn kommt ein Schwung Leute herauf und verteilt sich
+über den Gehweg (`alight` mit einem Wagen ohne Modell), am Spieltag dreimal so viele. Der Katalog der Verkehrsanbindung
+(`data/groundsCatalog.ts`, vier Stufen) bleibt unverändert – eine eigene Ausbaustufe „U-Bahn“ wäre eine Regeländerung mit
+Umstellung der Spielstände und wartet auf Pascals Ja. Bild: `node tests/stadium3d-shots.mjs test-output/stadium3d leute` (`leute_ubahn.png`).
+
 ## Etappe 1: Karte und Regeln (`src/engine/landMap.ts`)
 
 Reine Regeln ohne Zugriff auf den Spielstand. Noch **nicht** im Spiel verdrahtet: bis Etappe 2 gilt weiter die Zwölf-Grundstücke-Karte aus `engine/groundsPlots.ts`.
@@ -61,3 +68,34 @@ Test: `npm run test:land` (`tests/land-test.ts`).
 ## Folgende Etappen
 
 3b Umfeld-Module (Parkplätze, Museum, Hotel …) auf die Grundstücke · 4 Verkehr (Bus, Straßenbahn, U-Bahn, Regionalbahnhof) · 5 Animationen · 6 Menü zusammenlegen, alte Ansicht entfernen.
+
+## Nachträge 13.12.2026
+- **Verkehr in einer Richtung** (Wunsch Pascal): `Actor.oneWay` (+ `stop`, `pause`) fährt von a nach b und beginnt wieder bei a (`actors.ts` `oneWay`). `transit.ts`: Rechtsverkehr, Busspur an der Haltebucht −u mit Halt, Gegenspur +u; je Gleis eine Richtung für Straßenbahn und Zug; `stopPhase` stellt haltende Wagen zur Zeit 0 an ihren Halt.
+- **Bälle nur zwischen zwei Spielern**: `campus.ts` `drill` stellt je Ball ein Paar auf, das sich anschaut (zwei flache Pässe, ein hoher Ball).
+- **Hier könnte stehen** (`PlotPanel.tsx`): je Einrichtung aus `INFRA_AREA` die höchste Stufe, die auf die freien Parzellen des Grundstücks passt; Erklärung `gelaendeMoeglich`.
+
+## Etappe 6: ein Reiter „Stadion & Gelände“ (13.12.2026, Wunsch Pascal)
+- Der Reiter **Vereinsgelände** ist entfallen (`shell/navigation.tsx`); der Bildschirm `facilities` zeigt dieselbe Seite wie `stadium` mit offener Gelände-Übersicht (`ScreenRouter`, `StadiumView startGrounds`). Links von anderen Seiten: `ui/groundsRequest.ts` (`requestGrounds()`, dann `onGoto('stadium')`).
+- Knopf **Gelände** in der Leiste der Stadionseite öffnet `views/club/stadium/GroundsOverview.tsx`: Lage & Wirkung und Bauliste (`GroundsPanel`), von dort jede Einrichtung, jedes Umfeld-Modul und die alten Nachbargrundstücke (`PlotDetail`).
+- Entfernt: `views/club/FacilitiesView.tsx`, `tests/grounds-shots.mjs`. Die gezeichnete Anlage (`grounds/GroundsScene.tsx`, `isoKit.tsx`, `SurroundLayer.tsx`, `CampusLots.tsx`, `PlotBuildings.tsx`, Zeichenteil von `PlotLayer.tsx`) wird nicht mehr angezeigt und kann in einem Aufräum-Schritt gelöscht werden (`GroundKey`, `isPlotKey` vorher umziehen).
+- Offen: die zwölf alten inneren Grundstücke (`engine/groundsPlots.ts`) in die Karte mit 28 Grundstücken überführen (braucht eine Spielstand-Migration).
+- Test: `node tests/land-click.mjs` (Knopf Gelände, Bauliste, Modul, zurück, Reiter fehlt).
+
+## Neuplanung 14.12.2026: eine Flächenrechnung (`engine/landSites.ts`)
+Anlass (Pascal): Ein freies Grundstück meldete „Keine Fläche frei“, das Fenster zeigte „3 von 4 Parzellen belegt“ und zugleich „0 frei“. Ursache: zwei Rechnungen nebeneinander (abstrakte Zahl `grounds.area` und sichtbare Parzellen); freie Parzellen zugeteilter Grundstücke zählten nirgends.
+
+**Regeln**
+- Zwei Orte: **Vorplatz des Stadions** (`LandState.home` Parzellen) und **eigene Grundstücke** (jede Parzelle gehört sichtbar zu einem Gebäude in `LandState.sites` oder ist frei).
+- Jedes Gebäude steht ganz an einem Ort. Trainingszentrum, Jugend, NLZ, Leistungszentrum, Medizin und Reha (`CAMPUS`) stehen immer auf Grundstücken. Alles andere (Parkplätze, Vereinsheim, Museum, Megastore, Fan-Zone, Hospitality, Fanshop, Catering …) steht auf dem Vorplatz, außer der Spieler wählt ein Grundstück oder der Vorplatz ist voll.
+- Ausbau: Ein Gebäude auf Grundstücken wächst auf seinem oder einem angrenzenden eigenen Grundstück (`placeOptions` mit `from`). Ein Gebäude vom Vorplatz zieht beim Ausbau auf ein gewähltes Grundstück um und macht den Vorplatz frei.
+- `roomFor(club, gr, key, need, lot?)` entscheidet und nennt bei Ablehnung, was fehlt; `settle` trägt ein; `syncSites` gleicht ab (Stufen, Abriss, abgelehnte Bauvorhaben) und setzt `grounds.area` = Vorplatz + bebaubare Grundstücke. `landSummary` liefert alle Zahlen für die Anzeige.
+- Umstellung einmalig in `syncSites` (`home` fehlt): Vorplatz = bisherige Fläche ohne gekaufte Grundstücke und ohne das, was auf zugeteilten Grundstücken steht. Niemand verliert Fläche, freie Parzellen zugeteilter Grundstücke kommen dazu. Die zwölf alten inneren Grundstücke stecken damit im Vorplatz; ihr Kauf-Fenster ist entfallen. KI-Vereine und Stände ohne Karte rechnen weiter mit `grounds.area`.
+- Kein Pflichtfeld im Spielstand: `LandState.home` ist optional.
+
+**Bedienung**
+- Grundstück anklicken (`PlotPanel`): Der Titel nennt, was darauf steht (`lotName`: „Trainingszentrum“, „Vereinsgelände West“, „Bauland Nord“, „Baustelle“, „Vereinswald“), darunter die frühere Art. Abschnitt **Hier bauen** listet, was auf dieses Grundstück passt; „Planen“ öffnet das Gebäude, der Bau landet auf diesem Grundstück (`chooseLot`, kein Spielstandfeld).
+- Jedes Gebäude-Fenster zeigt den **Standort** heute und für die nächste Stufe.
+- Gelände-Übersicht: zwei Balken (Vorplatz, eigene Grundstücke) und die Liste der eigenen Grundstücke mit freien Parzellen.
+- Modell: Anlagen des Umfelds auf einem Grundstück werden dort gezeichnet (`campus.ts` nutzt `venues.ts` `venue`), ihr Platz auf dem Vorplatz entfällt.
+- Tests: `npm run test:land` (Abschnitt „Eine Flächenrechnung“), `node tests/land-click.mjs` (eigenes Grundstück, „Hier bauen“, Standort, keine falsche Meldung).
+- Offen: Umzug eines bestehenden Gebäudes ohne Ausbau; Kauf-Fenster der KI bleibt abstrakt.

@@ -44,9 +44,9 @@ export const fmtPriceAuto = (base: number) => (Math.abs(base * economyScale(_dis
 // -----------------------------------------------------------------------------
 export type WagePeriod = 'jahr' | 'monat' | 'woche';
 /** „Landesüblich“ (Standard, Wunsch Pascal 13.12.2026): Zeitraum, wie Gehälter in der Sprache des Spiels
- *  üblich genannt werden – Deutsch/Spanisch pro Jahr, Englisch (UK) pro Woche, Französisch/Portugiesisch (BR) pro Monat. */
+ *  üblich genannt werden – Deutsch/Spanisch/Italienisch pro Jahr, Englisch (UK) pro Woche, Französisch/Portugiesisch (BR) pro Monat. */
 export type WagePeriodSetting = WagePeriod | 'auto';
-const LANG_WAGE_PERIOD: Record<string, WagePeriod> = { de: 'jahr', es: 'jahr', en: 'woche', fr: 'monat', pt: 'monat' };
+const LANG_WAGE_PERIOD: Record<string, WagePeriod> = { de: 'jahr', es: 'jahr', en: 'woche', fr: 'monat', pt: 'monat', it: 'jahr' };
 /** Landesüblicher Zeitraum einer Sprache. */
 export const wagePeriodForLang = (lang: string): WagePeriod => LANG_WAGE_PERIOD[lang] ?? 'jahr';
 let _wageSetting: WagePeriodSetting = 'auto';
@@ -129,6 +129,7 @@ export function fmtDateFull(iso: string): string {
     // Gebietsschema der Sprache („Tuesday 1 July 1975“, „martes, 1 de julio de 1975“); Französisch „1er“.
     let s = d.toLocaleDateString(numLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
     if (getLang() === 'fr' && d.getUTCDate() === 1) s = s.replace(/(^|\s)1(?=\s)/, '$11er');
+    if (getLang() === 'it' && d.getUTCDate() === 1) s = s.replace(/(^|\s)1(?=\s)/, '$11º');
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
   return `${WD_FULL[d.getUTCDay()]}, ${d.getUTCDate()}. ${MON_FULL[d.getUTCMonth()]} ${d.getUTCFullYear()}`;

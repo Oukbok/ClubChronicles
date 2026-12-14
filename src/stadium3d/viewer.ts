@@ -18,12 +18,15 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { StadiumInput, StadiumModel, buildStadium } from './build';
 import { Dim, PITCH_X, PITCH_Y } from './layout';
 import { GROUND, LIGHT, Mat, SKY } from './palette';
-import { Surfaces, skyEnvironment, skyTexture } from './look';
+import { Surfaces, skyEnvironment } from './look';
 import type { BlockId } from '../types';
 import type { Object3D } from 'three';
 import { plotAt } from './neighbourhood';
 import { Actors } from './actors';
+import { buildProps, loadModels } from './props';
 import { BoxGeometry, Group } from 'three';
+import { CLEAR_DAY, CLEAR_NIGHT, WeatherRig, compass, fogRange, lightingOf, type SceneConditions } from '../weather3d/rig';
+import { disposeGroup, lightCones, weatherSurfaces, type SurfaceKind } from '../weather3d/surfaces';
 
 export type { StadiumInput } from './build';
 
@@ -98,16 +101,23 @@ const TINT: Record<State, { emissive: string; k: number; opacity?: number }> = {
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /** Drehbare 3D-Ansicht in einem Canvas. `set` tauscht das Stadion, `still` liefert ein Standbild. */
+/** Kleinster Zoom: rund 12 m Abstand zum Blickpunkt, also mitten im Stadion. */
+const ZOOM_IN = 0.07;
 export class StadiumViewer {
   private renderer: WebGLRenderer;
   private scene = new Scene();
-  private camera = new PerspectiveCamera(32, 1, 1, 4000);
+  private camera = new PerspectiveCamera(32, 1, 0.5, 4000);
   private sun = new DirectionalLight(LIGHT.sun, LIGHT.day.sun);
   private hemi = new HemisphereLight(LIGHT.skyFill, LIGHT.groundFill, LIGHT.day.hemi);
   private ambient = new AmbientLight(LIGHT.ambient, LIGHT.day.ambient);
-  /** Oberflächen-Kacheln, Himmel (Tag/Nacht) und Dunst – siehe look.ts. */
+  /** Oberflächen-Kacheln und Dunst – siehe look.ts. */
   private surfaces: Surfaces;
-  private skies: { day: CanvasTexture; night: CanvasTexture };
+  /** Wetter und Tageszeit: Himmel mit Wolken, Regen/Schnee, Schneedecke (src/weather3d). */
+  private rig: WeatherRig;
+  private cond: SceneConditions = CLEAR_DAY;
+  /** Sichtbare Lichtkegel des Flutlichts bei Nebel und Niederschlag. */
+  private cones: Group | null = null;
+  private sunR = 200;
   private fog = new Fog(SKY.haze, 600, 2200);
   /** Nachbearbeitung: Schatten in Ecken und Fugen (Umgebungsverdeckung). Beim Drehen aus, im Stand an. */
   private composer: EffectComposer | null = null;
@@ -119,14 +129,13 @@ export class StadiumViewer {
   private last = 0; private lag = 0;
   /** Flutlicht der Abendansicht: vier Strahler aus den Ecken auf das Feld. */
   private floods: SpotLight[] = [];
-  private night = false;
   private model: StadiumModel | null = null;
   private field: Mesh | null = null;
   private ground: Mesh;
   private plaza: Mesh | null = null;
   private raf = 0;
   private drag: { x: number; y: number; moved: number; pan?: boolean } | null = null;
-  /** Blickpunkt auf dem Boden (three-Koordinaten): rechte Maustaste oder Umschalt + Ziehen verschiebt die Ansicht über das Gelände. */
+  /** Blickpunkt auf dem Boden (three-Koordinaten): linke Maustaste verschiebt, rechte Maustaste (oder Umschalt + Ziehen) dreht die Ansicht über das Gelände. */
   px = 0; pz = 0;
   private marks: Marks = {};
   private hover: Target | null = null;
@@ -151,8 +160,8 @@ export class StadiumViewer {
     try { animOn = localStorage.getItem('fm_stadium_anim') !== '0'; } catch { /* ohne Speicher */ }
     this.animate = this.opts.animate ?? (this.high && animOn);
     this.surfaces = new Surfaces(this.renderer.capabilities.getMaxAnisotropy(), this.high ? 2 : 1, this.high ? ['seat', 'seatComfort', 'seatBusiness'] : []);
-    this.skies = { day: skyTexture(false), night: skyTexture(true) };
-    this.scene.background = this.skies.day;
+    this.rig = new WeatherRig({ quality: this.high ? 'high' : 'low', pitch: [PITCH_X, PITCH_Y] });
+    this.scene.add(this.rig.group);
     this.scene.fog = this.fog;
     this.scene.environment = skyEnvironment(this.renderer);
     this.scene.environmentIntensity = LIGHT.day.env;
@@ -177,7 +186,7 @@ export class StadiumViewer {
     const on = <K extends keyof HTMLElementEventMap>(el: HTMLElement | Window, k: K, f: (e: HTMLElementEventMap[K]) => void, o?: AddEventListenerOptions) => {
       el.addEventListener(k, f as EventListener, o); this.off.push(() => el.removeEventListener(k, f as EventListener, o));
     };
-    on(cv, 'pointerdown', (e) => { if (e.button !== 0 && e.button !== 2) return; this.drag = { x: e.clientX, y: e.clientY, moved: 0, pan: e.button === 2 || e.shiftKey }; cv.setPointerCapture(e.pointerId); });
+    on(cv, 'pointerdown', (e) => { if (e.button !== 0 && e.button !== 2) return; this.drag = { x: e.clientX, y: e.clientY, moved: 0, pan: e.button === 0 && !e.shiftKey }; cv.setPointerCapture(e.pointerId); });
     on(cv, 'contextmenu', (e) => e.preventDefault());
     on(cv, 'pointermove', (e) => {
       if (!this.drag) { this.setHover(this.pick(e.clientX, e.clientY)); return; }
@@ -189,30 +198,36 @@ export class StadiumViewer {
         this.pz = clamp(this.pz + Math.sin(this.az) * dx - Math.cos(this.az) * dy, -480, 480);
       } else {
         this.az -= (e.clientX - this.drag.x) * 0.006;
-        this.el = clamp(this.el + (e.clientY - this.drag.y) * 0.005, 0.2, 1.4);
+        this.el = clamp(this.el + (e.clientY - this.drag.y) * 0.005, 0.03, 1.4);
       }
       this.drag = { ...this.drag, x: e.clientX, y: e.clientY };
       this.render(true);
     });
     const up = (e: PointerEvent) => {
-      // Klick (kaum bewegt) wählt aus, Ziehen dreht nur
+      // Klick (kaum bewegt) wählt aus; Ziehen mit links verschiebt, mit rechts (oder Umschalt) dreht (Wunsch Pascal 13.12.2026)
       if (this.drag && this.drag.moved < 5 && e.type === 'pointerup' && e.button === 0) this.opts.onPick?.(this.pick(e.clientX, e.clientY), { clientX: e.clientX, clientY: e.clientY });
       this.drag = null; try { cv.releasePointerCapture(e.pointerId); } catch { /* schon gelöst */ } };
     on(cv, 'pointerup', up); on(cv, 'pointercancel', up);
     on(cv, 'pointerleave', () => { if (!this.drag) this.setHover(null); });
-    on(cv, 'wheel', (e) => { e.preventDefault(); this.zoom = clamp(this.zoom * Math.exp(e.deltaY * 0.0012), 0.7, 5.5); this.render(true); }, { passive: false });
+    on(cv, 'wheel', (e) => { e.preventDefault(); this.zoom = clamp(this.zoom * Math.exp(e.deltaY * 0.0012), ZOOM_IN, 5.5); this.render(true); }, { passive: false });
   }
 
   /** Neues Stadion anzeigen (das alte wird freigegeben). */
   set(input: StadiumInput) {
     if (this.model) { this.scene.remove(this.model.group); this.model.dispose(); }
     if (this.actors) { this.scene.remove(this.actors.group); this.actors.dispose(); this.actors = null; }
+    if (this.props) { this.scene.remove(this.props); this.props = null; }
+    this.input = input;
+    // fertige Modelle (nur hohe Grafikstufe): einmal laden, danach das Stadion mit ihnen neu aufbauen
+    if (this.high && !this.modelsAsked) { this.modelsAsked = true; void loadModels().then((got) => { if (got && this.input && !this.gone) { this.set(this.input); this.still(); } }); }
     const trackChanged = !this.field || this.model?.dim.track !== !!input.track;
-    this.model = buildStadium({ ...input, detail: this.high ? 'high' : 'low' });
+    this.model = buildStadium({ ...input, year: input.year ?? this.opts.year, detail: this.high ? 'high' : 'low' });
     this.surfaces.apply(this.model.mats);
     this.scene.add(this.model.group);
     if (this.model.actors.length) { this.actors = new Actors(this.model.actors, this.model.mats); this.scene.add(this.actors.group); }
+    if (this.model.props.length) { this.props = buildProps(this.model.props); this.scene.add(this.props); }
     this.canvas.dataset.actors = String(this.model.actors.length);
+    this.canvas.dataset.props = String(this.model.props.length);
     this.loop();
     for (const m of this.variants.values()) m.dispose();
     this.variants.clear();
@@ -239,9 +254,9 @@ export class StadiumViewer {
       this.scene.add(this.plaza);
     }
     this.applyLight();
-    // Sonne von vorne links oben; der Schattenbereich deckt das ganze Stadion ab
+    // Sonne nach Tageszeit (applyLight); der Schattenbereich deckt das ganze Stadion ab
     const r = Math.hypot(this.model.dim.fx + this.model.plaza, this.model.dim.fy + this.model.plaza) + 30;
-    this.sun.position.set(-r * 0.85, r * 1.05, r * 0.7);
+    this.sunR = r; this.placeSun();
     const sc = this.sun.shadow.camera;
     sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 1; sc.far = r * 4;
     sc.updateProjectionMatrix();
@@ -250,22 +265,48 @@ export class StadiumViewer {
 
   /** Gezeichnete Zuschauer (für Tests). */
   get crowdCount() { return this.model?.crowd ?? 0; }
-  /** Abendansicht mit Flutlicht ein- oder ausschalten (Spieltagsansicht). */
-  setNight(on: boolean) { if (this.night === on) return; this.night = on; this.applyLight(); this.render(); }
+  /** Abendansicht mit Flutlicht ein- oder ausschalten (Spieltagsansicht ohne Wetter). */
+  setNight(on: boolean) { this.setConditions(on ? CLEAR_NIGHT : CLEAR_DAY); }
+  /** Wetter und Tageszeit (weather3d/conditions.ts `sceneConditions`); ohne Angabe klarer Nachmittag. */
+  setConditions(c: SceneConditions | null) {
+    const next = c ?? CLEAR_DAY;
+    if (JSON.stringify(next) === JSON.stringify(this.cond)) return;
+    this.cond = next; this.canvas.dataset.weather = `${next.weather}:${next.phase}`;
+    this.applyLight(); this.loop(); this.render();
+  }
+  /** Sonne (am Abend Mond) nach Richtung; für Schatten nie ganz flach. */
+  private placeSun() {
+    const c = this.cond, low = c.sunElevation < -2;
+    const d = compass(low ? c.sunAzimuth + 180 : c.sunAzimuth, low ? 40 : Math.max(9, c.sunElevation));
+    this.sun.position.copy(d).multiplyScalar(this.sunR * 1.6);
+  }
   private applyLight() {
-    const n = this.night;
-    const L = n ? LIGHT.night : LIGHT.day;
-    this.scene.background = n ? this.skies.night : this.skies.day;
-    this.fog.color.set(n ? SKY.hazeNight : SKY.haze);
+    const c = this.cond, L = lightingOf(c), n = L.night;
+    this.rig.set(c);
+    this.scene.background = L.background;
+    this.fog.color.copy(L.fogColor);
     this.scene.environmentIntensity = L.env;
-    this.hemi.intensity = L.hemi; this.ambient.intensity = L.ambient;
-    this.sun.intensity = L.sun; this.sun.color.set(n ? LIGHT.moon : LIGHT.sun);
-    if (this.bloom) this.bloom.enabled = n;
+    this.hemi.intensity = L.hemi; this.hemi.color.copy(L.hemiSky); this.ambient.intensity = L.ambient;
+    this.sun.intensity = L.sunIntensity; this.sun.color.copy(L.sunColor); this.sun.shadow.intensity = L.shadow;
+    this.placeSun();
+    if (this.bloom) this.bloom.enabled = n || c.floodOn;
     // am Abend leuchten Lampen, Tafeln und Banden kräftiger (hohe Stufe: mit Lichtschein)
-    if (this.model) for (const [k, v] of Object.entries(this.model.pal.glow) as [Mat, number][]) this.model.mats[k].emissiveIntensity = v * (n && this.high ? (k === 'lamp' ? 9 : 2.6) : 1);
+    const g = this.high ? L.glow : 1;
+    if (this.model) for (const [k, v] of Object.entries(this.model.pal.glow) as [Mat, number][]) this.model.mats[k].emissiveIntensity = v * (k === 'lamp' && g > 1 ? g * 3.5 : g);
+    // nasser Boden, Schnee auf Umfeld und Dächern
+    if (this.model) {
+      const M = this.model.mats, list: [MeshStandardMaterial, SurfaceKind][] = [];
+      const add = (k: SurfaceKind, ...ms: Mat[]) => { for (const m of ms) if (M[m]) list.push([M[m], k]); };
+      add('grass', 'lawn', 'bank'); add('tree', 'tree', 'treeDark', 'treeLight', 'hedge'); add('hard', 'asphalt', 'road', 'pad', 'curb', 'earth'); add('roof', 'roof', 'roofDark', 'roofGreen', 'membrane', 'tile', 'slate', 'solar');
+      list.push([this.ground.material as MeshStandardMaterial, 'grass']);
+      if (this.plaza) list.push([this.plaza.material as MeshStandardMaterial, 'hard']);
+      if (this.field) list.push([this.field.material as MeshStandardMaterial, 'pitch']);
+      weatherSurfaces(list, c);
+    }
     for (const f of this.floods) { this.scene.remove(f, f.target); f.dispose(); }
     this.floods = [];
-    if (!n || !this.model) return;
+    if (this.cones) { this.scene.remove(this.cones); disposeGroup(this.cones); this.cones = null; }
+    if (!c.floodOn || !this.model) return;
     const d = this.model.dim, h = Math.max(38, this.model.height + 10);
     for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
       // ohne Abnahme mit der Entfernung: das Feld und die Ränge sind gleichmäßig hell, das Umfeld bleibt dunkel
@@ -274,6 +315,12 @@ export class StadiumViewer {
       s.position.set(sx * (d.fx + this.model.depth * 0.9), h, sz * (d.fy + this.model.depth * 0.9));
       s.target.position.set(-sx * d.fx * 0.25, 0, -sz * d.fy * 0.25);
       this.scene.add(s, s.target); this.floods.push(s);
+    }
+    // in Nebel, Regen und Schnee werden die Lichtkegel sichtbar
+    const haze = Math.max(c.fog, c.rain * 0.8, c.snow * 0.7);
+    if (this.high && haze > 0.1) {
+      this.cones = lightCones(this.floods.map((f) => f.position.clone()), this.floods.map((f) => f.target.position.clone().lerp(f.position, 0.25)), haze * (n ? 1 : 0.4));
+      this.scene.add(this.cones);
     }
   }
 
@@ -329,27 +376,37 @@ export class StadiumViewer {
   /** Animationen laufen mit rund 25 Bildern je Sekunde, solange die Seite sichtbar ist und es Darsteller gibt. */
   private loop() {
     cancelAnimationFrame(this.anim);
-    if (!this.animate || !this.actors) return;
+    if (!this.animate || (!this.actors && !this.rig.animated && !this.model?.fans)) return;
     let last = 0;
     const step = (now: number) => {
       this.anim = requestAnimationFrame(step);
-      if (now - last < 38 || this.drag || !this.actors) return;
+      if (now - last < 38 || this.drag) return;
       last = now;
-      this.actors.update(now / 1000);
+      this.actors?.update(now / 1000);
+      this.model?.fans?.tick(now / 1000);
       this.draw(true);
     };
     this.anim = requestAnimationFrame(step);
   }
   private anim = 0; private actors: Actors | null = null; private animate = false;
+  private props: Group | null = null; private input: StadiumInput | null = null; private modelsAsked = false; private gone = false;
   /** Darsteller auf eine feste Zeit stellen und ein Bild zeichnen (Tests, Standbilder). */
-  poseAt(t: number) { this.actors?.update(t); this.render(); }
+  poseAt(t: number) { this.actors?.update(t); this.model?.fans?.tick(t); this.render(); }
+  /** Torjubel in der Heimkurve (1) oder im Gästeblock (2): Springen, Fahnen schwenken, Papier (stadium3d/fans.ts). */
+  celebrate(side: 1 | 2 = 1) { const f = this.model?.fans; if (!f) return; f.celebrate(side, performance.now() / 1000); if (!this.animate) this.render(); }
+  /** Was die Fans zeigen (Tests, Anzeige). */
+  get fanCounts() { return this.model?.fans?.counts ?? null; }
   private place() {
     const r = this.model?.radius ?? 120, dist = r * this.zoom;
-    const ty = (this.model?.height ?? 10) * 0.25;
-    this.camera.position.set(this.px + Math.sin(this.az) * Math.cos(this.el) * dist, ty + Math.sin(this.el) * dist, this.pz + Math.cos(this.az) * Math.cos(this.el) * dist);
+    // Nah herangezoomt (Blick von innen, Wunsch Pascal): Blickpunkt sinkt auf Augenhöhe, die Kamera bleibt über dem Boden
+    const near = clamp((this.zoom - ZOOM_IN) / (0.7 - ZOOM_IN), 0, 1);
+    const ty = 1.7 + ((this.model?.height ?? 10) * 0.25 - 1.7) * near;
+    this.camera.position.set(this.px + Math.sin(this.az) * Math.cos(this.el) * dist, Math.max(1.7, ty + Math.sin(this.el) * dist), this.pz + Math.cos(this.az) * Math.cos(this.el) * dist);
     this.camera.lookAt(this.px, ty, this.pz);
-    // Dunst beginnt hinter dem Stadion und schluckt den Rand der Landschaft
-    this.fog.near = dist + r * 2.2; this.fog.far = dist + r * 9;
+    // Dunst beginnt hinter dem Stadion und schluckt den Rand der Landschaft (bei Nebel und Niederschlag näher)
+    [this.fog.near, this.fog.far] = fogRange(this.cond, dist, r);
+    this.camera.updateMatrixWorld();
+    this.rig.update(performance.now() / 1000, this.camera, (this.canvas.height || 900) / 2);
   }
   private draw(fast = false) {
     this.place();
@@ -494,6 +551,7 @@ export class StadiumViewer {
   still(type = 'image/jpeg', quality = 0.9): string { this.draw(); return this.canvas.toDataURL(type, quality); }
 
   dispose() {
+    this.gone = true;
     cancelAnimationFrame(this.raf); cancelAnimationFrame(this.anim); clearTimeout(this.idle);
     this.actors?.dispose();
     this.composer?.dispose();
@@ -503,7 +561,7 @@ export class StadiumViewer {
     if (this.field) { this.field.geometry.dispose(); const m = this.field.material as MeshStandardMaterial; m.map?.dispose(); m.dispose(); }
     if (this.plaza) { this.plaza.geometry.dispose(); (this.plaza.material as MeshStandardMaterial).dispose(); }
     this.ground.geometry.dispose(); (this.ground.material as MeshStandardMaterial).dispose();
-    this.surfaces.dispose(); this.skies.day.dispose(); this.skies.night.dispose(); this.scene.environment?.dispose();
+    this.surfaces.dispose(); this.rig.dispose(); if (this.cones) disposeGroup(this.cones); this.scene.environment?.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
   }

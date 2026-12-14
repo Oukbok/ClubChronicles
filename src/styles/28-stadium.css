@@ -357,12 +357,22 @@
 /* Große Knöpfe in der Leiste (Runde 3, Wunsch Pascal 12.12.2026) */
 .sv-bar .sv-big { flex: none; min-width: 180px; }
 .sv-bar .sv-matchday { flex: none; }
+.sv-bar .sv-weather { flex: none; display: flex; align-items: center; gap: 8px; }
+.sv-bar .sv-wx-note { font-size: var(--fs-s); color: var(--text-2); white-space: nowrap; }
 .sv-bar .sv-big.sv-events, .sv-bar .sv-big.sv-rebuild { min-width: 0; }
 .sv-ev { align-items: flex-start; }
 .sv-ev > span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .sv-ev small { line-height: 1.4; }
+.bc-opt.sv-ev-off > span { opacity: 0.55; }
 .bc-opt.sv-ev-col { display: flex; flex-direction: column; gap: 8px; }
 .sv-ev-col .b3 { align-self: flex-start; }
+/* Grundstücks-Box: was auf dem Bauplatz Platz hätte */
+.bc-opt.sv-fit { display: flex; flex-direction: column; align-items: stretch; gap: 6px; font-size: 12.5px; }
+.sv-fit b, .sv-fit span { white-space: nowrap; }
+.sv-fit > div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.sv-fit b { font-weight: 600; color: var(--text); }
+.sv-fit span { color: var(--text-2); text-align: right; }
+.sv-fit .off b, .sv-fit .off span { color: var(--text-4); font-weight: 400; }
 .sv-ev .sv-ev-num { color: var(--text-2); font-variant-numeric: tabular-nums; }
 
 /* ---------- Stadion-Planer (stadium/Planner.tsx, PlannerStands.tsx) ---------- */

@@ -35,6 +35,7 @@ function setPieceDelivery(sim: MatchSim, T: TeamState, O: TeamState, taker: MPla
   const fT = fieldOf(T), fO = fieldOf(O);
   const gk = keeperOf(O);
   if (gk && rng() < 0.12 * clamp((keeperValue(gk, 'air') / 65) ** 2, 0.4, 2) * clamp(68 / Math.max(30, quality), 0.6, 1.6)) {
+    gk.claims = (gk.claims ?? 0) + 1;
     sim.note('attack_fail', { side: T.side, player: taker.id, other: gk.id, fail: 'claim', build: sp === 'corner' ? 'ecke' : 'freistoss', why: (sim.live || sim.trace) && gk.p.attributes.communication >= 80 ? 'comm' : undefined });
     return;
   }

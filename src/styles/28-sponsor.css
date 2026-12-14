@@ -159,7 +159,7 @@ button.sp3-inc-row:hover { background: var(--panel-hover); }
 .sp3-level-lbl b { font-size: var(--fs-m); font-weight: 600; color: var(--text-3); }
 .sp3-level-tiles {
   display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 auto; padding: 10px 12px;
-  border: 1px solid var(--border-soft); border-radius: var(--r-l); background: rgba(var(--bg-rgb), 0.55);
+  border: 1px solid var(--border-soft); border-radius: var(--r-l); background: var(--row-zebra);   /* früher graue Fläche (Wunsch Pascal 13.12.2026) */
 }
 .sp3-level.lv0 .sp3-level-tiles { min-width: 46%; max-width: 70%; }
 .sp3-level.lv1 .sp3-level-tiles { min-width: 70%; max-width: 88%; }

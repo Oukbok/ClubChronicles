@@ -45,7 +45,8 @@ function page({ screen, g, rerender, setScreen, onWatch, onReplayDraw, onOpenEdi
     case 'budget': return <P.BudgetView g={g} onChange={ch} />;
     case 'youth': return <P.YouthView g={g} onChange={ch} />;
     case 'akademie': return <P.AcademyView g={g} onChange={ch} />;
-    case 'facilities': return <P.FacilitiesView g={g} onChange={ch} onGoto={setScreen} />;
+    // alter Reiter „Vereinsgelände“: dieselbe Seite wie das Stadion, mit offener Gelände-Übersicht
+    case 'facilities': return <P.StadiumView key="gelaende" g={g} onChange={ch} onGoto={setScreen} startGrounds />;
     case 'staff': return <P.StaffView g={g} onChange={ch} />;
     case 'marketing': return <P.MarketingView g={g} onChange={ch} />;
     case 'calendar': return <P.CalendarView g={g} onChange={ch} onGoto={setScreen} />;
@@ -82,6 +83,7 @@ function page({ screen, g, rerender, setScreen, onWatch, onReplayDraw, onOpenEdi
     case 'sponsoring': return <P.SponsoringView g={g} onGoto={setScreen} onChange={ch} />;
     case 'fanartikel': return <P.MerchView g={g} onChange={ch} />;
     case 'fans': return <P.FansView g={g} />;
+    case 'trikots': return <P.KitsView g={g} />;
     case 'kartenverkauf': return <P.TicketsView g={g} onChange={ch} onGoto={setScreen} />;
     case 'vorstand': return <P.VereinDashboard g={g} onGoto={setScreen} onChange={ch} />; // Vorstand entfällt (Wunsch Pascal): alte Verweise → Verein
     case 'international': return <P.InternationalView g={g} onWatch={onWatch} onReplayDraw={onReplayDraw} />;

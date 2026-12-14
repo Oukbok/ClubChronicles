@@ -624,7 +624,12 @@ export const INFO_TEXTS = {
   },
   mgrPoints: {
     title: 'Punkte und Erfahrung',
-    text: 'Siege bringen Erfahrung, je nach Wettbewerb: in der 1. Liga mehr als weiter unten, im Europapokal am meisten, gegen klar stärkere Gegner das Doppelte. Ist der Balken voll, gibt es einen freien Punkt bis Stufe 6. Meilensteine geben Punkte mit Rang: Bronze bis Stufe 6, Silber bis 7, Gold bis 9, Platin bis 10.',
+    text: 'Siege bringen Erfahrung, je nach Wettbewerb: in der 1. Liga mehr als weiter unten, im Europapokal am meisten, gegen klar stärkere Gegner das Doppelte. Ist der Balken voll, gibt es einen freien Punkt bis Stufe 6. Meilensteine geben Punkte mit Rang: Bronze bis Stufe 6, Silber bis 7, Gold bis 9, Platin bis 10. Ab Stufe 7 kostet jede Stufe zwei Punkte; einer davon muss so weit reichen, der andere darf jeden Rang haben.',
+    wiki: 'manager-skills',
+  },
+  mgrUses: {
+    title: 'Punkte einsetzen',
+    text: 'Punkte, die du nicht in eine Fähigkeit steckst, setzt du hier für einen einmaligen kleinen Vorteil ein: Moral der Mannschaft, Vertrauen des Vorstands, Stimmung der Fans oder eine Einnahme. Jeder Einsatz kostet zwei Punkte und geht einmal je Saison.',
     wiki: 'manager-skills',
   },
   mgrMilestones: {
@@ -1073,7 +1078,7 @@ export const INFO_TEXTS = {
   },
   stadionKomfortInnen: {
     title: 'Stadion-Komfort',
-    text: 'Nur das Stadion selbst: Sitzqualität, Dach, Anzeigetafel, Nähe zum Feld (ohne Laufbahn) und Zustand – begrenzt durch das Baujahr. Dazu kommt das Umfeld (Verpflegung und Anreise); den Gesamtkomfort gegen den Anspruch der Fans siehst du unter Verein › Vereinsgelände.',
+    text: 'Nur das Stadion selbst: Sitzqualität, Dach, Anzeigetafel, Nähe zum Feld (ohne Laufbahn) und Zustand – begrenzt durch das Baujahr. Dazu kommt das Umfeld (Verpflegung und Anreise); den Gesamtkomfort gegen den Anspruch der Fans siehst du unter Verein › Stadion & Gelände.',
     wiki: 'stadium-blocks',
   },
   stadionAusstattung: {
@@ -1089,6 +1094,16 @@ export const INFO_TEXTS = {
   gelaendeGrundstueck: {
     title: 'Grundstücke der Nachbarschaft',
     text: 'Rund um dein Stadion liegen 28 Grundstücke. Kaufen kannst du nur Land, das an die Ringstraße oder an eigenes Land grenzt. Nach dem Kauf wird geräumt; erst danach zählt die Fläche zum bebaubaren Gelände. Wald bleibt stehen, bis du die Rodung beauftragst. Grundstücke, die nicht zum Verkauf stehen, kosten die Hälfte mehr. Jedes weitere Grundstück wird etwas teurer, ein großes Stadion und ein bekannter Verein treiben die Preise.',
+    wiki: 'stadium-blocks',
+  },
+  gelaendeBauen: {
+    title: 'Auf diesem Grundstück bauen',
+    text: 'Jedes Gebäude steht ganz an einem Ort: auf dem Vorplatz des Stadions oder auf eigenen Grundstücken. Hier wählst du, was auf diesem Grundstück entstehen soll. Ein Gebäude, das schon auf dem Vorplatz steht, zieht mit dem nächsten Ausbau hierher und macht dort Platz. Wächst ein Gebäude über sein Grundstück hinaus, nutzt es freie Parzellen auf einem angrenzenden eigenen Grundstück. Trainingszentrum, Nachwuchs, Medizin und Reha stehen immer auf Grundstücken.',
+    wiki: 'stadium-blocks',
+  },
+  gelaendeMoeglich: {
+    title: 'Was hier Platz hätte',
+    text: 'Die Liste zeigt für jede Einrichtung, bis zu welcher Stufe sie allein auf die freien Parzellen dieses Grundstücks passt. Größere Stufen brauchen mehr Fläche; eine Einrichtung kann sich auch über mehrere benachbarte Grundstücke erstrecken. Gebaut wird weiter über die Einrichtung selbst, das Grundstück liefert nur die Fläche.',
     wiki: 'stadium-blocks',
   },
   stadionVeranstaltungen: {

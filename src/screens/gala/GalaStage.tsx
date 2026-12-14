@@ -57,7 +57,7 @@ export function GalaStage({ g, y, step, era, mine, season }: P) {
           <Cone x={700} />
           <Head k={`Gala live aus ${y.venue} · ${y.year}`} t={y.title} s={`Der Kristallstern · ${y.rule}`} />
           <div className="gl-plinth" />
-          <div className="gl-trophy-big gl-glint"><GoldenBallTrophy size={300} /></div>
+          <div className="gl-trophy-big gl-glint"><GoldenBallTrophy size={300} live /></div>
           {show && <Fog top={780} h={300} n={8} seed={3} />}
           <div className="gl-curtain l" /><div className="gl-curtain r" /><div className="gl-valance" />
         </div>
@@ -173,7 +173,7 @@ export function GalaStage({ g, y, step, era, mine, season }: P) {
           {show && <Sparks />}
           <div className="gl-head"><div className="gl-kicker">{y.title} {y.year}</div></div>
           <div className="gl-win-face"><StageFace g={g} e={w1} h={560} /></div>
-          <div className="gl-win-trophy gl-glint"><GoldenBallTrophy size={260} /></div>
+          <div className="gl-win-trophy gl-glint"><GoldenBallTrophy size={260} live /></div>
           <div className={`gl-win-name ${w1.c === mine ? 'mine' : ''}`}><PlayerLink id={w1.p}>{w1.n}</PlayerLink><span className="gl-ul" /></div>
           <div className="gl-win-meta">
             <NatTag nat={w1.nat} height={20} /><PosBadge pos={w1.pos} /><span>{w1.a} Jahre</span><span className="gl-sep">·</span>

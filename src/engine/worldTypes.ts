@@ -64,6 +64,8 @@ export interface WorldClubMeta {
   size: number;
   /** Natürliche Größe (Stadt, Tradition): dahin kehrt `size` langsam zurück. */
   home: number;
+  /** Ursprüngliche natürliche Größe (erste Saison, optional): `home` driftet um sie herum (Realismus 12/2026). */
+  home0?: number;
   /** Generationen-Zyklus: goldene und magere Jahre (langsamer Zufallsprozess). */
   cycle: number;
 }

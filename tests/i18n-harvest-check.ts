@@ -21,7 +21,7 @@ await setLanguage(lang as never);
 // zählen nicht (Namen), nur zusammen mit einem kleingeschriebenen Wort mit Umlaut („für“, „über“, „fällt“).
 // Wortgrenzen über Buchstaben aller Schriften („recaídas“ enthält sonst das deutsche „das“); Wörter, die es in der
 // Zielsprache selbst gibt, zählen dort nicht als deutsch.
-const OWN: Record<string, string[]> = { pt: ['das'], es: [], fr: [] };
+const OWN: Record<string, string[]> = { pt: ['das'], es: [], fr: [], it: [] };
 const WORDS = 'und|der|das|nicht|mit|für|eine[rnms]?|ist|von|auf|noch|keine?|Spieler|Verein|Saison|Spiele?|Tage?|Jahre?|bis|oder|zum|zur|im|dem|wird|sind|nach|vor|bei|aus|über|unter|mehr|alle|nur|auch|wenn|dass|sich|wir|gegen|ohne|neue[rsn]?|Sieg|Tore?|Pokal|Vertrag|Platz|Mannschaft|vergibt|durch|gibt|fällt|steigt|wurde|zählt|ab'.split('|').filter((w) => !(OWN[lang] ?? []).includes(w)).join('|');
 const GERMAN = new RegExp(`(?<![\\p{L}\\p{N}])(${WORDS})(?![\\p{L}\\p{N}])|(^|[\\s(„])[a-zäöüß]*[äöüß][a-zäöüß]*(?=[\\s.,:;!?)“]|$)`, 'u');
 const NAME = /^[\p{Lu}][\p{L}'’.-]*( [\p{L}'’.-]+){0,3}$/u; // Personen-/Vereins-/Ortsnamen

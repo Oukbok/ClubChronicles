@@ -1,10 +1,13 @@
 // Testseite für tests/stadium3d-shots.mjs: zeigt Beispielstadien in der 3D-Ansicht (ohne Spiel).
 import type { BlockId, RoofType, SeatType, StadiumBlock } from '../src/types';
+import { loadModels } from '../src/stadium3d/props';
 import { rebuildBlocks } from '../src/engine/stadiumStandard';
 import { StadiumViewer, stadiumStill } from '../src/stadium3d/viewer';
+import { sceneConditions, type WeatherKind } from '../src/weather3d/conditions';
 import { buyPlot, emptyLand, grantLand, landMapOf, orderClearing } from '../src/engine/landMap';
 import { INFRA_AREA } from '../src/data/groundsCatalog';
 import { plotViews } from '../src/views/club/stadium/plotViews';
+import { FanDisplay, fanDisplay } from '../src/engine/fanDisplay';
 
 type T = [SeatType, number][];
 const IDS: Record<string, BlockId[]> = {
@@ -96,6 +99,24 @@ w.showCrowd = (rate: number, night: boolean, sample = 'boxes', az = 0.6, el = 0.
   const n = viewer.crowdCount;
   return n;
 };
+// Fans und Choreos (stadium3d/fans.ts): Kurve Nord, Gäste Südost; Jahr, Land, Rivalität, Änderungen an der Beschreibung
+w.showFans = (o: { year: number; cc: string; heat?: number; rate?: number; set?: Partial<FanDisplay>; night?: boolean; sample?: string; az?: number; el?: number; zoom?: number; px?: number; pz?: number; t?: number; goal?: boolean }) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
+  viewer.az = o.az ?? 1.57; viewer.el = o.el ?? 0.28; viewer.zoom = o.zoom ?? 0.75; viewer.px = o.px ?? -40; viewer.pz = o.pz ?? 0;
+  viewer.resize();
+  const base = SAMPLES[o.sample ?? 'boxes'];
+  viewer.setNight(!!o.night);
+  const display = { ...fanDisplay({ year: o.year, cc: o.cc, rivalHeat: o.heat ?? 0, rate: o.rate ?? 0.95, seed: 'probe' }), ...(o.set ?? {}) };
+  viewer.set({ blocks: base.blocks, primary: base.primary, styles: Object.fromEntries(base.blocks.map((b) => [b.id, o.year < 1988 ? 'A0' : o.year < 2003 ? 'C1' : 'E2'])), equipment: { ads: 'prisma', floodlight: 3, board: 'elektro', spots: ['south'] },
+    crowd: { rate: o.rate ?? 0.95, home: base.primary, alt: '#f1f1ec', fanBlocks: ['north_w', 'north_e'], awayBlocks: ['curve_se'], away: '#2f6fb5' }, fans: { display, awayAlt: '#f1f1ec' } });
+  viewer.setMarks({});
+  if (o.goal) viewer.celebrate(1);
+  // feste Zeit: Torjubel wirkt 1,5 s nach dem Tor (celebrate nimmt die Uhr der Seite)
+  viewer.poseAt(o.goal ? performance.now() / 1000 + 1.5 : (o.t ?? 3));
+  viewer.still();
+  return { display, counts: viewer.fanCounts };
+};
 w.showLand = (plots: number, az = 0.5, el = 0.75, zoom = 3.6) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
   viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
@@ -132,6 +153,18 @@ w.showPlots = (location: 'innenstadt' | 'stadtteil' | 'stadtrand', own: boolean,
   viewer.still();
   return Number(cv.dataset.frames);
 };
+// Nachbarschaft in einem Jahr (Häuser je Epoche, unkaufbare Viertel außen)
+w.showEra = (year: number, location: 'innenstadt' | 'stadtteil' | 'stadtrand' = 'stadtteil', az = 0.5, el = 0.75, zoom = 5.2, px = 0, pz = 0) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz;
+  viewer.resize();
+  const base = SAMPLES.track;
+  viewer.set({ blocks: base.blocks, primary: base.primary, track: base.track, land: 0, year, plots: plotViews(landMapOf('probe', location), emptyLand(), '1990-07-01') });
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
 // Einrichtungen auf dem Gelände in einer Ausbaustufe (1–5)
 w.showCampus = (lv: number, az = 1.57, el = 0.75, zoom = 2.6, px = -370, pz = 0) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
@@ -162,7 +195,23 @@ w.showTransit = (lv: number, az = 0.35, el = 0.42, zoom = 1.3, px = 0, pz = 520)
 };
 // Animationen: Darsteller auf eine feste Zeit stellen; gibt ihre Zahl zurück
 w.pose = (t: number) => { const cv = document.getElementById('cv') as HTMLCanvasElement; viewer?.poseAt(t); viewer?.still(); return Number(cv.dataset.actors); };
-w.dayAgain = () => { viewer?.setNight(false); if (viewer) { viewer.px = 0; viewer.pz = 0; } };
+// Wetter und Tageszeit (src/weather3d): Spieltag mit Zuschauern, Wetter, Datum und Anstoßzeit (Frankfurt)
+w.showWeather = (weather: WeatherKind, date: string, time: string, sample = 'boxes', az = 0.6, el = 0.5, zoom = 2.2, t = 0) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom;
+  viewer.resize();
+  const base = SAMPLES[sample];
+  const c = sceneConditions({ weather, date, time, lat: 50.11, lon: 8.68, seed: 'test' });
+  viewer.setConditions(c);
+  viewer.set({ blocks: base.blocks, primary: base.primary, styles: Object.fromEntries(base.blocks.map((b) => [b.id, 'C2'])), equipment: { ads: 'prisma', floodlight: 3, board: 'elektro', spots: ['north'] },
+    crowd: { rate: 0.85, home: base.primary, alt: '#f1f1ec', fanBlocks: ['north_w', 'north_e'], awayBlocks: ['curve_se'], away: '#2f6fb5' } });
+  viewer.setMarks({});
+  if (t) (performance as unknown as { now: () => number }).now = () => t * 1000;
+  viewer.still();
+  return { frames: Number(cv.dataset.frames), weather: cv.dataset.weather, c };
+};
+w.dayAgain = () => { viewer?.setConditions(null); if (viewer) { viewer.px = 0; viewer.pz = 0; } };
 // Baustellen: Gerüst an der Gegengerade, Nordseite abgeräumt und im Rohbau (Fortschritt 0–1)
 w.showSite = (progress: number, az = 2.3, el = 0.55, zoom = 2.4) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
@@ -184,4 +233,8 @@ w.showSite = (progress: number, az = 2.3, el = 0.55, zoom = 2.4) => {
 w.screenOf = (t: { block?: string; venue?: string }) => viewer?.screenOf(t as never) ?? null;
 w.pick = (x: number, y: number) => viewer?.pick(x, y) ?? null;
 w.still = (name: string) => stadiumStill(SAMPLES[name], 640, 360).length;
+// fertige Modelle (props.ts) vor dem ersten Bild laden; die Testseite liefert sie unter /models/
+w.models = await loadModels('models/').catch(() => false);
 w.ready = true;
+// Kamera frei setzen (Nahaufnahmen der fertigen Modelle)
+w.cam = (az: number, el: number, zoom: number, px = 0, pz = 0) => { if (!viewer) return 0; viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz; viewer.still(); return 1; };

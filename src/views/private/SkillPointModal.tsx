@@ -15,6 +15,7 @@ import { MGR_AREAS, RANK_CAP, RANK_LABEL, type MgrSkill, type PointRank } from '
 import { ensureMgrSkills, spendPoint, type MgrPointNews } from '../../game/managerSkills/state';
 import { modalHost } from '../../ui/modalHost';
 import { AREA_DE, SkillRow } from './SkillsView';
+import { SkillUses } from './SkillUses';
 
 /** Texte des Fensters (an einer Stelle, für die Übersetzung). */
 export const SKILL_POP_TEXT = {
@@ -29,9 +30,10 @@ export const SKILL_POP_TEXT = {
   free: (cap: number) => `frei auf jede Fähigkeit, bis Stufe ${cap}`,
   area: (a: string, cap: number) => `nur im Bereich ${a}, bis Stufe ${cap}`,
   left: (n: number) => (n === 1 ? '1 Punkt frei' : `${n} Punkte frei`),
+  uses: 'Punkte einsetzen',
   later: 'Später verteilen',
   done: 'Fertig',
-  note: 'Vergebene Punkte bleiben. Was du jetzt nicht setzt, wartet unter Privat › Fähigkeiten.',
+  note: 'Vergebene Punkte bleiben. Ab Stufe 7 kostet eine Stufe zwei Punkte. Was du jetzt nicht setzt, wartet unter Privat › Fähigkeiten.',
   close: 'Schließen',
 };
 const T = SKILL_POP_TEXT;
@@ -97,6 +99,10 @@ export function SkillPointModal({ g, news, onClose }: { g: Game; news: MgrPointN
                 </section>
               ))}
             </div>
+            <section className="skp-uses">
+              <h5>{T.uses}</h5>
+              <SkillUses g={g} strip onUse={() => bump((x) => x + 1)} />
+            </section>
             <p className="msk-note">{T.note}</p>
           </section>
         </div>

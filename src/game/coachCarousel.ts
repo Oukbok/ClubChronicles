@@ -28,7 +28,11 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 const POOL_MAX = 40;
 const HISTORY_MAX = 30;
 /** Weiche Obergrenze der Entlassungen während einer Saison (ganze Liga). */
-const SEASON_SACK_SOFTCAP = 6;
+// Realismus 12/2026: echte 1. Liga 1963–2017 Ø 7,5 Entlassungen während der Saison (3–12, DSFS); vorher
+// im Spiel ≈ 3 je Saison (Druckschwelle 72, Deckel 6).
+const SEASON_SACK_SOFTCAP = 10;
+/** Druck, ab dem ein Vorstand während der Saison über eine Entlassung nachdenkt (vorher 72). */
+const SACK_PRESSURE = 67;
 
 const yearOfDate = (d: string) => Number(d.slice(0, 4));
 const days = (a: string, b: string) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
@@ -130,10 +134,10 @@ export function weeklyCoachPressure(g: Game, today: string, sackedThisSeason: ()
     if (!club || !c || isHumanClub(g, club.id) || row.played < 4) continue;
     const target = pressureTarget(row, rows.length, exp[club.id] ?? rows.length / 2, c.reputation);
     c.pressure = Math.round(clamp(c.pressure + (target - c.pressure) * 0.35 + (rng() - 0.5) * 4, 0, 100));
-    if (!inSeason || c.pressure < 72 || days(c.since, today) < 70) continue;
+    if (!inSeason || c.pressure < SACK_PRESSURE || days(c.since, today) < 70) continue;
     const done = sackedThisSeason();
     const k = done < SEASON_SACK_SOFTCAP ? 1 : 0.25;
-    if (rng() >= (c.pressure - 66) / 100 * k * 1.3) continue;
+    if (rng() >= (c.pressure - SACK_PRESSURE + 6) / 100 * k * 1.3) continue;
     const old = depart(g, club, today, 'entlassen')!;
     const succ = internalSuccessor(g, club, today, rng) ?? pickSuccessor(g, club, today, rng);
     install(g, club, succ, today, true);
