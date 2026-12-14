@@ -8,7 +8,7 @@
 // =============================================================================
 import { BoxGeometry, Color, CylinderGeometry, Group, IcosahedronGeometry, InstancedMesh, MeshStandardMaterial, Object3D } from 'three';
 import type { BlockId, StadiumBlock } from '../types';
-import { Dim, Profile, TREAD, frameOf, lengthOf, pointAt, sectionsOf } from './layout';
+import { Dim, Profile, TREAD, frameOf, inTunnelMouth, lengthOf, pointAt, sectionsOf } from './layout';
 import { FanUniforms, fanMaterial, setFanSide } from './fanShader';
 
 export interface CrowdInput {
@@ -59,6 +59,7 @@ export function buildCrowd(dim: Dim, blocks: StadiumBlock[], profiles: Record<st
             const h = hash(bi * 7 + ti, r, k + t0 * 1000);
             if (h > rate) continue;
             const tt = t0 + ((k + 0.5) / n) * (t1 - t0);
+            if (inTunnelMouth(dim, b.id, prof, d, tt)) continue;
             const f = frameOf(dim, b.id, tt);
             const p = pointAt(f, d, z);
             const u = hash(k, bi, r * 3 + ti);

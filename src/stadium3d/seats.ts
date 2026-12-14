@@ -7,7 +7,7 @@
 // =============================================================================
 import { BoxGeometry, BufferGeometry, Float32BufferAttribute, InstancedMesh, MeshStandardMaterial, Object3D } from 'three';
 import type { StadiumBlock } from '../types';
-import { Dim, Profile, TREAD, frameOf, lengthOf, pointAt, sectionsOf } from './layout';
+import { Dim, Profile, TREAD, frameOf, inTunnelMouth, lengthOf, pointAt, sectionsOf } from './layout';
 import type { Mat } from './palette';
 
 export const SEAT_PITCH = 0.5;
@@ -48,7 +48,9 @@ export function buildSeats(dim: Dim, b: StadiumBlock, prof: Profile, mats: Recor
       for (const [t0, t1] of sectionsOf(len)) {
         const n = Math.floor(((t1 - t0) * len) / SEAT_PITCH);
         for (let k = 0; k < n; k++) {
-          const f = frameOf(dim, b.id, t0 + ((k + 0.5) / n) * (t1 - t0));
+          const tt = t0 + ((k + 0.5) / n) * (t1 - t0);
+          if (inTunnelMouth(dim, b.id, prof, d, tt)) continue;
+          const f = frameOf(dim, b.id, tt);
           const p = pointAt(f, d, z);
           list.push({ x: p[0], y: p[1], z: p[2], rot: Math.atan2(-f.nx, -f.ny) });
         }
