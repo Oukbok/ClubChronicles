@@ -135,6 +135,7 @@
     "test:ethnicity": "node scripts/run-ts.mjs tests/ethnicity-test.ts",
     "test:former": "node scripts/run-ts.mjs tests/former-players-test.ts",
     "test:album": "node scripts/run-ts.mjs tests/album-test.ts",
+    "test:leaguerep-tiers": "node scripts/run-ts.mjs tests/leaguerep-tiers-test.ts",
     "test:museum": "node scripts/run-ts.mjs tests/museum-test.ts",
     "test:generations": "node scripts/run-ts.mjs tests/generations-test.ts",
     "test:families": "node scripts/run-ts.mjs tests/families-test.ts",

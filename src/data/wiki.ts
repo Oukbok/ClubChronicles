@@ -2424,6 +2424,11 @@ Unter **Wettbewerbe › Liga** zeigt der Reiter „Ligen der Welt“ je Land die
 
 Die ganze Rangliste steht unter **Wettbewerbe › International › Ruf**: alle Länder der Welt mit eigener Liga nach ihrem Ligaruf (derselbe Wert wie oben im Länderprofil), mit Platz der Vorsaison, Veränderung zur Vorsaison und über fünf Saisons, Kontinent, Platz in der Fünfjahreswertung (nur Europa) und der Nationalmannschaft (Stärke, Platz in der Weltrangliste). Oben rechts filterst du nach Kontinent, die Spaltenköpfe „± Vorj.“, „± 5 J.“ und „Nationalteam“ sortieren um. Ein Klick auf ein Land öffnet sein Länderprofil.
 
+### Untere Ligen
+Die Tabelle **Ligaansehen** zeigt auch die **2. bis 4. Ligen**, die das Spiel führt. Eine untere Liga erbt einen Anteil am Ansehen der Liga darüber: **zwei Drittel bis gut vier Fünftel**, je nach **Kaufkraft** des Landes (reiche Länder tragen auch ihre 2. Liga mit Fernsehgeld und Zuschauern). **Halbprofis** kosten davon noch einmal 7 %, **Amateure** 15 %. Ob eine Ebene Profi-, Halbprofi- oder Amateurliga ist, hängt von Land und Epoche ab – die deutsche 3. Liga etwa ist erst seit 2008 eine Profiliga, in England sind alle vier Ebenen Profiligen.
+
+So steht die deutsche 2. Liga heute um Platz 15 der Welt, die englische 2. Liga in den Top 10 – wie in den Ranglisten der Datenanbieter, die Ligen nach der Stärke ihrer Vereine ordnen. Das Ansehen der unteren Ligen ist eine Anzeige und wirkt noch auf nichts im Spiel. Über **Nur 1. Ligen** blendest du sie aus.
+
 ### Grundlage
 Die historische Kurve ist aus der Fünfjahreswertung je Jahrzehnt abgeleitet (z. B. 1975–79 Westdeutschland vor England und Belgien, 1991–95 Italien klar vorn, 1996–2000 Spanien vor Italien, 2004–08 England knapp vor Spanien, 2020–24 England vor Italien und Spanien) – grob übersetzt, keine Messwerte.`,
   },
