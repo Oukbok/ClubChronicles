@@ -87,6 +87,8 @@ export class CeremonyView {
   private hv = new Vector3();
   private lastNow = 0;
   private trophy = new Group();
+  /** Pokalmodell geladen (Tests warten darauf). */
+  trophyReady: Promise<void> = Promise.resolve();
   private podium: Group; private stage: Group;
   /** Gezeichnete Bühne bzw. Podest – weichen dem Tripo-Modell, sobald es geladen ist. */
   private stageBody = new Group(); private podiumBody = new Group();
@@ -103,7 +105,7 @@ export class CeremonyView {
     this.stage.visible = false;
     this.group.add(this.podium, this.stage, this.trophy);
     this.placeTrophyOnPodium();
-    void import('../trophy3d/viewer').then(({ trophyObject }) => trophyObject(input.trophy, input.year)).then((t) => {
+    this.trophyReady = import('../trophy3d/viewer').then(({ trophyObject }) => trophyObject(input.trophy, input.year)).then((t) => {
       if (this.gone) return;
       const h = TROPHY_H[input.trophy] ?? 0.6;
       t.scale.setScalar(h);

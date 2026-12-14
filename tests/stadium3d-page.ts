@@ -361,7 +361,8 @@ w.showFinal = async (o: { year: number; phase: 'idle' | 'walkout' | 'award'; t?:
   if (o.px != null) viewer.px = o.px;
   if (o.pz != null) viewer.pz = o.pz;
   viewer.poseAt(t0 + (o.t ?? 0));
-  await (viewer as unknown as { ceremony?: { propsReady?: Promise<void> } }).ceremony?.propsReady?.catch(() => {});
+  const cer = (viewer as unknown as { ceremony?: { propsReady?: Promise<void>; trophyReady?: Promise<void> } }).ceremony;
+  await cer?.propsReady?.catch(() => {}); await cer?.trophyReady?.catch(() => {});
   return new Promise((r) => setTimeout(() => { viewer!.poseAt(t0 + (o.t ?? 0)); viewer!.still(); r(cv.dataset.ceremony); }, o.phase === 'walkout' ? 1500 : 4000));
 };
 // Video des Finaltags: Länge der Szene und ein Bild zur Zeit t (Kamera optional)

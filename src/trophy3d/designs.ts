@@ -6,7 +6,7 @@
 // data/trophyModels.ts); bis dahin und bei Ladefehlern ein gebautes Ersatzmodell (models.ts).
 // Diese Datei kennt kein three.js.
 // =============================================================================
-import { TROPHY_LABEL, type TrophyShape } from '../game/trophyCabinet';
+import { TROPHY_LABEL, type TrophyShape } from '../data/trophyLabels';
 
 export type TrophyDesignId = TrophyShape | 'stern';
 
