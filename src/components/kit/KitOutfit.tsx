@@ -39,15 +39,15 @@ export function KitPart({ spec, size, fallback }: { spec: BottomSpec; size: numb
 }
 
 /** Maße des Sets in Trikotbreiten (W = Kantenlänge des Trikotbilds). Wunsch Pascal 14.12.2026: nach
- *  menschlichen Proportionen – Hose etwa so breit wie die Hüfte (gut 1,2 × Rumpf des Trikots), Stutzen
- *  über die Hüftbreite, Höhen Trikot : Hose : Stutzen ≈ 1 : 0,6 : 0,8; zwischen Trikot und Hose
+ *  menschlichen Proportionen – Hose kräftig wie eine weite Sporthose (etwa 1,4 × Rumpf des Trikots), Stutzen
+ *  über die Hüftbreite, Höhen Trikot : Hose : Stutzen ≈ 1 : 0,7 : 0,8; zwischen Trikot und Hose
  *  derselbe kleine Abstand wie zwischen Hose und Stutzen, nichts überlappt. */
 export const OUTFIT = {
   shirt: 1,       // Kantenlänge des Trikotbilds
-  shorts: 0.82,   // Kantenlänge der Hosen-Vorlage
+  shorts: 0.95,   // Kantenlänge der Hosen-Vorlage (Pascal: Hose größer)
   socks: 1,       // Kantenlänge der Stutzen-Vorlage
   gap: 0.033,     // Abstand Trikotsaum → Hose und Hose → Stutzen
-  height: 2.45,   // ganze Höhe (längste Hose)
+  height: 2.55,   // ganze Höhe (längste Hose)
 };
 
 /** Trikot (Kind-Funktion mit der Trikotgröße) mit passender Hose und Stutzen darunter. */
