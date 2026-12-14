@@ -629,7 +629,7 @@ export const INFO_TEXTS = {
   },
   mgrPoints: {
     title: 'Punkte und Erfahrung',
-    text: 'Siege bringen Erfahrung, je nach Wettbewerb: in der 1. Liga mehr als weiter unten, im Europapokal am meisten, gegen klar stärkere Gegner das Doppelte. Ist der Balken voll, gibt es einen Bronzepunkt (bis Stufe 6). Meilensteine geben Punkte mit Rang: Bronze bis Stufe 6, Silber bis 7, Gold bis 9, Platin bis 10. Ab Stufe 7 kostet jede Stufe zwei Punkte; einer davon muss so weit reichen, der andere darf jeden Rang haben.',
+    text: 'Siege bringen Erfahrung, je nach Wettbewerb: in der 1. Liga mehr als weiter unten, im Europapokal am meisten, gegen klar stärkere Gegner das Doppelte. Ist der Balken voll, gibt es einen Bronzepunkt (bis Stufe 6). Meilensteine geben Punkte mit Rang: Bronze bis Stufe 6, Silber bis 7, Gold bis 10. Ab Stufe 7 kostet jede Stufe zwei Punkte; einer davon muss so weit reichen, der andere darf jeden Rang haben. Stufe 10 kostet zwei Goldpunkte.',
     wiki: 'manager-skills',
   },
   mgrUses: {
@@ -639,7 +639,7 @@ export const INFO_TEXTS = {
   },
   mgrMilestones: {
     title: 'Meilensteine',
-    text: 'Jeder Meilenstein gibt einmal einen Fähigkeitspunkt, den du frei auf eine Fähigkeit deiner Wahl setzt. Sein Rang bestimmt, bis zu welcher Stufe er reicht. Platin gibt es nur für große internationale Titel.',
+    text: 'Jeder Meilenstein gibt einmal einen Fähigkeitspunkt, den du frei auf eine Fähigkeit deiner Wahl setzt. Sein Rang bestimmt, bis zu welcher Stufe er reicht. Gold gibt es für große Erfolge und internationale Titel.',
     wiki: 'manager-skills',
   },
   privatfamilie: {

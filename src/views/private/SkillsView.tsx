@@ -105,7 +105,7 @@ export function SkillsView({ g, onChange }: { g: Game; onChange: () => void }) {
       <DashBox title="Punkte & Erfahrung" bare className="pk-box">
         <PhotoStage src={photoFor(year, { press: ['trainer'] }, 'skill|points')} cap="Punkte & Erfahrung"
           title={free ? `${free} ${free === 1 ? 'Punkt' : 'Punkte'} frei` : 'Kein Punkt frei'}
-          sub="Vergebene Punkte bleiben. Platin-Punkte gibt es nur für große internationale Titel.">
+          sub="Vergebene Punkte bleiben. Stufe 10 kostet zwei Goldpunkte.">
           <div className="pk-figs msk-coin-figs">
             {COINS.map((c) => <PhotoFigure key={c} label={<span className="msk-fig-coin"><PointCoin r={c} size={18} />{COIN_PLURAL[c]}</span>} value={counts[c]} sub={`bis Stufe ${RANK_CAP[c]}`} />)}
           </div>

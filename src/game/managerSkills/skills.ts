@@ -77,9 +77,13 @@ export function levelCost(level: number): number {
 
 /** Höchste Stufe, bis zu der ein Punkt dieses Rangs reicht. */
 // Startpunkte frei bis 10 (Wunsch Pascal 12.12.2026: beim Start keine Obergrenze).
-export const RANK_CAP: Record<PointRank, number> = { start: 10, xp: 6, bronze: 6, silver: 7, gold: 9, platinum: 10 };
+// Seit 14.12.2026 (Pascal: „Platin-Punkte sollen weg“): Gold reicht bis 10, Stufe 10 kostet aber zwei Goldpunkte
+// (`fullKeyLevel`). Platin bleibt nur als Typ für alte Spielstände (wird beim Laden zu Gold).
+export const RANK_CAP: Record<PointRank, number> = { start: 10, xp: 6, bronze: 6, silver: 7, gold: 10, platinum: 10 };
+/** Ab dieser Stufe müssen alle Punkte einer Stufe den Rang haben (Stufe 10 = zwei Goldpunkte, Wahl Pascal 14.12.2026). */
+export const FULL_KEY_LEVEL = 10;
 export const RANK_LABEL: Record<PointRank, string> = {
-  start: 'Startpunkt', xp: 'Bronze', bronze: 'Bronze', silver: 'Silber', gold: 'Gold', platinum: 'Platin',
+  start: 'Startpunkt', xp: 'Bronze', bronze: 'Bronze', silver: 'Silber', gold: 'Gold', platinum: 'Gold',
 };
 
 /**

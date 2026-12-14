@@ -137,7 +137,10 @@ export function youthPotBonus(g: Game, cohort: Player[]): void {
 
 /** Alter Spielstand: Zustand anlegen, schon gewonnene Titel und Ziele still als Meilensteine nachtragen. Idempotent. */
 export function migrateManagerSkills(g: Game): void {
-  if (personOf(g).nationalOnly || mgrSkillsPeek(g)) return;
+  // Platin gibt es seit 14.12.2026 nicht mehr (Pascal): alte Platinpunkte werden Goldpunkte (idempotent).
+  const old = mgrSkillsPeek(g);
+  if (old) for (const p of old.bank) if (p.rank === 'platinum') p.rank = 'gold';
+  if (personOf(g).nationalOnly || old) return;
   const st = ensureMgrSkills(g);
   st.tier = playerLevel(g);
   checkMilestones(g, true);

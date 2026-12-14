@@ -41,7 +41,7 @@ export type CoinStageState = ReturnType<typeof useCoinStage>;
 
 /** Münzen je Sorte auf dem Konto (Erfahrung/Start = Bronze), abzüglich der gelegten. */
 export function coinCounts(st: MgrSkillState, stage?: CoinStage): Record<CoinRank, number> {
-  const c: Record<CoinRank, number> = { platinum: 0, gold: 0, silver: 0, bronze: 0 };
+  const c: Record<CoinRank, number> = { gold: 0, silver: 0, bronze: 0 };
   for (const p of st.bank) c[rankCoin(p.rank) as CoinRank]++;
   for (const list of Object.values(stage ?? {})) for (const r of list ?? []) c[r]--;
   return c;
