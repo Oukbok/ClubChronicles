@@ -879,6 +879,9 @@
 [data-fs] .pln .bc-range { font-size: var(--fs-s); }
 [data-fs] .pln .bc-range b { font-size: var(--fs-l); }
 [data-fs] .spl-fix-note { font-size: var(--fs-s); }
+[data-fs] .sv-final-head b { font-size: 19px; }
+[data-fs] .sv-final-line { font-size: var(--fs-s); }
+[data-fs] .sv-final-note { font-size: var(--fs-xs); }
 
 /* 28-plan-tiles.css */
 [data-fs] .pt-lab { font-size: var(--fs-xs); }

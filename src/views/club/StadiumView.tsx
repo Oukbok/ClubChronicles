@@ -50,6 +50,9 @@ import { VENUE_GROUPS, Venue, VenueGroup, venuesOf } from './stadium/venues';
 import { chooseLot } from '../../engine/landSites';
 import { InfoTip } from '../../ui/InfoTip';
 import { matchdayFans } from '../../game/stadiumFans';
+import { ceremonyInput, finalDayOf } from '../../game/finalCeremony';
+import { FinalCard } from './stadium/FinalCard';
+import type { CeremonyPhase } from '../../stadium3d/ceremony';
 
 type Mode = 'alles' | 'tribuenen' | VenueGroup;
 interface Anchor { x: number; y: number }
@@ -113,6 +116,13 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   const wx = mdOn ? stadiumWeather(g, club, levelOf(club.grounds, 'floodlight') > 0, { weather: wxPick, time: timePick }) : null;
   const fansOn = mdOn && !!mdFans && fanHomes.length > 0 ? { display: mdFans.display, awayAlt: mdFans.awayAlt } : undefined;
   const [goal, setGoal] = useState(0);
+  // Finaltag (Wunsch Pascal 14.12.2026): Pokal auf dem Podest am Tunnel, Einlaufen, Siegerehrung – bei eigenem Endspiel
+  // von selbst, sonst als Vorschau zuschaltbar (game/finalCeremony.ts, stadium3d/ceremony.ts)
+  const finalDay = mdOn ? finalDayOf(g) : null;
+  const [finalPreview, setFinalPreview] = useState(false);
+  const [play, setPlay] = useState<{ phase: CeremonyPhase; n: number } | null>(null);
+  const finalOn = mdOn && (!!finalDay || finalPreview);
+  const ceremony = finalOn ? ceremonyInput(g, finalDay, year) : null;
   const shown = planOn ? pd.design : site.blocks;
   const gr = ensureClubGrounds(club, today);
   // Nachbarschaft aus der Gelände-Karte (engine/landMap.ts); Besitz folgt mit dem Kauf im Modell
@@ -180,7 +190,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
     // Szenen-Seite: kein Rahmen, kein Kalender – Stadion und Umfeld füllen die Fläche (shell-scene in GameShell).
     <div className="scene-page">
         <div className="gr-wrap st-wrap sv-wrap" ref={wrap} onClick={() => close()}>
-          <Stadium3D blocks={shown} primary={primary} year={year} built={isNew ? year : club.stadium.built} sites={sitesOn ? site.sites : undefined} crowd={crowdOf()} fans={fansOn} goal={goal} weather={wx?.cond ?? null} land={gr.plots?.length ?? 0} plots={hood} plotsActive={!planOn && !mdOn} selectedPlot={plot} onPlot={(id) => { close(); setPlot(id); }} track={shownX?.track}
+          <Stadium3D blocks={shown} primary={primary} year={year} built={isNew ? year : club.stadium.built} sites={sitesOn ? site.sites : undefined} crowd={crowdOf()} fans={fansOn} goal={goal} ceremony={ceremony} play={finalOn ? play : null} weather={wx?.cond ?? null} land={gr.plots?.length ?? 0} plots={hood} plotsActive={!planOn && !mdOn} selectedPlot={plot} onPlot={(id) => { close(); setPlot(id); }} track={shownX?.track}
             equipment={{ board: shownX?.board, spots: shownX?.spots, ads: shownX?.ads ?? extrasOf(club, year).ads, floodlight: levelOf(club.grounds, 'floodlight') }}
             selected={oldSel} building={planOn ? [] : bp ? (bp.rebuild ? blocks.map((b) => b.id) : [bp.blockId, ...(bp.more ?? []).map((t) => t.id)]) : []}
             group={openIds} ghost={isNew ? [] : planOn ? pd.list.map((t) => t.id) : []}
@@ -199,6 +209,9 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
             {preview && <div className="sv-kpi-plan"><b className="num">{fmtDM(preview.rev)}</b><span>nach Umbau</span></div>}
             {(bp || old) && <div className="sv-kpi-build"><b>{bp ? projectName(bp) : `Ausbau Stufe ${old!.targetLevel}`}</b><span>im Bau bis {fmtD(bp ? bp.finishDate : old!.finishDate)}{bp ? ` · ${bp.capacityLoss.toLocaleString('de-DE')} Plätze gesperrt` : ''}</span></div>}
           </div>
+
+          {mdOn && !(oldSel || vdef || rebuild || events || plot || over) && <FinalCard final={finalDay} myId={club.id} on={finalOn} onToggle={() => { setFinalPreview((v) => !v); setPlay(null); }}
+            phase={finalOn ? play?.phase ?? null : null} onPlay={(ph) => setPlay((x) => ({ phase: ph, n: (x?.n ?? 0) + 1 }))} />}
 
           {planOn && <Planner g={g} blocks={blocks} p={pd} onChange={onChange} onClose={exitPlan} onBuilt={(t) => { pd.discard(); exitPlan(); setNotice(t); onChange(); }} />}
 
