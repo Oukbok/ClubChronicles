@@ -28,7 +28,7 @@ import { fmtDMfull, fmtRep, fmtStaffWageShort } from '../../ui/format';
 import { PhotoCard, PhotoFigure, PhotoStage, photoFor } from '../../ui/photo/PhotoKit';
 import type { ClubMotif } from '../../data/clubPhotos';
 import { CorporateBox } from '../finance/businessBoxes';
-import { t as tt } from '../../i18n';
+import { t as tt, tr } from '../../i18n';
 
 const FAC_SHORT: Record<string, string> = {
   stadium: 'Stadion', trainingCenter: 'Training', youthAcademy: 'Akademie', medical: 'Medizin', merchandising: 'Fanshop',
@@ -68,7 +68,7 @@ export function VereinDashboard({ g, onGoto, onChange, onOpenKits }: { g: Game; 
     ['Ansehen', tt('{0} von 100', fmtRep(club.reputation))],
     ['Mitglieder', de(env.members)],
     ['Stadion', club.stadium.name],
-    ['Mitarbeiter', staff.length ? tt('{0} Stellen · {1}', staff.length, fmtStaffWageShort(staffCost)) : 'keine angestellt'],
+    ['Mitarbeiter', staff.length ? tt('{0} Stellen · {1}', staff.length, tr(fmtStaffWageShort(staffCost))) : 'keine angestellt'],
     ['Vorstandsziel', club.boardExpectation || '–'],
     ['Leitbild der Fans', PHILOSOPHY_LABEL[env.philosophy]],
     ['Rivale', rival ? <ClubLink key="r" id={rival.clubId}>{rival.name}</ClubLink> : 'noch keiner'],

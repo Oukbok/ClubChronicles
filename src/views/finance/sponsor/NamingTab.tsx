@@ -16,6 +16,7 @@ import { fmtDM } from '../../../ui/format';
 import { SponsorLogo, logoSpec } from './SponsorLogo';
 import { BOARD_SLOTS, namingIndustry, type SpCtx } from './model';
 import type { SponsorUi } from './useSponsorUi';
+import { tr } from '../../../i18n';
 
 // Draufsicht im viewBox 0 0 620 400: Spielfeld innen, Tribünen als Achteck außen.
 const IN = { x0: 188, x1: 432, y0: 118, y1: 282 };
@@ -127,7 +128,7 @@ export function NamingTab({ ctx, ui }: { ctx: SpCtx; ui: SponsorUi }) {
                 <g key={s.id} className={`sp3-stand ${ui.isOpen(t) ? 'on' : ''} ${empty ? 'empty' : ''}`} {...ui.bind(t, s.name)}>
                   <polygon points={sh.pts} fill="url(#sp3-hatch)" />
                   <rect x={sh.cx - tw / 2} y={sh.cy - th / 2} width={tw} height={th} rx="5" className="sp3-stand-plate" />
-                  <text x={sh.cx} y={sh.cy - 2} textAnchor="middle" className="sp3-stand-name">{(() => { let l = standLabel(club, s.id); const max = sh.corner ? 11 : 14; if (l.length > max && l.includes('-')) l = l.split('-').slice(-2).join('-'); return l.length > max ? l.slice(0, max - 1) + '…' : l; })()}</text>
+                  <text x={sh.cx} y={sh.cy - 2} textAnchor="middle" className="sp3-stand-name">{(() => { let l = tr(standLabel(club, s.id)); const max = sh.corner ? 11 : 14; if (l.length > max && l.includes('-')) l = l.split('-').slice(-2).join('-'); return l.length > max ? l.slice(0, max - 1) + '…' : l; })()}</text>
                   <text x={sh.cx} y={sh.cy + 11} textAnchor="middle" className="sp3-stand-sub">
                     {caps ? (people[s.id] ? `${n0(people[s.id])} Plätze` : 'nicht ausgebaut') : s.sub}
                   </text>
