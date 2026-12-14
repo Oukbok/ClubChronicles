@@ -98,7 +98,7 @@ export function MarketTable({ g, rows, role, selId, onSelect, onTalk, employed }
             const block = moveBlocker(g, m, r);
             const moves = !block;
             return (
-              <tr key={m.id} className={`${selId === m.id ? 'sel' : ''} ${moves ? '' : 'no'}`} onClick={() => onSelect(m.id)}>
+              <tr key={m.id} data-sid={m.id} className={`${selId === m.id ? 'sel' : ''} ${moves ? '' : 'no'}`} onClick={() => onSelect(m.id)}>
                 <td className="sf-td-name"><b>{m.name}</b><i>{originText(m)}{m.home === g.managedClubId ? ' · einer von uns' : ''}</i></td>
                 <td className="c">{m.age}</td>
                 {role === 'all' && <td>{roleName(r)}</td>}
