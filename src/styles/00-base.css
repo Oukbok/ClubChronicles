@@ -71,6 +71,10 @@
   --kt-ink-dark: #16181c;
   --kt-ink-light: #f6f7f9;
   --kt-stage: #d9d6cf;
+  --kt-shade-hi: rgba(255, 255, 255, 0.16);
+  --kt-shade-mid: rgba(0, 0, 0, 0.04);
+  --kt-shade-lo: rgba(0, 0, 0, 0.26);
+  --kt-edge: rgba(0, 0, 0, 0.22);
   --kt-stage-2: #c9c5bc;
   /* UI-Symbole (components/iconPaths.ts, Duotone): Grundform, Akzentteil, Ausstanzung */
   --icon-base: #f2eeea;
