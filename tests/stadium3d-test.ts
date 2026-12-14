@@ -5,7 +5,8 @@ import type { BlockId, StadiumBlock } from '../src/types';
 import { BLOCK_IDS } from '../src/engine/stadiumBlocks';
 import { SIZE_ROWS } from '../src/engine/stadiumRules';
 import { buildStadium } from '../src/stadium3d/build';
-import { emptyLand, landMapOf } from '../src/engine/landMap';
+import { emptyLand, grantLand, landMapOf } from '../src/engine/landMap';
+import { INFRA_AREA } from '../src/data/groundsCatalog';
 import { plotViews } from '../src/views/club/stadium/plotViews';
 import { MAX_DEPTH, dimOf, frameOf, profileOf } from '../src/stadium3d/layout';
 
@@ -83,6 +84,17 @@ for (const track of [false, true]) {
     let inside = 0;
     for (const a of walkers) { const pts = [a.a, ...a.via!, a.b]; for (let i = 1; i < pts.length; i++) for (let s = 0; s <= 20; s++) { const x = pts[i - 1][0] + ((pts[i][0] - pts[i - 1][0]) * s) / 20, y = pts[i - 1][1] + ((pts[i][1] - pts[i - 1][1]) * s) / 20; if (Math.hypot(Math.max(0, Math.abs(x) - sx), Math.max(0, Math.abs(y) - sy)) < lim) inside++; } }
     ok(walkers.length >= 18 && inside === 0, `Leute laufen durch Stadion oder Buden (${walkers.length} Figuren, ${inside} Punkte innen)`);
+    m.dispose();
+  }
+  // Spieler im Training tragen das Kennzeichen für die fertigen Spielermodelle (trainingSquad.ts), auch die Passpaare am Ball
+  {
+    const map = landMapOf('probe', 'stadtrand');
+    const st = grantLand(map, [{ key: 'trainingCenter', parcels: INFRA_AREA.trainingCenter[5], prefer: 'west' }], '1990-01-01');
+    const m = buildStadium({ blocks: all([26]), land: 0, plots: plotViews(map, st, '1990-07-01', { trainingCenter: 5 }) });
+    const squad = m.actors.filter((a) => a.kind === 'person' && a.player != null);
+    ok(squad.length >= 10, `Training: zu wenige Spieler mit Spielermodell (${squad.length})`);
+    ok(squad.some((a) => a.player === 0) && squad.some((a) => a.player === 1), 'Training: Vereinstrikot und Leibchen fehlen');
+    ok(squad.every((a) => a.speed <= 2.3), 'Training: Spieler laufen schneller, als die Geh-Aufnahme hergibt');
     m.dispose();
   }
   // Rechtsverkehr: von zwei entgegenkommenden Bussen oder Bahnen fährt jeder rechts vom anderen.

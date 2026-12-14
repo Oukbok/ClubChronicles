@@ -12,6 +12,8 @@ import type { Actor } from './acc';
 import type { Mat } from './palette';
 import { cloneModel } from './props';
 import { People } from './people';
+import { ceremonyAssets } from './ceremonyModels';
+import { TrainingSquad } from './trainingSquad';
 
 /** Fertige Modelle der Fahrzeuge (props.ts): Datei, Länge eines Wagens und Zahl der Wagen. */
 const RIG_MODEL: Partial<Record<Actor['kind'], [string, number, number]>> = { train: ['train', 17.5, 3], tram: ['tram', 12.5, 2], bus: ['bus', 9.6, 1] };
@@ -38,12 +40,18 @@ export class Actors {
   group = new Group();
   count = 0;
   private people: People | null = null;
+  private squad: TrainingSquad | null = null;
+  /** Spieler im Training warten noch auf ihre fertigen Figuren (viewer.ts lädt sie nach und baut die Darsteller neu). */
+  wantsPlayers = false;
   private balls: { mesh: Mesh; a: Actor }[] = [];
   private rigs: { a: Actor; g: Group; arm?: Group; shared?: boolean }[] = [];
 
   constructor(specs: Actor[], mats: Record<Mat, MeshStandardMaterial>) {
     this.count = specs.length;
-    const folk = specs.filter((a) => a.kind === 'person');
+    const squad = specs.filter((a) => a.kind === 'person' && a.player != null);
+    this.wantsPlayers = squad.length > 0 && !ceremonyAssets();
+    if (squad.length && !this.wantsPlayers) { this.squad = new TrainingSquad(squad, mats); this.group.add(this.squad.group); }
+    const folk = specs.filter((a) => a.kind === 'person' && (a.player == null || this.wantsPlayers));
     if (folk.length) { this.people = new People(folk, mats); this.group.add(this.people.group); }
     for (const a of specs) if (a.kind === 'ball') { const mesh = new Mesh(new SphereGeometry(0.16, 8, 6), mats.goal); mesh.raycast = () => {}; this.balls.push({ mesh, a }); this.group.add(mesh); }
     const wheel = new CylinderGeometry(0.48, 0.48, 0.3, 10).rotateZ(Math.PI / 2);
@@ -98,6 +106,7 @@ export class Actors {
   /** Alle Darsteller auf die Zeit `t` (Sekunden) stellen. */
   update(t: number) {
     this.people?.update(t);
+    this.squad?.update(t);
     for (const { mesh, a } of this.balls) {
       const dx = a.b[0] - a.a[0], dy = a.b[1] - a.a[1], len = Math.hypot(dx, dy) || 1;
       const [u] = sway((t * a.speed) / (2 * len) + a.phase, a.pause ?? 0.2);
@@ -126,6 +135,8 @@ export class Actors {
     // Geometrie der fertigen Modelle gehört allen Kopien (props.ts) und bleibt
     const keep = new Set<unknown>();
     for (const r of this.rigs) if (r.shared) r.g.traverse((o) => keep.add(o));
+    this.squad?.group.traverse((o) => keep.add(o));
+    this.squad?.dispose();
     this.group.traverse((o) => { const m = o as Mesh; if (m.geometry && !keep.has(o)) m.geometry.dispose(); });
     this.people?.dispose();
   }

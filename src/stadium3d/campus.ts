@@ -20,6 +20,20 @@ export interface CampusSite { key: string; level: number; parcels: number }
 const world = (f: Frame, u: number, v: number): [number, number] => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u];
 const P = (f: Frame, u: number, v: number, z: number): V => { const [x, y] = world(f, u, v); return [x, y, z]; };
 
+/**
+ * Tor auf dem Trainingsplatz mit Tiefe (Fehler Pascal 14.12.2026: bloße Rahmen „standen komisch“): Pfosten, Latte,
+ * Bodenrahmen und schräge Streben nach hinten. `u` = Torlinie, `dir` = Richtung nach hinten, `half` = halbe Breite.
+ */
+function goalFrame(acc: Acc, f: Frame, u: number, dir: number, vm: number, half: number, h: number, depth: number, w: number, z = 0.11) {
+  const ub = u + dir * depth;
+  for (const v of [vm - half, vm + half]) {
+    acc.beam('goal', P(f, u, v, z), P(f, u, v, h), w);
+    acc.beam('goal', P(f, u, v, z + w / 2), P(f, ub, v, z + w / 2), w * 0.7);
+    acc.beam('goal', P(f, u, v, h), P(f, ub, v, z + w / 2), w * 0.7);
+  }
+  acc.beam('goal', P(f, u, vm - half, h), P(f, u, vm + half, h), w);
+  acc.beam('goal', P(f, ub, vm - half, z + w / 2), P(f, ub, vm + half, z + w / 2), w * 0.7);
+}
 /** Spielfeld, lange Seite entlang u: Rasen in Mähstreifen, Linien, Tore; `art` = Kunstrasen (gleichmäßig, dunkler Rand). */
 function pitch(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, good: boolean, art = false) {
   const n = Math.max(4, Math.round((u1 - u0) / 9));
@@ -33,17 +47,19 @@ function pitch(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: numbe
     acc.box('mark', f, Math.min(a, b), Math.max(a, b), vm - w, vm - w + t, z0, z1); acc.box('mark', f, Math.min(a, b), Math.max(a, b), vm + w - t, vm + w, z0, z1);
     acc.box('mark', f, b - t / 2, b + t / 2, vm - w, vm + w, z0, z1);
     // Tor
-    for (const v of [vm - 3.66, vm + 3.66]) acc.box('goal', f, a - 0.06, a + 0.06, v - 0.06, v + 0.06, 0, 2.44);
-    acc.box('goal', f, a - 0.06, a + 0.06, vm - 3.66, vm + 3.66, 2.38, 2.5);
+    goalFrame(acc, f, a, -s, vm, 3.66, 2.44, 1.8, 0.12);
   }
-  for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, r = Math.min(9.15, (v1 - v0) * 0.17); acc.box('mark', f, um + Math.cos(a) * r - 0.9, um + Math.cos(a) * r + 0.9, vm + Math.sin(a) * r - 0.07, vm + Math.sin(a) * r + 0.07, z0, z1); }
+  // Mittelkreis als geschlossener Ring (vorher 16 gleich gerichtete Striche, die wie ein verzerrter Strichkreis aussahen) und Anstoßpunkt
+  const r = Math.min(9.15, (v1 - v0) * 0.17), ring = (a: number, q: number) => P(f, um + Math.cos(a) * q, vm + Math.sin(a) * q, z1);
+  for (let k = 0; k < 48; k++) { const a = (k / 48) * Math.PI * 2, b = ((k + 1) / 48) * Math.PI * 2; acc.quad('mark', ring(a, r - t / 2), ring(b, r - t / 2), ring(b, r + t / 2), ring(a, r + t / 2)); }
+  acc.box('mark', f, um - 0.15, um + 0.15, vm - 0.15, vm + 0.15, z0, z1);
 }
 /** Laufendes Training: `n` Spieler pendeln auf dem Platz zwischen zwei Punkten (Hälfte in Vereinsfarbe, Hälfte im Leibchen), ein Trainer am Rand. */
 function drill(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, n: number, seed: number, scale = 1) {
   const pt = (k: number): [number, number] => world(f, u0 + 3 + hash(k) * (u1 - u0 - 6), v0 + 3 + hash(k + 0.37) * (v1 - v0 - 6));
   for (let i = 0; i < n; i++) {
     const k = seed + i * 7.3;
-    acc.actors.push({ kind: 'person', a: pt(k), b: pt(k + 3.1), speed: (2.2 + hash(k + 1) * 2.6) * scale, phase: hash(k + 2), tint: i % 2 ? 'awning' : 'adYellow', scale, pause: 0.03 + hash(k + 4) * 0.1 });
+    acc.actors.push({ kind: 'person', player: i % 2 ? 0 : 1, a: pt(k), b: pt(k + 3.1), speed: (1.25 + hash(k + 1) * 0.9) * scale, phase: hash(k + 2), tint: i % 2 ? 'awning' : 'adYellow', scale, pause: 0.03 + hash(k + 4) * 0.1 });
   }
   // Übungsaufbau auf dem Platz, auf dem trainiert wird (Wunsch Pascal 13.12.2026): Hütchen-Reihe und -Viereck,
   // Slalomstangen, zwei kleine Tore, Ballnetz am Rand
@@ -51,7 +67,8 @@ function drill(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: numbe
   for (let i = 0; i < 8; i++) cone(u0 + L * 0.12 + i * 2, v0 + B * 0.2, i % 2 ? 'adRed' : 'adYellow');
   for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0], [0.5, 1], [0, 0.5], [1, 0.5]]) cone(u0 + L * 0.58 + a * Math.min(20, L * 0.2), v0 + B * 0.55 + b * Math.min(15, B * 0.25));
   for (let i = 0; i < 6; i++) { const u = u0 + L * 0.2 + i * 1.8, v = v0 + B * 0.72 + (i % 2 ? 0.5 : -0.5); acc.box('adRed', f, u - 0.03, u + 0.03, v - 0.03, v + 0.03, 0.11, 1.7); }
-  for (const u of [u0 + L * 0.58 - 2, u0 + L * 0.58 + Math.min(20, L * 0.2) + 2]) { const v = v0 + B * 0.55 + Math.min(15, B * 0.25) / 2; for (const o of [-1, 1]) acc.box('goal', f, u - 0.04, u + 0.04, v + o - 0.04, v + o + 0.04, 0.11, 1.1); acc.box('goal', f, u - 0.04, u + 0.04, v - 1, v + 1, 1.04, 1.12); }
+  // zwei kleine Tore an den Stirnseiten des Hütchen-Vierecks, Öffnung zueinander
+  [u0 + L * 0.58 - 2, u0 + L * 0.58 + Math.min(20, L * 0.2) + 2].forEach((u, i) => goalFrame(acc, f, u, i ? 1 : -1, v0 + B * 0.55 + Math.min(15, B * 0.25) / 2, 1, 1.1, 0.8, 0.08));
   acc.box('siteNet', f, (u0 + u1) / 2 + 8, (u0 + u1) / 2 + 9, v0 - 2.2, v0 - 1.2, 0, 0.5);
   // Bälle nur zwischen zwei Spielern (Wunsch Pascal 13.12.2026): je Ball ein Paar, das sich gegenübersteht und passt –
   // zwei flache Pässe über 12–16 m und ein hoher Ball über 28 m; der Ball ruht kurz beim Annehmen
@@ -61,8 +78,8 @@ function drill(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: numbe
     const p = (s: number): [number, number] => world(f, ua + Math.cos(ang) * s, va + Math.sin(ang) * s);
     const a = p(-d / 2), b = p(d / 2), tint: Mat = i % 2 ? 'awning' : 'adYellow';
     // die beiden Spieler stehen 0,6 m hinter dem Ball und schauen einander an
-    acc.actors.push({ kind: 'person', a: p(-d / 2 - 0.6), b: p(-d / 2 - 0.59), speed: 0, phase: 0, tint, scale, pause: 0.45 });
-    acc.actors.push({ kind: 'person', a: p(d / 2 + 0.6), b: p(d / 2 + 0.59), speed: 0, phase: 0, tint, scale, pause: 0.45 });
+    acc.actors.push({ kind: 'person', player: i % 2 ? 0 : 1, a: p(-d / 2 - 0.6), b: p(-d / 2 - 0.59), speed: 0, phase: 0, tint, scale, pause: 0.45 });
+    acc.actors.push({ kind: 'person', player: i % 2 ? 0 : 1, a: p(d / 2 + 0.6), b: p(d / 2 + 0.59), speed: 0, phase: 0, tint, scale, pause: 0.45 });
     acc.actors.push({ kind: 'ball', a, b, speed: i === 2 ? 16 : 11, phase: hash(k + 2), tint: 'goal', pause: 0.22, lift: i === 2 ? 4 : 0 });
   }
   acc.actors.push({ kind: 'person', a: world(f, (u0 + u1) / 2 - 6, v0 - 1.5), b: world(f, (u0 + u1) / 2 + 6, v0 - 1.5), speed: 0.8, phase: hash(seed), tint: 'dark', pause: 0.3 });

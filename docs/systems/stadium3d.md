@@ -366,3 +366,13 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
   und Stufengiebeln (`arch`, `postmodern`), E Treppentürme aus Beton mit Trägerrost (`grid`, `towers`).
 - Tragwerke über mehrere Blöcke: `buildRoof` bekommt `run` (zusammenhängende überdachte Blöcke derselben Seite im selben
   Stil, aus `build.ts`); Bogen und großer Fachwerkträger (`goalpost`) zeichnet nur der erste Block der Reihe über alle.
+
+## Gelände: Animationen beim Ziehen, Trainingsplatz (14.12.2026)
+- Fehler Pascal „beim Scrollen halten alle Animationen an“: die Schleife in `viewer.ts` pausierte, solange gezogen wurde
+  (`this.drag`). Sie läuft jetzt beim Ziehen, Drehen und Zoomen weiter.
+- Trainingsplatz (`campus.ts`): Mittelkreis als geschlossener Ring aus 48 Stücken mit Anstoßpunkt (vorher 16 gleich
+  gerichtete Striche), Tore über `goalFrame` mit Bodenrahmen und Streben nach hinten (große und kleine Tore).
+- Spieler im Training sind die Tripo-Spieler des Finaltags: `Actor.player` (0 Vereinstrikot, 1 Leibchen) kennzeichnet sie,
+  `trainingSquad.ts` führt sie über `CeremonyModels` (gehen, stehen); `viewer.ts` lädt die Figuren nach und baut dann nur
+  die Darsteller neu. Ohne Modelle bleiben die einfachen Figuren aus `people.ts`. Tempo der Läufer 1,25 bis 2,15 m/s,
+  weil die Aufnahme ein Gehen ist.
