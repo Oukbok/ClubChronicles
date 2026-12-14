@@ -24,10 +24,40 @@ ob = bpy.context.view_layer.objects.active
 bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM')
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 
+# Dreiecke verringern. Das einfache Zusammenlegen zerreißt die Textur an den Nähten (Fetzen auf Dach und
+# Seiten). Deshalb bekommt das verkleinerte Netz eine neue Abwicklung und die Farbe wird vom Original
+# darauf übertragen (gebacken). Ohne Farbtextur bleibt es beim Verkleinern.
 n = sum(len(p.vertices) - 2 for p in ob.data.polygons)
+has_tex = any(i.size[0] for i in bpy.data.images)
 if n > tris:
+    high = ob
+    if has_tex:
+        bpy.ops.object.duplicate()
+        ob = bpy.context.view_layer.objects.active
     m = ob.modifiers.new('dec', 'DECIMATE'); m.ratio = tris / n
     bpy.ops.object.modifier_apply(modifier='dec')
+    if has_tex:
+        bb0 = [v.co for v in ob.data.vertices]
+        diag = (Vector((max(v.x for v in bb0), max(v.y for v in bb0), max(v.z for v in bb0))) - Vector((min(v.x for v in bb0), min(v.y for v in bb0), min(v.z for v in bb0)))).length
+        while ob.data.uv_layers: ob.data.uv_layers.remove(ob.data.uv_layers[0])
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.003)
+        bpy.ops.object.mode_set(mode='OBJECT')
+        img = bpy.data.images.new('baked', tex, tex)
+        mat = bpy.data.materials.new('baked'); mat.use_nodes = True
+        nt = mat.node_tree; bsdf = next(x for x in nt.nodes if x.type == 'BSDF_PRINCIPLED')
+        node = nt.nodes.new('ShaderNodeTexImage'); node.image = img
+        nt.links.new(node.outputs['Color'], bsdf.inputs['Base Color'])
+        bsdf.inputs['Roughness'].default_value = 0.7; bsdf.inputs['Metallic'].default_value = 0.0
+        ob.data.materials.clear(); ob.data.materials.append(mat)
+        nt.nodes.active = node
+        sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = 2; sc.cycles.device = 'CPU'
+        bpy.ops.object.select_all(action='DESELECT'); high.select_set(True); ob.select_set(True); bpy.context.view_layer.objects.active = ob
+        bpy.ops.object.bake(type='DIFFUSE', pass_filter={'COLOR'}, use_selected_to_active=True, cage_extrusion=diag * 0.03, max_ray_distance=0.0, margin=8)
+        bpy.data.objects.remove(high, do_unlink=True)
+        for i in list(bpy.data.images):
+            if i is not img: bpy.data.images.remove(i)
+        bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
 
 def box():
     return [v.co.copy() for v in ob.data.vertices]

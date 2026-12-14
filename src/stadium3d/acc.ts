@@ -16,7 +16,11 @@ export interface Edge { a: P; b: P; m: Mat }
 export interface Prop { model: string; x: number; y: number; z?: number; rot?: number; scale?: number }
 export interface Actor { kind: 'person' | 'truck' | 'digger' | 'tram' | 'train' | 'bus' | 'ball'; a: P; b: P; speed: number; phase: number; tint: Mat; scale?: number; pause?: number;
   /** Einbahn-Fahrt (Wunsch Pascal 13.12.2026: je Fahrbahn und Gleis nur eine Richtung): von a nach b, dann wieder bei a. `stop` = Halt bei diesem Anteil der Strecke (Dauer `pause` als Anteil des Umlaufs). */
-  oneWay?: boolean; stop?: number; /** Höhe über dem Boden (Züge auf dem Damm). */ lift?: number }
+  oneWay?: boolean; stop?: number;
+  /** Fahrgast (people.ts): nur im Fenster `from`–`to` des Umlaufs `t · rate + phase` zu sehen, geht in dieser Zeit von a nach b. */
+  ride?: { rate: number; phase: number; from: number; to: number };
+  /** Hemdfarbe als Hex (Vereinsfarbe am Spieltag); fehlt = Farbe von `tint`. */
+  shirt?: string; /** Höhe über dem Boden (Züge auf dem Damm). */ lift?: number }
 
 /** Sammelt Dreiecke je Material. Spiel-Koordinaten (z oben) → three.js (y oben). */
 export class Acc {
