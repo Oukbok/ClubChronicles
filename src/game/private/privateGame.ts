@@ -99,7 +99,8 @@ function weekly(g: Game, st: PrivateState, monday: string): void {
   // Kontakte und Fähigkeiten.
   st.net = clamp(st.net + u('netzwerk') * 2.5 + u('hobby') * hobby.net * 0.8 - 0.8);
   const study = st.study;
-  st.xp[study] += u('bildung');
+  // Auf Höchststufe 20 sammelt der Lehrgang nichts mehr (vorher wuchs die Anzeige auf „882 % bis Stufe 21“).
+  if (st.skills[study] < 20) st.xp[study] += u('bildung');
   const need = 8 + st.skills[study] * 3;
   if (st.xp[study] >= need && st.skills[study] < 20) {
     st.xp[study] -= need;
