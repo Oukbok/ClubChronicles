@@ -15,3 +15,19 @@ export async function clickStadium(page, target) {
 }
 /** Die 14 Blöcke in der Reihenfolge der Seiten. */
 export const BLOCKS = ['main_n', 'main_m', 'main_s', 'opp_n', 'opp_m', 'opp_s', 'north_w', 'north_e', 'south_w', 'south_e', 'curve_nw', 'curve_ne', 'curve_sw', 'curve_se'];
+
+/** Stadion-Planer: in der Wert-Kachel `label` (PlanTiles.tsx) mit ‹ › bis zum Wert `text` blättern (Groß-/Kleinschreibung egal). */
+export async function pickTile(scope, label, text) {
+  const tile = scope.locator(`.pt-tile[data-label="${label}"]`).first();
+  await tile.waitFor({ timeout: 1500 });
+  const want = text.toLowerCase();
+  for (let dir of ['next', 'prev']) {
+    for (let k = 0; k < 8; k++) {
+      if ((await tile.locator('.pt-val').innerText()).trim().toLowerCase() === want) return;
+      const b = tile.locator('.pt-arrow').nth(dir === 'next' ? 1 : 0);
+      if (!(await b.isEnabled())) break;
+      await b.click(); await scope.page().waitForTimeout(120);
+    }
+  }
+  if ((await tile.locator('.pt-val').innerText()).trim().toLowerCase() !== want) throw new Error(`${label}: Wert „${text}“ nicht gefunden`);
+}

@@ -1,0 +1,47 @@
+/* =============================================================================
+   Stadion-Planer, Bedienung „Wert-Kacheln“ (Wahl Pascal 14.12.2026, Mockup 04):
+   Kachel mit Wert groß in der Mitte und großen Pfeilen, Punkte darunter, Stil als
+   große Kachel mit Zeichnung, Logen als Zahlenfeld. Alle Höhen fest, nichts
+   verschiebt sich nach einem Klick. Knöpfe = .b3.b3-xl (29-buttons.css).
+   ============================================================================= */
+.pln-stand-body.pt-body { gap: 18px; padding: 10px 12px 16px; }
+.pt-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.pt-lab { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.pt-lab em { font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
+.pt-hint { font-size: var(--fs-xs); color: var(--text-3); line-height: 1.4; min-height: 2.8em; }
+.pt-off .pt-lab, .pt-field.off .pt-lab, .pt-tile.off .pt-lab { color: var(--text-4); }
+
+/* Größe: große Minus/Plus um die Stufenleiter */
+.pt-size { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 10px; }
+.pt-size .b3.b3-xl { width: 56px; padding: 0; font-size: 28px; }
+.pt-size .pln-ladder, .pt-size .pln-ladder i { height: 30px; }
+
+/* Kacheln im Raster zu zweit */
+.pt-tiles { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.pt-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; height: 154px; padding: 10px 12px 12px; border: 1px solid var(--border-soft); border-radius: 6px; background: var(--elevated); }
+.pt-tile.wide { grid-column: 1 / -1; }
+.pt-cyc { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 4px; }
+.pt-arrow.b3.b3-xl { width: 40px; height: 48px; min-height: 48px; padding: 0; font-size: 24px; }
+.pt-tile.off .pt-arrow.b3.b3-xl:disabled { opacity: .35; }
+.pt-val { text-align: center; font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt-tile.off .pt-val { color: var(--text-3); }
+.pt-dots { display: flex; justify-content: center; gap: 6px; height: 7px; }
+.pt-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
+.pt-dots i.on { background: var(--hl); }
+.pt-sub { font-size: var(--fs-xs); color: var(--text-3); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Stil: große Kachel mit Zeichnung */
+.pt-tile.pt-style { height: 196px; }
+.pt-stylerow { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 8px; }
+.pt-stylerow .pt-arrow.b3.b3-xl { width: 48px; }
+.pt-pic { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.pt-art { width: 160px; height: 80px; color: var(--navy-fg); }
+.pt-pic .pt-val { font-size: 24px; max-width: 100%; }
+
+/* Logen: Zahlenfeld */
+.pt-num { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px 104px; gap: 8px; align-items: center; }
+.pt-num .b3.b3-xl { width: 56px; padding: 0; font-size: 26px; }
+.pt-num .b3.b3-xl.pt-max { width: 104px; font-size: 17px; }
+.pt-num input { height: 56px; width: 100%; min-width: 0; text-align: center; font-family: var(--font-display); font-size: 30px; font-weight: 600; color: var(--text); border: 1px solid var(--navy-fg); border-radius: 6px; background: var(--elevated); font-variant-numeric: tabular-nums; }
+.pt-num input:focus { outline: 2px solid var(--hl); outline-offset: 1px; }
+.pt-num input:disabled { color: var(--text-3); border-color: var(--border); }

@@ -1,0 +1,94 @@
+// =============================================================================
+// PLANER-BEDIENUNG (Wahl Pascal 14.12.2026, Mockup 04 „Wert-Kacheln“): statt
+// kleiner Pillen je Einstellung eine Kachel mit dem gewählten Wert groß in der
+// Mitte und großen Pfeilen ‹ › links und rechts, Punkte darunter zeigen die
+// Stelle in der Reihe. Der Stil bekommt eine große Kachel mit Zeichnung, die
+// Logen ein Zahlenfeld zum Eintippen mit Minus/Plus und „Max.“. Feste Höhen:
+// nichts verschiebt sich nach einem Klick. CSS: styles/28-plan-tiles.css.
+// =============================================================================
+import { useEffect, useState, type ReactNode } from 'react';
+import type { StyleLine } from '../../../engine/stadiumStyles';
+
+/** Kachel mit ‹ Wert › für eine Wahl aus wenigen Möglichkeiten. Kein Umlauf: an den Enden ist der Pfeil gesperrt. */
+export function CycleTile<T extends string | number>({ label, value, options, name, sub, onPick, disabled, wide, empty = 'unterschiedlich' }: {
+  label: string; value: T | null; options: T[]; name: (v: T) => string; sub?: (v: T | null) => string | undefined;
+  onPick: (v: T) => void; disabled?: boolean; wide?: boolean; empty?: string;
+}) {
+  const i = value == null ? -1 : options.indexOf(value);
+  const go = (d: number) => {
+    const j = i < 0 ? (d > 0 ? 0 : options.length - 1) : i + d;
+    if (j >= 0 && j < options.length) onPick(options[j]);
+  };
+  const off = disabled || options.length < 2;
+  return (
+    <div className={`pt-tile ${wide ? 'wide' : ''} ${disabled ? 'off' : ''}`} data-label={label}>
+      <span className="pt-lab">{label}</span>
+      <div className="pt-cyc">
+        <button className="b3 b3-xl pt-arrow" disabled={off || i === 0} onClick={() => go(-1)} aria-label={`${label}: vorige Wahl`}>‹</button>
+        <b className="pt-val">{i < 0 ? empty : name(options[i])}</b>
+        <button className="b3 b3-xl pt-arrow" disabled={off || i === options.length - 1} onClick={() => go(1)} aria-label={`${label}: nächste Wahl`}>›</button>
+      </div>
+      <div className="pt-dots" aria-hidden="true">{options.map((o, k) => <i key={String(o)} className={k === i ? 'on' : ''} />)}</div>
+      <small className="pt-sub">{sub?.(value) ?? ' '}</small>
+    </div>
+  );
+}
+
+/** Zahlenfeld zum Eintippen mit großem Minus/Plus und „Max.“ (Logen). */
+export function NumberField({ label, value, max, onSet, disabled, hint }: { label: string; value: number; max: number; onSet: (n: number) => void; disabled?: boolean; hint: string }) {
+  const [draft, setDraft] = useState(String(value));
+  useEffect(() => setDraft(String(value)), [value]);
+  const commit = (s: string) => {
+    const n = Math.round(Number(s));
+    if (s.trim() !== '' && Number.isFinite(n)) onSet(Math.max(0, Math.min(max, n)));
+  };
+  return (
+    <div className={`pt-field ${disabled ? 'off' : ''}`} data-label={label}>
+      <span className="pt-lab">{label}</span>
+      <div className="pt-num">
+        <button className="b3 b3-xl" disabled={value <= 0} onClick={() => onSet(value - 1)} aria-label={`Weniger ${label}`}>−</button>
+        <input type="text" inputMode="numeric" value={draft} disabled={disabled && value <= 0} aria-label={label}
+          onChange={(e) => { const s = e.target.value.replace(/[^0-9]/g, '').slice(0, 3); setDraft(s); commit(s); }}
+          onBlur={() => setDraft(String(value))} onFocus={(e) => e.target.select()}
+          onKeyDown={(e) => { if (e.key === 'ArrowUp' && !disabled) { e.preventDefault(); onSet(Math.min(max, value + 1)); } if (e.key === 'ArrowDown') { e.preventDefault(); onSet(Math.max(0, value - 1)); } if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
+        <button className="b3 b3-xl" disabled={disabled || value >= max} onClick={() => onSet(value + 1)} aria-label={`Mehr ${label}`}>+</button>
+        <button className="b3 b3-xl pt-max" disabled={disabled || value >= max} onClick={() => onSet(max)}>{disabled ? "Max." : `Max. ${max}`}</button>
+      </div>
+      <small className="pt-hint">{hint}</small>
+    </div>
+  );
+}
+
+/** Schlichte Linienzeichnung je Stillinie (Fassade), über currentColor. */
+export function StyleArt({ line }: { line: StyleLine }) {
+  const p: Record<StyleLine, ReactNode> = {
+    A: <><path d="M10 58 H110" /><path d="M16 58 V30 H104 V58" /><path d="M12 30 L60 10 L108 30" />
+      <path d="M16 40 H104 M16 49 H104 M38 30 V40 M60 30 V40 M82 30 V40 M27 40 V49 M49 40 V49 M71 40 V49 M93 40 V49 M38 49 V58 M60 49 V58 M82 49 V58" strokeWidth="1.2" /></>,
+    B: <><path d="M10 58 H110" /><path d="M18 58 V22 H102 V58" /><path d="M10 18 H110 V22 H10 Z" /><path d="M38 22 V58 M60 22 V58 M82 22 V58" strokeWidth="1.4" /></>,
+    C: <><path d="M10 58 H110" /><path d="M18 58 V24 M102 58 V24" /><path d="M8 24 H112 M8 12 H112" />
+      <path d="M8 24 L20 12 L32 24 L44 12 L56 24 L68 12 L80 24 L92 12 L104 24 L112 16" strokeWidth="1.5" /><path d="M18 40 H102" strokeWidth="1.2" /></>,
+    D: <><path d="M10 58 H110" /><path d="M14 58 C 18 30, 40 12, 60 12 C 80 12, 102 30, 106 58" /><path d="M26 58 C 30 38, 44 26, 60 26 C 76 26, 90 38, 94 58" strokeWidth="1.4" />
+      <path d="M60 12 V26 M38 18 L44 30 M82 18 L76 30" strokeWidth="1.2" /></>,
+    E: <><path d="M10 58 H110" /><path d="M16 58 V14 H104 V58" /><path d="M16 26 H104 M16 38 H104 M16 50 H104 M38 14 V58 M60 14 V58 M82 14 V58" strokeWidth="1.2" /></>,
+  };
+  return <svg className="pt-art" viewBox="0 0 120 64" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p[line]}</svg>;
+}
+
+/** Große Stil-Kachel: ‹ Zeichnung + Name › mit Punkten und Beschreibung. */
+export function StyleTile({ label = 'Stil', lines, value, name, sub, onPick }: { label?: string; lines: StyleLine[]; value: StyleLine; name: (v: StyleLine) => string; sub: string; onPick: (v: StyleLine) => void }) {
+  const i = lines.indexOf(value);
+  return (
+    <div className="pt-field" data-label={label}>
+      <span className="pt-lab">{label}</span>
+      <div className="pt-tile pt-style">
+        <div className="pt-stylerow">
+          <button className="b3 b3-xl pt-arrow" disabled={i <= 0} onClick={() => onPick(lines[i - 1])} aria-label="Voriger Stil">‹</button>
+          <div className="pt-pic"><StyleArt line={value} /><b className="pt-val">{name(value)}</b></div>
+          <button className="b3 b3-xl pt-arrow" disabled={i >= lines.length - 1} onClick={() => onPick(lines[i + 1])} aria-label="Nächster Stil">›</button>
+        </div>
+        <div className="pt-dots" aria-hidden="true">{lines.map((l, k) => <i key={l} className={k === i ? 'on' : ''} />)}</div>
+        <small className="pt-sub">{sub} · {i + 1} von {lines.length}</small>
+      </div>
+    </div>
+  );
+}

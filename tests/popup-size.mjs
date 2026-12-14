@@ -8,7 +8,7 @@ import { mkdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import { serveDist, loadSave, probeWindow, closeAll, rectOf } from './popup-probe.mjs';
-import { BLOCKS, clickStadium } from './stadium3d-click.mjs';
+import { BLOCKS, clickStadium, pickTile } from './stadium3d-click.mjs';
 
 const outDir = process.argv[2] || 'test-output/popups';
 await mkdir(outDir, { recursive: true });
@@ -186,10 +186,10 @@ for (const view of VIEWS) {
       ['Schritt Tribünen', () => page.locator('.spl.pln .pln-next').click({ timeout: 1500 })],
       ['Gegengerade öffnen', () => page.locator('.spl.pln .pln-stand[data-stand="opposite"] .pln-stand-head').click({ timeout: 1500 })],
       ['größer', () => soft('.spl.pln .pln-stand.open button[aria-label="Tribüne größer"]')],
-      ['volles Dach', () => page.locator('.spl.pln .pln-stand.open .bc-chips button:text-is("volles Dach")').click({ timeout: 1500 })],
+      ['volles Dach', () => pickTile(page.locator('.spl.pln .pln-stand.open'), 'Dach', 'Volles Dach')],
       ['Tribüne im Modell', () => clickStadium(page, { block: 'north_w' })],
       ['größer 2', () => soft('.spl.pln .pln-stand.open button[aria-label="Tribüne größer"]')],
-      ['Ecken', async () => { await page.locator('.spl.pln .pln-stand[data-stand="corners"] .pln-stand-head').click({ timeout: 1500 }); await page.locator('.spl.pln .pln-stand.open .bc-chips button:text-is("Voll")').click({ timeout: 1500 }); }],
+      ['Ecken', async () => { await page.locator('.spl.pln .pln-stand[data-stand="corners"] .pln-stand-head').click({ timeout: 1500 }); await pickTile(page.locator('.spl.pln .pln-stand.open'), 'Alle vier Ecken', 'Voll'); }],
       ['Schritt Ausstattung', () => page.locator('.spl.pln .pln-next').click({ timeout: 1500 })],
       ['Schritt Bauablauf', () => page.locator('.spl.pln .pln-next').click({ timeout: 1500 })],
       ['Ausweichstadion', () => page.locator('.spl.pln .spl-modes button').nth(1).click({ timeout: 1500 })],
@@ -203,7 +203,7 @@ for (const view of VIEWS) {
       await page.locator('.sv-bar .sv-plan-btn').click({ timeout: 3000 });
     }, { steps: [
       ['Neubau', () => soft('.spl.pln .pln-kinds button[data-kind="new"]')],
-      ['Volles Dach', () => soft('.spl.pln [data-sec="spec"] .bc-chips button:text-is("Volles Dach")')],
+      ['Volles Dach', () => pickTile(page.locator('.spl.pln [data-sec="spec"]'), 'Dach', 'Volles Dach').catch(() => {})],
       ['Schritt Tribünen', () => page.locator('.spl.pln .pln-next').click({ timeout: 1500 })],
       ['Haupttribüne', () => page.locator('.spl.pln .pln-stand[data-stand="main"] .pln-stand-head').click({ timeout: 1500 })],
       ['größer', () => soft('.spl.pln .pln-stand.open button[aria-label="Tribüne größer"]')],

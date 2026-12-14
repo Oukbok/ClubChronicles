@@ -880,6 +880,18 @@
 [data-fs] .pln .bc-range b { font-size: var(--fs-l); }
 [data-fs] .spl-fix-note { font-size: var(--fs-s); }
 
+/* 28-plan-tiles.css */
+[data-fs] .pt-lab { font-size: var(--fs-xs); }
+[data-fs] .pt-hint { font-size: var(--fs-xs); }
+[data-fs] .pt-size .b3.b3-xl { font-size: 28px; }
+[data-fs] .pt-arrow.b3.b3-xl { font-size: 24px; }
+[data-fs] .pt-val { font-size: 20px; }
+[data-fs] .pt-sub { font-size: var(--fs-xs); }
+[data-fs] .pt-pic .pt-val { font-size: 24px; }
+[data-fs] .pt-num .b3.b3-xl { font-size: 26px; }
+[data-fs] .pt-num .b3.b3-xl.pt-max { font-size: 17.6px; }
+[data-fs] .pt-num input { font-size: 30px; }
+
 /* 28-fans.css */
 [data-fs] .fx-riv-lvl { font-size: var(--fs-m); }
 [data-fs] .fx-hist-club b { font-size: 22px; }

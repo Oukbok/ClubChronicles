@@ -31,6 +31,7 @@ import './26-grounds.css';
 import './27-briefing.css';
 import './28-season-intro.css';
 import './28-stadium.css';
+import './28-plan-tiles.css'; // Stadion-Planer: Wert-Kacheln ‹ ›, Zahlenfeld Logen (Wahl Pascal 14.12.2026)
 import './28-fans.css';
 import './28-draw.css';
 import './28-indoor.css';

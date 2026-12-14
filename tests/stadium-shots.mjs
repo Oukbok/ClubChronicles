@@ -7,7 +7,7 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
 import { startNewGame } from './newgame-flow.mjs';
-import { clickStadium, waitStadium } from './stadium3d-click.mjs';
+import { clickStadium, pickTile, waitStadium } from './stadium3d-click.mjs';
 import { pickOption } from './select3.mjs';
 
 const outDir = process.argv[2] || 'test-output/stadium';
@@ -51,7 +51,7 @@ const capOf = async () => Number((await page.locator('.sv-kpis > div').nth(1).lo
 const cap0 = await capOf();
 const P = '.spl.pln';
 const openStand = async (k) => { const st = page.locator(`${P} .pln-stand[data-stand="${k}"]`); if (!(await st.getAttribute('class')).includes('open')) await st.locator('.pln-stand-head').click(); await page.waitForTimeout(150); return st; };
-const chip = (st, label, text) => st.locator(`.pln-field:has(.pln-label:text-is("${label}")) .bc-chips button:text-is("${text}")`).click();
+const chip = (s, label, text) => pickTile(s, label, text);
 await page.locator('.sv-bar .sv-plan-btn').click();
 await page.waitForTimeout(300);
 if (!(await page.locator(P).count())) errors.push('„Stadion planen“ öffnet den Planer nicht');
@@ -72,7 +72,7 @@ st = await openStand('north');
 for (let i = 0; i < 2; i++) { await st.locator('button[aria-label="Tribüne größer"]').click(); await page.waitForTimeout(150); }
 // 3) Ecken: drei Zustände, offen und voll
 st = await openStand('corners');
-if ((await st.locator('.pln-field').first().locator('.bc-chips button').count()) !== 3) errors.push('Ecken zeigen nicht die drei Zustände offen/niedrig/voll');
+if ((await st.locator('.pt-tile[data-label="Alle vier Ecken"] .pt-dots i').count()) !== 3) errors.push('Ecken zeigen nicht die drei Zustände offen/niedrig/voll');
 await chip(st, 'Alle vier Ecken', 'Offen'); await page.waitForTimeout(200);
 await page.screenshot({ path: `${outDir}/${tag}_4a_ecke_offen.png` });
 await chip(st, 'Alle vier Ecken', 'Voll'); await page.waitForTimeout(300);

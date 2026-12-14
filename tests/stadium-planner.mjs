@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
 import { serveDist, loadSave, closeAll } from './popup-probe.mjs';
 import { startNewGame } from './newgame-flow.mjs';
-import { clickStadium, waitStadium } from './stadium3d-click.mjs';
+import { clickStadium, pickTile, waitStadium } from './stadium3d-click.mjs';
 
 const outDir = process.argv[2] || 'test-output/planner';
 await mkdir(outDir, { recursive: true });
@@ -64,7 +64,7 @@ const P = '.spl.pln';
 const step = (n) => page.locator(`${P} .pln-steps button`).nth(n).click();
 const next = () => page.locator(`${P} .pln-next`).click();
 const stand = async (k) => { const s = page.locator(`${P} .pln-stand[data-stand="${k}"]`); if ((await s.getAttribute('class')).includes('open')) return s; await s.locator('.pln-stand-head').click(); await page.waitForTimeout(150); return s; };
-const chip = (s, label, text) => s.locator(`.pln-field:has(.pln-label:text-is("${label}")) .bc-chips button:text-is("${text}")`).click();
+const chip = (s, label, text) => pickTile(s, label, text);
 const bigger = async (s, n = 1) => { for (let i = 0; i < n; i++) { const b = s.locator('button[aria-label="Tribüne größer"]'); if (await b.isEnabled()) await b.click(); await page.waitForTimeout(120); } };
 const cap = async () => Number((await page.locator(`${P} .bc-cost > div:nth-child(2) b`).innerText()).replace(/\s.*$/, '').replace(/\./g, ''));
 const costText = () => page.locator(`${P} .bc-cost > div:first-child b`).innerText();
@@ -130,8 +130,9 @@ if (await newBtn.isEnabled()) {
   await newBtn.click();
   await audit('neubau_1_vorhaben');
   await page.locator(`${P} input[type=range]`).fill('42000');
-  await page.locator(`${P} [data-sec="spec"] .bc-chips button:text-is("Volles Dach")`).click();
-  await page.locator(`${P} [data-sec="spec"] .bc-chips button`).filter({ hasText: /Schale|Stahl|Glas/ }).first().click();
+  await page.waitForTimeout(250);
+  await pickTile(page.locator(`${P} [data-sec="spec"]`), 'Dach', 'Volles Dach');
+  await page.locator(`${P} [data-sec="spec"] [data-label="Stil"] .pt-arrow`).last().click();
   await page.locator(`${P} .spl-scroll`).evaluate((e) => { e.scrollTop = e.scrollHeight; });
   await audit('neubau_1_vorgabe');
   const c42 = await cap();
@@ -142,7 +143,7 @@ if (await newBtn.isEnabled()) {
   await bigger(s, 1);
   await audit('neubau_2_haupt');
   s = await stand('south');
-  await chip(s, 'Plätze', 'Stehplätze').catch(() => chip(s, 'Plätze im Unterrang', 'Stehplätze')).catch(() => {});
+  await chip(s, 'Plätze', 'Stehplätze').catch(() => chip(s, 'Plätze unten', 'Stehplätze')).catch(() => {});
   await audit('neubau_2_sued');
   if ((await page.locator(`${P} .pln-steps button`).count()) !== 3) errors.push('Neubau: es sollten drei Schritte sein');
   await next();
