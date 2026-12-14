@@ -305,3 +305,6 @@ Wunsch Pascal 14.12.2026: Die aus Bildern erzeugten 3D-Häuser hatten schiefe Fe
 Die Außenhülle `stadium3d/hull.ts` (Glasgitter, Lichtfassade, Ringe; `StadiumInput.hull`) ist eine Probe und im Spiel noch nicht angeschlossen (Bilder: Filter `huelle`).
 
 Herausgezoomt flimmerten flach übereinander liegende Flächen gestreift: Die vordere Schnittebene der Kamera wandert deshalb mit der Entfernung (`viewer.ts` `place`).
+
+## Wege der Leute auf dem Vorplatz (12/2026)
+Wunsch Pascal 14.12.2026: Figuren sollen auf Wegen gehen, nicht durch Gebäude. Ein Darsteller kann Zwischenpunkte haben (`Actor.via`, `acc.ts`); `people.ts` führt die Figur über alle Punkte und dreht sie an Knicken weich mit. Die Leute zwischen Toren und Einrichtungen (`build.ts`) gehen vom Tor auf einen Rundweg (`stadium3d/paths.ts` `promenade`: fester Abstand 31–36 m hinter der größtmöglichen Tribüne, gleiche Form wie der Vorplatz, zwischen Pflanzbeeten und Baumreihe), dort den kürzeren Weg entlang und enden vor der Einrichtung. Test in `npm run test:stadium3d` (kein Wegpunkt näher als 27 m), Bilder: `node tests/stadium3d-shots.mjs test-output/stadium3d wege`.

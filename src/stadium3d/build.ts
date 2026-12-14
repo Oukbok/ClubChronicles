@@ -6,6 +6,7 @@
 // Kein Zugriff auf DOM oder WebGL – läuft auch im Test unter Node.
 // Maße und Querschnitte: layout.ts. Anzeige: viewer.ts.
 // =============================================================================
+import { promenade } from './paths';
 import { DoubleSide, Group, Mesh, MeshStandardMaterial } from 'three';
 import { Acc, Actor, Edge, P, Prop, V } from './acc';
 import { hash } from './plants';
@@ -265,8 +266,12 @@ export function buildStadium(input: StadiumInput): StadiumModel {
       if (!at || v.level < 1 || !['merchandising', 'megastore', 'catering', 'museum', 'vereinsheim', 'fanZone'].includes(v.key)) continue;
       const gate = [...gates].sort((p, q) => Math.hypot(p[0] - at[0], p[1] - at[1]) - Math.hypot(q[0] - at[0], q[1] - at[1]))[0];
       for (let i = 0; i < 2 + v.level; i++) {
-        const k = at[0] * 0.37 + at[1] * 0.11 + i * 5.3, off = (hash(k) - 0.5) * 9;
-        actors.push({ kind: 'person', a: [gate[0] + off, gate[1] + (hash(k + 1) - 0.5) * 9], b: [at[0] + (hash(k + 2) - 0.5) * 5, at[1] + (hash(k + 3) - 0.5) * 5], speed: 1.1 + hash(k + 4) * 0.5, phase: hash(k + 5), tint: TINTS[Math.floor(hash(k + 6) * TINTS.length)], scale: 0.9 + hash(k + 7) * 0.15, pause: 0.12 });
+        const k = at[0] * 0.37 + at[1] * 0.11 + i * 5.3, off = (hash(k) - 0.5) * 9, lane = 31 + hash(k + 8) * 5;
+        // Weg: vom Tor auf den Rundweg des Vorplatzes, dort entlang bis vor die Einrichtung (nicht quer durch Stadion und Buden)
+        const ring = promenade(dim, MAX_DEPTH + lane), near = promenade(dim, MAX_DEPTH + 29);
+        const from: [number, number] = [gate[0] + off, gate[1] + (hash(k + 1) - 0.5) * 9];
+        const goal = near.at(near.of([at[0], at[1]]) + (hash(k + 2) - 0.5) * 7);
+        actors.push({ kind: 'person', a: from, via: ring.route(from, goal), b: goal, speed: 1.1 + hash(k + 4) * 0.5, phase: hash(k + 5), tint: TINTS[Math.floor(hash(k + 6) * TINTS.length)], scale: 0.9 + hash(k + 7) * 0.15, pause: 0.12 });
       }
     }
   }

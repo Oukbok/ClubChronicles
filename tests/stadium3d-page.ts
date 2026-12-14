@@ -210,6 +210,19 @@ w.showTransit = (lv: number, az = 0.35, el = 0.42, zoom = 1.3, px = 0, pz = 520)
   return Number(cv.dataset.actors);
 };
 // Animationen: Darsteller auf eine feste Zeit stellen; gibt ihre Zahl zurück
+// Wege der Leute auf dem Vorplatz (paths.ts): alle Einrichtungen in Stufe 3, Blick von oben
+w.showWalk = (az = 0.4, el = 1.15, zoom = 1.9, px = 0, pz = 0) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz;
+  viewer.resize();
+  const base = SAMPLES.track;
+  viewer.set({ blocks: base.blocks, primary: base.primary, track: base.track, land: 0, venues: ['merchandising', 'megastore', 'catering', 'museum', 'vereinsheim', 'fanZone'].map((key) => ({ key, level: 3, max: 5 })), plots: plotViews(landMapOf('probe', 'stadtteil'), emptyLand(), '1990-07-01') });
+  viewer.setMarks({});
+  viewer.poseAt(6);
+  viewer.still();
+  return Number(cv.dataset.actors);
+};
 w.pose = (t: number) => { const cv = document.getElementById('cv') as HTMLCanvasElement; viewer?.poseAt(t); viewer?.still(); return Number(cv.dataset.actors); };
 // Wetter und Tageszeit (src/weather3d): Spieltag mit Zuschauern, Wetter, Datum und Anstoßzeit (Frankfurt)
 w.showWeather = (weather: WeatherKind, date: string, time: string, sample = 'boxes', az = 0.6, el = 0.5, zoom = 2.2, t = 0) => {

@@ -160,6 +160,14 @@ if (!only || only === 'leute') {
     if (png.length < 40000) errors.push(`Leute ${tag}: Bild wirkt leer`);
   }
 }
+// Wege auf dem Vorplatz (paths.ts): Leute gehen über den Rundweg, nicht durch Stadion und Buden
+if (only === 'wege') {
+  for (const [tag, t, args] of [['oben', 20, [0.4, 1.2, 4.2]], ['ecke', 75, [0.8, 0.6, 1.1, 150, 130]]]) {
+    await page.evaluate((a) => window.showWalk(...a), args);
+    await page.evaluate((x) => window.pose(x), t);
+    await page.screenshot({ path: `${outDir}/wege_${tag}.png` });
+  }
+}
 // Häuser je Epoche und unkaufbare Viertel außen herum
 if (!only || only === 'epoche') {
   for (const [tag, setup] of [['1975', () => window.showEra(1975)], ['2025', () => window.showEra(2025)], ['2025_stadt', () => window.showEra(2025, 'innenstadt')], ['1975_nah', () => window.showEra(1975, 'stadtteil', 0.6, 0.35, 0.5, 60, -330)], ['2025_nah', () => window.showEra(2025, 'stadtteil', 0.6, 0.35, 0.5, 60, -330)], ['2025_rand', () => window.showEra(2025, 'stadtrand', 2.2, 0.5, 2.5, 0, 0)], ['kiosk', () => window.show('boxes', 2.2, 0.5, 2.6)]]) {

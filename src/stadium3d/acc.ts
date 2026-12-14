@@ -21,6 +21,8 @@ export interface Actor { kind: 'person' | 'truck' | 'digger' | 'tram' | 'train' 
   oneWay?: boolean; stop?: number;
   /** Fahrgast (people.ts): nur im Fenster `from`–`to` des Umlaufs `t · rate + phase` zu sehen, geht in dieser Zeit von a nach b. */
   ride?: { rate: number; phase: number; from: number; to: number };
+  /** Zwischenpunkte des Wegs (people.ts): die Figur geht a → via… → b und biegt an jedem Punkt ab, statt quer über den Platz zu laufen. */
+  via?: P[];
   /** Hemdfarbe als Hex (Vereinsfarbe am Spieltag); fehlt = Farbe von `tint`. */
   shirt?: string; /** Höhe über dem Boden (Züge auf dem Damm). */ lift?: number }
 
