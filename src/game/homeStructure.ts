@@ -28,6 +28,7 @@ import { makePlaceholder, type DivisionTarget } from '../data/reforms';
 import { seasonStartYear } from '../data/timeline';
 import { worldStructureFor } from '../data/world/structure';
 import { deepLevelsFor } from '../data/world/deepStructure';
+import { entryFor } from '../data/amateurAccess';
 import { deepMovesFor } from '../data/deepMoves';
 import { assignToGroups, dataZoneOf, homeGroupKeys } from '../data/world/secondGroups';
 import { homeDivisionName, leagueLabel } from '../data/leagueNames';
@@ -103,7 +104,15 @@ export function homeSeasonPlan(cc: string, current: CurrentDivision[], newSeason
   const singleBoth = (st.groups?.length ?? 0) === 1 && (prev?.groups?.length ?? 0) === 1;
   // Mehrere Staffeln in beiden Saisons (gleiche Zahl): Absteiger in den Unterbau je Staffel aus den Daten.
   const multiSame = !!st.groups && st.groups.length > 1 && prev?.groups?.length === st.groups.length && second.length === st.groups.length;
-  const poolOut = lowest >= 3 ? moves?.out : lowest === 1 ? st.down : lowest === 2 && singleBoth && st.down2 != null && !merge ? st.down2
+  // Zugang von unten je Staffel (data/amateurAccess.ts): Aufsteiger in die 3. Ebene als `upSlots`
+  // (0 = geschlossen, z. B. Schottland bis 1994 zwischen Second Division und Highland League); unterste Ebene ↔ Pool als `poolOut`.
+  {
+    const e = entryFor(cc, y - 1, 3);
+    const at = targets.filter((x) => x.tier === 3);
+    // Eingleisig: upSlots = Aufsteiger insgesamt; mehrgleisig je Staffel (data/multiUpperTransition.ts summiert).
+    if (e != null && at.length && divs.some((d) => d.tier === 4) && moves?.up4 == null) for (const x of at) x.upSlots = e;
+  }
+  const poolOut = lowest >= 3 ? moves?.out ?? entryFor(cc, y - 1, lowest) ?? undefined : lowest === 1 ? st.down : lowest === 2 && singleBoth && st.down2 != null && !merge ? st.down2
     : lowest === 2 && multiSame && st.down2 != null ? Math.round(st.down2 / st.groups!.length) : undefined;
   const transition = regroup ? [...targets.filter((t) => t.tier !== 2), ...second.map(keep)] : undefined;
   return { targets, merge, regroup, transition, poolOut };
