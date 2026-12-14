@@ -8,7 +8,7 @@ import type { StadiumBlock } from '../types';
 import { available } from './props';
 import { BLOCK_SIDE } from '../engine/stadiumBlocks';
 import { Acc, Edge, P } from './acc';
-import { Dim, Frame, PITCH_X, PITCH_Y, Profile, TREAD, frameOf, lengthOf, sectionsOf } from './layout';
+import { Dim, Frame, PITCH_X, PITCH_Y, Profile, TREAD, TUNNEL_DOOR, TUNNEL_HALF, frameOf, lengthOf, sectionsOf, tunnelMouth } from './layout';
 import { framesOf } from './styleParts';
 
 const bar = (d: number, z: number, w = 0.07): Edge[] => {
@@ -24,6 +24,18 @@ export function buildBlockDetails(acc: Acc, dim: Dim, b: StadiumBlock, prof: Pro
     // Geländer an der Vorderkante jedes Rangs (zwei Holme), am Unterrang auf der Mauer
     const d = i === 0 ? 0.05 : t.d0 + 0.05, z = t.z0;
     acc.sweep([...bar(d, z + 1.0), ...bar(d, z + 0.55, 0.04)], all);
+    // Tunnelmund in der Mitte der Haupttribüne: Betonkörper über den unteren Reihen mit dunkler Öffnung, oben ein Geländer
+    if (i === 0 && b.id === 'main_m') {
+      const f = frameOf(dim, b.id, 0.5), m = tunnelMouth(t);
+      acc.box('concrete', f, -TUNNEL_HALF, TUNNEL_HALF, -0.15, m.depth, 0, m.top);
+      acc.box('dark', f, -2.05, 2.05, -0.19, -0.13, 0, TUNNEL_DOOR - 0.25);
+      // Abdeckplatte mit Überstand und Rahmen um die Tür (Stahl), damit der Körper nicht wie ein Klotz wirkt
+      acc.box('fascia', f, -TUNNEL_HALF - 0.12, TUNNEL_HALF + 0.12, -0.3, m.depth, m.top - 0.25, m.top);
+      acc.box('steel', f, -2.2, 2.2, -0.21, -0.15, TUNNEL_DOOR - 0.25, TUNNEL_DOOR - 0.1);
+      for (const u of [-2.2, 2.05]) acc.box('steel', f, u, u + 0.15, -0.21, -0.15, 0, TUNNEL_DOOR - 0.1);
+      acc.box('steel', f, -TUNNEL_HALF, TUNNEL_HALF, -0.12, -0.04, m.top + 0.95, m.top + 1.03);
+      for (const u of [-TUNNEL_HALF + 0.05, 0, TUNNEL_HALF - 0.05]) acc.box('steel', f, u - 0.03, u + 0.03, -0.12, -0.06, m.top, m.top + 1);
+    }
     // Geländer am oberen Umgang
     acc.sweep(bar(t.d1 - 0.1, t.z1 + 1.0), all);
     // Mundlöcher: ab 16 Reihen ein Zugang je Abschnitt auf knapp halber Höhe (nicht in den Ecken)

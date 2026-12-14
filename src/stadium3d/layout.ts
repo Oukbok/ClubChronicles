@@ -105,3 +105,19 @@ export function sectionsOf(len: number): [number, number][] {
   const n = Math.max(1, Math.round(len / 9)), gap = Math.min(0.2, 0.45 / len);
   return Array.from({ length: n }, (_, k) => [k / n + gap, (k + 1) / n - gap] as [number, number]);
 }
+
+// Tunnelmund (Wunsch Pascal 14.12.2026: der Spielertunnel braucht einen eigenen Eingang in der Haupttribüne): Mitte von
+// main_m, 6 m breit, dunkle Öffnung 4 × 2,8 m in einem Betonkörper über den unteren Reihen. Sitze und Zuschauer entfallen dort.
+export const TUNNEL_HALF = 3;
+export const TUNNEL_DOOR = 3.1;
+/** Tiefe und Höhe des Tunnelmunds im untersten Rang: so viele Reihen, bis die Stufen über der Türhöhe liegen. */
+export function tunnelMouth(t: TierProfile): { depth: number; top: number } {
+  const r = Math.max(1, Math.min(t.rows, Math.ceil((TUNNEL_DOOR + 0.3 - t.z0) / (t.rise || 0.4))));
+  return { depth: t.d0 + r * TREAD, top: Math.max(TUNNEL_DOOR + 0.4, t.z0 + r * t.rise + 0.5) };
+}
+/** Liegt ein Platz (Block, Tiefe d, Anteil tt entlang des Blocks) im Tunnelmund? */
+export function inTunnelMouth(dim: Dim, id: BlockId, prof: Profile, d: number, tt: number): boolean {
+  if (id !== 'main_m' || !prof.tiers.length) return false;
+  const m = tunnelMouth(prof.tiers[0]);
+  return d < m.depth && Math.abs((tt - 0.5) * lengthOf(dim, id, d)) < TUNNEL_HALF + 0.3;
+}

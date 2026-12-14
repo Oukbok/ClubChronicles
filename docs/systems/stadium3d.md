@@ -178,6 +178,9 @@ Ausgelegt wird für den Desktop-PC mit Grafikkarte; die einfache Stufe ist nur d
   4 m breit, 2,8 m hoch, 1 m lang; `Prop.stretch` streckt ihn je Stadion von der Tribüne bis kurz vor die Seitenlinie, Rot der
   Textur = Vereinsfarbe. Die Innenseiten der Tripo-Textur waren verschmiert: `scripts/stadium3d/tunnel/tunfix.mjs` legt sie auf
   saubere Stellen der Außenhaut (Wand rot, Dach weiß), `tunprep.mjs` bringt Maße und Textur (1024 px). Ohne Modell: gezeichnetes Vordach.
+  **Tunnelmund** (Wunsch Pascal 14.12.2026: eigener Eingang): Betonkörper in der Mitte von main_m über den unteren Reihen
+  (6 m breit, `tunnelMouth`/`inTunnelMouth` in `layout.ts`), dunkle Tür 4 × 2,85 m mit Stahlrahmen, Abdeckplatte, Geländer;
+  Sitze (`seats.ts`) und Zuschauer (`crowd.ts`) entfallen dort.
 - **Werbebanden** (`adboards.ts`, ersetzt die Kästen aus `equipment.ts`): je Art eigenes Bauteil – Holz (bemalte Tafel mit
   Maserung auf Holzpfosten), Druck (Tafel im Alurahmen), Prisma (Lamellen), LED (dunkles Gehäuse, leicht geneigt, leuchtendes
   Bild mit Bildpunkt-Raster). Motive aus einem Canvas-Atlas (12 je Art): Farbflächen, Zeichen und Balken wie eine Wortmarke,
