@@ -22,10 +22,10 @@ export const EPOCH_NAME = ['bis 1987', 'ab 1988', 'ab 2003', 'ab 2022', '2030er'
 /** Ausprägung je Linie und Epoche. */
 export const STYLE_TEXT: Record<StyleLine, string[]> = {
   A: ['Giebeldach auf Stützen, Ziegelwände', 'Kragdach, Ziegelwände', 'Ziegelsockel mit Bögen, Glasband', 'Geschlossener Ring, dunkles Dach', 'Geschwungenes Gründach über Ziegelbögen'],
-  B: ['Rohe Betonschüssel', 'Schräge Betonrippen', 'Betonrippen mit hellem Dach', 'Weiße Lamellenhülle', 'V-Stützen, Betonband, Gründach'],
-  C: ['Stahlrohrdach auf Fachwerkträgern', 'Pylonen mit Abspannung', 'Hohe Masten tragen das Dach', 'Seilnetzdach, Glasfassade', 'Gefaltetes Stahldach, Rautengitter'],
-  D: ['Erdwall mit flachem Dach', 'Erdwall mit Kragdächern', 'Runde weiße Hülle', 'Hülle mit Membranring', 'Geschwungene Dachkante'],
-  E: ['Kantige Tribünen, Blechverkleidung', 'Verkleidung in Vereinsfarbe', 'Glasfassade', 'Lamellenfassade', 'Medienfassade mit Leuchtbändern'],
+  B: ['Betonschüssel mit auskragendem Dach', 'Schräge Betonrippen', 'Betonrippen mit hellem Dach', 'Weiße Lamellenhülle', 'V-Stützen, Betonband, Gründach'],
+  C: ['Stahlfachwerk über dem Dach, Blechwände in Vereinsfarbe', 'Pylonen mit Abspannung', 'Hohe Masten tragen das Dach', 'Seilnetzdach, Glasfassade', 'Gefaltetes Stahldach, Rautengitter'],
+  D: ['Erdwall, Tribüne mit Ziegeldach', 'Erdwall mit Kragdächern', 'Runde weiße Hülle', 'Hülle mit Membranring', 'Geschwungene Dachkante'],
+  E: ['Tonnendächer aus Blech, Wände in Vereinsfarbe', 'Verkleidung in Vereinsfarbe', 'Glasfassade', 'Lamellenfassade', 'Medienfassade mit Leuchtbändern'],
 };
 /** Linie, die zur früheren Bauweise einer Epoche passt (alte Spielstände, KI). */
 const DEFAULT_LINE: StyleLine[] = ['B', 'C', 'E', 'E', 'E'];

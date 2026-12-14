@@ -58,6 +58,15 @@ for (const line of 'ABCDE') for (let ep = 0; ep < 5; ep++) {
   const png = await page.screenshot({ path: `${outDir}/style_${key}.png` });
   if (png.length < 40000) errors.push(`Stil ${key}: Bild wirkt leer`);
 }
+// Zehn Vorschläge für die Siebziger: einheitlich (a) und gewachsen (b), je von schräg oben und aus der Nähe
+if (only === 'siebziger' || only?.startsWith('x7')) for (let i = 0; i < 10; i++) for (const [tag, grown] of [['a', false], ['b', true]]) {
+  if (only !== 'siebziger' && only !== 'x7' + i) continue;
+  for (const [v, az, el, zoom] of [['bild', 3.95, 0.42, 1.55]]) {
+    await page.evaluate(([n, g, a, e, z]) => window.showSeventies(n, g, a, e, z), [i, grown, az, el, zoom]).catch((e) => errors.push(`Siebziger ${i}${tag}: ${e.message}`));
+    await page.waitForTimeout(600); await page.evaluate(() => window.stillAgain?.());
+    await page.screenshot({ path: `${outDir}/siebziger_${i}${tag}_${v}.png` });
+  }
+}
 // Von innen: weit hineingezoomt, Blick vom Rasen auf die Tribünen (leer und am Spieltag)
 if (!only || only === 'innen') {
   await page.evaluate(() => window.show('arena', 0.4, 0.12, 0.2));

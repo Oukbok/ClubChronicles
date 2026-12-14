@@ -346,6 +346,6 @@ Liste der API-Namen: `node scripts/run-ts.mjs scripts/steam-achievements.ts` (28
 
 ## Stadion in 3D – fertige Modelle (12/2026)
 Ordner `images/stadium3d/models/` (GLB, Boden auf Höhe 0, lange Seite entlang y; Aufbereitung `scripts/stadium3d/prep_model.py`):
-`train.glb` (Triebwagen 17,5 m), `tram.glb` (12,5 m), `bus.glb` (9,6 m), `car.glb` (4,2 m), `floodlight.glb` (Mast 31,6 m),
+`train.glb` (Triebwagen 17,5 m), `tram.glb` (12,5 m), `bus.glb` (9,6 m), `car.glb` (4,2 m),
 `gate.glb` (Eingang 16 m), `dugout.glb` (Trainerbank 6 m). Ersatz ohne Datei: die gerechneten Fassungen in `src/stadium3d/`.
 Wünsche: Anzeigetafel, Kiosk, Bagger und Laubbaum in besserer Fassung (ohne dünne, durchsichtige Teile).

@@ -80,6 +80,47 @@ w.showStyle = (key: string, az = 0.6, el = 0.5, zoom = 2.3) => {
   viewer.still();
   return Number(cv.dataset.frames);
 };
+// Zehn Vorschläge für die Siebziger (styleParts.ts PROPOSALS_70): je ein einheitliches Stadion ('a') und dasselbe
+// als gewachsenes Stadion aus verschieden großen, teils überdachten Blöcken ('b').
+type Part = [T, RoofType];
+const st = (rows: number): T => [['steh', rows]], bk = (...rows: number[]): T => rows.map((r) => ['bank', r] as ['bank', number]);
+export const SEVENTIES: { name: string; track?: boolean; primary: string; main: Part; opp: Part; north: Part; south: Part; curve: Part; roofedCurves?: string[] }[] = [
+  { name: 'Betonschüssel', track: true, primary: '#2e7d4f', main: [bk(26, 16), 'full'], opp: [st(26), 'none'], north: [st(26), 'none'], south: [st(26), 'none'], curve: [st(26), 'none'] },
+  { name: 'Backstein und Giebel', primary: '#a3262a', main: [bk(26, 16), 'full'], opp: [st(26), 'full'], north: [st(26), 'full'], south: [st(26), 'none'], curve: [[], 'none'] },
+  { name: 'Sichtbeton mit Rippen', primary: '#1f5fa8', main: [bk(26, 26), 'full'], opp: [bk(26, 16), 'full'], north: [st(26), 'none'], south: [st(26), 'none'], curve: [st(16), 'none'] },
+  { name: 'Stahlfachwerk', primary: '#1f5fa8', main: [bk(26, 16), 'full'], opp: [[['steh', 26], ['bank', 16]], 'full'], north: [st(36), 'none'], south: [st(36), 'none'], curve: [[], 'none'] },
+  { name: 'Erdwälle', primary: '#2e7d4f', main: [bk(16), 'full'], opp: [st(16), 'none'], north: [st(16), 'none'], south: [st(16), 'none'], curve: [st(16), 'none'] },
+  { name: 'Zeltdach', track: true, primary: '#d4a017', main: [bk(26, 26), 'full'], opp: [st(26), 'none'], north: [st(26), 'none'], south: [st(26), 'none'], curve: [st(26), 'none'], roofedCurves: ['curve_nw', 'curve_ne', 'north_w', 'north_e'] },
+  { name: 'Pressekanzel und Flachdach', primary: '#5b3fa0', main: [bk(26, 26), 'full'], opp: [st(26), 'none'], north: [bk(16), 'full'], south: [st(16), 'none'], curve: [[], 'none'] },
+  { name: 'Holztribünen', primary: '#2e7d4f', main: [bk(16), 'full'], opp: [bk(16), 'full'], north: [st(16), 'partial'], south: [st(16), 'none'], curve: [[], 'none'] },
+  { name: 'Tonnendächer', primary: '#1f5fa8', main: [bk(26), 'full'], opp: [bk(26), 'full'], north: [st(26), 'full'], south: [st(26), 'none'], curve: [[], 'none'] },
+  { name: 'Bogengänge', primary: '#a3262a', main: [[['steh', 26], ['bank', 16]], 'full'], opp: [[['steh', 26], ['bank', 16]], 'none'], north: [[['steh', 26], ['bank', 16]], 'none'], south: [[['steh', 26], ['bank', 16]], 'none'], curve: [[['steh', 26], ['bank', 16]], 'none'] },
+];
+function seventiesBlocks(i: number, grown: boolean): StadiumBlock[] {
+  const s = SEVENTIES[i], blk = (id: string, [tiers, roof]: Part): StadiumBlock => ({ id: id as StadiumBlock['id'], tiers: tiers.map(([seat, rows]) => ({ seat, rows })), roof, vip: false, lounges: 0 });
+  if (!grown) return (['main', 'opp', 'north', 'south', 'curve'] as const).flatMap((k) => IDS[k].map((id) => blk(id, s.roofedCurves?.includes(id) ? [s[k][0], 'full'] : s[k])));
+  // gewachsen: Mitte der Haupttribüne wie im Entwurf, alles andere verschieden groß, teils offen, teils leer; jeder zweite Entwurf gespiegelt
+  const flip = i % 2 === 1, sw = (id: string) => (flip ? id.replace(/_n$/, '_S').replace(/_s$/, '_n').replace('_S', '_s').replace(/_w$/, '_E').replace(/_e$/, '_w').replace('_E', '_e') : id);
+  const small = Math.min(16, s.main[0][0]?.[1] ?? 16);
+  const plan: Record<string, Part> = {
+    main_n: [bk(small), 'none'], main_m: s.main, main_s: [[s.main[0][0]], 'partial'],
+    opp_n: [st(26), 'none'], opp_m: [s.opp[0].length ? s.opp[0] : st(26), s.opp[1] === 'none' ? 'partial' : s.opp[1]], opp_s: [st(16), 'none'],
+    north_w: [st(26), s.north[1] === 'none' ? 'none' : 'partial'], north_e: [st(16), 'none'], south_w: [st(i % 3 ? 26 : 36), 'none'], south_e: [[], 'none'],
+    curve_nw: [s.curve[0].length ? st(16) : [], 'none'], curve_ne: [[], 'none'], curve_sw: [s.track ? st(16) : [], 'none'], curve_se: [[], 'none'],
+  };
+  return Object.entries(plan).map(([id, p]) => blk(sw(id), p));
+}
+w.showSeventies = (i: number, grown = false, az = 0.6, el = 0.5, zoom = 2.3, px = 0, pz = 0) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1975, quality: 'high', animate: false });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz;
+  viewer.resize();
+  const s = SEVENTIES[i], blocks = seventiesBlocks(i, grown);
+  viewer.set({ blocks, primary: s.primary, track: s.track, styles: Object.fromEntries(blocks.map((b) => [b.id, 'X' + i])), equipment: { board: 'elektro', spots: ['north'], ads: 'holz', floodlight: 2 } });
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
 // Außenhülle (hull.ts): großes Stadion mit Hülle, auf Wunsch am Abend mit Zuschauern
 w.showHull = (kind: 'lattice' | 'light' | 'green', night = false, az = 0.6, el = 0.42, zoom = 2.6, primary = '#c8102e') => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;

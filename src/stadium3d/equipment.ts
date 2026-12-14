@@ -83,17 +83,25 @@ function cube(acc: Acc, roofZ: number, reach: number) {
   for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) acc.beam('steel', [sx * w, sy * w, z0 + h], [sx * (PITCH_X / 2 - 8), sy * reach, roofZ], 0.12);
 }
 
-/** Flutlichtmast in der Ecke: Gittermast mit Lampenfeld, zum Feld geneigt. */
+/**
+ * Flutlichtmast in der Ecke (Wunsch Pascal 14.12.2026: klar und ruhig statt Gittergewirr, das fertige Modell entfällt):
+ * schlanker Stahlmast, der sich nach oben verjüngt, darauf ein aufgeräumtes Lampenfeld im Raster, zum Mittelpunkt gedreht.
+ */
 function mast(acc: Acc, x: number, y: number, hgt: number, lv: number) {
   const l = Math.hypot(x, y), nx = -x / l, ny = -y / l;
-  // fertiges Modell (31,6 m hoch, Lampenfeld quer zur langen Seite), zum Mittelpunkt gedreht
-  if (available.has('floodlight')) { acc.props.push({ model: 'floodlight', x, y, rot: Math.atan2(nx, ny) + Math.PI / 2, scale: hgt / 31.6 }); return; }
-  acc.beam('steel', [x - 1, y - 1, 0], [x, y, hgt], 0.5); acc.beam('steel', [x + 1, y + 1, 0], [x, y, hgt], 0.5);
-  acc.beam('steel', [x - 0.5, y - 0.5, hgt * 0.5], [x + 0.5, y + 0.5, hgt * 0.5], 0.3);
-  const f: Frame = { x: x + nx * 0.6, y: y + ny * 0.6, nx, ny };
-  const w = 2.5 + lv * 0.9, h = 2 + lv * 0.9;
-  acc.box('boardCase', f, -w, w, -0.5, 0, hgt - h * 0.4, hgt + h * 0.6);
-  acc.box('lamp', f, -w + 0.3, w - 0.3, 0, 0.12, hgt - h * 0.4 + 0.3, hgt + h * 0.6 - 0.3);
+  const f: Frame = { x, y, nx, ny };
+  acc.box('concrete', f, -1.5, 1.5, -1.5, 1.5, 0, 0.7);
+  const cuts = [0.7, hgt * 0.4, hgt * 0.72, hgt + 0.3], wd = [1.25, 0.95, 0.7];
+  wd.forEach((w, i) => acc.beam('steel', [x, y, cuts[i]], [x, y, cuts[i + 1]], w));
+  // Lampenfeld: dunkler Rahmen, davor Scheinwerfer in Reihen; darunter eine schmale Wartungsbühne
+  const cols = 4 + lv, rows = 2 + lv, cw = 1.15, rh = 1.05;
+  const w = (cols * cw) / 2 + 0.25, h = rows * rh + 0.5, z0 = hgt - h * 0.35;
+  acc.box('boardCase', f, -w, w, 0.35, 0.6, z0, z0 + h);
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const u = -w + 0.25 + c * cw + 0.12, z = z0 + 0.25 + r * rh + 0.1;
+    acc.box('lamp', f, u, u + cw - 0.24, 0.6, 0.78, z, z + rh - 0.2);
+  }
+  acc.box('steel', f, -w, w, -0.5, 0.9, z0 - 0.25, z0 - 0.1);
 }
 
 export function buildEquipment(dim: Dim, blocks: StadiumBlock[], profiles: Record<string, Profile>, eq: EquipmentInput): Acc {
