@@ -5081,7 +5081,7 @@ Jeder Verein trägt ein Heim- und ein Auswärtstrikot mit Licht, Falten und Stof
 Öffne unter **Verein › Verein** im **Vereinsausweis** **Trikots & Wappen gestalten**. Oben wählst du den Verein, rechts die Reiter **Wappen**, **Heimtrikot** und **Auswärtstrikot**:
 - **Vorlagen:** 20 fertige Trikots als Ausgangspunkt (ohne deren Wappen).
 - **Schnitt:** Rundhals, V-Ausschnitt oder Polokragen.
-- **Muster:** 21 Muster von Einfarbig, Streifen und Ringel über Schärpe, Brustring und Chevron bis Rauten, Farbverlauf und Abstrakt.
+- **Muster:** 50 Muster von Einfarbig, Streifen und Ringel über Schärpe, Brustring, Seitenbahnen und Trikolore bis Waben, Marmor, Tarnmuster und Pixel. Jedes Muster taucht bei den erzeugten Trikots erst in seiner Zeit auf (Pixel und Tarnmuster erst ab 2010).
 - **Farben:** Grundfarbe, Musterfarbe, Akzent (Paspel, Verlauf, Linien), Kragen, Bündchen und Ärmel.
 - **Schalter:** Ärmel in eigener Farbe, Muster nur auf dem Rumpf, Muster spiegeln, Ärmel getauscht (bei Zweigeteilt/Geviertelt).
 - **Regler:** Anzahl, Breite, Winkel, Versatz/Höhe und Welle – angezeigt werden nur die Regler, die beim gewählten Muster etwas bewirken.
@@ -5096,7 +5096,7 @@ Vereine ohne eigenes Trikot bekommen es aus ihren **Vereinsfarben** – fest fü
 Im Datensatz-Editor (Vereine › Trikots) gestaltest du die Trikots jedes Vereins mit derselben Steuerung. Sie gelten für neue Spiele mit diesem Datensatz.
 
 ## Trikot-Baukasten je Jahrzehnt
-Unter **Verein › Trikots** siehst du die Ausrüstung deines Vereins in 3D an einer Puppe: Heim, Auswärts und Torwart, von vorn und hinten (mit der Maus drehen). Zu jedem Trikot gehört, was seine Epoche ausmacht:
+Unter **Verein › Trikots** siehst du die Ausrüstung deines Vereins als Set mit Trikot (vorn und hinten), Hose und Stutzen: Heim, Auswärts und Torwart. Zu jedem Trikot gehört, was seine Epoche ausmacht:
 | Epoche | Passform | Stoff | Rückennummer |
 |---|---|---|---|
 | 1970er | eng, kurze Hosen | Baumwolle | schlichte Blockziffern |

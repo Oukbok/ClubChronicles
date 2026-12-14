@@ -13,7 +13,7 @@ import { KitStage } from './kits/KitStage';
 
 // =============================================================================
 // VEREIN › TRIKOTS — Trikot-Baukasten je Jahrzehnt (Wunsch Pascal 12/2026)
-// Links die Ausrüstung in 3D an einer Puppe (Heim, Auswärts, Torwart; vorn/hinten),
+// Links das Trikot vorn und hinten (Heim, Auswärts, Torwart) aus dem Trikot-Studio,
 // rechts was das Trikot dieser Epoche ausmacht und wie es früher aussah.
 // Daten: data/kitEra.ts, 3D: src/kit3d/.
 // =============================================================================
@@ -26,19 +26,19 @@ export function KitsView({ g }: { g: Game }) {
   const now = yearOf(g.calendar.currentDate);
   const [which, setWhich] = useState<KitWhich>('home');
   const [year, setYear] = useState(now);
-  const [side, setSide] = useState<'front' | 'back'>('front');
   const b = useMemo(() => kitBuild(club, which, year), [club, which, year]);
 
   // Aufdruck: Spieler mit der 10 (Torwart: 1), sonst der erste im Kader
   const squad = club.playerIds.map((id) => g.players[id]).filter(Boolean);
   const want = which === 'keeper' ? 1 : 10;
   const star = squad.find((p) => p.shirtNumber === want) ?? squad.find((p) => which === 'keeper' ? p.naturalPosition === 'TW' : p.naturalPosition !== 'TW');
+  const brust = club.commerce?.deals?.find((d) => d.slot === 'brust');
   const print = {
     number: star?.shirtNumber ?? want,
     name: star?.lastName ?? null,
     crest: crestSrcOf(club),
     // Brustsponsor nur im laufenden Jahr (früherer Sponsor ist nicht bekannt)
-    sponsor: year === now ? club.commerce?.shirtSponsor?.name ?? null : null,
+    sponsor: year === now && brust ? { name: brust.partner, industry: brust.industry, year: Number(brust.since.slice(0, 4)) } : null,
   };
   const decades = KIT_ERAS.map((e) => Math.max(e.from, 1970) + 5).filter((y) => y <= now + 1);
   const cut = KIT_CUTS.find((c) => c.key === b.kit.cut)?.label ?? b.kit.cut;
@@ -48,12 +48,12 @@ export function KitsView({ g }: { g: Game }) {
       <DashBox title={`Trikots ${year}`} span={2} rows={2} flush className="kb-box"
         right={<Seg<KitWhich> size="s" value={which} options={WHICH} onChange={setWhich} aria-label="Trikot" />}>
         <div className="kb-stage">
-          <KitStage build={b} print={print} side={side} />
-          <div className="kb-stage-bar">
-            <Seg<'front' | 'back'> size="s" value={side} onChange={setSide} aria-label="Ansicht"
-              options={[{ v: 'front', label: 'Vorn' }, { v: 'back', label: 'Hinten' }]} />
-            {year !== now && <button className="btn btn-s" onClick={() => setYear(now)}>Zurück nach {now}</button>}
-          </div>
+          <KitStage build={b} print={print} />
+          {year !== now && (
+            <div className="kb-stage-bar">
+              <button className="btn btn-s" onClick={() => setYear(now)}>Zurück nach {now}</button>
+            </div>
+          )}
         </div>
       </DashBox>
       <DashBox title={`Baukasten der ${b.era.label}`} span={1} rows={1}>
