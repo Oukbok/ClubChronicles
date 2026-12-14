@@ -178,11 +178,29 @@ Sieben Modelle liegen als kleine GLB-Dateien in `images/stadium3d/models/` (im S
 - **Herkunft:** mit Tripo3D aus Textvorgaben erzeugt (bezahlter Tarif, Konto Pascal; für Steam als KI-erzeugter Inhalt anzugeben).
   Rohdateien außerhalb des Repos unter `C:\Legacy FC\stadium-assets\raw\`.
 - **Aufbereitung:** `blender -b -P scripts/stadium3d/prep_model.py -- <roh.glb> <ziel.glb> <länge m> [dreiecke] [textur] [farbton]`
-  (Dreiecke verringern, Textur 512 px, echte Maße, lange Seite entlang y, Boden auf 0; `farbton` dreht die Farbe – der Zug ist
+  (Dreiecke verringern, **Farbe neu backen**, echte Maße, lange Seite entlang y, Boden auf 0; `farbton` dreht die Farbe – der Zug ist
   damit von Rot auf Türkis gedreht, damit er keiner echten Bahngesellschaft gleicht).
 - **Nicht übernommen:** Linde, Kiosk, Anzeigetafel und Bagger – dünne oder durchsichtige Teile zerfallen beim Verkleinern und
   sahen schlechter aus als die gerechneten Fassungen (der gerechnete Bagger schwenkt außerdem).
 - Testseite: `tests/stadium3d-shots.mjs` liefert die Modelle unter `/models/`, `window.cam(az, el, zoom, px, pz)` für Nahaufnahmen.
+
+- **Farbe backen (14.12.2026, Pascal: „der Bus sieht dreckig aus“):** Das einfache Verkleinern zerriss die Bemalung an den Nähten
+  (schwarze und weiße Fetzen auf Dach und Seiten). `prep_model.py` gibt dem verkleinerten Netz jetzt eine neue Abwicklung und
+  überträgt die Farbe vom Original (Cycles, „selected to active“, Käfig 3 % der Diagonale). Ergebnis: eine Farbtextur je Modell.
+  Bus 12 000 Dreiecke, Straßenbahn und Zug 14 000 (Textur 1024), Auto 5 000 (512). Der Zug bleibt mit `farbton 0.5` türkis.
+
+## Leute (14.12.2026, Wunsch Pascal: besser aussehen und sich bewegen, ohne die Grafikkarte zu belasten)
+- `stadium3d/people.ts` `People`: runde Figuren aus Rumpf, Kopf, Haaren, Ober- und Unterschenkeln, Armen. Beim Gehen schwingen
+  Beine und Arme gegengleich, das Knie beugt sich im Vorschwung, der Körper wippt; Stehende wiegen sich leicht.
+- **Sechs Netze für alle** (`InstancedMesh`, ein Material): Hemd, Hose, Haut und Haar kommen als Farbe je Figur
+  (`setColorAt`). Vorher sechs Netze je Hemdfarbe. `Actor.shirt` (Hex) setzt die Hemdfarbe direkt, sonst gilt `tint`.
+- **Fahrgäste** (`Actor.ride`): nur im Zeitfenster `from`–`to` des Umlaufs ihres Wagens zu sehen; sie steigen aus, sobald er
+  hält, gehen ihren Weg und verschwinden am Ziel. `transit.ts` `alight` (Bus: Gehweg an der Haltebucht, Straßenbahn: vom
+  Bahnsteig zum Gehweg, Zug: Bahnsteig → Treppe → Vorplatz) und `waiting` (Wartende je Haltestelle). Am Spieltag
+  (`StadiumInput.crowd` gesetzt) dreimal so viele, zwei Drittel im Hemd der Vereinsfarbe.
+- **Straßenbahn**: eigenes Gleisbett mit Schwellen in der Straßenmitte (Hauptstraße jetzt 22 m breit), Bahnsteige zwischen
+  Gleis und Fahrspur; Wagen dicht gekuppelt mit Faltenbalg (`actors.ts`).
+- Bilder: `node tests/stadium3d-shots.mjs test-output/stadium3d leute`.
 
 ## Kamera (Wunsch Pascal 13.12.2026)
 - Linke Maustaste gedrückt verschiebt den Blickpunkt, rechte Maustaste (oder Umschalt + Ziehen) dreht, das Mausrad zoomt.

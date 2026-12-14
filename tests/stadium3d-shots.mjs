@@ -125,6 +125,16 @@ for (const lv of [0, 1, 2, 4]) {
   if (!(await page.evaluate((x) => window.showTransit(x), lv).catch((e) => { errors.push(`Verkehr: ${e.message}`); return 0; }))) errors.push('Verkehr: keine Fahrzeuge');
   await page.screenshot({ path: `${outDir}/transit_${lv}.png` });
 }
+// Leute: Fahrgäste an Bushalt, Straßenbahn und Bahnhof (zwei Zeitpunkte), Figuren aus der Nähe
+if (!only || only === 'leute') {
+  for (const [tag, setup, t] of [['bus', () => window.showTransit(1, 0.3, 0.3, 0.13, -40, 492), 3], ['tram', () => window.showTransit(3, 0.3, 0.45, 0.2, 35, 512), 5], ['bahnhof', () => window.showTransit(4, 0.5, 0.3, 0.2, -6, 530), 9], ['nah', () => window.showCampus(5, 1.2, 0.2, 0.07, -345, -110), 2]]) {
+    await page.evaluate(setup);
+    const n = await page.evaluate((x) => window.pose(x), t);
+    const png = await page.screenshot({ path: `${outDir}/leute_${tag}.png` });
+    if (!n) errors.push(`Leute ${tag}: keine Darsteller`);
+    if (png.length < 40000) errors.push(`Leute ${tag}: Bild wirkt leer`);
+  }
+}
 // Animationen: Training auf Stufe 5 und eine Rodung zu zwei Zeitpunkten – die Bilder müssen sich unterscheiden
 if (!only || only === 'anim') {
   const { readFile } = await import('node:fs/promises');

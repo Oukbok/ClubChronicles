@@ -10,7 +10,7 @@ import { Acc, V } from './acc';
 import type { Dim, Frame } from './layout';
 import type { Mat } from './palette';
 import { hash, tree } from './plants';
-import { buildTransit } from './transit';
+import { buildTransit, TransitDay } from './transit';
 import { ROW_DEPTH } from '../engine/landMap';
 import { buildNeighbourhood, PlotRect, PlotView } from './neighbourhood';
 
@@ -65,7 +65,7 @@ function lot(acc: Acc, f: Frame, u: number, w: number, v: number, depth: number,
 }
 
 /** Straßen, Häuser und Bäume rund um das Grundstück. `o` = Abstand der Grundstücksgrenze vom Spielfeldrand. */
-export function buildSurroundings(acc: Acc, dim: Dim, o: number, plots?: PlotView[], transit = 0): PlotRect[] {
+export function buildSurroundings(acc: Acc, dim: Dim, o: number, plots?: PlotView[], transit = 0, day: TransitDay = {}): PlotRect[] {
   const hx = dim.fx + o, hy = dim.fy + o;
   const sides: [Frame, number][] = [
     [{ x: 0, y: hy, nx: 0, ny: 1 }, hx], [{ x: 0, y: -hy, nx: 0, ny: -1 }, hx],
@@ -94,11 +94,11 @@ export function buildSurroundings(acc: Acc, dim: Dim, o: number, plots?: PlotVie
       acc.box('road', f, -ext - 260, ext + 260, b + R + 5, b + R + 11, 0.02, 0.07);
       for (let u = -ext - 256; u < ext + 256; u += 8) acc.box('mark', f, u, u + 3.2, b + R + 7.92, b + R + 8.08, 0.07, 0.09);
       // Südseite: Hauptstraße und Bahndamm hinter der zweiten Reihe (transit.ts)
-      if (s === 0) buildTransit(acc, f, ext, b + 2 * R + 20, transit, R + 9);
+      if (s === 0) buildTransit(acc, f, ext, b + 2 * R + 20, transit, R + 9, day);
       for (let i = 0; i < 120; i++) {
         const k = s * 77 + i * 3.1, corner = i % 2 === 0;
         const u = corner ? (hash(k) < 0.5 ? -1 : 1) * (ext + 6 + hash(k + 4) * (2 * R + 6)) : (hash(k) * 2 - 1) * (ext + 2 * R);
-        const v = corner ? b + 2 + hash(k + 1) * (R - 4) + (hash(k + 5) < 0.5 ? R + 12 : 0) : b + 2 * R + (s === 0 ? 75 : 18) + hash(k + 1) * 110;
+        const v = corner ? b + 2 + hash(k + 1) * (R - 4) + (hash(k + 5) < 0.5 ? R + 12 : 0) : b + 2 * R + (s === 0 ? 84 : 18) + hash(k + 1) * 110;
         const [x, y] = world(f, u, v);
         tree(acc, x, y, 0.8 + hash(k + 2) * 0.8);
       }
