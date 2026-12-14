@@ -1,7 +1,7 @@
 // =============================================================================
 // Trikot-Shader (WebGL 1 / GLSL ES 1.0) – Übertragung von tools/trikotstudio/shader/trikot.gdshader
 // =============================================================================
-// Muster-Funktion `pattern_color` Zeile für Zeile aus dem Godot-Studio (nur `texture` → `texture2D`,
+// Muster 0–20: `pattern_color` Zeile für Zeile aus dem Godot-Studio; 21–49 nur im Spiel (Wunsch Pascal 14.12.2026: ~50 Muster) (nur `texture` → `texture2D`,
 // `continue` → if-Block, `pattern` → `u_pattern`). Änderungen am Studio-Shader hier nachziehen.
 // Ausgabe vormultipliziert (premultipliedAlpha des Kontexts); Wappen-Textur ebenfalls vormultipliziert.
 // =============================================================================
@@ -220,6 +220,158 @@ vec3 pattern_color(vec2 uv, bool mirror) {
       }
     }
     return col;
+  } else if (u_pattern == 21) { // Doppelstreifen: zwei schmale Streifen mittig
+    float gap = (0.03 + p_offset * 0.08) * W;
+    float sw = (0.02 + w * 0.06) * W;
+    float d = abs(abs(X) - gap - sw * 0.5);
+    return mix(a, b, 1.0 - smoothstep(sw * 0.5 - 0.002, sw * 0.5 + 0.002, d));
+  } else if (u_pattern == 22) { // Seitenbahnen
+    float edge = W * (0.5 - (0.08 + w * 0.12));
+    float s = smoothstep(edge - 0.002, edge + 0.002, abs(X));
+    float pip = band((abs(X) - edge + 0.004) / 0.008, 1.0);
+    return mix(mix(a, b, s), c, pip * 0.9);
+  } else if (u_pattern == 23) { // Brustband
+    float yc = (0.18 + p_offset * 0.5) * H;
+    float hh = (0.05 + w * 0.12) * H;
+    return mix(a, b, 1.0 - smoothstep(hh - 0.002, hh + 0.002, abs(Y - yc)));
+  } else if (u_pattern == 24) { // Schulterjoch mit Paspel (Farbe 3)
+    float yl = (0.12 + w * 0.2) * H;
+    float m = 1.0 - smoothstep(yl - 0.002, yl + 0.002, Y);
+    return mix(mix(a, b, m), c, band((Y - yl) / 0.008, 1.0));
+  } else if (u_pattern == 25) { // Diagonal geteilt
+    float ang = radians(p_angle);
+    float r = X * cos(ang) - (Y - H * (0.45 + p_offset * 0.3)) * sin(ang);
+    return mix(a, b, smoothstep(-0.002, 0.002, r));
+  } else if (u_pattern == 26) { // Bogen über der Brust
+    float yc = (0.30 + p_offset * 0.3) * H - (X * X) * 3.2;
+    float hh = (0.03 + w * 0.08) * H;
+    return mix(a, b, 1.0 - smoothstep(hh - 0.002, hh + 0.002, abs(Y - yc)));
+  } else if (u_pattern == 27) { // Punkte, nach unten größer (Rasterdruck)
+    float per = W / n;
+    vec2 q = vec2(X / per + 0.5, Y / per);
+    q.x += mod(floor(q.y), 2.0) * 0.5;
+    float t = clamp(Y / H * (0.6 + w) - p_offset * 0.4, 0.0, 1.0);
+    float rr = 0.48 * t;
+    float d = length(fract(q) - 0.5);
+    return mix(a, b, 1.0 - smoothstep(rr - 0.03, rr + 0.03, d));
+  } else if (u_pattern == 28) { // Pixel: Blöcke lösen sich nach oben auf
+    float per = W / n;
+    vec2 g = floor(vec2(X / per, Y / per));
+    float t = clamp((Y / H - 0.25 - p_offset * 0.3) / max(0.2, 0.2 + w), 0.0, 1.0);
+    return mix(a, b, step(1.0 - t, hash(g)));
+  } else if (u_pattern == 29) { // Zickzack-Ringel
+    float per = H / n;
+    float zz = abs(fract(X / (W / 5.0)) - 0.5) * (W / 5.0) * 0.9;
+    float f = fract((Y + zz) / per + p_offset);
+    return mix(a, b, band(f, w));
+  } else if (u_pattern == 30) { // Tarnmuster in drei Tönen
+    vec2 p = vec2(X, Y) * (3.0 + n * 0.6) + p_offset * 5.0;
+    vec2 i0 = floor(p); vec2 f0 = fract(p); f0 = f0 * f0 * (3.0 - 2.0 * f0);
+    float v = mix(mix(hash(i0), hash(i0 + vec2(1.0, 0.0)), f0.x), mix(hash(i0 + vec2(0.0, 1.0)), hash(i0 + vec2(1.0, 1.0)), f0.x), f0.y);
+    vec2 p2 = p * 2.1 + 3.7;
+    vec2 i1 = floor(p2); vec2 f1 = fract(p2); f1 = f1 * f1 * (3.0 - 2.0 * f1);
+    v = v * 0.65 + 0.35 * mix(mix(hash(i1), hash(i1 + vec2(1.0, 0.0)), f1.x), mix(hash(i1 + vec2(0.0, 1.0)), hash(i1 + vec2(1.0, 1.0)), f1.x), f1.y);
+    vec3 col = mix(a, b, smoothstep(0.44, 0.47, v));
+    return mix(col, c, smoothstep(0.62, 0.65, v));
+  } else if (u_pattern == 31) { // Marmor (Ton in Ton)
+    vec2 p = vec2(X, Y) * 6.0;
+    vec2 i0 = floor(p); vec2 f0 = fract(p); f0 = f0 * f0 * (3.0 - 2.0 * f0);
+    float v = mix(mix(hash(i0), hash(i0 + vec2(1.0, 0.0)), f0.x), mix(hash(i0 + vec2(0.0, 1.0)), hash(i0 + vec2(1.0, 1.0)), f0.x), f0.y);
+    float vein = abs(sin((X * 4.0 + Y * 9.0 + v * 4.0 + p_offset * 3.0) * (1.0 + n * 0.3)));
+    return mix(a, b, 1.0 - smoothstep(0.0, 0.08 + w * 0.2, vein));
+  } else if (u_pattern == 32) { // Splitter: Dreiecke in drei Tönen
+    float per = W / n;
+    vec2 q = vec2(X / per, Y / per) + p_offset;
+    vec2 g = floor(q); vec2 l = fract(q);
+    float up = step(l.x, l.y);
+    float h = hash(g + up * 7.3);
+    vec3 col = a;
+    if (h > 1.0 - w * 0.7) { col = b; } else if (h > 0.85 - w * 0.5) { col = c; }
+    return col;
+  } else if (u_pattern == 33) { // Gitter aus feinen Linien
+    float per = W / n;
+    vec2 f = abs(fract(vec2(X / per + 0.5 + p_offset, Y / per)) - 0.5) * per;
+    float lw = 0.002 + w * 0.006;
+    return mix(a, b, 1.0 - smoothstep(lw, lw + 0.002, min(f.x, f.y)));
+  } else if (u_pattern == 34) { // Waben (Ton in Ton)
+    float per = W / n;
+    vec2 p = vec2(X, Y) / per;
+    vec2 r = vec2(1.0, 1.732);
+    vec2 h = r * 0.5;
+    vec2 a1 = mod(p, r) - h;
+    vec2 a2 = mod(p - h, r) - h;
+    vec2 gv = dot(a1, a1) < dot(a2, a2) ? a1 : a2;
+    vec2 ab = abs(gv);
+    float e = 0.5 - max(dot(ab, normalize(vec2(1.0, 1.732))), ab.x);
+    return mix(a, b, 1.0 - smoothstep(0.02 + w * 0.05, 0.04 + w * 0.05, e));
+  } else if (u_pattern == 35) { // Trikolore: drei senkrechte Bahnen
+    float t = X / W + 0.5;
+    vec3 col = mix(a, b, smoothstep(0.333, 0.336, t));
+    return mix(col, c, smoothstep(0.664, 0.667, t));
+  } else if (u_pattern == 36) { // Drei Querbahnen
+    float t = Y / H;
+    float y1 = 0.30 + p_offset * 0.2;
+    vec3 col = mix(a, b, smoothstep(y1, y1 + 0.003, t));
+    return mix(col, c, smoothstep(y1 + 0.3, y1 + 0.303, t));
+  } else if (u_pattern == 37) { // Abgesetzter Saum unten
+    float yl = (0.62 + p_offset * 0.25 - w * 0.2) * H;
+    float m = smoothstep(yl - 0.002, yl + 0.002, Y);
+    return mix(mix(a, b, m), c, band((Y - yl + 0.004) / 0.008, 1.0));
+  } else if (u_pattern == 38) { // Fischgrät (Ton in Ton)
+    float per = W / n;
+    float col = floor(X / per);
+    float s = mod(col, 2.0) * 2.0 - 1.0;
+    float f = fract((Y + s * (X - col * per)) / (per * 0.5) + p_offset);
+    return mix(a, b, band(f, w * 0.6 + 0.1));
+  } else if (u_pattern == 39) { // Feine Querstreifen
+    float per = H / (n * 3.0);
+    float f = fract(Y / per + p_offset);
+    return mix(a, b, band(f * per, 0.002 + w * 0.006));
+  } else if (u_pattern == 40) { // Großer Pfeil nach oben
+    float apex = (0.12 + p_offset * 0.3) * H;
+    float slope = tan(radians(clamp(p_angle, 10.0, 70.0)));
+    float d = Y - (apex + abs(X) * slope);
+    float bw = (0.08 + w * 0.15) * H;
+    return mix(a, b, band(d / bw, 1.0));
+  } else if (u_pattern == 41) { // Strahlen vom Kragen
+    float ang = atan(X, Y + 0.08);
+    float f = fract(ang / 6.2831853 * n * 4.0 + p_offset);
+    float fade = smoothstep(0.05, 0.25, Y / H);
+    return mix(a, b, band(f, w) * fade);
+  } else if (u_pattern == 42) { // Große Welle teilt das Trikot
+    float yc = (0.5 + p_offset * 0.3) * H + 0.06 * sin((X / W) * 6.2831853 * (0.6 + n * 0.1));
+    return mix(a, b, smoothstep(yc - 0.002, yc + 0.002, Y));
+  } else if (u_pattern == 43) { // Streifen laufen nach unten aus
+    float per = W / n;
+    float f = fract(X / per + 0.5 + p_offset);
+    float t = 1.0 - smoothstep(0.2, 0.75, Y / H);
+    return mix(a, b, band(f, w * t));
+  } else if (u_pattern == 44) { // Kreise um die Brust
+    float d = length(vec2(X - W * 0.18, Y - 0.22 * H));
+    float per = W / n;
+    float f = fract(d / per - p_offset);
+    return mix(a, b, band(f, w) * (1.0 - smoothstep(0.6 * H, 0.75 * H, d)));
+  } else if (u_pattern == 45) { // Waagerecht geteilt
+    float yl = (0.45 + p_offset * 0.3) * H;
+    return mix(a, b, smoothstep(yl - 0.002, yl + 0.002, Y));
+  } else if (u_pattern == 46) { // Schulterband über Schultern und Ärmel
+    float yl = (0.04 + w * 0.1) * H;
+    float m = 1.0 - smoothstep(yl - 0.002, yl + 0.002, Y - abs(X) * 0.18);
+    return mix(a, b, m * smoothstep(0.04, 0.06, abs(X)));
+  } else if (u_pattern == 47) { // Einzelner Streifen seitlich der Mitte
+    float xc = (0.12 + p_offset * 0.2) * W;
+    float hw = (0.03 + w * 0.08) * W;
+    return mix(a, b, 1.0 - smoothstep(hw - 0.002, hw + 0.002, abs(X - xc)));
+  } else if (u_pattern == 48) { // Vichy-Karo (feines Hemdkaro)
+    float per = W / (n * 2.0);
+    vec2 g = mod(floor(vec2(X / per + 0.5, Y / per)), 2.0);
+    return mix(a, b, (g.x + g.y) * 0.5);
+  } else if (u_pattern == 49) { // Diagonales Linienraster
+    float per = W / n;
+    vec2 r = vec2(X + Y, X - Y) / per + p_offset;
+    vec2 f = abs(fract(r) - 0.5) * per;
+    float lw = 0.002 + w * 0.006;
+    return mix(a, b, 1.0 - smoothstep(lw, lw + 0.002, min(f.x, f.y)));
   }
   return a;
 }

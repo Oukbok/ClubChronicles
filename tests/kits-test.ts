@@ -1,6 +1,6 @@
 // Trikots ohne UI (Trikot-Studio im Spiel, Wunsch Pascal): Modell, alte Trikots, automatische Trikots.
 //   npm run test:kits
-// 1) Stammdaten: 21 Muster = Shader-Nummern (Godot-Studio und WebGL-Fassung), 3 Schnitte, 20 Vorlagen gültig
+// 1) Stammdaten: 50 Muster = Shader-Nummern (0–20 wie Godot-Studio, 21–49 nur im Spiel), 3 Schnitte, 20 Vorlagen gültig
 // 2) resolveKit: alte Trikots (primary/secondary/pattern) → vollständig, Muster wie früher, idempotent,
 //    Grenzen der Regler, ungültige Farben; kitEquals alt ↔ neu
 // 3) defaultKit: deterministisch, Muster/Schnitt passend zur Epoche (kein V-Ausschnitt vor 1980, kein
@@ -20,10 +20,11 @@ let fails = 0;
 const ok = (c: unknown, msg: string) => { if (!c) { fails++; console.error('FEHLER:', msg); } };
 
 // 1) Stammdaten
-ok(KIT_STYLES.length === 21, `21 Muster erwartet, ${KIT_STYLES.length}`);
+ok(KIT_STYLES.length === 50, `50 Muster erwartet, ${KIT_STYLES.length}`);
 const godot = readFileSync('tools/trikotstudio/skripte/trikot_daten.gd', 'utf8');
 const godotKeys = [...godot.matchAll(/\["([a-z]+)", "/g)].map((m) => m[1]);
-ok(godotKeys.join() === KIT_STYLES.map((s) => s.key).join(), 'Reihenfolge der Muster weicht vom Godot-Studio ab');
+ok(godotKeys.join() === KIT_STYLES.slice(0, 21).map((s) => s.key).join(), 'Reihenfolge der Muster 0–20 weicht vom Godot-Studio ab');
+for (let i = 21; i < KIT_STYLES.length; i++) ok(KIT_FRAG.includes(`u_pattern == ${i})`), `Muster ${i} (${KIT_STYLES[i].key}) fehlt im Shader`);
 const gShader = readFileSync('tools/trikotstudio/shader/trikot.gdshader', 'utf8');
 for (let i = 1; i < 21; i++) {
   ok(gShader.includes(`pattern == ${i})`) && KIT_FRAG.includes(`u_pattern == ${i})`), `Muster ${i} fehlt im Shader`);

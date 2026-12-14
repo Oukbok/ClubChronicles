@@ -1396,7 +1396,12 @@ export type KitCut = 'crew' | 'vneck' | 'polo';
 export type KitStyle =
   | 'einfarbig' | 'streifen' | 'mittelstreifen' | 'ringel' | 'wellen' | 'schaerpe' | 'nadelstreifen'
   | 'brustring' | 'schulterkeile' | 'tannen' | 'verlaufsstreifen' | 'kanten' | 'zweigeteilt' | 'geviertelt'
-  | 'karo' | 'diagonalstreifen' | 'chevron' | 'kreuz' | 'farbverlauf' | 'rauten' | 'abstrakt';
+  | 'karo' | 'diagonalstreifen' | 'chevron' | 'kreuz' | 'farbverlauf' | 'rauten' | 'abstrakt'
+  // ab hier nur im Spiel (nicht im Godot-Studio), Wunsch Pascal 14.12.2026: ~50 Muster
+  | 'doppelstreifen' | 'seitenbahnen' | 'brustband' | 'schulterjoch' | 'diagonalgeteilt' | 'bogen' | 'punkte'
+  | 'pixel' | 'zickzack' | 'tarnung' | 'marmor' | 'splitter' | 'gitter' | 'waben' | 'trikolore' | 'querbahnen'
+  | 'saum' | 'fischgrat' | 'feinringel' | 'pfeil' | 'strahlen' | 'grossewelle' | 'auslaufstreifen' | 'kreise'
+  | 'quergeteilt' | 'schulterbahn' | 'seitenstreifen' | 'vichy' | 'linienraster';
 
 /**
  * Kosmetisches Trikot-Design. Grundlage: Grundfarbe + Zweitfarbe + einfaches Muster (alte Stände).
