@@ -49,7 +49,7 @@ export function paletteOf(primary?: string): Palette {
     glow: { hullLedA: 0.3, hullLedB: 0.22, hullLedC: 0.3, adLed: 0.55, adLedB: 0.5, adLedC: 0.55, boardLit: 0.6, screen: 0.45, screenLed: 0.7, lamp: 0.9 },
   };
 }
-export const GROUND = { night: '#0f1826', sky: '#cfdbe4', land: '#869f6e', plaza: '#b4b1a8', apron: '#5d8f4e', grassA: '#4f9a45', grassB: '#57a54c', line: '#f3f6ef', track: '#b5523d', trackOld: '#8b6f5a' };
+export const GROUND = { night: '#0f1826', sky: '#cfdbe4', land: '#869f6e', plaza: '#b4b1a8', apron: '#5d8f4e', grassA: '#3d6a34', grassB: '#4a7b3e', line: '#f3f6ef', track: '#b5523d', trackOld: '#8b6f5a' };
 /** Himmel: Zenit, Mitte, Dunst am Horizont (Tag und Nacht), dazu das vom Boden zurückgeworfene Licht. */
 export const SKY = { day: ['#4f89c4', '#a3c6e3', '#e2e9ec'], night: ['#05080f', '#0d1522', '#1b2636'], bounce: '#b4ad9c', haze: '#dde5e8', hazeNight: '#18212f' };
 /** Licht: Farben und Stärken für Tag und Abend (viewer.ts). Mit dem Himmel als Umgebungslicht braucht es weniger Fülllicht. */

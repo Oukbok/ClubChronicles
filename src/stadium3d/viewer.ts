@@ -24,6 +24,7 @@ import type { Object3D } from 'three';
 import { plotAt } from './neighbourhood';
 import { Actors } from './actors';
 import { buildProps, loadModels } from './props';
+import { turfMaterial } from './turf';
 import { CeremonyView, type CeremonyInput, type CeremonyPhase } from './ceremony';
 import { BoxGeometry, Group } from 'three';
 import { CLEAR_DAY, CLEAR_NIGHT, WeatherRig, compass, fogRange, lightingOf, type SceneConditions } from '../weather3d/rig';
@@ -235,11 +236,11 @@ export class StadiumViewer {
     this.variants.clear();
     this.applyMarks();
     if (trackChanged) {
-      if (this.field) { this.scene.remove(this.field); this.field.geometry.dispose(); const m = this.field.material as MeshStandardMaterial; m.map?.dispose(); m.dispose(); }
+      if (this.field) { this.scene.remove(this.field); this.field.geometry.dispose(); const m = this.field.material as MeshStandardMaterial; m.map?.dispose(); m.normalMap?.dispose(); m.dispose(); }
       const d = this.model.dim;
       const tex = pitchTexture(d, this.opts.year ?? 2000);
       tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
-      this.field = new Mesh(new PlaneGeometry(d.fx * 2, d.fy * 2), new MeshStandardMaterial({ map: tex, roughness: 1, transparent: true, alphaTest: 0.5 }));
+      this.field = new Mesh(new PlaneGeometry(d.fx * 2, d.fy * 2), turfMaterial(tex, d.fx * 2, d.fy * 2, this.renderer.capabilities.getMaxAnisotropy(), () => { if (!this.gone) this.render(); }));
       this.field.rotation.x = -Math.PI / 2;
       this.field.receiveShadow = true;
       this.scene.add(this.field);
@@ -615,7 +616,7 @@ export class StadiumViewer {
     this.off.forEach((f) => f());
     this.model?.dispose();
     for (const m of this.variants.values()) m.dispose();
-    if (this.field) { this.field.geometry.dispose(); const m = this.field.material as MeshStandardMaterial; m.map?.dispose(); m.dispose(); }
+    if (this.field) { this.field.geometry.dispose(); const m = this.field.material as MeshStandardMaterial; m.map?.dispose(); m.normalMap?.dispose(); m.dispose(); }
     if (this.plaza) { this.plaza.geometry.dispose(); (this.plaza.material as MeshStandardMaterial).dispose(); }
     this.ground.geometry.dispose(); (this.ground.material as MeshStandardMaterial).dispose();
     this.surfaces.dispose(); this.rig.dispose(); if (this.cones) disposeGroup(this.cones); this.scene.environment?.dispose();

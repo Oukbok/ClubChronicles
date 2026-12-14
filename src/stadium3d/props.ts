@@ -15,7 +15,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Prop } from './acc';
 import { CROWD_MODELS, clubKeyMaterial, registerCrowdModel } from './crowdModels';
 
-export const MODELS = ['train', 'tram', 'bus', 'car', 'floodlight', 'gate', 'dugout', 'fanPodium', 'fanDrum', 'fanCapo', 'house70', 'terrace90', 'cube10', 'flats20', 'kiosk'] as const;
+export const MODELS = ['train', 'tram', 'bus', 'car', 'floodlight', 'gate', 'dugout', 'fanPodium', 'fanDrum', 'fanCapo', 'tunnel', 'house70', 'terrace90', 'cube10', 'flats20', 'kiosk'] as const;
 export type ModelName = (typeof MODELS)[number];
 /** Geladene Modelle; die Bauteile fragen hier nach, bevor sie ein `Prop` melden. Ohne DOM leer. */
 export const available = new Set<string>();
@@ -69,7 +69,7 @@ function keyedMat(mat: MeshStandardMaterial, color: string): Material {
 export function buildProps(props: Prop[]): Group {
   const g = new Group();
   const by = new Map<string, Prop[]>();
-  for (const p of props) { const k = p.paint ? `${p.model}|${p.paint.join(',')}` : p.model; by.set(k, [...(by.get(k) ?? []), p]); }
+  for (const p of props) { const k = (p.paint ? `${p.model}|${p.paint.join(',')}` : p.model) + (p.stretch ? `|s${p.stretch.toFixed(2)}` : ''); by.set(k, [...(by.get(k) ?? []), p]); }
   const m = new Matrix4(), q = new Quaternion(), pos = new Vector3(), sc = new Vector3(), up = new Vector3(0, 1, 0);
   for (const [key, list] of by) {
     const name = key.split('|')[0], paint = list[0].paint;
@@ -84,7 +84,7 @@ export function buildProps(props: Prop[]): Group {
       im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; im.raycast = () => {};
       list.forEach((p, i) => {
         const s = p.scale ?? 1;
-        m.compose(pos.set(p.x, p.z ?? 0, p.y), q.setFromAxisAngle(up, p.rot ?? 0), sc.set(s, s, s));
+        m.compose(pos.set(p.x, p.z ?? 0, p.y), q.setFromAxisAngle(up, p.rot ?? 0), sc.set(s, s, s * (p.stretch ?? 1)));
         im.setMatrixAt(i, m.multiply(mesh.matrixWorld));
       });
       g.add(im);

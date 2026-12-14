@@ -42,7 +42,7 @@ export function buildBlockDetails(acc: Acc, dim: Dim, b: StadiumBlock, prof: Pro
 }
 
 /** Trainerbänke, Spielertunnel und Eckfahnen (einmal je Stadion). */
-export function buildPitchDetails(acc: Acc, dim: Dim, blocks: StadiumBlock[]) {
+export function buildPitchDetails(acc: Acc, dim: Dim, blocks: StadiumBlock[], primary = '#c8102e') {
   const main = blocks.find((b) => b.id === 'main_m');
   const f: Frame = frameOf(dim, 'main_m', 0.5);
   // Abstand der Vorderkante zur Seitenlinie (mit Laufbahn größer)
@@ -59,14 +59,13 @@ export function buildPitchDetails(acc: Acc, dim: Dim, blocks: StadiumBlock[]) {
     acc.box('steel', f, u, u + w, d0 - 0.3, d0 - 0.22, 1.86, 1.94);
   }
   // Spielertunnel: Vordach von der Tribüne bis kurz vor die Seitenlinie
-  if (main?.tiers.length) {
+  // fertiges Modell (tunnel.glb: 4 m breit, 2,8 m hoch, 1 m lang ab z = 0, gestreckt bis kurz vor die Seitenlinie), Wände in Vereinsfarbe
+  if (main?.tiers.length && available.has('tunnel')) {
+    const len = gap - 1.0;
+    acc.props.push({ model: 'tunnel', x: f.x + f.nx * 0.2, y: f.y + f.ny * 0.2, rot: Math.atan2(-f.nx, -f.ny), stretch: len, paint: [primary, primary] });
+  } else if (main?.tiers.length) {
     acc.box('glassClear', f, -2.2, 2.2, -gap + 1.2, 0.2, 2.35, 2.45);
     for (const u of [-2.2, 2.2]) for (let d = -gap + 1.4; d < 0; d += 2.4) acc.box('steel', f, u - 0.05, u + 0.05, d - 0.05, d + 0.05, 0, 2.35);
     acc.box('dark', f, -1.9, 1.9, -0.02, 0.06, 0, 2.2);
-  }
-  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
-    const x = (sx * PITCH_X) / 2, y = (sy * PITCH_Y) / 2;
-    acc.beam('goal', [x, y, 0], [x, y, 1.6], 0.06);
-    acc.tri('adClub', [x, y, 1.6], [x, y, 1.2], [x - sx * 0.55, y, 1.4]);
   }
 }

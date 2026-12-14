@@ -19,6 +19,7 @@ import { FansInput, FansModel, buildFans } from './fans';
 import { fanUniforms } from './fanShader';
 import { buildLand } from './land';
 import { buildBlockDetails, buildPitchDetails } from './details';
+import { buildCornerFlags, buildGoalModels } from './goals';
 import { buildSurroundings } from './surroundings';
 import type { PlotRect, PlotView } from './neighbourhood';
 import { buildColumns, buildCrane, buildGround, buildScaffold } from './sites';
@@ -93,16 +94,6 @@ function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: Styl
   if (b.roof !== 'none') buildRoof(acc, dim, b, outer, st);
 }
 
-function buildGoals(acc: Acc) {
-  for (const s of [-1, 1]) {
-    const x = (s * PITCH_X) / 2, w = 3.66, h = 2.44;
-    acc.beam('goal', [x, -w, 0], [x, -w, h], 0.14);
-    acc.beam('goal', [x, w, 0], [x, w, h], 0.14);
-    acc.beam('goal', [x, -w, h], [x, w, h], 0.14);
-    for (const y of [-w, w]) { acc.beam('goal', [x, y, h], [x + s * 2, y, 0], 0.07); }
-    acc.beam('goal', [x + s * 2, -w, 0], [x + s * 2, w, 0], 0.07);
-  }
-}
 
 export interface StadiumInput { blocks: StadiumBlock[]; track?: boolean; primary?: string; venues?: VenueInput[]; equipment?: EquipmentInput;
   /** Zugekaufte Nachbargrundstücke (Anzahl); `undefined` = ohne Grundstücksgrenze (Standbilder, Vorschauen). */
@@ -220,9 +211,10 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   }
   const extra = new Acc();
   if (hull) height = buildHull(extra, dim, hull, depth, top);
-  buildGoals(extra);
-  buildPitchDetails(extra, dim, input.blocks);
+  buildPitchDetails(extra, dim, input.blocks, input.primary);
   group.add(extra.group(mats));
+  // Tore mit Netz (goals.ts): runde Pfosten, Netzbügel, Maschennetz
+  group.add(buildGoalModels(), buildCornerFlags(input.primary ?? '#c8102e'));
   triangles += extra.tris;
   const eq = buildEquipment(dim, input.blocks, profiles, input.equipment ?? {});
   group.add(eq.group(mats));

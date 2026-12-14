@@ -2,7 +2,9 @@
 import type { BlockId, RoofType, SeatType, StadiumBlock } from '../src/types';
 import { loadModels } from '../src/stadium3d/props';
 import { setFacadeBase } from '../src/stadium3d/look';
+import { setSurfaceBase } from '../src/stadium3d/turf';
 setFacadeBase('facades/');
+setSurfaceBase('surfaces/');
 import { loadCeremonyModels } from '../src/stadium3d/ceremonyModels';
 import { setCeremonyPropBase } from '../src/stadium3d/ceremonyProps';
 import { kitBuild } from '../src/data/kitEra';

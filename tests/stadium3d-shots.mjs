@@ -15,9 +15,10 @@ const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://x').pathname;
   try {
     if (path.startsWith('/assets/trophies3d/')) { const glb = await readFile(`images/trophies3d/${path.slice(19)}`); res.writeHead(200, { 'Content-Type': 'model/gltf-binary' }).end(glb); return; }
+    if (path.startsWith('/surfaces/')) { const jpg = await readFile(`images/stadium3d${path}`); res.writeHead(200, { 'Content-Type': 'image/jpeg' }).end(jpg); return; }
     if (path.startsWith('/facades/')) { const jpg = await readFile(`images/stadium3d${path}`); res.writeHead(200, { 'Content-Type': 'image/jpeg' }).end(jpg); return; }
     if (path.startsWith('/models/')) { const glb = await readFile(`images/stadium3d${path}`); res.writeHead(200, { 'Content-Type': 'model/gltf-binary' }).end(glb); return; }
-    res.writeHead(200, { 'Content-Type': path.endsWith('.js') ? 'text/javascript' : 'text/html' }).end(await readFile(`${outDir}${path === '/' ? '/index.html' : path}`));
+    const body = await readFile(`${outDir}${path === '/' ? '/index.html' : path}`); res.writeHead(200, { 'Content-Type': path.endsWith('.js') ? 'text/javascript' : 'text/html' }).end(body);
   }
   catch { res.writeHead(404).end(); }
 }).listen(0);
