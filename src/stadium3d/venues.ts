@@ -12,6 +12,8 @@ import { available } from './props';
 import { Acc, V } from './acc';
 import type { Dim, Frame } from './layout';
 import type { Mat } from './palette';
+import type { Prop } from './acc';
+import { clubBuilding } from './clubBuildings';
 
 export interface VenueInput { key: string; level: number; max: number }
 
@@ -51,10 +53,13 @@ function gable(acc: Acc, m: Mat, f: Frame, u0: number, u1: number, v0: number, v
   acc.tri('plaster', p(u1, v0, z), p(u1, v1, z), p(u1, vm, z + h));
 }
 /** Ein Platz des Umfelds in seinem Rahmen (auch für Anlagen, die auf einem Grundstück stehen: campus.ts). Gibt die Höhe zurück. */
-export function venue(acc: Acc, key: string, lv: number, f: Frame): number {
+export function venue(acc: Acc, key: string, lv: number, f: Frame, year?: number): number {
   // Leerer Bauplatz
   if (lv <= 0) { acc.box('pad', f, -7, 7, 0, 10, 0, 0.12); return 3; }
   const n = Math.max(1, lv);
+  // Vereinsbauten mit Fenstern, Türen, Schildern je Epoche (clubBuildings.ts); Buden und Haltestelle bleiben hier
+  const built = clubBuilding(acc, key, n, f, year);
+  if (built != null) return built;
   switch (key) {
     case 'tickets': // Kassenhäuschen in einer Reihe
       for (let i = -1; i <= 1; i++) { acc.box('plaster', f, i * 4.5 - 1.4, i * 4.5 + 1.4, 0, 2.6, 0, 2.6); acc.box('awning', f, i * 4.5 - 1.7, i * 4.5 + 1.7, -0.8, 2.9, 2.6, 2.9); }
@@ -123,22 +128,24 @@ export function venue(acc: Acc, key: string, lv: number, f: Frame): number {
 }
 
 /** Baut die Plätze und die Bäume. `depth` = Tiefe der größtmöglichen Tribüne (dahinter beginnt das Umfeld). */
-export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats: Record<Mat, MeshStandardMaterial>): { groups: Group[]; anchors: Record<string, V>; triangles: number } {
+export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats: Record<Mat, MeshStandardMaterial>, year?: number): { groups: Group[]; anchors: Record<string, V>; triangles: number; props: Prop[] } {
   const groups: Group[] = [], anchors: Record<string, V> = {};
   let triangles = 0;
   const taken: [number, number][] = [];
+  const props: Prop[] = [];
   for (const v of venues) {
     const spot = SPOTS[v.key];
     if (!spot) continue;
     const f = spotFrame(dim, depth, spot);
     const acc = new Acc();
-    const top = venue(acc, v.key, v.level, f);
+    const top = venue(acc, v.key, v.level, f, year);
     const g = acc.group(mats);
     g.userData.venueKey = v.key;
     groups.push(g);
     anchors[`venue:${v.key}`] = [f.x + f.nx * 4, f.y + f.ny * 4, top + 2];
     taken.push([f.x + f.nx * 5, f.y + f.ny * 5]);
     triangles += acc.tris;
+    props.push(...acc.props);
   }
   // Bäume am Rand des Vorplatzes, nicht auf den Plätzen
   const trees = new Acc();
@@ -167,5 +174,5 @@ export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats:
   for (let u = -by + 22; u <= by - 22; u += 27) { bed({ x: -bx, y: 0, nx: -1, ny: 0 }, u); bed({ x: bx, y: 0, nx: 1, ny: 0 }, u); }
   groups.push(trees.group(mats));
   triangles += trees.tris;
-  return { groups, anchors, triangles };
+  return { groups, anchors, triangles, props };
 }

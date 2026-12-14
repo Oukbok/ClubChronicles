@@ -252,9 +252,10 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     }
   }
   const plaza = MAX_DEPTH + 42;
-  const env = buildVenues(dim, MAX_DEPTH, input.venues ?? [], mats);
+  const env = buildVenues(dim, MAX_DEPTH, input.venues ?? [], mats, input.year);
   for (const g of env.groups) group.add(g);
   Object.assign(anchors, env.anchors);
+  props.push(...env.props);
   triangles += env.triangles;
   let plotRects: PlotRect[] = [];
   const actors: Actor[] = [];

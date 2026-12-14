@@ -211,7 +211,7 @@ export function buildNeighbourhood(acc: Acc, sides: [Frame, number][], ring: num
     const l: Lot = { f: { x: ox, y: oy, nx: sf.nx, ny: sf.ny }, w: (ub - ua) / 2, d: vb - va, k: p.side * 1000 + Math.round((p.u0 + 1) * 50) * 13 + p.v0 * 3.1 };
     rects.push({ id: p.id, f: l.f, w: l.w, d: l.d });
     if (p.state === 'clearing') clearing(acc, l, p.kind, p.progress ?? 0);
-    else if (p.state === 'built' && p.sites?.length) { buildCampus(acc, l.f, l.w, l.d, p.size ?? 4, p.sites); fenceRing(acc, l, 'steel', 1.6); }
+    else if (p.state === 'built' && p.sites?.length) { buildCampus(acc, l.f, l.w, l.d, p.size ?? 4, p.sites, year); fenceRing(acc, l, 'steel', 1.6); }
     else if (p.state === 'ready' || p.state === 'built') ready(acc, l, p.state === 'built');
     else {
       quarter(acc, l.f, l.w, l.d, l.k, p.kind, year);
