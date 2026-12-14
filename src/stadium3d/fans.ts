@@ -230,15 +230,15 @@ export function buildFans(dim: Dim, blocks: StadiumBlock[], profiles: Record<str
     const f = { x: fr.reduce((a, q) => a + q.x, 0) / n, y: fr.reduce((a, q) => a + q.y, 0) / n, nx: fr.reduce((a, q) => a + q.nx, 0) / n, ny: fr.reduce((a, q) => a + q.ny, 0) / n };
     const len = Math.hypot(f.nx, f.ny) || 1; f.nx /= len; f.ny /= len;
     const rot = Math.atan2(f.nx, f.ny), p = pointAt(f, -2.2, 0);
-    props.push({ model: 'fanPodium', x: p[0], y: p[1], z: 0, rot: rot + PODIUM_TURN });
-    if (available.has('fanCapo')) props.push({ model: 'fanCapo', x: p[0], y: p[1], z: 0.9, rot: rot + CAPO_TURN });
+    props.push({ model: 'fanPodium', x: p[0], y: p[1], z: 0, rot: rot + PODIUM_TURN, paint: [inp.home, alt] });
+    if (available.has('fanCapo')) props.push({ model: 'fanCapo', x: p[0], y: p[1], z: 0.9, rot: rot + CAPO_TURN, paint: [inp.home, alt] });
     counts.capo = 1;
   }
   if (d.drums && available.has('fanDrum')) {
     const front = homeFans.filter((f) => f.rf < 0.12);
     for (const f of spread(front, d.drums, 5)) {
       const cx = Math.cos(f.rot), cz = Math.sin(f.rot);
-      props.push({ model: 'fanDrum', x: f.x + cx * 0.55, y: f.y - cz * 0.55, z: f.z, rot: f.rot + Math.PI / 2 });
+      props.push({ model: 'fanDrum', x: f.x + cx * 0.55, y: f.y - cz * 0.55, z: f.z, rot: f.rot + Math.PI / 2, paint: [inp.home, alt] });
       counts.drums++;
     }
   }
