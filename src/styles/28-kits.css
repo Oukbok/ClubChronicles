@@ -100,7 +100,9 @@
 .kb-stage { position: absolute; inset: 0; background: var(--kt-stage); overflow: hidden; }
 .kb-set { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .kb-pair { display: flex; align-items: flex-start; justify-content: center; gap: 48px; }
-.kb-lower { display: flex; align-items: flex-start; justify-content: center; gap: 40px; }
+.ko-set { position: relative; flex: none; }
+.ko-part { position: absolute; }
+.ko-part canvas { display: block; }
 .kb-bottom { display: block; overflow: visible; }
 .kb-side { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .kb-shirt { position: relative; }
@@ -133,7 +135,6 @@
 }
 .kl-set { display: flex; flex-direction: column; align-items: center; gap: 2px; transform: scale(0.92); opacity: 0; transition: transform 700ms ease 250ms, opacity 500ms ease 250ms; }
 .kl-card.on .kl-set { transform: scale(1); opacity: 1; }
-.kl-lower { display: flex; align-items: flex-start; gap: 22px; }
 .kl-cover {
   position: absolute; inset: 0; border: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;
   background: var(--navy); color: var(--hl-ink);

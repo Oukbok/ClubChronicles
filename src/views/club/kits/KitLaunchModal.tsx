@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import KitImage, { crestSrcOf } from '../../../components/kit/KitImage';
-import { KitShorts, KitSocks } from '../../../components/kit/KitBottoms';
+import { KitOutfit } from '../../../components/kit/KitOutfit';
 import { kitBuild } from '../../../data/kitEra';
 import { SLOT_LABEL, type KitLaunchRecord } from '../../../game/kitLaunch';
 import type { Game } from '../../../game/state';
@@ -41,11 +41,10 @@ export function KitLaunchModal({ g, rec, onClose }: { g: Game; rec: KitLaunchRec
               <h3>{SLOT_LABEL[k.slot]}</h3>
               <div className="kl-stage">
                 <div className="kl-set">
-                  <KitImage kit={k.kit} crest={crest} size={300} />
-                  {club && (() => {
+                  {club ? (() => {
                     const b = { ...kitBuild(club, k.slot, rec.year), kit: k.kit } as ReturnType<typeof kitBuild>;
-                    return <div className="kl-lower"><KitShorts b={b} width={150} /><KitSocks b={b} height={96} /></div>;
-                  })()}
+                    return <KitOutfit b={b} size={212}><KitImage kit={k.kit} crest={crest} size={212} /></KitOutfit>;
+                  })() : <KitImage kit={k.kit} crest={crest} size={300} />}
                 </div>
                 <button className="kl-cover" onClick={() => reveal(i)} disabled={shown[i]} aria-label={`${SLOT_LABEL[k.slot]} enthüllen`}>
                   <span>Enthüllen</span>
