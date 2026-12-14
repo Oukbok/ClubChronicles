@@ -262,3 +262,16 @@ export interface MatchOutcome {
   penalties: { home: number; away: number } | null;
   homeWins: boolean;
 }
+
+/**
+ * Abwehraktion je Szene für die 3D-Darstellung (Plan „Spieler entscheiden nach ihren Werten“, P4, 12/2026):
+ * Die Engine legt fest, ob der Verteidiger draufgeht (tackle/slide), nebenher läuft und stellt (jockey),
+ * Schulter an Schulter rempelt (shoulder) oder den Schuss blockt (block); die 3D-Szene zeigt es nur.
+ * `t` = Zeitpunkt in der Szene (s ab Szenenbeginn). Wird ab P4 an den Ereignissen gesetzt.
+ */
+export interface DefAction {
+  defender: string;
+  t: number;
+  style: 'tackle' | 'slide' | 'jockey' | 'shoulder' | 'block';
+  success: boolean;
+}

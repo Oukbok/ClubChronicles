@@ -87,9 +87,13 @@ if (MODE === 'attrs') {
     ['Ecken (Feld)', ['corners'], all, (z) => `Ecken-Tore ${g(z.m.cornerG, z)}`],
   ];
   const only = process.env.ONLY;
+  // Messbasis (12/2026, Plan „Spieler entscheiden nach ihren Werten“): gleiche Startwerte für 60 und 85 → gepaarter
+  // Unterschied der Tordifferenz mit Standardfehler; Zusammenfassung am Ende (✓ = mind. 2 Standardfehler besser, ✗ = schlechter).
+  const summary: string[] = [];
   for (const [label, keys, who, show] of exps) {
     if (only && !label.toLowerCase().includes(only.toLowerCase())) continue;
     const out: string[] = [];
+    const tds: number[][] = [], xgs: number[][] = [];
     for (const v of [60, 85]) {
       const saved: [Player, AttributeKey, number][] = [];
       for (const id of club.playerIds) {
@@ -100,10 +104,19 @@ if (MODE === 'attrs') {
       const z = run(club, N);
       for (const [p, k, old] of saved) (p.attributes as any)[k] = old;
       const td = (z.m.goals - z.o.goals) / z.n;
-      out.push(`${v}: ${show(z)} · TD ${td >= 0 ? '+' : ''}${td.toFixed(2)} · Pkt ${(z.pts / z.n).toFixed(2)}`);
+      tds.push(z.td); xgs.push(z.xgd);
+      out.push(`${v}: ${show(z)} · TD ${td >= 0 ? '+' : ''}${td.toFixed(2)} · Pkt ${(z.pts / z.n).toFixed(2)}${MIX ? ` · Mix ${mixOf(z)}` : ''}`);
     }
-    console.log(`- ${label}\n    ${out.join('\n    ')}`);
+    const [d, se] = pairedDiff(tds[0], tds[1]);
+    const [dx, sx] = pairedDiff(xgs[0], xgs[1]);
+    // Bewertet wird die Tordifferenz; die xG-Differenz (ruhiger, ohne Abschluss/Torwart) steht daneben.
+    const sig = (v: number, e: number) => (v > 2 * e ? '✓' : v < -2 * e ? '✗' : '–');
+    const mark = sig(d, se);
+    const line = `ΔTD ${d >= 0 ? '+' : ''}${d.toFixed(3)} ± ${se.toFixed(3)} ${mark} · ΔxGD ${dx >= 0 ? '+' : ''}${dx.toFixed(3)} ± ${sx.toFixed(3)} ${sig(dx, sx)}`;
+    console.log(`- ${label}\n    ${out.join('\n    ')}\n    ${line}`);
+    summary.push(`${mark} ${label.padEnd(34)} ${line}`);
   }
+  if (summary.length > 1) console.log(`\nZusammenfassung (60 → 85, gepaart, ${N} Spiele):\n  ${summary.join('\n  ')}`);
   // Wunsch Pascal: schneller Stürmer gegen hoch stehende Abwehr – Abwehrlinie aller Gegner fest hoch bzw. tief
   if (!only || 'linie'.includes(only.toLowerCase())) {
     const opps = clubs.filter((x) => x !== club);
@@ -147,6 +160,22 @@ if (MODE === 'mood') {
   for (const [c, dr] of keep) c.dressingRoom = dr;
 }
 
+/** Gepaarter Unterschied b − a (gleiche Startwerte je Spiel) und sein Standardfehler. */
+function pairedDiff(a: number[], b: number[]): [number, number] {
+  const n = Math.min(a.length, b.length);
+  if (!n) return [0, 0];
+  const d = Array.from({ length: n }, (_, i) => b[i] - a[i]);
+  const mean = d.reduce((x, y) => x + y, 0) / n;
+  const v = d.reduce((x, y) => x + (y - mean) ** 2, 0) / Math.max(1, n - 1);
+  return [mean, Math.sqrt(v / n)];
+}
+/** MIX=1: Chancenmix des eigenen Vereins je Spiel (Torschüsse nach Entstehung). */
+const MIX = !!process.env.MIX;
+function mixOf(z: Z): string {
+  const keys = Object.keys(z.build).sort((a, b) => z.build[b] - z.build[a]);
+  return keys.map((k) => `${k} ${(z.build[k] / z.n).toFixed(1)}`).join(' ');
+}
+
 /** Zähler je Seite (m = eigener Verein, o = Gegner). */
 function side0() {
   return { goals: 0, shots: 0, late: 0, energy: 0, energyN: 0, race: 0, raceW: 0, counters: 0, duel: 0, duelW: 0, aer: 0, aerW: 0, dr: 0, drW: 0,
@@ -154,9 +183,9 @@ function side0() {
     solo: 0, rebound: 0, claim: 0, pen: 0, penG: 0, fkG: 0, cornerG: 0 };
 }
 type S = ReturnType<typeof side0>;
-interface Z { n: number; pts: number; m: S; o: S }
+interface Z { n: number; pts: number; m: S; o: S; td: number[]; xgd: number[]; build: Record<string, number> }
 function run(c: Club, n: number): Z {
-  const z: Z = { n: 0, pts: 0, m: side0(), o: side0() };
+  const z: Z = { n: 0, pts: 0, m: side0(), o: side0(), td: [], xgd: [], build: {} };
   const opps = clubs.filter((x) => x !== c);
   for (let i = 0; i < n; i++) {
     const o = opps[i % opps.length];
@@ -166,6 +195,7 @@ function run(c: Club, n: number): Z {
     sim.runToEnd();
     const me = home ? sim.home : sim.away, op = home ? sim.away : sim.home;
     z.n++; z.pts += me.goals > op.goals ? 3 : me.goals === op.goals ? 1 : 0;
+    z.td.push(me.goals - op.goals); z.xgd.push(me.stats.xg - op.stats.xg);
     for (const [T, s] of [[me, z.m], [op, z.o]] as const) {
       s.goals += T.goals; s.shots += T.stats.shots; s.counters += T.stats.counters ?? 0;
       s.cr += T.stats.crosses ?? 0; s.crW += T.stats.crossesOk ?? 0; s.fouls += T.stats.fouls; s.cards += T.stats.yellow + T.stats.red; s.offs += T.stats.offsides;
@@ -179,6 +209,7 @@ function run(c: Club, n: number): Z {
       const s = e.side === me.side ? z.m : z.o;
       if (e.kind === 'chance' && e.chance) {
         const ch = e.chance, goal = ch.outcome === 'goal' && !ch.disallowed;
+        if (s === z.m) { const b = String(e.build ?? ch.type ?? '?'); z.build[b] = (z.build[b] ?? 0) + 1; }
         if (goal && e.minute >= 70) s.late++;
         if (ch.type === 'header' && goal) s.headG++;
         if (ch.type === 'long') { s.longS++; if (goal) s.longG++; }

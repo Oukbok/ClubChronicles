@@ -99,7 +99,8 @@ const heightBonus = (m: MPlayer) => 50 + ((m.p.height || 182) - 182) * 2.2;
 // --- Ballführung & Zweikampf --------------------------------------------------
 const raw_dribbleSkill = (m: MPlayer) => {
   const a = A(m);
-  return (a.dribbling * 0.3 + a.firstTouch * 0.14 + a.technique * 0.08 + a.agility * 0.12 + a.balance * 0.12 + a.acceleration * 0.14 + a.flair * 0.1) * phys(m);
+  // P1 (12/2026): Beweglichkeit (Haken, Richtungswechsel) und Balance (bleibt nach Kontakt auf den Beinen) wirkten kaum – mehr Gewicht.
+  return (a.dribbling * 0.27 + a.firstTouch * 0.1 + a.technique * 0.06 + a.agility * 0.18 + a.balance * 0.15 + a.acceleration * 0.14 + a.flair * 0.1) * phys(m);
 };
 const raw_tackleSkill = (m: MPlayer) => {
   const a = A(m);
@@ -163,7 +164,8 @@ export function finishSkill(m: MPlayer, kind: ShotKind, pressure = 0): number {
     case 'long': v = a.longShots * 0.5 + a.shotPower * 0.35 + a.technique * 0.15; break;
     case 'penalty': v = (a.penalties ?? 55) * 0.7 + a.composure * 0.3; break;
     case 'freekick': v = (a.freeKicks ?? 50) * 0.7 + a.shotPower * 0.15 + a.technique * 0.15; break;
-    default: v = a.shooting * 0.45 + a.shotPower * 0.12 + a.composure * 0.23 + a.technique * 0.12 + a.firstTouch * 0.08;
+    // P1 (12/2026): Abschluss ist der Kernwert des Schützen – Gewicht 0,45 → 0,6 (wirkte 60 → 85 kaum).
+    default: v = a.shooting * 0.6 + a.shotPower * 0.08 + a.composure * 0.15 + a.technique * 0.1 + a.firstTouch * 0.07;
   }
   // Kopfball und Elfmeter (der Schütze wählt seinen Fuß) ohne Fuß-Abzug.
   const foot = kind === 'header' || kind === 'penalty' ? 1 : footM(m, 'shot');
