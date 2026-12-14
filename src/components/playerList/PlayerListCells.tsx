@@ -15,6 +15,7 @@
 // Maße = Mockup × 4/3 × --pl-scale (Spiel für 2560 CSS-px gebaut, 1920 = 0,75; Skala 28-playerlist.css): Zeile 74,67 px, Gesicht
 // 45,33 px (= 34 auf dem Bildschirm), Wappen 34,67 (= 26); feste Spaltenbreiten `.pl-w-*`.
 // =============================================================================
+import { useListArrowKeys } from '../../ui/listArrowKeys';
 import { useEffect, type ReactNode, type RefObject } from 'react';
 import ClubCrest from '../ClubCrest';
 import FaceThumb from '../FaceThumb';
@@ -98,22 +99,5 @@ export function usePlayerListKeys(ids: string[], selectedId: string | null | und
     if (onSelect && ids.length && !ids.includes(selectedId ?? '')) onSelect(ids[0]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onSelect, key, selectedId]);
-  useEffect(() => {
-    if (!onSelect) return;
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.altKey || e.ctrlKey || e.metaKey) return;
-      const a = document.activeElement;
-      if (a?.matches('input, textarea, select, [contenteditable="true"], [role="listbox"] *')) return;
-      if (document.querySelector('.modal-overlay, [aria-modal="true"], .mk-filter, .pcm-layer')) return;
-      const i = ids.indexOf(selectedId ?? '');
-      const j = Math.max(0, Math.min(ids.length - 1, (i < 0 ? 0 : i) + (e.key === 'ArrowDown' ? 1 : -1)));
-      if (!ids[j]) return;
-      e.preventDefault();
-      onSelect(ids[j]);
-      body.current?.querySelector(`tr[data-pid="${CSS.escape(ids[j])}"]`)?.scrollIntoView({ block: 'nearest' });
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onSelect, key, selectedId]);
+  useListArrowKeys(ids, selectedId, onSelect, (id) => body.current?.querySelector(`tr[data-pid="${CSS.escape(id)}"]`));
 }

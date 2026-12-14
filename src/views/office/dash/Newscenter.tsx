@@ -29,6 +29,7 @@ import { newsPhotoFor } from '../../../data/newsPhotos';
 import { messagePlayerPhoto } from '../../../game/playerPhotos';
 import { personOf } from '../../../game/person';
 import { t as tt } from '../../../i18n';
+import { useListArrowKeys } from '../../../ui/listArrowKeys';
 
 
 /** Rahmen des Newscenters je Jahrzehnt (Wunsch Pascal 12/2026, Variante A): bis 1979 die Akte,
@@ -95,6 +96,9 @@ export function Newscenter({ g, onGoto, onWatch, onChange, openPlayer }: {
   const open = (m: InboxMessage) => { setSelId(m.id); if (!m.read) { m.read = true; onChange(); } };
   const allRead = () => { msgs.forEach((m) => (m.read = true)); onChange(); };
   const markUnread = () => { if (sel && sel.read) { sel.read = false; onChange(); } };
+  // Wunsch Pascal 14.12.2026: Pfeil hoch/runter blättert durch die Liste (gewählt = gelesen, Liste scrollt mit).
+  useListArrowKeys(list.map((m) => m.id), sel?.id, (id) => { const m = list.find((x) => x.id === id); if (m) open(m); },
+    (id) => document.getElementById(`dz-msg-${id}`));
 
   // Wunsch Pascal: keine angeschnittene Zeile unten – Höhe der Liste = Kopf + ganze Zeilen,
   // beim Scrollen rasten die Zeilen ein (scroll-snap, CSS .dz-nlist-in).

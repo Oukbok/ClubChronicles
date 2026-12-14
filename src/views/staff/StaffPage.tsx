@@ -24,6 +24,7 @@ import { openContractScreen } from '../../screens/contract/contractOpen';
 import { MarketFilters, MarketTable, type MarketState } from './StaffMarket';
 import { StaffProfile } from './StaffProfile';
 import { StaffSlots } from './StaffSlots';
+import { useListArrowKeys } from '../../ui/listArrowKeys';
 import { availableIn, scopeRoles, type StaffScope } from './staffUi';
 
 const MARKET_ROWS = 60;
@@ -53,6 +54,9 @@ export function StaffPage({ g, scope, onChange }: { g: Game; scope: StaffScope; 
   const selected: StaffMember | null = sel ? (sel.own ? staff.find((m) => m.id === sel.id) ?? null : findPerson(g, sel.id)) : null;
   // Stelle, auf die sich Profil und Verhandlung beziehen: die gesuchte, sonst die der gewählten Zeile.
   const rowRole = sel && !sel.own ? rows.find((r) => r.m.id === sel.id)?.role : undefined;
+  // Pfeil hoch/runter blättert durch den Arbeitsmarkt, sobald dort eine Person gewählt ist (Wunsch Pascal 14.12.2026).
+  useListArrowKeys(shown.map((r) => r.m.id), sel && !sel.own ? sel.id : null, sel && !sel.own ? (id) => setSel({ id, own: false }) : undefined,
+    (id) => document.querySelector(`.sf-market tr[data-sid="${CSS.escape(id)}"]`));
   const ctxRole = selected ? (sel?.own ? selected.roleId : f.role !== 'all' ? f.role : rowRole ?? selected.roleId) : f.role;
 
   return (
