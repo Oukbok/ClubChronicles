@@ -2,7 +2,9 @@
 # Dreiecke verringern, Textur verkleinern, auf echte Maße bringen (längste
 # waagerechte Kante = `length` Meter, Boden auf z = 0, Mitte im Ursprung, lange
 # Seite entlang +Y), als kleines GLB speichern.
-#   blender -b -P scripts/stadium3d/prep_model.py -- <roh.glb> <ziel.glb> <länge m> [dreiecke=8000] [textur=1024] [farbton=0] [dach=0]
+#   blender -b -P scripts/stadium3d/prep_model.py -- <roh.glb> <ziel.glb> <länge m> [dreiecke=8000] [textur=1024] [farbton=0] [dach=0] [glatt=40]
+# glatt: Winkel in Grad, bis zu dem Kanten weich schattiert werden; 0 = alle Flächen kantig (für Häuser mit großen
+# ebenen Wänden: weiche Schattierung über wenige große Dreiecke sieht dort fleckig und „verrußt“ aus).
 # dach (0..1): legt eine graue Platte in dieser Höhe (Anteil der Gesamthöhe) ein – für erzeugte Flachdachhäuser, deren Dach offen oder zu tief ist.
 # farbton (0..1) dreht den Farbton der Farbtextur, damit ein Fahrzeug keiner echten Lackierung gleicht.
 import bpy, sys, math
@@ -14,6 +16,7 @@ tris = int(a[3]) if len(a) > 3 else 8000
 tex = int(a[4]) if len(a) > 4 else 1024
 hue = float(a[5]) if len(a) > 5 else 0.0
 roof = float(a[6]) if len(a) > 6 else 0.0
+smooth = float(a[7]) if len(a) > 7 else 40.0
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
@@ -82,8 +85,10 @@ ob.scale = (k, k, k); bpy.ops.object.transform_apply(scale=True)
 bb = box()
 ob.location = (-(max(v.x for v in bb) + min(v.x for v in bb)) / 2, -(max(v.y for v in bb) + min(v.y for v in bb)) / 2, -min(v.z for v in bb))
 bpy.ops.object.transform_apply(location=True)
-try: bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
-except Exception: bpy.ops.object.shade_smooth()
+if smooth <= 0: bpy.ops.object.shade_flat()
+else:
+    try: bpy.ops.object.shade_smooth_by_angle(angle=math.radians(smooth))
+    except Exception: bpy.ops.object.shade_smooth()
 
 for img in bpy.data.images:
     if img.size[0] > tex: img.scale(tex, int(img.size[1] * tex / img.size[0]))
