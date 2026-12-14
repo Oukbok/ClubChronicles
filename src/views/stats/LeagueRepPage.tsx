@@ -5,7 +5,9 @@
 // =============================================================================
 import { LinkedText } from '../../ui/LinkedText';
 import { ClubLink } from '../../components/club/ClubLink';
-import { Fragment, useMemo } from 'react';
+import { Fragment, useMemo, useState } from 'react';
+import Seg from '../../ui/Seg';
+import { STATUS_LABEL } from '../../data/tierStatus';
 import { CountryFlag, CountryName } from '../../components/competition/CountryFlag';
 import { leagueRepRows, investorRows, MONEY_LABEL, type LeagueRepRow } from '../../game/leagueRepTable';
 import type { Game } from '../../game/state';
@@ -21,11 +23,11 @@ function Delta({ v, title }: { v: number | null; title: string }) {
 
 function Row({ r, i }: { r: LeagueRepRow; i: number }) {
   return (
-    <div className={`lrp-row${r.home ? ' mine' : ''}`} data-key={r.key}>
+    <div className={`lrp-row${r.own ? ' mine' : ''}${r.tier > 1 ? ' lower' : ''}`} data-key={r.key}>
       <span className="lrp-pos">{i + 1}</span>
       <span className="lrp-league">
-        <CountryFlag country={r.key} height={14} />
-        <span className="lrp-names"><b>{r.league}</b><small><CountryName country={r.key}>{r.land}</CountryName>{r.home ? ' · Heimatland' : r.overseas ? ' · Übersee' : ''}</small></span>
+        <CountryFlag country={r.country} height={14} />
+        <span className="lrp-names"><b>{r.league}</b><small><CountryName country={r.country}>{r.land}</CountryName>{r.home ? ' · Heimatland' : r.overseas ? ' · Übersee' : ''}{r.tier > 1 ? ` · ${STATUS_LABEL[r.status]}` : ''}</small></span>
       </span>
       <span className="lrp-rep" title={`Ansehen ${r.rep.toFixed(1)} von 100`}>
         <span className="lrp-bar"><i style={{ width: `${Math.max(2, Math.min(100, r.rep))}%` }} /></span>
@@ -46,11 +48,14 @@ const sizeText = (m: number) => (m >= 1.8 ? 'sehr viel frisches Geld' : m >= 1.3
 
 export function LeagueRepPage({ g }: { g: Game }) {
   const today = g.calendar.currentDate;
-  const rows = useMemo(() => leagueRepRows(g), [g, g.season, today]); // eslint-disable-line react-hooks/exhaustive-deps
+  const all = useMemo(() => leagueRepRows(g), [g, g.season, today]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [scope, setScope] = useState<'all' | 'top'>('all');
+  const rows = scope === 'top' ? all.filter((r) => r.tier === 1) : all;
   const inv = useMemo(() => investorRows(g), [g, g.season]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <DashPage>
-      <DashBox title="Ansehen der Ligen" info="ligaansehen" span={2} rows={2} flush className="lrp-box" right={`${rows.length} Ligen`}>
+      <DashBox title="Ansehen der Ligen" info="ligaansehen" span={2} rows={2} flush className="lrp-box" right={<span className="lrp-right"><Seg<'all' | 'top'> size="s" value={scope} onChange={setScope} aria-label="Ebenen"
+        options={[{ v: 'all', label: 'Alle Ebenen' }, { v: 'top', label: 'Nur 1. Ligen' }]} /><span className="lrp-count">{rows.length} Ligen</span></span>}>
         {rows.length ? <div className="lrp-wrap">
           <div className="lrp-row lrp-head">
             <span className="lrp-pos">#</span>

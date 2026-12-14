@@ -61,7 +61,7 @@ function confOfKey(key: string, year: number): RepConf {
 
 export function countryRepBoard(g: Game): CountryRepRow[] {
   const year = seasonStartYear(g.season);
-  const rows = leagueRepRows(g);
+  const rows = leagueRepRows(g).filter((r) => r.tier === 1);
   const coef = g.world ? coefBoard(g) : null;
   const coefRank = new Map((coef?.rows ?? []).map((r) => [r.home ? '__home' : r.key, r.rank]));
   const strengths = allStrengths(g);

@@ -35,3 +35,6 @@
 /* 1366 × 768 */
 [data-ui] .lrp-row { grid-template-columns: 30px minmax(0, 1fr) 150px 70px 70px 118px; column-gap: 8px; padding: 0 10px; font-size: var(--fs-m); }
 [data-ui] .lrp-money small { display: none; }
+/* Ebenen-Umschalter im Box-Kopf (Wunsch Pascal 14.12.2026: auch 2.–4. Ligen), feste Breite der Zahl */
+.lrp-right { display: inline-flex; align-items: center; gap: 14px; }
+.lrp-count { display: inline-block; min-width: 74px; text-align: right; }
