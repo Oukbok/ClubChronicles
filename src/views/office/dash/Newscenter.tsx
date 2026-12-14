@@ -200,9 +200,11 @@ export function readerPhoto(g: Game, m: InboxMessage, game?: ReturnType<typeof o
   // Vorstand: Pressefoto und Vorstandszimmer wechseln sich ab.
   const pressFirst = ['match', 'cup', 'injury', 'transfer', 'contract'].includes(m.category)
     || (m.category === 'board' && hashStr(m.id) % 2 === 0);
+  // Trikots passend zum eigenen Verein (Wunsch Pascal 14.12.2026: kein lila Trikot bei Frankfurt Rot).
+  const colors = g.clubs[g.managedClubId]?.colors;
   const photo = pressFirst
-    ? pressPhotoFor(m, { won }) ?? newsPhotoFor(m)
-    : newsPhotoFor(m) ?? pressPhotoFor(m, { won }) ?? newsPhotoFor(m, { fallbackInbox: true });
+    ? pressPhotoFor(m, { won, colors }) ?? newsPhotoFor(m)
+    : newsPhotoFor(m) ?? pressPhotoFor(m, { won, colors }) ?? newsPhotoFor(m, { fallbackInbox: true });
   return { own, photo };
 }
 

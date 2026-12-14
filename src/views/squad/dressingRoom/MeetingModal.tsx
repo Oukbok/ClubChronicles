@@ -9,6 +9,7 @@ import { createPortal } from 'react-dom';
 import FaceThumb from '../../../components/FaceThumb';
 import Icon from '../../../components/Icon';
 import { pressPhoto } from '../../../data/pressPhotos';
+import { photoClubColors } from '../../../data/clubPhotos';
 import { meetingState } from '../../../game/dressingRoomGame';
 import type { Game } from '../../../game/state';
 import { holdMeeting, meetingOccasion, meetingTopics, type MeetingResult, type MeetingTopic } from '../../../game/teamMeeting';
@@ -28,7 +29,7 @@ export function MeetingModal({ g, onClose }: { g: Game; onClose: () => void }) {
   const [res, setRes] = useState<MeetingResult | null>(null);
   const st = meetingState(g);
   const club = g.clubs[g.managedClubId];
-  const photo = useMemo(() => pressPhoto(+today.slice(0, 4), ['trainer', 'training'], `mv-${today}`), [today]);
+  const photo = useMemo(() => pressPhoto(+today.slice(0, 4), ['trainer', 'training'], `mv-${today}`, photoClubColors()), [today]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } };
     window.addEventListener('keydown', onKey, true);

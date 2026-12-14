@@ -13,6 +13,7 @@ import { ACTIVITY_DEFS, type ActivityType, type PlannedActivity, activityId, add
 import { campPhoto } from '../data/campImages';
 import { leagueName } from '../data/leagueNames';
 import { pickPhoto, pressPhoto } from '../data/pressPhotos';
+import { photoClubColors } from '../data/clubPhotos';
 import { stadiumPhoto } from '../data/prematchImages';
 import { clubTier, economyScale, yearOf } from '../engine/economy';
 import { book, homeMatchForecast } from '../engine/finances';
@@ -92,9 +93,9 @@ export function planPhoto(g: Game, type: ActivityType): string | null {
   switch (type) {
     case 'friendly': return stadiumPhoto('small', y);
     case 'teambuilding': return campPhoto('schwarzwald');
-    case 'benefit': return pressPhoto(y, ['stadion'], 'plan-benefit');
-    case 'farewell': return pressPhoto(y, ['pokal'], 'plan-farewell');
-    case 'youthday': return pressPhoto(y, ['nachwuchs'], 'plan-youth');
+    case 'benefit': return pressPhoto(y, ['stadion'], 'plan-benefit', photoClubColors());
+    case 'farewell': return pressPhoto(y, ['pokal'], 'plan-farewell', photoClubColors());
+    case 'youthday': return pressPhoto(y, ['nachwuchs'], 'plan-youth', photoClubColors());
     case 'sponsorday': return pickPhoto('news', 'news', y, ['marketing'], 'plan-sponsor');
     case 'fanvisit': return pickPhoto('news', 'news', y, ['fan-relations'], 'plan-fans');
     case 'tour': return campPhoto(y < 1995 ? 'spanien' : 'asien');
