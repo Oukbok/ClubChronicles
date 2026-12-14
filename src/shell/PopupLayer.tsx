@@ -8,6 +8,7 @@ import type { Game } from '../game/state';
 import { SaveLoadModal, SettingsModal } from '../views/modals/SaveLoadModal';
 import { CalendarOverlay } from './CalendarOverlay';
 import { PlanResultModal } from '../views/office/calendar/PlanResultModal';
+import { KitLaunchModal } from '../views/club/kits/KitLaunchModal';
 import { SkillPointModal } from '../views/private/SkillPointModal';
 import { LazyWin } from './LazyFallback';
 import * as P from './lazyParts';
@@ -123,6 +124,7 @@ export function PopupLayer({ g, settings, onSettings, rerender, q, f, due, calLi
         <LazyWin><P.AwardsModal g={g} s={q.awardsDue} onClose={q.closeAwards} onArchive={() => { q.closeAwards(); setScreen('auszeichnungen'); }} /></LazyWin>
       )}
       {f.planOn && q.planDue && <PlanResultModal key={q.planDue.id} g={g} r={q.planDue} onClose={q.closePlan} />}
+      {f.kitOn && q.kitDue && <KitLaunchModal key={q.kitDue.season} g={g} rec={q.kitDue} onClose={q.closeKits} />}
       {f.skillsOn && q.skillNews && <SkillPointModal g={g} news={q.skillNews} onClose={q.closeSkills} />}
 
       {q.liveMatchId && <LazyWin><P.MatchModal g={g} matchId={q.liveMatchId} onClose={() => { q.setLiveMatchId(null); rerender(); }}

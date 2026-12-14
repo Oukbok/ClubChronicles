@@ -50,6 +50,8 @@ export interface HumanBundle extends Partial<PersonFields> {
    * gelesen wurde (nur dann Bonus im Spiel). Fehlt = noch keiner gezeigt.
    */
   oppReport?: { matchId: string; read: boolean };
+  /** Trikotvorstellungen zum Saisonstart (game/kitLaunch.ts). Fehlt = noch keine. */
+  kitLaunch?: import('./kitLaunch').KitLaunchState;
   /** Begleitete erste Saison: Co-Trainer-Hinweise (game/coachGuide.ts). Fehlt = keine Hinweise (alte Stände). */
   guide?: import('./coachGuide').CoachGuideState;
 }
