@@ -7,7 +7,7 @@
 // Maße und Querschnitte: layout.ts. Anzeige: viewer.ts.
 // =============================================================================
 import { promenade } from './paths';
-import { DoubleSide, Group, Mesh, MeshStandardMaterial } from 'three';
+import { DoubleSide, Group, Mesh, MeshStandardMaterial, type Object3D } from 'three';
 import { Acc, Actor, Edge, P, Prop, V } from './acc';
 import { hash } from './plants';
 import { VenueInput, buildVenues } from './venues';
@@ -20,6 +20,8 @@ import { fanUniforms } from './fanShader';
 import { buildLand } from './land';
 import { buildBlockDetails, buildPitchDetails } from './details';
 import { buildCornerFlags, buildGoalModels } from './goals';
+import { buildAdBoards } from './adboards';
+import { buildScreens } from './scoreboards';
 import { buildSurroundings } from './surroundings';
 import type { PlotRect, PlotView } from './neighbourhood';
 import { buildColumns, buildCrane, buildGround, buildScaffold } from './sites';
@@ -214,10 +216,12 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   buildPitchDetails(extra, dim, input.blocks, input.primary);
   group.add(extra.group(mats));
   // Tore mit Netz (goals.ts): runde Pfosten, Netzbügel, Maschennetz
-  group.add(buildGoalModels(), buildCornerFlags(input.primary ?? '#c8102e'));
+  const tri = (o: Object3D) => { o.traverse((x) => { const g = (x as Mesh).geometry; if (g) triangles += (g.index ? g.index.count : g.getAttribute('position').count) / 3; }); return o; };
+  group.add(tri(buildGoalModels()), tri(buildCornerFlags(input.primary ?? '#c8102e')));
   triangles += extra.tris;
   const eq = buildEquipment(dim, input.blocks, profiles, input.equipment ?? {});
-  group.add(eq.group(mats));
+  group.add(eq.group(mats), tri(buildScreens(eq.screens, input.primary ?? '#c8102e')));
+  if (input.equipment?.ads) group.add(tri(buildAdBoards(input.equipment.ads, dim.track, input.primary ?? '#c8102e')));
   triangles += eq.tris;
   const props: Prop[] = [...extra.props, ...eq.props];
   let crowd = 0;

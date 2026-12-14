@@ -21,8 +21,7 @@ Grundstücke (Etappe 8).
 - `venues.ts` – Umfeld: zehn Plätze (Kassen, Buden, Fanshop, Megastore, Parkplätze, Haltestelle, Hospitality,
   Vereinsheim, Fan-Zone, Museum) als kleine Bauten, die mit der Stufe wachsen (Stufe 0 = Bauplatz), und Bäume. Lage fest
   hinter der größtmöglichen Tribüne (`MAX_DEPTH`): beim Ausbau verschiebt sich nichts, auch die Kamera nicht (Wunsch Pascal).
-- `equipment.ts` – Ausstattung: Banden rund ums Feld je Art (Holz, Kunststoff, Prismenwender, LED leuchtend; Motive sind
-  Farbfelder ohne Schrift), Anzeigetafeln an ihren Orten (über der Rückwand bzw. auf dem Dach, ohne Tribüne frei auf dem
+- `equipment.ts` – Ausstattung: Banden siehe `adboards.ts`, Anzeigetafeln an ihren Orten (über der Rückwand bzw. auf dem Dach, ohne Tribüne frei auf dem
   Bauplatz), Videowürfel an Seilen unter dem Dach, Flutlicht nach Stufe des Geländemoduls `floodlight` (vier Masten in
   den Ecken; sind beide Geraden voll überdacht, stattdessen ein Lichtband an der Dachkante), Trainerbänke, Eckfahnen.
   Leuchtende Flächen über `Palette.glow` (Eigenleuchten des Materials).
@@ -179,6 +178,14 @@ Ausgelegt wird für den Desktop-PC mit Grafikkarte; die einfache Stufe ist nur d
   4 m breit, 2,8 m hoch, 1 m lang; `Prop.stretch` streckt ihn je Stadion von der Tribüne bis kurz vor die Seitenlinie, Rot der
   Textur = Vereinsfarbe. Die Innenseiten der Tripo-Textur waren verschmiert: `scripts/stadium3d/tunnel/tunfix.mjs` legt sie auf
   saubere Stellen der Außenhaut (Wand rot, Dach weiß), `tunprep.mjs` bringt Maße und Textur (1024 px). Ohne Modell: gezeichnetes Vordach.
+- **Werbebanden** (`adboards.ts`, ersetzt die Kästen aus `equipment.ts`): je Art eigenes Bauteil – Holz (bemalte Tafel mit
+  Maserung auf Holzpfosten), Druck (Tafel im Alurahmen), Prisma (Lamellen), LED (dunkles Gehäuse, leicht geneigt, leuchtendes
+  Bild mit Bildpunkt-Raster). Motive aus einem Canvas-Atlas (12 je Art): Farbflächen, Zeichen und Balken wie eine Wortmarke,
+  ab und zu in Vereinsfarbe – keine Schrift, keine Marken. Nicht anklickbar.
+- **Anzeigetafeln** (`scoreboards.ts`): `equipment.ts` baut Gehäuse und meldet die Bildflächen (`Acc.screens`, Ecken vom Feld
+  aus gesehen), hier entsteht der Inhalt: Handtafel (grün, Klapp-Zahlen, gemalte Uhr), Glühbirnen-Matrix (gelb, 5×7-Ziffern,
+  Minutenleiste), Video/LED (Übertragungsbild mit Spielstand-Leiste). Videowürfel: vier LED-Flächen, Unterseite geschlossen.
+  Stand derzeit fest 1:0. Prüfbild hoch hängender Teile: `window.peek(x, y, z, tx, ty, tz)` auf der Testseite.
 - **Video** vom Finaltag: `node tests/final-video.mjs [ordner] [walkout|award]` (Bild für Bild über `poseAt`, Kamerafahrt, ffmpeg);
   mit `GPU=1` auf einem PC mit Grafikkarte (Cloud ohne Grafikkarte ≈ 6 s je Bild).
 

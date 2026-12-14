@@ -352,3 +352,10 @@ w.finalFrame = (t: number, cam?: { az?: number; el?: number; zoom?: number; px?:
   viewer!.poseAt(1000 + t);
 };
 w.finalCam = () => { const v = viewer as unknown as Record<string, number>; return { az: v.az, el: v.el, zoom: v.zoom, px: v.px, pz: v.pz }; };
+// Freier Blick (Prüfbilder hoch hängender Teile wie des Videowürfels): Kamera an (x, y, z), Blick auf (tx, ty, tz), three-Koordinaten
+w.peek = (x: number, y: number, z: number, tx: number, ty: number, tz: number) => {
+  const v = viewer as unknown as { camera: import('three').PerspectiveCamera; renderer: import('three').WebGLRenderer; scene: import('three').Scene };
+  v.camera.near = 0.5; v.camera.updateProjectionMatrix();
+  v.camera.position.set(x, y, z); v.camera.lookAt(tx, ty, tz); v.camera.updateMatrixWorld();
+  v.renderer.render(v.scene, v.camera);
+};

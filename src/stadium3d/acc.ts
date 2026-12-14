@@ -18,6 +18,8 @@ export interface Prop { model: string; x: number; y: number; z?: number; rot?: n
   stretch?: number;
   /** Vereinsfarben [Haupt, Zweit] für Modelle ohne Farbtextur (props.ts `PAINT`): Vorsänger-Hemd, Trommelkessel. */
   paint?: [string, string] }
+/** Bildfläche einer Anzeigetafel (scoreboards.ts). */
+export interface Screen { kind: 'hand' | 'elektro' | 'video' | 'led'; pts: [V, V, V, V] }
 export interface Actor { kind: 'person' | 'truck' | 'digger' | 'tram' | 'train' | 'bus' | 'ball'; a: P; b: P; speed: number; phase: number; tint: Mat; scale?: number; pause?: number;
   /** Einbahn-Fahrt (Wunsch Pascal 13.12.2026: je Fahrbahn und Gleis nur eine Richtung): von a nach b, dann wieder bei a. `stop` = Halt bei diesem Anteil der Strecke (Dauer `pause` als Anteil des Umlaufs). */
   oneWay?: boolean; stop?: number;
@@ -38,6 +40,8 @@ export class Acc {
   actors: Actor[] = [];
   /** Fertige Modelle, die die Bauteile melden (props.ts). */
   props: Prop[] = [];
+  /** Bildflächen der Anzeigetafeln (scoreboards.ts): Ecken unten links, unten rechts, oben rechts, oben links – vom Feld aus gesehen. */
+  screens: Screen[] = [];
   /** Dreieck; ohne `uv` wird die Fläche eben abgewickelt (u waagerecht entlang der Fläche, v die Falllinie). */
   tri(m: Mat, a: V, b: V, c: V, uv?: [P, P, P]) {
     let p = this.parts.get(m), t = this.uvs.get(m);
