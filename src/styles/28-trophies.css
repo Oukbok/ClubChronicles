@@ -59,8 +59,8 @@
 .tro-tally {
   flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 2px 0; margin-top: 8px;
   border-top: 1px solid var(--border-soft); font-size: var(--fs-s); color: var(--text-2);
-  /* Platz für zwei Zeilen: sonst springt die Box beim Wechsel der Kategorie (Klicktest SHIFT=1). */
-  line-height: 1.4; min-height: calc(2.8em + 6px); align-content: flex-start;
+  /* Platz für drei Zeilen (Rest scrollt): sonst springt die Box beim Wechsel der Kategorie (Klicktest SHIFT=1). */
+  line-height: 1.4; height: calc(4.2em + 12px); overflow-y: auto; align-content: flex-start;
 }
 .tro-tally b { font-family: var(--font-display); font-weight: 500; color: var(--text); }
 
