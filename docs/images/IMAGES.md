@@ -138,6 +138,7 @@ Je mehr Personen eine Gruppe hat, desto seltener sehen zwei Spieler gleich aus (
 | `stadium/luftbild-{1975,1990,2005,2020}.webp` | Stadion-Luftbild schräg von oben, Umfeld mit Parkplatz, Bäumen | 1920×1080 | Stadionseite, Kartenverkauf, Namensrechte |
 | `stadium/tribuene-<art>.webp` | Stehplatz-Kurve, Sitzplatz-Gerade, Haupttribüne mit Logen, Gästeblock | 1200×800 | Kartenverkauf, Tribünen-Popover |
 | `grounds/<gebäude>.webp` | Fanshop, Imbissbude, Parkhaus, Trainingszentrum, Jugendinternat, Geschäftsstelle | 800×600, Alpha | Vereinsgelände-Bauliste |
+| `stadium3d/surfaces/grass-{color,normal}.jpg` | Rasen-Fototextur „Grass 005“ (ambientCG, CC0), vorhanden 14.12.2026 | 1024×1024 | 3D-Stadion, Spielfeld (`stadium3d/turf.ts`) |
 
 ## 4. Wettbewerbe, Auslosung, Ehrungen (B)
 | Datei | Motiv | Größe | Einsatz |

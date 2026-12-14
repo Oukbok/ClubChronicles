@@ -14,6 +14,8 @@ export interface Edge { a: P; b: P; m: Mat }
  */
 /** Fertiges Modell an einem Ort (props.ts): Spiel-Koordinaten, `rot` = Drehung um die Hochachse (0 = lange Seite entlang y). */
 export interface Prop { model: string; x: number; y: number; z?: number; rot?: number; scale?: number;
+  /** Streckung entlang der Modell-Länge (three z), z. B. Spielertunnel je Abstand Tribüne–Seitenlinie. */
+  stretch?: number;
   /** Vereinsfarben [Haupt, Zweit] für Modelle ohne Farbtextur (props.ts `PAINT`): Vorsänger-Hemd, Trommelkessel. */
   paint?: [string, string] }
 export interface Actor { kind: 'person' | 'truck' | 'digger' | 'tram' | 'train' | 'bus' | 'ball'; a: P; b: P; speed: number; phase: number; tint: Mat; scale?: number; pause?: number;

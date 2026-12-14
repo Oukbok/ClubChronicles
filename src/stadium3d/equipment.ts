@@ -107,7 +107,7 @@ export function buildEquipment(dim: Dim, blocks: StadiumBlock[], profiles: Recor
     if (available.has('dugout')) continue;
     acc.box('boardCase', f, -4, 4, 1.2, 1.5, 0, 1.9); acc.box('glassClear', f, -4, 4, -0.4, 1.5, 1.9, 2); acc.box('bench', f, -3.7, 3.7, 0.5, 1, 0.35, 0.5);
   }
-  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { acc.beam('goal', [sx * PITCH_X / 2, sy * PITCH_Y / 2, 0], [sx * PITCH_X / 2, sy * PITCH_Y / 2, 1.6], 0.07); acc.box('adClub', { x: sx * PITCH_X / 2, y: sy * PITCH_Y / 2, nx: 0, ny: 1 }, 0, 0.6, -0.02, 0.02, 1.15, 1.6); }
+  // Eckfahnen: goals.ts (buildCornerFlags)
 
   // Anzeigetafeln: hinter den Toren mittig über der Tribüne, in den Ecken über dem Eckblock
   const SPOT: Record<string, { ids: BlockId[]; t: number }> = {

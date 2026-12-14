@@ -167,6 +167,21 @@ Ausgelegt wird für den Desktop-PC mit Grafikkarte; die einfache Stufe ist nur d
 - Offen: Einstellung im Spiel (Einstellungen › Anzeige), WebGPU, feinere Dachtragwerke, beleuchtete Fenster am Abend.
 - Bilder aus der Nähe: `node tests/stadium3d-shots.mjs <ordner> near`.
 
+## Rasen, Tore, Eckfahnen, Spielertunnel (14.12.2026, Wunsch Pascal: realistischer Rasen, ordentliche Assets)
+- **Rasen** (`turf.ts`): Fototextur „Grass 005“ von ambientCG (CC0), auf 1024 px verkleinert in `images/stadium3d/surfaces/`
+  (`grass-color.jpg`, `grass-normal.jpg`). Das gezeichnete Feldbild (`pitchTexture`, Mähstreifen `GROUND.grassA/B`, Linien) bleibt;
+  das Foto liegt per Shader als Halmstruktur darüber (fein je 2 m, grob je 23 m gegen Wiederholung), Linien nur schwach, dazu die
+  Normalenkarte. Ohne Bilder wie vorher. Testseite: `setSurfaceBase('surfaces/')`, die Testserver liefern `/surfaces/`.
+- **Tore** (`goals.ts`, `buildGoalModels`): runde Pfosten/Latte (12 cm), Netzbügel, Netz als Rautenmasche mit Durchsicht (Canvas-
+  Bild, hinten durchhängend). **Eckfahnen** (`buildCornerFlags`): Stange 1,5 m, Fahne in Vereinsfarbe. Ersetzen die Balken aus
+  `build.ts`/`equipment.ts`/`details.ts`.
+- **Spielertunnel** `tunnel.glb` (Tripo, Bild-zu-3D aus einer im Tripo-Bildwerkzeug erzeugten Vorlage, Auftrag 428b2d3b…):
+  4 m breit, 2,8 m hoch, 1 m lang; `Prop.stretch` streckt ihn je Stadion von der Tribüne bis kurz vor die Seitenlinie, Rot der
+  Textur = Vereinsfarbe. Die Innenseiten der Tripo-Textur waren verschmiert: `scripts/stadium3d/tunnel/tunfix.mjs` legt sie auf
+  saubere Stellen der Außenhaut (Wand rot, Dach weiß), `tunprep.mjs` bringt Maße und Textur (1024 px). Ohne Modell: gezeichnetes Vordach.
+- **Video** vom Finaltag: `node tests/final-video.mjs [ordner] [walkout|award]` (Bild für Bild über `poseAt`, Kamerafahrt, ffmpeg);
+  mit `GPU=1` auf einem PC mit Grafikkarte (Cloud ohne Grafikkarte ≈ 6 s je Bild).
+
 ## Neubau aus einem Guss (13.12.2026, Wunsch Pascal)
 `rebuildBlocks` nimmt `fitUniform` (engine/stadiumRules.ts) statt `fitStructure`: alle vier Tribünen dieselben Ränge, alle Ecken
 gleich (bevorzugt geschlossen); nur wenn es über 1,5 % genauer ist, weichen die Geraden im obersten Rang um eine Größe ab.
