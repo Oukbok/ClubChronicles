@@ -166,6 +166,14 @@ if (!only || only === 'epoche') {
     await page.screenshot({ path: `${outDir}/epoche_${tag}.png` });
   }
 }
+// Außenhülle (hull.ts): drei Arten, Tag und Abend, von außen und von innen
+if (only === 'huelle') {
+  for (const kind of ['lattice', 'light', 'green']) for (const [tag, night, az, el, zoom] of [['tag', false, 0.6, 0.42, 2.6], ['nah', false, 1.57, 0.12, 1.5], ['abend', true, 0.6, 0.42, 2.6], ['oben', false, 0.9, 0.9, 2.4]]) {
+    await page.evaluate(([k, n, a, e, z]) => window.showHull(k, n, a, e, z), [kind, night, az, el, zoom]).catch((e) => errors.push(`Hülle ${kind}: ${e.message}`));
+    await page.screenshot({ path: `${outDir}/huelle_${kind}_${tag}.png` });
+  }
+  await page.evaluate(() => window.dayAgain());
+}
 // Animationen: Training auf Stufe 5 und eine Rodung zu zwei Zeitpunkten – die Bilder müssen sich unterscheiden
 if (!only || only === 'anim') {
   const { readFile } = await import('node:fs/promises');

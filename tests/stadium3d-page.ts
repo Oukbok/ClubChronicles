@@ -72,6 +72,20 @@ w.showStyle = (key: string, az = 0.6, el = 0.5, zoom = 2.3) => {
   viewer.still();
   return Number(cv.dataset.frames);
 };
+// Außenhülle (hull.ts): großes Stadion mit Hülle, auf Wunsch am Abend mit Zuschauern
+w.showHull = (kind: 'lattice' | 'light' | 'green', night = false, az = 0.6, el = 0.42, zoom = 2.6, primary = '#c8102e') => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 2030, quality: 'high', animate: false });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom;
+  viewer.resize();
+  viewer.setNight(night);
+  const base = SAMPLES.arena;
+  viewer.set({ blocks: base.blocks, primary, hull: kind, venues: venuesOf(4), equipment: { ads: 'led' },
+    crowd: night ? { rate: 0.9, home: primary, alt: '#f1f1ec', fanBlocks: ['north_w', 'north_e'], awayBlocks: ['curve_se'], away: '#2f6fb5' } : undefined });
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
 // Neubau aus einem Guss (engine/stadiumStandard.ts rebuildBlocks): rundum dieselben Ränge
 w.showRebuild = (capacity: number, standing: 0 | 1 | 2, key = 'E4', az = 0.6, el = 0.6, zoom = 2.3) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
