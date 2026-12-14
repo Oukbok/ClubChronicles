@@ -102,10 +102,11 @@ for img in bpy.data.images:
         img.pixels[:] = px.reshape(-1).tolist()
 
 if roof:
-    bb = box()
-    x0, x1 = min(v.x for v in bb), max(v.x for v in bb); y0, y1 = min(v.y for v in bb), max(v.y for v in bb); zt = max(v.z for v in bb)
+    zt = max(v.z for v in box())
+    bb = [v for v in box() if v.z > zt * 0.85]  # nur der Umriss des obersten Geschosses, nicht Vordach oder Anbau
+    x0, x1 = min(v.x for v in bb), max(v.x for v in bb); y0, y1 = min(v.y for v in bb), max(v.y for v in bb)
     bpy.ops.mesh.primitive_cube_add(size=1, location=((x0 + x1) / 2, (y0 + y1) / 2, zt * roof))
-    slab = bpy.context.view_layer.objects.active; slab.scale = ((x1 - x0) * 0.9, (y1 - y0) * 0.9, 0.12); bpy.ops.object.transform_apply(scale=True)
+    slab = bpy.context.view_layer.objects.active; slab.scale = ((x1 - x0) - 0.5, (y1 - y0) - 0.5, 0.12); bpy.ops.object.transform_apply(scale=True)
     sm = bpy.data.materials.new('roof'); sm.use_nodes = True
     sb = next(x for x in sm.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'); sb.inputs['Base Color'].default_value = (0.2, 0.21, 0.23, 1); sb.inputs['Roughness'].default_value = 0.9
     slab.data.materials.append(sm)
