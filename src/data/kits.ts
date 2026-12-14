@@ -168,14 +168,18 @@ const CLASSIC: [KitStyle, number][] = [
 /** Zeitgeist-Muster je Epoche (nur Muster, deren `from` erreicht ist). */
 function eraStylesFor(year: number): [KitStyle, number][] {
   const w: Partial<Record<KitStyle, number>> = year < 1980
-    ? { einfarbig: 4, brustring: 2, mittelstreifen: 1, ringel: 1 }
+    ? { einfarbig: 4, brustring: 2, mittelstreifen: 1, ringel: 1, brustband: 2, doppelstreifen: 1, schulterjoch: 1, quergeteilt: 1 }
     : year < 1990
-      ? { nadelstreifen: 3, schulterkeile: 3, diagonalstreifen: 2, chevron: 2, karo: 1, geviertelt: 1, brustring: 1 }
+      ? { nadelstreifen: 3, schulterkeile: 3, diagonalstreifen: 2, chevron: 2, karo: 1, geviertelt: 1, brustring: 1,
+        seitenbahnen: 2, feinringel: 2, schulterbahn: 2, seitenstreifen: 1, gitter: 1, vichy: 1, fischgrat: 1, diagonalgeteilt: 1 }
       : year < 2000
-        ? { abstrakt: 3, kanten: 2, wellen: 2, schulterkeile: 2, rauten: 1, verlaufsstreifen: 1, tannen: 1, geviertelt: 1, chevron: 1 }
+        ? { abstrakt: 3, kanten: 2, wellen: 2, schulterkeile: 2, rauten: 1, verlaufsstreifen: 1, tannen: 1, geviertelt: 1, chevron: 1,
+          zickzack: 2, splitter: 2, pfeil: 1, strahlen: 1, grossewelle: 2, punkte: 1, bogen: 1, querbahnen: 1, linienraster: 1 }
         : year < 2010
-          ? { einfarbig: 3, farbverlauf: 2, verlaufsstreifen: 2, kanten: 1, chevron: 1, nadelstreifen: 2, tannen: 1 }
-          : { einfarbig: 3, farbverlauf: 2, wellen: 1, tannen: 2, nadelstreifen: 2, verlaufsstreifen: 1, kanten: 1, rauten: 1 };
+          ? { einfarbig: 3, farbverlauf: 2, verlaufsstreifen: 2, kanten: 1, chevron: 1, nadelstreifen: 2, tannen: 1,
+            seitenbahnen: 2, saum: 1, auslaufstreifen: 1, doppelstreifen: 1, bogen: 1, brustband: 1, waben: 1 }
+          : { einfarbig: 3, farbverlauf: 2, wellen: 1, tannen: 2, nadelstreifen: 2, verlaufsstreifen: 1, kanten: 1, rauten: 1,
+            waben: 2, pixel: 1, punkte: 2, marmor: 1, kreise: 1, linienraster: 1, fischgrat: 1, schulterjoch: 1, auslaufstreifen: 1, tarnung: 0.5 };
   return KIT_STYLES.filter((s) => (w[s.key] ?? 0) > 0 && s.from <= year).map((s) => [s.key, w[s.key]!] as [KitStyle, number]);
 }
 
@@ -201,16 +205,44 @@ function paramsFor(style: KitStyle, r: (s: string) => number): Partial<Kit> {
     case 'rauten': return { count: 4, width: 0.2 };
     case 'farbverlauf': return { width: j('w', 0.4, 0.7) };
     case 'kreuz': return { width: 0.45, sleevePlain: true };
+    case 'doppelstreifen': return { width: j('w', 0.3, 0.5), offset: j('o', 0.2, 0.5) };
+    case 'seitenbahnen': return { width: j('w', 0.4, 0.7) };
+    case 'brustband': return { width: j('w', 0.3, 0.5), offset: j('o', 0.1, 0.25) };
+    case 'schulterjoch': return { width: j('w', 0.35, 0.6) };
+    case 'diagonalgeteilt': return { angle: Math.round(j('a', 25, 45)), offset: r('o') };
+    case 'bogen': return { width: j('w', 0.3, 0.5), offset: j('o', 0.2, 0.5), sleevePlain: true };
+    case 'punkte': return { count: Math.round(j('n', 14, 20)), width: j('w', 0.3, 0.6), offset: 0.2 };
+    case 'pixel': return { count: Math.round(j('n', 14, 20)), width: j('w', 0.3, 0.6), offset: 0.3 };
+    case 'zickzack': return { count: Math.round(j('n', 4, 6)), width: j('w', 0.3, 0.45) };
+    case 'tarnung': return { count: Math.round(j('n', 2, 5)), offset: r('o') };
+    case 'marmor': return { count: Math.round(j('n', 2, 4)), width: j('w', 0.2, 0.5), offset: r('o') };
+    case 'splitter': return { count: Math.round(j('n', 4, 6)), width: j('w', 0.4, 0.7), offset: r('o') };
+    case 'gitter': return { count: Math.round(j('n', 6, 10)), width: j('w', 0.2, 0.4) };
+    case 'waben': return { count: Math.round(j('n', 8, 12)), width: j('w', 0.2, 0.4) };
+    case 'querbahnen': return { offset: j('o', 0.2, 0.5), sleevePlain: true };
+    case 'saum': return { width: j('w', 0.2, 0.5), offset: j('o', 0.3, 0.6) };
+    case 'fischgrat': return { count: Math.round(j('n', 8, 12)), width: 0.5 };
+    case 'feinringel': return { count: Math.round(j('n', 6, 10)), width: j('w', 0.2, 0.4) };
+    case 'pfeil': return { width: j('w', 0.3, 0.5), angle: Math.round(j('a', 25, 40)), offset: j('o', 0.2, 0.4), sleevePlain: true };
+    case 'strahlen': return { count: Math.round(j('n', 3, 5)), width: j('w', 0.35, 0.5) };
+    case 'grossewelle': return { count: Math.round(j('n', 2, 5)), offset: j('o', 0.0, 0.4) };
+    case 'auslaufstreifen': return { count: Math.round(j('n', 4, 7)), width: j('w', 0.4, 0.55) };
+    case 'kreise': return { count: Math.round(j('n', 6, 10)), width: j('w', 0.3, 0.5), offset: r('o') };
+    case 'quergeteilt': return { offset: j('o', 0.1, 0.4) };
+    case 'schulterbahn': return { width: j('w', 0.3, 0.6) };
+    case 'seitenstreifen': return { width: j('w', 0.3, 0.5), offset: j('o', 0.2, 0.6) };
+    case 'vichy': return { count: Math.round(j('n', 6, 9)) };
+    case 'linienraster': return { count: Math.round(j('n', 6, 10)), width: j('w', 0.2, 0.4) };
     default: return {};
   }
 }
 
 /** Ton-in-Ton-Muster brauchen eine nahe Zweitfarbe statt eines Kontrasts. */
-const TONAL: KitStyle[] = ['tannen', 'verlaufsstreifen', 'farbverlauf'];
+const TONAL: KitStyle[] = ['tannen', 'verlaufsstreifen', 'farbverlauf', 'waben', 'fischgrat', 'marmor'];
 
 function buildKit(base: string, second: string, style: KitStyle, cut: KitCut, r: (s: string) => number): Kit {
   let sec = second;
-  if (style === 'tannen') sec = mixHex(base, luma(base) > 0.5 ? '#000000' : '#ffffff', 0.08);
+  if (style === 'tannen' || style === 'waben' || style === 'fischgrat' || style === 'marmor') sec = mixHex(base, luma(base) > 0.5 ? '#000000' : '#ffffff', 0.1);
   else if (style === 'verlaufsstreifen') sec = mixHex(base, '#000000', 0.12);
   const trim = differ(base, second) ? second : contrastOf(base);
   const accent = TONAL.includes(style) ? mixHex(base, '#000000', 0.35) : mixHex(second, base, 0.4);

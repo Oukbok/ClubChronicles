@@ -5077,7 +5077,7 @@ Jeder Verein trägt ein Heim- und ein Auswärtstrikot mit Licht, Falten und Stof
 Öffne unter **Verein › Verein** im **Vereinsausweis** **Trikots & Wappen gestalten**. Oben wählst du den Verein, rechts die Reiter **Wappen**, **Heimtrikot** und **Auswärtstrikot**:
 - **Vorlagen:** 20 fertige Trikots als Ausgangspunkt (ohne deren Wappen).
 - **Schnitt:** Rundhals, V-Ausschnitt oder Polokragen.
-- **Muster:** 21 Muster von Einfarbig, Streifen und Ringel über Schärpe, Brustring und Chevron bis Rauten, Farbverlauf und Abstrakt.
+- **Muster:** 50 Muster von Einfarbig, Streifen und Ringel über Schärpe, Brustring, Seitenbahnen und Trikolore bis Waben, Marmor, Tarnmuster und Pixel. Jedes Muster taucht bei den erzeugten Trikots erst in seiner Zeit auf (Pixel und Tarnmuster erst ab 2010).
 - **Farben:** Grundfarbe, Musterfarbe, Akzent (Paspel, Verlauf, Linien), Kragen, Bündchen und Ärmel.
 - **Schalter:** Ärmel in eigener Farbe, Muster nur auf dem Rumpf, Muster spiegeln, Ärmel getauscht (bei Zweigeteilt/Geviertelt).
 - **Regler:** Anzahl, Breite, Winkel, Versatz/Höhe und Welle – angezeigt werden nur die Regler, die beim gewählten Muster etwas bewirken.
