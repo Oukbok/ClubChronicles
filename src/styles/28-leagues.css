@@ -242,7 +242,7 @@
 .cmp-crowned .md-date { height: var(--cmp-rowh, 44px); box-sizing: border-box; display: flex; align-items: flex-end; padding: 0 0 6px; }
 .cmp-crowned .md-row { height: var(--cmp-rowh, 44px); min-height: 0; box-sizing: border-box; }
 .cmp-crowned .cmp-board .dbox-body { gap: 0; padding-top: 0; }
-.cmp-crowned .cmp-board .cmp-board-tabs { height: var(--cmp-rowh, 44px); box-sizing: border-box; display: flex; align-items: center; }
+.cmp-crowned .cmp-board .cmp-board-tabs { height: calc(var(--cmp-rowh, 44px) - 10px); margin: 5px 0; box-sizing: border-box; display: flex; align-items: stretch; }
 .cmp-crowned .cmp-board .cmp-board-title { height: var(--cmp-rowh, 44px); box-sizing: border-box; display: flex; align-items: flex-end; padding-bottom: 6px; }
 .cmp-crowned .cmp-board .cmp-board-body { flex: none; height: calc(var(--cmp-board-n, 10) * var(--cmp-rowh, 44px)); }
 .cmp-page.cmp-tabbed.cmp-mdpage.cmp-crowned > .cmp-board { --stat-rows: var(--cmp-board-n, 10); }

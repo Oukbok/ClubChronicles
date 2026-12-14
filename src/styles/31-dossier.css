@@ -464,6 +464,7 @@ body { background: var(--paper-page); }
   --btn-on-shadow: 0 0 0 transparent;
   --opt-text: var(--text-2); --opt-text-on: var(--text);
   --opt-ring: rgba(255, 255, 255, 0.5); --opt-on: #eef1f5; --opt-fill: transparent; --opt-tick: #10141a;
+  --opt-line: rgba(255, 255, 255, 0.5); --opt-sel-bg: #eef1f5; --opt-sel-ink: #10141a; --opt-hover: rgba(255, 255, 255, 0.08);
   --seg-bg: rgba(0, 0, 0, 0.3);
   --sel-bg: rgba(255, 255, 255, 0.16); --sel-border: rgba(255, 255, 255, 0.62); --sel-text: #ffffff;
   --focus-ring: rgba(255, 255, 255, 0.85);
@@ -506,4 +507,5 @@ body { background: var(--paper-page); }
 .dxh, .sf-headr {
   --opt-text: var(--navy-ink-2); --opt-text-on: var(--navy-ink);
   --opt-ring: rgba(255, 255, 255, 0.55); --opt-on: #ffffff; --opt-fill: transparent; --opt-tick: var(--navy);
+  --opt-line: rgba(255, 255, 255, 0.55); --opt-sel-bg: #ffffff; --opt-sel-ink: var(--navy); --opt-hover: rgba(255, 255, 255, 0.1);
 }

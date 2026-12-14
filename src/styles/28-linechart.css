@@ -39,5 +39,5 @@
 .rseg { display: inline-flex; flex: none; align-items: center; }
 .rseg .seg3-s > button { padding: 0 7px; font-size: var(--fs-s); }
 /* Im dunklen Box-Kopf: Höhe innerhalb des 44-px-Kopfs (Kreise hell, 31-dossier.css .dxh) */
-.dbox > .dxh .rseg .seg3 { min-height: 0; height: 32px; flex-wrap: nowrap; column-gap: 10px; }
-.dbox > .dxh .rseg .seg3 > button { height: 26px; min-height: 0; max-height: 26px; }
+.dbox > .dxh .rseg .seg3 { min-height: 0; height: 28px; flex-wrap: nowrap; }
+.dbox > .dxh .rseg .seg3 > button { height: auto; min-height: 0; }

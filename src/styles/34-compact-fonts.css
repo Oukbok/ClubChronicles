@@ -1526,7 +1526,8 @@
 /* 28-meeting.css */
 [data-fs] .mv-occ b { font-size: 19px; }
 [data-fs] .mv-occ p { font-size: 17.6px; }
-[data-fs] .mv-topic .rad { font-size: 17.6px; }
+[data-fs] .mv-topic .rad,
+[data-fs] .mv-topic .rad.on { font-size: 17.6px; }
 [data-fs] .mv-topic i { font-size: 17.6px; }
 [data-fs] .mv-occ-mini { font-size: 17.6px; }
 

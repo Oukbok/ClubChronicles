@@ -28,7 +28,7 @@
 .sv-seg button { padding: 5px 12px; border: 0; border-right: 1px solid var(--border); background: transparent; color: var(--text-2); font-family: var(--font-ui); font-size: var(--fs-s); font-weight: 600; cursor: pointer; }
 .sv-seg button:last-child { border-right: 0; }
 .sv-seg button:hover { background: var(--panel-hover); color: var(--text); }
-.sv-modes button { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; }
+.sv-bar .sv-modes { flex: none; }
 
 /* Popover am Objekt */
 .sv-pop { position: absolute; z-index: 5; overflow: auto; padding: 14px 16px; border-radius: var(--r-l); background: var(--sv-glass); border: 1px solid var(--border);

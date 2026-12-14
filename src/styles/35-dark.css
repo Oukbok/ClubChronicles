@@ -74,6 +74,7 @@
   --btn-text: #e3e7ec; --btn-text-hover: #ffffff;
   --btn-on-bg: #355286; --btn-on-border: #9fb5dc; --btn-on-text: #ffffff; --btn-on-shadow: none;
   --opt-ring: rgba(190, 205, 230, 0.55); --opt-on: #9fb5dc; --opt-fill: #2f3236; --opt-tick: #10141a;
+  --opt-line: #5c626b; --opt-sel-bg: #355286; --opt-sel-ink: #ffffff; --opt-hover: rgba(255, 255, 255, 0.06);
   --btn-off-text: var(--text-3);
   --seg-bg: rgba(255, 255, 255, 0.05);
   --sel-bg: rgba(var(--accent-rgb), 0.22); --sel-text: #ffffff;
@@ -137,6 +138,7 @@
   --btn-on-bg: #ffffff; --btn-on-border: #1b2a44; --btn-on-text: #1b2a44; --btn-on-shadow: inset 0 0 0 1px #1b2a44;
   --btn-off-text: #5d6570;
   --opt-ring: rgba(27, 42, 68, 0.45); --opt-on: #1b2a44; --opt-fill: #ffffff; --opt-tick: #ffffff;
+  --opt-line: rgba(27, 42, 68, 0.45); --opt-sel-bg: #1b2a44; --opt-sel-ink: #ffffff; --opt-hover: rgba(27, 42, 68, 0.08);
   --opt-text: #374151; --opt-text-on: #151b26;
   --seg-bg: rgba(20, 28, 40, 0.06);
   --today-bg: #1b2a44; --cal-tile: #1b2a44; --cal-tile-past: #6b7380; --cal-crest-bg: #ffffff;
