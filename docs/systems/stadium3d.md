@@ -401,5 +401,7 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
   Pascal wählte 01, 03, 04, 06, 08: Linie A Ziegelbögen mit Glasband, C hohe Masten, D runde weiße Hülle (alle drei wie bisher),
   neu B „Wellendach über Lamellen“ (`wave` + `lamella`) und E „Stahlbögen über Glasfassade“ (`arch` + `glass`).
 - Anzeige im 3D-Modell (`equipment.ts`): `ledcube` = LED-Videowände und Würfel zusammen, `modcube` = moderner breiter Würfel
-  mit Laufband darunter. Noch nicht im Spiel wählbar (Katalog `engine/stadiumExtras.ts` folgt nach Pascals Freigabe);
+  mit Laufband darunter. Seit 15.12.2026 im Spiel wählbar (Freigabe Pascal): `BOARD_KINDS` „Videowände plus Würfel“ ab 2010 und „Großer Videowürfel“ ab 2018,
+  beide wie der Würfel (`isCube`: Ort „center“, volles Dach über beiden Geraden); bei `ledcube` stehen die Wände hinter beiden Toren;
   Bilder mit dem Filter `anzeige`.
+- Epoche ab 2022: zehn Vorschläge `PROPOSALS_22` (Kurzform „W0“ … „W9“, Bilder mit dem Filter `zwanziger`); Pascals Wahl steht noch aus.

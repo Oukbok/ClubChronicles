@@ -68,6 +68,13 @@ if (only === 'siebziger' || only?.startsWith('x7')) for (let i = 0; i < 10; i++)
     await page.screenshot({ path: `${outDir}/siebziger_${i}${tag}_${v}.png` });
   }
 }
+// Zehn Vorschläge für die Epoche ab 2022: einheitlich (a) und gewachsen (b)
+if (only === 'zwanziger' || only?.startsWith('w2')) for (let i = 0; i < 10; i++) for (const [tag, grown] of [['a', false], ['b', true]]) {
+  if (only !== 'zwanziger' && only !== 'w2' + i) continue;
+  await page.evaluate(([n, g]) => window.showProposal('W', n, g, 3.95, 0.42, 1.75), [i, grown]).catch((e) => errors.push(`Zwanziger ${i}${tag}: ${e.message}`));
+  await page.waitForTimeout(600); await page.evaluate(() => window.stillAgain?.());
+  await page.screenshot({ path: `${outDir}/zwanziger_${i}${tag}_bild.png` });
+}
 // Zehn Vorschläge für die Epoche ab 2003: einheitlich (a) und gewachsen (b)
 if (only === 'nuller' || only?.startsWith('z0')) for (let i = 0; i < 10; i++) for (const [tag, grown] of [['a', false], ['b', true]]) {
   if (only !== 'nuller' && only !== 'z0' + i) continue;
