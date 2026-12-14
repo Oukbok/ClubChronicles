@@ -118,3 +118,38 @@
 }
 .kb-year:hover { border-color: var(--border); }
 .kb-year.on { border-color: var(--navy); color: var(--text); font-weight: 600; }
+
+/* --- Trikotvorstellung zum Saisonstart (views/club/kits/KitLaunchModal.tsx, Präfix .kl-) --- */
+.modal.modal-xl.kl-modal { max-width: 1320px; height: 86%; max-height: 92%; }
+.kl-head h2 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--navy-fg); }
+.kl-body { display: grid; gap: 24px; padding: 18px 28px 16px; overflow: hidden; }
+.kl-n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-left: 14%; padding-right: 14%; }
+.kl-n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.kl-card { display: flex; flex-direction: column; align-items: stretch; gap: 12px; min-width: 0; min-height: 0; }
+.kl-card h3 { margin: 0; text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
+.kl-stage {
+  position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--kt-stage); border-radius: 6px; overflow: hidden;
+}
+.kl-set { display: flex; flex-direction: column; align-items: center; gap: 2px; transform: scale(0.92); opacity: 0; transition: transform 700ms ease 250ms, opacity 500ms ease 250ms; }
+.kl-card.on .kl-set { transform: scale(1); opacity: 1; }
+.kl-lower { display: flex; align-items: flex-start; gap: 22px; }
+.kl-cover {
+  position: absolute; inset: 0; border: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  background: var(--navy); color: var(--hl-ink);
+  transition: transform 800ms cubic-bezier(0.7, 0, 0.3, 1);
+}
+.kl-cover span { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: 2px; text-transform: uppercase; padding: 10px 22px; border: 1px solid var(--hl-ink); border-radius: 4px; }
+.kl-cover:hover span { background: var(--hl); border-color: var(--hl); }
+.kl-card.on .kl-cover { transform: translateY(-101%); pointer-events: none; }
+.kl-fans { height: 132px; display: flex; flex-direction: column; gap: 6px; }
+.kl-fans-top { min-height: 28px; display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--text-2); }
+.kl-fans-top b { font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--text); min-width: 60px; text-align: right; }
+.kl-bar { height: 10px; border-radius: 5px; background: var(--border-soft); overflow: hidden; }
+.kl-bar i { display: block; height: 100%; background: var(--hl); border-radius: 5px; transition: width 900ms ease 700ms; }
+.kl-verdict { font-weight: 700; font-size: 15px; color: var(--text); min-height: 20px; }
+.kl-text { margin: 0; font-size: 14px; line-height: 1.4; color: var(--text-2); min-height: 40px; }
+.kl-foot { align-items: center; }
+.kl-sum { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.kl-sum b { font-size: 16px; font-weight: 700; color: var(--text); }
+.kl-sum i { font-style: normal; font-size: 14px; color: var(--text-3); }

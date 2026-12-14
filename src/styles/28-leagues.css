@@ -247,10 +247,14 @@
 .cmp-crowned .cmp-board .cmp-board-body { flex: none; height: calc(var(--cmp-board-n, 10) * var(--cmp-rowh, 44px)); }
 .cmp-page.cmp-tabbed.cmp-mdpage.cmp-crowned > .cmp-board { --stat-rows: var(--cmp-board-n, 10); }
 
-/* Pokal-Bühne (competition/CupStage.tsx, Wahl Pascal 12.12.2026 Mockup Turnierbäume 02) */
-.cmp-trophy { background-size: auto 90%; background-repeat: no-repeat; background-position: right -6% center; }
-.cmp-trophy .pk-title { font-size: 44px; max-width: 58%; }
-.cmp-trophy .pk-cap, .cmp-trophy .pk-sub { max-width: 62%; }
+/* Pokal-Bühne (competition/CupStage.tsx, Wahl Pascal 12.12.2026 Mockup Turnierbäume 02).
+   Wunsch Pascal 14.12.2026: Pokal immer ganz sichtbar, nie beschnitten und nie unter dem Text.
+   Das Bild steht in der rechten Hälfte (contain über content-box), der Text bleibt links davon.
+   .pk-stage.cmp-trophy: muss stärker sein als .pk-stage { background-size: cover } aus 28-photo.css. */
+.pk-stage.cmp-trophy { box-sizing: border-box; padding: 4% 3% 4% 50%; background-origin: content-box; background-clip: border-box;
+  background-size: contain; background-repeat: no-repeat; background-position: center; }
+.cmp-trophy .pk-stage-in { padding-right: 50%; }
+.cmp-trophy .pk-title { font-size: 44px; overflow-wrap: anywhere; }
 .cmp-trophy .pk-sub { display: flex; flex-direction: column; gap: 2px; }
 .dpage.cmp-page.cmp-cuppage { grid-template-columns: minmax(0, 30fr) minmax(0, 62.5fr); column-gap: 2.5%; grid-template-rows: repeat(2, minmax(0, 1fr)); row-gap: 64px; }
 .cmp-page.cmp-tabbed.cmp-cuppage:not(.cmp-mdpage) > .cmp-trophybox { grid-column: 1 !important; grid-row: 1 !important; }

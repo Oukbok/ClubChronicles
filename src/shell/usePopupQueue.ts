@@ -3,7 +3,7 @@
 // die feste Reihenfolge. Immer nur EIN Pausen-Fenster zur Zeit:
 //   Spielbericht/Textmodus/Bewertung/Briefing/Budget → Auslosung → Trainingslager
 //   → Hallenturnier → Transferbilanz → Erstes Training → Kristallstern
-//   → Die Besten der Saison → Kalender-Ergebnis (Teambuilding, Fanclubs) → Neuer Fähigkeitspunkt
+//   → Die Besten der Saison → Kalender-Ergebnis (Teambuilding, Fanclubs) → Trikotvorstellung → Neuer Fähigkeitspunkt
 //   → Vorschau „Nächstes Spiel“.
 // Solange eines offen ist, steht die Zeit. Gezeichnet in shell/PopupLayer.tsx.
 // =============================================================================
@@ -15,6 +15,7 @@ import type { DayUi } from '../game/day';
 import type { OwnMatchInfo } from '../game/ownMatch';
 import { clearPendingAwards, pendingAwards } from '../game/seasonAwardsGame';
 import { closePlanResult, pendingPlanResult } from '../game/calendarPlanFinish';
+import { closeKitLaunch, pendingKitLaunch } from '../game/kitLaunch';
 import { clearPendingGoldenBall, pendingGoldenBall } from '../game/goldenBallGame';
 import { pendingIndoorShow, playIndoorShowHeadless } from '../game/indoorGame';
 import { briefingLog, briefingOfRecord, clearPendingBriefing } from '../game/seasonBriefing';
@@ -94,6 +95,10 @@ export function usePopupQueue(g: Game, settings: AppSettings, rerender: () => vo
   const planDue = pendingPlanResult(g);
   useEffect(() => { if (planDue) setRunning(false); }, [planDue]);
   const closePlan = useCallback(() => { closePlanResult(g); rerender(); }, [g, rerender]);
+  // Trikotvorstellung zum Saisonstart (game/kitLaunch.ts); unter Playwright nur mit window.__FM_KITLAUNCH__.
+  const kitDue = !isNationalOnly(g) && (!navigator.webdriver || !!(window as { __FM_KITLAUNCH__?: boolean }).__FM_KITLAUNCH__) ? pendingKitLaunch(g) : undefined;
+  useEffect(() => { if (kitDue) setRunning(false); }, [kitDue]);
+  const closeKits = useCallback(() => { markShownRead(g, 'Neue Trikots '); closeKitLaunch(g); rerender(); }, [g, rerender]);
   // Neuer Fähigkeitspunkt (game/managerSkills/): Grund + gleich verteilen; unter Playwright nur mit window.__FM_SKILLPOP__.
   const skillNews = !isNationalOnly(g) && (!navigator.webdriver || !!(window as { __FM_SKILLPOP__?: boolean }).__FM_SKILLPOP__) ? pendingSkillNews(g) : undefined;
   useEffect(() => { if (skillNews) setRunning(false); }, [skillNews]);
@@ -148,7 +153,7 @@ export function usePopupQueue(g: Game, settings: AppSettings, rerender: () => vo
     drawQueue, setDrawQueue, replayDraw, campQueue, setCampQueue, twKey, setTwKey,
     prematchClosed, setPrematchClosed, ratingCeremony, setRatingCeremony,
     pendingBriefing, closeBriefing, budgetDue, popupHold, awardsDue, closeAwards, galaDue, closeGala, showAwards,
-    indoorDue, indoorOn, promisesDue, dayUi, planDue, closePlan, skillNews, closeSkills,
+    indoorDue, indoorOn, promisesDue, dayUi, planDue, closePlan, kitDue, closeKits, skillNews, closeSkills,
   };
 }
 export type PopupQueue = ReturnType<typeof usePopupQueue>;
@@ -167,9 +172,10 @@ export function chainFlags(q: PopupQueue, due: OwnMatchInfo | null, prematchOn: 
   const galaOn = !!q.galaDue && q.showAwards && chainBase && !draws && !camps && !indoorBusy && !q.twKey && !q.promisesDue;
   const awardsOn = !!q.awardsDue && q.showAwards && !q.galaDue && chainBase && !draws && !camps && !indoorBusy && !q.twKey && !q.promisesDue;
   const planOn = !!q.planDue && chainBase && !draws && !camps && !indoorBusy && !q.twKey && !q.promisesDue && !galaOn && !awardsOn;
-  const skillsOn = !!q.skillNews && chainBase && !draws && !camps && !indoorBusy && !q.twKey && !q.promisesDue && !galaOn && !awardsOn && !planOn;
+  const kitOn = !!q.kitDue && chainBase && !draws && !camps && !indoorBusy && !q.twKey && !q.promisesDue && !galaOn && !awardsOn && !planOn;
+  const skillsOn = !!q.skillNews && chainBase && !draws && !camps && !indoorBusy && !q.twKey && !q.promisesDue && !galaOn && !awardsOn && !planOn && !kitOn;
   const showPrematch = !!due && prematchOn && q.prematchClosed !== due.matchId && chainBase
-    && !draws && !camps && !indoorBusy && !q.twKey && !promisesOn && !galaOn && !awardsOn && !planOn && !skillsOn;
-  return { chainBase, drawOn, campOn, indoorShowOn, twOn, promisesOn, galaOn, awardsOn, planOn, skillsOn, showPrematch };
+    && !draws && !camps && !indoorBusy && !q.twKey && !promisesOn && !galaOn && !awardsOn && !planOn && !kitOn && !skillsOn;
+  return { chainBase, drawOn, campOn, indoorShowOn, twOn, promisesOn, galaOn, awardsOn, planOn, kitOn, skillsOn, showPrematch };
 }
 export type ChainFlags = ReturnType<typeof chainFlags>;

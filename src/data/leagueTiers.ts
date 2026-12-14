@@ -173,8 +173,132 @@ const RUS: TierEra[] = [
   { from: 2023, tiers: [t('Premier-Liga', 1, 16), t('Erste Liga', 1, 18), t('Vtoraya Liga A', 2, 10), t('Vtoraya Liga B', 4, 16)] },
 ];
 
+// --- Weitere Top-Ligen (Wunsch Pascal 14.12.2026: Amateurebenen für alle Top-Ligen; Rang 1–14 der
+// Länderwertung irgendwann 1975–2025). Quellen und Vereinfachungen: docs/research/amateur-tiers.md.
+// Regional verschiedene Amateurebenen = `teams: null` (im Spiel DEEP_MAX_GROUPS × DEEP_DEFAULT_TEAMS).
+
+const SCO: TierEra[] = [
+  { from: 1975, tiers: [t('Premier Division', 1, 10), t('First Division', 1, 14), t('Second Division', 1, 14), t('Non-League', 1, null)] },
+  { from: 1994, tiers: [t('Premier Division', 1, 10), t('First Division', 1, 10), t('Second Division', 1, 10), t('Third Division', 1, 10)] },
+  { from: 2000, tiers: [t('Premier League', 1, 12), t('First Division', 1, 10), t('Second Division', 1, 10), t('Third Division', 1, 10)] },
+  { from: 2013, tiers: [t('Premiership', 1, 12), t('Championship', 1, 10), t('League One', 1, 10), t('League Two', 1, 10)] },
+];
+
+const TUR: TierEra[] = [
+  { from: 1975, tiers: [t('1. Lig', 1, 16), t('2. Lig', 2, 16), t('3. Lig', 2, 16), t('Amatör Lig', 1, null)] },
+  { from: 1979, tiers: [t('1. Lig', 1, 16), t('2. Lig', 3, 16), t('Amatör Lig', 1, null), t('Amatör Lig', 1, null)] },
+  { from: 1984, tiers: [t('1. Lig', 1, 18), t('2. Lig', 3, 16), t('3. Lig', 9, 16), t('Amatör Lig', 1, null)] },
+  { from: 2001, tiers: [t('1. Lig', 1, 18), t('2. Lig A', 1, 18), t('2. Lig B', 3, 16), t('3. Lig', 5, 12)] },
+  { from: 2010, tiers: [t('Süper Lig', 1, 18), t('1. Lig', 1, 18), t('2. Lig', 2, 18), t('3. Lig', 3, 18)] },
+  { from: 2025, tiers: [t('Süper Lig', 1, 18), t('1. Lig', 1, 20), t('2. Lig', 2, 18), t('3. Lig', 4, 16)] },
+];
+
+const GRE: TierEra[] = [
+  { from: 1975, tiers: [t('Alpha Ethniki', 1, 18), t('Beta Ethniki', 2, 20), t('Topika', 1, null), t('Topika', 1, null)] },
+  { from: 1977, tiers: [t('Alpha Ethniki', 1, 18), t('Beta Ethniki', 2, 20), t('Gamma Ethniki', 4, 16), t('Topika', 1, null)] },
+  { from: 1983, tiers: [t('Alpha Ethniki', 1, 18), t('Beta Ethniki', 1, 20), t('Gamma Ethniki', 2, 18), t('Delta Ethniki', 8, 16)] },
+  { from: 2013, tiers: [t('Super League', 1, 18), t('Football League', 2, 14), t('Gamma Ethniki', 6, 14), t('Topika', 1, null)] },
+  { from: 2019, tiers: [t('Super League', 1, 14), t('Super League 2', 1, 12), t('Football League', 2, 14), t('Gamma Ethniki', 8, 12)] },
+  { from: 2021, tiers: [t('Super League', 1, 14), t('Super League 2', 2, 18), t('Gamma Ethniki', 8, 12), t('Topika', 1, null)] },
+  { from: 2023, tiers: [t('Super League', 1, 14), t('Super League 2', 2, 16), t('Gamma Ethniki', 4, 18), t('Topika', 1, null)] },
+];
+
+const AUT: TierEra[] = [
+  { from: 1975, tiers: [t('1. Division', 1, 10), t('2. Division', 1, 16), t('Regionalliga', 3, 16), t('Landesliga', 1, null)] },
+  { from: 1993, tiers: [t('1. Division', 1, 10), t('2. Division', 1, 16), t('Regionalliga', 3, 16), t('Landesliga', 1, null)] },
+  { from: 1994, tiers: [t('Bundesliga', 1, 10), t('Erste Liga', 1, 12), t('Regionalliga', 3, 16), t('Landesliga', 1, null)] },
+  { from: 2009, tiers: [t('Bundesliga', 1, 10), t('Erste Liga', 1, 10), t('Regionalliga', 3, 16), t('Landesliga', 1, null)] },
+  { from: 2018, tiers: [t('Bundesliga', 1, 12), t('2. Liga', 1, 16), t('Regionalliga', 3, 16), t('Landesliga', 1, null)] },
+  { from: 2026, tiers: [t('Bundesliga', 1, 12), t('2. Liga', 1, 16), t('Regionalliga', 4, 16), t('Landesliga', 1, null)] },
+];
+
+const SUI: TierEra[] = [
+  { from: 1975, tiers: [t('Nationalliga A', 1, 14), t('Nationalliga B', 1, 16), t('1. Liga', 3, 14), t('2. Liga', 1, null)] },
+  { from: 1987, tiers: [t('Nationalliga A', 1, 12), t('Nationalliga B', 2, 12), t('1. Liga', 4, 14), t('2. Liga', 1, null)] },
+  { from: 1993, tiers: [t('Nationalliga A', 1, 12), t('Nationalliga B', 1, 12), t('1. Liga', 3, 14), t('2. Liga', 1, null)] },
+  { from: 2003, tiers: [t('Super League', 1, 10), t('Challenge League', 1, 16), t('1. Liga', 3, 16), t('2. Liga interregional', 1, null)] },
+  { from: 2012, tiers: [t('Super League', 1, 10), t('Challenge League', 1, 10), t('Promotion League', 1, 16), t('1. Liga', 3, 14)] },
+  { from: 2022, tiers: [t('Super League', 1, 10), t('Challenge League', 1, 10), t('Promotion League', 1, 18), t('1. Liga', 3, 16)] },
+  { from: 2023, tiers: [t('Super League', 1, 12), t('Challenge League', 1, 10), t('Promotion League', 1, 18), t('1. Liga', 3, 16)] },
+];
+
+const SWE: TierEra[] = [
+  { from: 1975, tiers: [t('Allsvenskan', 1, 14), t('Division 2', 2, 14), t('Division 3', 8, 12), t('Division 4', 1, null)] },
+  { from: 1982, tiers: [t('Allsvenskan', 1, 12), t('Division 2', 2, 14), t('Division 3', 8, 12), t('Division 4', 1, null)] },
+  { from: 1987, tiers: [t('Allsvenskan', 1, 12), t('Division 1', 2, 14), t('Division 2', 4, 12), t('Division 3', 1, null)] },
+  { from: 1993, tiers: [t('Allsvenskan', 1, 14), t('Division 1', 2, 14), t('Division 2', 6, 12), t('Division 3', 1, null)] },
+  { from: 2000, tiers: [t('Allsvenskan', 1, 14), t('Superettan', 1, 16), t('Division 2', 6, 12), t('Division 3', 1, null)] },
+  { from: 2006, tiers: [t('Allsvenskan', 1, 14), t('Superettan', 1, 16), t('Division 1', 2, 14), t('Division 2', 6, 14)] },
+  { from: 2008, tiers: [t('Allsvenskan', 1, 16), t('Superettan', 1, 16), t('Division 1', 2, 16), t('Division 2', 6, 14)] },
+];
+
+const NOR: TierEra[] = [
+  { from: 1975, tiers: [t('1. divisjon', 1, 12), t('2. divisjon', 2, 10), t('3. divisjon', 8, 10), t('4. divisjon', 1, null)] },
+  { from: 1991, tiers: [t('Eliteserien', 1, 12), t('1. divisjon', 1, 12), t('2. divisjon', 6, 12), t('3. divisjon', 1, null)] },
+  { from: 1995, tiers: [t('Eliteserien', 1, 14), t('1. divisjon', 1, 14), t('2. divisjon', 6, 12), t('3. divisjon', 1, null)] },
+  { from: 1996, tiers: [t('Eliteserien', 1, 14), t('1. divisjon', 1, 16), t('2. divisjon', 8, 12), t('3. divisjon', 1, null)] },
+  { from: 2001, tiers: [t('Eliteserien', 1, 14), t('1. divisjon', 1, 16), t('2. divisjon', 4, 14), t('3. divisjon', 1, null)] },
+  { from: 2009, tiers: [t('Eliteserien', 1, 16), t('1. divisjon', 1, 16), t('2. divisjon', 4, 14), t('3. divisjon', 1, null)] },
+  { from: 2017, tiers: [t('Eliteserien', 1, 16), t('1. divisjon', 1, 16), t('2. divisjon', 2, 14), t('3. divisjon', 6, 14)] },
+];
+
+const DEN: TierEra[] = [
+  { from: 1975, tiers: [t('1. division', 1, 16), t('2. division', 1, 16), t('3. division', 1, 16), t('Danmarksserien', 4, 10)] },
+  { from: 1986, tiers: [t('1. division', 1, 14), t('2. division', 1, 16), t('3. division', 2, 16), t('Danmarksserien', 4, 10)] },
+  { from: 1991, tiers: [t('Superliga', 1, 10), t('1. division', 1, 16), t('2. division', 2, 16), t('Danmarksserien', 4, 10)] },
+  { from: 1995, tiers: [t('Superliga', 1, 12), t('1. division', 1, 16), t('2. division', 2, 16), t('Danmarksserien', 4, 10)] },
+  { from: 1997, tiers: [t('Superliga', 1, 12), t('1. division', 1, 16), t('2. division', 1, 16), t('Danmarksserien', 4, 10)] },
+  { from: 2005, tiers: [t('Superliga', 1, 12), t('1. division', 1, 16), t('2. division', 2, 16), t('Danmarksserien', 4, 10)] },
+  { from: 2015, tiers: [t('Superliga', 1, 12), t('1. division', 1, 12), t('2. division', 3, 8), t('Danmarksserien', 4, 10)] },
+  { from: 2021, tiers: [t('Superliga', 1, 12), t('1. division', 1, 12), t('2. division', 1, 12), t('3. division', 1, 12)] },
+];
+
+const TCH: TierEra[] = [
+  { from: 1975, tiers: [t('1. liga', 1, 16), t('2. liga', 2, 16), t('Divize', 6, 16), t('Krajský přebor', 1, null)] },
+  { from: 1977, tiers: [t('1. liga', 1, 16), t('1. národní liga', 2, 16), t('2. národní liga', 3, 16), t('Divize', 1, null)] },
+];
+
+const CZE: TierEra[] = [
+  { from: 1993, tiers: [t('1. liga', 1, 16), t('2. liga', 1, 16), t('ČFL / MSFL', 2, 18), t('Divize', 5, 16)] },
+  { from: 2019, tiers: [t('1. liga', 1, 16), t('2. liga', 1, 16), t('ČFL / MSFL', 2, 16), t('Divize', 5, 16)] },
+];
+
+const YUG: TierEra[] = [
+  { from: 1975, tiers: [t('1. Savezna liga', 1, 18), t('2. Savezna liga', 2, 18), t('Republičke lige', 1, null), t('Zonske lige', 1, null)] },
+  { from: 1988, tiers: [t('1. Savezna liga', 1, 18), t('2. Savezna liga', 1, 20), t('Međurepubličke lige', 4, 18), t('Republičke lige', 1, null)] },
+];
+
+const ROU: TierEra[] = [
+  { from: 1975, tiers: [t('Divizia A', 1, 18), t('Divizia B', 3, 18), t('Divizia C', 12, 16), t('Campionatul Județean', 1, null)] },
+  { from: 1992, tiers: [t('Divizia A', 1, 18), t('Divizia B', 2, 18), t('Divizia C', 8, 16), t('Divizia D', 1, null)] },
+  { from: 2006, tiers: [t('Liga I', 1, 18), t('Liga II', 2, 18), t('Liga III', 6, 16), t('Liga IV', 1, null)] },
+  { from: 2016, tiers: [t('Liga I', 1, 14), t('Liga II', 1, 20), t('Liga III', 5, 16), t('Liga IV', 1, null)] },
+  { from: 2020, tiers: [t('Liga I', 1, 16), t('Liga II', 1, 20), t('Liga III', 10, 10), t('Liga IV', 1, null)] },
+];
+
+const POL: TierEra[] = [
+  { from: 1975, tiers: [t('I liga', 1, 16), t('II liga', 2, 16), t('III liga', 8, 14), t('Klasa okręgowa', 1, null)] },
+  { from: 1989, tiers: [t('I liga', 1, 16), t('II liga', 2, 18), t('III liga', 8, 16), t('IV liga', 1, null)] },
+  { from: 2000, tiers: [t('I liga', 1, 16), t('II liga', 1, 18), t('III liga', 4, 16), t('IV liga', 1, null)] },
+  { from: 2008, tiers: [t('Ekstraklasa', 1, 16), t('I liga', 1, 18), t('II liga', 2, 18), t('III liga', 8, 16)] },
+  { from: 2014, tiers: [t('Ekstraklasa', 1, 16), t('I liga', 1, 18), t('II liga', 1, 18), t('III liga', 4, 18)] },
+  { from: 2021, tiers: [t('Ekstraklasa', 1, 18), t('I liga', 1, 18), t('II liga', 1, 18), t('III liga', 4, 18)] },
+];
+
+const UKR: TierEra[] = [
+  { from: 1992, tiers: [t('Vyshcha Liha', 1, 16), t('Persha Liha', 1, 20), t('Druha Liha', 1, 18), t('Amatorska liha', 1, null)] },
+  { from: 1993, tiers: [t('Vyshcha Liha', 1, 18), t('Persha Liha', 1, 22), t('Druha Liha', 2, 18), t('Amatorska liha', 1, null)] },
+  { from: 1997, tiers: [t('Vyshcha Liha', 1, 16), t('Persha Liha', 1, 20), t('Druha Liha', 3, 16), t('Amatorska liha', 1, null)] },
+  { from: 2008, tiers: [t('Premier-liha', 1, 16), t('Persha Liha', 1, 18), t('Druha Liha', 2, 16), t('Amatorska liha', 1, null)] },
+  { from: 2017, tiers: [t('Premier-liha', 1, 12), t('Persha Liha', 1, 18), t('Druha Liha', 2, 14), t('Amatorska liha', 1, null)] },
+  { from: 2020, tiers: [t('Premier-liha', 1, 16), t('Persha Liha', 1, 16), t('Druha Liha', 2, 14), t('Amatorska liha', 1, null)] },
+];
+
 /** Eingebaute Strukturdaten, Schlüssel = Ländercode aus data/world/countries.ts. */
-const BUILTIN: Record<string, TierEra[]> = { eng: ENG, esp: ESP, ita: ITA, fra: FRA, ger: GER, ned: NED, bel: BEL, por: POR, urs: URS, rus: RUS };
+const BUILTIN: Record<string, TierEra[]> = {
+  eng: ENG, esp: ESP, ita: ITA, fra: FRA, ger: GER, ned: NED, bel: BEL, por: POR, urs: URS, rus: RUS,
+  sco: SCO, tur: TUR, gre: GRE, aut: AUT, sui: SUI, swe: SWE, nor: NOR, den: DEN, tch: TCH, cze: CZE, yug: YUG, rou: ROU, pol: POL, ukr: UKR,
+};
 /** Wirksame Strukturdaten (eingebaut + Datensatz-Feld `leagueTiers`, Editor › Ligasystem & Reformen). */
 let BY_CC: Record<string, TierEra[]> = { ...BUILTIN };
 

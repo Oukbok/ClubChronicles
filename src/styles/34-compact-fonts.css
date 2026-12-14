@@ -3270,20 +3270,31 @@
 [data-fs] .msk-ms-txt b { font-size: 17.6px; }
 [data-fs] .msk-ms-txt small { font-size: 17.6px; }
 [data-fs] .msk-ms-date { font-size: 17.6px; }
-[data-fs] .skp-rank { font-size: 17.6px; }
-[data-fs] .skp-reason b { font-size: 24px; }
-[data-fs] .skp-reason p { font-size: 17.6px; }
-[data-fs] .skp-reason small { font-size: 17.6px; }
-[data-fs] .skp-area h5 { font-size: 17.6px; }
-[data-fs] .skp-left-n { font-size: 18px; }
 [data-fs] .msk-of { font-size: 22px; }
 [data-fs] .msk-card .pk-card-t > span:not(.pk-big) { font-size: 17.6px; }
 [data-fs] .msu-intro { font-size: 17.6px; }
 [data-fs] .msu-txt b { font-size: 17.6px; }
 [data-fs] .msu-txt small { font-size: 17.6px; }
-[data-fs] .skp-uses h5 { font-size: 17.6px; }
 [data-fs] .msk-ms-tile b { font-size: 18px; }
 [data-fs] .msk-ms-tile small { font-size: 17.6px; }
+[data-fs] .skp-rank { font-size: 15.5px; }
+[data-fs] .skp-rs-t b { font-size: 19px; }
+[data-fs] .skp-rs em { font-size: 20px; }
+[data-fs] .skp-left-n { font-size: 28px; }
+[data-fs] .skp-bank-h > span:last-child { font-size: 17.6px; }
+[data-fs] .skp-coin-n b { font-size: 18px; }
+[data-fs] .skp-coin-n small,
+[data-fs] .skp-none { font-size: 17.6px; }
+[data-fs] .skp-tt b { font-size: 21px; }
+[data-fs] .skp-big { font-size: 34px; }
+[data-fs] .skp-big small { font-size: 17.6px; }
+[data-fs] .skp-now { font-size: 17.6px; }
+[data-fs] .skp-nx { font-size: 17.6px; }
+[data-fs] .skp-cost { font-size: 17.6px; }
+[data-fs] .skp-uses h5 { font-size: 17.6px; }
+[data-fs] .skp-uses h5 small { font-size: 17.6px; }
+[data-fs] .skp-uses .msu-strip .msu-txt b { font-size: 17.6px; }
+[data-fs] .pc-plus { font-size: 17.6px; }
 
 /* 28-leadermark.css */
 [data-fs] .pp2-name .ldm,
@@ -3524,6 +3535,14 @@
 [data-fs] .kb-name { font-size: 14px; }
 [data-fs] .kb-side figcaption { font-size: 17.6px; }
 [data-fs] .kb-year { font-size: var(--fs-s); }
+[data-fs] .kl-card h3 { font-size: 18px; }
+[data-fs] .kl-cover span { font-size: 20px; }
+[data-fs] .kl-fans-top { font-size: 17.6px; }
+[data-fs] .kl-fans-top b { font-size: 22px; }
+[data-fs] .kl-verdict { font-size: 17.6px; }
+[data-fs] .kl-text { font-size: 17.6px; }
+[data-fs] .kl-sum b { font-size: 17.6px; }
+[data-fs] .kl-sum i { font-size: 17.6px; }
 
 /* 31-dossier.css */
 [data-fs] .hd-nav-item { font-size: 17.6px; }

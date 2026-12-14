@@ -18,7 +18,8 @@
 import { POOL_TIER } from '../data/history/historicClubs';
 import { COUNTRY_BY_CC, seasonLabelOf } from '../data/world/countries';
 import { worldDataVersion } from '../data/world/index';
-import { deepLevelsFor, startDepthOf } from '../data/world/deepStructure';
+import { DEEP_DEFAULT_TEAMS, DEEP_MAX_GROUPS, deepLevelsFor, startDepthOf, type DeepLevel } from '../data/world/deepStructure';
+import { historicTiers } from '../data/leagueTiers';
 import { leagueLabel } from '../data/leagueNames';
 import { DEEP_TOWNS } from '../data/world/deepTowns';
 import { assignToGroups, dataZoneOf, homeGroupKeys } from '../data/world/secondGroups';
@@ -57,10 +58,27 @@ export function homeDeepPlan(cc: string, year: number): { divs: HomeDeepDiv[]; e
 /** Zwischenspeicher leeren (Datensatz-Wechsel, game/resetModuleState.ts). */
 export const clearHomeDeepCache = () => cache.clear();
 
+/**
+ * 2. Ebene, wenn die Weltdaten des Landes keine haben (Schottland, Österreich, Schweden, Türkei, UdSSR/Russland …):
+ * Struktur aus data/leagueTiers.ts, sonst wäre die 3. Ebene direkt unter der 1. Liga (Wunsch Pascal 14.12.2026).
+ */
+function secondLevel(cc: string, year: number): DeepLevel | null {
+  const row = historicTiers(cc, year)?.[1];
+  if (!row) return null;
+  const n = Math.max(1, Math.min(DEEP_MAX_GROUPS, row.groups));
+  const size = Math.max(8, (row.teams ?? DEEP_DEFAULT_TEAMS) - ((row.teams ?? DEEP_DEFAULT_TEAMS) % 2));
+  return { tier: 2, name: leagueLabel(cc, 2), groups: Array.from({ length: n }, () => size), realGroups: row.groups, realTeams: row.teams };
+}
+
 function build(cc: string, year: number): { divs: HomeDeepDiv[]; extraPool: SimClub[] } {
   const levels = deepLevelsFor(cc, year, homeDepthOf(cc, year));
   const comp = levels.length ? composeHome(cc, year) : null;
   if (!comp) return { divs: [], extraPool: [] };
+  if (!comp.second.length) {
+    const two = secondLevel(cc, year);
+    if (!two) return { divs: [], extraPool: [] };
+    levels.unshift(two);
+  }
   const taken = new Set<string>([...comp.tier1.map((s) => s.id), ...comp.second.flatMap((s) => s.clubs.map((c) => c.id))]);
   const cities = new Set<string>([...comp.tier1.map((s) => s.city), ...comp.second.flatMap((s) => s.clubs.map((c) => c.city))]);
   const pool = poolClubsOf(cc, year, taken, POOL_TIER).sort((a, b) => b.strength - a.strength || a.id.localeCompare(b.id));
@@ -81,7 +99,7 @@ function build(cc: string, year: number): { divs: HomeDeepDiv[]; extraPool: SimC
     if (!town || !name) return null;
     usedNames.add(name);
     const [primary, secondary] = ci >= 0 ? COLOR_PAIRS[ci] : POOL_COLORS[Math.floor(rnd() * POOL_COLORS.length)];
-    const base = (tier === 3 ? 50 : tier === 4 ? 47 : 45) + lvl;
+    const base = (tier === 2 ? 53 : tier === 3 ? 50 : tier === 4 ? 47 : 45) + lvl;
     return { id: townId(cc, name), name, shortName: town.slice(0, 3).toUpperCase(), city: town, strength: Math.round(Math.max(36, Math.min(64, base + (rnd() - 0.5) * 6))), colors: { primary, secondary }, tier: POOL_TIER, group: null };
   };
   let rest = [...pool];

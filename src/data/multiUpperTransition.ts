@@ -4,7 +4,8 @@
 // data/reformTransition.ts `normalTransition` geht davon aus, dass die obere Ebene eingleisig ist
 // (Deutschland). In Spanien, Italien, Frankreich … liegen über der 4. Ebene mehrere Staffeln der
 // 3. Ebene. Dann (nur mit `ctx.targets`, also nie im deutschen Ligasystem):
-//  • Aufsteiger P = max(Staffeln unten, ⌊Größe oben / 6⌉) – wie in der Hintergrund-Welt
+//  • Aufsteiger P = Summe der `upSlots` der oberen Staffeln (data/amateurAccess.ts), sonst
+//    max(Staffeln unten, ⌊Größe oben / 6⌉) – wie in der Hintergrund-Welt
 //    (engine/worldDeep.ts): zuerst die Staffelsieger, dann die Zweiten … (je Runde die stärksten);
 //  • jede obere Staffel gibt reihum ihre Schlechtesten ab, insgesamt P (Größen bleiben gleich);
 //  • Aufsteiger füllen die oberen Staffeln auf (Zone/Region bevorzugt), Absteiger die unteren
@@ -21,7 +22,9 @@ export function multiUpperExchange(
   const regionOf = (id: string): Region => ctx.regionHint?.(id) ?? clubRegion(ctx.cityOf(id), null);
   const stayOf = (d: CurrentDivision) => d.orderedIds.filter((id) => !remove[d.id].has(id));
   const upperN = uppers.reduce((a, d) => a + stayOf(d).length + add[d.id].length, 0);
-  const P = Math.max(lowers.length, Math.round(upperN / 6));
+  // Historischer Zugang je oberer Staffel (data/amateurAccess.ts über game/homeStructure.ts `upSlots`), sonst Faustregel.
+  const slots = uppers.map((d) => ctx.targets?.find((t) => t.id === d.id)?.upSlots);
+  const P = slots.every((v) => v != null) ? slots.reduce((a, v) => a + v!, 0) : Math.max(lowers.length, Math.round(upperN / 6));
   // Aufsteiger: Sieger, dann Zweite … (je Runde die stärksten).
   const promoted: string[] = [];
   const byGroup = new Map<string, number>();

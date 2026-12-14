@@ -14,9 +14,9 @@ export const TOWNS_CENTRAL: Record<string, string[]> = {
   ],
   aut: [
     'Bruck an der Mur', 'Knittelfeld', 'Judenburg', 'Weiz', 'Gleisdorf', 'Feldbach', 'Leibnitz', 'Deutschlandsberg',
-    'Voitsberg', 'Köflach', 'Villach', 'Spittal', 'Feldkirchen', 'St. Veit', 'Lienz', 'Kufstein', 'Wörgl', 'Schwaz',
+    'Voitsberg', 'Köflach', 'Villach', 'Feldkirchen', 'Lienz', 'Kufstein', 'Wörgl', 'Schwaz',
     'Hall in Tirol', 'Telfs', 'Imst', 'Landeck', 'Dornbirn', 'Hohenems', 'Feldkirch', 'Bludenz', 'Hallein',
-    'Saalfelden', 'Zell am See', 'Bischofshofen', 'Braunau', 'Ried', 'Schärding', 'Vöcklabruck', 'Gmunden',
+    'Saalfelden', 'Zell am See', 'Bischofshofen', 'Braunau', 'Schärding', 'Vöcklabruck', 'Gmunden',
     'Bad Ischl', 'Enns', 'Amstetten', 'Waidhofen', 'Melk', 'Tulln', 'Mistelbach', 'Baden', 'Neunkirchen', 'Oberwart',
   ],
   sui: [

@@ -3,7 +3,8 @@
 // -----------------------------------------------------------------------------
 // Tiefe nach dem Rang des Landes in der Länderwertung (Ligaruf, data/leagueReputation.ts bzw.
 // `WorldCountry.rep` mit der Option „Entwicklung der Ligen“; Deutschland zählt mit):
-//   Rang 1–5 → bis zur 4. Ebene, Rang 6–7 → bis zur 3. Ebene, übrige → 1./2. Ebene wie bisher.
+//   Rang 1–8 → bis zur 4. Ebene, Rang 9–14 → bis zur 3. Ebene, übrige → 1./2. Ebene (seit 14.12.2026;
+//   vorher 1–5 / 6–7). Länder mit Strukturdaten: data/leagueTiers.ts.
 // Festgelegt beim Spielstart, danach alle fünf Jahre (Saisons 1980/81, 1985/86 …) neu geprüft: eine
 // Ebene kommt dazu, sobald der Rang reicht, und fällt NIE wieder weg (Wunsch Pascal: keine Liga darf
 // während eines Spiels verschwinden). Beim Heimatland gilt die Tiefe des Spielstarts.
@@ -53,8 +54,12 @@ export function deepLevelsFor(cc: string | undefined, year: number, depth: numbe
 /** Hat das Land Strukturdaten für die tieferen Ebenen? */
 export const hasDeepData = (cc: string | undefined) => !!cc && !!historicTiers(cc, 2000);
 
+/** Rang-Grenzen (Wunsch Pascal 14.12.2026: Amateurebenen für alle Top-Ligen; vorher 5 bzw. 7). */
+export const DEEP4_RANK = 8;
+export const DEEP3_RANK = 14;
+
 /** Tiefe nach Rang (1 = bestes Land), ohne Puffer. */
-export const depthForRank = (rank: number) => (rank <= 5 ? 4 : rank <= 7 ? 3 : 2);
+export const depthForRank = (rank: number) => (rank <= DEEP4_RANK ? 4 : rank <= DEEP3_RANK ? 3 : 2);
 
 /** Neue Tiefe nach Rang: wächst nur, schrumpft nie (Wunsch Pascal: eine Liga darf während eines Spiels
  *  nicht verschwinden – sonst ginge z. B. ein Verein in der 4. Ebene mit seiner Liga verloren). Fällt ein Land

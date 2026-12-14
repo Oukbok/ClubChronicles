@@ -21,6 +21,7 @@ import {
 } from '../../game/managerSkills/skills';
 import { ensureMgrSkills, fittingPoints, nextCost, reachLevel, spendPoint, type MgrSkillState } from '../../game/managerSkills/state';
 import { SkillUses } from './SkillUses';
+import { CostCoins, lockReason, PointCoin, stepCostText } from './PointCoin';
 
 export const AREA_DE: Record<MgrArea, string> = { training: 'Training', team: 'Mannschaft', business: 'Geschäft' };
 const RANKS: PointRank[] = ['platinum', 'gold', 'silver', 'bronze', 'xp', 'start'];
@@ -34,10 +35,8 @@ function reach(st: MgrSkillState, k: MgrSkill): number {
 export function plusTitle(st: MgrSkillState, k: MgrSkill): string {
   const lv = st.lv[k];
   if (lv >= MGR_MAX) return 'Höchste Stufe erreicht';
-  const cost = nextCost(st, k);
-  if (fittingPoints(st, k) > 0) return cost > 1 ? `${cost} Punkte auf ${MGR_LABEL[k]} setzen (Stufe ${lv + 1})` : `Einen Punkt auf ${MGR_LABEL[k]} setzen (Stufe ${lv + 1})`;
-  if (st.bank.length < cost) return `Stufe ${lv + 1} kostet ${cost} Punkte`;
-  return `Für Stufe ${lv + 1} fehlt ein Punkt, der so weit reicht`;
+  if (fittingPoints(st, k) > 0) return `Stufe ${lv + 1} auf ${MGR_LABEL[k]}: ${stepCostText(lv + 1)}`;
+  return lockReason(st, k) ?? '';
 }
 
 export function SkillRow({ st, k, onSpend }: { st: MgrSkillState; k: MgrSkill; onSpend: (k: MgrSkill) => void }) {
@@ -72,9 +71,10 @@ function SkillCard({ st, k, year, onSpend }: { st: MgrSkillState; k: MgrSkill; y
   return (
     <PhotoCard src={photoFor(year, SKILL_PHOTO[k], `skill|${k}`)} className="msk-card" tag={AREA_DE[AREA_OF[k]]}
       big={<>{lv}<small className="msk-of"> / {MGR_MAX}</small></>} title={MGR_LABEL[k]}
-      lines={[effectLine(k, lv), lv < MGR_MAX ? `nächste Stufe (${nextCost(st, k) === 1 ? '1 Punkt' : `${nextCost(st, k)} Punkte`}): ${effectLine(k, lv + 1)}` : 'höchste Stufe erreicht']}>
+      lines={[effectLine(k, lv), lv < MGR_MAX ? `nächste Stufe: ${effectLine(k, lv + 1)}` : 'höchste Stufe erreicht']}>
       <span className="msk-card-ctl" title={MGR_TEXT[k]}>
         <LevelBoxes level={lv} of={10} size="m" className="sb-wide" pending={reach(st, k)} label={`${MGR_LABEL[k]}: Stufe ${lv} von 10`} />
+        {lv < MGR_MAX && <CostCoins to={lv + 1} size={18} />}
         <button type="button" className="msk-card-plus" disabled={!can} onClick={() => onSpend(k)} aria-label={`Punkt auf ${MGR_LABEL[k]} setzen`}
           title={plusTitle(st, k)}>
           <Icon name="plus" size={16} />
@@ -111,7 +111,7 @@ export function SkillsView({ g, onChange }: { g: Game; onChange: () => void }) {
           sub="Vergebene Punkte bleiben. Platin-Punkte gibt es nur für große internationale Titel.">
           {bank.length > 0 && (
             <div className="pk-figs">
-              {bank.slice(0, 4).map(([rank, n]) => <PhotoFigure key={rank} label={RANK_LABEL[rank]} value={n} sub={`bis Stufe ${RANK_CAP[rank]}`} />)}
+              {bank.slice(0, 4).map(([rank, n]) => <PhotoFigure key={rank} label={<span className="msk-fig-coin"><PointCoin r={rank} size={18} />{RANK_LABEL[rank]}</span>} value={n} sub={`bis Stufe ${RANK_CAP[rank]}`} />)}
             </div>
           )}
           <div className="msk-xp-photo" role="img" aria-label={`Erfahrung ${st.xp} von ${need}`}>
@@ -128,7 +128,7 @@ export function SkillsView({ g, onChange }: { g: Game; onChange: () => void }) {
         <div className="msk-ms-grid">
           {done.map((m) => (
             <div key={m.id} className="msk-ms-tile on" data-rank={m.rank}>
-              <span className="msk-ms-rank">{RANK_LABEL[m.rank]}</span>
+              <span className="msk-ms-rank"><PointCoin r={m.rank} size={16} />{RANK_LABEL[m.rank]}</span>
               <b>{m.label}</b>
               <small>{m.text}</small>
               <span className="msk-ms-date">{CalendarEngine.formatDate(st.ms[m.id])}</span>
@@ -136,7 +136,7 @@ export function SkillsView({ g, onChange }: { g: Game; onChange: () => void }) {
           ))}
           {open.map((m) => (
             <div key={m.id} className="msk-ms-tile" data-rank={m.rank}>
-              <span className="msk-ms-rank">{RANK_LABEL[m.rank]}</span>
+              <span className="msk-ms-rank"><PointCoin r={m.rank} size={16} />{RANK_LABEL[m.rank]}</span>
               <b>{m.hidden ? 'Verborgen' : m.label}</b>
               <small>{m.hidden ? 'Erst sichtbar, wenn du ihn erreichst.' : m.text}</small>
             </div>

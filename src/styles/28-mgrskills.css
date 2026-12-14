@@ -34,23 +34,6 @@
 
 /* Fenster „Neuer Fähigkeitspunkt“ (views/private/SkillPointModal.tsx, Wunsch Pascal 12.12.2026): feste Größe,
    links der Grund, rechts gleich verteilen. */
-.modal.modal-xl.skp-modal { max-width: 1320px; width: 92%; height: 80%; max-height: 92%; }
-.skp-head h2 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--navy-fg); }
-.skp-body { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); gap: 32px; overflow: hidden; padding: 20px 28px 16px; }
-.skp-left, .skp-right { display: flex; flex-direction: column; gap: 14px; min-width: 0; min-height: 0; }
-.skp-reasons, .skp-skills { overflow-y: auto; min-height: 0; }
-.skp-reasons { display: flex; flex-direction: column; gap: 12px; }
-.skp-reason { display: flex; flex-direction: column; gap: 5px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--r-s); }
-.skp-rank { font: 600 12px var(--font-ui); letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
-.skp-reason b { font: 600 24px var(--font-display); color: var(--text); letter-spacing: 0.3px; }
-.skp-reason p { margin: 0; font-size: 15px; color: var(--text-2); line-height: 1.4; }
-.skp-reason small { font-size: 14px; color: var(--text-3); }
-.skp-bar { margin-top: 6px; }
-.skp-skills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-content: start; }
-.skp-area { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.skp-area h5 { margin: 0; font: 600 13px var(--font-ui); letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); padding-bottom: 6px; border-bottom: 1px solid var(--border-soft); }
-.skp-foot { align-items: center; }
-.skp-left-n { margin-right: auto; font: 600 18px var(--font-display); color: var(--text); }
 
 /* Foto-Stil (Seiten-Check Runde 3, Mockup 02/01, Wahl Pascal 13.12.2026): acht Fotokarten, Punkte als Bühne,
    Meilensteine als Raster. Kästchen auf Fotos: jede Stufe in ihrer Farbe, leere Kästchen als helle Linie. */
@@ -74,14 +57,76 @@
 .msu-txt b { font: 600 17px var(--font-display); letter-spacing: 0.4px; color: var(--text); }
 .msu-txt small { font-size: 14px; color: var(--text-2); line-height: 1.3; }
 .msu-btn { flex: none; width: 170px; justify-content: center; }
-.skp-uses { flex: none; display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border-soft); }
-.skp-uses h5 { margin: 0; font: 600 13px var(--font-ui); letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
 .msu-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .msu-strip .msu-row { flex-direction: column; align-items: stretch; gap: 8px; min-height: 0; }
 .msu-strip .msu-txt small { min-height: 2.6em; }
 .msu-strip .msu-btn { width: 100%; }
 .msk-ms-tile { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-s); }
 .msk-ms-tile:not(.on) { opacity: 0.55; }
-.msk-ms-tile .msk-ms-rank { align-self: flex-start; padding: 2px 7px; border: 1px solid var(--border); border-radius: 3px; }
+.msk-ms-tile .msk-ms-rank { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
+.msk-fig-coin { display: inline-flex; align-items: center; gap: 6px; }
+.msk-card-ctl .pc-cost { flex: none; }
 .msk-ms-tile b { margin-top: 4px; font: 600 18px var(--font-display); text-transform: uppercase; letter-spacing: 0.3px; color: var(--text); }
 .msk-ms-tile small { font-size: 13.5px; color: var(--text-2); line-height: 1.3; }
+
+/* Fenster „Neue Fähigkeitspunkte“ (Mockup 02 „Kacheln 4 × 2“, Wahl Pascal 14.12.2026): ohne Bildlauf, feste Kacheln. */
+.modal.modal-xl.skp-modal { width: 94%; max-width: 1420px; height: 88%; max-height: 92%; }
+.skp-head h2 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--navy-fg); }
+.skp-body { display: flex; flex-direction: column; gap: 14px; overflow: hidden; padding: 18px 28px 14px; }
+.skp-rank { font: 600 11.5px var(--font-ui); letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
+.skp-top { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 470px; gap: 16px; height: 96px; }
+.skp-why { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; min-width: 0; }
+.skp-rs { display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-width: 0; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--panel); }
+.skp-rs-t { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.skp-rs-t b { font: 700 19px var(--font-display); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skp-rs em { font: 700 20px var(--font-display); font-style: normal; color: var(--text); white-space: nowrap; }
+.skp-rs-more { background: var(--panel-2); }
+.skp-bar { margin-top: 4px; height: 7px; }
+.skp-bank { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--panel-2); }
+.skp-bank-h { display: flex; align-items: baseline; gap: 8px; }
+.skp-bank-h .skp-rank { margin-right: auto; }
+.skp-left-n { font: 700 28px/1 var(--font-display); color: var(--text); }
+.skp-bank-h > span:last-child { font: 600 15px var(--font-ui); color: var(--text-2); }
+.skp-coins { display: flex; flex-wrap: wrap; gap: 6px 16px; min-height: 26px; }
+.skp-coin-n { display: inline-flex; align-items: center; gap: 6px; }
+.skp-coin-n b { font: 700 18px var(--font-display); color: var(--text); }
+.skp-coin-n small, .skp-none { font-size: 13px; color: var(--text-3); }
+.skp-tiles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.skp-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--panel); }
+.skp-tt { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.skp-tt b { font: 700 21px var(--font-display); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skp-big { font: 700 34px/1 var(--font-display); color: var(--text); }
+.skp-big small { font-size: 16px; color: var(--text-3); }
+.skp-tile .stepbox { --sb-size: 15px; }
+.skp-now { font-size: 14px; color: var(--text); line-height: 1.3; min-height: 2.6em; }
+.skp-nx { font-size: 13px; color: var(--text-3); line-height: 1.3; min-height: 2.6em; }
+.skp-cost { margin-top: auto; display: flex; align-items: center; gap: 8px; min-height: 24px; font-size: 13.5px; color: var(--text-2); }
+.skp-tbtn { width: 100%; justify-content: center; }
+.skp-tile .b3.skp-tbtn:not(:disabled) { background: var(--navy); border-color: var(--navy); color: var(--navy-ink); }
+.skp-tile .b3.skp-tbtn:not(:disabled):hover { background: var(--navy-hover); border-color: var(--navy-hover); }
+.skp-tbtn:disabled { font-weight: 500; }
+.skp-uses { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.skp-uses h5 { margin: 0; font: 600 13px var(--font-ui); letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
+.skp-uses h5 small { margin-left: 8px; font: 400 13px var(--font-ui); letter-spacing: 0; text-transform: none; }
+.skp-uses .msu-strip { gap: 10px; }
+.skp-uses .msu-strip .msu-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "n n n" "s c b"; align-items: center; column-gap: 10px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--r-s); }
+.skp-uses .msu-strip .msu-txt { display: contents; }
+.skp-uses .msu-strip .msu-txt b { grid-area: n; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skp-uses .msu-strip .msu-txt small { grid-area: s; min-height: 0; line-height: 1.2; }
+.skp-uses .msu-strip .msu-coins { grid-area: c; }
+.skp-uses .msu-strip .msu-btn { grid-area: b; width: 116px; }
+.skp-uses .msu-strip .msu-txt b { font-size: 16px; }
+.skp-foot { align-items: center; }
+.skp-foot .b3-xl { min-width: 190px; }
+/* Münzen je Rang (views/private/PointCoin.tsx) */
+.pc-coin { display: inline-block; flex: none; box-sizing: border-box; border-radius: 50%; background: var(--pc-c); border: 2px solid var(--pc-l); box-shadow: inset 0 0 0 2px var(--coin-ring); }
+.pc-coin[data-r="xp"] { --pc-c: var(--coin-xp); --pc-l: var(--coin-xp-line); }
+.pc-coin[data-r="bronze"] { --pc-c: var(--coin-bronze); --pc-l: var(--coin-bronze-line); }
+.pc-coin[data-r="silver"] { --pc-c: var(--coin-silver); --pc-l: var(--coin-silver-line); }
+.pc-coin[data-r="gold"] { --pc-c: var(--coin-gold); --pc-l: var(--coin-gold-line); }
+.pc-coin[data-r="platinum"] { --pc-c: var(--coin-platinum); --pc-l: var(--coin-platinum-line); }
+.pc-coin[data-r="any"] { background: transparent; border: 2px dashed var(--text-3); box-shadow: none; }
+.pc-cost { display: inline-flex; align-items: center; gap: 4px; }
+.msu-coins { flex: none; }
+.pc-cost-i { display: inline-flex; align-items: center; gap: 4px; }
+.pc-plus { font: 700 14px var(--font-ui); color: var(--text-3); }

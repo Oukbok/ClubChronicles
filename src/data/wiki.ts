@@ -369,7 +369,7 @@ Das System ist bewusst datengetrieben: weitere Reformen (z. B. die **DDR-Integra
     id: 'leagues-reforms-abroad',
     category: 'leagues',
     title: 'Ligareformen im Ausland',
-    keywords: ['reform', 'ausland', 'ligagröße', 'aufsteiger', 'absteiger', 'england', 'italien', 'spanien', 'frankreich', 'portugal', 'niederlande', 'ligennamen', 'landessprache', '1. league', '1. ligue', '1. lega', '1. división', 'staffel', 'struktur', 'heimatland', 'zone', 'nord', 'süd', 'mitte', 'mehrgleisig', 'zweigleisig', '3. liga', '4. liga', 'dritte liga', 'vierte liga', 'ebene', 'tiefe', 'länderwertung', 'namen'],
+    keywords: ['reform', 'ausland', 'ligagröße', 'aufsteiger', 'absteiger', 'england', 'italien', 'spanien', 'frankreich', 'portugal', 'niederlande', 'ligennamen', 'landessprache', '1. league', '1. ligue', '1. lega', '1. división', 'staffel', 'struktur', 'heimatland', 'amateure', 'amateur-pool', 'los', 'geschlossen', 'zone', 'nord', 'süd', 'mitte', 'mehrgleisig', 'zweigleisig', '3. liga', '4. liga', 'dritte liga', 'vierte liga', 'ebene', 'tiefe', 'länderwertung', 'namen'],
     body: `## Ligen wachsen und schrumpfen – auch im Ausland
 Auch außerhalb Deutschlands haben sich die Ligen über die Jahrzehnte verändert. Das Spiel liest die **Größe jeder Liga und die Zahl der Auf- und Absteiger je Saison** aus den Weltdaten ab und stellt beim Saisonwechsel genau diese Struktur her – für alle Länder im Hintergrund und für dein Heimatland, wenn du außerhalb Deutschlands spielst.
 
@@ -392,12 +392,14 @@ Einige Beispiele:
 
 ## 3. und 4. Liga in den stärksten Ländern
 Wie tief ein Land simuliert wird, hängt von seinem **Rang in der Länderwertung** (Ligaruf) ab – Deutschland zählt mit:
-- **Rang 1–5:** Ligen bis zur **4. Ebene**, z. B. England mit 3. und 4. League, Spanien mit 3. und 4. División (bis zu vier Staffeln), Italien mit 3. und 4. Lega.
-- **Rang 6–7:** bis zur **3. Ebene**. **Übrige Länder:** 1. und 2. Liga wie bisher.
+- **Rang 1–8:** Ligen bis zur **4. Ebene**, z. B. England mit 3. und 4. League, Spanien mit 3. und 4. División (bis zu vier Staffeln), Italien mit 3. und 4. Lega, dazu je nach Epoche Jugoslawien, die Sowjetunion, Schottland, die Türkei, Russland oder die Ukraine.
+- **Rang 9–14:** bis zur **3. Ebene**, z. B. Österreich, die Schweiz, Griechenland, Polen, Rumänien, Tschechien, Schweden, Norwegen und Dänemark. **Übrige Länder:** 1. und 2. Liga wie bisher.
 - Die Tiefe steht beim Spielstart fest (so, wie sie ein 1975 begonnenes Spiel bis dahin hätte) und wird **alle fünf Jahre** neu geprüft. Eine Ebene kommt dazu, sobald der Rang reicht, und bleibt danach für immer bestehen – auch wenn das Land in der Wertung zurückfällt. Eine Liga verschwindet also nie mitten im Spiel.
 - **Staffeln und Größen** folgen der Geschichte des Landes, die Namen dem Schema unten. Vereinfachung: höchstens **vier Staffeln** je Ebene (Spanien hatte zeitweise 18 Tercera-Staffeln), regional verschiedene Staffelgrößen gelten als 16.
 - **Vereine:** Echte Daten gibt es nur für die 1. und 2. Liga. Darunter spielen zuerst die übrigen Vereine des Landes aus den Weltdaten (die irgendwann einmal oben waren), danach Vereine aus Städten des Landes – benannt nach der Stadt, bei einem zweiten Verein mit Farbe.
 - **Auf- und Abstieg** zwischen allen Ebenen: Die Staffelsieger steigen zuerst auf, dann die Zweiten (der stärkste zuerst); aus jeder Staffel steigen die Letzten ab, die unterste Ebene tauscht mit dem Unterbau. Ändert sich die Struktur, steigen entsprechend mehr oder weniger auf und ab.
+- **Amateure unter den Ligen:** Unter der untersten angezeigten Liga stehen die Amateurvereine des Landes im **Amateur-Pool**. Sie spielen eine gedachte Saison ohne Spielplan; wer aufsteigt, entscheidet am Ende das **Los – gewichtet nach der Stärke der 1. Mannschaft**. Favoriten kommen meist hoch, aber nicht immer (4 Punkte mehr Stärke ≈ knapp dreifache Chance).
+- **Wie viele aufsteigen dürfen**, folgt der Geschichte des Landes – je Staffel, z. B. Spanien 4 in jede Tercera-Staffel, Italien 2–4, Frankreich 2–3. **Geschlossene Ligen** nehmen keine Amateure auf: Schottlands Profiligen bis 2014 (danach ein Aufsteiger), Englands 4. Liga bis 1986 (Wiederwahl). Neue Vereine kommen dort nur, wenn eine Liga aufgestockt wird. Das Ligensystem zeigt am Amateur-Pool, ob ein Aufstieg möglich ist.
 - Die tieferen Ligen spielen **Spieltag für Spieltag** mit Tabelle und Begegnungen (Wettbewerbe › Liga, Gruppen „3. Ebene“/„4. Ebene“), stehen in der Ligapyramide und in den Platzierungen der Vereinsprofile. Ihre Vereine haben im Spiel **keine Kader** – deshalb gibt es dort keine Torschützen und Karten, und die Ergebnisse bleiben nur für die letzten drei Saisons gespeichert.
 
 Ältere Spielstände laufen weiter; die neue Struktur – auch die Aufteilung der 2. Liga in Staffeln und die tieferen Ligen – gilt ab dem nächsten Saisonwechsel.
@@ -1163,7 +1165,7 @@ Im Assistenten „Neues Spiel“ wählst du gleich im ersten Schritt **Epoche** 
 ### Heimatland
 Unter **Verein** wählst du zuerst das **Land**: Deutschland immer, bis 1990 auch die **DDR** (Oberliga oder DDR-Liga, Wiedervereinigung 1991/92 – siehe „DDR-Ligen & Wiedervereinigung“), dazu jedes Land, für das im Startjahr Weltdaten vorliegen. In einem anderen Land spielen die Einheimischen dieses Landes, es gilt dessen Punkteregel und dessen historische Ligastruktur (Größen, Auf- und Absteiger je Saison, Artikel „Ligareformen im Ausland“), es gibt keine deutschen Ligareformen, keine deutschen Hallenturniere (aber die Hallenturniere des eigenen Landes und der Nachbarn, Artikel „Hallenfußball & Hallenfinale“) und keine deutschen Jugendwettbewerbe; Deutschland läuft dann im Hintergrund mit.
 
-**Start in der 3. oder 4. Liga im Ausland:** In den stärksten Ländern (Rang 1–5 der Länderwertung bis zur 4. Ebene, Rang 6–7 bis zur 3. Ebene – Artikel „Ligareformen im Ausland“) kannst du unter **Verein** auch eine Liga der 3./4. Ebene wählen, z. B. England 1995 die 3. oder 4. League, Spanien 2010 eine Staffel der 3. División. Deine Liga bekommt beim Start volle Kader (kleine Stadien, wenig Geld, Ansehen einer unteren Liga), die 1. und 2. Liga und die übrigen Staffeln laufen simuliert mit. Im Heimatland behalten die 3./4. Ebene beim Saisonwechsel die Staffelzahl des Startjahres, die Größen folgen der Geschichte; die Namen bleiben im Schema (3. League, 4. League).
+**Start in der 3. oder 4. Liga im Ausland:** In den stärksten Ländern (Rang 1–8 der Länderwertung bis zur 4. Ebene, Rang 9–14 bis zur 3. Ebene – Artikel „Ligareformen im Ausland“) kannst du unter **Verein** auch eine Liga der 3./4. Ebene wählen, z. B. England 1995 die 3. oder 4. League, Spanien 2010 eine Staffel der 3. División. Deine Liga bekommt beim Start volle Kader (kleine Stadien, wenig Geld, Ansehen einer unteren Liga), die 1. und 2. Liga und die übrigen Staffeln laufen simuliert mit. Im Heimatland behalten die 3./4. Ebene beim Saisonwechsel die Staffelzahl des Startjahres, die Größen folgen der Geschichte; die Namen bleiben im Schema (3. League, 4. League).
 
 Weltdaten gibt es für alle Länder, die im Europapokal spielten (40 Länder einschließlich der Staaten, die es heute nicht mehr gibt, und ihrer Nachfolger). Bei den großen Ländern stammen die 1. Ligen meist aus Ergebnisdaten; bei vielen kleineren Ländern und bei älteren 2. Ligen sind Meister, Europapokalplätze und Absteiger gesichert, die Reihenfolge im Mittelfeld ist dagegen eine Annäherung. Im Editor kannst du jede Saison korrigieren.
 
@@ -5078,7 +5080,7 @@ müde und überlastete Spieler trifft es häufiger.`,
     id: 'core-kits',
     category: 'core',
     title: 'Trikots & Wappen',
-    keywords: ['trikot', 'trikots', 'baukasten', 'ausrüster', 'torwarttrikot', 'rückennummer', '3d', 'heimtrikot', 'auswärtstrikot', 'wappen', 'editor', 'vereins-editor', 'muster', 'schnitt', 'polokragen', 'v-ausschnitt', 'rundhals', 'vorlage', 'design', 'kosmetisch'],
+    keywords: ['trikot', 'trikots', 'baukasten', 'trikotvorstellung', 'ausweichtrikot', 'ausrüster', 'torwarttrikot', 'rückennummer', '3d', 'heimtrikot', 'auswärtstrikot', 'wappen', 'editor', 'vereins-editor', 'muster', 'schnitt', 'polokragen', 'v-ausschnitt', 'rundhals', 'vorlage', 'design', 'kosmetisch'],
     body: `## Trikots aus dem Trikot-Studio
 Jeder Verein trägt ein Heim- und ein Auswärtstrikot mit Licht, Falten und Stoff. Auf der Brust sitzt immer das **Wappen des Vereins**. Die Trikots sind rein kosmetisch – sie wirken nicht auf Spiele, Finanzen oder Sponsoren.
 
@@ -5101,7 +5103,7 @@ Vereine ohne eigenes Trikot bekommen es aus ihren **Vereinsfarben** – fest fü
 Im Datensatz-Editor (Vereine › Trikots) gestaltest du die Trikots jedes Vereins mit derselben Steuerung. Sie gelten für neue Spiele mit diesem Datensatz.
 
 ## Trikot-Baukasten je Jahrzehnt
-Unter **Verein › Trikots** siehst du die Ausrüstung deines Vereins als Set mit Trikot (vorn und hinten), Hose und Stutzen: Heim, Auswärts und Torwart. Zu jedem Trikot gehört, was seine Epoche ausmacht:
+Unter **Verein › Trikots** siehst du die Ausrüstung deines Vereins als Set mit Trikot (vorn und hinten), Hose und Stutzen: Heim, Auswärts, Ausweich (ab 1993) und Torwart. Zu jedem Trikot gehört, was seine Epoche ausmacht:
 | Epoche | Passform | Stoff | Rückennummer |
 |---|---|---|---|
 | 1970er | eng, kurze Hosen | Baumwolle | schlichte Blockziffern |
@@ -5109,7 +5111,11 @@ Unter **Verein › Trikots** siehst du die Ausrüstung deines Vereins als Set mi
 | 1990er | weit, lange Hosen | Polyester | breite Ziffern, ab 1994 mit Namen |
 | 2000er | normal, knielang | Netzstoff | schmale Ziffern mit Kontur |
 | ab 2010 | schmal geschnitten | gestrickter Kunststoff | schmale Ligaschrift |
-Dazu kommt ein **Ausrüster** (erfundene Firmen mit eigenem Zeichen), der alle vier bis sechs Jahre wechselt und eine typische Zierde mitbringt: Paspeln in den 70ern, Bänder über den Schultern in den 80ern und 90ern, Einsätze an den Seiten ab den 2000ern. Hose und Stutzen passen zum Trikot, der Torwart trägt eine Farbe der Epoche, die sich von beiden Vereinsfarben abhebt. Unter **Im Lauf der Zeit** schaust du dir die Trikots früherer Jahrzehnte an. Der Brustsponsor ist dein aktueller Trikotsponsor. Alles ist rein kosmetisch.`,
+Dazu kommt ein **Ausrüster** (erfundene Firmen mit eigenem Zeichen), der alle vier bis sechs Jahre wechselt und eine typische Zierde mitbringt: Paspeln in den 70ern, Bänder über den Schultern in den 80ern und 90ern, Einsätze an den Seiten ab den 2000ern. Hose und Stutzen passen zum Trikot, der Torwart trägt eine Farbe der Epoche, die sich von beiden Vereinsfarben abhebt. Unter **Im Lauf der Zeit** schaust du dir die Trikots früherer Jahrzehnte an. Der Brustsponsor ist dein aktueller Trikotsponsor. Alles ist rein kosmetisch.
+
+## Neue Trikots zum Saisonstart
+Jedes Jahr Anfang Juli stellt dein **Ausrüster** (der Ausrüster-Partner aus dem Sponsoring, sonst der Ausrüster der Epoche) neue Trikots vor: Heim, Auswärts und ab 1993 ein **Ausweichtrikot**, oft in einer Sonderfarbe wie Gold, Silber oder Schwarz. Die **Vereinsfarben gewinnen**: Das Heimtrikot trägt immer die Grundfarbe deines Vereins, meist mit dem traditionellen Muster.
+Die Trikots werden in einem Fenster einzeln enthüllt. Darunter zeigt ein Balken, wie sie bei den Fans ankommen, mit einem kurzen Urteil. Gut kommen klare Vereinsfarben, das traditionelle Muster und edle Sonderfarben an, schlecht laute Grafiken auf dem Heimtrikot, zu viel Ähnlichkeit mit dem Vorjahr und billiger Stoff. Je nach Urteil steigt oder sinkt die Fanstimmung um bis zu 3 Punkte. Hast du im Vereins-Editor eigene Trikots gestaltet, bleibt es bei deinen.`,
   },
   {
     id: 'marketing-overview',

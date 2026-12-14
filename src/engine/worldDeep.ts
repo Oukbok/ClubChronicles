@@ -21,6 +21,8 @@ import type { EuroClub } from '../data/europe';
 import { COUNTRY_BY_KEY } from '../data/world/countries';
 import { deepLevelsFor, hasDeepData, leagueRanking, nextDepth, startDepthOf, type DeepLevel } from '../data/world/deepStructure';
 import { DEEP_TOWNS } from '../data/world/deepTowns';
+import { entryFor } from '../data/amateurAccess';
+import { lotteryOrder } from './amateurLottery';
 import { assignToGroups, splitBySizes } from '../data/world/secondGroups';
 import { countryLevel, ensureCountryPool, newClub, softClubStrength, targetStrength } from './worldCountries';
 import { clamp, gauss, hash, rng } from './worldRandom';
@@ -207,7 +209,9 @@ export function exchangeDeep(w: WorldState, euroClubs: Record<string, EuroClub>,
     const stayN = sum(stay.map((g) => g.length));
     const last = k === L - 1;
     const below = last ? null : (tables[k + 1]?.length ? tables[k + 1] : deepGroupsOf(c, k + 1));
-    const E = last ? 2 * stay.length : Math.max(below!.length, Math.round(stayN / 6));
+    // Zugang von unten je Staffel (data/amateurAccess.ts, gespielte Saison endYear − 1); 0 = geschlossen.
+    const entry = entryFor(ccOf(c), endYear - 1, k + 3);
+    const E = entry != null ? entry * stay.length : last ? 2 * stay.length : Math.max(below!.length, Math.round(stayN / 6));
     let down = Math.max(0, Math.min(E, stayN - 4));
     let inBelow = T - (stayN - down) - fromAbove.length;
     if (inBelow < 0) { down = Math.min(stayN - 2, down - inBelow); inBelow = Math.max(0, T - (stayN - down) - fromAbove.length); }
@@ -220,12 +224,15 @@ export function exchangeDeep(w: WorldState, euroClubs: Record<string, EuroClub>,
         if (id && out.length < down && g.length - j > 2) out.push(id);
       }
     }
+    // Weniger Absteiger möglich als geplant (kleine Restgruppen bei Aufstockung): Nachrücker danach richten.
+    if (out.length < down) inBelow = Math.max(0, T - (stayN - out.length) - fromAbove.length);
     const outSet = new Set(out);
     let inn: string[];
     if (last) {
       ensureCountryPool(w, euroClubs, c, endYear, r, inBelow + 4);
       const pool = (c.pool ?? []).filter((id) => euroClubs[id] && !fromAbove.includes(id));
-      inn = pool.map((id) => ({ id, v: str(id) + gauss(r) * 3 })).sort((a, b) => b.v - a.v).slice(0, inBelow).map((x) => x.id);
+      // Amateur-Pool: gedachte Saison, Aufsteiger per Los gewichtet nach Stärke (engine/amateurLottery.ts).
+      inn = lotteryOrder(pool, str, r).slice(0, inBelow);
       const innSet = new Set(inn);
       c.pool = [...pool.filter((id) => !innSet.has(id)), ...out];
     } else inn = pickPromoted(below!, inBelow, str);

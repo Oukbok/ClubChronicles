@@ -30,7 +30,7 @@ function findDiv(sys: PyrSystem | undefined, id: string | undefined): PyrDivisio
 
 /** Kurze Zeile unter dem Namen: Meister/Europapokal (1. Ebene) bzw. Hinweis bei Pool/Strukturkasten. */
 function headText(d: PyrDivision, past = false): string | null {
-  if (d.pool) return 'Vereine ohne Liga im Spiel – die Besten rücken nach';
+  if (d.pool) return d.downTo ?? 'Vereine ohne Liga im Spiel – die Besten rücken nach';
   if (d.struct) return past ? null : 'nicht simuliert';
   if (d.champion) return d.europe ? `Meister + ${d.europe} Europapokal` : 'Meister';
   return null;
@@ -140,7 +140,7 @@ export function LeaguePyramid({ data, mineId, className = '', lock, ctl, aside }
             <div className="lp-list-head">
               <div className="lp-list-title">{sel.name}</div>
               <div className="lp-list-sub"><CountryFlag country={side === 'abroad' ? sys?.key ?? '' : side === 'ddr' ? 'DDR' : homeFlag} height={12} />{cLink} · {sel.clubs.length} Vereine</div>
-              <div className="lp-list-note">{sel.order === 'table' ? 'Aktuelle Tabelle' : sel.order === 'pool' ? 'Nach Stärke – kein Spielbetrieb im Spiel' : 'Prognose nach Stärke'}</div>
+              <div className="lp-list-note">{sel.order === 'table' ? 'Aktuelle Tabelle' : sel.order === 'pool' ? (sel.downTo ? 'Nach Stärke – gedachte Saison, Aufstieg per Los' : 'Nach Stärke – kein Spielbetrieb im Spiel') : 'Prognose nach Stärke'}</div>
             </div>
             <div className="rl rl-sm lp-rows">
               {sel.clubs.map((c, i) => (

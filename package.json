@@ -148,6 +148,7 @@
     "test:ddrhome": "node scripts/run-ts.mjs tests/ddrhome-test.ts",
     "test:worldstructure": "node scripts/run-ts.mjs tests/world-structure-checks.ts",
     "test:worlddeep": "node scripts/run-ts.mjs tests/world-deep-test.ts",
+    "test:amateurtiers": "node scripts/run-ts.mjs tests/amateur-tiers-test.ts",
     "test:newgame-repro": "node scripts/run-ts.mjs tests/newgame-repro.ts",
     "test:hotseat": "node scripts/run-ts.mjs tests/hotseat-core.ts",
     "test:hotseat-ui": "node scripts/build.mjs && node tests/hotseat-ui.mjs",

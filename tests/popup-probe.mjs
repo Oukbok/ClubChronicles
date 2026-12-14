@@ -195,3 +195,23 @@ export async function closeAll(page) {
     await page.waitForTimeout(200);
   }
 }
+
+/**
+ * Fenster „Neue Fähigkeitspunkte“ öffnen (views/private/SkillPointModal.tsx). Vor loadSave mit
+ * page.addInitScript(() => { window.__FM_SKILLPOP__ = true; }) erlauben; schließt davor stehende Fenster einzeln.
+ */
+export async function openSkillPop(page) {
+  await page.evaluate(() => { window.__FM_SKILLPOP__ = true; });
+  for (let k = 0; k < 12 && !(await page.locator('.skp-modal').count()); k++) {
+    // Vorschau „Nächstes Spiel“ (kein .modal-overlay) zuerst wegklicken.
+    if (await page.locator('.pmw-close').count()) { await page.locator('.pmw-close').first().click({ timeout: 800 }).catch(() => {}); await page.waitForTimeout(200); }
+    if (await page.locator('.modal-overlay, .bf-continue, .aw-close').count()) {
+      await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+      const x = page.locator('.modal-close, .bf-continue, .aw-close, button:has-text("Schließen")').last();
+      if (await x.isVisible().catch(() => false)) await x.click({ timeout: 800 }).catch(() => {});
+    }
+    await page.locator('.hd-nav-item:has-text("Privat")').first().click({ force: true }).catch(() => {});
+    await page.waitForTimeout(400);
+  }
+  await page.waitForSelector('.skp-modal', { timeout: 5000 });
+}
