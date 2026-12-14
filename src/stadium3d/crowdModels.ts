@@ -42,8 +42,11 @@ export const crowdModelsReady = () => loaded.size >= 2;
 const SWAP_TO = (target: string) => /* glsl */ `
   {
     vec3 t = diffuseColor.rgb;
-    // linear: Signalrot ≈ (0.6, 0.01, 0.01), Haut ≈ (0.75, 0.41, 0.26) – Maß ist der Rotanteil, nicht der Abstand
-    float key = smoothstep(0.68, 0.86, (t.r - max(t.g, t.b)) / max(t.r, 0.001)) * smoothstep(0.015, 0.05, t.r);
+    // linear: Signalrot ≈ (0.6, 0.01, 0.01), Haut ≈ (0.75, 0.41, 0.26). Maß ist der Rotanteil; Haut hat deutlich mehr Grün als Blau,
+    // Rot und seine Ränder (rosa, dunkelrot) haben Grün ≈ Blau – so greifen auch die Kanten, ohne Gesichter einzufärben
+    float sat = (t.r - max(t.g, t.b)) / max(t.r, 0.001);
+    float warm = (t.g - t.b) / max(t.r, 0.001);
+    float key = smoothstep(0.38, 0.62, sat) * (1.0 - smoothstep(0.07, 0.16, warm)) * smoothstep(0.01, 0.04, t.r);
     float shade = clamp(t.r / 0.5, 0.3, 1.3);
     diffuseColor.rgb = mix(t, ${target} * shade, key);
   }
