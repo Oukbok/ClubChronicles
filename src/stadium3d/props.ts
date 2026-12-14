@@ -8,7 +8,8 @@
 // ihre gerechnete Fassung. Jedes Modell: Boden auf Höhe 0, Mitte im Ursprung,
 // lange Seite entlang der Spiel-Achse y (three: z).
 // =============================================================================
-import { Group, InstancedMesh, Matrix4, Mesh, Object3D, Quaternion, Vector3 } from 'three';
+import { BufferGeometry, Color, Float32BufferAttribute, Group, InstancedMesh, Matrix4, Mesh, Object3D, Quaternion, Vector3 } from 'three';
+import type { Material } from 'three';
 import type { MeshStandardMaterial } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Prop } from './acc';
@@ -51,20 +52,72 @@ export function cloneModel(name: string): Object3D | null {
   const t = templates.get(name);
   return t ? t.clone(true) : null;
 }
+/** Farbzonen je Fläche für Modelle ohne Farbtextur (Wunsch Pascal 14.12.2026: „sollte schon eingefärbt sein“).
+ *  Rechnet aus der Lage der Fläche (Modell-Koordinaten, y oben, Boden 0) eine Farbe: `home`/`alt` = Vereinsfarben. */
+type Painter = (c: Vector3, n: Vector3, home: string, alt: string) => string;
+const PAINT: Partial<Record<ModelName, Painter>> = {
+  // Vorsänger (1,78 m, Vorderseite +x, hält den Schal mit beiden Händen über dem Kopf; Arme zu den Seiten ±z):
+  // Schuhe, Jeans, Hemd in Vereinsfarbe, Kopf mit Haaren, Hände, Schal gestreift in beiden Farben
+  fanCapo: (c, _n, home, alt) => {
+    const az = Math.abs(c.z);
+    if (c.y < 0.09) return '#1c1e22';
+    if (c.y < 0.88) return '#33425a';
+    if (c.y > 1.6 && c.x > 0.05 && az < 0.3) return Math.floor((c.z + 0.3) / 0.075) % 2 ? alt : home;
+    if (c.y > 1.52 && az > 0.26) return '#d9a982';
+    if (c.y > 1.43 && az < 0.12) return c.y > 1.52 && c.x < -0.02 ? '#2a211b' : '#d9a982';
+    return home;
+  },
+  // Trommel: Felle hell, Reifen oben/unten in Zweitfarbe, Kessel in Vereinsfarbe
+  fanDrum: (c, n, home, alt) => {
+    if (Math.abs(n.y) > 0.8 && (c.y > 0.34 || c.y < 0.03)) return '#ece6d6';
+    if (c.y > 0.33 || c.y < 0.05) return alt;
+    return home;
+  },
+  // Podest: Gerüst grau, Brüstung vorne in Vereinsfarbe
+  fanPodium: (c, n, home) => (c.y > 0.95 && Math.abs(n.y) < 0.5 ? home : '#8d959c'),
+};
+const painted = new Map<string, { geo: BufferGeometry; mat: Material }>();
+/** Eingefärbte Kopie eines Netzes (Flächen einzeln, Farbe je Fläche als Vertex-Farbe), je Modell und Farbpaar einmal. */
+function paintedMesh(name: string, mesh: Mesh, colors: [string, string]): { geo: BufferGeometry; mat: Material } | null {
+  const fn = PAINT[name as ModelName];
+  if (!fn) return null;
+  const key = `${name}|${mesh.uuid}|${colors.join(',')}`;
+  const hit = painted.get(key);
+  if (hit) return hit;
+  const geo = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+  geo.computeVertexNormals();
+  const pos = geo.getAttribute('position'), cols = new Float32Array(pos.count * 3);
+  const a = new Vector3(), b = new Vector3(), c = new Vector3(), ctr = new Vector3(), nrm = new Vector3(), col = new Color();
+  for (let i = 0; i < pos.count; i += 3) {
+    a.fromBufferAttribute(pos, i); b.fromBufferAttribute(pos, i + 1); c.fromBufferAttribute(pos, i + 2);
+    ctr.copy(a).add(b).add(c).multiplyScalar(1 / 3);
+    nrm.copy(c).sub(b).cross(a.clone().sub(b)).normalize();
+    col.set(fn(ctr, nrm, colors[0], colors[1])).convertSRGBToLinear();
+    for (let k = 0; k < 3; k++) cols.set([col.r, col.g, col.b], (i + k) * 3);
+  }
+  geo.setAttribute('color', new Float32BufferAttribute(cols, 3));
+  const mat = (mesh.material as MeshStandardMaterial).clone();
+  mat.vertexColors = true; mat.color.set('#ffffff');
+  const out = { geo, mat };
+  painted.set(key, out);
+  return out;
+}
 /** Gemeldete Modelle aufstellen (Spiel-Koordinaten z oben → three y oben): je Modell und Netz ein InstancedMesh. */
 export function buildProps(props: Prop[]): Group {
   const g = new Group();
   const by = new Map<string, Prop[]>();
-  for (const p of props) by.set(p.model, [...(by.get(p.model) ?? []), p]);
+  for (const p of props) { const k = p.paint ? `${p.model}|${p.paint.join(',')}` : p.model; by.set(k, [...(by.get(k) ?? []), p]); }
   const m = new Matrix4(), q = new Quaternion(), pos = new Vector3(), sc = new Vector3(), up = new Vector3(0, 1, 0);
-  for (const [name, list] of by) {
+  for (const [key, list] of by) {
+    const name = key.split('|')[0], paint = list[0].paint;
     const t = templates.get(name);
     if (!t) continue;
     t.updateMatrixWorld(true);
     t.traverse((o) => {
       const mesh = o as Mesh;
       if (!mesh.isMesh) return;
-      const im = new InstancedMesh(mesh.geometry, mesh.material, list.length);
+      const pm = paint && !(mesh.material as MeshStandardMaterial).map ? paintedMesh(name, mesh, paint) : null;
+      const im = new InstancedMesh(pm?.geo ?? mesh.geometry, pm?.mat ?? mesh.material, list.length);
       im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; im.raycast = () => {};
       list.forEach((p, i) => {
         const s = p.scale ?? 1;

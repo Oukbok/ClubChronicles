@@ -13,7 +13,9 @@ export interface Edge { a: P; b: P; m: Mat }
  * stehen, blickt nach `b` und schwenkt.
  */
 /** Fertiges Modell an einem Ort (props.ts): Spiel-Koordinaten, `rot` = Drehung um die Hochachse (0 = lange Seite entlang y). */
-export interface Prop { model: string; x: number; y: number; z?: number; rot?: number; scale?: number }
+export interface Prop { model: string; x: number; y: number; z?: number; rot?: number; scale?: number;
+  /** Vereinsfarben [Haupt, Zweit] für Modelle ohne Farbtextur (props.ts `PAINT`): Vorsänger-Hemd, Trommelkessel. */
+  paint?: [string, string] }
 export interface Actor { kind: 'person' | 'truck' | 'digger' | 'tram' | 'train' | 'bus' | 'ball'; a: P; b: P; speed: number; phase: number; tint: Mat; scale?: number; pause?: number;
   /** Einbahn-Fahrt (Wunsch Pascal 13.12.2026: je Fahrbahn und Gleis nur eine Richtung): von a nach b, dann wieder bei a. `stop` = Halt bei diesem Anteil der Strecke (Dauer `pause` als Anteil des Umlaufs). */
   oneWay?: boolean; stop?: number;
