@@ -14,7 +14,7 @@ import { THIRD_FROM, thirdKit } from '../../data/kitLaunchDesign';
 
 // =============================================================================
 // VEREIN › TRIKOTS — Trikot-Baukasten je Jahrzehnt (Wunsch Pascal 12/2026)
-// Links das Trikot vorn und hinten (Heim, Auswärts, Torwart) aus dem Trikot-Studio,
+// Links das Trikot mit Hose und Stutzen (Heim, Auswärts, Torwart) aus dem Trikot-Studio,
 // rechts was das Trikot dieser Epoche ausmacht und wie es früher aussah.
 // Daten: data/kitEra.ts, 3D: src/kit3d/.
 // =============================================================================
