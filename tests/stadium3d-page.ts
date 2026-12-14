@@ -302,3 +302,10 @@ w.showFinal = async (o: { year: number; phase: 'idle' | 'walkout' | 'award'; t?:
   await (viewer as unknown as { ceremony?: { propsReady?: Promise<void> } }).ceremony?.propsReady?.catch(() => {});
   return new Promise((r) => setTimeout(() => { viewer!.poseAt(t0 + (o.t ?? 0)); viewer!.still(); r(cv.dataset.ceremony); }, o.phase === 'walkout' ? 1500 : 4000));
 };
+// Video des Finaltags: Länge der Szene und ein Bild zur Zeit t (Kamera optional)
+w.finalLength = () => ((viewer as unknown as { ceremony?: { script?: { duration: number } } }).ceremony?.script?.duration ?? 0);
+w.finalFrame = (t: number, cam?: { az?: number; el?: number; zoom?: number; px?: number; pz?: number }) => {
+  if (cam) Object.assign(viewer as object, cam);
+  viewer!.poseAt(1000 + t);
+};
+w.finalCam = () => { const v = viewer as unknown as Record<string, number>; return { az: v.az, el: v.el, zoom: v.zoom, px: v.px, pz: v.pz }; };
