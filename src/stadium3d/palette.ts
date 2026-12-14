@@ -1,5 +1,9 @@
 // Farben des 3D-Stadions im neutralen Stil (Modelloptik). Die Stillinien (Backstein, Sichtbeton, Stahl …)
 // ersetzen diese Tabelle später je Block; die Sitzfarben kommen vom Verein.
+/** Fassadenbilder der Häuser (facadeHouses.ts): Dateiname in `images/stadium3d/facades/`, je Bild ein Material `fx_<name>`. */
+export const FX = ['block60', 'house70', 'old1900', 'brick60', 'yellow50', 'cream50', 'wood70', 'wood75', 'town1890', 'town1910', 'town1905', 'townBrick', 'townBand', 'block50', 'block55', 'panel70', 'panel75'] as const;
+export type FxName = (typeof FX)[number];
+export type FxMat = `fx_${FxName}`;
 export type Mat = 'concrete' | 'terrace' | 'facade' | 'fascia' | 'soffit' | 'glass' | 'roof' | 'steel' | 'wall'
   | 'seat' | 'seatComfort' | 'seatBusiness' | 'bench' | 'goal'
   // Umfeld: Bauplatz, Asphalt, Putz, Ziegeldach, Markise in Vereinsfarbe, Autos, Bäume
@@ -14,7 +18,7 @@ export type Mat = 'concrete' | 'terrace' | 'facade' | 'fascia' | 'soffit' | 'gla
   // Außenhülle (hull.ts): helles Glas, Pflanzwand, Lichtkissen in Vereinsfarbe, Weiß und dunkler Vereinsfarbe
   | 'hullGlass' | 'hullGreen' | 'hullLedA' | 'hullLedB' | 'hullLedC'
   // Häuser mit Fassadenbild (facadeHouses.ts): je Bild ein Material, die Farbe kommt aus dem Bild
-  | 'fxBlock60' | 'fxHouse70' | 'fxOld1900'
+  | FxMat
   | 'deck' | 'treeDark' | 'treeLight' | 'hedge' | 'road' | 'curb' | 'lawn' | 'house' | 'slate';
 
 export interface Palette { color: Record<Mat, string>; rough: Partial<Record<Mat, number>>; metal: Partial<Record<Mat, number>>; /** Eigenleuchten (0–1) in der eigenen Farbe. */ glow: Partial<Record<Mat, number>> }
@@ -34,7 +38,7 @@ export function paletteOf(primary?: string): Palette {
       brick: '#8d4f3d', dark: '#2d3136', clad: '#b4bac0', cladClub: seat, bank: '#739b5c', shell: '#f1f0eb', roofDark: '#454a50', roofGreen: '#78a062', solar: '#2a3a52', membrane: '#f6f5f0',
       deck: '#84827c', treeDark: '#3b6b43', treeLight: '#6c9c52', hedge: '#4a7847', road: '#63676b', curb: '#cfccc3', lawn: '#86a96d', house: '#d9cdb6', slate: '#565b63',
       hullGlass: '#a9c8da', hullGreen: '#5c8c47', hullLedA: seat, hullLedB: '#f3f2ee', hullLedC: dark(seat, 0.55),
-      fxBlock60: '#ffffff', fxHouse70: '#ffffff', fxOld1900: '#ffffff',
+      ...(Object.fromEntries(FX.map((n) => [`fx_${n}`, '#ffffff'])) as Record<FxMat, string>),
       earth: '#b0a794', scaffold: '#8b9198', siteNet: '#7fa79a', siteFence: '#d67c3c', crane: '#e3b53c',
     },
     rough: { hullGlass: 0.08, hullLedA: 0.35, hullLedB: 0.35, hullLedC: 0.35, glass: 0.12, glassClear: 0.1, roof: 0.6, steel: 0.45, clad: 0.55, cladClub: 0.55, roofDark: 0.6, solar: 0.25, seat: 0.6, seatComfort: 0.6, seatBusiness: 0.55, car: 0.35, slate: 0.7, goal: 0.5 },

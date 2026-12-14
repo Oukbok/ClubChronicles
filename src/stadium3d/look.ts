@@ -12,7 +12,7 @@ import {
   BackSide, CanvasTexture, Mesh, MeshBasicMaterial, PMREMGenerator, RepeatWrapping, SRGBColorSpace, Scene, SphereGeometry,
   type MeshStandardMaterial, type Texture, type WebGLRenderer,
 } from 'three';
-import { SKY, type Mat } from './palette';
+import { FX, SKY, type Mat } from './palette';
 
 type Ctx = CanvasRenderingContext2D;
 /** Fester Zufall je Kachel: jedes Stadion sieht bei jedem Öffnen gleich aus. */
@@ -135,7 +135,7 @@ const TILE_OF: Partial<Record<Mat, keyof typeof TILES>> = {
 };
 
 /** Fassadenbilder der Häuser (facadeHouses.ts): Material → Datei in `assets/stadium3d/facades/`. */
-const FACADES: Partial<Record<Mat, string>> = { fxBlock60: 'block60', fxHouse70: 'house70', fxOld1900: 'old1900' };
+const FACADES = Object.fromEntries(FX.map((n) => [`fx_${n}`, n])) as Partial<Record<Mat, string>>;
 const facadeCache = new Map<string, Texture>();
 let facadeBase = 'assets/stadium3d/facades/';
 /** Anderer Ablageort (Testseite). */

@@ -179,7 +179,7 @@ if (!only || only === 'epoche') {
 }
 // Häuser mit Fassadenbild (facadeHouses.ts): Viertel 1975 aus der Nähe
 if (only === 'haeuser') {
-  for (const [tag, loc, az, el, zoom, px, pz] of [['nah1', 'stadtteil', 0.6, 0.22, 0.16, 75, -345], ['g1', 'stadtteil', 0.6, 0.25, 0.25, 0, -390], ['g2', 'stadtteil', 0.6, 0.25, 0.25, 120, -390], ['g3', 'stadtteil', 0.6, 0.25, 0.25, 0, -270], ['g4', 'stadtteil', 0.6, 0.25, 0.25, 120, -270], ['g5', 'stadtteil', 0.6, 0.25, 0.3, -60, -480]]) {
+  for (const [tag, loc, az, el, zoom, px, pz] of [['nah1', 'stadtteil', 0.6, 0.22, 0.16, 75, -345], ['g5', 'stadtteil', 0.6, 0.25, 0.3, -60, -480], ['g6', 'stadtteil', 2.2, 0.3, 0.3, 60, -330], ['weit', 'stadtteil', 0.6, 0.45, 0.9, 0, -420], ['block', 'stadtteil', 0.3, 0.25, 0.5, -250, -560], ['stadt', 'innenstadt', 0.6, 0.4, 0.8, 0, -420]]) {
     await page.evaluate(([l, a, e, z, x, y]) => window.showEra(1975, l, a, e, z, x, y), [loc, az, el, zoom, px, pz]).catch((e) => errors.push(`Häuser ${tag}: ${e.message}`));
     await page.waitForTimeout(1500); await page.evaluate(() => window.stillAgain?.());
     await page.screenshot({ path: `${outDir}/haeuser_${tag}.png` });

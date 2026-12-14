@@ -4,7 +4,7 @@
 // Fest je Standort (hash). Ohne DOM.
 import { Acc, V } from './acc';
 import type { Frame } from './layout';
-import type { Mat } from './palette';
+import type { FxName, Mat } from './palette';
 import { hash, tree } from './plants';
 import { available } from './props';
 import { SKINS, skinned } from './facadeHouses';
@@ -30,6 +30,12 @@ function model(acc: Acc, f: Frame, name: string, u: number, v: number, dir: numb
   const [x, y] = world(f, u, v);
   acc.props.push({ model: name, x, y, rot: Math.atan2(-f.nx * dir, -f.ny * dir) + HOUSE_MODELS[name].turn, scale });
 }
+
+/** Varianten je Haustyp (Wunsch Pascal 14.12.2026: mehr Vielfalt): fest je Parzelle gewählt. */
+const HOUSE_SKINS: FxName[] = ['house70', 'brick60', 'yellow50', 'cream50', 'wood70', 'wood75'];
+const OLD_SKINS: FxName[] = ['old1900', 'town1890', 'town1910', 'town1905', 'townBrick', 'townBand'];
+const BLOCK_SKINS: FxName[] = ['block60', 'block50', 'block55', 'panel70', 'panel75'];
+const pick = (list: FxName[], k: number): FxName => list[Math.floor(hash(k) * list.length)];
 
 const WALLS: Mat[] = ['plaster', 'house', 'brick', 'plaster', 'house'];
 const ROOFS: Mat[] = ['tile', 'slate', 'tile'];
@@ -84,8 +90,8 @@ export function house(acc: Acc, f: Frame, u: number, w: number, v: number, dir: 
   const wall = WALLS[Math.floor(hash(k + 10) * WALLS.length)], roof = ROOFS[Math.floor(hash(k + 11) * ROOFS.length)], rh = 2.4 + hash(k + 12) * 1.2;
   const style = year != null ? houseStyle(k, year) : '', ready = !!style && available.has(style);
   // Altbau und Haus der Siebziger: gerechnete Form mit Fassadenbild (facadeHouses.ts)
-  const skin = style === 'houseOld' ? 'old1900' : style === 'house70' ? 'house70' : '';
-  if (skin) skinned(acc, f, skin, c, at(d0), dir, d1 - d0, Math.min(1, (w - 3) / SKINS[skin].wide));
+  const skin = style === 'houseOld' ? pick(OLD_SKINS, k + 43) : style === 'house70' ? pick(HOUSE_SKINS, k + 43) : '';
+  if (skin) skinned(acc, f, skin, c, at(d0), dir, d1 - d0, Math.min(1, (w - 3) / SKINS[skin].wide), k);
   else if (ready) model(acc, f, style, c, at((d0 + d1) / 2), dir, Math.min(1.08, (w - 3.5) / HOUSE_MODELS[style].wide));
   else body();
   function body() {
@@ -133,7 +139,7 @@ export function house(acc: Acc, f: Frame, u: number, w: number, v: number, dir: 
 /** Wohnblock: Flachdach mit Attika, Fensterachsen, Balkone zur Straße, Treppenhaus mit Glasband, Eingang. */
 export function tower(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, floors: number, k: number, year?: number) {
   const style = year != null ? (year >= 2016 && hash(k + 51) < 0.5 ? 'flats20' : 'block60') : '';
-  if (style === 'block60') { skinned(acc, f, 'block60', (u0 + u1) / 2, v0, 1, v1 - v0, Math.max(0.7, Math.min(1.15, (u1 - u0) / SKINS.block60.wide))); return; }
+  if (style === 'block60') { const skin = pick(BLOCK_SKINS, k + 52); skinned(acc, f, skin, (u0 + u1) / 2, v0, 1, v1 - v0, Math.max(0.7, Math.min(1.15, (u1 - u0) / SKINS[skin].wide)), k); return; }
   if (style && available.has(style)) { model(acc, f, style, (u0 + u1) / 2, (v0 + v1) / 2, 1, 1); return; }
   const wall = WALLS[Math.floor(hash(k + 4) * 3)], h = floors * 2.8 + 0.6;
   acc.box('concrete', f, u0 - 0.1, u1 + 0.1, v0 - 0.1, v1 + 0.1, 0, 0.5);
