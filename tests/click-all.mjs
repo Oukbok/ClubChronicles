@@ -368,13 +368,14 @@ const locOf = (page) => page.evaluate(() => {
   return `${t('.hd-nav-item.active')}|${t('.tn-sub-item.active')}|${t('.app-main .sub3-tabs .tab.active')}`;
 });
 
+// noWaitAfter: das 3D-Stadion baut sich länger als 3 s auf (Software-Grafik im Test); der Klick selbst klappt.
 async function gotoLoc(page, p) {
   await closeEverything(page);
-  await page.locator('.hd-nav-item').nth(p.m).click({ timeout: 3000 });
+  await page.locator('.hd-nav-item').nth(p.m).click({ timeout: 3000, noWaitAfter: true });
   await settle(page, 150);
-  if (p.s >= 0) { await page.locator('.tn-sub-item').nth(p.s).click({ timeout: 3000 }); await settle(page, 150); }
+  if (p.s >= 0) { await page.locator('.tn-sub-item').nth(p.s).click({ timeout: 3000, noWaitAfter: true }); await settle(page, 150); }
   await closeEverything(page);
-  if (p.t > 0) { await page.locator('.app-main .sub3-tabs .tab').nth(p.t).click({ timeout: 3000 }); await settle(page, 150); }
+  if (p.t > 0) { await page.locator('.app-main .sub3-tabs .tab').nth(p.t).click({ timeout: 3000, noWaitAfter: true }); await settle(page, 150); }
 }
 
 async function runGame(save) {
@@ -408,7 +409,11 @@ async function runGame(save) {
   for (const [pi, p] of pages.entries()) {
     if (pi < FROM || pi >= TO || (ONLY && !ONLY.test(p.label))) continue;
     here.where = p.label; here.action = 'Seite öffnen';
-    try { await gotoLoc(page, p); } catch (e) { s.add('stuck', 'Seite nicht erreichbar: ' + e.message.split('\n')[0].slice(0, 120)); await recover(); continue; }
+    try { await gotoLoc(page, p); } catch (e) {
+      s.add('stuck', 'Seite nicht erreichbar: ' + e.message.split('\n')[0].slice(0, 120));
+      if (process.env.STUCKSHOT) { console.log(e.message.slice(0, 1500)); await page.screenshot({ path: `${OUT}/stuck-${pi}.png` }).catch(() => {}); }
+      await recover(); continue;
+    }
     if ((await checkAfter(s, knownBad)) === 'crash') { await recover(); continue; }
     stats.pages++;
     console.log(`  #${pi} ${p.label}  (${Math.round((Date.now() - t0) / 1000)} s, ${stats.clicks} Klicks)`);
