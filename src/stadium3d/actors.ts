@@ -59,7 +59,8 @@ export class Actors {
         const train = a.kind === 'train', pitch = rm[1] - (train ? 0.15 : 0.3);
         for (let i = 0; i < rm[2]; i++) {
           const z = (i - (rm[2] - 1) / 2) * pitch, o = i ? cloneModel(rm[0])! : first;
-          o.position.z = z; g.add(o);
+          o.position.z = z; if (a.kind === 'bus') o.rotation.y += Math.PI; // das Busmodell zeigt mit der Front nach −z, es fuhr sonst rückwärts
+          g.add(o);
           if (i < rm[2] - 1) { box(g, 'dark', train ? 1.4 : 1.7, train ? 1.8 : 2, 1.1, 0, train ? 1.8 : 1.65, z + pitch / 2).castShadow = false; box(g, 'steel', 0.3, 0.22, 1.4, 0, 0.55, z + pitch / 2); }
         }
         this.rigs.push({ a, g, shared: true }); this.group.add(g);

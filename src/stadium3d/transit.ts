@@ -56,15 +56,16 @@ export function buildTransit(acc: Acc, f: Frame, ext: number, v0: number, level:
     acc.box('steel', f, 30, 30.12, road0 - 7.4, road0 - 7.28, 0, 2.6); acc.box('steel', f, 44, 44.12, road0 - 7.4, road0 - 7.28, 0, 2.6);
     acc.box('glassClear', f, 30, 44, road0 - 7.5, road0 - 7.4, 0.3, 2.4); acc.box('roofDark', f, 29.5, 44.5, road0 - 8, road0 - 5.6, 2.6, 2.75);
     acc.box('adYellow', f, 46, 46.1, road0 - 6.3, road0 - 5.7, 2, 2.8); acc.box('steel', f, 46, 46.1, road0 - 6.05, road0 - 5.95, 0, 2);
-    // Rechtsverkehr: auf der Spur an der Haltebucht in Richtung −u (mit Halt), auf der Gegenspur in Richtung +u
-    const n = Math.min(3, level + 1), halt = (L - 40) / (2 * L);
+    // Rechtsverkehr (Pascal 14.12.2026: Busse fuhren sichtbar links). Von oben gesehen liegt +v rechts von der Fahrtrichtung −u,
+    // also fährt die Spur an der Haltebucht (kleines v) in Richtung +u (mit Halt), die Gegenspur in Richtung −u.
+    const n = Math.min(3, level + 1), halt = (L + 40) / (2 * L);
     for (let i = 0; i < n; i++) {
       const phase = stopPhase(halt, 0.1) + i / n;
-      acc.actors.push({ kind: 'bus', a: world(f, L, road0 + 2.6), b: world(f, -L, road0 + 2.6), speed: 9, phase, tint: i % 2 ? 'plaster' : 'adBlue', pause: 0.1, oneWay: true, stop: halt });
+      acc.actors.push({ kind: 'bus', a: world(f, -L, road0 + 2.6), b: world(f, L, road0 + 2.6), speed: 9, phase, tint: i % 2 ? 'plaster' : 'adBlue', pause: 0.1, oneWay: true, stop: halt });
       alight({ speed: 9, len: 2 * L, phase, stop: halt, pause: 0.1 }, 3, [40, road0 + 1.1], 5, (k) => [40 + (hash(k + 4) < 0.5 ? -1 : 1) * (14 + hash(k + 5) * 30), road0 - 2.6 - hash(k + 6) * 2], 100 + i * 50);
     }
     waiting(3, 31, 43, road0 - 6.4, 300);
-    for (let i = 0; i < Math.max(1, n - 1); i++) acc.actors.push({ kind: 'bus', a: world(f, -L, road1 - 2.6), b: world(f, L, road1 - 2.6), speed: 10, phase: 0.3 + i / 2, tint: i % 2 ? 'adBlue' : 'plaster', oneWay: true });
+    for (let i = 0; i < Math.max(1, n - 1); i++) acc.actors.push({ kind: 'bus', a: world(f, L, road1 - 2.6), b: world(f, -L, road1 - 2.6), speed: 10, phase: 0.3 + i / 2, tint: i % 2 ? 'adBlue' : 'plaster', oneWay: true });
   }
   if (level >= 2) { // Straßenbahn in Straßenmitte
     // eigenes Gleisbett mit Schwellen, darauf die Schienen
@@ -75,14 +76,14 @@ export function buildTransit(acc: Acc, f: Frame, ext: number, v0: number, level:
     for (const v of [mid - 1.5, mid + 1.5]) acc.box('dark', f, -L, L, v - 0.02, v + 0.02, 5.7, 5.74);
     const plat = (v: number) => { acc.box('curb', f, -52, -18, v - 1.3, v + 1.3, 0.07, 0.3); acc.box('glassClear', f, -44, -30, v - 0.05, v + 0.05, 0.4, 2.5); acc.box('roofDark', f, -44.5, -29.5, v - 1.2, v + 1.2, 2.6, 2.75); for (const u of [-44, -30]) acc.box('steel', f, u - 0.06, u + 0.06, v - 0.06, v + 0.06, 0.3, 2.6); };
     plat(mid - 4.5); waiting(3, -44, -30, mid - 4.9, 400);
-    // je Gleis eine Richtung: unteres Gleis −u, oberes +u; Halt am Bahnsteig (u = −35)
-    const t1 = { speed: 11, len: 2 * L, phase: stopPhase((L + 35) / (2 * L), 0.12), stop: (L + 35) / (2 * L), pause: 0.12 };
-    acc.actors.push({ kind: 'tram', a: world(f, L, mid - 1.5), b: world(f, -L, mid - 1.5), speed: 11, phase: t1.phase, tint: 'adYellow', pause: 0.12, oneWay: true, stop: t1.stop, lift: 0.2 });
+    // je Gleis eine Richtung, Rechtsverkehr wie die Busse: unteres Gleis +u, oberes −u; Halt am Bahnsteig (u = −35)
+    const t1 = { speed: 11, len: 2 * L, phase: stopPhase((L - 35) / (2 * L), 0.12), stop: (L - 35) / (2 * L), pause: 0.12 };
+    acc.actors.push({ kind: 'tram', a: world(f, -L, mid - 1.5), b: world(f, L, mid - 1.5), speed: 11, phase: t1.phase, tint: 'adYellow', pause: 0.12, oneWay: true, stop: t1.stop, lift: 0.2 });
     alight(t1, 4, [-35, mid - 3.4], 18, (k) => [-35 + (hash(k + 4) < 0.5 ? -1 : 1) * (20 + hash(k + 5) * 26), road0 - 0.6 - hash(k + 6) * 1.2], 500);
     if (level >= 3) {
       plat(mid + 4.5); waiting(3, -44, -30, mid + 4.9, 450);
-      const t2 = { speed: 11, len: 2 * L, phase: stopPhase((L - 35) / (2 * L), 0.12) + 0.45, stop: (L - 35) / (2 * L), pause: 0.12 };
-      acc.actors.push({ kind: 'tram', a: world(f, -L, mid + 1.5), b: world(f, L, mid + 1.5), speed: 11, phase: t2.phase, tint: 'adYellow', pause: 0.12, oneWay: true, stop: t2.stop, lift: 0.2 });
+      const t2 = { speed: 11, len: 2 * L, phase: stopPhase((L + 35) / (2 * L), 0.12) + 0.45, stop: (L + 35) / (2 * L), pause: 0.12 };
+      acc.actors.push({ kind: 'tram', a: world(f, L, mid + 1.5), b: world(f, -L, mid + 1.5), speed: 11, phase: t2.phase, tint: 'adYellow', pause: 0.12, oneWay: true, stop: t2.stop, lift: 0.2 });
       alight(t2, 4, [-35, mid + 3.4], 18, (k) => [-35 + (hash(k + 4) < 0.5 ? -1 : 1) * (20 + hash(k + 5) * 26), road1 + 0.6 + hash(k + 6) * 1.2], 600);
     }
   }
