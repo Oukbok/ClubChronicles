@@ -5092,7 +5092,7 @@ Vereine ohne eigenes Trikot bekommen es aus ihren **Vereinsfarben** – fest fü
 Im Datensatz-Editor (Vereine › Trikots) gestaltest du die Trikots jedes Vereins mit derselben Steuerung. Sie gelten für neue Spiele mit diesem Datensatz.
 
 ## Trikot-Baukasten je Jahrzehnt
-Unter **Verein › Trikots** siehst du die Ausrüstung deines Vereins in 3D an einer Puppe: Heim, Auswärts und Torwart, von vorn und hinten (mit der Maus drehen). Zu jedem Trikot gehört, was seine Epoche ausmacht:
+Unter **Verein › Trikots** siehst du die Ausrüstung deines Vereins als Set mit Trikot (vorn und hinten), Hose und Stutzen: Heim, Auswärts und Torwart. Zu jedem Trikot gehört, was seine Epoche ausmacht:
 | Epoche | Passform | Stoff | Rückennummer |
 |---|---|---|---|
 | 1970er | eng, kurze Hosen | Baumwolle | schlichte Blockziffern |

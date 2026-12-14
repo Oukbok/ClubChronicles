@@ -1,7 +1,7 @@
 // =============================================================================
 // Trikot als flache Textur für 3D-Spieler (Wunsch Pascal 12/2026, Trikot-Baukasten)
 // =============================================================================
-// Die Spielerfiguren (Torszene, src/match3d/ in der 3D-Probe; Puppe in kit3d/mannequin.ts) haben auf
+// Die Spielerfiguren (Torszene, src/match3d/ in der 3D-Probe) haben auf
 // dem Hemd eine zweite, flache UV „kit“ (scripts/match3d/build_tripo.py):
 //   linke Hälfte = Brust von vorn, rechte Hälfte = Rücken von hinten (beide lesbar),
 //   waagerecht ±0,27 m um die Körpermitte, senkrecht Kragen (oben, Zeile 0) bis Saum (unten).

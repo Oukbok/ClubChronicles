@@ -48,7 +48,7 @@ for (let k = 0; k < 6 && await page.locator('.modal-overlay').count(); k++) {
 
 async function stageInk() {
   return page.evaluate(() => {
-    const c = document.querySelector('.kb-host canvas'); if (!c) return -1;
+    const c = document.querySelector('.kb-shirt canvas'); if (!c) return -1;
     const o = document.createElement('canvas'); o.width = 64; o.height = 64;
     const x = o.getContext('2d'); x.drawImage(c, 0, 0, 64, 64);
     const d = x.getImageData(0, 0, 64, 64).data; let n = 0;
@@ -62,20 +62,17 @@ await page.locator('.tn-sub-item:has-text("Trikots")').first().click();
 await page.waitForTimeout(2500);
 const sizes = async () => page.evaluate(() => [...document.querySelectorAll('.dbox')].map((b) => Math.round(b.getBoundingClientRect().height)).join(','));
 const base = await sizes();
-const shot = async (name) => { await page.waitForTimeout(900); await page.screenshot({ path: `${outDir}/${pre}${name}.png` }); const ink = await stageInk(); if (ink < 0.03) errors.push(`${name}: 3D-Bild leer (${ink})`); if (await sizes() !== base) errors.push(`${name}: Boxgröße geändert`); };
-await shot('01-heim-vorn');
-await page.click('.kb-stage-bar .seg3 >> text=Hinten'); await shot('02-heim-hinten');
-await page.click('.dxh-right .seg3 >> text=Auswärts'); await shot('03-auswaerts-hinten');
-await page.click('.kb-stage-bar .seg3 >> text=Vorn'); await shot('04-auswaerts-vorn');
-await page.click('.dxh-right .seg3 >> text=Torwart'); await shot('05-torwart-vorn');
+if (process.env.DEBUG) console.log(await page.evaluate(() => { const b = document.querySelector('.kb-box > .dbox-body'); const s = getComputedStyle(b); const st = document.querySelector('.kb-stage').getBoundingClientRect(); const r = b.getBoundingClientRect(); return JSON.stringify({ pad: s.padding, margin: s.margin, gutter: s.scrollbarGutter, ov: s.overflow, w: r.width, cw: b.clientWidth, stage: st.width }); }));
+const shot = async (name) => { await page.waitForTimeout(900); await page.screenshot({ path: `${outDir}/${pre}${name}.png` }); const ink = await stageInk(); if (ink < 0.03) errors.push(`${name}: Trikotbild leer (${ink})`); if (await sizes() !== base) errors.push(`${name}: Boxgröße geändert`); };
+await shot('01-heim');
+await page.click('.dxh-right .seg3 >> text=Auswärts'); await shot('02-auswaerts');
+await page.click('.dxh-right .seg3 >> text=Torwart'); await shot('03-torwart');
 await page.click('.dxh-right .seg3 >> text=Heim');
 const years = await page.locator('.kb-year').count();
 for (let i = 0; i < years; i++) {
   await page.locator('.kb-year').nth(i).click();
   const y = (await page.locator('.kb-year').nth(i).innerText()).trim();
-  await shot(`10-epoche-${y}-vorn`);
-  await page.click('.kb-stage-bar .seg3 >> text=Hinten'); await shot(`11-epoche-${y}-hinten`);
-  await page.click('.kb-stage-bar .seg3 >> text=Vorn');
+  await shot(`10-epoche-${y}`);
 }
 const scroll = await page.evaluate(() => document.scrollingElement.scrollHeight > document.scrollingElement.clientHeight + 1);
 if (scroll) errors.push('Seite scrollt');

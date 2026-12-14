@@ -3517,6 +3517,9 @@
 [data-fs] .kt-val { font-size: var(--fs-m); }
 [data-fs] .kt-note { font-size: var(--fs-s); }
 [data-fs] .kt-modal-head b { font-size: var(--fs-l); }
+[data-fs] .kb-num { font-size: 46px; }
+[data-fs] .kb-name { font-size: 14px; }
+[data-fs] .kb-side figcaption { font-size: 17.6px; }
 [data-fs] .kb-year { font-size: var(--fs-s); }
 
 /* 31-dossier.css */
