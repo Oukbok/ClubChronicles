@@ -178,7 +178,7 @@ export function sponsorTermsLine(t: SponsorTerms, base: SponsorBase, unit: numbe
 /** Grund, warum (gerade) nicht verhandelt werden kann – sonst null. */
 export function sponsorTalkBlocker(g: Game, key: string): string | null {
   const prev = personOf(g).sponsorTalks?.[key];
-  if (prev?.blockedUntil && prev.blockedUntil > g.calendar.currentDate) return `${prev.partner} will nach dem Abbruch erst ab ${CalendarEngine.formatDate(prev.blockedUntil)} wieder reden.`;
+  if (prev?.blockedUntil && prev.blockedUntil > g.calendar.currentDate) return `${prev.partner} will nach dem Abbruch erst ab ${CalendarEngine.formatDateDe(prev.blockedUntil)} wieder reden.`;
   return sourceOf(g, key) ? null : 'Das Angebot liegt nicht mehr vor.';
 }
 

@@ -110,7 +110,7 @@ function pushOffer(g: Game, o: JobOffer): void {
       + (o.when === 'sofort'
         ? `Nimmst du an, verlässt du ${own?.name ?? 'deinen Verein'} sofort; dort übernimmt ein Nachfolger aus dem Trainerkarussell.`
         : `Nimmst du an, führst du ${own?.name ?? 'deinen Verein'} bis zum Saisonende und wechselst zum 1. Juli.`)
-      + `\n\nOhne Antwort bis ${CalendarEngine.formatDate(o.deadline)} gilt das Angebot als abgelehnt.`,
+      + `\n\nOhne Antwort bis ${CalendarEngine.formatDateDe(o.deadline)} gilt das Angebot als abgelehnt.`,
     actionRequired: true,
   });
   msg.choices = [

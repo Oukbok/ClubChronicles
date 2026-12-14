@@ -147,7 +147,7 @@ export function staffTermsLine(g: Game, m: StaffMember, role: string, t: StaffTe
 export function staffTalkBlocker(g: Game, m: StaffMember, own: boolean, role = m.roleId): string | null {
   const today = g.calendar.currentDate;
   const prev = personOf(g).staffTalks?.[m.id];
-  if (prev?.blockedUntil && prev.blockedUntil > today) return `${m.name} will nach dem Abbruch erst ab ${CalendarEngine.formatDate(prev.blockedUntil)} wieder reden.`;
+  if (prev?.blockedUntil && prev.blockedUntil > today) return `${m.name} will nach dem Abbruch erst ab ${CalendarEngine.formatDateDe(prev.blockedUntil)} wieder reden.`;
   if (own) { const c = canExtend(g, m); return c.ok ? null : c.reason ?? 'Verlängerung noch nicht möglich.'; }
   return moveBlocker(g, m, role);
 }

@@ -184,7 +184,7 @@ export function loanOffer(g: Game, id: string, terms: LoanTerms): string {
   if (bad) { t.log.push({ date: today, who: 'info', text: `Nicht abgeschickt: ${bad}` }); return bad; }
   t.round++;
   const value = loanOfferValue(g, t, terms);
-  say(t, today, 'du', `Angebot: bis ${CalendarEngine.formatDate(terms.until)}, ${Math.round(terms.share * 100)} % Gehalt, ${terms.fee ? `${fmtPrice(terms.fee)} Leihgebühr` : 'keine Leihgebühr'}${terms.optionFee ? `, Kaufoption ${fmtPrice(terms.optionFee)}` : ''}${terms.obligation ? `, Kaufpflicht ${fmtPrice(terms.obligation.fee)}` : ''}${terms.minApps ? `, ${terms.minApps} Einsätze garantiert` : ''}.`);
+  say(t, today, 'du', `Angebot: bis ${CalendarEngine.formatDateDe(terms.until)}, ${Math.round(terms.share * 100)} % Gehalt, ${terms.fee ? `${fmtPrice(terms.fee)} Leihgebühr` : 'keine Leihgebühr'}${terms.optionFee ? `, Kaufoption ${fmtPrice(terms.optionFee)}` : ''}${terms.obligation ? `, Kaufpflicht ${fmtPrice(terms.obligation.fee)}` : ''}${terms.minApps ? `, ${terms.minApps} Einsätze garantiert` : ''}.`);
   const must = lenderMust(g, t);
   // Forderung und Schmerzgrenze gelten für eine Leihe bis Saisonende – kürzere/längere Laufzeiten anteilig.
   const k = c.months(terms.until) / c.months(seasonEndOf(today));
@@ -244,7 +244,7 @@ export function completeLoanTalk(g: Game, t: LoanTalk): string {
   const terms = t.terms.until <= today ? { ...t.terms, until: seasonEndOf(today) } : t.terms;
   makeLoan(g, p, lender, own, today, terms);
   t.phase = 'done';
-  const text = `${p.fullName} spielt bis ${CalendarEngine.formatDate(terms.until)} auf Leihbasis für dich.`;
+  const text = `${p.fullName} spielt bis ${CalendarEngine.formatDateDe(terms.until)} auf Leihbasis für dich.`;
   say(t, today, 'info', text);
   pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'transfer', from: 'Sportdirektor', relatedId: p.id, subject: `Leihe perfekt: ${p.fullName}`, shortText: text,

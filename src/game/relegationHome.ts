@@ -233,7 +233,7 @@ export function relegationHomeDaily(g: Game, today: string): void {
     tables.set(rec.lv, t);
     const first = rec.ties[0];
     const a = slotId(rec.def.m[0].a, rec.def, rec), b = slotId(rec.def.m[0].b, rec.def, rec);
-    return `${relTitle(g, rec)}: ${rec.ent.map((id) => drawClubName(g, id)).join(', ')} – erstes Spiel ${drawClubName(g, a)} gegen ${drawClubName(g, b)} am ${CalendarEngine.formatDate(first.legs[0].d)}.`;
+    return `${relTitle(g, rec)}: ${rec.ent.map((id) => drawClubName(g, id)).join(', ')} – erstes Spiel ${drawClubName(g, a)} gegen ${drawClubName(g, b)} am ${CalendarEngine.formatDateDe(first.legs[0].d)}.`;
   });
   // Übersicht aller Ligen: nur Zeitung; die eigene Relegation meldet der Vorstand unten (Paket 8)
   pushWire(g, makeMessage({
@@ -249,7 +249,7 @@ export function relegationHomeDaily(g: Game, today: string): void {
     pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'board', from: 'Vorstand',
       subject: upper ? 'Relegation: Es geht um die Klasse' : 'Relegation: Die Chance auf den Aufstieg',
-      shortText: `${relTitle(g, own)} – erstes Spiel am ${CalendarEngine.formatDate(own.ties[0].legs[0].d)}.`,
+      shortText: `${relTitle(g, own)} – erstes Spiel am ${CalendarEngine.formatDateDe(own.ties[0].legs[0].d)}.`,
       bodyText: upper
         ? `Die Saison ist noch nicht vorbei: Über den Verbleib in der ${leagueName(homeCountryOf(g), own.lv)} entscheidet die Relegation. Der Vorstand erwartet volle Konzentration – ein Abstieg träfe Etat und Kader hart.`
         : `Platz ${t.lower.find((x) => x.ids.includes(mid))!.ids.indexOf(mid) + 1} reicht für die Relegation. Gewinnt die Mannschaft, spielt der Verein in der nächsten Saison eine Klasse höher.`,

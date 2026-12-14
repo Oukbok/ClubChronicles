@@ -1513,5 +1513,12 @@
 "{0} möchte nicht wechseln{1}. Vielleicht in einer späteren Saison.": "{0} doesn't want to move{1}. Perhaps in a later season.",
 "– er will in seiner Heimat bleiben": "– he wants to stay in his home region",
 "{0} würde kommen, aber die Ausbildungsentschädigung übersteigt dein Transferbudget.": "{0} would come, but the training compensation exceeds your transfer budget.",
-"{0} wechselt in deine Jugendakademie.": "{0} moves to your youth academy."
+"{0} wechselt in deine Jugendakademie.": "{0} moves to your youth academy.",
+"Dein Gegner: {0}.": "Your opponent: {0}.",
+"Die Ziehung ({0}) kannst du unter Wettbewerbe › International noch einmal ansehen.": "You can watch the draw ({0}) again under Competitions › International.",
+"Deine Gegner in der Ligaphase:": "Your opponents in the league phase:",
+"gegen {0} (Heim)": "vs {0} (home)",
+"bei {0} (Auswärts)": "at {0} (away)",
+"{0}: gegen {1} (Heim)": "{0}: vs {1} (home)",
+"{0}: bei {1} (Auswärts)": "{0}: at {1} (away)"
 }

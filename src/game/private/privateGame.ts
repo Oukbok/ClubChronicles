@@ -241,7 +241,7 @@ function monthly(g: Game, st: PrivateState, today: string): void {
       const adopt = self.sex === partner.sex || !fertile;
       st.expecting = add(today, adopt ? 120 : 255);
       st.told.adopt = adopt ? '1' : '';
-      msg(g, adopt ? 'Ihr werdet Eltern' : 'Ihr bekommt ein Kind', adopt ? `Die Adoption ist bewilligt – in etwa vier Monaten ist es so weit.` : `${partner.first} ist schwanger. Geburtstermin: ${CalendarEngine.formatDate(st.expecting)}.`,
+      msg(g, adopt ? 'Ihr werdet Eltern' : 'Ihr bekommt ein Kind', adopt ? `Die Adoption ist bewilligt – in etwa vier Monaten ist es so weit.` : `${partner.first} ist schwanger. Geburtstermin: ${CalendarEngine.formatDateDe(st.expecting)}.`,
         adopt ? 'Nach vielen Gesprächen mit dem Jugendamt kommt der Anruf: Ihr bekommt ein Kind.' : `${partner.first} zeigt dir das Ultraschallbild. Ab jetzt wird alles anders.`);
     }
   }
@@ -489,7 +489,7 @@ export function vacation(g: Game, kind: 'kurz' | 'lang'): string {
   if (st.partnerId) st.rel = clamp(st.rel + (kind === 'kurz' ? 6 : 14));
   for (const k of kidsOf(st)) if (ageOf(g, k) < 18) k.bond = clamp((k.bond ?? 60) + (kind === 'lang' ? 8 : 2));
   privLog(st, today, `${st.vacation.label} gebucht.`);
-  return `${st.vacation.label} bis ${CalendarEngine.formatDate(st.vacation.to)}.`;
+  return `${st.vacation.label} bis ${CalendarEngine.formatDateDe(st.vacation.to)}.`;
 }
 
 export function gift(g: Game, pid: string): string {

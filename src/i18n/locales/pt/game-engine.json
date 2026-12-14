@@ -1513,5 +1513,12 @@
   "{0} möchte nicht wechseln{1}. Vielleicht in einer späteren Saison.": "{0} não quer se transferir{1}. Talvez numa próxima temporada.",
   "– er will in seiner Heimat bleiben": "– ele quer ficar na sua terra",
   "{0} würde kommen, aber die Ausbildungsentschädigung übersteigt dein Transferbudget.": "{0} viria, mas a indenização por formação passa do seu orçamento de transferências.",
-  "{0} wechselt in deine Jugendakademie.": "{0} vai para a sua academia de base."
+  "{0} wechselt in deine Jugendakademie.": "{0} vai para a sua academia de base.",
+  "Dein Gegner: {0}.": "Seu adversário: {0}.",
+  "Die Ziehung ({0}) kannst du unter Wettbewerbe › International noch einmal ansehen.": "Você pode rever o sorteio ({0}) em Competições › Internacional.",
+  "Deine Gegner in der Ligaphase:": "Seus adversários na fase de liga:",
+  "gegen {0} (Heim)": "contra {0} (casa)",
+  "bei {0} (Auswärts)": "na casa do {0} (fora)",
+  "{0}: gegen {1} (Heim)": "{0}: contra {1} (casa)",
+  "{0}: bei {1} (Auswärts)": "{0}: na casa do {1} (fora)"
 }

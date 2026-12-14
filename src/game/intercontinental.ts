@@ -289,7 +289,7 @@ export function setupIntercontinental(g: Game, s: IcSeeds): void {
     const first = ev.matches.find((m) => m.home === mid || m.away === mid) ?? ev.matches[0];
     pushMessage(personOf(g).messages, makeMessage({
       date: g.calendar.currentDate, category: 'cup', from: 'Weltverband', subject: `${name} ${g.season}: Du bist dabei`,
-      shortText: `${IC_STAGE_DE[first.st]} am ${CalendarEngine.formatDate(first.date)}`,
+      shortText: `${IC_STAGE_DE[first.st]} am ${CalendarEngine.formatDateDe(first.date)}`,
       bodyText: `${b.note ? `${b.note}.\n\n` : ''}${s.ec === mid || s.ecRu === mid ? 'Als Europapokalsieger' : 'Als einer der besten Vereine Europas (Rangliste der letzten Jahre)'} spielst du ${plan.key === 'wp' ? 'den' : plan.key === 'icup' ? 'den' : 'die'} ${name} ${g.season}. Teilnehmer: ${ev.teams.map((id) => drawClubName(g, id)).join(', ')}.\n\nDie Termine stehen im Kalender – Wettbewerbe › International › Welt zeigt Modus und Turnierbaum.`,
     }));
   }

@@ -170,7 +170,7 @@ export function euroDrawMessage(
     subject: `Auslosung ${round.name} — ${compName} ${cup.season}`,
     shortText: `Dein Los: ${gegner}`,
     bodyText: `Ausgelost: ${round.name} im ${compName} ${cup.season}.\n\n`
-      + `Deine Begegnung: ${heim ? 'Heimspiel gegen' : 'Auswärts bei'} ${gegner} (${CalendarEngine.formatDate(round.date)}).\n\nViel Erfolg in Europa!`,
+      + `Deine Begegnung: ${heim ? 'Heimspiel gegen' : 'Auswärts bei'} ${gegner} (${CalendarEngine.formatDateDe(round.date)}).\n\nViel Erfolg in Europa!`,
     actionRequired: false,
   });
 }
@@ -204,7 +204,7 @@ export function cupDrawMessage(cup: CupState, clubs: Record<string, Club>, manag
   if (myTie) {
     const heim = myTie.homeClubId === managedClubId;
     const gegner = heim ? name(myTie.awayClubId) : name(myTie.homeClubId);
-    body += `Deine Begegnung: ${heim ? 'Heimspiel gegen' : 'Auswärts bei'} ${gegner} (${CalendarEngine.formatDate(round.date)}).\n\nViel Erfolg im Pokal!`;
+    body += `Deine Begegnung: ${heim ? 'Heimspiel gegen' : 'Auswärts bei'} ${gegner} (${CalendarEngine.formatDateDe(round.date)}).\n\nViel Erfolg im Pokal!`;
   } else {
     body += 'Dein Verein ist in dieser Saison nicht für den Pokal gesetzt.';
   }
@@ -230,7 +230,7 @@ export function cupNextDrawMessage(cup: CupState, clubs: Record<string, Club>, m
   if (myTie) {
     const heim = myTie.homeClubId === managedClubId;
     const gegner = heim ? name(myTie.awayClubId) : name(myTie.homeClubId);
-    body += `Deine Begegnung: ${heim ? 'Heimspiel gegen' : 'Auswärts bei'} ${gegner} (${CalendarEngine.formatDate(round.date)}).\n\nWeiter geht's im Pokal!`;
+    body += `Deine Begegnung: ${heim ? 'Heimspiel gegen' : 'Auswärts bei'} ${gegner} (${CalendarEngine.formatDateDe(round.date)}).\n\nWeiter geht's im Pokal!`;
   } else {
     body += 'Dein Verein ist im Pokal bereits ausgeschieden.';
   }

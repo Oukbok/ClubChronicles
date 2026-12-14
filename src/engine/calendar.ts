@@ -158,10 +158,17 @@ export class CalendarEngine {
     return cal.currentDate >= cal.seasonEndDate;
   }
 
+  /** Immer deutsch („Sa, 15. Aug 1980“): für gespeicherte Spieltexte (Meldungen, Gesprächszeilen).
+   *  Die Übersetzung erkennt das deutsche Datum im Satz; ein schon übersetztes Datum in einem
+   *  deutschen Satz fände sie nicht (Klicktest 14.12.2026: Auslosungs-Meldung halb deutsch). */
+  static formatDateDe(dateISO: string): string {
+    return CalendarEngine.formatDate(dateISO, true);
+  }
+
   /** Formatiert ein ISO-Datum als "Sa, 15. Aug 1980" (zeitzonen-unabhängig, UTC). */
-  static formatDate(dateISO: string): string {
+  static formatDate(dateISO: string, de = false): string {
     const d = new Date(dateISO + 'T00:00:00Z');
-    if (!isGerman()) {
+    if (!de && !isGerman()) {
       // Andere Sprachen: britische Schreibweise Gebietsschema der Sprache, z. B. „Sat 15 Aug 1980“ (zusammengesetzt findet das Wörterbuch es nicht).
       const en = d.toLocaleDateString(numLocale(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
       return en.replace(/,/g, '').replace(/\bSept\b/, 'Sep');

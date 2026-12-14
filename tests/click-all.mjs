@@ -464,7 +464,7 @@ async function runStart() {
   console.log('  Knöpfe: ' + names.join(', '));
   // Jeder Knopf des Startbildschirms öffnet einen eigenen Bildschirm: dort alles durchklicken.
   for (const name of names) {
-    if (/^neues spiel$|beenden|weiterspielen|^new game$|^quit$|^continue$/i.test(name)) continue;
+    if (/^neues spiel$|beenden|weiterspielen|^new game$|^quit$|^continue$|^nueva partida$|^nouvelle partie$|^novo jogo$|^salir$|^quitter$|^sair$|^continuar|^reprendre/i.test(name)) continue;
     await home();
     here.where = `Start › ${name}`; here.action = 'öffnen';
     const open = async () => { await page.locator('#root button, #root a').filter({ hasText: name }).first().click({ timeout: 3000 }); await settle(page, 700); };
@@ -493,11 +493,12 @@ async function runNewGame() {
   s.skipSel = '.ng-steps, .ng-foot, .ng-btn.ghost';
   const knownBad = new Set();
   await page.goto(url());
-  await page.locator('#root button').filter({ hasText: /^(Neues Spiel|New Game)$/i }).first().click();
+  await page.locator('#root button').filter({ hasText: /^(Neues Spiel|New Game|Nueva partida|Nouvelle partie|Novo jogo)$/i }).first().click();
   await page.waitForSelector('.ng-root');
-  const NEXT = '.ng-foot button:has-text("Weiter"), .ng-foot button:has-text("Next"), .ng-foot button:has-text("Continue")';
+  const NEXT = ['Weiter', 'Next', 'Continue', 'Continuar', 'Continuer', 'Siguiente', 'Suivant', 'Próximo', 'Avançar'].map((w) => `.ng-foot button:has-text("${w}")`).join(', ');
   const stepNo = () => page.evaluate(() => [...document.querySelectorAll('.ng-steps .ng-step')].findIndex((e) => e.classList.contains('on'))).catch(() => -1);
-  const fillName = async () => { await page.fill('.ng-field input[placeholder*="Max"]', 'Test', { timeout: 1500 }).catch(() => {}); await page.fill('.ng-field input[placeholder*="Mustermann"], .ng-field input[placeholder*="Smith"]', 'Tester', { timeout: 1500 }).catch(() => {}); };
+  // Namensfelder über ihre Reihenfolge (Platzhalter sind übersetzt).
+  const fillName = async () => { const f = page.locator('.ng-field input.ng-input'); if (await f.count() < 2) return; if (!(await f.nth(0).inputValue().catch(() => 'x'))) await f.nth(0).fill('Test', { timeout: 1500 }).catch(() => {}); if (!(await f.nth(1).inputValue().catch(() => 'x'))) await f.nth(1).fill('Tester', { timeout: 1500 }).catch(() => {}); };
   for (let guard = 0; guard < 12; guard++) {
     const idx = await stepNo();
     const title = await page.locator('.ng-steps .ng-step.on .ng-step-txt').innerText().catch(() => '?');

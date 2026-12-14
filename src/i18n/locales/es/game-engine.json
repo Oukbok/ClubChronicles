@@ -1513,5 +1513,12 @@
  "{0} möchte nicht wechseln{1}. Vielleicht in einer späteren Saison.": "{0} no quiere cambiar de aires{1}. Quizá en una temporada posterior.",
  "– er will in seiner Heimat bleiben": "– quiere quedarse en su tierra",
  "{0} würde kommen, aber die Ausbildungsentschädigung übersteigt dein Transferbudget.": "{0} vendría, pero la compensación por formación supera tu presupuesto de fichajes.",
- "{0} wechselt in deine Jugendakademie.": "{0} se incorpora a tu academia de cantera."
+ "{0} wechselt in deine Jugendakademie.": "{0} se incorpora a tu academia de cantera.",
+ "Dein Gegner: {0}.": "Tu rival: {0}.",
+ "Die Ziehung ({0}) kannst du unter Wettbewerbe › International noch einmal ansehen.": "Puedes volver a ver el sorteo ({0}) en Competiciones › Internacional.",
+ "Deine Gegner in der Ligaphase:": "Tus rivales en la fase de liga:",
+ "gegen {0} (Heim)": "contra {0} (local)",
+ "bei {0} (Auswärts)": "en casa de {0} (fuera)",
+ "{0}: gegen {1} (Heim)": "{0}: contra {1} (local)",
+ "{0}: bei {1} (Auswärts)": "{0}: en casa de {1} (fuera)"
 }

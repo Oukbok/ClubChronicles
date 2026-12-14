@@ -147,7 +147,7 @@ export function weeklyCoachPressure(g: Game, today: string, sackedThisSeason: ()
       bodyText: `${club.name} hat sich nach dem ${row.played}. Spieltag von Trainer ${coachLabel(old)} getrennt. `
         + `Die Mannschaft steht auf Platz ${row.position} (Erwartung vor der Saison: etwa Platz ${exp[club.id]}), `
         + `aus den letzten Spielen holte sie ${row.form.map((f) => (f === 'W' ? 'S' : f === 'D' ? 'U' : 'N')).join('-') || '–'}.\n\n`
-        + `${old.name} war seit ${CalendarEngine.formatDate(old.since)} im Amt.\n\n`
+        + `${old.name} war seit ${CalendarEngine.formatDateDe(old.since)} im Amt.\n\n`
         + `Neuer Trainer: ${coachProfileText(succ)}.`,
     }));
   }

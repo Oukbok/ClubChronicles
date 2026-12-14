@@ -1513,5 +1513,12 @@
  "{0} möchte nicht wechseln{1}. Vielleicht in einer späteren Saison.": "{0} ne souhaite pas partir{1}. Peut-être lors d'une prochaine saison.",
  "– er will in seiner Heimat bleiben": "– il veut rester dans sa région",
  "{0} würde kommen, aber die Ausbildungsentschädigung übersteigt dein Transferbudget.": "{0} viendrait, mais l'indemnité de formation dépasse votre budget transferts.",
- "{0} wechselt in deine Jugendakademie.": "{0} rejoint votre centre de formation."
+ "{0} wechselt in deine Jugendakademie.": "{0} rejoint votre centre de formation.",
+ "Dein Gegner: {0}.": "Votre adversaire : {0}.",
+ "Die Ziehung ({0}) kannst du unter Wettbewerbe › International noch einmal ansehen.": "Vous pouvez revoir le tirage ({0}) sous Compétitions › International.",
+ "Deine Gegner in der Ligaphase:": "Vos adversaires en phase de ligue :",
+ "gegen {0} (Heim)": "contre {0} (domicile)",
+ "bei {0} (Auswärts)": "chez {0} (extérieur)",
+ "{0}: gegen {1} (Heim)": "{0} : contre {1} (domicile)",
+ "{0}: bei {1} (Auswärts)": "{0} : chez {1} (extérieur)"
 }

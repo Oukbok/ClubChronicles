@@ -38,7 +38,7 @@ export const LOAN_ASK_TYPE = 'ai_loan_request';
 const ASK_DAYS = new Set(['07-25', '01-17']);
 const sim = (g: Game) => !!(g as { simAutoManage?: boolean }).simAutoManage;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-const dateDe = (iso: string) => CalendarEngine.formatDate(iso);
+const dateDe = (iso: string) => CalendarEngine.formatDateDe(iso);
 
 /** Spieler zur Leihe anbieten bzw. zurückziehen. */
 export function toggleLoanListed(g: Game, pid: string): string | null {
