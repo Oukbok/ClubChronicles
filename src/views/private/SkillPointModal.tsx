@@ -12,15 +12,13 @@ import { createPortal } from 'react-dom';
 import type { Game } from '../../game/state';
 import { xpNeed } from '../../game/managerSkills/apply';
 import { MS_BY_ID } from '../../game/managerSkills/milestones';
-import { AREA_OF, effectLine, MGR_LABEL, MGR_MAX, MGR_SKILLS, RANK_LABEL, type MgrSkill } from '../../game/managerSkills/skills';
+import { AREA_OF, effectLine, MGR_LABEL, MGR_MAX, MGR_SKILLS, type MgrSkill } from '../../game/managerSkills/skills';
 import { ensureMgrSkills, spendPoint, type MgrPointNews, type MgrSkillState } from '../../game/managerSkills/state';
 import { LevelBoxes } from '../../ui/StepBoxes';
 import { modalHost } from '../../ui/modalHost';
 import { AREA_DE } from './SkillsView';
-import { COIN_FROM, COIN_LABEL, COIN_PLURAL, CostCoins, lockReason, PointCoin, stepCostText, type CoinRank } from './PointCoin';
-
-const COINS: CoinRank[] = ['platinum', 'gold', 'silver', 'bronze', 'xp'];
-import { SkillUses } from './SkillUses';
+import { coinOf, COIN_LABEL, COIN_PLURAL, CostCoins, lockReason, PointCoin, stepCostText, type CoinRank } from './PointCoin';
+import { CoinBank, SkillUses } from './SkillUses';
 
 /** Texte des Fensters (an einer Stelle, für die Übersetzung). */
 export const SKILL_POP_TEXT = {
@@ -28,56 +26,65 @@ export const SKILL_POP_TEXT = {
   one: 'Neuer Fähigkeitspunkt',
   many: (n: number) => `${n} neue Fähigkeitspunkte`,
   xpTitle: 'Erfahrung',
-  xpSub: 'Aus Siegen',
-  rankWin: (r: string) => `${r}-Erfolg`,
-  gain: (n: number) => (n === 1 ? '+1 Punkt' : `+${n} Punkte`),
+  xpText: 'Siege und Unentschieden füllen den Balken',
+  gotTitle: 'Neue Punkte durch',
+  onePoint: 'Punkt',
+  points: 'Punkte',
   more: (n: number) => (n === 1 ? 'und 1 weiterer Erfolg' : `und ${n} weitere Erfolge`),
   xpNext: (x: number, need: number) => `${x} / ${need} bis zum nächsten Punkt`,
-  free: 'Punkte frei',
-  freeOne: 'Punkt frei',
   after: (s: string) => `Danach: ${s}`,
   raise: (lv: number) => `+ Stufe ${lv}`,
   top: 'Höchste Stufe erreicht',
   topBtn: 'Stufe 10 erreicht',
   costs: (lv: number) => `Stufe ${lv} kostet`,
-  bank: 'Dein Konto',
-  none: 'Keine Punkte frei',
+  bank: 'Verfügbare Punkte',
   uses: 'Übrige Punkte einsetzen',
-  usesNote: 'je 2 Punkte, einmal je Saison',
+  usesNote: 'Münze aus dem Konto auf eine Aktion ziehen, je Aktion einmal je Saison. Je stärker die Münze, desto größer die Wirkung.',
   later: 'Später verteilen',
   done: 'Fertig',
   close: 'Schließen',
 };
 const T = SKILL_POP_TEXT;
 
+function Gain({ n, r }: { n: number; r: CoinRank | null }) {
+  return (
+    <span className="skp-gain"><b>+{n}</b><small>{r ? (n === 1 ? COIN_LABEL[r] : COIN_PLURAL[r]) : (n === 1 ? T.onePoint : T.points)}</small></span>
+  );
+}
+
 function Reasons({ st, news }: { st: MgrSkillState; news: MgrPointNews[] }) {
   // Höchstens drei Karten, die neuesten zuerst; der Rest als „und N weitere Erfolge“.
+  // Je Karte: wofür (Erfolg bzw. Siege) und was es gab („+1 Gold-Punkt“), Wunsch Pascal 14.12.2026.
   const list = [...news].reverse();
   const shown = list.length > 3 ? list.slice(0, 2) : list;
   const rest = list.length - shown.length;
   return (
-    <div className="skp-why">
-      {shown.map((n) => {
-        const m = n.src === 'xp' ? undefined : MS_BY_ID[n.src];
-        if (n.src !== 'xp' && !m) return null;
-        return (
-          <div key={`${n.src}|${n.date}`} className="skp-rs" data-rank={m ? m.rank : 'xp'}>
-            <PointCoin r={m ? (m.rank as CoinRank) : 'xp'} size={40} />
-            <div className="skp-rs-t">
-              <span className="skp-rank">{m ? T.rankWin(RANK_LABEL[m.rank]) : T.xpSub}</span>
-              <b>{m ? m.label : T.xpTitle}</b>
-              {!m && <div className="msk-xp-bar skp-bar" title={T.xpNext(st.xp, xpNeed(st))}><i style={{ width: `${Math.min(100, (st.xp / xpNeed(st)) * 100)}%` }} /></div>}
+    <div className="skp-why-col">
+      <h5 className="skp-h">{T.gotTitle}</h5>
+      <div className="skp-why">
+        {shown.map((n) => {
+          const m = n.src === 'xp' ? undefined : MS_BY_ID[n.src];
+          if (n.src !== 'xp' && !m) return null;
+          const r = (m ? coinOf(m.rank) : 'bronze') as CoinRank;
+          return (
+            <div key={`${n.src}|${n.date}`} className="skp-rs" data-rank={r}>
+              <PointCoin r={r} size={40} />
+              <div className="skp-rs-t">
+                <b>{m ? m.label : T.xpTitle}</b>
+                <small>{m ? m.text : T.xpText}</small>
+                {!m && <div className="msk-xp-bar skp-bar" title={T.xpNext(st.xp, xpNeed(st))}><i style={{ width: `${Math.min(100, (st.xp / xpNeed(st)) * 100)}%` }} /></div>}
+              </div>
+              <Gain n={n.n} r={r} />
             </div>
-            <em>{T.gain(n.n)}</em>
+          );
+        })}
+        {rest > 0 && (
+          <div className="skp-rs skp-rs-more">
+            <div className="skp-rs-t"><b>{T.more(rest)}</b></div>
+            <Gain n={list.slice(shown.length).reduce((s, n) => s + n.n, 0)} r={null} />
           </div>
-        );
-      })}
-      {rest > 0 && (
-        <div className="skp-rs skp-rs-more">
-          <div className="skp-rs-t"><b>{T.more(rest)}</b></div>
-          <em>{T.gain(list.slice(shown.length).reduce((s, n) => s + n.n, 0))}</em>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
@@ -113,9 +120,7 @@ export function SkillPointModal({ g, news, onClose }: { g: Game; news: MgrPointN
   }, [onClose]);
   const total = news.reduce((s, n) => s + n.n, 0);
   const title = total > 1 ? T.many(total) : T.one;
-  const left = st.bank.length;
-  const counts: Partial<Record<CoinRank, number>> = {};
-  for (const p of st.bank) { const r: CoinRank = p.rank === 'start' ? 'xp' : p.rank; counts[r] = (counts[r] ?? 0) + 1; }
+  const [picked, setPicked] = useState<CoinRank | null>(null);
   return createPortal(
     <div className="modal-overlay skp-overlay">
       <div className="modal modal-xl skp-modal" role="dialog" aria-label={title}>
@@ -127,13 +132,8 @@ export function SkillPointModal({ g, news, onClose }: { g: Game; news: MgrPointN
           <div className="skp-top">
             <Reasons st={st} news={news} />
             <div className="skp-bank">
-              <div className="skp-bank-h"><span className="skp-rank">{T.bank}</span><b className="skp-left-n">{left}</b><span>{left === 1 ? T.freeOne : T.free}</span></div>
-              <div className="skp-coins">
-                {COINS.filter((r) => counts[r]).map((r) => (
-                  <span key={r} className="skp-coin-n" title={COIN_FROM[r]}><PointCoin r={r} size={26} /><b>{counts[r]}</b><small>{counts[r] === 1 ? COIN_LABEL[r] : COIN_PLURAL[r]}</small></span>
-                ))}
-                {!left && <small className="skp-none">{T.none}</small>}
-              </div>
+              <h5 className="skp-h">{T.bank}</h5>
+              <CoinBank st={st} picked={picked} onPick={setPicked} />
             </div>
           </div>
           <div className="skp-tiles">
@@ -141,7 +141,7 @@ export function SkillPointModal({ g, news, onClose }: { g: Game; news: MgrPointN
           </div>
           <section className="skp-uses">
             <h5>{T.uses} <small>{T.usesNote}</small></h5>
-            <SkillUses g={g} strip onUse={() => bump((x) => x + 1)} />
+            <SkillUses g={g} strip picked={picked} onPick={setPicked} onUse={() => bump((x) => x + 1)} />
           </section>
         </div>
         <div className="mx-foot skp-foot">

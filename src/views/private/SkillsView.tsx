@@ -20,11 +20,10 @@ import {
   AREA_OF, effectLine, MGR_AREAS, MGR_SKILLS, MGR_LABEL, MGR_MAX, MGR_TEXT, RANK_CAP, RANK_LABEL, type MgrArea, type MgrSkill, type PointRank,
 } from '../../game/managerSkills/skills';
 import { ensureMgrSkills, fittingPoints, nextCost, reachLevel, spendPoint, type MgrSkillState } from '../../game/managerSkills/state';
-import { SkillUses } from './SkillUses';
-import { CostCoins, lockReason, PointCoin, stepCostText } from './PointCoin';
+import { coinCounts, SkillUses } from './SkillUses';
+import { COIN_PLURAL, COINS, CostCoins, lockReason, PointCoin, stepCostText } from './PointCoin';
 
 export const AREA_DE: Record<MgrArea, string> = { training: 'Training', team: 'Mannschaft', business: 'Geschäft' };
-const RANKS: PointRank[] = ['platinum', 'gold', 'silver', 'bronze', 'xp', 'start'];
 
 /** Höchste Stufe, die mit den vorhandenen Punkten erreichbar wäre (gestrichelte Kästchen). */
 function reach(st: MgrSkillState, k: MgrSkill): number {
@@ -90,10 +89,8 @@ export function SkillsView({ g, onChange }: { g: Game; onChange: () => void }) {
   const spend = (k: MgrSkill) => { if (spendPoint(g, k)) { bump((n) => n + 1); onChange(); } };
   const need = xpNeed(st);
   const year = Number(g.calendar.currentDate.slice(0, 4));
-  // Konto nach Rang zusammenfassen.
-  const groups = new Map<PointRank, number>();
-  for (const p of st.bank) groups.set(p.rank, (groups.get(p.rank) ?? 0) + 1);
-  const bank = [...groups.entries()].sort((a, b) => RANKS.indexOf(a[0]) - RANKS.indexOf(b[0]));
+  // Konto je Münzsorte, auch mit 0 (Wunsch Pascal 14.12.2026; Erfahrung/Start = Bronze).
+  const counts = coinCounts(st);
   const done = MILESTONES.filter((m) => st.ms[m.id]).sort((a, b) => st.ms[b.id].localeCompare(st.ms[a.id]));
   const open = MILESTONES.filter((m) => !st.ms[m.id]);
   const free = st.bank.length;
@@ -109,11 +106,9 @@ export function SkillsView({ g, onChange }: { g: Game; onChange: () => void }) {
         <PhotoStage src={photoFor(year, { press: ['trainer'] }, 'skill|points')} cap="Punkte & Erfahrung"
           title={free ? `${free} ${free === 1 ? 'Punkt' : 'Punkte'} frei` : 'Kein Punkt frei'}
           sub="Vergebene Punkte bleiben. Platin-Punkte gibt es nur für große internationale Titel.">
-          {bank.length > 0 && (
-            <div className="pk-figs">
-              {bank.slice(0, 4).map(([rank, n]) => <PhotoFigure key={rank} label={<span className="msk-fig-coin"><PointCoin r={rank} size={18} />{RANK_LABEL[rank]}</span>} value={n} sub={`bis Stufe ${RANK_CAP[rank]}`} />)}
-            </div>
-          )}
+          <div className="pk-figs msk-coin-figs">
+            {COINS.map((c) => <PhotoFigure key={c} label={<span className="msk-fig-coin"><PointCoin r={c} size={18} />{COIN_PLURAL[c]}</span>} value={counts[c]} sub={`bis Stufe ${RANK_CAP[c]}`} />)}
+          </div>
           <div className="msk-xp-photo" role="img" aria-label={`Erfahrung ${st.xp} von ${need}`}>
             <span className="pk-fig-l">{st.xp} / {need} Erfahrung bis zum nächsten Punkt</span>
             <PhotoBar v={st.xp / need} />
@@ -121,7 +116,7 @@ export function SkillsView({ g, onChange }: { g: Game; onChange: () => void }) {
         </PhotoStage>
       </DashBox>
       <DashBox title="Punkte einsetzen" info="mgrUses" className="msu-box">
-        <p className="msu-intro">Übrige Punkte für einen einmaligen Vorteil, jeder Einsatz einmal je Saison.</p>
+        <p className="msu-intro">Münze auf eine Aktion ziehen: einmaliger Vorteil, jede Aktion einmal je Saison. Je stärker die Münze, desto größer die Wirkung.</p>
         <SkillUses g={g} onUse={() => { bump((n) => n + 1); onChange(); }} />
       </DashBox>
       <DashBox title="Meilensteine" span={2} info="mgrMilestones" right={`${done.length} von ${MILESTONES.length} erreicht`}>

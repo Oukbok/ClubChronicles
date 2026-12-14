@@ -135,7 +135,8 @@ for (const view of VIEWS) {
     }, { steps: [
       ['Punkt setzen', () => soft('.skp-modal .msk-plus:not([disabled])')],
       ['Punkt setzen 2', () => soft('.skp-modal .msk-plus:not([disabled]) >> nth=3')],
-      ['Punkte einsetzen', () => soft('.skp-modal .msu-btn:not([disabled])')],
+      ['Münze wählen', () => soft('.skp-modal .pcb-row:not([disabled])')],
+      ['Münze einsetzen', () => soft('.skp-modal .msu-row.armed')],
     ] }],
     ['sponsor-karte', '.sp3-card', async () => { await nav('Finanzen', 'Sponsoring'); await page.locator('.app-main [data-sp^="deal:"], .app-main [data-sp^="offer:"], .app-main [data-sp^="st:"]').first().click(); }],
     // Sponsor am Verhandlungstisch (screens/negotiation/SponsorTalk.tsx): Knopf „Verhandeln“ an einem Angebot.

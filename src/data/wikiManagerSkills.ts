@@ -40,22 +40,22 @@ Zum Start verteilst du frei bis Stufe 10. Was du nicht verteilst, bleibt auf dem
 
 ## Neue Punkte
 - **Erfahrung:** Jeder Sieg bringt Erfahrung, je nach Wettbewerb. 1. Liga 10, 2. Liga 6, darunter 3; Landespokal 6 bis 25 (Finale); Europapokal 15 bis 40 (Pokal der Landesmeister). Ein Remis bringt ein Drittel, ein Sieg gegen einen klar stärkeren Gegner das Doppelte. Ist der Balken voll, gibt es einen **freien Punkt bis Stufe 6**, den du selbst setzt. Jeder weitere Balken ist deutlich länger.
-- **Meilensteine:** Wie Erfolge. Jeder gibt einmal einen Punkt mit Rang: **Bronze** bis Stufe 6, **Silber** bis 7, **Gold** bis 9, **Platin** bis 10. Jeden Punkt setzt du frei auf eine Fähigkeit deiner Wahl. **Im Spiel gibt es Stufe 10 nur mit Platin**, also nur für große internationale Titel. Titel bringen zusätzlich Erfahrung. Im Spiel erscheinen die Punkte als **Münzen** (Erfahrung blau, Bronze, Silber, Gold, Platin). An jeder Fähigkeit steht, welche Münzen die nächste Stufe kostet; eine gestrichelte Münze heißt „irgendein Punkt“. Beispiel: Stufe 8 kostet eine Gold-Münze (oder Platin) und eine beliebige.
+- **Meilensteine:** Wie Erfolge. Jeder gibt einmal einen Punkt mit Rang: **Bronze** bis Stufe 6, **Silber** bis 7, **Gold** bis 9, **Platin** bis 10. Jeden Punkt setzt du frei auf eine Fähigkeit deiner Wahl. **Im Spiel gibt es Stufe 10 nur mit Platin**, also nur für große internationale Titel. Titel bringen zusätzlich Erfahrung. Im Spiel erscheinen die Punkte als **Münzen** (Bronze, Silber, Gold, Platin); ein voller Erfahrungsbalken gibt einen Bronzepunkt. An jeder Fähigkeit steht, welche Münzen die nächste Stufe kostet; eine gestrichelte Münze heißt „irgendein Punkt“. Beispiel: Stufe 8 kostet eine Gold-Münze (oder Platin) und eine beliebige.
 
 Vergebene Punkte bleiben, umverteilen geht nicht.
 
 ## Höhere Stufen kosten mehr
-Bis Stufe 6 kostet jede Stufe einen Punkt, **ab Stufe 7 zwei Punkte**. Einer der beiden muss so weit reichen (zum Beispiel Gold für Stufe 9), der andere darf jeden Rang haben, auch ein Erfahrungspunkt. Von Stufe 1 auf 10 braucht eine Fähigkeit 13 Punkte.
+Bis Stufe 6 kostet jede Stufe einen Punkt, **ab Stufe 7 zwei Punkte**. Einer der beiden muss so weit reichen (zum Beispiel Gold für Stufe 9), der andere darf jeden Rang haben, auch Bronze. Von Stufe 1 auf 10 braucht eine Fähigkeit 13 Punkte.
 
 ## Punkte einsetzen
-Punkte, die du nicht in eine Fähigkeit steckst, kannst du für einen einmaligen kleinen Vorteil einsetzen. Jeder Einsatz kostet zwei Punkte (die niedrigsten zuerst) und geht einmal je Saison:
+Punkte, die du nicht in eine Fähigkeit steckst, kannst du für einen einmaligen kleinen Vorteil einsetzen. Ziehe dazu **eine Münze** aus dem Konto **Verfügbare Punkte** auf eine der vier Aktionen (oder klicke erst die Münze, dann die Aktion). Jede Aktion geht einmal je Saison. **Je stärker die Münze, desto größer die Wirkung:**
 
-| Einsatz | Wirkung |
-|---|---|
-| Mannschaft einschwören | +5 Moral für den ganzen Kader |
-| Vorstand überzeugen | +5 Vorstandsvertrauen |
-| Fans mitnehmen | +4 Fanstimmung |
-| Sponsorenabend | einmalige Einnahme, je nach Ansehen des Vereins |
+| Aktion | Bronze | Silber | Gold | Platin |
+|---|---|---|---|---|
+| Mannschaft einschwören (Moral für den ganzen Kader) | +3 | +5 | +8 | +13 |
+| Vorstand überzeugen (Vorstandsvertrauen) | +3 | +5 | +8 | +13 |
+| Fans mitnehmen (Fanstimmung) | +2 | +4 | +6 | +10 |
+| Sponsorenabend (einmalige Einnahme, je nach Ansehen) | ×0,6 | ×1 | ×1,6 | ×2,5 |
 
 Du findest die Einsätze unter Privat › Fähigkeiten und im Fenster **Neuer Fähigkeitspunkt**.
 

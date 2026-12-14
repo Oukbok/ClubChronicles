@@ -20,6 +20,7 @@
   /* Lila = Hervorhebung (Wahl Pascal 13.12.2026): Balken/Marken und aktive Auswahl, nie Knöpfe */
   --hl: #6f42a8; --hl-hover: #5e3790; --hl-fg: var(--hl); --hl-ink: #ffffff;
   --pick-hl-bg: var(--hl); --pick-hl-hover: var(--hl-hover);   /* gewählte Zeilen/Auswahl-Boxen */
+  --hl-soft: color-mix(in srgb, var(--hl) 12%, transparent);   /* Ablagefläche beim Ziehen (Fähigkeitspunkte) */
   --navy-mark: var(--hl);   /* Balken, Punkte, Marken ohne Schrift */
   --navy-on: var(--navy);     /* gewählte kleine Knöpfe/Reiter mit heller Schrift */
   /* Taktik-Symbole je Stufe (Wahl Pascal 12.12.2026, Mockup D): links Hellblau, rechts Lila, Feld grau */

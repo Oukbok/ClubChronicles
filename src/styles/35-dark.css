@@ -19,6 +19,7 @@
   --navy-line: rgba(255, 255, 255, 0.12); --navy-ink: #f2f5f9; --navy-ink-2: rgba(242, 245, 249, 0.72);
   --navy-fg: #a9bde0;                                   /* Navy als Schrift/Linie/Symbol auf Graphit */
   --hl: #8a63cc; --hl-hover: #9873d6; --hl-fg: #b99cef; --hl-ink: #ffffff;
+  --hl-soft: color-mix(in srgb, var(--hl) 20%, transparent);
   --navy-mark: var(--hl);                               /* Balken, Punkte, Marken (lila) */
   /* Markierte Zeilen/Auswahl: dunkleres Lila als die Marken, sonst Nebenschrift < 3:1 (Klicktest Nachtholz 14.12.2026). */
   --pick-hl-bg: #5e3c9c; --pick-hl-hover: #6a47aa;

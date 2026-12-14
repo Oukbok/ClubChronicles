@@ -7,28 +7,31 @@
 import { levelCost, MGR_MAX, RANK_CAP, type MgrSkill, type PointRank } from '../../game/managerSkills/skills';
 import { fittingPoints, nextCost, type MgrSkillState } from '../../game/managerSkills/state';
 
-export type CoinRank = Exclude<PointRank, 'start'>;
+/** Münzsorten (Wunsch Pascal 14.12.2026: keine eigene Erfahrungsmünze; Erfahrung und Startpunkte zählen als Bronze). */
+export type CoinRank = 'bronze' | 'silver' | 'gold' | 'platinum';
+export const COINS: CoinRank[] = ['platinum', 'gold', 'silver', 'bronze'];
+export const coinOf = (r: PointRank | CoinRank | 'any'): CoinRank | 'any' => (r === 'start' || r === 'xp' ? 'bronze' : r);
 
 export const COIN_LABEL: Record<CoinRank | 'any', string> = {
-  xp: 'Erfahrungspunkt', bronze: 'Bronze-Punkt', silver: 'Silber-Punkt', gold: 'Gold-Punkt', platinum: 'Platin-Punkt', any: 'beliebiger Punkt',
+  bronze: 'Bronzepunkt', silver: 'Silberpunkt', gold: 'Goldpunkt', platinum: 'Platinpunkt', any: 'beliebiger Punkt',
 };
 /** Mehrzahl für das Konto. */
 export const COIN_PLURAL: Record<CoinRank, string> = {
-  xp: 'Erfahrungspunkte', bronze: 'Bronze-Punkte', silver: 'Silber-Punkte', gold: 'Gold-Punkte', platinum: 'Platin-Punkte',
+  bronze: 'Bronzepunkte', silver: 'Silberpunkte', gold: 'Goldpunkte', platinum: 'Platinpunkte',
 };
-/** Woher ein Punkt kommt (kurz, für das Konto). */
+/** Woher eine Münze kommt (kurz, als Erklärung im Konto). */
 export const COIN_FROM: Record<CoinRank, string> = {
-  xp: 'aus Siegen', bronze: 'kleine Erfolge', silver: 'Erfolge', gold: 'große Erfolge', platinum: 'internationale Titel',
+  bronze: 'Aus Siegen und kleinen Erfolgen', silver: 'Aus Erfolgen', gold: 'Aus großen Erfolgen', platinum: 'Aus großen internationalen Titeln',
 };
 
-export function PointCoin({ r, size = 22, title }: { r: CoinRank | 'any' | 'start'; size?: number; title?: string }) {
-  const rank = r === 'start' ? 'xp' : r;
+export function PointCoin({ r, size = 22, title }: { r: PointRank | CoinRank | 'any'; size?: number; title?: string }) {
+  const rank = coinOf(r);
   return <i className="pc-coin" data-r={rank} style={{ width: size, height: size }} title={title ?? COIN_LABEL[rank]} aria-label={COIN_LABEL[rank]} />;
 }
 
 /** Schlüsselpunkt für eine Stufe: der niedrigste Rang, der bis dorthin reicht (null = jeder Punkt). */
 export function keyRankFor(to: number): CoinRank | null {
-  if (to <= RANK_CAP.xp) return null;
+  if (to <= RANK_CAP.bronze) return null;
   if (to <= RANK_CAP.silver) return 'silver';
   if (to <= RANK_CAP.gold) return 'gold';
   return 'platinum';

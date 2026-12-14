@@ -56,12 +56,10 @@
 .msu-txt { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .msu-txt b { font: 600 17px var(--font-display); letter-spacing: 0.4px; color: var(--text); }
 .msu-txt small { font-size: 14px; color: var(--text-2); line-height: 1.3; }
-.msu-btn { flex: none; width: 170px; justify-content: center; }
 .msu-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .msu-strip .msu-row { flex-direction: column; align-items: stretch; gap: 8px; min-height: 0; }
 .msu-strip .msu-txt small { min-height: 2.6em; }
-.msu-strip .msu-btn { width: 100%; }
-.msk-ms-tile { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-s); }
+.msu-strip .msk-ms-tile { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-s); }
 .msk-ms-tile:not(.on) { opacity: 0.55; }
 .msk-ms-tile .msk-ms-rank { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
 .msk-fig-coin { display: inline-flex; align-items: center; gap: 6px; }
@@ -74,23 +72,22 @@
 .skp-head h2 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--navy-fg); }
 .skp-body { display: flex; flex-direction: column; gap: 14px; overflow: hidden; padding: 18px 28px 14px; }
 .skp-rank { font: 600 11.5px var(--font-ui); letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
-.skp-top { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 470px; gap: 16px; height: 96px; }
+.skp-top { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 470px; gap: 16px; height: 128px; }
+.skp-why-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; }
+.skp-why-col .skp-why { flex: 1; min-height: 0; }
+.skp-h { margin: 0; font: 600 13px var(--font-ui); letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
+.skp-rs-t small { font-size: 13px; color: var(--text-2); line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.skp-gain { display: flex; flex-direction: column; align-items: flex-end; flex: none; max-width: 120px; text-align: right; }
+.skp-gain b { font: 700 24px/1 var(--font-display); color: var(--text); }
+.skp-gain small { font: 600 13px var(--font-ui); color: var(--text-2); line-height: 1.2; }
 .skp-why { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; min-width: 0; }
 .skp-rs { display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-width: 0; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--panel); }
 .skp-rs-t { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .skp-rs-t b { font: 700 19px var(--font-display); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.skp-rs em { font: 700 20px var(--font-display); font-style: normal; color: var(--text); white-space: nowrap; }
 .skp-rs-more { background: var(--panel-2); }
 .skp-bar { margin-top: 4px; height: 7px; }
-.skp-bank { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--panel-2); }
-.skp-bank-h { display: flex; align-items: baseline; gap: 8px; }
-.skp-bank-h .skp-rank { margin-right: auto; }
-.skp-left-n { font: 700 28px/1 var(--font-display); color: var(--text); }
-.skp-bank-h > span:last-child { font: 600 15px var(--font-ui); color: var(--text-2); }
-.skp-coins { display: flex; flex-wrap: wrap; gap: 6px 16px; min-height: 26px; }
-.skp-coin-n { display: inline-flex; align-items: center; gap: 6px; }
-.skp-coin-n b { font: 700 18px var(--font-display); color: var(--text); }
-.skp-coin-n small, .skp-none { font-size: 13px; color: var(--text-3); }
+.skp-bank { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.skp-bank .pcb { flex: 1; min-height: 0; }
 .skp-tiles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .skp-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--panel); }
 .skp-tt { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -108,25 +105,53 @@
 .skp-uses { flex: none; display: flex; flex-direction: column; gap: 8px; }
 .skp-uses h5 { margin: 0; font: 600 13px var(--font-ui); letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); }
 .skp-uses h5 small { margin-left: 8px; font: 400 13px var(--font-ui); letter-spacing: 0; text-transform: none; }
-.skp-uses .msu-strip { gap: 10px; }
-.skp-uses .msu-strip .msu-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "n n n" "s c b"; align-items: center; column-gap: 10px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--r-s); }
-.skp-uses .msu-strip .msu-txt { display: contents; }
-.skp-uses .msu-strip .msu-txt b { grid-area: n; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.skp-uses .msu-strip .msu-txt small { grid-area: s; min-height: 0; line-height: 1.2; }
-.skp-uses .msu-strip .msu-coins { grid-area: c; }
-.skp-uses .msu-strip .msu-btn { grid-area: b; width: 116px; }
-.skp-uses .msu-strip .msu-txt b { font-size: 16px; }
 .skp-foot { align-items: center; }
 .skp-foot .b3-xl { min-width: 190px; }
 /* Münzen je Rang (views/private/PointCoin.tsx) */
 .pc-coin { display: inline-block; flex: none; box-sizing: border-box; border-radius: 50%; background: var(--pc-c); border: 2px solid var(--pc-l); box-shadow: inset 0 0 0 2px var(--coin-ring); }
-.pc-coin[data-r="xp"] { --pc-c: var(--coin-xp); --pc-l: var(--coin-xp-line); }
 .pc-coin[data-r="bronze"] { --pc-c: var(--coin-bronze); --pc-l: var(--coin-bronze-line); }
 .pc-coin[data-r="silver"] { --pc-c: var(--coin-silver); --pc-l: var(--coin-silver-line); }
 .pc-coin[data-r="gold"] { --pc-c: var(--coin-gold); --pc-l: var(--coin-gold-line); }
 .pc-coin[data-r="platinum"] { --pc-c: var(--coin-platinum); --pc-l: var(--coin-platinum-line); }
 .pc-coin[data-r="any"] { background: transparent; border: 2px dashed var(--text-3); box-shadow: none; }
 .pc-cost { display: inline-flex; align-items: center; gap: 4px; }
-.msu-coins { flex: none; }
 .pc-cost-i { display: inline-flex; align-items: center; gap: 4px; }
 .pc-plus { font: 700 14px var(--font-ui); color: var(--text-3); }
+
+/* Konto „Verfügbare Punkte“ (SkillUses.tsx CoinBank): alle Sorten, auch 0; Münzen ziehen oder anklicken */
+.pcb { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--panel-2); align-content: center; }
+.pcb-row { display: flex; align-items: center; gap: 8px; padding: 3px 8px; border: 1px solid transparent; border-radius: var(--r-s); background: transparent; color: var(--text-2); font: 500 15px var(--font-ui); text-align: left; cursor: grab; }
+.pcb-row b { margin-left: auto; font: 700 20px/1 var(--font-display); color: var(--text); }
+.pcb-row:not(:disabled):hover { border-color: var(--border); background: var(--panel); }
+.pcb-row.on { border-color: var(--hl); background: var(--hl-soft); }
+.pcb-row:active { cursor: grabbing; }
+.pcb-row.empty { cursor: default; color: var(--text-4); }
+.pcb-row.empty b { color: var(--text-4); }
+.pcb-row.empty .pc-coin { opacity: 0.35; }
+.pcb-compact { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 10px; padding: 6px 8px; }
+.pcb-compact .pcb-row { font-size: 13px; gap: 6px; padding: 3px 6px; }
+.pcb-compact .pcb-row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcb-compact .pcb-row b { font-size: 17px; }
+/* Aktionen als Ablagefläche */
+.msu-row { padding: 8px 12px; border: 1px dashed var(--border); border-radius: var(--r-s); background: var(--panel); }
+.msu-row.msu-drop { border-color: var(--text-3); }
+.msu-row.armed { cursor: pointer; border-color: var(--hl); }
+.msu-row.over, .msu-row.armed:hover { border-style: solid; border-color: var(--hl); background: var(--hl-soft); }
+.msu-row.msu-off { border-style: solid; opacity: 0.6; }
+.msu-boost { display: flex; gap: 10px; flex: none; font: 600 13px var(--font-ui); color: var(--text-2); }
+.msu-boost-i { display: inline-flex; align-items: center; gap: 3px; }
+.msu-state { flex: none; width: 190px; font-size: 13px; color: var(--text-3); text-align: right; }
+.msu-row.over .msu-state, .msu-row.armed .msu-state { color: var(--hl-fg); font-weight: 600; }
+.msu-strip .msu-state { width: auto; text-align: left; }
+.skp-uses .msu-strip { gap: 10px; }
+.skp-uses .msu-strip .msu-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n t" "s s" "c c"; align-items: center; row-gap: 4px; column-gap: 10px; }
+.skp-uses .msu-strip .msu-txt { display: contents; }
+.skp-uses .msu-strip .msu-txt b { grid-area: n; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skp-uses .msu-strip .msu-txt small { grid-area: s; min-height: 0; line-height: 1.2; }
+.skp-uses .msu-strip .msu-boost { grid-area: c; }
+.skp-uses .msu-strip .msu-state { grid-area: t; text-align: right; white-space: nowrap; }
+/* Privat › Fähigkeiten: vier Münzsorten in einer Reihe */
+.msk-coin-figs { flex-wrap: nowrap; }
+.msk-coin-figs .pk-fig { flex: 1 1 0; min-width: 0; padding: 0 14px; }
+.msk-coin-figs .pk-fig:first-child { padding-left: 0; }
+.msk-coin-figs .pk-fig-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.4px; }

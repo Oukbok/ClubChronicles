@@ -57,13 +57,13 @@ function addXp(g: Game, st: MgrSkillState, xp: number, date: string, quiet = fal
     got++;
   }
   if (!got) return;
-  mgrLog(st, date, got > 1 ? `${got} Erfahrungspunkte erhalten` : 'Erfahrungspunkt erhalten');
+  mgrLog(st, date, got > 1 ? `${got} Bronzepunkte aus Erfahrung erhalten` : 'Bronzepunkt aus Erfahrung erhalten');
   if (!quiet) addNews(st, 'xp', got, date);
   if (!quiet) pushMessage(personOf(g).messages, makeMessage({
     date, category: 'milestone', from: 'Deine Laufbahn',
     subject: got > 1 ? `${got} neue Fähigkeitspunkte` : 'Neuer Fähigkeitspunkt',
     shortText: 'Deine Erfahrung bringt dir einen Punkt für deine Fähigkeiten.',
-    bodyText: `Aus der Erfahrung der letzten Spiele hast du ${got > 1 ? `${got} Punkte` : 'einen Punkt'} verdient. Erfahrungspunkte setzt du frei auf jede Fähigkeit bis Stufe ${RANK_CAP.xp}.\n\nVerteilen kannst du sie unter Privat › Fähigkeiten.`,
+    bodyText: `Aus der Erfahrung der letzten Spiele hast du ${got > 1 ? `${got} Bronzepunkte` : 'einen Bronzepunkt'} verdient. Bronzepunkte setzt du frei auf jede Fähigkeit bis Stufe ${RANK_CAP.xp}.\n\nVerteilen kannst du sie unter Privat › Fähigkeiten.`,
   }));
 }
 
