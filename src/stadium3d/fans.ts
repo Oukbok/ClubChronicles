@@ -40,11 +40,14 @@ export interface FansModel {
   uniforms: FanUniforms;
   tick(t: number): void;
   celebrate(side: 1 | 2, t?: number): void;
+  /** Arme und Schal einer Figur aus- oder einblenden (die Figur steht gerade als fertiges Modell da, crowdModels.ts). */
+  hideFigs(list: Fig[], on: boolean): void;
   dispose(): void;
 }
 
 /** Drehung der fertigen Modelle (Vorderseite nach Aufbereitung entlang x): Podest mit der Leiter zum Feld, Vorsänger schaut zur Kurve. */
-const PODIUM_TURN = Math.PI / 2, CAPO_TURN = Math.PI / 2;
+/** Podest (Tripo, 1,4 m breit, Leiter hinten): Deckhöhe, auf der der Vorsänger steht. */
+const PODIUM_TURN = Math.PI / 2, CAPO_TURN = -Math.PI / 2, CAPO_DECK = 1.25;
 const h1 = (a: number, b: number, c = 0) => { const x = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return x - Math.floor(x); };
 const o = new Object3D();
 const place = (f: Fig, lift: number, side = 0, fwd = 0) => {
@@ -97,16 +100,20 @@ export function buildFans(dim: Dim, blocks: StadiumBlock[], profiles: Record<str
     const share = f.side === 1 ? d.scarves : f.side === 2 ? d.scarves * d.away : d.scarves * 0.12;
     if (h1(f.x, f.y, 3) < share) holders.push({ f, kind: 'scarf' });
   }
+  // Arme/Schal je Figur merken, damit fertige Modelle sie ausblenden können
+  const slots = new Map<Fig, [InstancedMesh, number][]>(), kept = new Map<InstancedMesh, Float32Array>();
+  const reg = (m: InstancedMesh, list: Fig[]) => { kept.set(m, (m.instanceMatrix.array as Float32Array).slice()); list.forEach((f, i) => { const e = slots.get(f); if (e) e.push([m, i]); else slots.set(f, [[m, i]]); }); };
   if (holders.length) {
     const arms = instanced(armsGeometry(), mat({ roughness: 0.9 }), holders.map((h) => place(h.f, -0.08).toArray()), holders.map((h) => h.f.side), holders.map((h) => h.f.col));
-    if (high) { group.add(arms); triangles += holders.length * 24; }
+    if (high) { group.add(arms); triangles += holders.length * 24; reg(arms, holders.map((h) => h.f)); }
     else arms.dispose();
     const scarves = holders.filter((h) => h.kind === 'scarf');
     for (const [side, home, sec] of [[1, inp.home, alt], [2, away, awayAlt], [0, inp.home, alt]] as const) {
       const list = scarves.filter((h) => h.f.side === side);
       if (!list.length) continue;
       const geo = new BoxGeometry(1.05, 0.17, 0.03); geo.translate(0, 0.5, 0.04);
-      group.add(instanced(geo, mat({ map: scarfTexture(d.scarfKind, home, sec) }), list.map((h) => place(h.f, 0).toArray()), list.map((h) => h.f.side)));
+      const sm = instanced(geo, mat({ map: scarfTexture(d.scarfKind, home, sec) }), list.map((h) => place(h.f, 0).toArray()), list.map((h) => h.f.side));
+      group.add(sm); reg(sm, list.map((h) => h.f));
       counts.scarves += list.length; triangles += list.length * 12;
     }
     const cards = holders.filter((h) => h.kind === 'card');
@@ -231,7 +238,7 @@ export function buildFans(dim: Dim, blocks: StadiumBlock[], profiles: Record<str
     const len = Math.hypot(f.nx, f.ny) || 1; f.nx /= len; f.ny /= len;
     const rot = Math.atan2(f.nx, f.ny), p = pointAt(f, -2.2, 0);
     props.push({ model: 'fanPodium', x: p[0], y: p[1], z: 0, rot: rot + PODIUM_TURN, paint: [inp.home, alt] });
-    if (available.has('fanCapo')) props.push({ model: 'fanCapo', x: p[0], y: p[1], z: 0.9, rot: rot + CAPO_TURN, paint: [inp.home, alt] });
+    if (available.has('fanCapo')) props.push({ model: 'fanCapo', x: p[0], y: p[1], z: CAPO_DECK, rot: rot + CAPO_TURN, paint: [inp.home, alt] });
     counts.capo = 1;
   }
   if (d.drums && available.has('fanDrum')) {
@@ -259,6 +266,15 @@ export function buildFans(dim: Dim, blocks: StadiumBlock[], profiles: Record<str
       fx.tick(t, Math.max(u.uJumpHome.value, u.uJumpAway.value));
     },
     celebrate(side: 1 | 2, t?: number) { jumpAt[side - 1] = t ?? now; fx.burst(side, t ?? now); },
+    hideFigs(list: Fig[], on: boolean) {
+      const touched = new Set<InstancedMesh>();
+      for (const f of list) for (const [m, i] of slots.get(f) ?? []) {
+        const a = m.instanceMatrix.array as Float32Array;
+        if (on) a.fill(0, i * 16, i * 16 + 16); else a.set(kept.get(m)!.subarray(i * 16, i * 16 + 16), i * 16);
+        touched.add(m);
+      }
+      touched.forEach((m) => { m.instanceMatrix.needsUpdate = true; });
+    },
     dispose() { group.traverse((x) => { if ((x as Mesh).isMesh || (x as Mesh).geometry) (x as Mesh).geometry?.dispose(); }); for (const m of mats) m.dispose(); for (const t of textures) t.dispose(); fx.dispose(); },
   };
 }

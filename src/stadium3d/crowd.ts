@@ -31,7 +31,10 @@ const hash = (a: number, b: number, c: number) => { const x = Math.sin(a * 127.1
  *  `t` = Lage entlang des Blocks (0–1), `rf` = Reihe im Block von unten (0–1) – für Choreos (stadium3d/fans.ts). */
 export interface Fig { x: number; y: number; z: number; rot: number; stand: boolean; col: string; skin: string; hgt: number; side: 0 | 1 | 2; block: BlockId; t: number; rf: number; nx: number; ny: number }
 
-export function buildCrowd(dim: Dim, blocks: StadiumBlock[], profiles: Record<string, Profile>, c: CrowdInput, skip: (id: BlockId) => boolean, high = false, anim?: FanUniforms): { group: Group; count: number; triangles: number; figs: Fig[] } {
+/** Gebaute Zuschauer; `hide(ids, on)` blendet Figuren aus (für die Modelle nahe der Kamera, crowdModels.ts). */
+export interface CrowdBuilt { group: Group; count: number; triangles: number; figs: Fig[]; hide: (ids: number[], on: boolean) => void }
+
+export function buildCrowd(dim: Dim, blocks: StadiumBlock[], profiles: Record<string, Profile>, c: CrowdInput, skip: (id: BlockId) => boolean, high = false, anim?: FanUniforms): CrowdBuilt {
   const figs: Fig[] = [];
   const alt = c.alt ?? '#f1f1ec';
   blocks.forEach((b, bi) => {
@@ -72,7 +75,7 @@ export function buildCrowd(dim: Dim, blocks: StadiumBlock[], profiles: Record<st
   const list = keep < 1 ? figs.filter((_, i) => Math.floor(i * keep) !== Math.floor((i - 1) * keep)) : figs;
   const group = new Group();
   group.userData.crowd = true;
-  if (!list.length) return { group, count: 0, triangles: 0, figs: [] };
+  if (!list.length) return { group, count: 0, triangles: 0, figs: [], hide: () => {} };
   const mat = () => { const m = new MeshStandardMaterial({ roughness: 0.9, flatShading: !high }); return anim ? fanMaterial(m, anim) : m; };
   // hohe Stufe: Rumpf mit Schultern (nach unten schmaler), runder Kopf
   const body = new InstancedMesh(high ? new CylinderGeometry(0.2, 0.15, 1, 8).scale(1.08, 1, 0.72) : new BoxGeometry(0.42, 1, 0.3), mat(), list.length);
@@ -92,5 +95,13 @@ export function buildCrowd(dim: Dim, blocks: StadiumBlock[], profiles: Record<st
     m.frustumCulled = false;
     group.add(m);
   }
-  return { group, count: list.length, triangles: list.length * 24, figs: list };
+  const keepB = body.instanceMatrix.array.slice(), keepH = head.instanceMatrix.array.slice();
+  const hide = (ids: number[], on: boolean) => {
+    for (const i of ids) for (const [m, k] of [[body, keepB], [head, keepH]] as const) {
+      const a = m.instanceMatrix.array as Float32Array;
+      if (on) a.fill(0, i * 16, i * 16 + 16); else a.set(k.subarray(i * 16, i * 16 + 16), i * 16);
+    }
+    body.instanceMatrix.needsUpdate = true; head.instanceMatrix.needsUpdate = true;
+  };
+  return { group, count: list.length, triangles: list.length * 24, figs: list, hide };
 }

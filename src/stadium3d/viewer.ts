@@ -406,6 +406,7 @@ export class StadiumViewer {
     // Dunst beginnt hinter dem Stadion und schluckt den Rand der Landschaft (bei Nebel und Niederschlag näher)
     [this.fog.near, this.fog.far] = fogRange(this.cond, dist, r);
     this.camera.updateMatrixWorld();
+    this.model?.crowdLod?.update(this.camera.position);
     this.rig.update(performance.now() / 1000, this.camera, (this.canvas.height || 900) / 2);
   }
   private draw(fast = false) {
