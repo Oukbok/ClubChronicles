@@ -1,0 +1,74 @@
+// =============================================================================
+// Fähigkeitspunkte als Münzen (Wunsch Pascal 14.12.2026: „überall muss stehen, was es kostet,
+// Bronze-, Silber- oder Goldpunkte – graphisch schön“). Eine Münze je Rang (Erfahrung, Bronze,
+// Silber, Gold, Platin), gestrichelt = beliebiger Punkt. Kosten einer Stufe: `stepCost`.
+// CSS styles/28-mgrskills.css (.pc-*), Farben --coin-* in 00-base.css.
+// =============================================================================
+import { levelCost, MGR_MAX, RANK_CAP, type MgrSkill, type PointRank } from '../../game/managerSkills/skills';
+import { fittingPoints, nextCost, type MgrSkillState } from '../../game/managerSkills/state';
+
+export type CoinRank = Exclude<PointRank, 'start'>;
+
+export const COIN_LABEL: Record<CoinRank | 'any', string> = {
+  xp: 'Erfahrungspunkt', bronze: 'Bronze-Punkt', silver: 'Silber-Punkt', gold: 'Gold-Punkt', platinum: 'Platin-Punkt', any: 'beliebiger Punkt',
+};
+/** Mehrzahl für das Konto. */
+export const COIN_PLURAL: Record<CoinRank, string> = {
+  xp: 'Erfahrungspunkte', bronze: 'Bronze-Punkte', silver: 'Silber-Punkte', gold: 'Gold-Punkte', platinum: 'Platin-Punkte',
+};
+/** Woher ein Punkt kommt (kurz, für das Konto). */
+export const COIN_FROM: Record<CoinRank, string> = {
+  xp: 'aus Siegen', bronze: 'kleine Erfolge', silver: 'Erfolge', gold: 'große Erfolge', platinum: 'internationale Titel',
+};
+
+export function PointCoin({ r, size = 22, title }: { r: CoinRank | 'any' | 'start'; size?: number; title?: string }) {
+  const rank = r === 'start' ? 'xp' : r;
+  return <i className="pc-coin" data-r={rank} style={{ width: size, height: size }} title={title ?? COIN_LABEL[rank]} aria-label={COIN_LABEL[rank]} />;
+}
+
+/** Schlüsselpunkt für eine Stufe: der niedrigste Rang, der bis dorthin reicht (null = jeder Punkt). */
+export function keyRankFor(to: number): CoinRank | null {
+  if (to <= RANK_CAP.xp) return null;
+  if (to <= RANK_CAP.silver) return 'silver';
+  if (to <= RANK_CAP.gold) return 'gold';
+  return 'platinum';
+}
+
+/** Kosten einer Stufe als Münzen: Schlüsselpunkt (ab Stufe 7) + beliebige Punkte. */
+export function stepCost(to: number): (CoinRank | 'any')[] {
+  if (to > MGR_MAX) return [];
+  const key = keyRankFor(to);
+  const n = levelCost(to);
+  return key ? [key, ...Array.from({ length: n - 1 }, () => 'any' as const)] : Array.from({ length: n }, () => 'any' as const);
+}
+
+/** Kosten in Worten: „1 Gold-Punkt oder besser + 1 beliebiger“. */
+export function stepCostText(to: number): string {
+  const key = keyRankFor(to);
+  const n = levelCost(to);
+  if (!key) return n === 1 ? '1 beliebiger Punkt' : `${n} beliebige Punkte`;
+  const k = key === 'platinum' ? COIN_LABEL.platinum : `${COIN_LABEL[key]} oder besser`;
+  return n > 1 ? `${k} + ${n - 1} beliebiger` : k;
+}
+
+/** Münzreihe der Kosten einer Stufe (mit „+“ dazwischen). */
+export function CostCoins({ to, size = 20 }: { to: number; size?: number }) {
+  const c = stepCost(to);
+  return (
+    <span className="pc-cost" title={stepCostText(to)}>
+      {c.map((r, i) => <span key={i} className="pc-cost-i">{i > 0 && <span className="pc-plus">+</span>}<PointCoin r={r} size={size} /></span>)}
+    </span>
+  );
+}
+
+/** Warum die nächste Stufe nicht geht, in Worten (null = geht). */
+export function lockReason(st: MgrSkillState, k: MgrSkill): string | null {
+  const lv = st.lv[k];
+  if (lv >= MGR_MAX) return 'Höchste Stufe erreicht';
+  if (fittingPoints(st, k) > 0) return null;
+  const cost = nextCost(st, k);
+  const miss = cost - st.bank.length;
+  if (miss > 0) return miss === 1 ? 'Dir fehlt noch 1 Punkt' : `Dir fehlen noch ${miss} Punkte`;
+  const key = keyRankFor(lv + 1);
+  return key ? `Dir fehlt ein ${COIN_LABEL[key]}` : 'Dir fehlt noch 1 Punkt';
+}

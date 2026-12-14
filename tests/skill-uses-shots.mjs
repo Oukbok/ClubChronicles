@@ -3,7 +3,7 @@
 import { mkdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
-import { serveDist, loadSave, closeAll } from './popup-probe.mjs';
+import { serveDist, loadSave, closeAll, openSkillPop } from './popup-probe.mjs';
 
 const outDir = process.argv[2] || 'test-output/skill-uses';
 await mkdir(outDir, { recursive: true });
@@ -17,10 +17,9 @@ for (const view of (process.env.VIEW || '1920x1080,1366x768').split(',')) {
   const [W, H] = view.split('x').map(Number);
   const page = await browser.newPage({ viewport: { width: W, height: H } });
   page.on('pageerror', (e) => errors.push(`${view}: ${e.message}`));
+  await page.addInitScript(() => { window.__FM_SKILLPOP__ = true; });
   await loadSave(page, url(), prepared);
-  await page.evaluate(() => { window.__FM_SKILLPOP__ = true; });
-  await closeAll(page);
-  await page.locator('.hd-nav-item:has-text("Privat")').first().click({ force: true });
+  await openSkillPop(page);
   await page.waitForSelector('.skp-modal', { timeout: 8000 });
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${outDir}/1-fenster-${view}.png` });
@@ -33,6 +32,9 @@ for (const view of (process.env.VIEW || '1920x1080,1366x768').split(',')) {
   await page.locator('.skp-modal button:has-text("Fertig")').click();
   await page.waitForTimeout(400);
   await closeAll(page);
+  if (await page.locator('.pmw-close').count()) { await page.locator('.pmw-close').first().click(); await page.waitForTimeout(300); }
+  await page.locator('.hd-nav-item:has-text("Privat")').first().click({ force: true });
+  await page.waitForTimeout(300);
   const sub = page.locator('.tn-sub-item:has-text("Fähigkeiten")').first();
   if (await sub.count()) await sub.click();
   await page.waitForTimeout(800);

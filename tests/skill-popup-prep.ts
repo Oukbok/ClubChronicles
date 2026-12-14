@@ -1,5 +1,5 @@
 // Spielstand mit offenem Fenster „Neuer Fähigkeitspunkt“ (views/private/SkillPointModal.tsx):
-// legt einen Meilenstein (Gold) und zwei Erfahrungspunkte als neu vor.
+// legt zwei Meilensteine (Gold, Silber) und zwei Erfahrungspunkte als neu vor.
 //   node scripts/run-ts.mjs tests/skill-popup-prep.ts <ein.txt> <aus.txt>
 import { readFileSync, writeFileSync } from 'node:fs';
 import { compressToUTF16, decompressFromUTF16 } from 'lz-string';
@@ -13,8 +13,8 @@ const g = data.game;
 prepareLoadedGame(g);
 const st = ensureMgrSkills(g);
 const d = g.calendar.currentDate;
-st.bank.push({ rank: 'gold', src: 'pokal3', date: d }, { rank: 'xp', src: 'xp', date: d }, { rank: 'xp', src: 'xp', date: d });
-st.news = [{ src: 'pokal3', n: 1, date: d }, { src: 'xp', n: 2, date: d }];
+st.bank.push({ rank: 'gold', src: 'meister1', date: d }, { rank: 'silver', src: 'europa', date: d }, { rank: 'xp', src: 'xp', date: d }, { rank: 'xp', src: 'xp', date: d });
+st.news = [{ src: 'europa', n: 1, date: d }, { src: 'meister1', n: 1, date: d }, { src: 'xp', n: 2, date: d }];
 if (g.goldenBall) delete g.goldenBall.pending;
 if (g.seasonAwards) delete g.seasonAwards.pending;
 writeFileSync(out, 'LZ1:' + compressToUTF16(JSON.stringify(data)));
