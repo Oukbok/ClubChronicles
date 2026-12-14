@@ -48,8 +48,13 @@ export const PROPOSALS_22: StyleSpec[] = [
   S('ring', 'brickarch', { roofMat: 'roofDark' }), S('ring', 'fins', { skin: 'shell' }), S('ring', 'glass', { roofMat: 'membrane', spokes: true }), S('ring', 'shell', { roofMat: 'membrane', spokes: true }), S('ring', 'lamella'),
   S('wave', 'timber', { roofMat: 'roofGreen', amp: 3 }), S('ring', 'media', { roofMat: 'solar' }), S('fold', 'diagrid', { roofMat: 'membrane' }), S('vault', 'timber', { roofMat: 'solar' }), S('grid', 'glass', { frame: 'shell' }),
 ];
+/** Vorschläge für die Epoche ab 2030 (Kurzform „V0“ … „V9“, Testseite `showProposal('V', …)`). */
+export const PROPOSALS_30: StyleSpec[] = [
+  S('wave', 'brickarch', { roofMat: 'roofGreen', amp: 3 }), S('wave', 'vcol', { roofMat: 'roofGreen', amp: 4 }), S('fold', 'diagrid', { roofMat: 'membrane' }), S('wave', 'shell', { roofMat: 'membrane', amp: 6 }), S('ring', 'media', { roofMat: 'solar' }),
+  S('wave', 'timber', { roofMat: 'solar', amp: 5 }), S('fold', 'media', { roofMat: 'membrane' }), S('ring', 'timber', { roofMat: 'roofGreen', spokes: true }), S('vault', 'diagrid', { roofMat: 'membrane' }), S('fold', 'glass', { roofMat: 'solar' }),
+];
 /** Stil aus der Kurzform „C3“; unbekannt = neutraler Sichtbeton. */
-export const specOf = (key?: string): StyleSpec => (key?.[0] === 'X' ? PROPOSALS_70[Number(key[1])] : key?.[0] === 'Y' ? PROPOSALS_88[Number(key[1])] : key?.[0] === 'Z' ? PROPOSALS_03[Number(key[1])] : key?.[0] === 'W' ? PROPOSALS_22[Number(key[1])] : undefined) ?? STYLE_SPECS[key?.[0] ?? 'B']?.[Number(key?.[1] ?? 0)] ?? STYLE_SPECS.B[0];
+export const specOf = (key?: string): StyleSpec => (key?.[0] === 'X' ? PROPOSALS_70[Number(key[1])] : key?.[0] === 'Y' ? PROPOSALS_88[Number(key[1])] : key?.[0] === 'Z' ? PROPOSALS_03[Number(key[1])] : key?.[0] === 'W' ? PROPOSALS_22[Number(key[1])] : key?.[0] === 'V' ? PROPOSALS_30[Number(key[1])] : undefined) ?? STYLE_SPECS[key?.[0] ?? 'B']?.[Number(key?.[1] ?? 0)] ?? STYLE_SPECS.B[0];
 
 /** Rahmen eines Blocks zwischen t0 und t1: gerade Blöcke zwei, Ecken in Bogenstücken. */
 export function framesOf(dim: Dim, id: BlockId, t0 = 0, t1 = 1): Frame[] {

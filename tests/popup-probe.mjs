@@ -4,6 +4,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
+import lz from 'lz-string';
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain' };
 
@@ -22,11 +23,30 @@ export function serveDist() {
   return { server, url: () => `http://127.0.0.1:${server.address().port}/` };
 }
 
-/** Spielstand (Speicherformat) in den localStorage legen und über „Spiel laden“ öffnen. */
+/**
+ * Spielstand (Speicherformat) einspielen und über „Spiel laden“ öffnen. Der Stand geht direkt in die IndexedDB
+ * `fm1975-saves` (wie `engine/saveStore.ts`): Vorlagen ab 1990 sind größer als die Grenze des localStorage
+ * (QuotaExceededError, 12/2026). Stücke von 4 Mio. Zeichen, weil ein einzelner Aufruf so große Texte nicht durchreicht.
+ */
 export async function loadSave(page, url, file) {
   const raw = await readFile(file, 'utf8');
+  const json = raw.startsWith('LZ1:') ? lz.decompressFromUTF16(raw.slice(4)) : raw;
+  const meta = { ...JSON.parse(json).meta, slot: 'sim' };
   await page.goto(url);
-  await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
+  await page.evaluate(() => { window.__save = []; });
+  for (let i = 0; i < json.length; i += 4e6) await page.evaluate((part) => { window.__save.push(part); }, json.slice(i, i + 4e6));
+  await page.evaluate((m) => new Promise((res, rej) => {
+    const text = window.__save.join(''); delete window.__save;
+    const req = indexedDB.open('fm1975-saves', 1);
+    req.onupgradeneeded = () => { for (const n of ['meta', 'data']) if (!req.result.objectStoreNames.contains(n)) req.result.createObjectStore(n); };
+    req.onerror = () => rej(req.error);
+    req.onsuccess = () => {
+      const t = req.result.transaction(['meta', 'data'], 'readwrite');
+      t.objectStore('data').put(text.length > 16e6 ? new Blob([text], { type: 'application/json' }) : text, 'sim');
+      t.objectStore('meta').put(m, 'sim');
+      t.oncomplete = () => { req.result.close(); res(); }; t.onerror = () => rej(t.error);
+    };
+  }), meta);
   await page.reload();
   await page.click('text=Spiel laden');
   await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
