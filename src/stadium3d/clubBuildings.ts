@@ -14,7 +14,7 @@ import type { Frame } from './layout';
 import type { Mat } from './palette';
 import { cone, hash, tree } from './plants';
 import { gable } from './houses';
-import { available } from './props';
+import { parkedCar } from './cars';
 
 /** Epoche der Bauten: 0 = bis 1985, 1 = bis 2000, 2 = bis 2015, 3 = danach. */
 export type Era = 0 | 1 | 2 | 3;
@@ -118,8 +118,8 @@ function canopy(acc: Acc, w: Frame, u0: number, u1: number, z: number, out: numb
 function broadcast(acc: Acc, w: Frame, u0: number, u1: number, z0: number, z1: number, d: number) {
   const n = 8, W0 = u1 - u0, H = z1 - z0, dd = -d - 0.01;
   for (let i = 0; i < n; i++) acc.box(i % 2 ? 'screen' : 'screenLed', w, u0 + (W0 * i) / n, u0 + (W0 * (i + 1)) / n, dd - 0.005, -d, z0, z1);
-  for (let i = 0; i < n; i++) acc.box(i % 2 ? 'treeLight' : 'lawn', w, u0 + (W0 * i) / n, u0 + (W0 * (i + 1)) / n, dd - 0.01, dd, z0 + H * 0.08, z1 - H * 0.2);
-  const t = Math.max(0.04, H * 0.012), um = (u0 + u1) / 2, zb = z0 + H * 0.08, zt = z1 - H * 0.2;
+  for (let i = 0; i < n; i++) acc.box(i % 2 ? 'treeLight' : 'lawn', w, u0 + (W0 * i) / n, u0 + (W0 * (i + 1)) / n, dd - 0.01, dd, z0, z1 - H * 0.2);
+  const t = Math.max(0.04, H * 0.012), um = (u0 + u1) / 2, zb = z0 + H * 0.06, zt = z1 - H * 0.24;
   for (const [a, b, c, e] of [[u0, u1, zb, zb + t], [u0, u1, zt - t, zt], [um - t / 2, um + t / 2, zb, zt], [u0 + W0 * 0.12, u0 + W0 * 0.12 + t, zb + (zt - zb) * 0.25, zb + (zt - zb) * 0.75], [u1 - W0 * 0.12 - t, u1 - W0 * 0.12, zb + (zt - zb) * 0.25, zb + (zt - zb) * 0.75]])
     acc.box('mark', w, a, b, dd - 0.02, dd - 0.01, c, e);
   for (let i = 0; i < 9; i++) { const x = u0 + W0 * (0.2 + hash(i * 3.3 + u0) * 0.6), z = zb + (zt - zb) * (0.15 + hash(i * 5.1 + z0) * 0.7); acc.box(i % 2 ? 'adWhite' : 'awning', w, x - W0 * 0.006, x + W0 * 0.006, dd - 0.03, dd - 0.02, z - H * 0.02, z + H * 0.02); }
@@ -198,14 +198,8 @@ function beerSet(acc: Acc, f: Frame, u: number, v: number) {
   acc.box('bench', f, u - 1.1, u + 1.1, v - 0.3, v + 0.3, 0.72, 0.76); acc.box('steel', f, u - 1, u + 1, v - 0.25, v + 0.25, 0, 0.72);
   for (const s of [-0.65, 0.65]) { acc.box('bench', f, u - 1.1, u + 1.1, v + s - 0.13, v + s + 0.13, 0.42, 0.46); acc.box('steel', f, u - 1, u + 1, v + s - 0.1, v + s + 0.1, 0, 0.42); }
 }
-/** Auto (Modell, sonst Klotz) mit der Länge entlang v. */
-function car(acc: Acc, f: Frame, u: number, v: number, k: number, z = 0) {
-  if (available.has('car')) { const [x, y] = W(f, u, v); acc.props.push({ model: 'car', x, y, z: z || undefined, rot: Math.atan2(f.nx, f.ny) + (hash(k) < 0.5 ? Math.PI : 0) }); return; }
-  const m: Mat = (['car', 'dark', 'adRed', 'adBlue', 'plaster'] as Mat[])[Math.floor(hash(k + 0.7) * 5)];
-  acc.box('dark', f, u - 0.85, u + 0.85, v - 2, v + 2, z + 0.08, z + 0.4);
-  acc.box(m, f, u - 0.9, u + 0.9, v - 2.1, v + 2.1, z + 0.35, z + 0.95);
-  acc.box('glass', f, u - 0.8, u + 0.8, v - 0.9, v + 1.2, z + 0.95, z + 1.45); acc.box(m, f, u - 0.78, u + 0.78, v - 0.7, v + 1, z + 1.45, z + 1.5);
-}
+/** Geparktes Auto (cars.ts), lang entlang v, in der Form und Farbe seiner Epoche. */
+const car = (acc: Acc, f: Frame, u: number, v: number, k: number, e: Era, z = 0) => parkedCar(acc, f, u, v, k + f.x * 0.37 + f.y * 0.11, e, z);
 /** Schild „P“: blaue Tafel mit weißem Buchstaben, Mitte (u, z) an der Wand. */
 function pSign(acc: Acc, w: Frame, u: number, z: number, s: number) {
   acc.box('adBlue', w, u - s / 2, u + s / 2, -0.15, 0, z - s / 2, z + s / 2);
@@ -323,7 +317,14 @@ function megastore(acc: Acc, f: Frame, lv: number, e: Era): number {
   door(acc, fw, pc - 1.6, 2.2, 2.8, 'dark'); door(acc, fw, pc + 1.6, 2.2, 2.8, 'dark');
   canopy(acc, fw, 0.5, pc - pw / 2 - 0.2, 4.4, 2.6, e <= 1 ? 'roof' : 'dark', false, 'fascia');
   canopy(acc, fw, pc + pw / 2 + 0.2, fl - 0.5, 4.4, 2.6, e <= 1 ? 'roof' : 'dark', false, 'fascia');
-  if (big) { acc.box('boardCase', fw, fl * 0.82 - 4.2, fl * 0.82 + 4.2, -0.35, 0, 5.4, h - 0.8); broadcast(acc, fw, fl * 0.82 - 4, fl * 0.82 + 4, 5.6, h - 1, 0.35); }
+  if (big) {
+    const sc = fl * 0.82, z0 = 5.4, z1 = h - 0.4;
+    acc.box('fascia', fw, sc - 4.6, sc + 4.6, -1.2, -0.2, z0 - 0.4, z1 + 0.4);
+    for (const x of [sc - 3, sc + 3]) acc.box('steel', fw, x - 0.12, x + 0.12, -0.2, 0, z0, z1);
+    acc.box('boardCase', fw, sc - 4.3, sc + 4.3, -1.25, -1.2, z0 - 0.1, z1 + 0.1);
+    broadcast(acc, fw, sc - 4.2, sc + 4.2, z0, z1, 1.25);
+    acc.box('lamp', fw, sc - 4.6, sc + 4.6, -1.25, -0.2, z0 - 0.46, z0 - 0.4);
+  }
   else for (let x = 2; x < pc - pw / 2 - 2; x += 3) acc.box('glass', fw, x, x + 1.6, -0.03, 0, 6, 7.4);
   // Seiten und Rückseite: Lieferzone, Fallrohre, schmale Fenster
   for (const i of [1, 2, 3]) { const [sw, sl] = ws[i]; for (let x = 2; x < sl - 1; x += 7) downpipe(acc, sw, x, h); if (i !== 2) winRow(acc, sw, 2, sl - 2, 5.6, 0.8, 2.2, 3.5, 'dark'); }
@@ -351,7 +352,7 @@ function parking(acc: Acc, f: Frame, lv: number, e: Era, k: number): number {
         const island = !gravel && i % 7 === 3;
         if (island) { acc.box('curb', f, u - 1.2, u + 1.2, v - 0.2, v + 4.4, 0, 0.2); acc.box('lawn', f, u - 1.05, u + 1.05, v - 0.05, v + 4.25, 0.2, 0.23); if (r % 2 === 0) { const [x, y] = W(f, u, v + 2.1); tree(acc, x, y, 0.6); } continue; }
         if (!gravel) acc.box('mark', f, u - 1.33, u - 1.25, v - 0.1, v + 4.3, 0.1, 0.12);
-        if (hash(i * 7.3 + r * 13.1 + k) > (gravel ? 0.45 : 0.3)) car(acc, f, u + (gravel ? (hash(i + r) - 0.5) * 0.5 : 0), v + 2.1, i * 3.1 + r);
+        if (hash(i * 7.3 + r * 13.1 + k) > (gravel ? 0.45 : 0.3)) car(acc, f, u + (gravel ? (hash(i + r) - 0.5) * 0.5 : 0), v + 2.1, i * 3.1 + r, e);
       }
     }
     if (gravel) { for (let u = -hw; u <= hw; u += 2.5) for (const v of [0, d]) acc.box('trunk', f, u - 0.08, u + 0.08, v - 0.08, v + 0.08, 0, 0.6); }
@@ -376,7 +377,7 @@ function parking(acc: Acc, f: Frame, lv: number, e: Era, k: number): number {
     // Autos auf dem Deck, Markierungen
     for (const v of [2.5, d - 2.5]) for (let u = -hw + 2.5, i = 0; u < hw - 2; u += 2.6, i++) {
       acc.box('mark', f, u - 1.33, u - 1.25, v - 2.3, v + 2.3, z, z + 0.02);
-      if (hash(i * 3.7 + s * 11 + k) > (s < decks ? 0.35 : 0.7)) car(acc, f, u, v, i + s * 50, z);
+      if (hash(i * 3.7 + s * 11 + k) > (s < decks ? 0.35 : 0.7)) car(acc, f, u, v, i + s * 50, e, z);
     }
   }
   // Stützen (unten sichtbar)
@@ -550,6 +551,21 @@ function fanZone(acc: Acc, f: Frame, lv: number, e: Era): number {
   return sh + z0 + 3;
 }
 
+/** Grundfläche eines Platzes: halbe Breite entlang der Front und Tiefe (m), Möbel davor eingerechnet – damit Beete und Bäume Abstand halten. */
+export function footprint(key: string, lv: number): [number, number] {
+  const n = Math.max(1, lv);
+  switch (key) {
+    case 'tickets': return [11, 5];
+    case 'merchandising': return [8 + n * 1.6, 9 + n];
+    case 'megastore': return n <= 1 ? [12.8, 12] : n >= 3 ? [24, 24] : [18, 18];
+    case 'parking': return n <= 2 ? [31, 34] : [31, 32];
+    case 'hospitality': return n <= 1 ? [15, 8] : n >= 3 ? [20, 16] : [16, 13];
+    case 'vereinsheim': return n === 1 ? [10.5, 9] : n === 2 ? [13.5, 11] : [16, 13];
+    case 'museum': return n >= 2 ? [21, 20] : [13, 15];
+    case 'fanZone': return [n >= 2 ? 26 : 18, 24];
+    default: return [8, 10];
+  }
+}
 /** Baut den Vereinsbau `key` in Stufe `lv` (≥ 1) im Rahmen `f`; gibt die Höhe zurück oder `null`, wenn hier nichts Eigenes steht. */
 export function clubBuilding(acc: Acc, key: string, lv: number, f: Frame, year?: number): number | null {
   const e = eraOf(year);

@@ -21,7 +21,9 @@ export type Mat = 'concrete' | 'terrace' | 'facade' | 'fascia' | 'soffit' | 'gla
   | FxMat
   // Gärten (gardens.ts): Blüten, Plattenweg, Sand
   | 'flowerRed' | 'flowerYellow' | 'flowerWhite' | 'flowerPink' | 'flowerViolet' | 'paved' | 'sand'
-  | 'deck' | 'treeDark' | 'treeLight' | 'hedge' | 'road' | 'curb' | 'lawn' | 'house' | 'slate';
+  | 'deck' | 'treeDark' | 'treeLight' | 'hedge' | 'road' | 'curb' | 'lawn' | 'house' | 'slate'
+  // Autolacke (cars.ts), je Epoche andere Mischung
+  | 'carRed' | 'carBlue' | 'carGreen' | 'carBeige' | 'carWhite' | 'carBlack' | 'carOrange' | 'carBrown' | 'carNavy' | 'tyre';
 
 export interface Palette { color: Record<Mat, string>; rough: Partial<Record<Mat, number>>; metal: Partial<Record<Mat, number>>; /** Eigenleuchten (0–1) in der eigenen Farbe. */ glow: Partial<Record<Mat, number>> }
 
@@ -34,7 +36,7 @@ export function paletteOf(primary?: string): Palette {
     color: {
       concrete: '#aeaba3', terrace: '#a3a098', facade: '#cbc6ba', fascia: '#e8e5de', soffit: '#807e79', glass: '#31495a',
       roof: '#dcdcd7', steel: '#6c7278', wall: '#dedbd4', seat, seatComfort: dark(seat, 0.78), seatBusiness: '#2f3338', bench: '#c1a57a', goal: '#f4f4f1',
-      pad: '#c9c7bf', asphalt: '#6f7377', plaster: '#e9e4d8', tile: '#a5553f', awning: seat, car: '#c9ced3', tree: '#4c8448', trunk: '#6b5a48', mark: '#f1f1ec',
+      pad: '#c9c7bf', asphalt: '#6f7377', plaster: '#e9e4d8', tile: '#a5553f', awning: seat, car: '#b9bec4', carRed: '#a8322b', carBlue: '#3f6f9e', carGreen: '#4f6b46', carBeige: '#d2c3a0', carWhite: '#eceae5', carBlack: '#1f2226', carOrange: '#c9702c', carBrown: '#6e4a32', carNavy: '#25344f', tyre: '#1c1d1f', tree: '#4c8448', trunk: '#6b5a48', mark: '#f1f1ec',
       adWhite: '#f2f1ec', adClub: seat, adYellow: '#e8cf6a', adBlue: '#3f6fa8', adRed: '#c2473d', adLed: seat, adLedB: '#e9eef5', adLedC: '#3f8fd0',
       boardCase: '#23272c', boardLit: '#f0a63a', screen: '#4f86b8', screenLed: '#6fb2e8', lamp: '#fff4d6', glassClear: '#9fc4d6',
       brick: '#8d4f3d', dark: '#2d3136', clad: '#b4bac0', cladClub: seat, bank: '#739b5c', shell: '#f1f0eb', roofDark: '#454a50', roofGreen: '#78a062', solar: '#2a3a52', membrane: '#f6f5f0',
@@ -44,8 +46,8 @@ export function paletteOf(primary?: string): Palette {
       flowerRed: '#c8473f', flowerYellow: '#e6c84a', flowerWhite: '#f2f0e8', flowerPink: '#dc8fae', flowerViolet: '#8a6cb8', paved: '#c6c1b6', sand: '#dccb9a',
       earth: '#8c7660', scaffold: '#8b9198', siteNet: '#7fa79a', siteFence: '#d67c3c', crane: '#e3b53c',
     },
-    rough: { hullGlass: 0.08, hullLedA: 0.35, hullLedB: 0.35, hullLedC: 0.35, glass: 0.12, glassClear: 0.1, roof: 0.6, steel: 0.45, clad: 0.55, cladClub: 0.55, roofDark: 0.6, solar: 0.25, seat: 0.6, seatComfort: 0.6, seatBusiness: 0.55, car: 0.35, slate: 0.7, goal: 0.5 },
-    metal: { hullGlass: 0.55, glass: 0.5, glassClear: 0.4, steel: 0.6, clad: 0.5, cladClub: 0.35, solar: 0.6, car: 0.4 },
+    rough: { hullGlass: 0.08, hullLedA: 0.35, hullLedB: 0.35, hullLedC: 0.35, glass: 0.12, glassClear: 0.1, roof: 0.6, steel: 0.45, clad: 0.55, cladClub: 0.55, roofDark: 0.6, solar: 0.25, seat: 0.6, seatComfort: 0.6, seatBusiness: 0.55, car: 0.3, carRed: 0.3, carBlue: 0.3, carGreen: 0.35, carBeige: 0.4, carWhite: 0.3, carBlack: 0.25, carOrange: 0.35, carBrown: 0.4, carNavy: 0.3, tyre: 0.9, slate: 0.7, goal: 0.5 },
+    metal: { hullGlass: 0.55, glass: 0.5, glassClear: 0.4, steel: 0.6, clad: 0.5, cladClub: 0.35, solar: 0.6, car: 0.45, carRed: 0.3, carBlue: 0.35, carGreen: 0.2, carBlack: 0.3, carNavy: 0.35, carWhite: 0.1 },
     glow: { hullLedA: 0.3, hullLedB: 0.22, hullLedC: 0.3, adLed: 0.55, adLedB: 0.5, adLedC: 0.55, boardLit: 0.6, screen: 0.45, screenLed: 0.7, lamp: 0.9 },
   };
 }

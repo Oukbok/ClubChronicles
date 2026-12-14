@@ -6,6 +6,7 @@ import { Acc, V } from './acc';
 import type { Frame } from './layout';
 import type { FxName, Mat } from './palette';
 import { hash, tree } from './plants';
+import { parkedCar } from './cars';
 import { available } from './props';
 import { SKINS, skinned } from './facadeHouses';
 import { garden } from './gardens';
@@ -60,6 +61,7 @@ function win(acc: Acc, f: Frame, u: number, v: number, dir: number, z: number, w
 }
 /** Kleines Auto, Front in −v; `van` = Lieferwagen. */
 export function carAt(acc: Acc, f: Frame, u: number, v: number, k: number, van: boolean) {
+  if (!van) { parkedCar(acc, f, u, v, k); return; }
   const m: Mat = (['car', 'dark', 'adRed', 'adBlue', 'plaster'] as Mat[])[Math.floor(hash(k + 0.7) * 5)];
   acc.box('dark', f, u - 0.85, u + 0.85, v - 2, v + 2, 0.08, 0.4);
   acc.box(m, f, u - 0.9, u + 0.9, v - 2.1, v + 2.1, 0.35, van ? 2.1 : 0.95);
