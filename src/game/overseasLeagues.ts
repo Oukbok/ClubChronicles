@@ -26,18 +26,34 @@ import { makeCountry, softClubStrength, legacyCountryLevel, REP_LEVEL_K, type Wo
 import { investorStrengthBonus, leagueProgram } from './worldInvestors';
 import { worldClubs, WP_FIELD as W } from './worldPool';
 
-/** Übersee-Länder (Kürzel der Kontinentaldaten) mit Höchstzahl der Vereine in der Liga. */
-export const OVERSEAS: { cc: string; max: number }[] = [
-  { cc: 'bra', max: 16 }, { cc: 'arg', max: 12 }, { cc: 'mex', max: 12 }, { cc: 'usa', max: 14 },
-  { cc: 'jpn', max: 13 }, { cc: 'chn', max: 12 }, { cc: 'ksa', max: 10 },
+/**
+ * Übersee-Länder (Kürzel der Kontinentaldaten) mit der echten Größe der 1. Liga je Zeitraum ([ab Saison, Vereine],
+ * Wunsch Pascal 12/2026; ungerade Zahlen werden abgerundet). Vereinfacht: Brasilien bis 1986 mit 24 statt 40+ in
+ * Gruppen, Argentinien in einer Tabelle statt Zonen, USA = alle aktiven Profivereine der USA (Vereine Kanadas fehlen).
+ */
+export const OVERSEAS: { cc: string; size: [number, number][] }[] = [
+  { cc: 'bra', size: [[1975, 24], [1987, 16], [1988, 24], [1989, 22], [1990, 20], [1993, 24], [1997, 26], [1998, 24], [1999, 22], [2000, 24], [2001, 28], [2002, 26], [2003, 24], [2005, 22], [2006, 20]] },
+  { cc: 'arg', size: [[1975, 20], [2015, 30], [2017, 28], [2018, 26], [2019, 24], [2021, 26], [2022, 28], [2025, 30]] },
+  { cc: 'mex', size: [[1975, 20], [2011, 18]] },
+  { cc: 'usa', size: [[1975, 30]] },
+  { cc: 'jpn', size: [[1975, 10], [1985, 12], [1993, 10], [1994, 12], [1995, 14], [1996, 16], [1998, 18], [1999, 16], [2005, 18], [2024, 20]] },
+  { cc: 'chn', size: [[1975, 12], [1998, 14], [2004, 12], [2005, 14], [2008, 16], [2022, 18], [2023, 16]] },
+  { cc: 'ksa', size: [[1975, 10], [1980, 12], [2008, 14], [2017, 16], [2023, 18]] },
 ];
+/** Vereine der 1. Liga eines Übersee-Landes im Jahr (Liste `OVERSEAS`). */
+export function overseasSizeAt(size: [number, number][], year: number): number {
+  let v = size[0][1];
+  for (const [y, n] of size) if (year >= y) v = n;
+  return v;
+}
 export const isOverseasKey = (g: Game, key: string): boolean => !!g.world?.countries[key]?.ovs;
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const idOf = (cc: string, cl: CtClub) => `w_ct_${cc}_${cl.key}`;
 
-/** Vereine der Liga im Jahr: alle im Spielbetrieb, bei mehr als `max` die stärksten. */
-function leagueClubs(def: CtCountry, year: number, max: number): CtClub[] {
+/** Vereine der Liga im Jahr: alle im Spielbetrieb, bei mehr als der Ligagröße die stärksten. */
+function leagueClubs(def: CtCountry, year: number, size: [number, number][]): CtClub[] {
+  const max = overseasSizeAt(size, year);
   const on = def.clubs.filter((cl) => ctClubActive(cl, year) && ctStrength(cl, year) > 0);
   // Gerade Vereinszahl (Spielplan im Kreisverfahren ohne Freilos, wie alle Ligen der Welt): der Schwächste fällt heraus.
   const n = Math.min(max, on.length) - (Math.min(max, on.length) % 2);
@@ -76,14 +92,14 @@ function evacuate(g: Game, ids: Set<string>, year: number): void {
 }
 
 /** Ein Übersee-Land auf das Jahr bringen (Vereine, Stärke, Ansehen; ruhende Liga). */
-function syncCountry(g: Game, c: WorldCountry, def: CtCountry, max: number, year: number, season: boolean): void {
+function syncCountry(g: Game, c: WorldCountry, def: CtCountry, size: [number, number][], year: number, season: boolean): void {
   const was = new Set(c.tiers[0]);
   if (!ctLeagueActive(def, year)) {
     if (c.active && was.size) evacuate(g, was, year);
     c.active = false; c.tiers = [[], []]; c.tier1 = 0;
     return;
   }
-  applyClubs(g, c, def.cc, def.key, leagueClubs(def, year, max), year, season);
+  applyClubs(g, c, def.cc, def.key, leagueClubs(def, year, size), year, season);
 }
 
 /** Vereine der Liga eintragen (Weltverein, Stärke, Größe), Land aktiv, Ansehen fortschreiben. */
@@ -124,7 +140,7 @@ function applyClubs(g: Game, c: WorldCountry, cc: string, key: string, clubs: Ct
 export function ensureOverseas(g: Game, year: number, season = false): void {
   const w = g.world, euro = g.euroClubs;
   if (!w || !euro) return;
-  for (const { cc, max } of OVERSEAS) {
+  for (const { cc, size } of OVERSEAS) {
     const def = CT_BY_CC[cc];
     if (!def) continue;
     let c = w.countries[def.key];
@@ -133,7 +149,7 @@ export function ensureOverseas(g: Game, year: number, season = false): void {
       c.ovs = cc;
       w.countries[def.key] = c;
     } else if (!c.ovs) continue; // Name schon belegt (nie der Fall) – nichts überschreiben
-    syncCountry(g, c, def, max, year, season);
+    syncCountry(g, c, def, size, year, season);
   }
   for (const def of LEAGUE_DEFS) syncLeague(g, def, year, season);
 }
@@ -148,7 +164,7 @@ export function leagueCalendarRollover(g: Game, key: string, year: number, table
   if (def) { syncLeague(g, def, year, true, table); return; }
   const o = OVERSEAS.find((x) => CT_BY_CC[x.cc]?.key === key);
   const c = g.world.countries[key];
-  if (o && c?.ovs) syncCountry(g, c, CT_BY_CC[o.cc], o.max, year, false);
+  if (o && c?.ovs) syncCountry(g, c, CT_BY_CC[o.cc], o.size, year, false);
 }
 
 // -----------------------------------------------------------------------------

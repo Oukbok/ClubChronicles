@@ -59,6 +59,16 @@ Saisonwechsel** (keine halben Ligen mitten in einer Saison, kein Eingriff in lau
 Investoren, deren Einstieg vor diesem Saisonwechsel lag und die noch aktiv sind, werden dann wie in
 echt gesetzt. Alle neuen Felder sind optional (`WorldCountry.ovs`, `game.worldInvest`).
 
+## Echte Ligagröße (Wunsch Pascal 12/2026)
+
+`OVERSEAS` in `game/overseasLeagues.ts` trägt je Land die Größe der 1. Liga je Zeitraum (`[ab Saison, Vereine]`,
+ungerade abgerundet), dazu 124 weitere Vereine hinten in `overseasClubs.ts` (Brasilien 37, Argentinien 37,
+Mexiko 27, USA 51 inkl. aller Profivereine 1975–1984 und ab 1996 ohne Kanada, Japan 29, China 26, Saudi-Arabien 24).
+Vorbilder der Vereine nur im Projektordner (`squads-unknown/work/realnames.json`). Vereinfachungen: Brasilien bis
+1986 24 statt 40+ Vereine in Gruppen, Argentinien eine Tabelle statt Zonen, USA = alle aktiven Vereine (`[[1975, 30]]`).
+Weiter kein Auf-/Abstieg: je Saison die stärksten aktiven Vereine. Mit den neuen Vereinen sind die Stationen „?“
+der Kaderspieler neu nachgetragen (`unknownFill*.ts`, 22.007 Spieler).
+
 ## Speicher
 
 Neues Spiel 1975: Weltpool 24 970 statt 23 386 Spieler (+1 584 bei 78 Übersee-Vereinen, +6,8 %).

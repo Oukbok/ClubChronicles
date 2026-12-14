@@ -30,9 +30,9 @@ export const NORTH_AMERICA: CtCountry[] = [
     cc: 'usa', key: 'USA', origin: 'usa', conf: [[0, 'na']], league: [[1975, 1984], [1996, 9999]], slots: [[0, 1], [2008, 3]], center: [39.8, -98.6],
     geo: { 'New York': [40.71, -74.01], Tampa: [27.95, -82.46], Seattle: [47.61, -122.33], 'Los Angeles': [34.05, -118.24], Washington: [38.9, -77.04], Columbus: [39.96, -83.0], Miami: [25.76, -80.19] },
     clubs: [
-      club('nyc', 'New York Grün', 'NYG', 'New York', G, W, [71, 0, 0, 0], { y: [[1975, 1983]] }),
-      club('tam', 'Tampa Orange', 'TAO', 'Tampa', '#e8791e', G, [65, 0, 0, 0], { y: [[1975, 1983]] }),
-      club('sea', 'Seattle Grün', 'SEG', 'Seattle', '#4f9a3c', B, [64, 0, 68, 69], { y: [[1975, 1982], [2009, 9997]] }),
+      club('nyc', 'New York Grün', 'NYG', 'New York', G, W, [71, 0, 0, 0], { y: [[1975, 1984]] }),
+      club('tam', 'Tampa Orange', 'TAO', 'Tampa', '#e8791e', G, [65, 0, 0, 0], { y: [[1975, 1984]] }),
+      club('sea', 'Seattle Grün', 'SEG', 'Seattle', '#4f9a3c', B, [64, 0, 68, 69], { y: [[1975, 1983], [2009, 9997]] }),
       club('lag', 'Los Angeles Weiß-Gold', 'LAW', 'Los Angeles', W, '#c5a253', [0, 0, 69, 69], { y: [[1996, 9998]] }),
       club('dcu', 'Washington Schwarz-Rot', 'WSR', 'Washington', K, R, [0, 0, 68, 65], { y: [[1996, 9998]], x: [[1998, 70]] }),
       club('clb', 'Columbus Gelb', 'COG', 'Columbus', Y, K, [0, 0, 66, 67], { y: [[1996, 9998]] }),
