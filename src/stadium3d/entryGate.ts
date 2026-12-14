@@ -71,7 +71,7 @@ export function entryGate(acc: Acc, f: Frame, year?: number) {
     for (const s of [-1, 1]) { acc.box('brick', g, s * 6.3 - 0.45, s * 6.3 + 0.45, -0.45, 0.45, 0, 5.2); acc.box('concrete', g, s * 6.3 - 0.55, s * 6.3 + 0.55, -0.55, 0.55, 5.2, 5.4); gateWing(acc, g, s * 3.2, 2.9); }
     acc.box('steel', g, -6.1, 6.1, -0.12, 0.12, 4.35, 4.5);
     const [fw] = walls(g, -5.9, 5.9, -0.15, 0.15)[0], [bw] = walls(g, -5.9, 5.9, -0.15, 0.15)[2];
-    signBand(acc, fw, 0.3, 11.5, 4.5, 5.15, 0.1, false); signBand(acc, bw, 0.3, 11.5, 4.5, 5.15, 0.1, false);
+    signBand(acc, fw, 0.3, 11.5, 4.5, 5.15, 0.1, false, 'STADION'); signBand(acc, bw, 0.3, 11.5, 4.5, 5.15, 0.1, false, 'STADION');
     for (const s of [-1, 1]) acc.box('lamp', g, s * 6.3 - 0.18, s * 6.3 + 0.18, -0.18, 0.18, 5.4, 5.75);
   } else if (e === 1) {
     // Fachwerkträger auf zwei Gitterstützen, Schriftband darunter
@@ -79,7 +79,7 @@ export function entryGate(acc: Acc, f: Frame, year?: number) {
     for (const z of [5.4, 6.2]) for (const b of [-0.3, 0.3]) acc.box('steel', g, -5.9, 5.9, b - 0.06, b + 0.06, z - 0.06, z + 0.06);
     for (let u = -5.6; u < 5.5; u += 0.8) for (const b of [-0.3, 0.3]) acc.beam('steel', P(g, u, b, 5.4), P(g, u + 0.8, b, 6.2), 0.035);
     const [fw] = walls(g, -5.2, 5.2, -0.36, 0.36)[0], [bw] = walls(g, -5.2, 5.2, -0.36, 0.36)[2];
-    signBand(acc, fw, 0, 10.4, 4.5, 5.25, 0.08, true); signBand(acc, bw, 0, 10.4, 4.5, 5.25, 0.08, false);
+    signBand(acc, fw, 0, 10.4, 4.5, 5.25, 0.08, true, 'STADION'); signBand(acc, bw, 0, 10.4, 4.5, 5.25, 0.08, false, 'STADION');
     for (const s of [-1, 1]) gateWing(acc, g, s * 3.2, 2.9);
   } else {
     // Vordach über alles auf schlanken Stützen, Schriftband an der Stirn, Lichtleisten
@@ -89,7 +89,7 @@ export function entryGate(acc: Acc, f: Frame, year?: number) {
     for (const u of [-10.5, -6.1, 6.1, 10.5]) for (const v of [v0 + 0.4, v1 - 0.4]) acc.box('steel', g, u - 0.1, u + 0.1, v - 0.1, v + 0.1, 0, z);
     for (const u of [-6.5, 0, 6.5]) acc.box('lamp', g, u - 2.5, u + 2.5, -0.1, 0.1, z - 0.04, z);
     const [fw] = walls(g, -10.9, 10.9, v0 - 0.08, v1 + 0.08)[0], [bw] = walls(g, -10.9, 10.9, v0 - 0.08, v1 + 0.08)[2];
-    signBand(acc, fw, 4.5, 17.3, z + 0.3, z + 1.15, 0.12, true); signBand(acc, bw, 4.5, 17.3, z + 0.3, z + 1.15, 0.12, false);
+    signBand(acc, fw, 4.5, 17.3, z + 0.3, z + 1.15, 0.12, true, 'STADION'); signBand(acc, bw, 4.5, 17.3, z + 0.3, z + 1.15, 0.12, false, 'STADION');
     // Glaswände zwischen den Sperren als Leitung
     for (const s of [-1, 1]) acc.box('glassClear', g, s * 6.25 - 0.03, s * 6.25 + 0.03, -1.6, 1.9, 0.1, 1.1);
   }
