@@ -7,6 +7,7 @@
 // Nur lesen – nichts wird im Spielstand abgelegt.
 // =============================================================================
 import { kitBuild, keeperKit } from '../data/kitEra';
+import type { FigureLook } from '../stadium3d/ceremonyFigures';
 import { resolveKit } from '../data/kits';
 import { yearOf } from '../engine/economy';
 import type { Club } from '../types';
@@ -75,11 +76,11 @@ const lum = (hex: string) => { const n = parseInt(hex.replace('#', '').padEnd(6,
 const near = (a: string, b: string) => { const p = (h: string) => { const n = parseInt(h.replace('#', '').slice(0, 6), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }; const x = p(a), y = p(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) < 90; };
 
 /** Trikot (Hemd, Hose, Stutzen) eines Vereins; Vereine ohne Datensatz-Trikot nach ihren Farben. */
-function looksOf(g: Game, id: string, year: number, which: 'home' | 'away') {
+function looksOf(g: Game, id: string, year: number, which: 'home' | 'away'): { kit: FigureLook; keeper: FigureLook; colors: [string, string] } {
   const club = g.clubs[id] as Club | undefined;
   if (club) {
-    const b = kitBuild(club, which, year), k = resolveKit(keeperKit(club, year));
-    return { kit: { shirt: b.kit.primary, shorts: b.shorts, socks: b.socks }, keeper: { shirt: k.primary, shorts: '#1d1f24', socks: k.primary }, colors: [club.colors?.primary ?? b.kit.primary, club.colors?.secondary ?? b.kit.secondary] as [string, string] };
+    const b = kitBuild(club, which, year), kb = kitBuild(club, 'keeper', year), k = resolveKit(keeperKit(club, year));
+    return { kit: { shirt: b.kit.primary, shorts: b.shorts, socks: b.socks, build: b }, keeper: { shirt: k.primary, shorts: kb.shorts, socks: kb.socks, build: kb }, colors: [club.colors?.primary ?? b.kit.primary, club.colors?.secondary ?? b.kit.secondary] as [string, string] };
   }
   const c = (g.simClubs?.[id] ?? g.euroClubs?.[id])?.colors ?? { primary: '#3b4a6b', secondary: '#f1f1ee' };
   const [p, s] = which === 'home' ? [c.primary, c.secondary] : [c.secondary, c.primary];

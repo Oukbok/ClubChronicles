@@ -3,6 +3,9 @@ import type { BlockId, RoofType, SeatType, StadiumBlock } from '../src/types';
 import { loadModels } from '../src/stadium3d/props';
 import { setFacadeBase } from '../src/stadium3d/look';
 setFacadeBase('facades/');
+import { loadCeremonyModels } from '../src/stadium3d/ceremonyModels';
+import { kitBuild } from '../src/data/kitEra';
+import type { Club } from '../src/types';
 import { rebuildBlocks } from '../src/engine/stadiumStandard';
 import { StadiumViewer, stadiumStill } from '../src/stadium3d/viewer';
 import { sceneConditions, type WeatherKind } from '../src/weather3d/conditions';
@@ -265,6 +268,7 @@ w.pick = (x: number, y: number) => viewer?.pick(x, y) ?? null;
 w.still = (name: string) => stadiumStill(SAMPLES[name], 640, 360).length;
 // fertige Modelle (props.ts) vor dem ersten Bild laden; die Testseite liefert sie unter /models/
 w.models = await loadModels('models/').catch(() => false);
+w.ceremonyModels = !!(await loadCeremonyModels('models/ceremony/'));
 w.ready = true;
 // Kamera frei setzen (Nahaufnahmen der fertigen Modelle)
 w.cam = (az: number, el: number, zoom: number, px = 0, pz = 0) => { if (!viewer) return 0; viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz; viewer.still(); return 1; };
@@ -279,8 +283,12 @@ w.showFinal = (o: { year: number; phase: 'idle' | 'walkout' | 'award'; t?: numbe
   viewer.set({ blocks: base.blocks, primary: '#c8102e', styles: Object.fromEntries(base.blocks.map((b) => [b.id, o.year < 1988 ? 'A0' : o.year < 2003 ? 'C1' : 'E2'])), equipment: { ads: o.year < 1990 ? 'holz' : 'led', floodlight: 3, board: 'video', spots: ['south'] },
     crowd: { rate: 0.97, home: '#c8102e', alt: '#f1f1ec', fanBlocks: ['north_w', 'north_e'], awayBlocks: ['south_w', 'south_e'], away: '#2f5fa8' }, fans: { display, awayAlt: '#f1f1ec' } });
   viewer.setMarks({});
-  viewer.setCeremony({ year: o.year, trophy: (o.trophy ?? 'henkel') as never, kits: [{ shirt: '#c8102e', shorts: '#f4f4f0', socks: '#c8102e' }, { shirt: '#2f5fa8', shorts: '#f4f4f0', socks: '#2f5fa8' }],
-    keepers: [{ shirt: '#3d8a4e', shorts: '#1d1f24', socks: '#3d8a4e' }, { shirt: '#e0b43a', shorts: '#1d1f24', socks: '#e0b43a' }], winner: 0, colors: ['#c8102e', '#f1f1ec'] });
+  // Trikots aus dem Trikot-Baukasten (zwei Beispielvereine)
+  const club = (id: string, primary: string, secondary: string) => ({ id, name: id, colors: { primary, secondary } }) as unknown as Club;
+  const look = (c: Club, which: 'home' | 'keeper') => { const b = kitBuild(c, which, o.year); return { shirt: b.kit.primary, shorts: b.shorts, socks: b.socks, build: b }; };
+  const red = club('test-rot', '#c8102e', '#f4f4f0'), blue = club('test-blau', '#2f5fa8', '#f4f4f0');
+  viewer.setCeremony({ year: o.year, trophy: (o.trophy ?? 'henkel') as never, kits: [look(red, 'home'), look(blue, 'home')],
+    keepers: [look(red, 'keeper'), look(blue, 'keeper')], winner: 0, colors: ['#c8102e', '#f1f1ec'] });
   const t0 = 1000;
   if (o.phase !== 'idle') viewer.playCeremony(o.phase, t0);
   if (o.az != null) viewer.az = o.az;

@@ -9,8 +9,10 @@
 import { CapsuleGeometry, Color, Group, InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, SphereGeometry, Vector3 } from 'three';
 import type { BufferGeometry } from 'three';
 import type { ActorState, CastMember, PoseId } from '../engine/finalCeremony';
+import type { KitBuild } from '../data/kitEra';
 
-export interface FigureLook { shirt: string; shorts: string; socks: string }
+/** Trikot einer Figur; `build` = ganze Ausrüstung aus dem Trikot-Baukasten (für die fertigen Figuren). */
+export interface FigureLook { shirt: string; shorts: string; socks: string; build?: KitBuild }
 const SKIN = ['#e6c3a5', '#d9ad8c', '#c4936f', '#9c6b4c', '#f0d2b8', '#7a5038'];
 const HAIR = ['#2a2019', '#4a3526', '#8a6a43', '#141414', '#6b4a2e', '#b58a52'];
 const hash = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };

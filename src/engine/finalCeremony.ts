@@ -140,7 +140,7 @@ export function walkoutScript(L: CeremonyLayout, players = 11): CeremonyScript {
   }
   let last = 0;
   for (let i = 0; i < players; i++) for (const team of [0, 1] as const) {
-    const s = team ? 1 : -1, x = s * 1.5, t0 = 3.4 + i * 1.15;
+    const s = team ? 1 : -1, x = s * (L.kids ? 1.02 : 1.3), t0 = 3.4 + i * 1.15;
     const spot: XYZ = [s * (2.4 + i * 1.1), lineY, 0];
     cast.push({ role: i === 1 ? 'keeper' : 'player', team, captain: i === 0, scale: 1 });
     const steps: Step[] = [{ to: [x, py, 0], speed: walk }, { to: [x, 27, 0], speed: walk }, { to: spot, speed: walk }, { hold: 0.01, pose: 'stand', face: 0 }];
@@ -149,7 +149,8 @@ export function walkoutScript(L: CeremonyLayout, players = 11): CeremonyScript {
     last = Math.max(last, segs[segs.length - 1].t0);
     if (L.kids) {
       cast.push({ role: 'kid', team, scale: 0.6 });
-      const kx = x + s * 0.62;
+      // Kind außen neben seinem Spieler, aber innerhalb des Tunnelmunds (±1,9 m) und der Vordach-Pfosten (±2,2 m)
+      const kx = s * 1.58;
       paths.push({ from: t0, segs: plan([kx, startY, 0], Math.PI, t0, [{ to: [kx, py, 0], speed: walk }, { to: [kx, 27, 0], speed: walk }, { to: [spot[0], lineY + 0.75, 0], speed: walk * 1.02 }, { hold: 0.01, pose: 'stand', face: 0 }]) });
     }
   }

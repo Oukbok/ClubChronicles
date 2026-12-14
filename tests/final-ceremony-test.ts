@@ -28,6 +28,15 @@ for (const year of [1978, 1999, 2015]) for (const fy of [41, 48]) {
   }
   ok(players.every((i) => (near.get(i) ?? 99) < 2.2), `${year}/${fy}: jeder Spieler läuft am Podest vorbei (Abstand < 2,2 m)`);
   ok([...near.values()].every((d) => d > 0.7), `${year}/${fy}: niemand läuft durch das Podest`);
+  // unter dem Vordach (Pfosten bei ±2,2 m, Tunnelmund ±1,9 m): niemand an den Wänden, niemand ineinander
+  let wall = 0, clash = 0;
+  for (let t = 0; t < w.duration; t += 0.1) {
+    const f = w.at(t).actors.filter((a) => a.visible && a.y > 35);
+    for (const a of f) if (Math.abs(a.x) > 1.9 - 0.2) wall++;
+    for (let i = 0; i < f.length; i++) for (let j = i + 1; j < f.length; j++) if (Math.hypot(f[i].x - f[j].x, f[i].y - f[j].y) < 0.42) clash++;
+  }
+  ok(wall === 0, `${year}/${fy}: niemand läuft durch Tunnelwand oder Pfosten (${wall})`);
+  ok(clash === 0, `${year}/${fy}: im Tunnel läuft niemand durch einen anderen (${clash})`);
   const end = w.at(w.duration + 5).actors;
   ok(players.every((i) => Math.abs(end[i].y - 10.6) < 0.01 && end[i].moving === 0 && Math.abs(end[i].heading) < 0.01), `${year}: Aufstellung vor der Haupttribüne, Blick zur Tribüne`);
   const xs = players.map((i) => end[i].x).sort((a, b) => a - b);

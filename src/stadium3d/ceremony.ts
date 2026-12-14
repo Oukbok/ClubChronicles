@@ -10,11 +10,12 @@
 // =============================================================================
 import {
   AdditiveBlending, BoxGeometry, BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial,
-  NormalBlending, Points, ShaderMaterial, type Object3D,
+  NormalBlending, Points, ShaderMaterial, Vector3, type Object3D,
 } from 'three';
 import { awardScript, ceremonyLayout, walkoutScript, type CastMember, type CeremonyLayout, type CeremonyScript } from '../engine/finalCeremony';
 import type { TrophyDesignId } from '../trophy3d/designs';
 import { CeremonyFigures, type FigureLook } from './ceremonyFigures';
+import { CeremonyModels, loadCeremonyModels } from './ceremonyModels';
 
 export interface CeremonyInput {
   year: number;
@@ -31,7 +32,8 @@ export type CeremonyPhase = 'idle' | 'walkout' | 'award';
 /** Höhe des echten Pokals (m): Henkelpott ≈ 74 cm, die anderen etwas kleiner. */
 const TROPHY_H: Partial<Record<TrophyDesignId, number>> = { henkel: 0.74, uefa: 0.66, cwc: 0.6, konferenz: 0.6, pokal: 0.58, welt: 0.52, ddr: 0.6, schale: 0.5 };
 
-const REF: Record<string, FigureLook> = { classic: { shirt: '#17181b', shorts: '#17181b', socks: '#17181b' }, tv: { shirt: '#22262d', shorts: '#1a1c20', socks: '#1a1c20' }, show: { shirt: '#d8d043', shorts: '#1a1c20', socks: '#1a1c20' } };
+const REF: Record<string, FigureLook> = { classic: { shirt: '#17181b', shorts: '#17181b', socks: '#17181b' }, tv: { shirt: '#22262d', shorts: '#1a1c20', socks: '#1a1c20' }, show: { shirt: '#1d2230', shorts: '#1a1c20', socks: '#1a1c20' } };
+// Schiedsrichter-Figur: Teile des Hemds liegen im Material der Hose (dunkel) – deshalb immer dunkle Kleidung.
 const SUIT: FigureLook = { shirt: '#2a2f3a', shorts: '#2a2f3a', socks: '#2a2f3a' };
 
 const CONFETTI_VERT = /* glsl */ `
@@ -78,6 +80,11 @@ export class CeremonyView {
   private start = 0;
   private script: CeremonyScript | null = null;
   private figures: CeremonyFigures | null = null;
+  /** Fertige Figuren (nur in hoher Qualität, sobald geladen); sonst die einfachen Figuren. */
+  private models: CeremonyModels | null = null;
+  private modelsMap: Awaited<ReturnType<typeof loadCeremonyModels>> = null;
+  private hv = new Vector3();
+  private lastNow = 0;
   private trophy = new Group();
   private podium: Group; private stage: Group;
   private mats: MeshStandardMaterial[] = [];
@@ -99,6 +106,12 @@ export class CeremonyView {
       this.trophy.add(t);
       this.onReady?.();
     }).catch(() => { /* ohne Pokal weiter */ });
+    if (high) void loadCeremonyModels().then((m) => {
+      if (!m || this.gone) return;
+      this.modelsMap = m;
+      // läuft schon ein Ablauf mit den einfachen Figuren: auf die fertigen umstellen
+      if (this.script && this.figures) { this.makeFigures(); this.tick(this.lastNow); this.onReady?.(); }
+    });
   }
   /** Nach dem Laden des Pokals neu zeichnen. */
   onReady: (() => void) | null = null;
@@ -239,16 +252,28 @@ export class CeremonyView {
 
   /** Ablauf starten (`now` in Sekunden); `onLift` beim ersten Recken (Jubel der Fans). */
   play(phase: CeremonyPhase, now: number, onLift?: () => void) {
-    if (this.figures) { this.group.remove(this.figures.group); this.figures.dispose(); this.figures = null; }
+    this.clearFigures();
     this.phase = phase; this.start = now; this.onLift = onLift ?? null; this.lifted = false;
     this.script = phase === 'walkout' ? walkoutScript(this.layout) : phase === 'award' ? awardScript(this.layout) : null;
     this.stage.visible = phase === 'award';
     this.podium.visible = phase !== 'award';
     if (this.confetti) (this.confetti.material as ShaderMaterial).uniforms.uAge.value = -1;
     if (!this.script) { this.placeTrophyOnPodium(); return; }
-    this.figures = new CeremonyFigures(this.script.cast, this.looksOf(this.script.cast, phase === 'award'));
-    this.group.add(this.figures.group);
+    this.makeFigures();
     this.tick(now);
+  }
+
+  private clearFigures() {
+    if (this.figures) { this.group.remove(this.figures.group); this.figures.dispose(); this.figures = null; }
+    if (this.models) { this.group.remove(this.models.group); this.models.dispose(); this.models = null; }
+  }
+  private makeFigures() {
+    if (!this.script) return;
+    this.clearFigures();
+    const looks = this.looksOf(this.script.cast, this.phase === 'award');
+    if (this.modelsMap) { this.models = new CeremonyModels(this.script.cast, looks, this.modelsMap); this.group.add(this.models.group); return; }
+    this.figures = new CeremonyFigures(this.script.cast, looks);
+    this.group.add(this.figures.group);
   }
 
   /** Zeitpunkt eines guten Standbilds (ohne Animation): Spieler am Podest bzw. Pokal hoch. */
@@ -256,12 +281,22 @@ export class CeremonyView {
 
   tick(now: number) {
     const s = this.script;
-    if (!s || !this.figures) return;
+    if (!s || (!this.figures && !this.models)) return;
     const t = now - this.start;
+    this.lastNow = now;
     const f = s.at(t);
-    this.figures.update(f.actors, now);
+    this.figures?.update(f.actors, now);
+    this.models?.update(f.actors, now);
     const tr = f.trophy;
     this.trophy.position.set(tr.x, tr.z, tr.y); this.trophy.rotation.y = tr.heading;
+    // fertige Figuren: der Pokal sitzt zwischen den Händen des Trägers (Fuß etwas unter den Händen, beim Recken darüber)
+    if (this.models && tr.carrier >= 0) {
+      const h = this.models.handsOf(tr.carrier, this.hv);
+      if (h) {
+        const lift = f.actors[tr.carrier].pose === 'lift', H = TROPHY_H[this.input.trophy] ?? 0.6;
+        this.trophy.position.set(h.x, h.y - H * (lift ? 0.12 : 0.42), h.z);
+      }
+    }
     if (f.burst >= 0 && !this.lifted) { this.lifted = true; this.onLift?.(); }
     if (this.confetti) (this.confetti.material as ShaderMaterial).uniforms.uAge.value = f.burst;
     if (this.sparks) {
@@ -272,7 +307,7 @@ export class CeremonyView {
 
   dispose() {
     this.gone = true;
-    this.figures?.dispose();
+    this.figures?.dispose(); this.models?.dispose();
     for (const g of [this.podium, this.stage]) g.traverse((o: Object3D) => { const m = o as Mesh; if (m.isMesh || (o as Points).isPoints) { m.geometry.dispose(); if (m.material instanceof ShaderMaterial) m.material.dispose(); } });
     for (const m of this.mats) m.dispose();
   }
