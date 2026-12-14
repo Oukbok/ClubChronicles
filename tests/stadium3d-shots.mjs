@@ -127,7 +127,7 @@ for (const lv of [0, 1, 2, 4]) {
 }
 // Leute: Fahrgäste an Bushalt, Straßenbahn und Bahnhof (zwei Zeitpunkte), Figuren aus der Nähe
 if (!only || only === 'leute') {
-  for (const [tag, setup, t] of [['bus', () => window.showTransit(1, 0.3, 0.3, 0.13, -40, 492), 3], ['tram', () => window.showTransit(3, 0.3, 0.45, 0.2, 35, 512), 5], ['bahnhof', () => window.showTransit(4, 0.5, 0.3, 0.2, -6, 530), 9], ['nah', () => window.showCampus(5, 1.2, 0.2, 0.07, -345, -110), 2]]) {
+  for (const [tag, setup, t] of [['bus', () => window.showTransit(1, 0.3, 0.3, 0.13, -40, 492), 3], ['tram', () => window.showTransit(3, 0.3, 0.45, 0.2, 35, 512), 5], ['bahnhof', () => window.showTransit(4, 0.5, 0.3, 0.2, -6, 530), 9], ['ubahn', () => window.showTransit(3, 0.4, 0.35, 0.2, -68, 484), 42], ['nah', () => window.showCampus(5, 1.2, 0.2, 0.07, -345, -110), 2]]) {
     await page.evaluate(setup);
     const n = await page.evaluate((x) => window.pose(x), t);
     const png = await page.screenshot({ path: `${outDir}/leute_${tag}.png` });
