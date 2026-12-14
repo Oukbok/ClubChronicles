@@ -1107,9 +1107,9 @@ export const INFO_TEXTS = {
     wiki: 'stadium-blocks',
   },
   stadionVeranstaltungen: {
-    title: 'Veranstaltungen',
-    text: 'In der Sommerpause kannst du das Stadion vermieten. Ein Leichtathletik-Sportfest braucht eine Laufbahn und bringt eine kleine Miete. Konzerte gibt es ab 1978 und ab 20.000 Plätzen: erst ein Abend je Sommer, ab 1990 zwei, ab 2005 drei. Sie bringen viel Miete, kosten aber neuen Rollrasen, und die Fanstimmung sinkt um einen Punkt. Abgerechnet wird einmal im Jahr im Juli. Während eines Umbaus fällt der Sommer aus.',
-    wiki: 'stadium-blocks',
+    title: 'Veranstaltungswert',
+    text: 'In der Sommer- und Winterpause fragen fremde Veranstalter nach deinem Stadion: Konzerte, Länderspiele, Endspiele, andere Sportarten, Feiern in den Logen. Wie viele kommen und wie viel sie zahlen, hängt vom Veranstaltungswert ab: Größe, Modernität, Dach, Logen, Anzeigetafel und Anreise. Die Anfragen kommen am 1. Mai und am 1. November.',
+    wiki: 'stadium-events',
   },
   stadionBauablauf: {
     title: 'Bauablauf',

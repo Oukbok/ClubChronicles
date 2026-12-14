@@ -27,6 +27,7 @@ export const INCOME_ROWS: { key: keyof ClubFinances['income']; label: string; ic
   { key: 'advertising', label: 'Werbung (Banden)', icon: <Icon name="sponsoring" /> },
   { key: 'commercial', label: 'Vermarktung & Hospitality', icon: <Icon name="sponsoring" /> },
   { key: 'membership', label: 'Mitgliedsbeiträge', icon: <Icon name="fans" /> },
+  { key: 'events', label: 'Veranstaltungen im Stadion', icon: <Icon name="stadium" /> },
   { key: 'prizeMoney', label: 'Prämien', icon: <Icon name="trophy" /> },
   { key: 'transferIncome', label: 'Transfererlöse', icon: <Icon name="transfers" /> },
   { key: 'other', label: 'Sonstiges', icon: <Icon name="finances" /> },
@@ -88,7 +89,7 @@ export function FinancesView({ g }: { g: Game }) {
   const forecast = forecastSeasonEnd(club, g.players, g.table, g.calendar.currentDate, g.calendar.seasonEndDate, homeRemaining);
   const weekly = weeklyWageBill(club, g.players);
   const wageBudget = fin.wageBudget;
-  const maxIncome = Math.max(1, ...INCOME_ROWS.map((r) => fin.income[r.key]));
+  const maxIncome = Math.max(1, ...INCOME_ROWS.map((r) => fin.income[r.key] ?? 0));
   const maxExpense = Math.max(1, ...EXPENSE_ROWS.map((r) => fin.expenses[r.key] ?? 0));
 
   const warnings: string[] = [];
@@ -156,8 +157,8 @@ export function FinancesView({ g }: { g: Game }) {
       </> : <>
         <DashBox className="dbox-wide-lbl" title="Einnahmen (Saison)" info="einnahmen" icon="dashFinanzen" right={`${rec ? `${rec.season} · ` : ''}${fmtCompactDM(income)}`}>
           {INCOME_ROWS.map((r) => (
-            <Meter key={String(r.key)} label={<span className="dfin-lbl">{r.icon} {r.label}</span>} info={INCOME_INFO[r.key]} value={fin.income[r.key]} max={maxIncome}
-              text={fin.income[r.key] > 0 ? fmtCompactDM(fin.income[r.key]) : '–'} color="var(--green)" />
+            <Meter key={String(r.key)} label={<span className="dfin-lbl">{r.icon} {r.label}</span>} info={INCOME_INFO[r.key]} value={fin.income[r.key] ?? 0} max={maxIncome}
+              text={(fin.income[r.key] ?? 0) > 0 ? fmtCompactDM(fin.income[r.key] ?? 0) : '–'} color="var(--green)" />
           ))}
         </DashBox>
 

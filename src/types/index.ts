@@ -869,8 +869,35 @@ export interface Stadium {
   extras?: import('../engine/stadiumExtras').StadiumExtras;
   /** Fan-Tribünen: Gästeblock und Fankurve (eigener Verein; fehlt = automatisch). */
   fans?: import('../engine/stadiumExtras').FanStands;
-  /** Veranstaltungen im Sommer (engine/stadiumEvents.ts): Schalter und das zuletzt abgerechnete Jahr. */
-  events?: { athletics?: boolean; concerts?: boolean; lastYear?: number };
+  /** Fremdveranstaltungen (engine/stadiumEvents.ts, game/stadiumEvents.ts): Anfragen, Zusagen, Einstellung. */
+  events?: StadiumEventsState;
+}
+
+/** Anfrage für eine Fremdveranstaltung im Stadion (engine/stadiumEvents.ts). Beträge nominal. */
+export interface StadiumEventRequest {
+  id: string;
+  kind: import('../engine/stadiumEvents').StadiumEventKind;
+  window: 'summer' | 'winter';
+  /** Jahr des Fensters (Winter: Jahr des Novembers). */
+  year: number;
+  date: string;
+  /** Antwort bis (danach gilt die Anfrage als abgesagt). */
+  until: string;
+  fee: number;
+  /** Termine im Paket (Firmen-/Weihnachtsfeiern). */
+  count?: number;
+  status: 'open' | 'yes' | 'no' | 'lapsed' | 'done' | 'cancelled';
+}
+export interface StadiumEventsState {
+  /** Geschäftsstelle sagt jede Anfrage gleich zu. */
+  auto?: boolean;
+  requests?: StadiumEventRequest[];
+  /** Erzeugte Fenster („1985-summer“). */
+  gen?: string[];
+  /** Abgerechnete Fenster (Rasen erneuert, Abrechnung verschickt). */
+  closed?: string[];
+  /** Alte Schalter (bis 12/2026), beim Laden in `auto` übernommen. */
+  athletics?: boolean; concerts?: boolean; lastYear?: number;
 }
 
 /** Platzkategorie im Stadion (data/seatingCatalog.ts). */
@@ -1137,6 +1164,8 @@ export type FinanceCategory =
   | 'matchday'
   | 'facilities'
   | 'operations'
+  /** Miete für Fremdveranstaltungen im Stadion (engine/stadiumEvents.ts). */
+  | 'stadium_events'
   /** Zinsen (Kredite, Überziehung, Fan-Anleihe). */
   | 'interest'
   /** Ertragsteuern auf den Gewinn der Vorsaison (engine/clubTax.ts). */
@@ -1178,6 +1207,8 @@ export interface ClubFinances {
     commercial?: number;
     /** Mitgliedsbeitraege (monatlich). */
     membership: number;
+    /** Miete für Fremdveranstaltungen im Stadion (Konzerte, Länderspiele …), engine/stadiumEvents.ts. */
+    events?: number;
     /** Programmhefte & sonstige Spieltagserloese (pro Heimspiel). */
     matchday: number;
     other: number;

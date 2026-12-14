@@ -882,6 +882,16 @@
 [data-fs] .sv-final-head b { font-size: 19px; }
 [data-fs] .sv-final-line { font-size: var(--fs-s); }
 [data-fs] .sv-final-note { font-size: var(--fs-xs); }
+[data-fs] .sev-score > b { font-size: 44px; }
+[data-fs] .sev-score em { font-size: var(--fs-m); }
+[data-fs] .sev-score small { font-size: var(--fs-s); }
+[data-fs] .sev-part { font-size: var(--fs-s); }
+[data-fs] .sev-req-name { font-size: var(--fs-m); }
+[data-fs] .sev-req-fee { font-size: var(--fs-m); }
+[data-fs] .sev-req-date { font-size: var(--fs-s); }
+[data-fs] .sev-req-act em { font-size: var(--fs-s); }
+[data-fs] .sev-out-h { font-size: var(--fs-s); }
+[data-fs] .sev-out-row { font-size: var(--fs-s); }
 
 /* 28-plan-tiles.css */
 [data-fs] .pt-lab { font-size: var(--fs-xs); }

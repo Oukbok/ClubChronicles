@@ -88,7 +88,7 @@ export function refreshMarketValues(players: Record<string, Player>, year = 1975
 export function revenueOf(fin: ClubFinances): number {
   const i = fin.income;
   return i.ticketSales + i.tvMoney + i.sponsorship + i.merchandise + i.prizeMoney + i.catering
-    + i.advertising + (i.commercial ?? 0) + i.membership + i.matchday + i.other;
+    + i.advertising + (i.commercial ?? 0) + i.membership + i.matchday + (i.events ?? 0) + i.other;
 }
 function totalOut(fin: ClubFinances): number {
   return Object.values(fin.expenses).reduce((a, b) => a + (b || 0), 0);
