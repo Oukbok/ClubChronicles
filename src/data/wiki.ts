@@ -2104,6 +2104,7 @@ Ein Duell 60 gegen 85 gewinnt der Bessere in gut zwei von drei Fällen – deutl
 
 ## Wer am Ball entscheidet
 Den Angriffsweg (Kombination, Flanke, Steilpass, Dribbling, langer Ball) wählt der Spieler, der den Angriff aufbaut. Deine Taktik gibt die Richtung vor, er spielt aber zu den Stärken seiner Elf gegen diesen Gegner: Mit kopfballstarken Stürmern gegen eine kleine Abwehr wird öfter geflankt, mit guten Dribblern gegen langsame Verteidiger öfter gedribbelt. Wie gut er die passende Lösung erkennt, hängt an seinen **Entscheidungen**; den Steilpass sieht er nur mit guter **Übersicht**; **Flair** lockt ihn zu Dribbling und Steilpass, auch wenn es riskant ist. Eine Elf mit viel **Teamwork** hält sich enger an deine Vorgaben.
+Passt keiner der Wege, lässt ein kluger Spieler den Ball lieber laufen, bis sich eine bessere Lösung findet – das gelingt nur mit sauberem **Passspiel**, sonst geht der Ball dabei verloren. Gegen Pressing zählt der Spieler am Ball: Mit guter **Ballannahme**, **Nervenstärke** und **Technik** behält er ihn, ein laufstarker, aggressiver und antrittsschneller Jäger des Gegners erobert ihn öfter.
 
 ### Favorit gegen Außenseiter
 Ein Angriff besteht aus mehreren Duellen hintereinander, deshalb setzt sich die bessere Mannschaft klar durch – aber nicht grenzenlos:
