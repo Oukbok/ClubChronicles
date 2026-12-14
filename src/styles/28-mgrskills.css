@@ -80,7 +80,7 @@
 .skp-gain { display: flex; flex-direction: column; align-items: flex-end; flex: none; max-width: 120px; text-align: right; }
 .skp-gain b { font: 700 24px/1 var(--font-display); color: var(--text); }
 .skp-gain small { font: 600 13px var(--font-ui); color: var(--text-2); line-height: 1.2; }
-.skp-why { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; min-width: 0; }
+.skp-why { display: grid; grid-template-columns: repeat(var(--skp-why-n, 3), minmax(0, 1fr)); gap: 10px; min-width: 0; }
 .skp-rs { display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-width: 0; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--panel); }
 .skp-rs-t { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .skp-rs-t b { font: 700 19px var(--font-display); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -89,16 +89,18 @@
 .skp-bank { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .skp-bank .pcb { flex: 1; min-height: 0; }
 .skp-tiles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.skp-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--panel); }
+.skp-tile { display: flex; flex-direction: column; gap: 4px; min-width: 0; min-height: 0; overflow: hidden; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--panel); }
 .skp-tt { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .skp-tt b { font: 700 21px var(--font-display); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .skp-big { font: 700 34px/1 var(--font-display); color: var(--text); }
 .skp-big small { font-size: 16px; color: var(--text-3); }
 .skp-tile .stepbox { --sb-size: 15px; }
-.skp-now { font-size: 14px; color: var(--text); line-height: 1.3; min-height: 2.6em; }
-.skp-nx { font-size: 13px; color: var(--text-3); line-height: 1.3; min-height: 2.6em; }
-.skp-cost { margin-top: auto; display: flex; align-items: center; gap: 8px; min-height: 24px; font-size: 13.5px; color: var(--text-2); }
-.skp-tbtn { width: 100%; justify-content: center; }
+.skp-now { flex: none; font-size: 14px; color: var(--text); line-height: 1.3; max-height: 2.6em; overflow: hidden; }
+.skp-nx { flex: none; max-height: 2.5em; font-size: 13px; color: var(--text-3); line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.skp-tbtn { margin-top: auto; }
+.skp-th { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
+.skp-cost { flex: none; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
+.skp-tbtn { flex: none; width: 100%; justify-content: center; }
 .skp-tile .b3.skp-tbtn:not(:disabled) { background: var(--navy); border-color: var(--navy); color: var(--navy-ink); }
 .skp-tile .b3.skp-tbtn:not(:disabled):hover { background: var(--navy-hover); border-color: var(--navy-hover); }
 .skp-tbtn:disabled { font-weight: 500; }
@@ -125,9 +127,10 @@
 .pcb-row:not(:disabled):hover { border-color: var(--border); background: var(--panel); }
 .pcb-row.on { border-color: var(--hl); background: var(--hl-soft); }
 .pcb-row:active { cursor: grabbing; }
-.pcb-row.empty { cursor: default; color: var(--text-4); }
-.pcb-row.empty b { color: var(--text-4); }
-.pcb-row.empty .pc-coin { opacity: 0.35; }
+.pcb-row.empty { cursor: default; color: var(--text-3); }
+.pcb-row.empty b { color: var(--text-3); }
+.pcb-row.empty .pc-coin { opacity: 0.55; }
+.pcb-row:disabled { opacity: 1; }
 .pcb-compact { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 10px; padding: 6px 8px; }
 .pcb-compact .pcb-row { font-size: 13px; gap: 6px; padding: 3px 6px; }
 .pcb-compact .pcb-row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

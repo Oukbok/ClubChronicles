@@ -15,6 +15,7 @@ import {
   type MgrArea, type MgrSkill, type PointRank,
 } from './skills';
 import { personOf } from '../person';
+import { MS_BY_ID } from './milestones';
 
 export interface MgrPoint {
   rank: PointRank;
@@ -251,13 +252,19 @@ export function pendingSkillNews(g: Game, id = HUMAN_ID): MgrPointNews[] | undef
  */
 export function trimSkillNews(st: MgrSkillState): void {
   if (!st.news?.length) return;
-  let room = st.bank.length;
+  // Je Münzsorte nur so viele Gründe wie Münzen dieser Sorte auf dem Konto (Fehler Pascal 14.12.2026:
+  // „Das Triple +1 Goldpunkt“, aber kein Goldpunkt mehr im Konto). Erfahrung/Start = Bronze, Platin = Gold.
+  const coin = (r: PointRank) => (r === 'start' || r === 'xp' ? 'bronze' : r === 'platinum' ? 'gold' : r);
+  const room: Record<string, number> = {};
+  for (const p of st.bank) room[coin(p.rank)] = (room[coin(p.rank)] ?? 0) + 1;
   const keep: MgrPointNews[] = [];
-  for (let i = st.news.length - 1; i >= 0 && room > 0; i--) {
+  for (let i = st.news.length - 1; i >= 0; i--) {
     const n = st.news[i];
-    const take = Math.min(n.n, room);
+    const r = coin(n.src === 'xp' ? 'xp' : MS_BY_ID[n.src]?.rank ?? 'xp');
+    const take = Math.min(n.n, room[r] ?? 0);
+    if (take <= 0) continue;
     keep.unshift(take === n.n ? n : { ...n, n: take });
-    room -= take;
+    room[r] -= take;
   }
   if (keep.length) st.news = keep;
   else delete st.news;
