@@ -131,8 +131,8 @@ export function venue(acc: Acc, key: string, lv: number, f: Frame, year?: number
 export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats: Record<Mat, MeshStandardMaterial>, year?: number): { groups: Group[]; anchors: Record<string, V>; triangles: number; props: Prop[] } {
   const groups: Group[] = [], anchors: Record<string, V> = {};
   let triangles = 0;
-  // belegte Kreise (Mitte, Halbmesser) der Plätze: Beete und Bäume halten Abstand zur ganzen Grundfläche
-  const taken: [number, number, number][] = [];
+  // belegte Rechtecke der Plätze (Frame, halbe Breite, Tiefe): Beete und Bäume halten Abstand zur ganzen Grundfläche
+  const taken: [Frame, number, number][] = [];
   const props: Prop[] = [];
   for (const v of venues) {
     const spot = SPOTS[v.key];
@@ -145,18 +145,28 @@ export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats:
     groups.push(g);
     anchors[`venue:${v.key}`] = [f.x + f.nx * 4, f.y + f.ny * 4, top + 2];
     const [hw, fd] = footprint(v.key, v.level);
-    taken.push([f.x + f.nx * fd * 0.5, f.y + f.ny * fd * 0.5, Math.max(17, Math.hypot(hw, fd / 2 + 4) + 2)]);
+    taken.push([f, hw, fd]);
     triangles += acc.tris;
     props.push(...acc.props);
   }
+  // Punkt (x, y) mit Abstand m frei? Nicht auf einem Platz und nicht auf der Zufahrt von den vier Toren (Mitte jeder Seite) zum Vorplatz
+  const gx = dim.fx + depth + 20, gy = dim.fy + depth + 20;
+  const free = (x: number, y: number, m: number) => {
+    if ((Math.abs(x) < 7 + m && Math.abs(y) > gy) || (Math.abs(y) < 7 + m && Math.abs(x) > gx)) return false;
+    return !taken.some(([f, hw, fd]) => {
+      const dx = x - f.x, dy = y - f.y, v = dx * f.nx + dy * f.ny, u = -dx * f.ny + dy * f.nx;
+      return Math.abs(u) < hw + m && v > -3 - m && v < fd + m;
+    });
+  };
   // Bäume am Rand des Vorplatzes, nicht auf den Plätzen
   const trees = new Acc();
   const o = depth + 44, hx = dim.fx + o, hy = dim.fy + o;
   let k = 0;
   const put = (x: number, y: number) => {
     k++;
-    if (hash(k * 1.7) < 0.3 || taken.some(([a, b, r]) => Math.hypot(a - x, b - y) < r + 13)) return;
-    tree(trees, x + (hash(k) - 0.5) * 6, y + (hash(k + 9) - 0.5) * 6, 0.8 + hash(k + 3) * 0.6);
+    if (hash(k * 1.7) < 0.3) return;
+    const tx = x + (hash(k) - 0.5) * 6, ty = y + (hash(k + 9) - 0.5) * 6;
+    if (free(tx, ty, 5)) tree(trees, tx, ty, 0.8 + hash(k + 3) * 0.6);
   };
   for (let x = -hx; x <= hx; x += 13) { put(x, -hy); put(x, hy); put(x + 6, -hy - 14); put(x + 6, hy + 14); }
   for (let y = -hy + 13; y < hy; y += 13) { put(-hx, y); put(hx, y); put(-hx - 14, y + 6); put(hx + 14, y + 6); }
@@ -164,9 +174,9 @@ export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats:
   const bo = depth + 25, bx = dim.fx + bo, by = dim.fy + bo;
   const bed = (f: Frame, u: number) => {
     const x = f.x - f.ny * u, y = f.y + f.nx * u;
-    if (taken.some(([a, b, r]) => Math.hypot(a - x, b - y) < r + 10)) return;
     k++;
     const w = 6 + hash(k * 2.3) * 4;
+    for (let du = -w - 0.3; du <= w + 0.3; du += 1) for (const dv of [-3.3, 0, 3.3]) if (!free(x - f.ny * du + f.nx * dv, y + f.nx * du + f.ny * dv, 3)) return;
     trees.box('curb', f, u - w - 0.3, u + w + 0.3, -3.3, 3.3, 0, 0.22);
     trees.box('lawn', f, u - w, u + w, -3, 3, 0.2, 0.26);
     if (hash(k * 3.1) < 0.6) trees.box('hedge', f, u - w + 0.6, u + w - 0.6, -2.6, -1.8, 0.2, 1.1);
