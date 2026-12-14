@@ -18,10 +18,10 @@ export interface StyleSpec { roof: Roof; facade: Facade; roofMat?: Mat; /** Mate
 const S = (roof: Roof, facade: Facade, o: Partial<StyleSpec> = {}): StyleSpec => ({ roof, facade, ...o });
 export const STYLE_SPECS: Record<string, StyleSpec[]> = {
   A: [S('gable', 'brick', { roofMat: 'roofDark' }), S('truss', 'brick', { roofMat: 'roofDark' }), S('truss', 'brickarch', { roofMat: 'roofDark' }), S('ring', 'brickarch', { roofMat: 'roofDark' }), S('wave', 'brickarch', { roofMat: 'roofGreen', amp: 3 })],
-  B: [S('flat', 'plain', { roofMat: 'concrete' }), S('truss', 'fins', { roofMat: 'concrete' }), S('truss', 'fins'), S('ring', 'fins', { skin: 'shell' }), S('wave', 'vcol', { roofMat: 'roofGreen', amp: 4 })],
-  C: [S('truss', 'plain', { skin: 'steel' }), S('pylon', 'clad'), S('mast', 'glass'), S('ring', 'glass', { roofMat: 'membrane', spokes: true }), S('fold', 'diagrid', { roofMat: 'membrane' })],
-  D: [S('flat', 'bank'), S('truss', 'bank'), S('ring', 'shell', { roofMat: 'membrane' }), S('ring', 'shell', { roofMat: 'membrane', spokes: true }), S('wave', 'shell', { roofMat: 'membrane', amp: 6 })],
-  E: [S('flat', 'clad'), S('truss', 'clad', { skin: 'cladClub' }), S('truss', 'glass'), S('ring', 'lamella'), S('ring', 'media', { roofMat: 'solar' })],
+  B: [S('cantilever', 'plain', { roofMat: 'concrete' }), S('truss', 'fins', { roofMat: 'concrete' }), S('truss', 'fins'), S('ring', 'fins', { skin: 'shell' }), S('wave', 'vcol', { roofMat: 'roofGreen', amp: 4 })],
+  C: [S('truss', 'clad', { skin: 'cladClub', frame: 'steel' }), S('pylon', 'clad'), S('mast', 'glass'), S('ring', 'glass', { roofMat: 'membrane', spokes: true }), S('fold', 'diagrid', { roofMat: 'membrane' })],
+  D: [S('gable', 'bank', { roofMat: 'tile' }), S('truss', 'bank'), S('ring', 'shell', { roofMat: 'membrane' }), S('ring', 'shell', { roofMat: 'membrane', spokes: true }), S('wave', 'shell', { roofMat: 'membrane', amp: 6 })],
+  E: [S('barrel', 'clad', { skin: 'cladClub' }), S('truss', 'clad', { skin: 'cladClub' }), S('truss', 'glass'), S('ring', 'lamella'), S('ring', 'media', { roofMat: 'solar' })],
 };
 /**
  * Vorschläge für die Siebziger (Auftrag Pascal 14.12.2026: zehn Stadien je Epoche, er wählt fünf). Noch nicht im Spiel wählbar,

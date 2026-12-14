@@ -190,7 +190,7 @@ Fassade stehen auf der Höhe der höchsten Tribüne (`ringTop`; Stehränge sind 
 
 ## Fertige Modelle (13.12.2026, Wunsch Pascal: realistische Strukturen)
 Sieben Modelle liegen als kleine GLB-Dateien in `images/stadium3d/models/` (im Spiel `assets/stadium3d/models/`, zusammen ≈ 3,6 MB):
-`train`, `tram`, `bus` (ersetzen die gerechneten Fahrzeuge in `actors.ts`, `RIG_MODEL`), `floodlight` (Masten in `equipment.ts`),
+`train`, `tram`, `bus` (ersetzen die gerechneten Fahrzeuge in `actors.ts`, `RIG_MODEL`), (der Flutlichtmast ist seit 14.12.2026 wieder gerechnet, siehe unten),
 `gate` (Eingang in jedem Tor des Zauns, `land.ts`), `car` (Stellflächen, `land.ts`), `dugout` (Trainerbänke, `details.ts`).
 - **Ablauf:** `props.ts` lädt sie einmal (`loadModels`, nur hohe Grafikstufe; `viewer.ts` baut danach neu auf). Bauteile fragen
   `available.has(name)` und melden dann ein `Prop` (`acc.props`, Ort, Drehung, Maßstab) statt ihrer gerechneten Fassung; fehlt eine
@@ -336,3 +336,15 @@ Kleingärten und Wohnblöcke (PR danach): `allotment()` baut je Kleingarten Tör
 
 ## Rechtsverkehr (14.12.2026)
 Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südseite zeigt +u nach Westen, die Spur an der Haltebucht lief nach Osten; dazu zeigte das Busmodell mit der Front nach −z. Jetzt fährt die Spur an der Haltebucht nach +u, die Gegenspur nach −u, die Gleise genauso, und das Busmodell wird gedreht (`actors.ts`). Test in `tests/stadium3d-test.ts`: bei Gegenverkehr liegt jedes Fahrzeug rechts vom entgegenkommenden.
+
+## Stadien der Siebziger und Flutlicht (14.12.2026)
+- Auftrag Pascal: je Epoche zehn Stadien bauen, er wählt fünf, jedes auch als gewachsenes Stadion aus verschieden großen,
+  teils überdachten Blöcken zeigen. Vorschläge liegen in `PROPOSALS_70` (`styleParts.ts`, Kurzform „X0“–„X9“), Testseite
+  `showSeventies(i, grown, az, el, zoom)`, Bilder `node tests/stadium3d-shots.mjs test-output/stadium3d siebziger`.
+- Gewählt für die Epoche „bis 1987“: A Backstein und Giebel (unverändert), B Betonschüssel mit auskragendem Betondach
+  (`cantilever`), C Stahlfachwerk über dem Dach mit Blechwänden in Vereinsfarbe, D Erdwall mit Tribüne unter Ziegeldach,
+  E Tonnendächer aus Blech (`barrel`). Texte in `engine/stadiumStyles.ts`. Noch ungenutzt, für spätere Epochen gedacht:
+  Dächer `tent`, `vault`, Fassaden `arcade`, `timber`.
+- Flutlichtmast: Wunsch Pascal „cleane Flutlichtmasten und Lichter“. Das fertige Modell `floodlight.glb` ist entfernt,
+  `mast()` in `equipment.ts` rechnet einen schlanken, nach oben verjüngten Stahlmast mit Lampenfeld im Raster
+  (Spalten 4 + Stufe, Reihen 2 + Stufe) und Wartungsbühne.
