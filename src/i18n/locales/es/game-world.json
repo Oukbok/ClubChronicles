@@ -1426,7 +1426,7 @@
  "Trikot von {0}{1}": "Camiseta de {0}{1}",
  "(Nr. {0})": "(n.º {0})",
  "{0} Pflichtspiele für {1}. Das letzte Trikot seiner Laufbahn, gerahmt und signiert.": "{0} partidos oficiales con el {1}. La última camiseta de su carrera, enmarcada y firmada.",
- "Verein im Ausland": "Club en el extranjero",
+ "Verein unbekannt": "Club desconocido",
  "Datensatz nicht gefunden": "Base de datos no encontrada",
  "„{0}“ ist auf diesem Rechner nicht installiert.": "«{0}» no está instalada en este equipo.",
  "Dieser Spielstand wurde mit dem Datensatz „{0}“ begonnen. Er ist hier nicht installiert, deshalb gelten die Standardwerte für Geschichte, Namen und neue Vereine. Importiere den Datensatz im Hauptmenü unter „Datensatz-Editor“ (Datensätze › Importieren) und lade den Spielstand erneut.": "Esta partida se empezó con la base de datos «{0}». No está instalada aquí, así que se aplican los valores por defecto de historia, nombres y nuevos clubes. Importa la base de datos en el menú principal, en «Editor de bases de datos» (Bases de datos › Importar), y vuelve a cargar la partida.",

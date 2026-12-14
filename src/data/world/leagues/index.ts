@@ -14,11 +14,14 @@ import { registerLeagueOrigins } from './origins';
 import { anchorAt, fillerClubs, levelCurve } from './fill';
 import { addClubNameSource, clubName } from '../../clubNames/index';
 import type { Anchor4, LeagueDef } from './types';
+import { EXTRA_TOWNS } from './extraTowns';
 
 export * from './types';
 export { anchorAt, townSlug } from './fill';
 
-export const LEAGUE_DEFS: LeagueDef[] = [...CONTINENTAL_LEAGUES, ...EUROPE_LEAGUES, ...AMERICAS_LEAGUES, ...AFRICA_LEAGUES, ...ASIA_LEAGUES, ...OCEANIA_LEAGUES];
+export const LEAGUE_DEFS: LeagueDef[] = [...CONTINENTAL_LEAGUES, ...EUROPE_LEAGUES, ...AMERICAS_LEAGUES, ...AFRICA_LEAGUES, ...ASIA_LEAGUES, ...OCEANIA_LEAGUES]
+  // Zusätzliche Städte echter Vereine der Kaderspieler (extraTowns.ts), hinten angehängt.
+  .map((d) => (EXTRA_TOWNS[d.cc] ? { ...d, towns: [...d.towns, ...EXTRA_TOWNS[d.cc]] } : d));
 registerLeagueOrigins(LEAGUE_DEFS); // eigene Herkünfte `n_<cc>` (Namen + Nationalität der Spieler)
 export const LEAGUE_BY_CC: Record<string, LeagueDef> = Object.fromEntries(LEAGUE_DEFS.map((d) => [d.cc, d]));
 export const LEAGUE_BY_KEY: Record<string, LeagueDef> = Object.fromEntries(LEAGUE_DEFS.map((d) => [d.key, d]));

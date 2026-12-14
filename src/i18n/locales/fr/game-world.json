@@ -1426,7 +1426,7 @@
  "Trikot von {0}{1}": "Maillot de {0}{1}",
  "(Nr. {0})": "(n° {0})",
  "{0} Pflichtspiele für {1}. Das letzte Trikot seiner Laufbahn, gerahmt und signiert.": "{0} matchs officiels pour {1}. Le dernier maillot de sa carrière, encadré et signé.",
- "Verein im Ausland": "Club à l'étranger",
+ "Verein unbekannt": "Club inconnu",
  "Datensatz nicht gefunden": "Base de données introuvable",
  "„{0}“ ist auf diesem Rechner nicht installiert.": "« {0} » n'est pas installée sur cet ordinateur.",
  "Dieser Spielstand wurde mit dem Datensatz „{0}“ begonnen. Er ist hier nicht installiert, deshalb gelten die Standardwerte für Geschichte, Namen und neue Vereine. Importiere den Datensatz im Hauptmenü unter „Datensatz-Editor“ (Datensätze › Importieren) und lade den Spielstand erneut.": "Cette sauvegarde a été commencée avec la base de données « {0} ». Elle n'est pas installée ici, ce sont donc les valeurs par défaut qui s'appliquent pour l'histoire, les noms et les nouveaux clubs. Importez la base de données dans le menu principal sous « Éditeur de base de données » (Bases de données › Importer) et rechargez la sauvegarde.",

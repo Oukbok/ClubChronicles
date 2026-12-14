@@ -31,7 +31,7 @@ let nameIdx: Map<string, { cc: string; i: number }> | null = null;
 /** Name eines Vereins im Jahr: im Spiel, sonst aus den Weltdaten, sonst die ID. */
 export function careerClubName(g: Game, id: string, year: number): string {
   if (id === CAREER_END) return 'Karriereende';
-  if (id === CAREER_ELSEWHERE) return 'Verein im Ausland';
+  if (id === CAREER_ELSEWHERE) return 'Verein unbekannt';
   const c = g.clubs[id] ?? g.clubs[`w_${id}`];
   if (c) return c.name;
   const sim = g.simClubs?.[id];

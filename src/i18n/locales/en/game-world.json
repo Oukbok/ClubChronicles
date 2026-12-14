@@ -1426,7 +1426,7 @@
 "Trikot von {0}{1}": "Shirt of {0}{1}",
 "(Nr. {0})": "(No. {0})",
 "{0} Pflichtspiele für {1}. Das letzte Trikot seiner Laufbahn, gerahmt und signiert.": "{0} competitive appearances for {1}. The last shirt of his career, framed and signed.",
-"Verein im Ausland": "Club abroad",
+"Verein unbekannt": "Club unknown",
 "Datensatz nicht gefunden": "Dataset not found",
 "„{0}“ ist auf diesem Rechner nicht installiert.": "“{0}” isn't installed on this computer.",
 "Dieser Spielstand wurde mit dem Datensatz „{0}“ begonnen. Er ist hier nicht installiert, deshalb gelten die Standardwerte für Geschichte, Namen und neue Vereine. Importiere den Datensatz im Hauptmenü unter „Datensatz-Editor“ (Datensätze › Importieren) und lade den Spielstand erneut.": "This save was started with the dataset “{0}”. It isn't installed here, so the default values for history, names and new clubs apply. Import the dataset in the main menu under “Dataset editor” (Datasets › Import) and load the save again.",

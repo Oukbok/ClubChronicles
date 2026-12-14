@@ -34,7 +34,7 @@ export interface LegendStation {
 
 /** Kennzeichen „Karriereende“ im Feld `club`. */
 export const CAREER_END = '-';
-/** Kennzeichen „Verein außerhalb der Spielwelt“ im Feld `club` (z. B. Liga ohne Daten): beim Spielstart nicht dabei. */
+/** Kennzeichen „Verein unbekannt (Datenlücke)“ im Feld `club`: Station aus keiner Quelle bekannt; beim Spielstart nicht dabei. */
 export const CAREER_ELSEWHERE = '?';
 
 /** Datum einer Station als JJJJ-MM-TT („JJJJ“ oder „JJJJ-MM“ werden ergänzt). */

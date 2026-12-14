@@ -1,0 +1,45 @@
+// =============================================================================
+// ZUSÄTZLICHE STÄDTE (12/2026, Wunsch Pascal: Kaderspieler ohne „Verein unbekannt“). Echte Vereine, bei denen
+// Kaderspieler der echten Kader gespielt haben, deren Stadt aber noch keinen Städteverein hatte (z. B. Belarus, Uruguay,
+// Kolumbien; die Übersee-Ligen in game/overseasLeagues.ts haben keine Städtevereine). Quelle der Stationen: Wikidata (P54, CC0); Zuordnung echter Verein →
+// Städteverein nur im Arbeitsordner, nie im Repo. Wird hinten an `LeagueDef.towns` gehängt (IDs der übrigen
+// Vereine bleiben gleich); die neuen Vereine sind die schwächsten des Landes. Reihenfolge nie ändern, nur anhängen.
+// =============================================================================
+export const EXTRA_TOWNS: Record<string, string[]> = {
+  and: ['Andorra la Vella'],
+  ang: ['Libolo'],
+  arm: ['Jerewan'],
+  aus: ['Campbelltown', 'Melbourne', 'Melbourne', 'Brisbane', 'Melbourne'],
+  aze: ['Baku', 'Baku', 'Baku', 'Sumqayıt'],
+  bih: ['Laktaši'],
+  blr: ['Homel', 'Astraviec', 'Minsk', 'Assipowitschy', 'Homel', 'Polazk', 'Minsk', 'Minsk', 'Haradzieja', 'Slonim', 'Brest', 'Minsk', 'Mjory'],
+  bol: ['Santa Cruz de la Sierra', 'Santa Cruz de la Sierra'],
+  can: ['Toronto', 'Vancouver', 'Toronto'],
+  chi: ['La Florida', 'La Calera', 'Quillota', 'Concepción', 'El Salvador', 'San Felipe'],
+  col: ['Armenia', 'Tunja', 'Bogotá', 'Cali'],
+  crc: ['Alajuela'],
+  ecu: ['Quito', 'Ambato'],
+  est: ['Tallinn'],
+  geo: ['Zchinwali'],
+  ind: ['Goa'],
+  irn: ['Ahvaz', 'Fuldshahr'],
+  kaz: ['Astana'],
+  kor: ['Gwangyang', 'Gangwon-do'],
+  kuw: ['Kuweit-Stadt', 'Kuweit-Stadt', 'Kuweit-Stadt', 'Kuweit-Stadt'],
+  ltu: ['Panevėžys', 'Rūdiškės'],
+  lva: ['Libau', 'Riga', 'Daugavpils', 'Daugavpils', 'Riga'],
+  mas: ['Selangor'],
+  mda: ['Kischinau'],
+  mkd: ['Tetovo'],
+  par: ['Barrio Obrero'],
+  per: ['Lima', 'Cusco'],
+  qat: ['Al-Chaur', 'Asch-Schahaniyya', 'Doha'],
+  rsa: ['Johannesburg'],
+  smr: ['Serravalle'],
+  svn: ['Zavrč', 'Murska Sobota', 'Murska Sobota', 'Ljubljana'],
+  tha: ['Pak Kret'],
+  uae: ['Abu Dhabi', 'Ra’s al-Chaima', 'Dubai', 'Dubai', 'Chaur Fakkan'],
+  uru: ['Montevideo', 'Montevideo', 'Montevideo', 'Montevideo', 'Montevideo', 'Montevideo', 'Montevideo', 'Montevideo', 'Montevideo', 'Tacuarembó', 'San Carlos', 'Montevideo'],
+  ven: ['Maracaibo', 'Puerto Ordaz'],
+  vie: ['Cao Lãnh'],
+};

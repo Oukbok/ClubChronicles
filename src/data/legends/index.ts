@@ -15,6 +15,7 @@ import { BUILTIN_CAREERS } from './careers';
 import { parseCareer } from './career';
 import { SQUAD_LEGENDS, SQUAD_PATCH, withBundesliga, withHistoryCareer } from './squads';
 import { patchDef } from './squads/format';
+import { withUnknownFill } from './squads/unknownFill';
 
 export * from './types';
 export * from './career';
@@ -28,7 +29,9 @@ export const BUILTIN_LEGENDS: LegendDef[] = [...LEGENDS_A, ...LEGENDS_B, ...LEGE
   // Bundesliga 2025/26 und 2026/27: Abgleich mit den echten Kadern (Vertrag, Gehalt, Stärke, Stärken) gilt zuletzt.
   .map(withBundesliga)
   // Laufbahn 1975–2021 aus den echten Kadern vor die Laufbahn ab 2022 (nur Kaderspieler, die erst später beginnen).
-  .map(withHistoryCareer);
+  .map(withHistoryCareer)
+  // Stationen „?“ (Verein unbekannt) aus Wikidata nachgetragen (squads/unknownFill.ts), zuletzt.
+  .map(withUnknownFill);
 
 /**
  * Die im laufenden Spiel gültige Liste (wird beim Anwenden eines Datensatzes ersetzt). Bis dahin teilt sie
