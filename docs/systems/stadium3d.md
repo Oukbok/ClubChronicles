@@ -406,3 +406,4 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
   beide wie der Würfel (`isCube`: Ort „center“, volles Dach über beiden Geraden); bei `ledcube` stehen die Wände hinter beiden Toren;
   Bilder mit dem Filter `anzeige`.
 - Epoche ab 2022: zehn Vorschläge `PROPOSALS_22` (Kurzform „W0“ … „W9“, Bilder mit dem Filter `zwanziger`); Pascals Wahl steht noch aus.
+- Epoche ab 2030: zehn Vorschläge `PROPOSALS_30` (Kurzform „V0“ … „V9“, Bilder mit dem Filter `dreissiger`); Pascals Wahl steht noch aus.
