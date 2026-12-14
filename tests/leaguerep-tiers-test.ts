@@ -1,7 +1,7 @@
 // Ligaansehen mit unteren Ligen (game/leagueRepTiers.ts, Wunsch Pascal 14.12.2026): Prüft an den Vorlagen 1980 und 2030,
 // dass jede Ebene unter der darüber liegt, die deutsche 2. Liga vor kleinen ersten Ligen steht und die Plätze grob
 // den Opta-Ranglisten 2024/25 entsprechen (englische 2. Liga Top 12, deutsche 2. Liga Platz 10–25).
-//   npm run test:leaguerep
+//   npm run test:leaguerep-tiers
 import { readFileSync } from 'node:fs';
 import lz from 'lz-string';
 import { prepareLoadedGame } from '../src/game/loadMigrations';

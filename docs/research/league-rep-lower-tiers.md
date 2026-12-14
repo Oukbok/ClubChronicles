@@ -2,7 +2,7 @@
 
 Wunsch Pascal: Die Tabelle Wettbewerbe › Liga › Ligaansehen soll auch 2.–4. Ligen zeigen
 („Deutschlands 2. Liga ist höher angesehen als die 1. Liga in Somalia“). Umsetzung `game/leagueRepTiers.ts`,
-Status je Land/Epoche `data/tierStatus.ts`, Test `npm run test:leaguerep`.
+Status je Land/Epoche `data/tierStatus.ts`, Test `npm run test:leaguerep-tiers`.
 
 ## Messlatte: Opta Power Rankings (Ligen nach durchschnittlicher Vereinsstärke)
 - Oktober 2024 (theanalyst.com/articles/strongest-leagues-world-football-opta-power-rankings): deutsche
