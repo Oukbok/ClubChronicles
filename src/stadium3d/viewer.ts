@@ -24,6 +24,7 @@ import type { Object3D } from 'three';
 import { plotAt } from './neighbourhood';
 import { Actors } from './actors';
 import { buildProps, loadModels } from './props';
+import { CeremonyView, type CeremonyInput, type CeremonyPhase } from './ceremony';
 import { BoxGeometry, Group } from 'three';
 import { CLEAR_DAY, CLEAR_NIGHT, WeatherRig, compass, fogRange, lightingOf, type SceneConditions } from '../weather3d/rig';
 import { disposeGroup, lightCones, weatherSurfaces, type SurfaceKind } from '../weather3d/surfaces';
@@ -253,6 +254,7 @@ export class StadiumViewer {
       this.plaza.rotation.x = -Math.PI / 2; this.plaza.position.y = -0.03; this.plaza.receiveShadow = true;
       this.scene.add(this.plaza);
     }
+    if (this.ceremony && this.ceremony.layout.tunnelY !== this.model.dim.fy) { const k = this.ceremonyKey; this.ceremonyKey = ''; this.setCeremony(JSON.parse(k)[0]); }
     this.applyLight();
     // Sonne nach Tageszeit (applyLight); der Schattenbereich deckt das ganze Stadion ab
     const r = Math.hypot(this.model.dim.fx + this.model.plaza, this.model.dim.fy + this.model.plaza) + 30;
@@ -376,7 +378,7 @@ export class StadiumViewer {
   /** Animationen laufen mit rund 25 Bildern je Sekunde, solange die Seite sichtbar ist und es Darsteller gibt. */
   private loop() {
     cancelAnimationFrame(this.anim);
-    if (!this.animate || (!this.actors && !this.rig.animated && !this.model?.fans)) return;
+    if (!this.animate || (!this.actors && !this.rig.animated && !this.model?.fans && !this.ceremony?.active && !this.flight)) return;
     let last = 0;
     const step = (now: number) => {
       this.anim = requestAnimationFrame(step);
@@ -384,6 +386,8 @@ export class StadiumViewer {
       last = now;
       this.actors?.update(now / 1000);
       this.model?.fans?.tick(now / 1000);
+      this.ceremony?.tick(now / 1000);
+      this.fly(now);
       this.draw(true);
     };
     this.anim = requestAnimationFrame(step);
@@ -391,7 +395,53 @@ export class StadiumViewer {
   private anim = 0; private actors: Actors | null = null; private animate = false;
   private props: Group | null = null; private input: StadiumInput | null = null; private modelsAsked = false; private gone = false;
   /** Darsteller auf eine feste Zeit stellen und ein Bild zeichnen (Tests, Standbilder). */
-  poseAt(t: number) { this.actors?.update(t); this.model?.fans?.tick(t); this.render(); }
+  poseAt(t: number) { this.actors?.update(t); this.model?.fans?.tick(t); this.ceremony?.tick(t); this.render(); }
+
+  // ---- Finaltag (stadium3d/ceremony.ts): Podest mit Pokal, Einlaufen, Siegerehrung ----
+  private ceremony: CeremonyView | null = null;
+  private ceremonyKey = '';
+  /** Finaltag zeigen (Podest mit Pokal am Tunnel) oder entfernen (null). */
+  setCeremony(input: CeremonyInput | null) {
+    const key = input ? JSON.stringify([input, this.model?.dim.fy]) : '';
+    if (key === this.ceremonyKey) return;
+    this.ceremonyKey = key;
+    if (this.ceremony) { this.scene.remove(this.ceremony.group); this.ceremony.dispose(); this.ceremony = null; }
+    if (input && this.model) {
+      this.ceremony = new CeremonyView(input, this.model.dim.fy, this.high);
+      this.ceremony.onReady = () => this.render();
+      this.scene.add(this.ceremony.group);
+    }
+    this.canvas.dataset.ceremony = this.ceremony ? 'idle' : '';
+    this.render();
+  }
+  /** Einlaufen oder Siegerehrung abspielen; die Kamera fliegt an einen guten Platz. Ohne Animation: Standbild des Höhepunkts. */
+  playCeremony(phase: CeremonyPhase, now = performance.now() / 1000) {
+    const c = this.ceremony;
+    if (!c) return;
+    c.play(phase, now, () => { const f = this.model?.fans; if (f) f.celebrate(c.winnerSide, performance.now() / 1000); });
+    this.canvas.dataset.ceremony = phase;
+    const L = c.layout;
+    if (phase === 'walkout') this.flyTo({ az: Math.PI - 0.35, el: 0.15, zoom: 0.13, px: 1, pz: L.podium.y - 7 });
+    else if (phase === 'award') this.flyTo({ az: 0.18, el: 0.15, zoom: 0.12, px: 0, pz: L.stage.y + 2 });
+    if (!this.animate) { c.tick(now + c.stillTime); this.render(); } else this.loop();
+  }
+  /** Kamera gleitet in 1,6 s an einen Platz. */
+  private flight: { from: number[]; to: number[]; t0: number } | null = null;
+  private flyTo(to: { az: number; el: number; zoom: number; px: number; pz: number }) {
+    const target = [to.az, to.el, to.zoom, to.px, to.pz];
+    if (!this.animate) { [this.az, this.el, this.zoom, this.px, this.pz] = target; return; }
+    // kürzester Weg beim Drehwinkel
+    let az = this.az; while (target[0] - az > Math.PI) az += Math.PI * 2; while (az - target[0] > Math.PI) az -= Math.PI * 2;
+    this.flight = { from: [az, this.el, this.zoom, this.px, this.pz], to: target, t0: performance.now() };
+  }
+  private fly(now: number) {
+    const f = this.flight;
+    if (!f) return;
+    if (this.drag) { this.flight = null; return; }
+    const k = Math.min(1, (now - f.t0) / 1600), e = k * k * (3 - 2 * k);
+    [this.az, this.el, this.zoom, this.px, this.pz] = f.from.map((v, i) => v + (f.to[i] - v) * e);
+    if (k >= 1) this.flight = null;
+  }
   /** Torjubel in der Heimkurve (1) oder im Gästeblock (2): Springen, Fahnen schwenken, Papier (stadium3d/fans.ts). */
   celebrate(side: 1 | 2 = 1) { const f = this.model?.fans; if (!f) return; f.celebrate(side, performance.now() / 1000); if (!this.animate) this.render(); }
   /** Was die Fans zeigen (Tests, Anzeige). */
@@ -554,6 +604,7 @@ export class StadiumViewer {
     this.gone = true;
     cancelAnimationFrame(this.raf); cancelAnimationFrame(this.anim); clearTimeout(this.idle);
     this.actors?.dispose();
+    this.ceremony?.dispose();
     this.composer?.dispose();
     this.off.forEach((f) => f());
     this.model?.dispose();

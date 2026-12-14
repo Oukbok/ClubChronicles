@@ -241,5 +241,19 @@
  "Punkte, die du nicht in eine Fähigkeit steckst, kannst du für einen einmaligen kleinen Vorteil einsetzen. Jeder Einsatz kostet zwei Punkte (die niedrigsten zuerst) und geht einmal je Saison:": "I punti che non assegni a un'abilità puoi usarli per un piccolo vantaggio una tantum. Ogni utilizzo costa due punti (prima i più bassi) ed è possibile una volta a stagione:",
  "einmalige Einnahme, je nach Ansehen des Vereins": "introito una tantum, a seconda del prestigio del club",
  "Du findest die Einsätze unter Privat › Fähigkeiten und im Fenster **Neuer Fähigkeitspunkt**.": "Trovi gli utilizzi in Privato › Abilità e nella finestra **Nuovo punto abilità**.",
- "Gelände": "Terreni"
+ "Gelände": "Terreni",
+ "Finaltag": "Giorno della finale",
+ "Einlaufen": "Ingresso in campo",
+ "Siegerehrung": "Premiazione",
+ "Kein Endspiel in Sicht. Der Finaltag lässt sich als Vorschau ansehen.": "Nessuna finale in vista. Puoi vedere il giorno della finale in anteprima.",
+ "Siegerehrung als Vorschau mit deinem Verein.": "Premiazione in anteprima con la tua squadra.",
+ "Gewonnen – dein Verein reckt den Pokal.": "Vinta – la tua squadra alza il trofeo.",
+ "Verloren – {0} reckt den Pokal.": "Persa – {0} alza il trofeo.",
+ "{0} gegen {1} · {2}": "{0} contro {1} · {2}",
+ "Pokal auf dem Podest am Spielertunnel zeigen, Einlaufen und Siegerehrung ansehen": "Mostra il trofeo sul piedistallo accanto al tunnel, guarda l'ingresso in campo e la premiazione",
+ "Die Mannschaften laufen aus dem Tunnel am Pokal vorbei und stellen sich vor der Haupttribüne auf": "Le squadre escono dal tunnel, passano accanto al trofeo e si schierano davanti alla tribuna centrale",
+ "Siegerehrung auf der Bühne vor der Haupttribüne: Übergabe an den Kapitän, dann wird der Pokal in die Luft gereckt": "Premiazione sul palco davanti alla tribuna centrale: consegna al capitano, poi il trofeo viene alzato al cielo",
+ "Steht ein Endspiel deines Vereins an (Landespokal, Europapokal oder Supercup), zeigt die Spieltagsansicht unter **Verein › Stadion** den Pokal auf einem Podest zwischen Spielertunnel und Seitenlinie. Die Karte **Finaltag** oben rechts spielt das **Einlaufen** ab: Beide Mannschaften laufen links und rechts am Pokal vorbei und stellen sich vor der Haupttribüne auf. Bei der **Siegerehrung** steigen die Sieger auf eine Bühne vor der Haupttribüne, der Präsident übergibt dem Kapitän den Pokal, und der reckt ihn in die Luft.": "Se la tua squadra ha una finale in arrivo (coppa nazionale, coppa europea o supercoppa), la vista partita in **Club › Stadio** mostra il trofeo su un piedistallo tra il tunnel e la linea laterale. La scheda **Giorno della finale** in alto a destra riproduce l'**Ingresso in campo**: le due squadre passano ai lati del trofeo e si schierano davanti alla tribuna centrale. Alla **Premiazione** i vincitori salgono su un palco davanti alla tribuna centrale, il presidente consegna il trofeo al capitano e lui lo alza al cielo.",
+ "Bis 1989 steht der Pokal auf einem Tisch mit weißem Tuch und die Bühne ist ein Holzpodest, bis 2005 gibt es eine Fernsehbühne mit Konfetti, ab 1996 Einlaufkinder, danach eine große Bühne mit Lichtwand, Konfettikanonen und Funken. Vor dem Spiel zeigt die Siegerehrung deinen Verein als Vorschau, nach dem Spiel den echten Sieger. Ohne Endspiel lässt sich der Finaltag als Vorschau einschalten. Rein zur Anzeige.": "Fino al 1989 il trofeo sta su un tavolo con la tovaglia bianca e il palco è una pedana di legno; fino al 2005 c'è un palco televisivo con coriandoli, dal 1996 i bambini accompagnano i giocatori, poi un grande palco con parete luminosa, cannoni di coriandoli e scintille. Prima della partita la premiazione mostra la tua squadra in anteprima, dopo la partita il vero vincitore. Senza finale puoi attivare il giorno della finale in anteprima. Solo visivo.",
+ "Finaltag im Stadion (3D)": "Giorno della finale allo stadio (3D)"
 }

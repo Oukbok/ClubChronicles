@@ -14,6 +14,7 @@ await writeFile(`${outDir}/index.html`, '<!doctype html><meta charset="utf-8"><s
 const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://x').pathname;
   try {
+    if (path.startsWith('/assets/trophies3d/')) { const glb = await readFile(`images/trophies3d/${path.slice(19)}`); res.writeHead(200, { 'Content-Type': 'model/gltf-binary' }).end(glb); return; }
     if (path.startsWith('/models/')) { const glb = await readFile(`images/stadium3d${path}`); res.writeHead(200, { 'Content-Type': 'model/gltf-binary' }).end(glb); return; }
     res.writeHead(200, { 'Content-Type': path.endsWith('.js') ? 'text/javascript' : 'text/html' }).end(await readFile(`${outDir}${path === '/' ? '/index.html' : path}`));
   }
@@ -101,6 +102,28 @@ for (const [tag, o] of [
   await page.screenshot({ path: `${outDir}/fans_${tag}.png` });
 }
 await page.evaluate(() => window.dayAgain());
+// Finaltag: Podest mit Pokal am Tunnel, Einlaufen daran vorbei, Siegerehrung je Epoche (Kamera wie im Spiel nach dem Start)
+for (const [tag, o] of [
+  ['1_podest_2010', { year: 2010, phase: 'idle', az: Math.PI - 0.5, el: 0.12, zoom: 0.07, px: 1, pz: 33 }],
+  ['2_einlaufen_2010', { year: 2010, phase: 'walkout', t: 9 }],
+  ['3_einlaufen_1978', { year: 1978, phase: 'walkout', t: 10, trophy: 'pokal', sample: 'bowl' }],
+  ['4_aufstellung_2010', { year: 2010, phase: 'walkout', t: 44, az: Math.PI - 0.2, el: 0.2, zoom: 0.3, px: 0, pz: 4 }],
+  ['5_buehne_2010', { year: 2010, phase: 'award', t: 10 }],
+  ['6_uebergabe_2010', { year: 2010, phase: 'award', t: 26.8 }],
+  ['6b_recken_2010', { year: 2010, phase: 'award', t: 31 }],
+  ['7_recken_2010_abend', { year: 2010, phase: 'award', t: 32, night: true }],
+  ['8_recken_1997', { year: 1997, phase: 'award', t: 28.5, trophy: 'uefa', sample: 'boxes' }],
+  ['9_recken_1978', { year: 1978, phase: 'award', t: 26, trophy: 'pokal', sample: 'bowl' }],
+  ['10_recken_2010_weit', { year: 2010, phase: 'award', t: 32.5, az: 0.5, el: 0.45, zoom: 0.5, px: 0, pz: 12 }],
+]) {
+  if (only && only !== 'finale') continue;
+  const r = await page.evaluate((x) => window.showFinal(x), o).catch((e) => { errors.push(`Finale ${tag}: ${e.message}`); return null; });
+  if (!r) errors.push(`Finale ${tag}: nichts gebaut`);
+  const png = await page.screenshot({ path: `${outDir}/finale_${tag}.png` });
+  if (png.length < 40000) errors.push(`Finale ${tag}: Bild wirkt leer`);
+  console.log(`finale_${tag}`, r);
+}
+if (only === 'finale') await page.evaluate(() => window.dayAgain());
 // Grundstück: Grenze ohne Zukauf, mit vier und mit zwölf Grundstücken
 for (const n of [0, 4, 12]) {
   if (only && only !== 'land') continue;

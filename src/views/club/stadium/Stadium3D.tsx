@@ -17,6 +17,7 @@ import type { StadiumInput } from '../../../stadium3d/build';
 import type { PlotView } from '../../../stadium3d/neighbourhood';
 import type { EquipmentInput } from '../../../stadium3d/equipment';
 import type { SceneConditions } from '../../../weather3d/conditions';
+import type { CeremonyInput, CeremonyPhase } from '../../../stadium3d/ceremony';
 
 interface Pt { clientX: number; clientY: number }
 interface Props {
@@ -33,6 +34,8 @@ interface Props {
   crowd?: CrowdInput; weather?: SceneConditions | null;
   /** Fans und Choreos in der Kurve (nur mit `crowd`, stadium3d/fans.ts); `goal` hochzählen löst den Torjubel aus. */
   fans?: StadiumInput['fans']; goal?: number;
+  /** Finaltag (stadium3d/ceremony.ts): Podest mit Pokal am Tunnel; `play` startet Einlaufen oder Siegerehrung (n hochzählen). */
+  ceremony?: CeremonyInput | null; play?: { phase: CeremonyPhase; n: number } | null;
   /** Baustellen des laufenden Umbaus (engine/stadiumSites.ts). */
   sites?: Partial<Record<BlockId, BlockSite>>;
   venues?: Venue[]; venueActive?: (v: Venue) => boolean; selectedVenue?: string | null;
@@ -90,6 +93,7 @@ export function Stadium3D(p: Props) {
       v.resize();
       v.setConditions(props.current.weather ?? null);
       v.set(input());
+      v.setCeremony(props.current.ceremony ?? null);
       v.setMarks(marks);
       ro = new ResizeObserver(() => v.resize());
       ro.observe(cv);
@@ -106,6 +110,10 @@ export function Stadium3D(p: Props) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { viewer.current?.setConditions(p.weather ?? null); }, [wxKey]);
   useEffect(() => { if (p.goal) viewer.current?.celebrate(1); }, [p.goal]);
+  const cerKey = JSON.stringify(p.ceremony ?? null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { viewer.current?.setCeremony(p.ceremony ?? null); }, [cerKey, key]);
+  useEffect(() => { if (p.play) viewer.current?.playCeremony(p.play.phase); }, [p.play?.n]); // eslint-disable-line react-hooks/exhaustive-deps
   // Neue Beschriftungen (Hover, Auswahl) brauchen ein Bild, damit sie ihre Lage bekommen
   useEffect(() => { viewer.current?.render(); }, [hover, p.selected, p.selectedVenue, marksKey, key]);
 
