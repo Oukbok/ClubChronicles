@@ -465,5 +465,6 @@
  "Davor liegen {0} ({1}) und {2} ({3}).": "Por delante están {0} ({1}) y {2} ({3}).",
  "Davor liegt {0} ({1}).": "Por delante está {0} ({1}).",
  "Dahinter folgen {0} ({1}) und {2} ({3}).": "Detrás vienen {0} ({1}) y {2} ({3}).",
- "{0} {1}. Ebene": "{0}, nivel {1}"
+ "{0} {1}. Ebene": "{0}, nivel {1}",
+ "Keine Veränderung in den letzten fünf Saisons.": "Sin cambios en las últimas cinco temporadas."
 }
