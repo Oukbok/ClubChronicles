@@ -1,0 +1,140 @@
+// =============================================================================
+// STADION IN 3D – ZUSCHAUER ALS FERTIGE MODELLE (Wunsch Pascal 14.12.2026:
+// „die Fans müssen durch ordentliche Modelle ersetzt werden“, 20 verschiedene).
+// 20 Tripo-Figuren (15 stehend, 5 sitzend) mit Farbtextur; Vereinskleidung ist
+// in reinem Signalrot texturiert und wird im Shader gegen die Farbe der Figur
+// getauscht (Heim-, Zweit-, Gäste- oder Alltagsfarbe). Weil ein Stadion bis zu
+// 130.000 Zuschauer hat, bekommen nur die der Kamera nächsten Figuren ein
+// Modell (`NEAR_MAX`); alle übrigen bleiben die schlichten Figuren aus
+// crowd.ts, die in der Entfernung ohnehin nur Farbpunkte sind. Bewegt sich die
+// Kamera, wechselt die Auswahl (`CrowdLod.update`).
+// =============================================================================
+import { BufferGeometry, Color, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Object3D, Vector3 } from 'three';
+import type { Group, Texture } from 'three';
+import type { Fig } from './crowd';
+import { FanUniforms, fanMaterial } from './fanShader';
+
+/** Die 20 Figuren: Datei `crowdNN.glb` in images/stadium3d/models/, sitzend ja/nein, Größe in Metern (Boden bis Kopf bzw. Hände). */
+export const CROWD_MODELS: { name: string; seat: boolean; h: number }[] = [
+  ...Array.from({ length: 15 }, (_, i) => ({ name: `crowd${String(i + 1).padStart(2, '0')}`, seat: false, h: 0 })),
+  ...Array.from({ length: 5 }, (_, i) => ({ name: `crowd${String(i + 16).padStart(2, '0')}`, seat: true, h: 0 })),
+];
+/** So viele Figuren nahe der Kamera bekommen ein Modell. */
+export const NEAR_MAX = 3000;
+
+interface Loaded { geo: BufferGeometry; map: Texture | null; seat: boolean }
+const loaded = new Map<string, Loaded>();
+/** Eine geladene GLB-Szene als Figur übernehmen (props.ts lädt; ein Netz mit Farbtextur, Boden 0, Blick +z). */
+export function registerCrowdModel(name: string, scene: Group) {
+  const def = CROWD_MODELS.find((m) => m.name === name);
+  if (!def) return;
+  scene.updateMatrixWorld(true);
+  let mesh: Mesh | null = null;
+  scene.traverse((o) => { if (!mesh && (o as Mesh).isMesh) mesh = o as Mesh; });
+  if (!mesh) return;
+  const m = mesh as Mesh;
+  const geo = m.geometry.clone().applyMatrix4(m.matrixWorld);
+  loaded.set(name, { geo, map: (m.material as MeshStandardMaterial).map ?? null, seat: def.seat });
+}
+export const crowdModelsReady = () => loaded.size >= 2;
+
+/** Signalrot in der Textur gegen die Farbe der Instanz tauschen; Helligkeit der Textur bleibt als Faltenwurf. */
+const SWAP_TO = (target: string) => /* glsl */ `
+  {
+    vec3 t = diffuseColor.rgb;
+    // linear: Signalrot ≈ (0.6, 0.01, 0.01), Haut ≈ (0.75, 0.41, 0.26) – Maß ist der Rotanteil, nicht der Abstand
+    float key = smoothstep(0.68, 0.86, (t.r - max(t.g, t.b)) / max(t.r, 0.001)) * smoothstep(0.015, 0.05, t.r);
+    float shade = clamp(t.r / 0.5, 0.3, 1.3);
+    diffuseColor.rgb = mix(t, ${target} * shade, key);
+  }
+`;
+const SWAP = `
+#if defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
+${SWAP_TO('vColor.rgb')}
+#endif
+`;
+/** Kopie eines Requisiten-Materials (Trommel, Podest, Vorsänger): Signalrot der Textur wird zur festen Vereinsfarbe. */
+export function clubKeyMaterial(base: MeshStandardMaterial, color: string) {
+  const m = base.clone();
+  const c = new Color(color);
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uClub = { value: c };
+    sh.fragmentShader = 'uniform vec3 uClub;\n' + sh.fragmentShader.replace('#include <color_fragment>', SWAP_TO('uClub'));
+  };
+  m.customProgramCacheKey = () => 'club-key';
+  return m;
+}
+function modelMaterial(map: Texture | null, u?: FanUniforms) {
+  const m = new MeshStandardMaterial({ map, roughness: 0.85, metalness: 0 });
+  if (u) fanMaterial(m, u, 'body');
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    prev.call(m, sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', SWAP);
+  };
+  m.customProgramCacheKey = () => `crowd-model-${u ? 'anim' : 'still'}`;
+  return m;
+}
+
+export interface CrowdLod {
+  meshes: InstancedMesh[];
+  /** Auswahl für die Kamera neu treffen; true = es hat sich etwas geändert (neu zeichnen). */
+  update(cam: Vector3, force?: boolean): boolean;
+  dispose(): void;
+}
+
+/**
+ * Nahe Figuren als Modelle. `hide(i, on)` blendet die schlichte Figur `i` aus crowd.ts aus oder wieder ein.
+ * Figuren werden fest einem Modell zugeordnet (Zufall je Platz), stehend/sitzend passend zur Tribüne.
+ */
+export function crowdLod(figs: Fig[], hide: (ids: number[], on: boolean) => void, u?: FanUniforms): CrowdLod | null {
+  if (!crowdModelsReady() || !figs.length) return null;
+  const stand = [...loaded.entries()].filter(([, l]) => !l.seat), seat = [...loaded.entries()].filter(([, l]) => l.seat);
+  const pool = (f: Fig) => (f.stand || !seat.length ? stand : seat).length ? (f.stand || !seat.length ? stand : seat) : [...loaded.entries()];
+  const h = (x: number, y: number) => { const v = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return v - Math.floor(v); };
+  // Zuordnung Figur → Modell
+  const names = [...loaded.keys()];
+  const which = figs.map((f) => { const p = pool(f); return names.indexOf(p[Math.floor(h(f.x, f.y) * p.length) % p.length][0]); });
+  const meshes = names.map((n) => {
+    const l = loaded.get(n)!;
+    const im = new InstancedMesh(l.geo, modelMaterial(l.map, u), Math.min(NEAR_MAX, figs.length));
+    im.count = 0; im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true;
+    im.raycast = () => { /* nicht anklickbar */ };
+    im.instanceColor = new InstancedBufferAttribute(new Float32Array(im.instanceMatrix.count * 3), 3);
+    if (u) im.geometry = im.geometry.clone(), im.geometry.setAttribute('aFan', new InstancedBufferAttribute(new Float32Array(im.instanceMatrix.count), 1));
+    return im;
+  });
+  let shown: number[] = [];
+  let lastCam = new Vector3(1e9, 0, 0);
+  const o = new Object3D(), col = new Color(), dist = new Float32Array(figs.length), idx = new Uint32Array(figs.length);
+  const update = (cam: Vector3, force = false) => {
+    if (!force && cam.distanceToSquared(lastCam) < 2.5 * 2.5) return false;
+    lastCam = cam.clone();
+    for (let i = 0; i < figs.length; i++) { const f = figs[i]; dist[i] = (f.x - cam.x) ** 2 + (f.z - cam.y) ** 2 + (f.y - cam.z) ** 2; idx[i] = i; }
+    const pick = Array.from(idx).sort((a, b) => dist[a] - dist[b]).slice(0, Math.min(NEAR_MAX, figs.length));
+    hide(shown, false);
+    shown = pick;
+    hide(shown, true);
+    const n = meshes.map(() => 0);
+    for (const i of pick) {
+      const f = figs[i], k = which[i], im = meshes[k], j = n[k]++;
+      // Modelle blicken nach +z (three), die Figur nach `rot`; sitzende stehen auf dem Sitz (crowd.ts hebt z schon um die Sitzhöhe)
+      o.position.set(f.x, f.z - (f.stand ? 0 : 0.42), f.y); o.rotation.set(0, f.rot, 0);
+      const s = 0.92 + h(f.y, f.x) * 0.16; o.scale.set(s, s, s); o.updateMatrix();
+      im.setMatrixAt(j, o.matrix); im.setColorAt(j, col.set(f.col));
+      const a = im.geometry.getAttribute('aFan') as InstancedBufferAttribute | undefined;
+      if (a) (a.array as Float32Array)[j] = f.side;
+    }
+    meshes.forEach((im, k) => {
+      im.count = n[k]; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      const a = im.geometry.getAttribute('aFan'); if (a) a.needsUpdate = true;
+    });
+    return true;
+  };
+  return {
+    meshes, update,
+    dispose: () => meshes.forEach((m) => { (m.material as MeshStandardMaterial).dispose(); if (u) m.geometry.dispose(); }),
+  };
+}
+/** Leere Matrix (Figur ausgeblendet). */
+export const HIDDEN = new Matrix4().makeScale(0, 0, 0);

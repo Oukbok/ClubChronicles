@@ -13,6 +13,7 @@ import { VenueInput, buildVenues } from './venues';
 import { EquipmentInput, buildEquipment } from './equipment';
 import type { BlockSite } from '../engine/stadiumSites';
 import { CrowdInput, buildCrowd } from './crowd';
+import { CrowdLod, crowdLod, crowdModelsReady } from './crowdModels';
 import { FansInput, FansModel, buildFans } from './fans';
 import { fanUniforms } from './fanShader';
 import { buildLand } from './land';
@@ -140,6 +141,8 @@ export interface StadiumModel {
   crowd: number;
   /** Fans und Choreos (fehlt ohne `input.fans`): `tick(t)` bewegt, `celebrate` löst den Torjubel aus. */
   fans?: FansModel;
+  /** Zuschauer nahe der Kamera als fertige Modelle (crowdModels.ts, nur hohe Stufe mit geladenen Modellen); `update(kamera)` je Bild. */
+  crowdLod?: CrowdLod;
   /** Querschnitte je Block (für Flutlicht und Tests). */
   profiles: Record<string, Profile>;
   dispose: () => void;
@@ -216,6 +219,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   const props: Prop[] = [...extra.props, ...eq.props];
   let crowd = 0;
   let fans: FansModel | undefined;
+  let lod: CrowdLod | undefined;
   if (input.crowd) {
     const c = input.crowd, u = input.fans ? fanUniforms() : undefined;
     const cr = buildCrowd(dim, input.blocks, profiles, c, (id) => !!input.sites?.[id], high, u);
@@ -223,6 +227,11 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     if (input.fans) {
       fans = buildFans(dim, input.blocks.filter((b) => !input.sites?.[b.id]), profiles, cr.figs, { ...input.fans, home: c.home, alt: c.alt, away: c.away, fanBlocks: c.fanBlocks ?? [], awayBlocks: c.awayBlocks }, high, u);
       group.add(fans.group); triangles += fans.triangles; props.push(...fans.props);
+    }
+    if (high && crowdModelsReady()) {
+      const f = fans;
+      lod = crowdLod(cr.figs, (ids, on) => { cr.hide(ids, on); f?.hideFigs(ids.map((i) => cr.figs[i]), on); }, u) ?? undefined;
+      if (lod) { const g = new Group(); g.userData.crowd = true; lod.meshes.forEach((m) => g.add(m)); group.add(g); }
     }
   }
   const plaza = MAX_DEPTH + 42;
@@ -252,7 +261,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     }
   }
   return {
-    group, dim, height, depth, triangles, plaza, anchors, mats, pal, crowd, fans, profiles, plots: plotRects, actors, props,
+    group, dim, height, depth, triangles, plaza, anchors, mats, pal, crowd, fans, crowdLod: lod, profiles, plots: plotRects, actors, props,
     // fester Bezug für die Kamera: Feld plus mittlere Tribünen – unabhängig vom Ausbau
     radius: Math.hypot(dim.fx + 45, dim.fy + 45),
     dispose: () => {
