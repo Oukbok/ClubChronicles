@@ -222,7 +222,6 @@
   --st10-9: #52ad66;
   --st10-10: #2b8550;
   /* Fähigkeitspunkte als Münzen (views/private/PointCoin.tsx, Wunsch Pascal 14.12.2026): Füllung + Rand je Rang */
-  --coin-xp: #7f9fd6; --coin-xp-line: #4f72ad;
   --coin-bronze: #c58a5a; --coin-bronze-line: #9a6238;
   --coin-silver: #c7ccd4; --coin-silver-line: #8f96a1;
   --coin-gold: #e2b23c; --coin-gold-line: #b5871b;

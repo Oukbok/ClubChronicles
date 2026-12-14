@@ -24,7 +24,7 @@ for (const view of (process.env.VIEW || '1920x1080,1366x768').split(',')) {
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${outDir}/1-fenster-${view}.png` });
   const box0 = await page.locator('.skp-modal').boundingBox();
-  await page.locator('.skp-modal .msu-btn:not([disabled])').first().click();
+  await page.locator('.skp-modal .pcb-row:not([disabled])').first().dragTo(page.locator('.skp-modal .msu-row.msu-drop').first());
   await page.waitForTimeout(300);
   const box1 = await page.locator('.skp-modal').boundingBox();
   if (JSON.stringify(box0) !== JSON.stringify(box1)) errors.push(`${view}: Fenster verschoben ${JSON.stringify(box0)} → ${JSON.stringify(box1)}`);

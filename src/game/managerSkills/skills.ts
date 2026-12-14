@@ -79,7 +79,7 @@ export function levelCost(level: number): number {
 // Startpunkte frei bis 10 (Wunsch Pascal 12.12.2026: beim Start keine Obergrenze).
 export const RANK_CAP: Record<PointRank, number> = { start: 10, xp: 6, bronze: 6, silver: 7, gold: 9, platinum: 10 };
 export const RANK_LABEL: Record<PointRank, string> = {
-  start: 'Startpunkt', xp: 'Erfahrungspunkt', bronze: 'Bronze', silver: 'Silber', gold: 'Gold', platinum: 'Platin',
+  start: 'Startpunkt', xp: 'Bronze', bronze: 'Bronze', silver: 'Silber', gold: 'Gold', platinum: 'Platin',
 };
 
 /**

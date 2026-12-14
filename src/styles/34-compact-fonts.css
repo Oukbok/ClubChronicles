@@ -3290,13 +3290,11 @@
 [data-fs] .msk-ms-tile b { font-size: 18px; }
 [data-fs] .msk-ms-tile small { font-size: 17.6px; }
 [data-fs] .skp-rank { font-size: 15.5px; }
+[data-fs] .skp-h { font-size: 17.6px; }
+[data-fs] .skp-rs-t small { font-size: 17.6px; }
+[data-fs] .skp-gain b { font-size: 24px; }
+[data-fs] .skp-gain small { font-size: 17.6px; }
 [data-fs] .skp-rs-t b { font-size: 19px; }
-[data-fs] .skp-rs em { font-size: 20px; }
-[data-fs] .skp-left-n { font-size: 28px; }
-[data-fs] .skp-bank-h > span:last-child { font-size: 17.6px; }
-[data-fs] .skp-coin-n b { font-size: 18px; }
-[data-fs] .skp-coin-n small,
-[data-fs] .skp-none { font-size: 17.6px; }
 [data-fs] .skp-tt b { font-size: 21px; }
 [data-fs] .skp-big { font-size: 34px; }
 [data-fs] .skp-big small { font-size: 17.6px; }
@@ -3305,8 +3303,14 @@
 [data-fs] .skp-cost { font-size: 17.6px; }
 [data-fs] .skp-uses h5 { font-size: 17.6px; }
 [data-fs] .skp-uses h5 small { font-size: 17.6px; }
-[data-fs] .skp-uses .msu-strip .msu-txt b { font-size: 17.6px; }
 [data-fs] .pc-plus { font-size: 17.6px; }
+[data-fs] .pcb-row { font-size: 17.6px; }
+[data-fs] .pcb-row b { font-size: 20px; }
+[data-fs] .pcb-compact .pcb-row { font-size: 17.6px; }
+[data-fs] .pcb-compact .pcb-row b { font-size: 17.6px; }
+[data-fs] .msu-boost { font-size: 17.6px; }
+[data-fs] .msu-state { font-size: 17.6px; }
+[data-fs] .skp-uses .msu-strip .msu-txt b { font-size: 17.6px; }
 
 /* 28-leadermark.css */
 [data-fs] .pp2-name .ldm,
