@@ -8,6 +8,7 @@
 // =============================================================================
 import type { Group, MeshStandardMaterial } from 'three';
 import { tree } from './plants';
+import { available } from './props';
 import { Acc, V } from './acc';
 import type { Dim, Frame } from './layout';
 import type { Mat } from './palette';
@@ -38,6 +39,8 @@ function spotFrame(dim: Dim, depth: number, s: Spot): Frame {
 }
 const hash = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
+/** Drehung des Kiosk-Modells, damit die Theke zum Vorplatz zeigt. */
+const KIOSK_TURN = Math.PI / 2;
 /** Satteldach über einem Rechteck (First entlang u). */
 function gable(acc: Acc, m: Mat, f: Frame, u0: number, u1: number, v0: number, v1: number, z: number, h: number) {
   const p = (u: number, v: number, zz: number): V => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u, zz];
@@ -58,7 +61,9 @@ export function venue(acc: Acc, key: string, lv: number, f: Frame): number {
       return 5;
     case 'catering': { // Buden mit Markise, je Stufe eine mehr
       const k = n + 1;
-      for (let i = 0; i < k; i++) { const u = (i - (k - 1) / 2) * 5; acc.box('plaster', f, u - 1.8, u + 1.8, 0, 3, 0, 2.5); acc.box('awning', f, u - 2.1, u + 2.1, -1.2, 3.2, 2.5, 2.8); }
+      for (let i = 0; i < k; i++) { const u = (i - (k - 1) / 2) * 5;
+        if (available.has('kiosk')) { acc.props.push({ model: 'kiosk', x: f.x + f.nx * 1.5 - f.ny * u, y: f.y + f.ny * 1.5 + f.nx * u, rot: Math.atan2(f.nx, f.ny) + KIOSK_TURN, scale: 1.05 }); continue; }
+        acc.box('plaster', f, u - 1.8, u + 1.8, 0, 3, 0, 2.5); acc.box('awning', f, u - 2.1, u + 2.1, -1.2, 3.2, 2.5, 2.8); }
       return 5;
     }
     case 'merchandising': { // Fanshop: flacher Laden mit Schaufenster

@@ -221,7 +221,7 @@ export class StadiumViewer {
     // fertige Modelle (nur hohe Grafikstufe): einmal laden, danach das Stadion mit ihnen neu aufbauen
     if (this.high && !this.modelsAsked) { this.modelsAsked = true; void loadModels().then((got) => { if (got && this.input && !this.gone) { this.set(this.input); this.still(); } }); }
     const trackChanged = !this.field || this.model?.dim.track !== !!input.track;
-    this.model = buildStadium({ ...input, detail: this.high ? 'high' : 'low' });
+    this.model = buildStadium({ ...input, year: input.year ?? this.opts.year, detail: this.high ? 'high' : 'low' });
     this.surfaces.apply(this.model.mats);
     this.scene.add(this.model.group);
     if (this.model.actors.length) { this.actors = new Actors(this.model.actors, this.model.mats); this.scene.add(this.actors.group); }

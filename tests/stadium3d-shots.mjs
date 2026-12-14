@@ -135,6 +135,13 @@ if (!only || only === 'leute') {
     if (png.length < 40000) errors.push(`Leute ${tag}: Bild wirkt leer`);
   }
 }
+// Häuser je Epoche und unkaufbare Viertel außen herum
+if (!only || only === 'epoche') {
+  for (const [tag, setup] of [['1975', () => window.showEra(1975)], ['2025', () => window.showEra(2025)], ['2025_stadt', () => window.showEra(2025, 'innenstadt')], ['1975_nah', () => window.showEra(1975, 'stadtteil', 0.6, 0.35, 0.5, 60, -330)], ['2025_nah', () => window.showEra(2025, 'stadtteil', 0.6, 0.35, 0.5, 60, -330)], ['2025_rand', () => window.showEra(2025, 'stadtrand', 2.2, 0.5, 2.5, 0, 0)], ['kiosk', () => window.show('boxes', 2.2, 0.5, 2.6)]]) {
+    await page.evaluate(setup).catch((e) => errors.push(`Epoche ${tag}: ${e.message}`));
+    await page.screenshot({ path: `${outDir}/epoche_${tag}.png` });
+  }
+}
 // Animationen: Training auf Stufe 5 und eine Rodung zu zwei Zeitpunkten – die Bilder müssen sich unterscheiden
 if (!only || only === 'anim') {
   const { readFile } = await import('node:fs/promises');

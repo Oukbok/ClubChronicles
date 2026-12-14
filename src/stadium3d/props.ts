@@ -13,7 +13,7 @@ import type { MeshStandardMaterial } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Prop } from './acc';
 
-export const MODELS = ['train', 'tram', 'bus', 'car', 'floodlight', 'gate', 'dugout', 'fanPodium', 'fanDrum', 'fanCapo'] as const;
+export const MODELS = ['train', 'tram', 'bus', 'car', 'floodlight', 'gate', 'dugout', 'fanPodium', 'fanDrum', 'fanCapo', 'house70', 'terrace90', 'cube10', 'flats20', 'kiosk'] as const;
 export type ModelName = (typeof MODELS)[number];
 /** Geladene Modelle; die Bauteile fragen hier nach, bevor sie ein `Prop` melden. Ohne DOM leer. */
 export const available = new Set<string>();

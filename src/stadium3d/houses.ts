@@ -6,6 +6,29 @@ import { Acc, V } from './acc';
 import type { Frame } from './layout';
 import type { Mat } from './palette';
 import { hash, tree } from './plants';
+import { available } from './props';
+
+/**
+ * Häuser je Epoche (Wunsch Pascal 14.12.2026): fertige Modelle statt der gerechneten Häuser, wenn sie geladen sind.
+ * Jede Parzelle hat ein festes Jahr, in dem dort neu gebaut wird – davor steht ein Altbau oder ein Haus der
+ * Siebziger, danach das Haus seiner Zeit (Bungalow, Reihenhaus, Würfelhaus). So wandelt sich das Viertel über
+ * die Jahrzehnte, ohne dass je alles gleich aussieht. `turn` dreht die Vorderseite des Modells zur Straße,
+ * `wide` = Breite an der Straße in Metern.
+ */
+export const HOUSE_MODELS: Record<string, { turn: number; wide: number }> = {
+  houseOld: { turn: 0, wide: 12 }, house70: { turn: Math.PI / 2, wide: 10 }, bungalow80: { turn: 0, wide: 12 }, terrace90: { turn: 0, wide: 15 }, cube10: { turn: -Math.PI / 2, wide: 11 },
+  block60: { turn: 0, wide: 26 }, flats20: { turn: 0, wide: 14 },
+};
+export function houseStyle(k: number, year: number): string {
+  const renew = 1979 + Math.floor(hash(k + 41) * 58);
+  if (year < renew) return hash(k + 42) < 0.25 ? 'houseOld' : 'house70';
+  return renew < 1989 ? 'bungalow80' : renew < 2004 ? 'terrace90' : 'cube10';
+}
+/** Modell aufstellen: Mitte (u, v) im Rahmen, Vorderseite in Richtung −dir·n (zur Straße). */
+function model(acc: Acc, f: Frame, name: string, u: number, v: number, dir: number, scale = 1) {
+  const [x, y] = world(f, u, v);
+  acc.props.push({ model: name, x, y, rot: Math.atan2(-f.nx * dir, -f.ny * dir) + HOUSE_MODELS[name].turn, scale });
+}
 
 const WALLS: Mat[] = ['plaster', 'house', 'brick', 'plaster', 'house'];
 const ROOFS: Mat[] = ['tile', 'slate', 'tile'];
@@ -46,7 +69,7 @@ export function shed(acc: Acc, f: Frame, u: number, v: number, hw: number, hd: n
  * Wohnhaus auf einer Parzelle: `u`/`w` = linke Kante und Breite, `v` = Straßenkante,
  * `dir` = +1 (Parzelle liegt in +v) oder −1, `depth` = Tiefe der Parzelle.
  */
-export function house(acc: Acc, f: Frame, u: number, w: number, v: number, dir: number, depth: number, k: number) {
+export function house(acc: Acc, f: Frame, u: number, w: number, v: number, dir: number, depth: number, k: number, year?: number) {
   const at = (dv: number) => v + dir * dv;
   const span = (d0: number, d1: number): [number, number] => [Math.min(at(d0), at(d1)), Math.max(at(d0), at(d1))];
   // Vorgartenhecke oder Lattenzaun, Gartentor bleibt frei
@@ -58,6 +81,10 @@ export function house(acc: Acc, f: Frame, u: number, w: number, v: number, dir: 
   const d0 = 5 + hash(k + 8) * 3, d1 = d0 + 7.5 + hash(k + 9) * 2;
   const [v0, v1] = span(d0, d1);
   const wall = WALLS[Math.floor(hash(k + 10) * WALLS.length)], roof = ROOFS[Math.floor(hash(k + 11) * ROOFS.length)], rh = 2.4 + hash(k + 12) * 1.2;
+  const style = year != null ? houseStyle(k, year) : '', ready = !!style && available.has(style);
+  if (ready) model(acc, f, style, c, at((d0 + d1) / 2), dir, Math.min(1.08, (w - 3.5) / HOUSE_MODELS[style].wide));
+  else body();
+  function body() {
   acc.box('concrete', f, c - hw - 0.1, c + hw + 0.1, v0 - 0.1, v1 + 0.1, 0, 0.35); // Sockel
   acc.box(wall, f, c - hw, c + hw, v0, v1, 0.35, h);
   gable(acc, roof, wall, f, c - hw, c + hw, v0, v1, h, rh);
@@ -74,8 +101,6 @@ export function house(acc: Acc, f: Frame, u: number, w: number, v: number, dir: 
   const [s0, s1] = span(d0 - 1.1, d0);
   acc.box('concrete', f, c - 0.9, c + 0.9, s0, s1, 0, 0.35);
   acc.box(roof, f, c - 1, c + 1, s0, s1, 2.55, 2.67);
-  const [w0, w1] = span(0.9, d0 - 1.1);
-  acc.box('curb', f, c - 0.55, c + 0.55, w0, w1, 0.05, 0.08);
   // Schornstein, manchmal Gaube
   const vm = (v0 + v1) / 2;
   acc.box('brick', f, c + hw * 0.45, c + hw * 0.45 + 0.6, vm - 0.3 + dir * 1.2, vm + 0.3 + dir * 1.2, h + rh * 0.5, h + rh + 0.7);
@@ -84,8 +109,11 @@ export function house(acc: Acc, f: Frame, u: number, w: number, v: number, dir: 
     acc.box(wall, f, c - 1.1, c + 1.1, g0, g1, h, h + 1.5); acc.box(roof, f, c - 1.3, c + 1.3, g0 - 0.15, g1 + 0.15, h + 1.5, h + 1.62);
     win(acc, f, c, at(d0 + 0.6), dir, h + 0.25, 1.2, 1);
   }
+  }
+  const [w0, w1] = span(0.9, d0 - 1.1);
+  acc.box('curb', f, c - 0.55, c + 0.55, w0, w1, 0.05, 0.08);
   // Garage mit Einfahrt und Auto, sonst Baum; Terrasse und Schuppen im Garten
-  if (hash(k + 17) < 0.42 && c + hw + 4 < u + w) {
+  if (!ready && hash(k + 17) < 0.42 && c + hw + 4 < u + w) {
     const [g0, g1] = span(d0 + 1, d0 + 6.5);
     acc.box('plaster', f, c + hw + 0.4, c + hw + 3.6, g0, g1, 0, 2.4); acc.box('roofDark', f, c + hw + 0.2, c + hw + 3.8, g0 - 0.2, g1 + 0.2, 2.4, 2.55);
     const [q0, q1] = span(d0 + 0.94, d0 + 1); acc.box('clad', f, c + hw + 0.8, c + hw + 3.2, q0, q1, 0, 2.05);
@@ -99,7 +127,9 @@ export function house(acc: Acc, f: Frame, u: number, w: number, v: number, dir: 
 }
 
 /** Wohnblock: Flachdach mit Attika, Fensterachsen, Balkone zur Straße, Treppenhaus mit Glasband, Eingang. */
-export function tower(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, floors: number, k: number) {
+export function tower(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, floors: number, k: number, year?: number) {
+  const style = year != null ? (year >= 2016 && hash(k + 51) < 0.5 ? 'flats20' : 'block60') : '';
+  if (style && available.has(style)) { model(acc, f, style, (u0 + u1) / 2, (v0 + v1) / 2, 1, style === 'block60' ? Math.max(0.75, Math.min(1.25, (u1 - u0) / HOUSE_MODELS.block60.wide)) : 1); return; }
   const wall = WALLS[Math.floor(hash(k + 4) * 3)], h = floors * 2.8 + 0.6;
   acc.box('concrete', f, u0 - 0.1, u1 + 0.1, v0 - 0.1, v1 + 0.1, 0, 0.5);
   acc.box(wall, f, u0, u1, v0, v1, 0.5, h);
