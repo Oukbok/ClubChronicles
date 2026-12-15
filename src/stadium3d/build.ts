@@ -255,17 +255,19 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   if (input.crowd) {
     const c = input.crowd, u = input.fans ? fanUniforms() : undefined;
     const cr = buildCrowd(dim, input.blocks, profiles, c, (id) => !!input.sites?.[id], high, u);
+    cr.group.userData.noPick = true;
     group.add(cr.group); triangles += cr.triangles; crowd = cr.count;
     if (input.fans) {
       fans = buildFans(dim, input.blocks.filter((b) => !input.sites?.[b.id]), profiles, cr.figs, { ...input.fans, home: c.home, alt: c.alt, away: c.away, fanBlocks: c.fanBlocks ?? [], awayBlocks: c.awayBlocks }, high, u);
+      fans.group.userData.noPick = true;
       group.add(fans.group); triangles += fans.triangles; props.push(...fans.props);
     }
     if (high && crowdModelsReady()) {
       const f = fans;
       lod = crowdLod(cr.figs, (ids, on) => { cr.hide(ids, on); f?.hideFigs(ids.map((i) => cr.figs[i]), on); }, u, input.fans ? { jerseys: input.fans.display.jerseys, masked: input.fans.display.masked } : undefined) ?? undefined;
-      if (lod) { const g = new Group(); g.userData.crowd = true; lod.meshes.forEach((m) => g.add(m)); group.add(g); }
+      if (lod) { const g = new Group(); g.userData.crowd = true; g.userData.noPick = true; lod.meshes.forEach((m) => g.add(m)); group.add(g); }
       // Bildkarten der Modelle ersetzen die schlichten Figuren samt ihrer Kastenarme ganz (Pascal 14.12.2026)
-      if (lod?.far) { group.add(lod.far); cr.group.visible = false; f?.simpleArms(false); triangles += cr.count * 2 - cr.triangles; }
+      if (lod?.far) { lod.far.userData.noPick = true; group.add(lod.far); cr.group.visible = false; f?.simpleArms(false); triangles += cr.count * 2 - cr.triangles; }
     }
   }
   const plaza = MAX_DEPTH + 42;
@@ -286,7 +288,9 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     buildLand(la, dim, MAX_DEPTH + 64, input.land, input.year);
     anchors['gate:0'] = [0, dim.fy + MAX_DEPTH + 64, 4];
     plotRects = buildSurroundings(la, dim, MAX_DEPTH + 64, input.plots, (input.venues ?? []).find((v) => v.key === 'transit')?.level ?? 0, input.crowd ? { busy: true, shirt: input.crowd.home } : {}, input.year);
-    group.add(la.group(mats)); triangles += la.tris;
+    // Nachbarschaft (Häuser, Pflanzen, Straßen): kein Klickziel – Grundstücke trifft der Strahl am Boden (viewer.ts pick)
+    const lg = la.group(mats); lg.userData.noPick = true;
+    group.add(lg); triangles += la.tris;
     actors.push(...la.actors); props.push(...la.props);
     // Leute zwischen den Toren und den Läden, Buden und dem Museum auf dem Vorplatz
     const hx = dim.fx + MAX_DEPTH + 64, hy = dim.fy + MAX_DEPTH + 64, gates: [number, number][] = [[0, hy], [0, -hy], [-hx, 0], [hx, 0]];

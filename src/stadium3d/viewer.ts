@@ -9,7 +9,7 @@
 import { applyFloraTextures } from './flora/textures';
 import { floraWeather } from './flora/instances';
 import {
-  AmbientLight, CanvasTexture, Color, Fog, NeutralToneMapping, DirectionalLight, DoubleSide, HemisphereLight, Mesh, MeshStandardMaterial, PCFSoftShadowMap, PerspectiveCamera, SpotLight,
+  AmbientLight, CanvasTexture, Color, Fog, NeutralToneMapping, DirectionalLight, DoubleSide, HemisphereLight, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, SpotLight,
   HalfFloatType, WebGLRenderTarget, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, Path, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -25,7 +25,7 @@ import type { BlockId } from '../types';
 import type { Object3D } from 'three';
 import { plotAt } from './neighbourhood';
 import { Actors } from './actors';
-import { buildProps, loadModels } from './props';
+import { buildProps, loadModels, modelsSettled } from './props';
 import { grassDetail, turfMaterial } from './turf';
 import { bakeCrowdCards } from './crowdModels';
 import { CeremonyView, type CeremonyInput, type CeremonyPhase } from './ceremony';
@@ -132,6 +132,7 @@ export class StadiumViewer {
   private composer: EffectComposer | null = null;
   private idle = 0;
   private bloom: UnrealBloomPass | null = null;
+  private ao: GTAOPass | null = null;
   readonly high: boolean;
   /** Die Nachbearbeitung ist beim Drehen zu langsam (schwache Grafikkarte): dann erst im Stand. */
   private slow = false;
@@ -161,7 +162,9 @@ export class StadiumViewer {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = PCFSoftShadowMap;
+    this.renderer.shadowMap.type = PCFShadowMap;
+    // Sonne und Schattenbereich stehen fest: beim Drehen und Zoomen bleibt die Schattenkarte gleich (spart einen ganzen Durchgang je Bild)
+    this.renderer.shadowMap.autoUpdate = false;
     // Farbtreue Tonwertkurve: Vereinsfarben bleiben, helle Dächer brennen nicht aus
     this.renderer.toneMapping = NeutralToneMapping;
     this.renderer.toneMappingExposure = 0.98;
@@ -201,7 +204,12 @@ export class StadiumViewer {
     on(cv, 'pointerdown', (e) => { if (e.button !== 0 && e.button !== 2) return; this.drag = { x: e.clientX, y: e.clientY, moved: 0, pan: e.button === 0 && !e.shiftKey }; cv.setPointerCapture(e.pointerId); });
     on(cv, 'contextmenu', (e) => e.preventDefault());
     on(cv, 'pointermove', (e) => {
-      if (!this.drag) { this.setHover(this.pick(e.clientX, e.clientY)); return; }
+      if (!this.drag) {
+        // Überfahren: höchstens ein Treffertest je Bild (pointermove kommt oft schneller als die Bildrate)
+        this.hoverAt = [e.clientX, e.clientY];
+        if (!this.hoverRaf) this.hoverRaf = requestAnimationFrame(() => { this.hoverRaf = 0; const q = this.hoverAt; if (q && !this.drag && !this.gone) this.setHover(this.pick(q[0], q[1])); });
+        return;
+      }
       this.drag.moved += Math.abs(e.clientX - this.drag.x) + Math.abs(e.clientY - this.drag.y);
       if (this.drag.moved < 5) return;
       if (this.drag.pan) {
@@ -213,15 +221,15 @@ export class StadiumViewer {
         this.el = clamp(this.el + (e.clientY - this.drag.y) * 0.005, 0.03, 1.4);
       }
       this.drag = { ...this.drag, x: e.clientX, y: e.clientY };
-      this.render(true);
+      this.render(true, true);
     });
     const up = (e: PointerEvent) => {
       // Klick (kaum bewegt) wählt aus; Ziehen mit links verschiebt, mit rechts (oder Umschalt) dreht (Wunsch Pascal 13.12.2026)
       if (this.drag && this.drag.moved < 5 && e.type === 'pointerup' && e.button === 0) this.opts.onPick?.(this.pick(e.clientX, e.clientY), { clientX: e.clientX, clientY: e.clientY, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey });
       this.drag = null; try { cv.releasePointerCapture(e.pointerId); } catch { /* schon gelöst */ } };
     on(cv, 'pointerup', up); on(cv, 'pointercancel', up);
-    on(cv, 'pointerleave', () => { if (!this.drag) this.setHover(null); });
-    on(cv, 'wheel', (e) => { e.preventDefault(); this.zoom = clamp(this.zoom * Math.exp(e.deltaY * 0.0012), ZOOM_IN, 5.5); this.render(true); }, { passive: false });
+    on(cv, 'pointerleave', () => { this.hoverAt = null; if (!this.drag) this.setHover(null); });
+    on(cv, 'wheel', (e) => { e.preventDefault(); this.zoom = clamp(this.zoom * Math.exp(e.deltaY * 0.0012), ZOOM_IN, 5.5); this.render(true, true); }, { passive: false });
   }
 
   /** Neues Stadion anzeigen (das alte wird freigegeben). */
@@ -235,24 +243,28 @@ export class StadiumViewer {
     if (this.props) { this.scene.remove(this.props); this.props = null; }
     this.input = input;
     // fertige Modelle (nur hohe Grafikstufe): einmal laden, danach das Stadion mit ihnen neu aufbauen
-    if (this.high && !this.modelsAsked) { this.modelsAsked = true; void loadModels().then((got) => { if (got && this.input && !this.gone) { this.set(this.input); this.render(); } }); }
+    // (sind sie schon da, etwa beim zweiten Öffnen der Seite, entfällt der zweite Aufbau – Ruckeln beim Erscheinen, Pascal 15.12.2026)
+    if (this.high && !this.modelsAsked) { this.modelsAsked = true; if (!modelsSettled()) void loadModels().then((got) => { if (got && this.input && !this.gone) { this.set(this.input); this.render(); } }); }
     const trackChanged = !this.field || this.model?.dim.track !== !!input.track;
-    if (this.high) bakeCrowdCards(this.renderer);
+    // Bildatlas der Zuschauer nur, wenn Zuschauer zu sehen sind (kostet beim ersten Mal über eine Sekunde)
+    if (this.high && input.crowd) bakeCrowdCards(this.renderer);
     this.model = buildStadium({ ...input, year: input.year ?? this.opts.year, detail: this.high ? 'high' : 'low' });
     this.surfaces.apply(this.model.mats);
     { const an = this.renderer.capabilities.getMaxAnisotropy(), re = () => { if (!this.gone) this.render(); }; grassDetail(this.model.mats.bank, an, re); grassDetail(this.model.mats.lawn, an, re, false); grassDetail(this.model.mats.pitchA, an, re, false); grassDetail(this.model.mats.pitchB, an, re, false); grassDetail(this.model.mats.parkLawn, an, re, false, 4); }
     applyFloraTextures(this.renderer.capabilities.getMaxAnisotropy());
     applyFacades(this.model.mats, this.renderer.capabilities.getMaxAnisotropy(), () => { if (!this.gone) this.render(); });
     this.scene.add(this.model.group);
+    this.pickables = this.model.group.children.filter((c) => !c.userData.noPick);
     if (this.model.actors.length) { this.actors = new Actors(this.model.actors, this.model.mats); this.scene.add(this.actors.group); }
     // Spieler im Training: fertige Figuren einmal nachladen, dann nur die Darsteller neu aufbauen
     if (this.high && this.actors?.wantsPlayers) void loadCeremonyModels().then((got) => {
       if (!got || this.gone || !this.model || !this.actors?.wantsPlayers) return;
       this.scene.remove(this.actors.group); this.actors.dispose();
       this.actors = new Actors(this.model.actors, this.model.mats); this.scene.add(this.actors.group);
-      this.actors.update(performance.now() / 1000); this.render();
+      this.actors.update(performance.now() / 1000); this.warm();
     });
     if (this.model.props.length) { this.props = buildProps(this.model.props); this.scene.add(this.props); }
+    this.canvas.dataset.builds = String(Number(this.canvas.dataset.builds ?? 0) + 1);
     this.canvas.dataset.actors = String(this.model.actors.length);
     this.canvas.dataset.props = String(this.model.props.length);
     this.loop();
@@ -292,8 +304,36 @@ export class StadiumViewer {
     const sc = this.sun.shadow.camera;
     sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 1; sc.far = r * 4;
     sc.updateProjectionMatrix();
-    this.render();
     this.trash.push(() => { oldModel?.dispose(); oldActors?.dispose(); for (const m of oldVariants) m.dispose(); });
+    this.warm();
+  }
+  /** Nach jedem Aufbau: neue Shader parallel übersetzen (KHR_parallel_shader_compile), statt beim ersten Zeichnen die Seite
+   *  anzuhalten. Bis dahin bleibt das letzte Bild stehen (beim ersten Öffnen: leeres Canvas mit Ladehinweis). */
+  private warm() {
+    this.warming = true;
+    this.place();
+    const done = () => { this.warming = false; this.canvas.dataset.warmPrograms = String(this.renderer.info.programs?.length ?? 0); (window as unknown as { __warmKeys?: string[] }).__warmKeys = (this.renderer.info.programs ?? []).map((p) => (p as unknown as { cacheKey: string }).cacheKey); if (!this.gone) this.render(); };
+    // ohne Grafikkarte (Tests mit Software-Grafik) gleich zeichnen
+    if (!this.high) { done(); return; }
+    // Rückfall nach 15 s; bis dahin bleibt das letzte Bild stehen (Spieltag mit Zuschauern braucht auf Windows mehrere Sekunden)
+    const t = window.setTimeout(done, 15000);
+    // Mit Nachbearbeitung zeichnet die Szene in ein Zwischenbild (linearer Farbraum): sonst übersetzt compileAsync die
+    // falsche Fassung jedes Shaders und das erste Bild übersetzt alle noch einmal – mitten im Öffnen
+    const prev = this.renderer.getRenderTarget();
+    if (this.composer) this.renderer.setRenderTarget(this.composer.readBuffer);
+    const job = this.renderer.compileAsync(this.scene, this.camera);
+    // Abgedimmte Blöcke und Plätze (Planer, Tribüne gewählt) sind durchsichtig und brauchen eigene Shader: gleich mit
+    // übersetzen, sonst hängt der erste Klick auf eine Tribüne (Hinweis Pascal 15.12.2026). compileAsync legt die
+    // Programme sofort an, deshalb reicht der Tausch der Materialien für die Dauer des Aufrufs.
+    const swaps: [Mesh, Mesh['material']][] = [];
+    if (this.model) for (const g of this.model.group.children) {
+      if (!g.userData.blockId && !g.userData.venueKey) continue;
+      for (const c of g.children) { const mesh = c as Mesh; if (mesh.userData.mat) { swaps.push([mesh, mesh.material]); mesh.material = this.variant('dim', mesh.userData.mat); } }
+    }
+    const dimJob = swaps.length ? this.renderer.compileAsync(this.scene, this.camera) : Promise.resolve();
+    for (const [mesh, m] of swaps) mesh.material = m;
+    this.renderer.setRenderTarget(prev);
+    Promise.all([job, dimJob]).catch(() => undefined).then(() => { clearTimeout(t); if (this.warming) done(); });
   }
   /** Nach einem Neuaufbau freizugebende alte Teile; `draw` leert die Liste nach dem ersten Bild des neuen Modells. */
   private trash: (() => void)[] = [];
@@ -400,7 +440,7 @@ export class StadiumViewer {
       ao.blendIntensity = 0.9;
       // Die Netze haben keine Normalen und beliebige Umlaufrichtung: flach und beidseitig rechnen
       ao.normalMaterial.flatShading = true; ao.normalMaterial.side = DoubleSide;
-      composer.addPass(ao);
+      composer.addPass(ao); this.ao = ao;
       // Lichtschein um alles, was heller als weißes Papier im Flutlicht ist (Lampen, Tafeln, LED-Banden) – nur am Abend
       this.bloom = new UnrealBloomPass(new Vector2(4, 4), 0.55, 0.7, 1.9);
       this.bloom.enabled = false;
@@ -412,22 +452,34 @@ export class StadiumViewer {
 
   /** Animationen laufen mit rund 25 Bildern je Sekunde, solange die Seite sichtbar ist und es Darsteller gibt. */
   private loop() {
-    cancelAnimationFrame(this.anim);
+    cancelAnimationFrame(this.anim); this.looping = false;
     if (!this.animate || (!this.actors && !this.rig.animated && !this.model?.fans && !this.ceremony?.active && !this.flight)) return;
     let last = 0;
+    this.looping = true;
     const step = (now: number) => {
       this.anim = requestAnimationFrame(step);
-      // läuft auch beim Ziehen und Zoomen weiter (Fehler Pascal 14.12.2026: beim Verschieben hielt alles an)
-      if (now - last < 38) return;
-      last = now;
+      // läuft auch beim Ziehen und Zoomen weiter (Fehler Pascal 14.12.2026: beim Verschieben hielt alles an).
+      // Ziehen und Zoomen zeichnen hier mit (render() merkt nur vor) – vorher kamen zwei Bilder je Anzeigebild.
+      if (now - last < 38) { if (this.pending) { this.pending = false; this.draw(this.pendingFast); } return; }
+      last = now; this.pending = false;
       this.actors?.update(now / 1000);
       this.model?.fans?.tick(now / 1000);
       this.ceremony?.tick(now / 1000);
       this.fly(now);
+      this.shadowDirty = true;
       this.draw(true);
     };
     this.anim = requestAnimationFrame(step);
   }
+  private hoverAt: [number, number] | null = null; private hoverRaf = 0;
+  /** Schattenkarte neu zeichnen (Szene geändert); reine Kamerabewegungen lassen sie stehen. */
+  private shadowDirty = true;
+  /** Animationsschleife läuft: render() merkt nur vor, die Schleife zeichnet. */
+  private looping = false; private pending = false; private pendingFast = false;
+  /** Teile des Modells, die der Treffertest prüft (ohne Nachbarschaft, Zuschauer, Fans – build.ts `noPick`). */
+  private pickables: Object3D[] = [];
+  /** Shader werden vor dem ersten Bild im Hintergrund übersetzt; bis dahin bleibt das Canvas leer statt die Seite anzuhalten. */
+  private warming = false;
   private anim = 0; private actors: Actors | null = null; private animate = false;
   private props: Group | null = null; private input: StadiumInput | null = null; private modelsAsked = false; private gone = false;
   /** Darsteller auf eine feste Zeit stellen und ein Bild zeichnen (Tests, Standbilder). */
@@ -500,6 +552,7 @@ export class StadiumViewer {
     this.rig.update(performance.now() / 1000, this.camera, (this.canvas.height || 900) / 2);
   }
   private draw(fast = false) {
+    if (this.warming) return;
     this.place();
     clearTimeout(this.idle);
     // Beim Drehen messen, ob die Nachbearbeitung mitkommt: fünf Bilder in Folge über 55 ms = ab jetzt erst im Stand
@@ -508,16 +561,25 @@ export class StadiumViewer {
     this.last = now;
     const quick = fast && this.slow;
     floraWeather(now / 1000, this.cond.wind, this.cond.snowCover);
-    if (quick || !this.composer) this.renderer.render(this.scene, this.camera); else this.composer.render();
+    this.renderer.shadowMap.needsUpdate = this.shadowDirty; this.shadowDirty = false;
+    // Messung (tests/stadium-page-perf.mjs): window.__s3dProf = [] sammelt Zeiten je Bild, mit Warten auf die Grafikkarte
+    const prof = (window as unknown as { __s3dProf?: number[][] }).__s3dProf, p0 = prof ? performance.now() : 0;
+    // Schnell (beim Drehen auf langsamer Grafik): ohne Umgebungsverdeckung, aber weiter über das Zwischenbild –
+    // so brauchen alle Bilder dieselben (vorübersetzten) Shader und der Wechsel löst kein neues Übersetzen aus
+    if (!this.composer) this.renderer.render(this.scene, this.camera);
+    else if (quick && this.ao) { this.ao.enabled = false; this.composer.render(); this.ao.enabled = true; }
+    else this.composer.render();
+    const p1 = prof ? (this.renderer.getContext().finish(), performance.now()) : 0;
     if (this.trash.length) this.emptyTrash();
     // nach dem Drehen oder Zoomen einmal in voller Güte nachzeichnen
-    if (quick && this.composer) this.idle = window.setTimeout(() => this.render(), 140); this.frames++; this.canvas.dataset.frames = String(this.frames);
+    if (quick && this.composer) this.idle = window.setTimeout(() => this.render(false, true), 140); this.frames++; this.canvas.dataset.frames = String(this.frames);
     if (this.opts.onLabels && this.model) {
       const out: Record<string, { x: number; y: number } | null> = {};
       for (const [k, a] of Object.entries(this.model.anchors)) out[k] = this.project(a);
       this.opts.onLabels(out);
     }
     this.opts.onFrame?.();
+    if (prof) prof.push([Math.round(now), +(p0 - now).toFixed(1), +(p1 - p0).toFixed(1), +(performance.now() - p1).toFixed(1), quick || !this.composer ? 0 : 1, fast ? 1 : 0]);
   }
   /** Spiel-Koordinaten (z oben) → CSS-Pixel im Canvas. */
   private project(a: [number, number, number]): { x: number; y: number } | null {
@@ -539,7 +601,8 @@ export class StadiumViewer {
     const r = this.canvas.getBoundingClientRect();
     this.place(); this.camera.updateMatrixWorld();
     this.ray.setFromCamera(new Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1), this.camera);
-    const hit = this.ray.intersectObject(this.model.group, true)[0];
+    // nur Stadion, Einrichtungen und Ausstattung prüfen: die Nachbarschaft mit Millionen Dreiecken kostete je Mausbewegung 15–35 ms
+    const hit = this.ray.intersectObjects(this.pickables, true)[0];
     const t = hit ? this.targetOf(hit.object) : null;
     if (t || !this.marks.plotsActive || !this.model.plots.length) return t;
     // Grundstück der Nachbarschaft: Treffpunkt im Modell, sonst Schnitt des Strahls mit dem Boden
@@ -554,10 +617,11 @@ export class StadiumViewer {
     this.canvas.style.cursor = t ? 'pointer' : '';
     this.applyMarks();
     this.opts.onHover?.(t);
-    this.render();
+    // nur Farben und Rahmen (ohne Schatten) ändern sich: Schattenkarte bleibt
+    this.render(false, true);
   }
   /** Hervorhebungen setzen (Auswahl, Entwurf, Bau, anklickbare Teile). */
-  setMarks(m: Marks) { this.marks = m; this.canvas.dataset.ghost = String(m.ghost?.length ?? 0); this.applyMarks(); this.render(); }
+  setMarks(m: Marks) { this.marks = m; this.canvas.dataset.ghost = String(m.ghost?.length ?? 0); this.applyMarks(); this.render(false, true); }
   private variant(state: State, key: Mat): MeshStandardMaterial {
     const id = state + ':' + key;
     let v = this.variants.get(id);
@@ -639,14 +703,21 @@ export class StadiumViewer {
     return null;
   }
   /** Neu zeichnen beim nächsten Bild. */
-  render(fast = false) { if (this.raf) return; this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(fast); }); }
+  render(fast = false, cameraOnly = false) {
+    if (!cameraOnly) this.shadowDirty = true;
+    if (this.looping) { this.pendingFast = this.pending ? this.pendingFast && fast : fast; this.pending = true; return; }
+    if (this.raf) { if (!fast) this.rafFast = false; return; }
+    this.rafFast = fast;
+    this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(this.rafFast); });
+  }
+  private rafFast = false;
   /** Standbild der aktuellen Ansicht. */
   /** Standbild als Daten-URL. Nur für Bilder rufen: das Auslesen der Zeichenfläche ist teuer (zum Neuzeichnen `render()`). */
-  still(type = 'image/jpeg', quality = 0.9): string { this.draw(); return this.canvas.toDataURL(type, quality); }
+  still(type = 'image/jpeg', quality = 0.9): string { this.warming = false; this.shadowDirty = true; this.draw(); return this.canvas.toDataURL(type, quality); }
 
   dispose() {
     this.gone = true;
-    cancelAnimationFrame(this.raf); cancelAnimationFrame(this.anim); clearTimeout(this.idle);
+    cancelAnimationFrame(this.raf); cancelAnimationFrame(this.anim); cancelAnimationFrame(this.hoverRaf); clearTimeout(this.idle);
     this.emptyTrash();
     this.actors?.dispose();
     this.ceremony?.dispose();

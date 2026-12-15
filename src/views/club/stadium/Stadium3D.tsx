@@ -58,6 +58,7 @@ export function Stadium3D(p: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const labels = useRef<HTMLDivElement>(null);
   const viewer = useRef<StadiumViewer | null>(null);
+  const shownOnce = useRef(false);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [hover, setHover] = useState<BlockId | null>(null);
   const props = useRef(p);
@@ -73,11 +74,16 @@ export function Stadium3D(p: Props) {
   useEffect(() => {
     let dead = false;
     let ro: ResizeObserver | null = null;
-    import('../../../stadium3d/viewer').then(({ StadiumViewer }) => {
+    // Fertige Modelle (Zuschauer, Requisiten) vor dem ersten Aufbau laden, höchstens 2,5 s: sonst baut der Betrachter das
+    // Stadion zweimal auf, sobald sie da sind (Ruckeln beim Erscheinen, Pascal 15.12.2026)
+    const models = import('../../../stadium3d/props').then(({ loadModels }) => Promise.race([loadModels(), new Promise((r) => setTimeout(r, 2500))])).catch(() => undefined);
+    Promise.all([import('../../../stadium3d/viewer'), models]).then(([{ StadiumViewer }]) => {
       if (dead || !canvas.current) return;
       const cv = canvas.current;
       const v = new StadiumViewer(cv, {
         year: props.current.year,
+        // „bereit“ erst mit dem ersten Bild (bis dahin übersetzt der Betrachter die Shader im Hintergrund, der Ladehinweis bleibt)
+        onFrame: () => { if (!shownOnce.current) { shownOnce.current = true; setState('ready'); } },
         onPick: (t, at) => {
           const c = props.current;
           if (t?.block) c.onSelect?.(t.block, at);
@@ -88,15 +94,18 @@ export function Stadium3D(p: Props) {
         onHover: (t) => { setHover(t?.block ?? null); props.current.onHover?.(t?.block ?? null); },
         // Beschriftungen direkt verschieben (kein Neuzeichnen von React je Bild)
         onLabels: (pos) => {
+          // erst alles schreiben, dann einmal lesen, dann verschieben: ein Layout je Bild statt eines je Beschriftung
           const els = Array.from(labels.current?.children ?? []) as HTMLElement[];
-          const obs = els.length ? obstacles(labels.current!) : [];
-          for (const el of els) {
-            const q = pos[el.dataset.at ?? ''];
-            el.style.display = q ? '' : 'none';
-            if (!q) continue;
-            const at = clearOf(q.x, q.y, el.offsetWidth, el.offsetHeight, obs);
+          if (!els.length) return;
+          const shown = els.filter((el) => { const q = pos[el.dataset.at ?? '']; const d = q ? '' : 'none'; if (el.style.display !== d) el.style.display = d; return !!q; });
+          if (!shown.length) return;
+          const obs = obstacles(labels.current!);
+          const size = shown.map((el) => [el.offsetWidth, el.offsetHeight]);
+          shown.forEach((el, i) => {
+            const q = pos[el.dataset.at ?? '']!;
+            const at = clearOf(q.x, q.y, size[i][0], size[i][1], obs);
             el.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px) translate(-50%, -100%)`;
-          }
+          });
         },
       });
       viewer.current = v;
@@ -108,7 +117,6 @@ export function Stadium3D(p: Props) {
       v.setMarks(marks);
       ro = new ResizeObserver(() => v.resize());
       ro.observe(cv);
-      setState('ready');
     }).catch(() => { if (!dead) setState('error'); });
     return () => { dead = true; ro?.disconnect(); viewer.current?.dispose(); viewer.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
