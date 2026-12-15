@@ -33,7 +33,7 @@ export interface PlotView {
 
 const world = (f: Frame, u: number, v: number): [number, number] => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u];
 /** Rahmen eines Grundstücks: Ursprung vorn in der Mitte, u ∈ [−w, w], v ∈ [0, d]. */
-interface Lot { f: Frame; w: number; d: number; k: number }
+interface Lot { f: Frame; w: number; d: number; k: number; /** Abstand bis zur Fahrbahn der Hauptstraße vorn/hinten */ front?: number; back?: number }
 /** Lage eines Grundstücks im Modell (für Anklicken und Markierung): Rahmen vorn in der Mitte, halbe Breite, Tiefe. */
 export interface PlotRect { id: string; f: Frame; w: number; d: number }
 /** Grundstück unter einem Punkt (Spiel-Koordinaten). */
@@ -124,34 +124,56 @@ function allotments(acc: Acc, l: Lot) {
   }
 }
 
+/** Straße wie die Hauptstraßen: 6 m Fahrbahn mit Mittelstrichen, Gehwege 1,8 m. Läuft entlang u (along=true) oder v. */
+function street(acc: Acc, f: Frame, along: boolean, a0: number, a1: number, c: number, gaps: [number, number][] = []) {
+  const box = (m: Mat, p0: number, p1: number, q0: number, q1: number, z0: number, z1: number) => along ? acc.box(m, f, p0, p1, q0, q1, z0, z1) : acc.box(m, f, q0, q1, p0, p1, z0, z1);
+  box('curb', a0, a1, c - 4.8, c - 3, 0.02, 0.16); box('curb', a0, a1, c + 3, c + 4.8, 0.02, 0.16);
+  box('road', a0, a1, c - 3, c + 3, 0.02, 0.17);
+  for (let p = a0 + 2; p < a1 - 3.2; p += 8) if (gaps.every(([g0, g1]) => p + 3.2 < g0 || p > g1)) box('mark', p, p + 3.2, c - 0.08, c + 0.08, 0.17, 0.19);
+}
+
 function homes(acc: Acc, l: Lot, year?: number) {
   const { f, w, d, k } = l;
   acc.box('lawn', f, -w, w, 0, d, 0, 0.05);
   // Wunsch Pascal 15.12.2026: keine Schlauchgärten. Die Tiefe wird in Blöcke aus zwei Hausreihen (Rücken an
   // Rücken, Gärten je ≈ 25 m) geteilt, dazwischen Wohnstraßen; die äußeren Reihen schauen zur Ringstraße bzw. zur
-  // hinteren Wohnstraße. Parzellen 13–20 m breit, ab und zu eine Lücke mit Bäumen.
-  const ST = 7, n = Math.max(1, Math.floor((d + ST) / (2 * 24 + ST))), G = (d - ST * (n - 1)) / (2 * n);
+  // hinteren Straße. Parzellen 13–20 m breit, ab und zu eine Lücke mit Bäumen.
+  // Wunsch Pascal: die Wohnstraßen sehen aus wie die Hauptstraßen und sind angebunden – eine Querstraße am Rand
+  // (bei breiten Grundstücken auch in der Mitte) läuft von der vorderen bis zur hinteren Hauptstraße.
+  const ST = 9.6, n = Math.max(1, Math.round((d + ST) / (2 * 25 + ST))), G = (d - ST * (n - 1)) / (2 * n);
+  const side = hash(k + 61) < 0.5 ? -1 : 1, cross: number[] = [side * (w - 4.8)];
+  if (w > 75) cross.push(0);
+  const free = cross.map((c): [number, number] => [c - 5.4, c + 5.4]);
+  const rows: [number, number][] = []; // Bauland zwischen den Querstraßen
+  { let u = -w + 1; for (const [g0, g1] of [...free].sort((p, q) => p[0] - q[0])) { if (g0 > u) rows.push([u, g0]); u = Math.max(u, g1); } if (w - 1 > u) rows.push([u, w - 1]); }
   for (let b = 0; b < n; b++) {
     const base = b * (2 * G + ST);
     for (const back of [0, 1]) {
       const v = back ? base + 2 * G : base, dir = back ? -1 : 1, s = k + b * 977 + back * 500;
-      let u = -w + 1, i = 0;
-      while (u < w - 12) {
-        const lw = Math.min(13 + Math.floor(hash(s + i * 7) * 4) * 2.2, w - 1 - u);
-        if (lw < 12) break;
-        if (hash(s + i * 3.7) < 0.07) { // Lücke: Wiese mit zwei Bäumen
-          for (const q of [0.3, 0.7]) { const [x, y] = world(f, u + lw * q, v + dir * G * (0.3 + q * 0.4)); tree(acc, x, y, 0.7 + hash(s + i + q) * 0.3); }
-        } else house(acc, f, u, lw, v, dir, G - 0.6, s + i * 23, year);
-        u += lw; i++;
+      let i = 0;
+      for (const [r0, r1] of rows) {
+        let u = r0;
+        while (u < r1 - 12) {
+          let lw = Math.min(13 + Math.floor(hash(s + i * 7) * 4) * 2.2, r1 - u);
+          if (r1 - u - lw < 12) lw = r1 - u; // Rest dem letzten Haus geben
+          if (lw > 24) lw = Math.min(lw, 20);
+          if (hash(s + i * 3.7) < 0.07) { // Lücke: Wiese mit zwei Bäumen
+            for (const q of [0.3, 0.7]) { const [x, y] = world(f, u + lw * q, v + dir * G * (0.3 + q * 0.4)); tree(acc, x, y, 0.7 + hash(s + i + q) * 0.3); }
+          } else house(acc, f, u, lw, v, dir, G - 0.6, s + i * 23, year);
+          u += lw; i++;
+        }
       }
     }
-    if (b < n - 1) { // Wohnstraße mit Gehwegen und Straßenbäumen
-      const r0 = base + 2 * G;
-      acc.box('curb', f, -w, w, r0, r0 + ST, 0.02, 0.12);
-      acc.box('road', f, -w, w, r0 + 1.6, r0 + ST - 1.6, 0.03, 0.13);
-      for (let u = -w + 6; u < w - 4; u += 16) { const [x, y] = world(f, u + (b % 2) * 8, r0 + 0.8); tree(acc, x, y, 0.55, { place: 'park' }); }
+    if (b < n - 1) { // Wohnstraße mit Gehwegen und Straßenbäumen, endet an den Querstraßen
+      const c = base + 2 * G + ST / 2;
+      street(acc, f, true, -w, w, c, free);
+      for (let u = -w + 6; u < w - 4; u += 16) { const tu = u + (b % 2) * 8; if (free.some(([g0, g1]) => tu > g0 - 2 && tu < g1 + 2)) continue; const [x, y] = world(f, tu, c - 4.2); tree(acc, x, y, 0.55, { place: 'park' }); }
     }
   }
+  // Querstraßen bis an die Hauptstraßen vorn und hinten
+  const inner: [number, number][] = [];
+  for (let b = 0; b < n - 1; b++) { const c = b * (2 * G + ST) + 2 * G + ST / 2; inner.push([c - 3.5, c + 3.5]); }
+  for (const c of cross) street(acc, f, false, -(l.front ?? 0), d + (l.back ?? 0), c, inner);
 }
 
 function trade(acc: Acc, l: Lot) {
@@ -236,8 +258,8 @@ function ready(acc: Acc, l: Lot, built: boolean) {
 }
 
 /** Ein Stück Stadt oder Landschaft, das nicht zu kaufen ist (surroundings.ts): gezeichnet wie ein fremdes Grundstück seiner Art. */
-export function quarter(acc: Acc, f: Frame, w: number, d: number, k: number, kind: PlotKind, year?: number) {
-  ({ wald: wood, brache: waste, garten: allotments, haeuser: homes, gewerbe: trade, wohnblock: blocks })[kind](acc, { f, w, d, k }, year);
+export function quarter(acc: Acc, f: Frame, w: number, d: number, k: number, kind: PlotKind, year?: number, front = 2, back = 0) {
+  ({ wald: wood, brache: waste, garten: allotments, haeuser: homes, gewerbe: trade, wohnblock: blocks })[kind](acc, { f, w, d, k, front, back }, year);
 }
 
 /** Alle Grundstücke zeichnen. `sides` = Rahmen der vier Seiten (Ursprung Seitenmitte auf der Grundstücksgrenze) mit halber Länge, `ring` = Abstand der Außenkante der Ringstraße. */
@@ -253,7 +275,9 @@ export function buildNeighbourhood(acc: Acc, sides: [Frame, number][], ring: num
     else if (p.state === 'built' && p.sites?.length) { buildCampus(acc, l.f, l.w, l.d, p.size ?? 4, p.sites, year); fenceRing(acc, l, 'steel', 1.6); }
     else if (p.state === 'ready' || p.state === 'built') ready(acc, l, p.state === 'built');
     else {
-      quarter(acc, l.f, l.w, l.d, l.k, p.kind, year);
+      // Abstand zu den Fahrbahnen (surroundings.ts): vorn Ringstraße bzw. Straße zwischen den Reihen, hinten
+      // diese Straße, die Außenstraße oder im Süden die Hauptstraße am Bahndamm
+      quarter(acc, l.f, l.w, l.d, l.k, p.kind, year, p.v0 > 50 ? 1 : 5.8, p.v0 > 50 ? (p.side === 0 ? 8 : 4) : 1);
       if (p.state === 'wood') { // eigener Wald: Grenzpfähle in Vereinsfarbe
         for (let u = -l.w; u <= l.w + 0.01; u += l.w / 2) for (const v of [0, l.d]) { acc.box('trunk', l.f, u - 0.1, u + 0.1, v - 0.1, v + 0.1, 0, 1.6); acc.box('awning', l.f, u - 0.14, u + 0.14, v - 0.14, v + 0.14, 1.3, 1.6); }
       }
