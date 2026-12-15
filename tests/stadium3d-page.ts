@@ -551,14 +551,22 @@ w.pickCost = () => {
 // Ablauf beim Öffnen wie im Spiel: frischer Betrachter, ein Aufruf von set(); danach zählt `openStats` Aufbauten, Bilder, Shader
 w.openLike = (year = 2025) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
-  const v = new StadiumViewer(cv, { year, quality: 'high' });
+  const T0 = performance.now(), marks: Record<string, number> = {};
+  const mark = (k: string) => { marks[k] ??= Math.round(performance.now() - T0); };
+  // Bildabstände der ersten Sekunden: alles über 50 ms ist ein sichtbares Hängen
+  const gaps: [number, number][] = []; let prev = performance.now();
+  const tick = () => { const n = performance.now(); if (n - prev > 50) gaps.push([Math.round(prev - T0), Math.round(n - prev)]); prev = n; if (n - T0 < 8000) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+  const v = new StadiumViewer(cv, { year, quality: 'high', onFrame: () => mark('firstFrame') });
+  mark('ctor');
   const raw = v as unknown as { set(i: unknown): void; renderer: { info: { programs: unknown[] | null } } };
   const sets: number[] = [], t0 = performance.now(), orig = raw.set.bind(v);
   raw.set = (i: unknown) => { sets.push(Math.round(performance.now() - t0)); const a = performance.now(); orig(i); sets.push(Math.round(performance.now() - a)); };
   v.resize();
   const base = SAMPLES.arena;
   v.set({ blocks: base.blocks, primary: base.primary, land: 0, year, geo: [50.1, 8.7], date: '2026-06-01', venues: venuesOf(3), plots: plotViews(landMapOf('probe', 'stadtteil'), emptyLand(), '1990-07-01') } as never);
-  w.openStats = () => ({ sets, frames: Number(cv.dataset.frames), programs: raw.renderer.info.programs?.length ?? 0 });
+  mark('set');
+  w.openStats = () => ({ sets, marks, gaps, frames: Number(cv.dataset.frames), programs: raw.renderer.info.programs?.length ?? 0 });
   return 1;
 };
 // Bildrate beim Drehen (echte Grafikkarte nötig): `mode` schaltet einzelne Kosten ab – base | noshadow (Schatten nur einmal) | noao (ohne Nachbearbeitung) | dpr1

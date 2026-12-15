@@ -13,7 +13,8 @@ const types = { js: 'text/javascript', html: 'text/html', jpg: 'image/jpeg', glb
 const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://x').pathname;
   const file = path.startsWith('/assets/trophies3d/') ? `images/trophies3d/${path.slice(19)}` : /^\/(surfaces|facades|models)\//.test(path) ? `images/stadium3d${path}` : `${outDir}${path === '/' ? '/index.html' : path}`;
-  try { res.writeHead(200, { 'Content-Type': types[file.split('.').pop()] ?? 'application/octet-stream' }).end(await readFile(file)); } catch { res.writeHead(404).end(); }
+  let body; try { body = await readFile(file); } catch { res.writeHead(404).end(); return; }
+  res.writeHead(200, { 'Content-Type': types[file.split('.').pop()] ?? 'application/octet-stream' }).end(body);
 }).listen(0);
 const gpu = process.env.GPU === '1';
 const browser = await chromium.launch(gpu ? { channel: process.env.CHANNEL || undefined, args: ['--ignore-gpu-blocklist', '--enable-gpu'] } : { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -48,7 +49,7 @@ if (process.env.OPEN) {
   await page.evaluate(() => { window.longs = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.longs.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: 'longtask', buffered: true }); });
   const t0 = await page.evaluate(() => performance.now());
   await page.evaluate((y) => window.openLike(y), Number(process.env.OPEN));
-  for (let i = 0; i < 12; i++) { await page.waitForTimeout(5000); console.log(i, JSON.stringify(await page.evaluate(() => window.openStats()))); }
+  for (let i = 0; i < Number(process.env.ROUNDS || 12); i++) { await page.waitForTimeout(5000); console.log(i, JSON.stringify(await page.evaluate(() => window.openStats()))); }
   console.log(JSON.stringify(await page.evaluate((t) => window.longs.filter((l) => l[0] > t).map((l) => [l[0] - Math.round(t), l[1]]), t0)));
   await browser.close(); server.close(); process.exit(0);
 }
