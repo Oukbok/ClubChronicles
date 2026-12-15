@@ -40,7 +40,7 @@ export function paletteOf(primary?: string): Palette {
       adWhite: '#f2f1ec', adClub: seat, adYellow: '#e8cf6a', adBlue: '#3f6fa8', adRed: '#c2473d', adLed: seat, adLedB: '#e9eef5', adLedC: '#3f8fd0',
       boardCase: '#23272c', boardLit: '#f0a63a', screen: '#4f86b8', screenLed: '#6fb2e8', lamp: '#fff4d6', glassClear: '#9fc4d6',
       brick: '#8d4f3d', dark: '#2d3136', clad: '#b4bac0', cladClub: seat, bank: '#739b5c', shell: '#f1f0eb', roofDark: '#454a50', roofGreen: '#78a062', solar: '#2a3a52', membrane: '#f6f5f0',
-      deck: '#84827c', treeDark: '#3b6b43', treeLight: '#6c9c52', hedge: '#4a7847', road: '#63676b', curb: '#cfccc3', lawn: '#86a96d', house: '#d9cdb6', slate: '#565b63',
+      deck: '#84827c', treeDark: '#3b6b43', treeLight: '#6c9c52', hedge: '#4a7847', road: '#63676b', curb: '#cfccc3', lawn: '#68905a', house: '#d9cdb6', slate: '#565b63',
       hullGlass: '#a9c8da', hullGreen: '#5c8c47', hullLedA: seat, hullLedB: '#f3f2ee', hullLedC: dark(seat, 0.55),
       ...(Object.fromEntries(FX.map((n) => [`fx_${n}`, '#ffffff'])) as Record<FxMat, string>),
       flowerRed: '#c8473f', flowerYellow: '#e6c84a', flowerWhite: '#f2f0e8', flowerPink: '#dc8fae', flowerViolet: '#8a6cb8', paved: '#c6c1b6', sand: '#dccb9a',

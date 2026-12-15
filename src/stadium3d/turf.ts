@@ -89,7 +89,7 @@ export function grassDetail(mat: MeshStandardMaterial, aniso: number, onLoad: ()
   float lm = dot(mid, vec3(0.2126, 0.7152, 0.0722)) * L;
   float lb = dot(big, vec3(0.2126, 0.7152, 0.0722)) * L;
   vec3 tint = fine / max(dot(fine, vec3(0.2126, 0.7152, 0.0722)), 0.02) * 0.12 + 0.88;
-  vec3 det = tint * pow(clamp(lf, 0.3, 2.0), 1.15) * mix(1.0, clamp(lm, 0.6, 1.45), ${rough ? '0.55' : '0.3'}) * mix(1.0, clamp(lb, 0.7, 1.3), ${rough ? '0.6' : '0.25'});
+  vec3 det = tint * pow(clamp(lf, 0.3, 2.0), 1.15) * mix(1.0, clamp(lm, 0.6, 1.45), ${rough ? '0.55' : '0.45'}) * mix(1.0, clamp(lb, 0.7, 1.3), ${rough ? '0.6' : '0.35'});
   // nur Flächen, die nach oben zeigen (Böschungen ja, Kanten von Kästen kaum)
   float up = smoothstep(0.35, 0.8, abs(normalize(cross(dFdx(vGW), dFdy(vGW))).y));
   diffuseColor.rgb *= mix(vec3(1.0), det, up);
