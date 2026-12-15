@@ -76,6 +76,14 @@ async function phase(name, fn) {
   await frames(name);
   const sets = await page.evaluate(() => { const a = window.__s3dSet ?? []; window.__s3dSet = []; return a; });
   if (sets.length) console.log('  Aufbauten:', JSON.stringify(sets));
+  // Programme, die erst beim ersten Bild entstanden: je Programm der nächste vorab übersetzte Schlüssel und die Unterschiede
+  const nk = await page.evaluate(() => { const a = window.__s3dNewKeys ?? []; window.__s3dNewKeys = []; return { a, w: window.__warmKeys ?? [] }; });
+  for (const k of nk.a) {
+    const [nm, key] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)]; const a2 = key.split(',');
+    let best = '', bd = 1e9;
+    for (const w of nk.w) { const b2 = w.split(','); let d = 0; for (let i = 0; i < Math.max(a2.length, b2.length); i++) if (a2[i] !== b2[i]) d++; if (d < bd) { bd = d; best = a2.map((x, i) => x !== b2[i] ? `#${i}:${b2[i]}->${x}` : '').filter(Boolean).join(' '); } }
+    console.log('  NEU', nm, key.slice(0, 40), '||', best.slice(0, 220));
+  }
 }
 await page.waitForTimeout(1500); await closeAll(page); // „Nächstes Spiel“ geht erst nach dem Laden auf
 await phase('Öffnen', async () => {

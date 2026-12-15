@@ -653,7 +653,7 @@ export class StadiumViewer {
     else if (quick && this.ao) { this.ao.enabled = false; this.composer.render(); this.ao.enabled = true; }
     else this.composer.render();
     const p1 = prof ? (this.renderer.getContext().finish(), performance.now()) : 0;
-    if (first && c0) { this.renderer.getContext().finish(); Object.assign(first, { first: Math.round(performance.now() - c0[3]), newProgs: (inf.programs?.length ?? 0) - c0[0], newGeo: inf.memory.geometries - c0[1], newTex: inf.memory.textures - c0[2], geo: inf.memory.geometries, shadow: sh }); }
+    if (first && c0) { this.renderer.getContext().finish(); (window as unknown as { __s3dNewKeys?: string[] }).__s3dNewKeys = (inf.programs ?? []).slice(c0[0]).map((p) => `${p.name}|${(p as unknown as { cacheKey: string }).cacheKey}`); Object.assign(first, { first: Math.round(performance.now() - c0[3]), newProgs: (inf.programs?.length ?? 0) - c0[0], newGeo: inf.memory.geometries - c0[1], newTex: inf.memory.textures - c0[2], geo: inf.memory.geometries, shadow: sh }); }
     if (this.trash.length) this.emptyTrash();
     // nach dem Drehen oder Zoomen einmal in voller Güte nachzeichnen
     if (quick && this.composer) this.idle = window.setTimeout(() => this.render(false, true), 140); this.frames++; this.canvas.dataset.frames = String(this.frames);
