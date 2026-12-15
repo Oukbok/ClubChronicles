@@ -500,3 +500,84 @@ w.showWinter = (az = 0.9, el = 0.35, zoom = 1.4, px = 120, pz = 140) => {
   viewer.still();
   return Number(cv.dataset.frames);
 };
+// Messung Trägheit (15.12.2026, tests/stadium3d-perf.mjs): Aufbau, Treffertest (Hover/Klick), Hervorheben, Bild – je in ms (Hauptthread)
+w.bench = (year = 2025, location: 'innenstadt' | 'stadtteil' | 'stadtrand' = 'stadtteil', zoom = 3.3) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
+  viewer.az = 0.5; viewer.el = 0.7; viewer.zoom = zoom; viewer.px = 0; viewer.pz = 0;
+  viewer.resize();
+  const base = SAMPLES.arena;
+  const input = { blocks: base.blocks, primary: base.primary, land: 0, year, geo: [50.1, 8.7] as [number, number], date: '2026-06-01', venues: venuesOf(3), plots: plotViews(landMapOf('probe', location), emptyLand(), '1990-07-01') };
+  let t = performance.now();
+  viewer.set(input);
+  const build = performance.now() - t;
+  t = performance.now(); viewer.still(); const first = performance.now() - t;
+  const r = cv.getBoundingClientRect(), picks: number[] = [];
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 5; j++) {
+    const t0 = performance.now(); viewer.pick(r.left + (r.width * (i + 0.5)) / 6, r.top + (r.height * (j + 0.5)) / 5); picks.push(performance.now() - t0);
+  }
+  picks.sort((a, b) => a - b);
+  t = performance.now(); for (let i = 0; i < 10; i++) viewer.setMarks({ selected: i % 2 ? 'main_m' : 'opp_m', blocksActive: true }); const marks = (performance.now() - t) / 10;
+  const v = viewer as unknown as { draw(fast?: boolean): void; renderer: { getContext(): WebGLRenderingContext } };
+  const gl = v.renderer.getContext();
+  t = performance.now(); for (let i = 0; i < 3; i++) { v.draw(); gl.finish(); } const frame = (performance.now() - t) / 3;
+  let meshes = 0, tris = 0;
+  (viewer as unknown as { scene: import('three').Scene }).scene.traverse((o) => { const m = o as import('three').Mesh & { count?: number }; if (!m.isMesh) return; meshes++; const g = m.geometry; tris += ((g.index ? g.index.count : g.getAttribute('position').count) / 3) * (m.count ?? 1); });
+  return { build: Math.round(build), firstFrame: Math.round(first), pickMedian: +picks[15].toFixed(1), pickMax: +picks[29].toFixed(1), setMarks: +marks.toFixed(1), frame: Math.round(frame), meshes, mtris: +(tris / 1e6).toFixed(2) };
+};
+// Treffertest je Teil des Modells: welche Gruppen kosten beim Überfahren Zeit
+w.pickCost = () => {
+  const v = viewer as unknown as { model: { group: import('three').Group }; ray: import('three').Raycaster; camera: import('three').Camera; place(): void };
+  v.place();
+  const out: Record<string, number> = {};
+  const pts: [number, number][] = []; for (let i = 0; i < 6; i++) for (let j = 0; j < 5; j++) pts.push([((i + 0.5) / 6) * 2 - 1, ((j + 0.5) / 5) * 2 - 1]);
+  const { Vector2 } = { Vector2: (v.ray.ray.origin.constructor as unknown as { prototype: unknown }) && (null as unknown) } as never; void Vector2;
+  let list = v.model.group.children;
+  for (let d = 0; d < 3; d++) {
+    let worst = list[0], wt = -1;
+    for (const c of list) { const t0 = performance.now(); for (const [x, y] of pts) { v.ray.setFromCamera({ x, y } as never, v.camera); v.ray.intersectObject(c, true); } const t = performance.now() - t0; if (t > wt) { wt = t; worst = c; } }
+    if (!worst.children.length) break;
+    list = worst.children;
+  }
+  for (const c of list) {
+    const t0 = performance.now();
+    for (const [x, y] of pts) { v.ray.setFromCamera({ x, y } as never, v.camera); v.ray.intersectObject(c, true); }
+    const m = c as import('three').Mesh & { count?: number }; let tri = 0; c.traverse((o) => { const q = o as typeof m; if (q.isMesh) { const g = q.geometry; tri += ((g.index ? g.index.count : g.getAttribute('position').count) / 3) * (q.count ?? 1); } });
+    const k = (c.name || c.userData.blockId || c.userData.venueKey || c.type) + (c.userData.flora ? ':flora' : '') + ` n=${c.children.length} tri=${Math.round(tri / 1000)}k ${(m as { isInstancedMesh?: boolean }).isInstancedMesh ? 'inst' + m.count : ''}`;
+    out[k] = (out[k] ?? 0) + (performance.now() - t0) / pts.length;
+  }
+  return Object.entries(out).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k, ms]) => `${k} ${ms.toFixed(2)}`);
+};
+// Ablauf beim Öffnen wie im Spiel: frischer Betrachter, ein Aufruf von set(); danach zählt `openStats` Aufbauten, Bilder, Shader
+w.openLike = (year = 2025) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  const v = new StadiumViewer(cv, { year, quality: 'high' });
+  const raw = v as unknown as { set(i: unknown): void; renderer: { info: { programs: unknown[] | null } } };
+  const sets: number[] = [], t0 = performance.now(), orig = raw.set.bind(v);
+  raw.set = (i: unknown) => { sets.push(Math.round(performance.now() - t0)); const a = performance.now(); orig(i); sets.push(Math.round(performance.now() - a)); };
+  v.resize();
+  const base = SAMPLES.arena;
+  v.set({ blocks: base.blocks, primary: base.primary, land: 0, year, geo: [50.1, 8.7], date: '2026-06-01', venues: venuesOf(3), plots: plotViews(landMapOf('probe', 'stadtteil'), emptyLand(), '1990-07-01') } as never);
+  w.openStats = () => ({ sets, frames: Number(cv.dataset.frames), programs: raw.renderer.info.programs?.length ?? 0 });
+  return 1;
+};
+// Bildrate beim Drehen (echte Grafikkarte nötig): `mode` schaltet einzelne Kosten ab – base | noshadow (Schatten nur einmal) | noao (ohne Nachbearbeitung) | dpr1
+w.fps = (mode = 'base', frames = 90) => new Promise((done) => {
+  const v = viewer as unknown as { draw(fast?: boolean): void; renderer: import('three').WebGLRenderer; composer: unknown; az: number };
+  const r = v.renderer, comp = v.composer, dpr = r.getPixelRatio();
+  if (mode === 'noshadow') { r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true; }
+  if (mode === 'noao') v.composer = null;
+  if (mode === 'dpr1') { viewer!.setSize((r.domElement as HTMLCanvasElement).clientWidth, (r.domElement as HTMLCanvasElement).clientHeight, 1); }
+  const gl = r.getContext(); const times: number[] = []; let n = 0, last = performance.now();
+  const step = () => {
+    v.az += 0.01; v.draw(false); gl.finish();
+    const now = performance.now(); if (n++ > 3) times.push(now - last); last = now;
+    if (n < frames) requestAnimationFrame(step);
+    else {
+      r.shadowMap.autoUpdate = true; v.composer = comp; if (mode === 'dpr1') viewer!.setSize((r.domElement as HTMLCanvasElement).clientWidth, (r.domElement as HTMLCanvasElement).clientHeight, dpr);
+      times.sort((a, b) => a - b);
+      done({ mode, dpr, size: [r.domElement.width, r.domElement.height], median: +times[times.length >> 1].toFixed(1), p90: +times[Math.floor(times.length * 0.9)].toFixed(1), gpu: (() => { const e = gl.getExtension('WEBGL_debug_renderer_info'); return e ? String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) : '?'; })() });
+    }
+  };
+  requestAnimationFrame(step);
+});

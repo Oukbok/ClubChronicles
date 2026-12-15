@@ -35,8 +35,15 @@ export function weatherSurfaces(list: [MeshStandardMaterial, SurfaceKind][], c: 
 /** Schneedecke auf dem Spielfeld (Länge × Breite in Metern, Feld liegt in der x-z-Ebene, Länge entlang x). Linien freigeräumt. */
 export class PitchSnow {
   readonly mesh: Mesh<PlaneGeometry, MeshStandardMaterial>;
-  private tex: CanvasTexture;
-  constructor(private len = 105, private wid = 68, margin = 4) {
+  private tex: CanvasTexture | null = null;
+  constructor(private len = 105, private wid = 68, private margin = 4) {
+    this.mesh = new Mesh(new PlaneGeometry(len + margin * 2, wid + margin * 2), new MeshStandardMaterial({ transparent: true, roughness: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+    this.mesh.rotation.x = -Math.PI / 2; this.mesh.position.y = 0.03; this.mesh.receiveShadow = true;
+    this.mesh.renderOrder = 1; this.mesh.visible = false;
+  }
+  /** Schneebild erst beim ersten Schnee zeichnen (kostet rund 0,2 s – vorher bei jedem Öffnen der Stadionseite). */
+  private paint() {
+    const len = this.len, wid = this.wid, margin = this.margin;
     const S = 8, cv = document.createElement('canvas');
     cv.width = Math.round((len + margin * 2) * S); cv.height = Math.round((wid + margin * 2) * S);
     const g = cv.getContext('2d')!;
@@ -65,12 +72,10 @@ export class PitchSnow {
       g.globalAlpha = 0.7; g.fillRect(X(Math.min(gx, gx - s * 6)), Y(-5), 6 * S, 10 * S); g.globalAlpha = 1;
     }
     this.tex = new CanvasTexture(cv); this.tex.colorSpace = SRGBColorSpace;
-    this.mesh = new Mesh(new PlaneGeometry(len + margin * 2, wid + margin * 2), new MeshStandardMaterial({ map: this.tex, transparent: true, roughness: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-    this.mesh.rotation.x = -Math.PI / 2; this.mesh.position.y = 0.03; this.mesh.receiveShadow = true;
-    this.mesh.renderOrder = 1;
+    this.mesh.material.map = this.tex; this.mesh.material.needsUpdate = true;
   }
-  set(c: SceneConditions) { this.mesh.visible = c.snowPitch > 0.01; this.mesh.material.opacity = Math.min(1, c.snowPitch * 1.25); }
-  dispose() { this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.tex.dispose(); }
+  set(c: SceneConditions) { this.mesh.visible = c.snowPitch > 0.01; if (this.mesh.visible && !this.tex) this.paint(); this.mesh.material.opacity = Math.min(1, c.snowPitch * 1.25); }
+  dispose() { this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.tex?.dispose(); }
   get size() { return [this.len, this.wid]; }
 }
 

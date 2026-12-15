@@ -23,6 +23,9 @@ export const available = new Set<string>();
 const TINT: Partial<Record<ModelName, string>> = { fanPodium: '#8d959c', fanDrum: '#e6e2d8', fanCapo: '#2c3542' };
 const templates = new Map<string, Object3D>();
 let loading: Promise<boolean> | null = null;
+let settled = false;
+/** Modelle schon geladen (oder endgültig fehlgeschlagen): dann braucht das Stadion keinen zweiten Aufbau. */
+export const modelsSettled = () => settled;
 
 /** Alle Modelle einmal laden. Ergebnis: true, wenn mindestens eines neu dazukam (dann lohnt ein Neuaufbau). */
 export function loadModels(base = 'assets/stadium3d/models/'): Promise<boolean> {
@@ -48,6 +51,7 @@ export function loadModels(base = 'assets/stadium3d/models/'): Promise<boolean> 
     const crowd = await Promise.all(CROWD_MODELS.map(async ({ name }) => {
       try { const g = await loader.loadAsync(`${base}${name}.glb`); registerCrowdModel(name, g.scene); return true; } catch { return false; }
     }));
+    settled = true;
     return got.some(Boolean) || crowd.some(Boolean);
   })();
   return loading;
