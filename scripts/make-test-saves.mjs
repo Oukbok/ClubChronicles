@@ -15,6 +15,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import lz from 'lz-string';
+import { addTestPoints } from './test-saves-points.mjs';
 
 const YEARS = [1980, 1990, 2000, 2010, 2020, 2030];
 const START = 1975;
@@ -29,6 +30,9 @@ execFileSync('node', ['scripts/sim.mjs', String(Math.max(...YEARS) - START)], {
     DUMPS: YEARS.map((y) => `${y - START}:public/saves/${file(y)}`).join(','), SEED: process.env.SEED ?? '1975',
   },
 });
+
+// Ungenutzte Fähigkeitspunkte aller Stufen zum Ausprobieren (Wunsch Pascal 15.12.2026).
+for (const r of addTestPoints(YEARS)) console.log(`test-${r.year}: Fähigkeitspunkte Bronze ${r.bronze}, Silber ${r.silver}, Gold ${r.gold}`);
 
 const today = new Date().toISOString().slice(0, 10);
 const report = [`# Karriere Pascal Franke in den Test-Vorlagen (erzeugt ${today})`, ''];
