@@ -567,7 +567,7 @@ export class StadiumViewer {
     const p1 = prof ? (this.renderer.getContext().finish(), performance.now()) : 0;
     if (this.trash.length) this.emptyTrash();
     // nach dem Drehen oder Zoomen einmal in voller Güte nachzeichnen
-    if (quick && this.composer) this.idle = window.setTimeout(() => this.render(), 140); this.frames++; this.canvas.dataset.frames = String(this.frames);
+    if (quick && this.composer) this.idle = window.setTimeout(() => this.render(false, true), 140); this.frames++; this.canvas.dataset.frames = String(this.frames);
     if (this.opts.onLabels && this.model) {
       const out: Record<string, { x: number; y: number } | null> = {};
       for (const [k, a] of Object.entries(this.model.anchors)) out[k] = this.project(a);
@@ -612,10 +612,11 @@ export class StadiumViewer {
     this.canvas.style.cursor = t ? 'pointer' : '';
     this.applyMarks();
     this.opts.onHover?.(t);
-    this.render();
+    // nur Farben und Rahmen (ohne Schatten) ändern sich: Schattenkarte bleibt
+    this.render(false, true);
   }
   /** Hervorhebungen setzen (Auswahl, Entwurf, Bau, anklickbare Teile). */
-  setMarks(m: Marks) { this.marks = m; this.canvas.dataset.ghost = String(m.ghost?.length ?? 0); this.applyMarks(); this.render(); }
+  setMarks(m: Marks) { this.marks = m; this.canvas.dataset.ghost = String(m.ghost?.length ?? 0); this.applyMarks(); this.render(false, true); }
   private variant(state: State, key: Mat): MeshStandardMaterial {
     const id = state + ':' + key;
     let v = this.variants.get(id);
