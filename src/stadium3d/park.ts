@@ -304,3 +304,52 @@ function meadowTree(acc: Acc, c: P, k: number, year: number, use: ParkUse, bloom
     use.circles.push([c[0], c[1], 13]);
   }
 }
+
+/**
+ * Grün zwischen Grundstücksgrenze und Ringstraße (Wunsch Pascal 16.12.2026: „den restlichen Bereich bis zur Straße
+ * auch auffüllen“): Parkrasen, ein Spazierweg mit Bänken und Laternen parallel zum Zaun, Baumgruppen mit Lichtungen.
+ * Zugekaufte Grundstücke (`taken`: Seite, Mitte u, halbe Breite, v0, v1) und die Torzufahrt bleiben frei.
+ * `o` = Abstand der Grenze vom Spielfeldrand, `ring` = Abstand der Ringstraße von der Grenze.
+ */
+export function outerPark(acc: Acc, dim: Dim, o: number, ring: number, taken: [number, number, number, number, number][], year = 2000) {
+  const { climate, seed } = floraContext(), old = year < 1990, walk: Mat = old ? 'gravel' : 'pad';
+  const hx = dim.fx + o, hy = dim.fy + o, edge = ring - 1.8;
+  const sides: [Frame, number][] = [
+    [{ x: 0, y: hy, nx: 0, ny: 1 }, hx], [{ x: 0, y: -hy, nx: 0, ny: -1 }, hx],
+    [{ x: -hx, y: 0, nx: -1, ny: 0 }, hy], [{ x: hx, y: 0, nx: 1, ny: 0 }, hy],
+  ];
+  sides.forEach(([f, half], s) => {
+    const w = (u: number, v: number): P => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u];
+    // die beiden Längsseiten reichen bis in die Ecken des Straßenrings
+    const ext = s < 2 ? half + edge : half;
+    const q = (u: number, v: number): V => [...w(u, v), -0.02] as V;
+    acc.quad('parkLawn', q(-ext, 0), q(ext, 0), q(ext, edge), q(-ext, edge));
+    const mine = taken.filter((t) => t[0] === s);
+    const inPlot = (u: number, v: number, m: number) => mine.some(([, c, hw, v0, v1]) => Math.abs(u - c) < hw + m && v > v0 - m && v < v1 + m);
+    // Spazierweg in leichten Wellen, unterbrochen an zugekauften Grundstücken
+    const vAt = (u: number) => edge * 0.5 + 4 * Math.sin(u / 23 + s * 1.7);
+    let run: P[] = [];
+    const flush = () => { if (run.length > 1) strip(acc, walk, run, 1.3, 0.03); run = []; };
+    for (let u = -ext + 6; u <= ext - 6; u += 3) {
+      if (inPlot(u, vAt(u), 3)) { flush(); continue; }
+      run.push(w(u, vAt(u)));
+    }
+    flush();
+    for (let u = -ext + 20, i = 0; u < ext - 20; u += 19, i++) {
+      if (Math.abs(u) < 8 || inPlot(u, vAt(u), 4)) continue;
+      const side = i % 2 ? 2.6 : -2.6, [x, y] = w(u, vAt(u) + side);
+      if (i % 3 === 0) lamp(acc, x, y, year);
+      else { const d = Math.sign(side); bench(acc, x, y, -f.nx * d, -f.ny * d); }
+    }
+    // Baumgruppen mit Lichtungen, Abstand zu Zaun, Straße, Weg und Torzufahrt
+    for (let u = -ext + 5; u < ext - 5; u += 9.5) for (let v = 5; v < edge - 4; v += 8.5) {
+      const k = s * 1000 + u * 0.37 + v * 1.71;
+      if (hash(Math.floor(u / 28) * 31.7 + Math.floor(v / 20) * 7.3 + s * 13 + seed) > (old ? 0.6 : 0.5)) continue;
+      const uu = u + (hash(k) - 0.5) * 5, vv = v + (hash(k + 1) - 0.5) * 4;
+      if (Math.abs(uu) < 9 || Math.abs(vv - vAt(uu)) < 4.5 || inPlot(uu, vv, 4)) continue;
+      const [x, y] = w(uu, vv);
+      tree(acc, x, y, 0.85 + hash(k + 2) * 0.55, { id: pickTree(climate, 'park', hash(k + 3)) });
+      if (year >= 1978 && hash(k + 4) < 0.15) blob(acc, 'hedge', [x + 2.5, y + 1.5, 0.7], 1.2, 0.85, k + 5);
+    }
+  });
+}
