@@ -23,8 +23,9 @@ import {
 } from './skills';
 import { ROUTES, type Route } from './tacticPlan';
 import { chooseRoute, holdP, pressDuelF, pressResSkill, routeFit } from './decide';
+import { chooseStance, defAction } from './defend';
 import { laneAdv, pressResist, type Lane } from '../defCover';
-import type { MPlayer, Side } from './types';
+import type { DefAction, MPlayer, Side } from './types';
 import { bigI, dBias, dribF, forcesShot, foulF, gkKickF, layF, laysOff, longF, markerOf, offF, passBiasI, runF, shotQ, steilPassF, steilQ } from './instr';
 import { isCentreForward, isWidePosition, sideOf } from '../positions';
 import {
@@ -162,8 +163,8 @@ export function pickMust(sim: MatchSim, T: TeamState, slot: number, w: (m: MPlay
 
 type FailKind = 'intercept' | 'tackle' | 'aerial' | 'claim' | 'cross_blocked' | 'race' | 'recycle' | 'longball';
 
-function fail(sim: MatchSim, T: TeamState, O: TeamState, kind: FailKind, loser?: MPlayer, winner?: MPlayer, why?: Why): void {
-  sim.note('attack_fail', { side: T.side, player: loser?.id, other: winner?.id, fail: kind, why });
+function fail(sim: MatchSim, T: TeamState, O: TeamState, kind: FailKind, loser?: MPlayer, winner?: MPlayer, why?: Why, defAct?: DefAction): void {
+  sim.note('attack_fail', { side: T.side, player: loser?.id, other: winner?.id, fail: kind, why, defAct });
   // Gegenpressing: Ball nach dem Verlust sofort zurück – kein Konter des Gegners, oft eine Chance gegen die ungeordnete Abwehr
   if (T.plan.regain && (kind === 'intercept' || kind === 'tackle' || kind === 'race') && sim.rng() < T.plan.regain) return regain(sim, T, O, winner);
   if (loser?.mkBy && loser.mkBy === winner) { loser.impact -= 0.08; winner.impact += 0.04; } // vom Bewacher abgemeldet (instr.ts)
@@ -180,6 +181,8 @@ const FLANK_LANES: readonly Lane[] = [0, 2], ALL_LANES: readonly Lane[] = [0, 1,
 
 /** Anteil des Pressingrisikos beim Umlaufenlassen (Geduld, P3). */
 const HOLD_PRESS = 0.5;
+/** Gestellter Dribbler dreht öfter ab (P4, Anteil zusätzlich). */
+const JOCK_RECYCLE = 0.08;
 /** Grundwert fürs sichere Umlaufen (Logit; ≈ 88 % bei gleich starken Spielern). */
 const HOLD_B = 2;
 /**
@@ -345,24 +348,28 @@ function kurz(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO: MPla
   }
   const def = (recv.mkBy ? markerOf(sim, recv) : undefined) ?? pickC(sim, O, 5, (m) => defRole(m) * facingF(recv, m) * (tackleSkill(m) / 60), icp) ?? icp;
   const att = (dribbleSkill(recv) + boxSkill(recv)) / 2;
-  const dv = tackleSkill(def) * O.mods.duel;
+  // Abwehrhaltung (P4, defend.ts): am Strafraum draufgehen oder stellen
+  const st = chooseStance(sim, def, recv, true);
+  const eng = st.engage, stQ = st.q, stFoul = st.foul;
+  const dv = st.dv * O.mods.duel;
   // Spät lässt die Konzentration einer unkonzentrierten Abwehr nach (traits.ts)
-  const p = duelP(att, dv, B.box + adv + T.plan.workBias + T.plan.threat - O.plan.tackleBias + lapseBias(O.tr, sim.minute) - dBias(def, recv));
+  const p = duelP(att, dv, B.box + st.bias + adv + T.plan.workBias + T.plan.threat - O.plan.tackleBias + lapseBias(O.tr, sim.minute) - dBias(def, recv));
   const won = rng() < p;
+  const da = defAction(sim, def, recv, eng, !won);
   countDuel(won ? recv : def, won ? def : recv, won ? T.stats : O.stats, won ? O.stats : T.stats);
   if (won) {
-    if (rng() < foulP(def, O, 0.14, recv)) return attackFoul(sim, T, O, def, recv, 1.3, 0.16);
+    if (rng() < foulP(def, O, 0.14, recv) * stFoul) return attackFoul(sim, T, O, def, recv, 1.3, 0.16);
     const margin = clamp(1 - p, 0.1, 0.9); // knapp gewonnen = enge Lage, klar gewonnen = frei
     // Übersicht des Passgebers: der eine Pass, der die Abwehr aushebelt
     const big = rng() < 0.05 + 0.25 * (1 - margin) * (1 - margin) + (passer.p.attributes.vision - REF.vision) / 400 + bigI(passer);
     const why = told(sim) ? (big ? whyPass(passer, recv, icp) : undefined) ?? whyDribble(recv, def, true) : undefined;
     // „Schüsse: selten“ – er legt aus guter Lage öfter auf den besser postierten Mitspieler ab (kann abgefangen werden)
-    if (laysOff(sim, recv)) return layOff(sim, T, O, recv, def, 'kurzpass', big, 0.8 + 0.5 * (1 - margin));
-    return void shot(sim, T, O, { build: 'kurzpass', type: big ? 'big' : 'normal', shooter: recv, assister: passer, q: (0.8 + 0.5 * (1 - margin)) * shotQ(recv), other: def.id, why });
+    if (laysOff(sim, recv)) return layOff(sim, T, O, recv, def, 'kurzpass', big, (0.8 + 0.5 * (1 - margin)) * stQ);
+    return void shot(sim, T, O, { build: 'kurzpass', type: big ? 'big' : 'normal', shooter: recv, assister: passer, q: (0.8 + 0.5 * (1 - margin)) * shotQ(recv) * stQ, other: def.id, why, defAct: da });
   }
-  if (forcesShot(sim, recv)) return void shot(sim, T, O, { build: 'kurzpass', type: 'normal', shooter: recv, assister: passer, q: 0.6, other: def.id });
+  if (forcesShot(sim, recv)) return void shot(sim, T, O, { build: 'kurzpass', type: 'normal', shooter: recv, assister: passer, q: 0.6, other: def.id, defAct: da });
   def.tackles++;
-  return fail(sim, T, O, 'tackle', recv, def, told(sim) ? whyDribble(recv, def, false) : undefined);
+  return fail(sim, T, O, 'tackle', recv, def, told(sim) ? whyDribble(recv, def, false) : undefined, da);
 }
 
 /** Einzelanweisung „Schüsse: selten“: Ablage auf den besser postierten Mitspieler – bessere Chance, wenn sie ankommt. */
@@ -484,24 +491,29 @@ function dribbling(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO:
   const def = (dr.mkBy ? markerOf(sim, dr) : undefined) ?? pickMust(sim, O, wide ? 40 : 17, (m) => (wide ? wideDefRole(m) : defRole(m)) * facingF(dr, m) * (tackleSkill(m) / 60));
   dr.dribbles = (dr.dribbles ?? 0) + 1; T.stats.dribbles = (T.stats.dribbles ?? 0) + 1;
   // Tempodribbling: ein schneller Flügelspieler lässt den langsameren Verteidiger einfach stehen (traits.ts)
-  const p = duelP(dribbleSkill(dr), tackleSkill(def) * O.mods.duel, B.drib + adv + T.plan.workBias + T.plan.dribBias - O.plan.tackleBias + paceDribBias(dr, def, wide) - dBias(def, dr));
+  // Abwehrhaltung (P4, defend.ts): draufgehen oder stellen – nach Aggressivität, Entscheidungen, Lage
+  const st = chooseStance(sim, def, dr, !wide);
+  const eng = st.engage, stQ = st.q, stFoul = st.foul;
+  const p = duelP(dribbleSkill(dr), st.dv * O.mods.duel, B.drib + st.bias + adv + T.plan.workBias + T.plan.dribBias - O.plan.tackleBias + paceDribBias(dr, def, wide) - dBias(def, dr));
   const won = rng() < p;
+  const da = defAction(sim, def, dr, eng, !won);
   countDuel(won ? dr : def, won ? def : dr, won ? T.stats : O.stats, won ? O.stats : T.stats);
-  if (!won && forcesShot(sim, dr)) return void shot(sim, T, O, { build: 'dribbling', type: 'normal', shooter: dr, q: 0.6, other: def.id });
+  if (!won && forcesShot(sim, dr)) return void shot(sim, T, O, { build: 'dribbling', type: 'normal', shooter: dr, q: 0.6, other: def.id, defAct: da });
   // Misslungenes Tackling (Spielerwerte 2.0, 12/2026): der Verteidiger kommt an den Mann statt an den Ball – Foul,
   // obwohl er das Duell nicht verloren hat. Dafür foult der geschlagene Verteidiger seltener (0,2 → 0,13), Fouls je Spiel bleiben gleich.
-  if (!won && rng() < foulP(def, O, 0.07, dr)) return attackFoul(sim, T, O, def, dr, 1.4, wide ? 0.07 : 0.12, false, 'tackle');
-  if (!won) { def.tackles++; def.impact += 0.04; return fail(sim, T, O, 'tackle', dr, def, told(sim) ? whyDribble(dr, def, false) : undefined); }
+  if (!won && rng() < foulP(def, O, 0.07, dr) * stFoul) return attackFoul(sim, T, O, def, dr, 1.4, wide ? 0.07 : 0.12, false, 'tackle');
+  if (!won) { def.tackles++; def.impact += 0.04; return fail(sim, T, O, 'tackle', dr, def, told(sim) ? whyDribble(dr, def, false) : undefined, da); }
   const why = told(sim) ? whyDribble(dr, def, true) : undefined;
   dr.dribblesOk = (dr.dribblesOk ?? 0) + 1; T.stats.dribblesOk = (T.stats.dribblesOk ?? 0) + 1;
-  if (rng() < foulP(def, O, 0.13, dr)) return attackFoul(sim, T, O, def, dr, 1.5, wide ? 0.09 : 0.15);
+  if (rng() < foulP(def, O, 0.13, dr) * stFoul) return attackFoul(sim, T, O, def, dr, 1.5, wide ? 0.09 : 0.15);
   const r = rng();
   const di = dr.ins; // „Schüsse“: bricht seltener ab bzw. spielt öfter weiter; „Fernschüsse“: zieht öfter aus der Distanz ab
-  if (r > (di ? 1 - 0.2 * layF(dr) : 0.8)) return fail(sim, T, O, 'recycle', dr, undefined);
+  // Gestellt statt ausgespielt: der Verteidiger läuft mit, der Dribbler muss öfter abdrehen (P4)
+  if (r > (di ? 1 - 0.2 * layF(dr) : 0.8) - (eng ? 0 : JOCK_RECYCLE)) return fail(sim, T, O, 'recycle', dr, undefined, undefined, da);
   // Flair: der Kreative sucht nach dem Dribbling öfter selbst den Abschluss
-  if (r < 0.1 + 0.15 * (1 - p) + (dr.p.attributes.flair - REF.flair) / 450 + (di ? 0.05 * di.sh : 0)) return void shot(sim, T, O, { build: 'dribbling', type: 'solo', shooter: dr, q: (0.8 + 0.4 * (1 - p)) * shotQ(dr), other: def.id, why });
+  if (r < 0.1 + 0.15 * (1 - p) + (dr.p.attributes.flair - REF.flair) / 450 + (di ? 0.05 * di.sh : 0)) return void shot(sim, T, O, { build: 'dribbling', type: 'solo', shooter: dr, q: (0.8 + 0.4 * (1 - p)) * shotQ(dr) * stQ, other: def.id, why, defAct: da });
   if (r < 0.45 && rng() < clamp((dr.p.attributes.longShots / 60) ** 1.2, 0.4, 1.5) * 0.7 * longF(dr)) {
-    return void shot(sim, T, O, { build: 'dribbling', type: 'long', shooter: dr, q: 1, other: def.id, why });
+    return void shot(sim, T, O, { build: 'dribbling', type: 'long', shooter: dr, q: 1, other: def.id, why, defAct: da });
   }
   if (wide && r < 0.75) {
     // Außen durchgebrochen → Flanke ohne weiteren Zweikampf
@@ -515,8 +527,8 @@ function dribbling(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO:
     dr.crossesOk = (dr.crossesOk ?? 0) + 1; T.stats.crossesOk = (T.stats.crossesOk ?? 0) + 1;
     return void shot(sim, T, O, { build: 'flanke', type: 'header', shooter: tgt, assister: dr, q: 0.8 + 0.5 * (1 - pa), other: dd.id, why: told(sim) ? whyAerial(tgt, dd) : undefined });
   }
-  if (laysOff(sim, dr)) return layOff(sim, T, O, dr, def, 'dribbling', false, 0.9 + 0.4 * (1 - p));
-  return void shot(sim, T, O, { build: 'dribbling', type: 'normal', shooter: dr, q: (0.9 + 0.4 * (1 - p)) * shotQ(dr), other: def.id, why });
+  if (laysOff(sim, dr)) return layOff(sim, T, O, dr, def, 'dribbling', false, (0.9 + 0.4 * (1 - p)) * stQ);
+  return void shot(sim, T, O, { build: 'dribbling', type: 'normal', shooter: dr, q: (0.9 + 0.4 * (1 - p)) * shotQ(dr) * stQ, other: def.id, why, defAct: da });
 }
 
 // --- Langer Ball -------------------------------------------------------------------
