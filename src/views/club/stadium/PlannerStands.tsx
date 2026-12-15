@@ -5,8 +5,9 @@
 // VIP-Bereich, Logen, Stil. Jede Wahl gilt für die ganze Tribüne und ist sofort
 // im Modell zu sehen. Regeln: engine/stadiumStands.ts.
 // =============================================================================
-import type { ReactNode } from 'react';
-import { ROOF_NAME, SEAT_NAME, TIER_NAME, blocksCapacity, loungesAvailable, sideBlocks, vipAvailable } from '../../../engine/stadiumBlocks';
+import { useEffect, useState, type ReactNode } from 'react';
+import { StandSection, tierLabel } from './StandSection';
+import { ROOF_NAME, SEAT_NAME, blocksCapacity, loungesAvailable, sideBlocks, vipAvailable } from '../../../engine/stadiumBlocks';
 import { CORNER_IDS, CORNER_NAME, SPACE_NAME, STAND_SIDES, type CornerState, type SpaceKind, type StandSide } from '../../../engine/stadiumRules';
 import {
   LADDER, LADDER_MAX, STAND_LABEL, cornersState, seatChoices, setCornerRoof, setCornerSeat, setCorners, setStandLounges, setStandRoof, setStandSpace,
@@ -36,6 +37,9 @@ export function PlannerStands({ design, current, stadium, year, isNew, sel, pick
   const built = isNew ? year : stadium.built;
   const idsOf = (k: StandKey) => (k === 'corners' ? CORNER_IDS : sideBlocks(k));
   const changed = (k: StandKey) => !isNew && idsOf(k).some((id) => JSON.stringify(design.find((b) => b.id === id)) !== JSON.stringify(current.find((b) => b.id === id)));
+  // Rang, der im Querschnitt angeklickt wurde (markiert seine Kachel)
+  const [tierPick, setTierPick] = useState<number | null>(null);
+  useEffect(() => setTierPick(null), [sel.join()]); // eslint-disable-line react-hooks/exhaustive-deps
   const capOf = (bl: StadiumBlock[], k: StandKey) => blocksCapacity(bl.filter((b) => idsOf(k).includes(b.id)));
   const reset = (k: StandKey) => setDesign(resetStand(design, current, k));
 
@@ -72,7 +76,6 @@ export function PlannerStands({ design, current, stadium, year, isNew, sel, pick
     const maxL = states.reduce((a, x) => a + (x.canLounge ? x.maxLounges : x.lounges), 0);
     const loungeOff = !loungesAvailable(year) || !states.some((x) => x.canLounge);
     const seatSide: StandKey = sides.every((sd) => sd === 'main' || sd === 'opposite') ? sides[0] : 'north';
-    const tierLabel = (i: number) => (tiers === 1 ? 'Plätze' : tiers === 2 ? (i === 0 ? 'Unterrang' : 'Oberrang') : TIER_NAME[i]);
     // Lounges auf mehrere Tribünen: Haupttribüne zuerst, je Tribüne bis zu ihrer Höchstzahl
     const setLounges = (n: number) => {
       let left = n;
@@ -81,10 +84,12 @@ export function PlannerStands({ design, current, stadium, year, isNew, sel, pick
     const sf = !multi ? styleFields(sides[0]) : { style: null, epoch: null };
     const line = same((x) => { const f = design.find((b) => x.ids.includes(b.id) && b.tiers.length); return f ? blockStyle(f, isNew ? { built: year } : stadium).line : null; });
     const tiles: ReactNode[] = [];
+    const seatsOf: (SeatType | null)[] = [];
     for (let i = 0; i < tiers; i++) {
       const has = states.filter((x) => x.rows.length > i);
       const v = has.every((x) => x.seats[i] === has[0].seats[i]) ? has[0].seats[i] : null;
-      tiles.push(<CycleTile<SeatType> key={`t${i}`} label={tierLabel(i)} value={v} options={seatChoices(year, i === 0 ? 'lower' : 'upper', seatSide, v)} name={(x) => SEAT_SHORT[x]}
+      seatsOf.push(v);
+      tiles.push(<CycleTile<SeatType> key={`t${i}`} label={tierLabel(i, tiers)} hl={tierPick === i} value={v} options={seatChoices(year, i === 0 ? 'lower' : 'upper', seatSide, v)} name={(x) => SEAT_SHORT[x]}
         sub={(x) => (x ? SEAT_SUB[x] : undefined)} onPick={(x) => each((b, sd) => setStandTierSeat(b, sd, i, x))} />);
     }
     tiles.push(<CycleTile<SpaceKind> key="space" label="Platzangebot" value={same((x) => x.space)} options={SPACES} name={(v) => SPACE_NAME[v]} sub={(v) => (v ? SPACE_SUB[v] : undefined)} onPick={(v) => each((b, sd) => setStandSpace(b, sd, v))} />);
@@ -94,6 +99,9 @@ export function PlannerStands({ design, current, stadium, year, isNew, sel, pick
     if (sf.epoch) tiles.push(sf.epoch);
     return (
       <div className="pln-stand-body pt-body">
+        {built0.length > 0 && <StandSection title={multi ? sides.map((sd) => STAND_LABEL[sd]).join(' + ') : STAND_LABEL[sides[0]]}
+          rows={states.reduce((a, x) => (x.rows.length > a.length ? x.rows : a), [] as number[])} seats={seatsOf} roof={same((x) => x.roof)} lounges={lounges} pick={tierPick}
+          onPick={(i) => { setTierPick(i); requestAnimationFrame(() => document.querySelector(`.spl.pln .pt-tile[data-label="${tierLabel(i, tiers)}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); }} />}
         <div className="pt-field" data-label="Größe">
           <span className="pt-lab">Größe<em>{built0.length ? `${n0(capAll)} Plätze` : 'nicht gebaut'}</em></span>
           <div className="pt-size">
@@ -122,6 +130,27 @@ export function PlannerStands({ design, current, stadium, year, isNew, sel, pick
   return (
     <div className="pln-stands">
       <p className="pln-intro">Wähle eine Tribüne aus der Liste oder klicke sie im Stadion an, mit gedrückter Umschalttaste (Shift) mehrere. Jede Einstellung gilt für die ganze Tribüne und ist sofort im Modell zu sehen.</p>
+      {(() => {
+        // Logen fürs ganze Stadion (Wahl Pascal 14.12.2026, Mockup 05): eine Zahl, verteilt Haupttribüne zuerst, dann Gegengerade, dann hinter den Toren
+        const all = STAND_SIDES.map((sd) => ({ sd, s: standState(design, sd, built) }));
+        const total = all.reduce((a, x) => a + x.s.lounges, 0);
+        const maxAll = all.reduce((a, x) => a + (x.s.canLounge ? x.s.maxLounges : x.s.lounges), 0);
+        const off = !loungesAvailable(year) || maxAll === 0;
+        const setAll = (n: number) => {
+          let left = n;
+          setDesign(all.reduce((b, x) => { const k = x.s.canLounge ? Math.min(left, x.s.maxLounges) : x.s.lounges; left -= k; return setStandLounges(b, x.sd, k, built); }, design));
+        };
+        return <section className="pln-lounges" data-sec="lounges">
+          <NumberField label="Logen im ganzen Stadion" value={total} max={off ? total : maxAll} disabled={off} onSet={setAll}
+            hint={!loungesAvailable(year) ? 'Logen gibt es ab 1985.' : maxAll === 0 ? 'Logen brauchen einen zweiten Rang oder ein volles Dach.' : 'Verteilt wird nach Lage: Haupttribüne, dann Gegengerade, dann hinter den Toren. Im Kasten einer Tribüne lässt sich ihre Zahl einzeln ändern.'} />
+          <div className="pln-lg-rows">
+            {all.map((x) => {
+              const m = x.s.canLounge ? x.s.maxLounges : x.s.lounges;
+              return <div key={x.sd} className="pln-lg-row"><span>{STAND_LABEL[x.sd]}</span><i><b style={{ width: `${m ? (x.s.lounges / m) * 100 : 0}%` }} /></i><em>{x.s.lounges} / {m}</em></div>;
+            })}
+          </div>
+        </section>;
+      })()}
       {multiSides.length > 1 && <section className="pln-stand open pln-multi" data-stand="multi">
         <button className="pln-stand-head" aria-expanded onClick={() => pick(multiSides[0])}>
           <b>{multiSides.length} Tribünen</b>

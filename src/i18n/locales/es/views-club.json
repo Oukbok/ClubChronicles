@@ -692,5 +692,16 @@
   "Eine Wahl gibt allen gewählten Tribünen denselben Stil": "Una elección da el mismo estilo a todas las gradas elegidas",
   "Gewählte Tribünen zurücksetzen": "Restablecer gradas elegidas",
   "Wähle eine Tribüne aus der Liste oder klicke sie im Stadion an, mit gedrückter Umschalttaste (Shift) mehrere. Jede Einstellung gilt für die ganze Tribüne und ist sofort im Modell zu sehen.": "Elige una grada de la lista o haz clic en ella en el estadio; con Mayús pulsada, varias. Cada ajuste vale para toda la grada y se ve al instante en el modelo.",
-  "{0} Tribünen": "{0} gradas"
+  "{0} Tribünen": "{0} gradas",
+  "Entwurf und Stadion heute nebeneinander: die Kamera zeigt das ganze Stadion, der Schieber teilt das Bild": "Proyecto y estadio actual lado a lado: la cámara muestra todo el estadio, el deslizador divide la imagen",
+  "Erst im Planer etwas planen, dann Entwurf und heute vergleichen": "Planifica algo primero y luego compara proyecto y estado actual",
+  "Vorher/Nachher": "Antes/después",
+  "Entwurf": "Proyecto",
+  "Logen im ganzen Stadion": "Palcos en todo el estadio",
+  "Verteilt wird nach Lage: Haupttribüne, dann Gegengerade, dann hinter den Toren. Im Kasten einer Tribüne lässt sich ihre Zahl einzeln ändern.": "Se reparten por ubicación: primero la tribuna principal, luego la grada opuesta y después detrás de las porterías. En el recuadro de cada grada puedes cambiar su número.",
+  "Ohne Dach": "Sin techo",
+  "Querschnitt": "Sección",
+  "Querschnitt · {0}": "Sección · {0}",
+  "Querschnitt {0}": "Sección {0}",
+  "Logen {0}": "Palcos {0}"
 }

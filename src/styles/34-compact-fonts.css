@@ -904,6 +904,14 @@
 [data-fs] .pt-num .b3.b3-xl { font-size: 26px; }
 [data-fs] .pt-num .b3.b3-xl.pt-max { font-size: 17.6px; }
 [data-fs] .pt-num input { font-size: 30px; }
+[data-fs] .pt-xs-note { font-size: 15.5px; }
+[data-fs] .pt-xs-name { font-size: 15.5px; }
+[data-fs] .pt-xs-seat { font-size: 17.6px; }
+[data-fs] .pt-xs-legend b { font-size: 15.5px; }
+[data-fs] .pt-xs-legend span { font-size: 17.6px; }
+[data-fs] .pln-lg-row { font-size: var(--fs-s); }
+[data-fs] .s3d-cmp-knob { font-size: 20px; }
+[data-fs] .s3d-cmp-tag { font-size: 17.6px; }
 
 /* 28-fans.css */
 [data-fs] .fx-riv-lvl { font-size: var(--fs-m); }

@@ -54,3 +54,49 @@
 .pt-span { grid-column: 1 / -1; display: grid; min-width: 0; }
 /* Mehrere Tribünen per Shift gewählt: die gewählten Zeilen tragen den Rahmen, der gemeinsame Kasten steht oben */
 .pln-stand.picked { border-color: var(--navy-fg, var(--text)); }
+
+/* Querschnitt der Tribüne (StandSection.tsx, Wahl Pascal 14.12.2026): Linienzeichnung, Ränge anklickbar, feste Höhe */
+.pt-xs { display: flex; flex-direction: column; gap: 6px; height: 240px; padding: 10px 12px 8px; border: 1px solid var(--border-soft); border-radius: 6px; background: var(--elevated); color: var(--navy-fg); }
+.pt-xs svg { width: 100%; height: 150px; flex: none; }
+.pt-xs-tier { fill: currentColor; fill-opacity: .07; cursor: pointer; }
+.pt-xs-tier:hover { fill-opacity: .16; }
+.pt-xs-tier.on { fill: var(--hl); fill-opacity: .3; stroke: var(--hl); }
+.pt-xs-note { font: 500 11.5px var(--font-ui); fill: var(--text-2); stroke: none; }
+.pt-xs-lab { cursor: pointer; }
+.pt-xs-name { font: 700 11.5px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; fill: var(--text-2); stroke: none; }
+.pt-xs-seat { font: 500 12px var(--font-ui); fill: var(--text); stroke: none; }
+.pt-xs-lab.on .pt-xs-name { fill: var(--hl); }
+.pt-xs-lab:hover .pt-xs-seat { text-decoration: underline; }
+.pt-xs-legend { display: grid; gap: 6px; height: 40px; }
+.pt-xs-legend button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; padding: 2px 4px; border: 0; border-radius: 4px; background: transparent; cursor: pointer; }
+.pt-xs-legend button:hover { background: var(--panel-hover); }
+.pt-xs-legend b { max-width: 100%; font: 700 11.5px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.pt-xs-legend span { max-width: 100%; font: 500 12px var(--font-ui); color: var(--text); line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.pt-xs-legend button.on b { color: var(--hl); }
+/* im Querschnitt gewählter Rang: seine Kachel trägt die Hervorhebung (Rahmen innen, nichts verschiebt sich) */
+.pt-tile.hl { box-shadow: inset 0 0 0 2px var(--hl); }
+
+/* Logen fürs ganze Stadion (Mockup 05): Zahlenfeld + Verteilung je Tribüne als Balken */
+.pln-lounges { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; border: 1px solid var(--border-soft); border-radius: var(--r-l); }
+.pln-lounges .pt-hint { min-height: 2.8em; }
+.pln-lg-rows { display: flex; flex-direction: column; gap: 4px; }
+.pln-lg-row { display: grid; grid-template-columns: minmax(0, 150px) 1fr 64px; gap: 10px; align-items: center; font-size: var(--fs-s); color: var(--text-2); }
+.pln-lg-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pln-lg-row i { position: relative; height: 8px; border-radius: 3px; background: var(--border-soft); overflow: hidden; }
+.pln-lg-row i b { position: absolute; inset: 0 auto 0 0; background: var(--hl); border-radius: 3px; }
+.pln-lg-row em { font-style: normal; text-align: right; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* Vorher/Nachher-Regler (CompareSlider.tsx): links Entwurf (Modell), rechts Standbild heute */
+.s3d-compare { position: absolute; inset: 0; z-index: 3; cursor: ew-resize; touch-action: none; }
+.s3d-compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; user-select: none; }
+.s3d-cmp-line { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: var(--navy-ink, var(--panel)); box-shadow: 0 0 0 1px rgba(var(--shade-rgb), 0.35); }
+.s3d-cmp-knob { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--navy); color: var(--navy-ink, var(--panel)); border: 2px solid var(--navy-ink, var(--panel)); font: 600 20px var(--font-display); }
+.s3d-cmp-tag { position: absolute; top: calc(var(--sv-free-top, 76px) + 8px); padding: 5px 12px; border-radius: 6px; background: var(--navy); color: var(--navy-ink, var(--panel)); font: 600 15px var(--font-ui); white-space: nowrap; }
+.s3d-cmp-tag.l { right: 12px; }
+.s3d-cmp-tag.r { left: 12px; }
+/* Leisten bleiben über dem Regler bedienbar */
+.sv-wrap > .sv-bar, .sv-wrap > .sv-kpis { z-index: 4; }
+/* Lange Werte (es/pt: „Localidades de pie“, „Assentos anatômicos“) brechen in eine zweite Zeile um statt abgeschnitten
+   unter den Pfeil zu laufen; die Höhe bleibt die des Pfeils, nichts verschiebt sich */
+.pt-cyc .pt-val { white-space: normal; overflow-wrap: anywhere; line-height: 1.08; max-height: 48px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }

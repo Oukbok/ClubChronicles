@@ -10,9 +10,9 @@ import { useEffect, useState, type ReactNode } from 'react';
 import type { StyleLine } from '../../../engine/stadiumStyles';
 
 /** Kachel mit ‹ Wert › für eine Wahl aus wenigen Möglichkeiten. Kein Umlauf: an den Enden ist der Pfeil gesperrt. */
-export function CycleTile<T extends string | number>({ label, value, options, name, sub, onPick, disabled, wide, empty = 'unterschiedlich' }: {
+export function CycleTile<T extends string | number>({ label, value, options, name, sub, onPick, disabled, wide, hl, empty = 'unterschiedlich' }: {
   label: string; value: T | null; options: T[]; name: (v: T) => string; sub?: (v: T | null) => string | undefined;
-  onPick: (v: T) => void; disabled?: boolean; wide?: boolean; empty?: string;
+  onPick: (v: T) => void; disabled?: boolean; wide?: boolean; hl?: boolean; empty?: string;
 }) {
   const i = value == null ? -1 : options.indexOf(value);
   const go = (d: number) => {
@@ -21,7 +21,7 @@ export function CycleTile<T extends string | number>({ label, value, options, na
   };
   const off = disabled || options.length < 2;
   return (
-    <div className={`pt-tile ${wide ? 'wide' : ''} ${disabled ? 'off' : ''}`} data-label={label}>
+    <div className={`pt-tile ${wide ? 'wide' : ''} ${disabled ? 'off' : ''} ${hl ? 'hl' : ''}`} data-label={label}>
       <span className="pt-lab">{label}</span>
       <div className="pt-cyc">
         <button className="b3 b3-xl pt-arrow" disabled={off || i === 0} onClick={() => go(-1)} aria-label={`${label}: vorige Wahl`}>‹</button>
