@@ -32,7 +32,7 @@ function fbm(base: number, octaves: number, seed: number) {
   return (u: number, v: number) => { let s = 0, a = 0.5, n = 0; for (const l of ls) { s += l(u, v) * a; n += a; a *= 0.5; } return s / n; };
 }
 
-interface Maps { color: DataTexture; rough: DataTexture; normal: DataTexture }
+export interface Maps { color: DataTexture; rough: DataTexture; normal: DataTexture }
 /** Drei Bilder aus einer Funktion je Bildpunkt: Farbe (0–1 rgb), Rauheit, Höhe (für die Normalen). */
 function bake(size: number, fn: (u: number, v: number) => { c: [number, number, number]; r: number; h: number }, normalStrength: number): Maps {
   const col = new Uint8Array(size * size * 4), rou = new Uint8Array(size * size * 4), nor = new Uint8Array(size * size * 4);
@@ -62,10 +62,10 @@ function tex(data: Uint8Array, size: number, srgb: boolean): DataTexture {
   t.needsUpdate = true;
   return t;
 }
-function setRepeat(m: Maps, metres: number) { for (const t of [m.color, m.rough, m.normal]) t.repeat.set(1 / metres, 1 / metres); }
+export function setRepeat(m: Maps, metres: number) { for (const t of [m.color, m.rough, m.normal]) t.repeat.set(1 / metres, 1 / metres); }
 
 /** Sichtbeton: Kachel 4 m, Wolken vom Wetter, Poren, Schalungsfugen alle 2 m (waagerecht) bzw. 1 m (senkrecht leicht). */
-function concrete(size: number, seed: number, tone: number): Maps {
+export function concrete(size: number, seed: number, tone: number): Maps {
   const big = fbm(3, 3, seed), mid = fbm(12, 3, seed + 7), fine = fbm(64, 3, seed + 13), pores = lattice(256, seed + 29);
   return bake(size, (u, v) => {
     const b = big(u, v), m = mid(u, v), f = fine(u, v), p = pores(u, v);
@@ -77,7 +77,7 @@ function concrete(size: number, seed: number, tone: number): Maps {
   }, 1.1);
 }
 /** Verzinkter Stahl: hell, metallisch, Zinkblumen als Flecken in der Rauheit. */
-function galvanized(size: number, seed: number): Maps {
+export function galvanized(size: number, seed: number): Maps {
   const sp = fbm(24, 2, seed), fine = fbm(96, 2, seed + 3), streak = fbm(4, 3, seed + 9);
   return bake(size, (u, v) => {
     const s = sp(u, v), f = fine(u, v), st = streak(u * 0.2, v);
@@ -86,7 +86,7 @@ function galvanized(size: number, seed: number): Maps {
   }, 0.8);
 }
 /** Trapezblech: Rippen in u (Teilung 0,25 m bei Kachel 1 m), feine Walzspuren. */
-function sheet(size: number, seed: number): Maps {
+export function sheet(size: number, seed: number): Maps {
   const fine = fbm(64, 2, seed), dirt = fbm(4, 3, seed + 5);
   return bake(size, (u, v) => {
     const ph = (u * 4) % 1;
@@ -98,7 +98,7 @@ function sheet(size: number, seed: number): Maps {
   }, 1.4);
 }
 /** Kunststoff der Sitzschalen: kaum Muster, leichte Rauheitswolken. */
-function plastic(size: number, seed: number): Maps {
+export function plastic(size: number, seed: number): Maps {
   const f = fbm(16, 3, seed);
   return bake(size, (u, v) => { const n = f(u, v); return { c: [1, 1, 1], r: 0.38 + (n - 0.5) * 0.12, h: n * 0.2 }; }, 0.5);
 }
