@@ -70,6 +70,7 @@ function cube(acc: Acc, roofZ: number, reach: number, modern = false) {
  * Flutlichtmast in der Ecke (Wunsch Pascal 14.12.2026: klar und ruhig statt Gittergewirr, das fertige Modell entfällt):
  * schlanker Stahlmast, der sich nach oben verjüngt, darauf ein aufgeräumtes Lampenfeld im Raster, zum Mittelpunkt gedreht.
  */
+const world3 = (f: Frame, u: number, v: number, z: number): V => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u, z];
 function mast(acc: Acc, x: number, y: number, hgt: number, lv: number) {
   const l = Math.hypot(x, y), nx = -x / l, ny = -y / l;
   const f: Frame = { x, y, nx, ny };
@@ -79,10 +80,12 @@ function mast(acc: Acc, x: number, y: number, hgt: number, lv: number) {
   // Lampenfeld: dunkler Rahmen, davor Scheinwerfer in Reihen; darunter eine schmale Wartungsbühne
   const cols = 4 + lv, rows = 2 + lv, cw = 1.15, rh = 1.05;
   const w = (cols * cw) / 2 + 0.25, h = rows * rh + 0.5, z0 = hgt - h * 0.35;
-  acc.box('boardCase', f, -w, w, 0.35, 0.6, z0, z0 + h);
+  // Gehäuse 1 m tief und die Scheinwerfer nur als Fläche vorn: aus der Ferne schimmerten die hellen Lampen sonst
+  // als Punkte durch die dünne Rückwand (Tiefenpuffer, Fehler Pascal 15.12.2026)
+  acc.box('boardCase', f, -w, w, -0.4, 0.6, z0, z0 + h);
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const u = -w + 0.25 + c * cw + 0.12, z = z0 + 0.25 + r * rh + 0.1;
-    acc.box('lamp', f, u, u + cw - 0.24, 0.6, 0.78, z, z + rh - 0.2);
+    const u = -w + 0.25 + c * cw + 0.12, z = z0 + 0.25 + r * rh + 0.1, u1 = u + cw - 0.24, z1 = z + rh - 0.2;
+    acc.quad('lamp', world3(f, u, 0.64, z), world3(f, u1, 0.64, z), world3(f, u1, 0.64, z1), world3(f, u, 0.64, z1));
   }
   acc.box('steel', f, -w, w, -0.5, 0.9, z0 - 0.25, z0 - 0.1);
 }
