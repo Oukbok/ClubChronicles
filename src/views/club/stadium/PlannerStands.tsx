@@ -13,7 +13,7 @@ import {
   LADDER, LADDER_MAX, STAND_LABEL, cornersState, seatChoices, setCornerRoof, setCornerSeat, setCorners, setStandLounges, setStandRoof, setStandSpace,
   resetStand, setStandStep, setStandStyle, setStandTierSeat, setStandVip, standState, stepName, type StandKey, type StandState, type VipLevel,
 } from '../../../engine/stadiumStands';
-import { EPOCH_NAME, STYLE_LINES, STYLE_TEXT, blockStyle, epochChoices, epochOf, epochYear, type StyleLine } from '../../../engine/stadiumStyles';
+import { EPOCH_NAME, STYLE_LINES, STYLE_TEXT, blockStyle, epochChoices, epochOf, epochYear, styleLinesFor, type StyleLine } from '../../../engine/stadiumStyles';
 import type { RoofType, SeatType, Stadium, StadiumBlock } from '../../../types';
 import { CycleTile, NumberField, StyleTile } from './PlanTiles';
 
@@ -51,7 +51,7 @@ export function PlannerStands({ design, current, stadium, year, isNew, sel, pick
     const syCur = cur && cur.tiers.length ? blockStyle(cur, stadium) : null;
     const epochs = isNew ? [] : [...new Set([...epochChoices(stadium, year), ...(syCur ? [syCur.epoch] : [])])].sort((a, b) => a - b);
     return {
-      style: <StyleTile lines={STYLE_LINES.map((l) => l.id)} value={sy.line} name={(v) => STYLE_LINES.find((l) => l.id === v)!.name}
+      style: <StyleTile lines={styleLinesFor(sy.epoch, sy.line)} value={sy.line} name={(v) => STYLE_LINES.find((l) => l.id === v)!.name}
         sub={STYLE_TEXT[sy.line][sy.epoch]} onPick={(v) => setDesign(setStandStyle(design, k, v))} />,
       epoch: epochs.length > 1 ? <CycleTile<number> label="Bauzeit des Stils" value={sy.epoch} options={epochs} name={(v) => EPOCH_NAME[v]}
         sub={(v) => (v === epochOf(year) ? 'aktuelle Bauweise' : syCur && v === syCur.epoch ? 'wie heute gebaut' : 'Bauweise dieser Zeit')}
@@ -117,7 +117,7 @@ export function PlannerStands({ design, current, stadium, year, isNew, sel, pick
           <div className="pt-tiles">{tiles.map((t, i) => (tiles.length % 2 && i === tiles.length - 1 ? <div key="last" className="pt-span">{t}</div> : t))}</div>
           <NumberField label="Logen" value={lounges} max={loungeOff ? lounges : maxL} disabled={loungeOff} onSet={setLounges}
             hint={!loungesAvailable(year) ? 'Logen gibt es ab 1985.' : loungeOff ? 'Logen brauchen einen zweiten Rang oder ein volles Dach.' : multi ? `Zahl eintippen oder mit Minus/Plus ändern; „Max.“ setzt den Höchstwert. Höchstens ${maxL} auf den gewählten Tribünen.` : `Zahl eintippen oder mit Minus/Plus ändern; „Max.“ setzt den Höchstwert. Höchstens ${maxL} auf dieser Tribüne.`} />
-          {multi ? <StyleTile lines={STYLE_LINES.map((l) => l.id)} value={line ?? STYLE_LINES[0].id} name={(v) => (line == null ? 'unterschiedlich' : STYLE_LINES.find((l) => l.id === v)!.name)}
+          {multi ? <StyleTile lines={styleLinesFor(epochOf(year), line)} value={line ?? STYLE_LINES[0].id} name={(v) => (line == null ? 'unterschiedlich' : STYLE_LINES.find((l) => l.id === v)!.name)}
             sub={line == null ? 'Eine Wahl gibt allen gewählten Tribünen denselben Stil' : STYLE_TEXT[line][epochOf(year)]} onPick={(v) => each((b, sd) => setStandStyle(b, sd, v))} /> : sf.style}
         </>}
         {!multi && changed(sides[0]) && <button className="bc-mini pln-reset" onClick={() => reset(sides[0])}>Diese Tribüne zurücksetzen</button>}

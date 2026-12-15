@@ -69,6 +69,9 @@ export function StyleArt({ line }: { line: StyleLine }) {
       <path d="M8 24 L20 12 L32 24 L44 12 L56 24 L68 12 L80 24 L92 12 L104 24 L112 16" strokeWidth="1.5" /><path d="M18 40 H102" strokeWidth="1.2" /></>,
     D: <><path d="M10 58 H110" /><path d="M14 58 C 18 30, 40 12, 60 12 C 80 12, 102 30, 106 58" /><path d="M26 58 C 30 38, 44 26, 60 26 C 76 26, 90 38, 94 58" strokeWidth="1.4" />
       <path d="M60 12 V26 M38 18 L44 30 M82 18 L76 30" strokeWidth="1.2" /></>,
+    F: <><path d="M10 58 H110" /><path d="M16 58 V22 H104 V58" /><path d="M8 22 C 30 10, 50 10, 60 16 C 70 22, 90 22, 112 12" /><path d="M24 22 V58 M32 22 V58 M40 22 V58 M48 22 V58 M56 22 V58 M64 22 V58 M72 22 V58 M80 22 V58 M88 22 V58 M96 22 V58" strokeWidth="1.2" /></>,
+    G: <><path d="M10 58 H110" /><path d="M16 58 V26 M104 58 V26" /><path d="M8 26 L20 10 L32 26 L44 10 L56 26 L68 10 L80 26 L92 10 L104 26 L112 16" /><path d="M16 58 L38 26 L60 58 L82 26 L104 58 M16 26 L38 58 L60 26 L82 58 L104 26" strokeWidth="1.2" /></>,
+    H: <><path d="M10 58 H110" /><path d="M16 58 V24 H104 V58" /><path d="M8 24 H112 M8 12 H112 M8 12 V24 M112 12 V24" /><path d="M8 24 L21 12 L34 24 L47 12 L60 24 L73 12 L86 24 L99 12 L112 24" strokeWidth="1.2" /><path d="M38 24 V58 M60 24 V58 M82 24 V58 M16 41 H104" strokeWidth="1.2" /></>,
     E: <><path d="M10 58 H110" /><path d="M16 58 V14 H104 V58" /><path d="M16 26 H104 M16 38 H104 M16 50 H104 M38 14 V58 M60 14 V58 M82 14 V58" strokeWidth="1.2" /></>,
   };
   return <svg className="pt-art" viewBox="0 0 120 64" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p[line]}</svg>;

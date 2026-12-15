@@ -7,6 +7,8 @@ import { SIZE_ROWS } from '../src/engine/stadiumRules';
 import { buildStadium } from '../src/stadium3d/build';
 import { emptyLand, grantLand, landMapOf } from '../src/engine/landMap';
 import { INFRA_AREA } from '../src/data/groundsCatalog';
+import { STYLE_LINES, STYLE_TEXT, styleLinesFor } from '../src/engine/stadiumStyles';
+import { STYLE_SPECS } from '../src/stadium3d/styleParts';
 import { plotViews } from '../src/views/club/stadium/plotViews';
 import { MAX_DEPTH, dimOf, frameOf, profileOf } from '../src/stadium3d/layout';
 
@@ -86,6 +88,9 @@ for (const track of [false, true]) {
     ok(walkers.length >= 18 && inside === 0, `Leute laufen durch Stadion oder Buden (${walkers.length} Figuren, ${inside} Punkte innen)`);
     m.dispose();
   }
+  // Stillinien: fünf bis 2021, acht ab 2022; jede Linie hat für jede Epoche Text und Bauweise
+  ok(styleLinesFor(2).length === 5 && styleLinesFor(3).length === 8 && styleLinesFor(1, 'G').includes('G'), 'Stillinien je Epoche stimmen nicht');
+  for (const l of STYLE_LINES) ok(STYLE_TEXT[l.id].length === 5 && STYLE_SPECS[l.id]?.length === 5 && STYLE_SPECS[l.id].every(Boolean), `Stillinie ${l.id} unvollständig`);
   // Spieler im Training tragen das Kennzeichen für die fertigen Spielermodelle (trainingSquad.ts), auch die Passpaare am Ball
   {
     const map = landMapOf('probe', 'stadtrand');

@@ -407,3 +407,12 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
   Bilder mit dem Filter `anzeige`.
 - Epoche ab 2022: zehn Vorschläge `PROPOSALS_22` (Kurzform „W0“ … „W9“, Bilder mit dem Filter `zwanziger`); Pascals Wahl steht noch aus.
 - Epoche ab 2030: zehn Vorschläge `PROPOSALS_30` (Kurzform „V0“ … „V9“, Bilder mit dem Filter `dreissiger`); Pascals Wahl steht noch aus.
+
+## Acht Stillinien ab 2022, Flutlicht-Rückseite (15.12.2026)
+- Pascals Wahl: ab 2022 die Vorschläge 01–06, 08, 10, für die 2030er 02–08, 10 („mehr als 5 zur Auswahl im Spiel“). Die fünf Linien
+  A–E decken je fünf davon ab (A in den 2030ern neu „Holzring mit Gründach“); dazu drei neue Linien **F Holzbau**, **G Faltwerk**,
+  **H Raumfachwerk & Glas**. Sie sind erst ab der Epoche 2022 wählbar (`styleLinesFor(epoch, keep)`, `LATE_LINES_FROM`);
+  für ältere Epochen tragen sie Text und Bauweise der verwandten Linie (A, C, E), damit jeder Block gezeichnet werden kann.
+  `StadiumBlock.style` nimmt zusätzlich 'F' | 'G' | 'H' (optionales Feld, keine Migration).
+- Flutlichtmast: Lampengehäuse 1 m tief, Scheinwerfer nur noch als Fläche auf der Feldseite. Vorher lagen helle Lampenkästen
+  18 cm vor einer 25 cm dünnen Rückwand und schimmerten aus der Ferne als Punkte durch (Tiefenpuffer). Bild: Filter `flutlicht`.
