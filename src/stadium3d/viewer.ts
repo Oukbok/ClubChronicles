@@ -10,7 +10,7 @@ import { applyFloraTextures } from './flora/textures';
 import { floraWeather } from './flora/instances';
 import {
   AmbientLight, CanvasTexture, Color, Fog, NeutralToneMapping, DirectionalLight, DoubleSide, HemisphereLight, Mesh, MeshStandardMaterial, PCFSoftShadowMap, PerspectiveCamera, SpotLight,
-  HalfFloatType, WebGLRenderTarget, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
+  HalfFloatType, WebGLRenderTarget, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, Path, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
@@ -142,6 +142,8 @@ export class StadiumViewer {
   private field: Mesh | null = null;
   private ground: Mesh;
   private plaza: Mesh | null = null;
+  /** Belag des Umlaufs: [Platten, Asphalt bis 1989] */
+  private plazaMats: (MeshStandardMaterial | undefined)[] = [];
   private raf = 0;
   private drag: { x: number; y: number; moved: number; pan?: boolean } | null = null;
   /** Blickpunkt auf dem Boden (three-Koordinaten): linke Maustaste verschiebt, rechte Maustaste (oder Umschalt + Ziehen) dreht die Ansicht über das Gelände. */
@@ -238,7 +240,7 @@ export class StadiumViewer {
     if (this.high) bakeCrowdCards(this.renderer);
     this.model = buildStadium({ ...input, year: input.year ?? this.opts.year, detail: this.high ? 'high' : 'low' });
     this.surfaces.apply(this.model.mats);
-    { const an = this.renderer.capabilities.getMaxAnisotropy(), re = () => { if (!this.gone) this.render(); }; grassDetail(this.model.mats.bank, an, re); grassDetail(this.model.mats.lawn, an, re, false); grassDetail(this.model.mats.pitchA, an, re, false); grassDetail(this.model.mats.pitchB, an, re, false); }
+    { const an = this.renderer.capabilities.getMaxAnisotropy(), re = () => { if (!this.gone) this.render(); }; grassDetail(this.model.mats.bank, an, re); grassDetail(this.model.mats.lawn, an, re, false); grassDetail(this.model.mats.pitchA, an, re, false); grassDetail(this.model.mats.pitchB, an, re, false); grassDetail(this.model.mats.parkLawn, an, re, false, 4); }
     applyFloraTextures(this.renderer.capabilities.getMaxAnisotropy());
     applyFacades(this.model.mats, this.renderer.capabilities.getMaxAnisotropy(), () => { if (!this.gone) this.render(); });
     this.scene.add(this.model.group);
@@ -266,17 +268,20 @@ export class StadiumViewer {
       this.field.receiveShadow = true;
       this.scene.add(this.field);
     }
-    // Befestigter Vorplatz rund um die Tribünen
-    // Material des Vorplatzes behalten: ein neues hieße, sein Shader-Programm nach jeder Änderung neu zu übersetzen
-    const plazaMat = (this.plaza?.material as MeshStandardMaterial | undefined) ?? new MeshStandardMaterial({ color: GROUND.plaza, roughness: 0.95, side: DoubleSide, map: this.surfaces.tile('paving') });
+    // Befestigter Umlauf direkt um die Tribünen (dahinter der Park, park.ts): bis 1989 Asphalt, danach Platten.
+    // Material je Belag behalten: ein neues hieße, sein Shader-Programm nach jeder Änderung neu zu übersetzen
+    const oldGround = (input.year ?? this.opts.year ?? 2000) < 1990;
+    const plazaMat = this.plazaMats[oldGround ? 1 : 0] ??= new MeshStandardMaterial({ color: oldGround ? GROUND.apronOld : GROUND.plaza, roughness: 0.95, side: DoubleSide, map: this.surfaces.tile(oldGround ? 'asphalt' : 'paving') });
     if (this.plaza) { this.scene.remove(this.plaza); this.plaza.geometry.dispose(); }
     {
-      const d = this.model.dim, o = this.model.plaza, hx = d.fx + o, hy = d.fy + o, rr = d.r + o;
+      const d = this.model.dim, pts = this.model.apron;
       const s = new Shape();
-      s.moveTo(-hx + rr, -hy); s.lineTo(hx - rr, -hy); s.absarc(hx - rr, -hy + rr, rr, -Math.PI / 2, 0, false); s.lineTo(hx, hy - rr); s.absarc(hx - rr, hy - rr, rr, 0, Math.PI / 2, false);
-      s.lineTo(-hx + rr, hy); s.absarc(-hx + rr, hy - rr, rr, Math.PI / 2, Math.PI, false); s.lineTo(-hx, -hy + rr); s.absarc(-hx + rr, -hy + rr, rr, Math.PI, Math.PI * 1.5, false);
+      pts.forEach(([x, y], i) => (i ? s.lineTo(x, -y) : s.moveTo(x, -y)));
+      // Loch unter dem Spielfeld: der Umlauf liegt über dem Parkrasen, das Feld bleibt frei
+      const hole = new Path(); hole.moveTo(-d.fx, -d.fy); hole.lineTo(-d.fx, d.fy); hole.lineTo(d.fx, d.fy); hole.lineTo(d.fx, -d.fy); hole.lineTo(-d.fx, -d.fy);
+      s.holes.push(hole);
       this.plaza = new Mesh(new ShapeGeometry(s, 24), plazaMat);
-      this.plaza.rotation.x = -Math.PI / 2; this.plaza.position.y = -0.03; this.plaza.receiveShadow = true;
+      this.plaza.rotation.x = -Math.PI / 2; this.plaza.position.y = 0.012; this.plaza.receiveShadow = true;
       this.scene.add(this.plaza);
     }
     if (this.ceremony && this.ceremony.layout.tunnelY !== this.model.dim.fy) { const k = this.ceremonyKey; this.ceremonyKey = ''; this.setCeremony(JSON.parse(k)[0]); }
@@ -328,7 +333,7 @@ export class StadiumViewer {
     if (this.model) {
       const M = this.model.mats, list: [MeshStandardMaterial, SurfaceKind][] = [];
       const add = (k: SurfaceKind, ...ms: Mat[]) => { for (const m of ms) if (M[m]) list.push([M[m], k]); };
-      add('grass', 'lawn', 'bank'); add('tree', 'tree', 'treeDark', 'treeLight', 'hedge'); add('hard', 'asphalt', 'road', 'pad', 'curb', 'earth'); add('roof', 'roof', 'roofDark', 'roofGreen', 'membrane', 'tile', 'slate', 'solar');
+      add('grass', 'lawn', 'bank', 'parkLawn'); add('tree', 'tree', 'treeDark', 'treeLight', 'hedge'); add('hard', 'asphalt', 'road', 'pad', 'curb', 'earth', 'gravel', 'water'); add('roof', 'roof', 'roofDark', 'roofGreen', 'membrane', 'tile', 'slate', 'solar');
       list.push([this.ground.material as MeshStandardMaterial, 'grass']);
       if (this.plaza) list.push([this.plaza.material as MeshStandardMaterial, 'hard']);
       if (this.field) list.push([this.field.material as MeshStandardMaterial, 'pitch']);
@@ -650,7 +655,8 @@ export class StadiumViewer {
     this.model?.dispose();
     for (const m of this.variants.values()) m.dispose();
     if (this.field) { this.field.geometry.dispose(); const m = this.field.material as MeshStandardMaterial; m.map?.dispose(); m.normalMap?.dispose(); m.dispose(); }
-    if (this.plaza) { this.plaza.geometry.dispose(); (this.plaza.material as MeshStandardMaterial).dispose(); }
+    if (this.plaza) this.plaza.geometry.dispose();
+    for (const m of this.plazaMats) m?.dispose();
     this.ground.geometry.dispose(); (this.ground.material as MeshStandardMaterial).dispose();
     this.surfaces.dispose(); this.rig.dispose(); if (this.cones) disposeGroup(this.cones); this.scene.environment?.dispose();
     this.renderer.dispose();

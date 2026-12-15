@@ -130,6 +130,8 @@ const TILES: Record<string, Tile> = {
   // Rasen der Trainingsplätze: gleichmäßig mit leichten Flecken, keine Streifen (die Mähbahnen sind eigene Flächen)
   pitchTurf: { w: 256, h: 256, mu: 12, mv: 12, draw: (g, w, h, r) => { g.fillStyle = grey(240); g.fillRect(0, 0, w, h); blotch(g, w, h, r, 30, 226, 252, 24); } },
   // Gartenplatten: 60 cm mit dunkler Fuge
+  // Kies/Splitt der Parkwege: warmer Grund, dichte helle und dunkle Körner, leichte Fahrspuren
+  gravel: { w: 256, h: 256, mu: 3, mv: 3, bump: 0.35, draw: (g, w, h, r) => { g.fillStyle = grey(232); g.fillRect(0, 0, w, h); blotch(g, w, h, r, 16, 214, 248, 26); speckle(g, w, h, r, 9000, 150, 255, 2); speckle(g, w, h, r, 2500, 120, 200, 1); } },
   slabs: { w: 128, h: 128, mu: 1.2, mv: 1.2, draw: (g, w, h, r) => {
     g.fillStyle = grey(168); g.fillRect(0, 0, w, h);
     for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { g.fillStyle = grey(228 + r() * 18); g.fillRect(i * 64 + 2, j * 64 + 2, 60, 60); }
@@ -146,7 +148,7 @@ const TILE_OF: Partial<Record<Mat, keyof typeof TILES>> = {
   concrete: 'concrete', deck: 'concrete', terrace: 'concrete', soffit: 'concrete', wall: 'concrete', pad: 'paving', facade: 'panel', fascia: 'plaster', plaster: 'plaster', shell: 'plaster',
   brick: 'brick', clad: 'ribbed', cladClub: 'ribbed', roof: 'seam', roofDark: 'seam', roofGreen: 'meadow', membrane: 'seam', tile: 'rooftile',
   seat: 'seat', seatComfort: 'seat', seatBusiness: 'seat', bench: 'bench', glass: 'glazing', glassClear: 'glazing', dark: 'plaster', hullGreen: 'leaves',
-  asphalt: 'asphalt', bank: 'meadow', tree: 'leaves', treeDark: 'leaves', treeLight: 'leaves', hedge: 'leaves', trunk: 'rough', earth: 'rough', road: 'asphalt', lawn: 'turf', pitchA: 'pitchTurf', pitchB: 'pitchTurf', paved: 'slabs', sand: 'rough',
+  asphalt: 'asphalt', bank: 'meadow', tree: 'leaves', treeDark: 'leaves', treeLight: 'leaves', hedge: 'leaves', trunk: 'rough', earth: 'rough', road: 'asphalt', lawn: 'turf', pitchA: 'pitchTurf', pitchB: 'pitchTurf', paved: 'slabs', sand: 'rough', parkLawn: 'meadow', gravel: 'gravel',
 };
 
 /** Fassadenbilder der Häuser (facadeHouses.ts): Material → Datei in `assets/stadium3d/facades/`. */
