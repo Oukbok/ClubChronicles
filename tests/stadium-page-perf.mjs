@@ -17,12 +17,20 @@ await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
 await loadSave(page, url(), process.env.SAVE || 'public/saves/test-1980.txt'); await closeAll(page);
 await page.evaluate(() => {
   const w = window;
-  w.__t = { gaps: [], longs: [] };
+  w.__t = { gaps: [], longs: [] }; w.__s3dProf = [];
   new PerformanceObserver((l) => { for (const e of l.getEntries()) w.__t.longs.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: 'longtask' });
   let prev = performance.now();
   const tick = () => { const n = performance.now(); if (n - prev > 50) w.__t.gaps.push([Math.round(prev), Math.round(n - prev)]); prev = n; requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 });
+/** Zeiten je Bild der 3D-Ansicht (viewer.ts draw): vor dem Zeichnen, Zeichnen bis fertig, danach; Nachbearbeitung an; schnell. */
+async function frames(name) {
+  const f = await page.evaluate(() => { const a = window.__s3dProf ?? []; window.__s3dProf = []; return a; });
+  if (!f.length) return;
+  const med = (i) => { const v = f.map((x) => x[i]).sort((a, b) => a - b); return v[v.length >> 1]; };
+  const max = (i) => Math.max(...f.map((x) => x[i]));
+  console.log(`  Bilder ${name}: n=${f.length} vorher ${med(1)}/${max(1)} ms, zeichnen ${med(2)}/${max(2)} ms, danach ${med(3)}/${max(3)} ms (Median/Max), mit Nachbearbeitung ${f.filter((x) => x[4]).length}`);
+}
 /** Abschnitt messen: Hänger in [t0, jetzt]. */
 async function phase(name, fn) {
   const t0 = await page.evaluate(() => performance.now());
@@ -33,7 +41,9 @@ async function phase(name, fn) {
     return { gaps: g.length, worstGap: Math.max(0, ...g.map((x) => x[1])), longTasks: l.length, blockedMs: l.reduce((s, x) => s + x[1], 0), worstTask: Math.max(0, ...l.map((x) => x[1])) };
   }, t0);
   console.log(name.padEnd(22), `${Date.now() - w0} ms`.padStart(9), JSON.stringify(r));
+  await frames(name);
 }
+await page.waitForTimeout(1500); await closeAll(page); // „Nächstes Spiel“ geht erst nach dem Laden auf
 await phase('Öffnen', async () => {
   await page.locator('.hd-nav-item:has-text("Verein")').first().click(); await page.waitForTimeout(250);
   await page.locator('.tn-sub-item:has-text("Stadion")').first().click();
@@ -45,6 +55,23 @@ await phase('Überfahren (120 Moves)', async () => {
   for (let i = 0; i < 120; i++) { const k = i / 119; await page.mouse.move(box.x + box.width * (0.15 + 0.7 * k), box.y + box.height * (0.3 + 0.4 * Math.sin(k * 6))); }
   await page.waitForTimeout(300);
 });
+if (process.env.PROFDRAG) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 300 }); await cdp.send('Profiler.start');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down({ button: 'right' });
+  for (let i = 0; i < Number(process.env.PROFDRAG); i++) await page.mouse.move(box.x + box.width / 2 + i * 6, box.y + box.height / 2, { steps: 2 });
+  await page.mouse.up({ button: 'right' }); await page.waitForTimeout(300);
+  const { profile } = await cdp.send('Profiler.stop');
+  const byId = new Map(profile.nodes.map((n) => [n.id, n])), self = new Map(), parent = new Map();
+  profile.samples.forEach((id, i) => self.set(id, (self.get(id) ?? 0) + (profile.timeDeltas[i] ?? 0)));
+  for (const n of profile.nodes) for (const c of n.children ?? []) parent.set(c, n.id);
+  const key = (n) => `${n.callFrame.functionName || '(anon)'} ${n.callFrame.url.split('/').pop()}:${n.callFrame.lineNumber}`;
+  const incl = new Map(); for (const [id, t] of self) { const seen = new Set(); for (let x = id; x; x = parent.get(x)) { const k = key(byId.get(x)); if (seen.has(k)) continue; seen.add(k); incl.set(k, (incl.get(k) ?? 0) + t); } }
+  const selfK = new Map(); for (const [id, t] of self) { const k = key(byId.get(id)); selfK.set(k, (selfK.get(k) ?? 0) + t); }
+  console.log('INKL\n' + [...incl].sort((a, b) => b[1] - a[1]).slice(0, 50).map(([k, t]) => `${(t / 1000).toFixed(0)} ${k}`).join('\n'));
+  console.log('SELBST\n' + [...selfK].sort((a, b) => b[1] - a[1]).slice(0, 30).map(([k, t]) => `${(t / 1000).toFixed(0)} ${k}`).join('\n'));
+  await browser.close(); server.close(); process.exit(0);
+}
 await phase('Drehen (rechte Taste)', async () => {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down({ button: 'right' });
   for (let i = 0; i < 60; i++) await page.mouse.move(box.x + box.width / 2 + i * 6, box.y + box.height / 2 + Math.sin(i / 8) * 40, { steps: 2 });

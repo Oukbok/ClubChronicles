@@ -58,6 +58,7 @@ export function Stadium3D(p: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const labels = useRef<HTMLDivElement>(null);
   const viewer = useRef<StadiumViewer | null>(null);
+  const shownOnce = useRef(false);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [hover, setHover] = useState<BlockId | null>(null);
   const props = useRef(p);
@@ -82,7 +83,7 @@ export function Stadium3D(p: Props) {
       const v = new StadiumViewer(cv, {
         year: props.current.year,
         // „bereit“ erst mit dem ersten Bild (bis dahin übersetzt der Betrachter die Shader im Hintergrund, der Ladehinweis bleibt)
-        onFrame: () => setState('ready'),
+        onFrame: () => { if (!shownOnce.current) { shownOnce.current = true; setState('ready'); } },
         onPick: (t, at) => {
           const c = props.current;
           if (t?.block) c.onSelect?.(t.block, at);

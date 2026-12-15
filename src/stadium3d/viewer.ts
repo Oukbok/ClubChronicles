@@ -519,7 +519,10 @@ export class StadiumViewer {
     this.last = now;
     const quick = fast && this.slow;
     floraWeather(now / 1000, this.cond.wind, this.cond.snowCover);
+    // Messung (tests/stadium-page-perf.mjs): window.__s3dProf = [] sammelt Zeiten je Bild, mit Warten auf die Grafikkarte
+    const prof = (window as unknown as { __s3dProf?: number[][] }).__s3dProf, p0 = prof ? performance.now() : 0;
     if (quick || !this.composer) this.renderer.render(this.scene, this.camera); else this.composer.render();
+    const p1 = prof ? (this.renderer.getContext().finish(), performance.now()) : 0;
     // nach dem Drehen oder Zoomen einmal in voller Güte nachzeichnen
     if (quick && this.composer) this.idle = window.setTimeout(() => this.render(), 140); this.frames++; this.canvas.dataset.frames = String(this.frames);
     if (this.opts.onLabels && this.model) {
@@ -528,6 +531,7 @@ export class StadiumViewer {
       this.opts.onLabels(out);
     }
     this.opts.onFrame?.();
+    if (prof) prof.push([Math.round(now), +(p0 - now).toFixed(1), +(p1 - p0).toFixed(1), +(performance.now() - p1).toFixed(1), quick || !this.composer ? 0 : 1, fast ? 1 : 0]);
   }
   /** Spiel-Koordinaten (z oben) → CSS-Pixel im Canvas. */
   private project(a: [number, number, number]): { x: number; y: number } | null {
