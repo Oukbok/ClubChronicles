@@ -1,6 +1,7 @@
 // =============================================================================
 // QUERSCHNITT einer Tribüne im Planer (Wahl Pascal 14.12.2026, Mockup 01): Linien-
-// zeichnung im Stil des Spiels – Ränge als Keile (Größe nach Reihen), Logenreihe
+// zeichnung im Stil des Spiels – Ränge als Stufen (Größe nach Reihen, Wahl Pascal
+// 15.12.2026 „01 Ring + Stufen“), Logenreihe
 // unter dem zweiten Rang, Dach, darunter je Rang Name und Platzart. Ein Klick auf
 // einen Rang (Keil oder Beschriftung) wählt ihn; die Kachel dieses Rangs wird
 // markiert. Feste Höhe: nichts verschiebt sich. CSS: styles/28-plan-tiles.css.
@@ -30,6 +31,13 @@ export function StandSection({ title, rows, seats, roof, lounges, pick, onPick }
   });
   const back = x + 4, top = y;
   const cols = rows.length;
+  // Stufen je Rang: eine Stufe ≈ drei Reihen (4–12 Stufen), damit die Zeichnung ruhig bleibt
+  const stairs = (p: { x: number; y: number; w: number; h: number }, r: number) => {
+    const n = Math.max(4, Math.min(12, Math.round(r / 3))), sw = p.w / n, sh = p.h / n;
+    let d = `M${p.x} ${p.y}`;
+    for (let s = 0; s < n; s++) d += ` h${sw.toFixed(1)} v${(-sh).toFixed(1)}`;
+    return `${d} V${p.y} Z`;
+  };
   const roofFrom = roof === 'full' ? x0 + 20 : roof === 'partial' ? x0 + (back - x0) * 0.5 : back;
   return (
     <div className="pt-xs" data-label="Querschnitt">
@@ -39,9 +47,9 @@ export function StandSection({ title, rows, seats, roof, lounges, pick, onPick }
         <text x="16" y={base + 16} className="pt-xs-note">Spielfeld</text>
         {wedges.map((p, i) => i > 0 && <rect key={`b${i}`} x={p.x - gap} y={p.y} width={back - p.x + gap} height={base - p.y} strokeWidth="1.2" opacity=".4" />)}
         {wedges.map((p, i) => (
-          <polygon key={i} className={`pt-xs-tier ${pick === i ? 'on' : ''}`} points={`${p.x},${p.y} ${p.x + p.w},${p.y - p.h} ${p.x + p.w},${p.y}`} strokeWidth="1.8" onClick={() => onPick(i)}>
+          <path key={i} className={`pt-xs-tier ${pick === i ? 'on' : ''}`} d={stairs(p, rows[i])} strokeWidth="1.8" onClick={() => onPick(i)}>
             <title>{tierLabel(i, cols)}</title>
-          </polygon>
+          </path>
         ))}
         {lounges > 0 && wedges[1] && <>
           {[0, 1, 2, 3].map((j) => <rect key={j} x={wedges[1].x + 4 + j * 17} y={wedges[1].y + 6} width="12" height="9" rx="1.5" strokeWidth="1.2" />)}

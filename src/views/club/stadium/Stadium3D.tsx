@@ -20,7 +20,7 @@ import type { EquipmentInput } from '../../../stadium3d/equipment';
 import type { SceneConditions } from '../../../weather3d/conditions';
 import type { CeremonyInput, CeremonyPhase } from '../../../stadium3d/ceremony';
 
-interface Pt { clientX: number; clientY: number; shiftKey?: boolean }
+interface Pt { clientX: number; clientY: number; shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean }
 interface Props {
   blocks: StadiumBlock[]; primary: string; track?: boolean; year: number;
   /** Ausstattung: Tafel mit Orten, Banden, Flutlicht-Stufe (engine/stadiumExtras.ts, Modul floodlight). */

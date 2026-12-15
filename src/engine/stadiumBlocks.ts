@@ -61,7 +61,8 @@ export const MAX_LOUNGES: Record<BlockId, number> = {
 /** VIP-Bereich nur auf den Geraden und hinter dem Tor, Anzeigetafel nur hinter dem Tor und in den Kurven. */
 export const vipAllowed = (id: BlockId) => BLOCK_SIDE[id] !== 'curve';
 export const scoreboardAllowed = (id: BlockId) => BLOCK_SIDE[id] !== 'main' && BLOCK_SIDE[id] !== 'opposite';
-export const MAX_CAPACITY = 90000;
+/** Obergrenze der Stadt (Wunsch Pascal 15.12.2026: reine Stehplatz-Stadien, eng gebaut, über 100.000 wie früher Hampden oder das große Rund in Rio). */
+export const MAX_CAPACITY = 150000;
 
 /** Verfügbarkeit der Platzarten je Epoche. */
 export function seatAvailable(seat: SeatType, year: number): boolean {

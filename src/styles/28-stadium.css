@@ -290,9 +290,9 @@
 
 /* Ausstattung als Kategorien mit Auswahl-Kacheln (Wunsch Pascal) */
 .spx-cat { border: 1px solid var(--border-soft); border-radius: var(--r-l); padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px; background: rgba(var(--panel-rgb), 0.35); }
-.spx-cat-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.spx-cat-h { display: flex; align-items: baseline; min-width: 0; justify-content: space-between; gap: 10px; }
 .spx-cat-h > span { font-family: var(--font-display); font-size: var(--fs-l); font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--text); }
-.spx-cat-h > b { font-size: var(--fs-s); font-weight: 600; color: var(--text-2); text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spx-cat-h > b { font-size: var(--fs-s); font-weight: 600; color: var(--text-2); text-align: right; min-width: 0; overflow-wrap: anywhere; }
 .spx-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .spx-tiles.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .spx-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; height: 118px; padding: 10px 8px 8px;
@@ -466,6 +466,15 @@
 .sev-out-name { color: var(--text); }
 .sev-out-val { color: var(--text-2); text-align: right; }
 .sev-out-row.off .sev-out-name, .sev-out-row.off .sev-out-val { color: var(--text-4); }
+/* Kennzahlenleiste im Planer: „heute › Entwurf“, darunter die Änderung in Farbe (Wahl Pascal 15.12.2026, Mockup 05) */
+.sv-kpis > .sv-kpi-two { min-width: 128px; }
+.sv-kpis .sv-kpi-was { font-size: 15px; font-weight: 500; color: var(--text-4); margin-right: 5px; }
+.sv-kpis .sv-kpi-was small { font-size: 12px; }
+.sv-kpis .sv-kpi-arrow { font-size: 14px; color: var(--text-4); margin-right: 5px; }
+.sv-kpis small.sv-kpi-diff { font: 600 var(--fs-xs) var(--font-ui); color: var(--text-3); white-space: nowrap; }
+.sv-kpis small.sv-kpi-diff.pos { color: var(--pos); }
+.sv-kpis small.sv-kpi-diff.neg { color: var(--neg); }
+.sv-kpis .sv-kpi-was, .sv-kpis .sv-kpi-arrow { text-transform: none; letter-spacing: 0; font-family: var(--font-display); }
 
 /* Knopfleiste unten als Kacheln mit Kennzahl (views/club/stadium/StadiumBar.tsx, Wahl Pascal 15.12.2026 Mockup 02):
    acht gleich breite Kacheln, Name + Wert darunter, feste Höhe. Hauptknopf = Vereinsfarbe, gewählt = Navy gefüllt. */
@@ -489,3 +498,13 @@ button.sv-tile:hover:not(:disabled) { background: var(--btn-bg-hover); }
 .sv-tile-view .sel3-val.ph { color: var(--navy-fg); }
 .sv-tile-view > small { padding: 0 14px; }
 .sv-bar .sv-tile-view button.sel3.sel3.sel3-l.sv-tile-sel { flex: none; height: 24px; min-height: 0; font: 600 19px var(--font-display); color: var(--navy-fg); }
+/* Ränge von Fankurve/Gästeblock (PlanFans, Wunsch Pascal 15.12.2026) */
+.spf-tiers { display: flex; flex-direction: column; gap: 6px; }
+.spf-tiers-h { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.spf-tier-row { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; grid-template-areas: "sw name n" "btns btns btns"; align-items: center; gap: 4px 8px; }
+.spf-tier-row > .spf-sw { grid-area: sw; } .spf-tier-row > b { grid-area: name; } .spf-tier-row > small { grid-area: n; }
+.spf-tier-row .spf-tier-btns { grid-area: btns; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.spf-tier-row b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spf-tier-row small { color: var(--text-3); text-align: right; white-space: nowrap; }
+.spf-tier-btns { gap: 4px; }
+.spf-tier-btns .b3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

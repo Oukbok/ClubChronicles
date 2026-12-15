@@ -7,11 +7,13 @@
 // (engine/fanStands.ts). Preise je Tribüne: Verein › Kartenverkauf.
 // =============================================================================
 import { useState } from 'react';
+import { t } from '../../../i18n';
 import { STAND, STANDS } from '../../../data/seatingCatalog';
 import { fanCultureOf, standingAllowed } from '../../../data/fanCulture';
 import { fanStandMood } from '../../../engine/fanStands';
 import { catAvailable } from '../../../engine/seating';
-import { homeStands } from '../../../engine/stadiumExtras';
+import { homeStands, type FanStands } from '../../../engine/stadiumExtras';
+import { TIER_NAME } from '../../../engine/stadiumBlocks';
 import { homeCountryOf, type Game } from '../../../game/state';
 import type { StandId } from '../../../types';
 import { InfoTip } from '../../../ui/InfoTip';
@@ -40,10 +42,27 @@ export function PlanFans({ g, year, onChange }: { g: Game; year: number; onChang
   const cc = homeCountryOf(g);
   const culture = fanCultureOf(cc);
   const [paint, setPaint] = useState<'home' | 'away'>('home');
-  const save = (away: StandId | undefined, hs: StandId[]) => {
-    st.fans = away || hs.length ? { away, homes: hs } : undefined;
+  const save = (away: StandId | undefined, hs: StandId[], tiers?: Pick<FanStands, 'awayTiers' | 'homeTiers'>) => {
+    // Rang-Wahl bleibt, solange die Tribüne dieselbe Rolle hat
+    const awayTiers = tiers ? tiers.awayTiers : away === fans.away ? fans.awayTiers : undefined;
+    const ht = tiers ? tiers.homeTiers : fans.homeTiers;
+    const homeTiers = ht ? Object.fromEntries(Object.entries(ht).filter(([k, v]) => hs.includes(k as StandId) && v?.length)) : undefined;
+    st.fans = away || hs.length ? { away, homes: hs, ...(awayTiers?.length ? { awayTiers } : {}), ...(homeTiers && Object.keys(homeTiers).length ? { homeTiers } : {}) } : undefined;
     onChange();
   };
+  // Ränge je Tribüne (Wunsch Pascal 15.12.2026): wie viele und welche Ränge Fankurve bzw. Gästeblock belegen
+  const tierCount = (s: StandId) => Math.max(0, ...(st.blocks ?? []).filter((b) => STAND[s].blocks.includes(b.id)).map((b) => b.tiers.length));
+  const tierNames = (n: number) => (n === 2 ? ['Unterrang', 'Oberrang'] : TIER_NAME.slice(0, n));
+  const toggleTier = (s: StandId, side: 'home' | 'away', i: number) => {
+    const n = tierCount(s), all = Array.from({ length: n }, (_, k) => k);
+    const cur = (side === 'away' ? fans.awayTiers : fans.homeTiers?.[s]) ?? all;
+    let next = cur.includes(i) ? cur.filter((k) => k !== i) : [...cur, i].sort();
+    if (!next.length) return; // mindestens ein Rang
+    if (next.length === n) next = [];
+    if (side === 'away') save(fans.away, homes, { awayTiers: next, homeTiers: fans.homeTiers });
+    else save(fans.away, homes, { awayTiers: fans.awayTiers, homeTiers: { ...fans.homeTiers, [s]: next } });
+  };
+  const tierRows = [...(fans.away ? [[fans.away, 'away'] as const] : []), ...homes.map((h) => [h, 'home'] as const)].filter(([s]) => tierCount(s) > 1);
   const click = (s: StandId) => {
     if (paint === 'home') save(fans.away === s ? undefined : fans.away, homes.includes(s) ? homes.filter((h) => h !== s) : [...homes, s]);
     else save(fans.away === s ? undefined : s, homes.filter((h) => h !== s));
@@ -87,6 +106,22 @@ export function PlanFans({ g, year, onChange }: { g: Game; year: number; onChang
             </small>
           </div>
         </div>
+        {tierRows.length > 0 && <div className="spf-tiers">
+          <span className="spf-tiers-h">Ränge</span>
+          {tierRows.map(([s, side]) => {
+            const n = tierCount(s), sel = (side === 'away' ? fans.awayTiers : fans.homeTiers?.[s]) ?? [];
+            return (
+              <div key={`${side}${s}`} className="spf-tier-row" data-stand={s} data-side={side}>
+                <i className={`spf-sw ${side}`} /><b>{STAND[s].name}</b>
+                <div className="spf-tier-btns">{tierNames(n).map((t, i) => {
+                  const on = !sel.length || sel.includes(i);
+                  return <button key={i} type="button" className={`b3 ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => toggleTier(s, side, i)}>{t}</button>;
+                })}</div>
+                <small>{!sel.length ? 'alle Ränge' : sel.length === 1 ? 'ein Rang' : t('{0} Ränge', sel.length)}</small>
+              </div>
+            );
+          })}
+        </div>}
         {info && <div className={`spf-mood ${info.mood > 0 ? 'pos' : info.mood < 0 ? 'neg' : ''}`}>
           <b>{info.mood > 0 ? '+' : info.mood < 0 ? '−' : '±'}{Math.abs(info.mood).toLocaleString('de-DE')}</b>
           <span>{info.text}<small>Stimmung je Monat{info.ratio != null ? ` · Preis ${Math.round(info.ratio * 100)} % des Richtpreises` : ''}</small></span>

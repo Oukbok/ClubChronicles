@@ -184,12 +184,12 @@ for (const view of VIEWS) {
       await page.locator('.sv-bar .sv-plan-btn').click({ timeout: 3000 });
     }, { steps: [
       ['Schritt Tribünen', () => page.locator('.spl.pln .pln-next').click({ timeout: 1500 })],
-      ['Gegengerade öffnen', () => page.locator('.spl.pln .pln-stand[data-stand="opposite"] .pln-stand-head').click({ timeout: 1500 })],
+      ['Gegengerade öffnen', () => page.locator('.spl.pln .spk-st[data-stand=\"opposite\"]').first().click({ timeout: 1500 })],
       ['größer', () => soft('.spl.pln .pln-stand.open button[aria-label="Tribüne größer"]')],
       ['volles Dach', () => pickTile(page.locator('.spl.pln .pln-stand.open'), 'Dach', 'Volles Dach')],
       ['Tribüne im Modell', () => clickStadium(page, { block: 'north_w' })],
       ['größer 2', () => soft('.spl.pln .pln-stand.open button[aria-label="Tribüne größer"]')],
-      ['Ecken', async () => { await page.locator('.spl.pln .pln-stand[data-stand="corners"] .pln-stand-head').click({ timeout: 1500 }); await pickTile(page.locator('.spl.pln .pln-stand.open'), 'Alle vier Ecken', 'Voll'); }],
+      ['Ecken', async () => { await page.locator('.spl.pln .spk-st[data-stand=\"corners\"]').first().click({ timeout: 1500 }); await pickTile(page.locator('.spl.pln .pln-stand.open'), 'Alle vier Kurven', 'Voll'); }],
       ['Schritt Ausstattung', () => page.locator('.spl.pln .pln-next').click({ timeout: 1500 })],
       ['Schritt Bauablauf', () => page.locator('.spl.pln .pln-next').click({ timeout: 1500 })],
       ['Ausweichstadion', () => page.locator('.spl.pln .spl-modes button').nth(1).click({ timeout: 1500 })],
@@ -205,7 +205,7 @@ for (const view of VIEWS) {
       ['Neubau', () => soft('.spl.pln .pln-kinds button[data-kind="new"]')],
       ['Volles Dach', () => pickTile(page.locator('.spl.pln [data-sec="spec"]'), 'Dach', 'Volles Dach').catch(() => {})],
       ['Schritt Tribünen', () => page.locator('.spl.pln .pln-next').click({ timeout: 1500 })],
-      ['Haupttribüne', () => page.locator('.spl.pln .pln-stand[data-stand="main"] .pln-stand-head').click({ timeout: 1500 })],
+      ['Haupttribüne', () => page.locator('.spl.pln .spk-st[data-stand=\"main\"]').first().click({ timeout: 1500 })],
       ['größer', () => soft('.spl.pln .pln-stand.open button[aria-label="Tribüne größer"]')],
       ['Schritt Prüfen', () => page.locator('.spl.pln .pln-next').click({ timeout: 1500 })],
       ['zurück zum Anfang', () => page.locator('.spl.pln .pln-steps button').first().click({ timeout: 1500 })],

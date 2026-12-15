@@ -97,14 +97,15 @@ export interface ViewerOptions {
   /** Kleine Animationen (Training, Leute, Baustellen). Fehlt: an in der hohen Stufe, aus mit localStorage `fm_stadium_anim` = 0. */
   animate?: boolean;
   onFrame?: () => void;
-  onPick?: (t: Target | null, at: { clientX: number; clientY: number; shiftKey?: boolean }) => void;
+  onPick?: (t: Target | null, at: { clientX: number; clientY: number; shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean }) => void;
   onHover?: (t: Target | null) => void;
   /** Nach jedem Bild: Bildschirmlage der Beschriftungspunkte (CSS-Pixel im Canvas; hinter der Kamera = null). */
   onLabels?: (pos: Record<string, { x: number; y: number } | null>) => void;
 }
 type State = 'sel' | 'hover' | 'ghost' | 'build' | 'dim';
+// Gewählt leuchtet lila wie die Hervorhebung im ganzen Spiel (Wunsch Pascal 15.12.2026: gewählte Tribünen leuchten auf)
 const TINT: Record<State, { emissive: string; k: number; opacity?: number }> = {
-  sel: { emissive: '#ffffff', k: 0.2 }, hover: { emissive: '#ffffff', k: 0.1 }, ghost: { emissive: '#4aa3ff', k: 0.32 }, build: { emissive: '#e0a23a', k: 0.16 }, dim: { emissive: '#000000', k: 0, opacity: 0.35 },
+  sel: { emissive: '#9a6ae0', k: 0.42 }, hover: { emissive: '#ffffff', k: 0.1 }, ghost: { emissive: '#4aa3ff', k: 0.32 }, build: { emissive: '#e0a23a', k: 0.16 }, dim: { emissive: '#000000', k: 0, opacity: 0.35 },
 };
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -214,7 +215,7 @@ export class StadiumViewer {
     });
     const up = (e: PointerEvent) => {
       // Klick (kaum bewegt) wählt aus; Ziehen mit links verschiebt, mit rechts (oder Umschalt) dreht (Wunsch Pascal 13.12.2026)
-      if (this.drag && this.drag.moved < 5 && e.type === 'pointerup' && e.button === 0) this.opts.onPick?.(this.pick(e.clientX, e.clientY), { clientX: e.clientX, clientY: e.clientY, shiftKey: e.shiftKey });
+      if (this.drag && this.drag.moved < 5 && e.type === 'pointerup' && e.button === 0) this.opts.onPick?.(this.pick(e.clientX, e.clientY), { clientX: e.clientX, clientY: e.clientY, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey });
       this.drag = null; try { cv.releasePointerCapture(e.pointerId); } catch { /* schon gelöst */ } };
     on(cv, 'pointerup', up); on(cv, 'pointercancel', up);
     on(cv, 'pointerleave', () => { if (!this.drag) this.setHover(null); });

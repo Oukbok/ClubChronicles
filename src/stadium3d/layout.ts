@@ -14,7 +14,9 @@ import { BLOCK_SIDE } from '../engine/stadiumBlocks';
 export const PITCH_X = 105, PITCH_Y = 68;
 /** Vorderkante: halbe Ausdehnung entlang x und y, Eckradius. */
 export interface Dim { fx: number; fy: number; r: number; track: boolean }
-export const dimOf = (track: boolean): Dim => (track ? { fx: 92, fy: 48, r: 38, track } : { fx: 61.5, fy: 41, r: 14, track });
+// Mit Laufbahn (Wunsch Pascal 15.12.2026): Eckradius 22 statt 38 – die Tribüne hinter dem Tor ist dann 52 m breit
+// statt 20 m (fast wie ohne Laufbahn), die Kurven entsprechend schmaler. Die Bahn folgt derselben Rundung.
+export const dimOf = (track: boolean): Dim => (track ? { fx: 92, fy: 48, r: 22, track } : { fx: 61.5, fy: 41, r: 14, track });
 
 /** Stufentiefe je Reihe, Stufenhöhe je Rang (oben steiler), Umgang hinter jedem Rang. */
 export const TREAD = 0.75;

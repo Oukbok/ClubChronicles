@@ -30,6 +30,7 @@ import { hospitalityMultiplier } from './grounds';
 import { honourFx } from './honourEffects';
 import { comfortDemandFactor } from './stadiumStandard';
 import { legacyFx } from './clubLegacy';
+import { onlyTiers } from './stadiumExtras';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -182,7 +183,7 @@ export function capsFor(club: Club, year: number, opts: { euro?: boolean; date?:
     caps.gast = need;
     const awayStand = st.blocks?.length ? st.fans?.away : undefined;
     if (awayStand) {
-      const raw = blockCaps(st.blocks!.filter((b) => STAND[awayStand].blocks.includes(b.id))).caps;
+      const raw = blockCaps(onlyTiers(st.blocks!.filter((b) => STAND[awayStand].blocks.includes(b.id)), st.fans?.awayTiers)).caps;
       for (const k of ['steh', 'sitz', 'dach', 'premium'] as SeatCat[]) {
         const take = Math.min(need, raw[k] ?? 0, caps[k] ?? 0);
         caps[k] = (caps[k] ?? 0) - take; need -= take;
