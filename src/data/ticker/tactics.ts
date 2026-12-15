@@ -277,6 +277,7 @@ const TACTIC_BASE: Grammar = {
     '{p} läuft {d} im Aufbau an und erobert den Ball!', 'Hoch gepresst: {d} verliert den Ball an {p}.', '{tn} stellt den Aufbau von {o} zu, {p} fängt den Pass ab.',
     '{d} findet keine Anspielstation, {p} ist schon da – Ballgewinn tief in der Hälfte von {o}.', '{p} attackiert {d} sofort nach der Ballannahme und gewinnt den Zweikampf.',
     '{o} kommt nicht raus: {p} spitzelt {d} den Ball vom Fuß.', 'Früher Ballgewinn! {p} lauert auf den Querpass von {d}.', '{tn} presst, {d} spielt in Not – direkt in die Füße von {p}.',
+    '{d} nimmt den Ball zu weit mit, {p} ist sofort dazwischen.', '{p} jagt {d} bis an den eigenen Strafraum – und holt sich den Ball.',
   ],
   b_gegenpressing: [
     'Ballverlust, Balleroberung – {tn} ist sofort wieder vorn, und {p} hat Platz!', '{a} holt sich den Ball zurück, {p} steht frei!', 'Gegenpressing! {a} erobert den Ball, und {p} ist durch!',

@@ -275,6 +275,8 @@ export class Narrator {
           const c = this.ctx(ev, { d: this.name(ev.other) || this.randomDefender(other(ev.side!)), p: this.name(ev.player) || this.randomAttacker(ev.side!) });
           // Entscheidendes Attribut (engine/match/traits.ts) zuerst: „{d} ist einfach schneller als {p}“
           const t = (sp && ev.fail === 'recycle' && this.sp.say(`sp_recycle_${ev.build}`, c))
+            // Abwehrhaltung (Engine P4, `defAct`): Grätsche, Schulter, Stellen – öfter erzählt, sonst wie bisher das Attribut
+            || (ev.fail === 'tackle' && ev.defAct && ev.defAct.style !== 'tackle' && this.rnd() < 0.6 && this.sp.say(`fail_tackle_${ev.defAct.style}`, c))
             || (ev.fail && ev.why && this.sp.say(`fail_${ev.fail}_${ev.why}`, c)) || (ev.fail && this.sp.say(`fail_${ev.fail}`, c)) || this.sp.say('fail', c);
           // Angriffsstufen (Wunsch Pascal 12/2026): gefährliche Szenen oft mit einer Aufbau-Zeile davor;
           // ein Freistoß ohne eigene Ankündigung bekommt sie immer, eine schon eröffnete Szene nie.
@@ -537,7 +539,9 @@ export class Narrator {
         if (!set && this.rnd() < (ch.big ? 0.7 : 0.5)) out.push(this.line(ev, this.sp.say('a_more', c), 'normal', { danger: 1 }));
       }
       // Stufe Gefahr: der entscheidende Pass/das gewonnene Duell, bei Großchancen oft eine Spannungszeile
-      const t = (ev.why && this.sp.say(`b_${build}_${ev.why}`, c)) || this.sp.say(sym, c) || this.sp.say('b_kurzpass', c);
+      // Ausgespielter bzw. nur stellender Verteidiger (Engine P4, `defAct`) erzählt manchmal das Duell
+      const da = ev.defAct && !ev.defAct.success && this.rnd() < 0.35 ? this.sp.say(ev.defAct.style === 'jockey' ? 'b_beat_jockey' : 'b_beat_engage', c) : null;
+      const t = da || (ev.why && this.sp.say(`b_${build}_${ev.why}`, c)) || this.sp.say(sym, c) || this.sp.say('b_kurzpass', c);
       out.push(this.line(ev, t, ch.big ? 'chance' : 'normal', { danger: 2 }));
       if (ch.big && this.rnd() < 0.6) out.push(this.line(ev, this.sp.say('b_spannung', c), 'chance', { danger: 2 }));
       else if (!ch.big && !set && this.rnd() < 0.45) out.push(this.line(ev, this.sp.say('g_more', c), 'normal', { danger: 2 }));
