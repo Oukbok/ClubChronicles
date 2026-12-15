@@ -21,6 +21,7 @@ let fails = 0;
 const ok = (c: unknown, msg: string) => { if (!c) { fails++; console.error('FEHLER:', msg); } };
 const inp = process.argv[2] || 'public/saves/test-1990.txt';
 const out = process.argv[3]; // optional: Stand mit offener Frage (Screenshots)
+const outLaunch = process.argv[4]; // optional: Stand mit offener Trikotvorstellung samt Fanwunsch
 
 let data: any;
 function load() {
@@ -78,6 +79,13 @@ function untilQuestion(g: any): InboxMessage | undefined {
     const mine = { primary: '#12a3c4', secondary: '#f2f2f2', pattern: 'solid' as const, style: 'streifen' as const, count: 5, cut: 'crew' as const };
     setOwnKit(g, 'home', mine);
     let guard = 0;
+    while (g.calendar.currentDate < `${g.calendar.currentDate.slice(0, 4)}-04-02` && guard++ < 120) processDay(g, HEADLESS_UI);
+    setOwnKit(g, 'away', { ...mine, primary: '#000000' });
+    ok(!kitPlanOf(g)?.own?.away, 'Entwurf nach Ende März noch angenommen');
+    const sub = (personOf(g).messages ?? []).find((x: InboxMessage) => x.subject.startsWith('Trikotentwürfe') && x.subject.endsWith('abgegeben'));
+    ok(sub, 'keine Abgabe-Nachricht am 1. April');
+    if (sub) console.log(`Abgabe: ${sub.bodyText}`);
+    guard = 0;
     while (!CalendarEngine.isSeasonOver(g.calendar) && guard++ < 400) processDay(g, HEADLESS_UI);
     startNextSeason(g);
     if (g.briefing) g.briefing.pending = undefined;
@@ -93,6 +101,14 @@ function untilQuestion(g: any): InboxMessage | undefined {
       const shop = ensureMerchShop(g);
       ok(shop?.kitAppeal !== undefined && Math.abs(shop!.kitAppeal! - kitAppealOf(rec.kits[0].score, rec.kits.reduce((a: number, k: any) => a + k.score, 0) / rec.kits.length)) < 1e-9, 'Zugkraft im Fanshop nicht gesetzt');
       ok(!kitPlanOf(g), 'Plan nach der Vorstellung nicht geleert');
+      const wk = rec.kits.find((k: any) => k.wish);
+      ok(rec.wish ? !!wk : true, 'Reaktion auf den Wunsch fehlt bei der Enthüllung');
+      if (wk) console.log(`Wunsch bei der Enthüllung (${wk.slot}): ${wk.wish!.title} – ${wk.wish!.text}`);
+      if (outLaunch) {
+        data.meta.gameDate = g.calendar.currentDate; data.meta.season = g.season;
+        writeFileSync(outLaunch, 'LZ1:' + compressToUTF16(JSON.stringify(data)));
+        console.log('Stand mit offener Vorstellung →', outLaunch);
+      }
     }
   }
 }

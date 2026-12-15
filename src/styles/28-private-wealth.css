@@ -1,0 +1,44 @@
+/* Privat › Vermögen (Wahl Pascal 15.12.2026, Mockup 05-vermoegen-runde2/02 „Betrag je Topf“):
+   oben drei Fotobühnen mit Betragsfeld + Knöpfen auf einer Linie, unten Wohnen / Auto / Monat & Verein.
+   views/private/WealthView.tsx, MoneyStepper.tsx. Farben nur über Tokens. */
+.dpage.pvw-page { grid-template-rows: minmax(0, .9fr) minmax(0, 1.1fr); }
+.pvw-page .pk-stage-in { gap: 10px; }
+.pvw-sub { display: block; min-height: 3.2em; }
+.pvw-neg { color: var(--pk-ink); text-decoration: underline; text-decoration-color: var(--neg); text-decoration-thickness: 3px; }
+/* Knopfreihe: in allen drei Bühnen gleich hoch und auf derselben Linie */
+.pvw-row { display: grid; grid-template-columns: minmax(0, 1fr) 150px 150px; gap: 10px; width: 100%; height: 64px; }
+.pvw-row.one { grid-template-columns: minmax(0, 1fr); }
+.pvw-info, .pvw-btn, .pv-amt { height: 64px; box-sizing: border-box; border: 1px solid var(--pk-line); border-radius: 6px; background: var(--pk-btn); color: var(--pk-ink); }
+.pvw-info { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 0 18px; }
+.pvw-info b { font: 600 21px var(--font-display); letter-spacing: .04em; text-transform: uppercase; }
+.pvw-info span { font: 500 14px var(--font-ui); color: var(--pk-ink-2); }
+/* Große Knöpfe auf dem Foto: Schrift mittig (Wunsch Pascal: „Anlegen in der Box zentrieren“), Hover grün */
+.pvw-btn { display: flex; align-items: center; justify-content: center; padding: 0 10px; font: 600 21px var(--font-display); letter-spacing: .04em; text-transform: uppercase; text-align: center; white-space: nowrap; cursor: pointer; }
+.pvw-btn:hover:not(:disabled) { background: var(--go-hover-2); border-color: var(--go-hover-2); color: var(--pk-ink); }
+.pvw-btn:active:not(:disabled) { transform: none; }
+.pvw-btn:disabled { opacity: .5; cursor: default; }
+/* Betragsfeld − [Betrag] + */
+.pv-amt { display: flex; align-items: stretch; overflow: hidden; min-width: 0; }
+.pv-amt-b { width: 56px; flex: none; border: 0; border-radius: 0; background: transparent; color: var(--pk-ink); font: 600 28px var(--font-ui); cursor: pointer; }
+.pv-amt-b:first-child { border-right: 1px solid var(--pk-line); }
+.pv-amt-b:last-child { border-left: 1px solid var(--pk-line); }
+.pv-amt-b:hover:not(:disabled) { background: var(--pk-btn-2); color: var(--pk-ink); border-color: var(--pk-line); }
+.pv-amt-b:disabled { opacity: .4; cursor: default; }
+.pv-amt-v { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 30px var(--font-display); color: var(--pk-ink); cursor: text; }
+.pv-amt-v input { min-width: 0; max-width: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: var(--pk-ink); font: inherit; text-align: right; }
+.pv-amt-v:focus-within { box-shadow: inset 0 0 0 2px var(--pk-ink); }
+/* Wohnen / Auto: Knopf je Zeile feste Breite */
+.pvw-shop td { vertical-align: middle; }
+.pvw-shop .pv-acts { width: 210px; }
+.pvw-rowbtn, .pvw-here { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 190px; min-height: 36px; font-weight: 600; }
+.pvw-here { border: 1px solid var(--pick-on-ink-3); border-radius: var(--r-m); color: var(--pick-on-ink); }
+/* Monat & Verein */
+.pvw-mon { display: flex; flex-direction: column; }
+.pvw-mon > div { display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border-soft); font-size: 15px; }
+.pvw-mon > div:nth-child(even) { background: var(--row-zebra); }
+.pvw-mon b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.pvw-mon > div.sum { background: var(--pick-hl-bg); color: var(--pick-on-ink); border-bottom: 0; }
+.pvw-mon > div.sum b { font-weight: 700; }
+.pvw-donate { display: flex; align-items: center; gap: 12px; margin-top: 14px; color: var(--text-2); font-size: var(--fs-s); }
+.b3.pvw-give { background: var(--btn-on-bg); border-color: var(--btn-on-border); color: var(--btn-on-text); font-weight: 700; min-height: 36px; }
+.b3.pvw-give:hover:not(:disabled) { background: var(--btn-on-bg); border-color: var(--btn-on-border); color: var(--btn-on-text); filter: brightness(1.08); }

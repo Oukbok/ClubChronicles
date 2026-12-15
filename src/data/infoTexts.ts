@@ -264,7 +264,7 @@ export const INFO_TEXTS = {
   },
   trainingsgruppen: {
     title: 'Trainingsgruppen',
-    text: 'Dein Kader nach dem, wie er gerade trainiert: Torhüter, Förderspieler, Positionstraining, Angeschlagene (Fitness unter 50) und Verletzte. Alle außer den Verletzten folgen dem Wochenplan; die Gruppen ergeben sich von selbst.',
+    text: 'Der Wochenplan gilt für alle; die fünf Gruppen (Torhüter, Abwehr, Mittelfeld, Angriff, Reha) bestimmen, wie jeder Mannschaftsteil ihn umsetzt. Leitung: je besser der Trainer im Fach, desto mehr Lernreiz; ohne eigenen Trainer leitet der Cheftrainer nebenbei. Mehr als 8 Spieler je Trainer senken den Lernreiz. Härte verschiebt Lernreiz, Belastung und Verletzungsrisiko; der Schwerpunkt lässt einen Bereich schneller steigen, die übrigen langsamer.',
     wiki: 'training-planner',
   },
   langfristig: {
