@@ -93,6 +93,11 @@ export const ATTR_DUELS: Grammar = {
   fail_tackle_pos: ['{d} läuft den Weg zu, {p} rennt sich fest.', '{d} stellt {p} clever – kein Durchkommen.'],
   fail_tackle_marking: ['{d} klebt an {p}, keine Chance, den Ball anzunehmen.', '@-1991 Manndecker {d} lässt {p} auch hier keinen Zentimeter.'],
   fail_tackle_tired: ['{p} fehlt die Spritzigkeit, {d} nimmt ihm den Ball ab.', 'Müde Beine bei {p} – {d} gewinnt den Zweikampf mühelos.'],
+  fail_tackle_slide: ['{d} fliegt mit der Grätsche heran und erwischt den Ball vor {p}!', 'Volles Risiko: {d} geht in die Grätsche – und spielt sauber den Ball gegen {p}.'],
+  fail_tackle_shoulder: ['Schulter an Schulter – {d} schiebt {p} einfach vom Ball.', '{d} geht mit Körpereinsatz in den Zweikampf, {p} kommt ins Straucheln.'],
+  fail_tackle_jockey: ['{d} geht nicht ins Risiko, läuft geduldig mit – und {p} verliert am Ende den Ball.', '{d} stellt {p}, drängt ihn nach außen und nimmt ihm dann den Ball ab.'],
+  b_beat_engage: ['{d} geht ungestüm drauf – {p} lässt ihn ins Leere laufen!', 'Zu früh in den Zweikampf: {d} ist ausgespielt, {p} hat freie Bahn.'],
+  b_beat_jockey: ['{d} läuft nur nebenher, {p} zieht trotzdem nach innen.', '{d} stellt {p} nur, statt anzugreifen – der nutzt den Platz.'],
 
   // --- Luftduelle -----------------------------------------------------------------
   b_flanke_header: ['Flanke {a}, {p} hat das bessere Timing als {d}.', '{a} flankt, {p} köpft mit Wucht über {d} hinweg.'],
