@@ -58,7 +58,8 @@ function fenceRing(acc: Acc, l: Lot, m: Mat, h: number, step = 4) {
 /** Wald: dichter Bestand; `keep` = Anteil, der noch steht (Rodung von vorn nach hinten). */
 function wood(acc: Acc, l: Lot, keep = 1) {
   const { f, w, d, k } = l;
-  acc.box('bank', f, -w, w, 0, d, 0, 0.04);
+  // Waldboden ohne gerade Kante: unregelmäßige Flecken statt eines Rechtecks
+  for (let i = 0; i < 6; i++) patch(acc, 'bank', f, (i % 3 - 1) * w * 0.62, d * (i < 3 ? 0.3 : 0.72), w * 0.42, d * 0.36, k + i * 19, 0.03 + i * 0.002);
   for (let u = -w + 4, i = 0; u < w - 3; u += 8.5) for (let v = 4; v < d - 3; v += 8.5, i++) {
     const [x, y] = world(f, u + (hash(k + i) - 0.5) * 6, v + (hash(k + i + 0.5) - 0.5) * 6);
     if (v / d >= 1 - keep) tree(acc, x, y, 0.85 + hash(k + i * 1.7) * 0.75);
@@ -71,18 +72,40 @@ function wood(acc: Acc, l: Lot, keep = 1) {
   }
 }
 
+/** Unregelmäßiger flacher Fleck (kein Rechteck): Fächer aus 11 Punkten mit zufälligem Radius. */
+function patch(acc: Acc, m: Mat, f: Frame, u: number, v: number, ru: number, rv: number, k: number, z: number) {
+  const n = 11, c = world3(f, u, v, z), pts: V[] = [];
+  for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2, q = 0.62 + hash(k + i * 1.37) * 0.5; pts.push(world3(f, u + Math.cos(t) * ru * q, v + Math.sin(t) * rv * q, z)); }
+  for (let i = 0; i < n; i++) { const p0 = pts[i], p1 = pts[(i + 1) % n]; acc.tri(m, c, p0, p1); acc.tri(m, c, p1, p0); }
+}
+
+/** Brachland: verwilderte Wiese ohne gerade Kanten – kahle Stellen und Kies in freien Formen, Gestrüpp, Pionierbäume, Steine. */
 function waste(acc: Acc, l: Lot) {
   const { f, w, d, k } = l;
-  acc.box('bank', f, -w, w, 0, d, 0, 0.04);
-  for (let i = 0; i < 7; i++) { // kahle Flecken, Schutt
-    const u = (hash(k + i) * 2 - 1) * (w - 8), v = 5 + hash(k + i + 9) * (d - 14), r = 3 + hash(k + i + 3) * 5;
-    acc.box('earth', f, u - r, u + r, v - r * 0.7, v + r * 0.7, 0.04, 0.07);
-    if (i % 2) acc.box('concrete', f, u - 1.2, u + 0.6, v - 0.8, v + 0.9, 0.05, 0.5 + hash(k + i) * 0.7);
+  // kein eigener Boden: die Wiese geht ohne Kante in die Umgebung über
+  // kahle Stellen in freier Form, darum herum hohes Gras und Kraut (niedrige Büschel statt Flächen)
+  for (let i = 0; i < 6; i++) {
+    const u = (hash(k + i) * 2 - 1) * (w - 7), v = 5 + hash(k + i + 9) * (d - 10), r = 2 + hash(k + i + 3) * 3;
+    if (i % 2 === 0) {
+      patch(acc, i === 2 ? 'sand' : 'earth', f, u, v, r, r * 0.65, k + i * 13, 0.05);
+      for (let j = 0; j < 3; j++) { const [x, y] = world(f, u + (hash(k + i + j) - 0.5) * r, v + (hash(k + i + j + 4) - 0.5) * r * 0.6); blob(acc, 'concrete', [x, y, 0.08], 0.3 + hash(k + j) * 0.35, 0.2, k + i * 5 + j); }
+    }
+    for (let j = 0; j < 9; j++) {
+      const t = hash(k + i * 3 + j * 1.7) * Math.PI * 2, q = r * (i % 2 ? 0.2 + hash(k + j + i) * 1.3 : 1.05 + hash(k + j + i) * 0.6);
+      const [x, y] = world(f, u + Math.cos(t) * q * 1.3, v + Math.sin(t) * q);
+      blob(acc, j % 3 ? 'treeLight' : 'hedge', [x, y, 0.15], 0.7 + hash(k + i + j * 2.3) * 0.7, 0.35 + hash(k + j) * 0.25, k + i * 31 + j);
+    }
   }
-  for (let i = 0; i < 9; i++) { const [x, y] = world(f, (hash(k + i * 3.3) * 2 - 1) * (w - 3), 3 + hash(k + i * 4.1) * (d - 6)); blob(acc, i % 3 ? 'hedge' : 'treeLight', [x, y, 0.7], 1.3 + hash(k + i) * 1.2, 0.9, k + i * 7); }
-  shed(acc, f, -w + 6 + hash(k) * 10, d * 0.55, 3.2, 2.4, 'dark', 'roofDark', k);
-  // alter Bretterzaun zur Straße, mit Lücken
-  for (let u = -w + 1; u < w - 3; u += 2.6) if (hash(k + u) > 0.25) acc.box('trunk', f, u, u + 2.4, 0.3, 0.38, 0, 1.5 + hash(k + u * 2) * 0.3);
+  // Gestrüpp in Gruppen, dazwischen Pionierbäume (Birken, Weiden)
+  for (let g = 0; g < 10; g++) {
+    const gu = (hash(k + g * 3.3) * 2 - 1) * (w - 4), gv = 3 + hash(k + g * 4.1) * (d - 6);
+    for (let j = 0; j < 3 + (g % 3); j++) { const [x, y] = world(f, gu + (hash(k + g * 7 + j) - 0.5) * 6, gv + (hash(k + g * 9 + j) - 0.5) * 5); blob(acc, j % 3 ? 'hedge' : 'treeLight', [x, y, 0.55], 1.1 + hash(k + g + j) * 1.3, 0.8 + hash(k + j) * 0.4, k + g * 11 + j); }
+    if (hash(k + g * 5.7) < 0.7) { const [x, y] = world(f, gu + 2, gv + 1); tree(acc, x, y, 0.55 + hash(k + g) * 0.4); }
+  }
+  // einzelne Grasbüschel über die ganze Fläche
+  for (let i = 0; i < 28; i++) { const [x, y] = world(f, (hash(k + i * 2.71) * 2 - 1) * (w - 2), 2 + hash(k + i * 3.19) * (d - 4)); blob(acc, i % 4 ? 'treeLight' : 'hedge', [x, y, 0.12], 0.6 + hash(k + i * 1.9) * 0.6, 0.3 + hash(k + i) * 0.2, k + i * 41); }
+  // zur Straße kein Zaun, sondern ein lockerer Saum aus Büschen
+  for (let u = -w + 2; u < w - 2; u += 2.4) if (Math.sin(u * 0.21 + k) + hash(k + u * 1.3) * 0.8 > 0.75) { const [x, y] = world(f, u + (hash(k + u) - 0.5) * 2, 1.2 + hash(k + u * 2) * 2.5); blob(acc, hash(k + u * 5) < 0.7 ? 'hedge' : 'treeLight', [x, y, 0.5], 0.8 + hash(k + u * 3) * 1.1, 0.6 + hash(k + u * 4) * 0.5, k + u * 17); }
 }
 
 function allotments(acc: Acc, l: Lot) {
