@@ -134,9 +134,6 @@ export class StadiumViewer {
   private bloom: UnrealBloomPass | null = null;
   private ao: GTAOPass | null = null;
   readonly high: boolean;
-  /** Die Nachbearbeitung ist beim Drehen zu langsam (schwache Grafikkarte): dann erst im Stand. */
-  private slow = false;
-  private last = 0; private lag = 0;
   /** Flutlicht der Abendansicht: vier Strahler aus den Ecken auf das Feld. */
   private floods: SpotLight[] = [];
   private model: StadiumModel | null = null;
@@ -318,7 +315,7 @@ export class StadiumViewer {
     this.warming = true;
     this.place();
     const w0 = performance.now();
-    const done = () => { this.warming = false; const T = (window as unknown as { __s3dSet?: Record<string, number>[] }).__s3dSet; if (T?.length) T[T.length - 1].compile = Math.round(performance.now() - w0); this.canvas.dataset.warmPrograms = String(this.renderer.info.programs?.length ?? 0); (window as unknown as { __warmKeys?: string[] }).__warmKeys = (this.renderer.info.programs ?? []).map((p) => (p as unknown as { cacheKey: string }).cacheKey); if (!this.gone) { this.render(); this.uploadTextures(); } };
+    const done = () => { this.warming = false; const T = (window as unknown as { __s3dSet?: Record<string, number>[] }).__s3dSet; if (T?.length) T[T.length - 1].compile = Math.round(performance.now() - w0); this.canvas.dataset.warmPrograms = String(this.renderer.info.programs?.length ?? 0); (window as unknown as { __warmKeys?: string[] }).__warmKeys = (this.renderer.info.programs ?? []).map((p) => (p as unknown as { cacheKey: string }).cacheKey); if (!this.gone) this.render(); };
     // ohne Grafikkarte (Tests mit Software-Grafik) gleich zeichnen
     if (!this.high) { done(); return; }
     // Rückfall nach 15 s; bis dahin bleibt das letzte Bild stehen (Spieltag mit Zuschauern braucht auf Windows mehrere Sekunden)
@@ -339,12 +336,13 @@ export class StadiumViewer {
     const dimJob = swaps.length ? this.renderer.compileAsync(this.scene, this.camera) : Promise.resolve();
     for (const [mesh, m] of swaps) mesh.material = m;
     this.renderer.setRenderTarget(prev);
-    Promise.all([job, dimJob]).catch(() => undefined).then(() => { clearTimeout(t); if (this.warming) done(); });
+    // danach die Bilder vorab hochladen, verteilt auf mehrere Bilder – sonst hängt das erste Bild beim Erscheinen 1–2 s
+    Promise.all([job, dimJob]).catch(() => undefined).then(() => this.uploadTextures(() => { clearTimeout(t); if (this.warming) done(); }));
   }
   /** Bilder (Fassaden, Häuser, Bäume, Zuschauer-Atlas) lädt three erst beim ersten Sichtbarwerden auf die Grafikkarte:
    *  beim ersten Zoomen oder Verschieben hing deshalb jedes neue Bild die Seite an (Hinweis Pascal 15.12.2026). Nach dem
    *  Übersetzen der Shader werden alle noch fehlenden Bilder vorab hochgeladen, wenige je Bild, damit nichts ruckelt. */
-  private uploadTextures() {
+  private uploadTextures(then: () => void) {
     const props = (this.renderer as unknown as { properties: { get(o: object): { __webglInit?: boolean } } }).properties;
     const seen = new Set<Texture>(); const todo: Texture[] = [];
     this.scene.traverse((o) => {
@@ -364,10 +362,11 @@ export class StadiumViewer {
       if (this.gone) return;
       const t0 = performance.now();
       while (todo.length && performance.now() - t0 < 6) { const t = todo.pop()!; if (!props.get(t).__webglInit) this.renderer.initTexture(t); }
-      if (todo.length) requestAnimationFrame(step);
-      else (window as unknown as { __s3dTex?: number[] }).__s3dTex = [seen.size, Math.round(performance.now() - T0)];
+      if (todo.length) { requestAnimationFrame(step); return; }
+      (window as unknown as { __s3dTex?: number[] }).__s3dTex = [seen.size, Math.round(performance.now() - T0)];
+      then();
     };
-    if (todo.length) requestAnimationFrame(step);
+    step();
   }
   /** Nach einem Neuaufbau freizugebende alte Teile; `draw` leert die Liste nach dem ersten Bild des neuen Modells. */
   private trash: (() => void)[] = [];
@@ -589,11 +588,10 @@ export class StadiumViewer {
     if (this.warming) return;
     this.place();
     clearTimeout(this.idle);
-    // Beim Drehen messen, ob die Nachbearbeitung mitkommt: fünf Bilder in Folge über 55 ms = ab jetzt erst im Stand
     const now = performance.now();
-    if (fast && this.composer && !this.slow) { this.lag = now - this.last < 200 && now - this.last > 55 ? this.lag + 1 : 0; if (this.lag >= 5) this.slow = true; }
-    this.last = now;
-    const quick = fast && this.slow;
+    // Beim Drehen, Zoomen und Verschieben immer ohne Umgebungsverdeckung (GTAO zeichnet die ganze Szene ein zweites Mal):
+    // 30–45 → ~60 Bilder je Sekunde; 140 ms nach der letzten Bewegung kommt das volle Bild
+    const quick = fast && !!this.ao;
     floraWeather(now / 1000, this.cond.wind, this.cond.snowCover);
     this.renderer.shadowMap.needsUpdate = this.shadowDirty; this.shadowDirty = false;
     // Messung (tests/stadium-page-perf.mjs): window.__s3dProf = [] sammelt Zeiten je Bild, mit Warten auf die Grafikkarte
