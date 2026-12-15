@@ -55,11 +55,11 @@ export const BOARD_KINDS: KindDef<BoardKind>[] = [
   { id: 'elektro', name: 'Elektronische Tafel', from: 1965, until: 2012, cost: 20000, value: 0.6, text: 'Glühlampen-Matrix mit Uhr, Torschützen und Laufschrift.' },
   { id: 'video', name: 'Videowand', from: 1994, cost: 250000, value: 0.8, text: 'Großbildleinwand mit Wiederholungen und Stadionprogramm.' },
   { id: 'led', name: 'LED-Videowand', from: 2004, cost: 320000, value: 0.9, text: 'Helle LED-Wand, auch bei Sonne gut lesbar, Werbung zwischen den Szenen.' },
-  { id: 'ring', name: 'Videoring', from: 2012, cost: 1500000, value: 1, text: 'Ein Videoband läuft rund um das ganze Stadion – braucht Ränge auf allen Seiten.' },
+  { id: 'ring', name: 'Videoring', from: 2012, cost: 1100000, value: 1, text: 'Ein Videoband läuft rund um das ganze Stadion – braucht Ränge auf allen Seiten.' },
   { id: 'cube', name: 'Videowürfel', from: 2005, cost: 900000, value: 1, text: 'Vier Bildschirme über dem Mittelkreis unter dem Dach – jeder Platz sieht ein Bild.' },
   { id: 'ledcube', name: 'Videowände plus Würfel', from: 2010, cost: 1400000, value: 1, text: 'Videowürfel über dem Mittelkreis, dazu LED-Videowände hinter beiden Toren.' },
   { id: 'modcube', name: 'Großer Videowürfel', from: 2018, cost: 1800000, value: 1, text: 'Breiter Würfel mit vier großen Bildflächen und einem Laufband darunter.' },
-  { id: 'halo', name: 'Videoring am Dach', from: 2019, cost: 2600000, value: 1, text: 'Bildband an der Innenkante des Dachs rund um das Spielfeld, die Bilder zeigen zu den Rängen.' },
+  { id: 'halo', name: 'Videoring am Dach', from: 2019, cost: 1500000, value: 1, text: 'Bildband an der Innenkante des Dachs rund um das Spielfeld, die Bilder zeigen zu den Rängen.' },
 ];
 /** Banden je Epoche (Kosten in 1975-Basis für das ganze Feld, Wert = Faktor der Bandenwerbung). */
 export const ADS_KINDS: KindDef<AdsKind>[] = [

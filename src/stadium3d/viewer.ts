@@ -229,14 +229,14 @@ export class StadiumViewer {
     if (this.props) { this.scene.remove(this.props); this.props = null; }
     this.input = input;
     // fertige Modelle (nur hohe Grafikstufe): einmal laden, danach das Stadion mit ihnen neu aufbauen
-    if (this.high && !this.modelsAsked) { this.modelsAsked = true; void loadModels().then((got) => { if (got && this.input && !this.gone) { this.set(this.input); this.still(); } }); }
+    if (this.high && !this.modelsAsked) { this.modelsAsked = true; void loadModels().then((got) => { if (got && this.input && !this.gone) { this.set(this.input); this.render(); } }); }
     const trackChanged = !this.field || this.model?.dim.track !== !!input.track;
     if (this.high) bakeCrowdCards(this.renderer);
     this.model = buildStadium({ ...input, year: input.year ?? this.opts.year, detail: this.high ? 'high' : 'low' });
     this.surfaces.apply(this.model.mats);
-    { const an = this.renderer.capabilities.getMaxAnisotropy(), re = () => { if (!this.gone) this.still(); }; grassDetail(this.model.mats.bank, an, re); grassDetail(this.model.mats.lawn, an, re, false); }
+    { const an = this.renderer.capabilities.getMaxAnisotropy(), re = () => { if (!this.gone) this.render(); }; grassDetail(this.model.mats.bank, an, re); grassDetail(this.model.mats.lawn, an, re, false); }
     applyFloraTextures(this.renderer.capabilities.getMaxAnisotropy());
-    applyFacades(this.model.mats, this.renderer.capabilities.getMaxAnisotropy(), () => { if (!this.gone) this.still(); });
+    applyFacades(this.model.mats, this.renderer.capabilities.getMaxAnisotropy(), () => { if (!this.gone) this.render(); });
     this.scene.add(this.model.group);
     if (this.model.actors.length) { this.actors = new Actors(this.model.actors, this.model.mats); this.scene.add(this.actors.group); }
     // Spieler im Training: fertige Figuren einmal nachladen, dann nur die Darsteller neu aufbauen
@@ -626,6 +626,7 @@ export class StadiumViewer {
   /** Neu zeichnen beim nächsten Bild. */
   render(fast = false) { if (this.raf) return; this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(fast); }); }
   /** Standbild der aktuellen Ansicht. */
+  /** Standbild als Daten-URL. Nur für Bilder rufen: das Auslesen der Zeichenfläche ist teuer (zum Neuzeichnen `render()`). */
   still(type = 'image/jpeg', quality = 0.9): string { this.draw(); return this.canvas.toDataURL(type, quality); }
 
   dispose() {
