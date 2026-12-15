@@ -39,6 +39,8 @@ export const COMEBACK_STEP = 0.35;
 export const FOLGETAG: string[] = ['spielform', 'kondition'];
 /** Schwerpunkt: Anteil des Trainingszuwachses der übrigen Werte, der dem gewählten Wert zugutekommt. */
 export const FOCUS_SHARE = 0.3;
+/** Trainingsgruppe: Anteil am Reiz der übrigen Werte, den der Schwerpunkt-Bereich bekommt (game/trainingGroups.ts). */
+export const GROUP_FOCUS_SHARE = 0.12;
 /** Fremde Werte wachsen höchstens bis Stärke + 5 (Paradewerte ausgenommen). */
 export const FOREIGN_ROOM = 5;
 
@@ -107,18 +109,20 @@ export function addDayReiz(p: Player, day: DaySlots, blockFactor?: (b: TrainingB
 
 /**
  * Trainingsgruppe auf den Tagesreiz: Faktor auf alles, dann Schwerpunkt als Nullsumme – die Werte des
- * Bereichs holen sich bis zu GROUP_FOCUS_SHARE ihres Reizes (höchstens die Hälfte des Rests) von den übrigen.
+ * Bereichs bekommen GROUP_FOCUS_SHARE des Reizes aller übrigen Werte.
  */
-export function groupReiz(r: Reiz, learn: number, focus?: AttributeKey[], share = 0.25): void {
+export function groupReiz(r: Reiz, learn: number, focus?: AttributeKey[], share = GROUP_FOCUS_SHARE): void {
   for (const k of Object.keys(r) as AttributeKey[]) r[k] = (r[k] ?? 0) * learn;
   if (!focus?.length) return;
   const fs = new Set(focus);
-  let inF = 0, rest = 0;
-  for (const [k, v] of Object.entries(r) as [AttributeKey, number][]) if (fs.has(k)) inF += v; else rest += v;
-  if (inF <= 0 || rest <= 0) return;
-  const extra = Math.min(rest * 0.5, inF * share);
-  const up = (inF + extra) / inF, down = (rest - extra) / rest;
-  for (const k of Object.keys(r) as AttributeKey[]) r[k] = (r[k] ?? 0) * (fs.has(k) ? up : down);
+  let rest = 0;
+  for (const [k, v] of Object.entries(r) as [AttributeKey, number][]) if (!fs.has(k)) rest += v ?? 0;
+  if (rest <= 0) return;
+  // Langzeittest 15.12.2026 (tests/training-groups-bench.ts): ein Anteil am Reiz der übrigen Werte geht
+  // zu gleichen Teilen an die Werte des Bereichs – auch wenn der Wochenplan sie kaum trainiert.
+  const extra = rest * share;
+  for (const k of Object.keys(r) as AttributeKey[]) if (!fs.has(k)) r[k] = (r[k] ?? 0) * (1 - share);
+  for (const k of focus) r[k] = (r[k] ?? 0) + extra / focus.length;
 }
 
 /** Folgetag eigener Verein: wer gestern mindestens 30 Minuten gespielt hat, regeneriert. */

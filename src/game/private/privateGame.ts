@@ -33,8 +33,17 @@ import {
   type Person, type PrivateState,
 } from './privateState';
 import { personOf } from '../person';
+import { courseWeek, effectivePlan, modeLabel, modeOf, weekLog } from './leisurePlan';
 
 const add = (d: string, n: number) => CalendarEngine.addDays(d, n);
+/** Kalenderwoche (ISO 8601) eines Datums. */
+export function isoWeek(d: string): number {
+  const t = new Date(`${d}T00:00:00Z`);
+  const day = (t.getUTCDay() + 6) % 7;
+  t.setUTCDate(t.getUTCDate() - day + 3);
+  const first = new Date(Date.UTC(t.getUTCFullYear(), 0, 4));
+  return 1 + Math.round(((t.getTime() - first.getTime()) / 86400000 - 3 + ((first.getUTCDay() + 6) % 7)) / 7);
+}
 const rnd = (s: string) => mulberry32(hashSeed(s));
 const scaleNow = (g: Game) => economyScale(yearOf(g.calendar.currentDate));
 const nameFor = (p: Person) => p.first;
@@ -71,24 +80,41 @@ function weekResults(g: Game, from: string, to: string): { w: number; l: number 
   return { w, l };
 }
 
-function weekly(g: Game, st: PrivateState, monday: string): void {
-  const { units, matches } = freeUnitsFor(g, monday);
-  const sum = Object.values(st.plan).reduce((a, b) => a + b, 0) || 1;
-  const u = (k: PlanKey) => (units * st.plan[k]) / sum;
+/** Kern der Woche: neue Werte für Energie, Laune, Beziehung, Kontakte, Gesundheit (auch für die Vorschau im Fenster „Woche selbst planen“). */
+export function weekCore(g: Game, st: PrivateState, u: (k: PlanKey) => number, matches: number, res: { w: number; l: number }, vac: boolean):
+  { energy: number; mood: number; rel: number; net: number; health: number } {
   const hobby = HOBBIES.find((h) => h.id === st.hobby) ?? HOBBIES[0];
   const partner = partnerOf(st);
   const kids = kidsOf(st).filter((k) => ageOf(g, k) < 18);
-  const res = weekResults(g, add(monday, -7), add(monday, -1));
-  const vac = st.vacation && st.vacation.to >= monday;
-  const before = { energy: st.energy, mood: st.mood, rel: st.rel, net: st.net };
-
   // Energie: Belastung durch Spiele, Erholung durch Freizeit.
-  st.energy = clamp(st.energy - (9 + 4 * matches + res.l * 1.5) + u('erholung') * 6 + u('hobby') * hobby.energy + u('partner') * 1.5 + u('familie') * 1 + (vac ? 18 : 0));
+  const energy = clamp(st.energy - (9 + 4 * matches + res.l * 1.5) + u('erholung') * 6 + u('hobby') * hobby.energy + u('partner') * 1.5 + u('familie') * 1 + (vac ? 18 : 0));
   // Laune: Ergebnisse, Hobby, Menschen um dich herum; zieht zur Mitte.
-  st.mood = clamp(st.mood + (res.w - res.l) * 3 + u('hobby') * hobby.mood * 0.6 + u('partner') * (partner ? 1.5 : 0.5) + u('familie') * (kids.length ? 1.5 : 0)
-    + (st.energy < 25 ? -3 : 0) + (50 - st.mood) * 0.08);
-  // Beziehung.
-  if (partner) st.rel = clamp(st.rel + u('partner') * 4 + u('familie') * 0.8 - (st.married ? 2.2 : 3) - (st.energy < 25 ? 1.5 : 0) + (vac ? 4 : 0));
+  const mood = clamp(st.mood + (res.w - res.l) * 3 + u('hobby') * hobby.mood * 0.6 + u('partner') * (partner ? 1.5 : 0.5) + u('familie') * (kids.length ? 1.5 : 0)
+    + (energy < 25 ? -3 : 0) + (50 - st.mood) * 0.08);
+  const rel = partner ? clamp(st.rel + u('partner') * 4 + u('familie') * 0.8 - (st.married ? 2.2 : 3) - (energy < 25 ? 1.5 : 0) + (vac ? 4 : 0)) : st.rel;
+  const net = clamp(st.net + u('netzwerk') * 2.5 + u('hobby') * hobby.net * 0.8 - 0.8);
+  const age = ageOf(g, st.persons[st.selfId]);
+  const health = clamp(st.health + u('hobby') * hobby.health * 0.25 - (age > 50 ? 0.12 + (age - 50) * 0.012 : 0) - (energy < 20 ? 0.6 : 0) + (st.health < 60 ? 0.15 : 0));
+  return { energy, mood, rel, net, health };
+}
+
+function weekly(g: Game, st: PrivateState, monday: string): void {
+  const { units, matches, off } = freeUnitsFor(g, monday);
+  const planW = effectivePlan(g, st, matches);
+  const sum = Object.values(planW).reduce((a, b) => a + b, 0) || 1;
+  const u = (k: PlanKey) => (units * planW[k]) / sum;
+  const partner = partnerOf(st);
+  const kids = kidsOf(st).filter((k) => ageOf(g, k) < 18);
+  const res = weekResults(g, add(monday, -7), add(monday, -1));
+  // Automatisch: Urlaub in der Pause buchen (einmal je Pause, wenn das Geld reicht).
+  if (modeOf(st) === 'auto' && off && matches === 0 && !(st.vacation && st.vacation.to >= add(monday, -42))) {
+    const kind = partner || kids.length ? 'lang' : 'kurz';
+    if (vacationCost(g, kind) <= st.money * 0.5) { vacation(g, kind); if (st.vacation) st.vacation.auto = true; }
+  }
+  const vac = !!st.vacation && st.vacation.to >= monday;
+  const before = { energy: st.energy, mood: st.mood, rel: st.rel, net: st.net };
+  const nv = weekCore(g, st, u, matches, res, vac);
+  st.energy = nv.energy; st.mood = nv.mood; st.rel = nv.rel; st.net = nv.net;
   // Kinder: Bindung und Fußball-Lust wachsen mit gemeinsamer Zeit.
   const share = kids.length ? u('familie') / kids.length : 0;
   for (const k of kids) {
@@ -96,28 +122,20 @@ function weekly(g: Game, st: PrivateState, monday: string): void {
     k.fussball = clamp((k.fussball ?? 40) + share * 0.5 + (res.w > res.l ? 0.12 : 0) - 0.1);
     if (ageOf(g, k) >= 10) k.fuehrung = clamp((k.fuehrung ?? 40) + share * 0.12 - 0.03);
   }
-  // Kontakte und Fähigkeiten.
-  st.net = clamp(st.net + u('netzwerk') * 2.5 + u('hobby') * hobby.net * 0.8 - 0.8);
-  const study = st.study;
-  // Auf Höchststufe 20 sammelt der Lehrgang nichts mehr (vorher wuchs die Anzeige auf „882 % bis Stufe 21“).
-  if (st.skills[study] < 20) st.xp[study] += u('bildung');
-  const need = 8 + st.skills[study] * 3;
-  if (st.xp[study] >= need && st.skills[study] < 20) {
-    st.xp[study] -= need;
-    st.skills[study]++;
-    const label = SKILLS.find((s) => s.k === study)!.label;
-    privLog(st, monday, `Weiterbildung: ${label} jetzt ${st.skills[study]}.`);
-    if (st.skills[study] % 5 === 0) msg(g, `Weiterbildung: ${label} Stufe ${st.skills[study]}`, 'Deine Lehrgänge zahlen sich aus.', `Du hast dich in ${label} weiterentwickelt (Stufe ${st.skills[study]} von 20). ${SKILLS.find((s) => s.k === study)!.text}`);
-  }
-  // Gesundheit.
+  // Lehrgang (bringt am Ende direkt eine Stufe einer Manager-Fähigkeit).
+  const kursLine = courseWeek(g, st, monday, u('bildung'));
+  st.health = nv.health;
   const age = ageOf(g, st.persons[st.selfId]);
-  st.health = clamp(st.health + u('hobby') * hobby.health * 0.25 - (age > 50 ? 0.12 + (age - 50) * 0.012 : 0) - (st.energy < 20 ? 0.6 : 0) + (st.health < 60 ? 0.15 : 0));
   // Ohne Partner: Leute kennenlernen.
   if (!partner && age >= 18 && age < 70) {
     const r = rnd(`date|${st.selfId}|${monday}`);
     if (r() < 0.012 + u('partner') * 0.018 + u('hobby') * 0.004 && !st.told.dating) meetSomeone(g, st, r);
   }
   st.last = { units, energy: Math.round(st.energy - before.energy), mood: Math.round(st.mood - before.mood), rel: Math.round(st.rel - before.rel), net: Math.round(st.net - before.net) };
+  const de = Math.round(st.energy - before.energy);
+  const kw = isoWeek(monday);
+  const games = matches === 0 ? 'kein Spiel' : matches === 1 ? 'ein Spiel' : `${matches} Spiele`;
+  weekLog(st, monday, `KW ${kw}: ${modeLabel(st)} · Energie ${Math.round(st.energy)} (${de >= 0 ? '+' : '−'}${Math.abs(de)}) · ${games}${vac ? ` · ${st.vacation!.label}` : ''}${kursLine ? ` · ${kursLine}` : ''}`);
   // Erschöpfung warnen (höchstens alle 6 Wochen).
   if (st.energy < 25 && (!st.told.tired || st.told.tired < add(monday, -42))) {
     st.told.tired = monday;

@@ -663,13 +663,13 @@ export const INFO_TEXTS = {
     wiki: 'private-life',
   },
   privatwoche: {
-    title: 'Wochenplan',
-    text: 'Verteile Prioritäten (0–5) auf Erholung, Partner, Familie, Hobby, Kontakte und Weiterbildung. Die Freizeit-Einheiten der Woche werden danach aufgeteilt und jeden Montag ausgewertet. Englische Wochen lassen wenig Zeit, die Pausen viel.',
+    title: 'Wie planst du?',
+    text: 'Automatisch plant der Alltag sich selbst, ein Wochenrhythmus gilt bis du ihn änderst, selbst geplant verteilst du die Abende frei. Jede Woche hat 6 freie Abende, einen weniger je weiterem Pflichtspiel, vier mehr in den Pausen; montags wird ausgewertet.',
     wiki: 'private-life',
   },
   privatbildung: {
-    title: 'Weiterbildung',
-    text: 'Einheiten für Weiterbildung bringen Fortschritt im gewählten Fach (Stufe 0–20). Jede Stufe dauert länger als die vorige. Trainingslehre wirkt aufs Training, Menschenführung auf Gespräche, Medien auf dein Ansehen, Wirtschaft auf Geldanlage und Sponsorenkontakte.',
+    title: 'Hobby & Weiterbildung',
+    text: 'Das Hobby bringt Erholung, manche auch Kontakte oder Fitness. Ein Lehrgang bringt am Ende direkt eine Stufe einer Manager-Fähigkeit (bis Stufe 6). Je höher die Stufe, desto länger und teurer; Weiterbildungs-Abende machen ihn schneller.',
     wiki: 'private-life',
   },
   privatvermoegen: {
