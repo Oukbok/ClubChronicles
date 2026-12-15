@@ -997,7 +997,7 @@ export interface StadiumBlock {
   /** Bauweise: Jahr, in dessen Look der Block gebaut ist (fehlt = Baujahr des Stadions; engine/stadiumStandard.ts). */
   look?: number;
   /** Stillinie A–E (fehlt = Linie der früheren Bauweise; engine/stadiumStyles.ts). Rein optisch. */
-  style?: 'A' | 'B' | 'C' | 'D' | 'E';
+  style?: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H';
 }
 
 /** Laufender Umbau eines Blocks. */

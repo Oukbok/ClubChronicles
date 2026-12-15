@@ -407,3 +407,18 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
   Bilder mit dem Filter `anzeige`.
 - Epoche ab 2022: zehn Vorschläge `PROPOSALS_22` (Kurzform „W0“ … „W9“, Bilder mit dem Filter `zwanziger`); Pascals Wahl steht noch aus.
 - Epoche ab 2030: zehn Vorschläge `PROPOSALS_30` (Kurzform „V0“ … „V9“, Bilder mit dem Filter `dreissiger`); Pascals Wahl steht noch aus.
+
+## Acht Stillinien ab 2022, Flutlicht-Rückseite (15.12.2026)
+- Pascals Wahl: ab 2022 die Vorschläge 01–06, 08, 10, für die 2030er 02–08, 10 („mehr als 5 zur Auswahl im Spiel“). Die fünf Linien
+  A–E decken je fünf davon ab (A in den 2030ern neu „Holzring mit Gründach“); dazu drei neue Linien **F Holzbau**, **G Faltwerk**,
+  **H Raumfachwerk & Glas**. Sie sind erst ab der Epoche 2022 wählbar (`styleLinesFor(epoch, keep)`, `LATE_LINES_FROM`);
+  für ältere Epochen tragen sie Text und Bauweise der verwandten Linie (A, C, E), damit jeder Block gezeichnet werden kann.
+  `StadiumBlock.style` nimmt zusätzlich 'F' | 'G' | 'H' (optionales Feld, keine Migration).
+- Flutlichtmast: Lampengehäuse 1 m tief, Scheinwerfer nur noch als Fläche auf der Feldseite. Vorher lagen helle Lampenkästen
+  18 cm vor einer 25 cm dünnen Rückwand und schimmerten aus der Ferne als Punkte durch (Tiefenpuffer). Bild: Filter `flutlicht`.
+
+## Vegetation (15.12.2026, Wunsch Pascal: passende, hochwertige Bäume und Grün im Stadion und Umfeld)
+- Ordner `src/stadium3d/flora/`: `species.ts` (17 Baumarten mit Form/Höhe/Laub je Jahreszeit, Klima aus Breite/Länge `climateOf`, Jahreszeit aus Datum und Halbkugel `seasonOf`, Mischungen je Klima für Park/Allee/Garten), `geometry.ts` (Kronen aus verformten Ballen mit weichen Normalen und Schatten in den Eckfarben, Blattbüschel-Karten mit Alphatest am Rand, Äste für den Winter; Strauch, Hecke), `instances.ts` (Pflanzen als Instanzen je Art/Variante, ein InstancedMesh je Teil; Wind- und Schnee-Shader über `floraWeather`; ab 330 m einfache Form), `textures.ts` (Blatt-, Rinden-, Hecken-, Blütenbilder im Canvas, nur im Viewer), `grounds.ts` (Allee am Vorplatzrand, Baumgruppen mit Sträuchern, Haine in den Ecken, Hecke innen am Zaun; Beete je Epoche `plazaBed`).
+- `Acc.plants` sammelt Pflanzen statt Dreiecken: `plants.ts` `tree()`/`blob()` und `acc.box` mit Hecken-Material legen Instanzen an, `acc.group()` hängt `buildFlora` an. Alte Aufrufer (Häuser, Gärten, Wald, Campus) bekommen so automatisch die neuen Arten.
+- Eingabe `StadiumInput.geo` (Stadt, `cityGeo`) und `date` (Spieldatum, von der Stadionseite monatsgenau, damit das Modell nicht täglich neu baut); `setFloraContext` am Anfang von `buildStadium`.
+- Pflanzen-Meshes tragen `userData.flora`, sind nicht anklickbar (`raycast` leer); Tests zählen ihre Grundform nicht in die Höhe (`tests/stadium3d-test.ts`). Testseite `window.showFlora(geo, date, …)` zeigt alle Arten nebeneinander.

@@ -16,6 +16,8 @@ import { buyPlot, emptyLand, grantLand, landMapOf, orderClearing } from '../src/
 import { INFRA_AREA } from '../src/data/groundsCatalog';
 import { plotViews } from '../src/views/club/stadium/plotViews';
 import { FanDisplay, fanDisplay } from '../src/engine/fanDisplay';
+import { buildFlora, type PlantInst } from '../src/stadium3d/flora/instances';
+import { SPECIES, type TreeId } from '../src/stadium3d/flora/species';
 
 type T = [SeatType, number][];
 const IDS: Record<string, BlockId[]> = {
@@ -429,6 +431,25 @@ w.showVenues = (year: number, lv: number, key?: string, az = 0.6, el = 0.35, zoo
   const at = key ? (viewer as unknown as { model: { anchors: Record<string, [number, number, number]> } }).model.anchors[key === 'gate' ? 'gate:0' : `venue:${key}`] : null;
   // mit `key`: `az` ist der Versatz zur Blickrichtung vom Stadion auf die Front des Baus
   viewer.az = at ? Math.atan2(-at[0], -at[1]) + az : az; viewer.el = el; viewer.zoom = zoom; viewer.px = at ? at[0] : 0; viewer.pz = at ? at[1] : 0;
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
+// Pflanzen (flora/): alle Baumarten in einer Reihe vor dem Stadion, Klima aus der Lage, Jahreszeit aus dem Datum
+w.showFlora = (geo: [number, number] | null, date: string, az = 0, el = 0.12, zoom = 0.55, px = 0, pz = 190) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz;
+  viewer.resize();
+  const base = SAMPLES.boxes;
+  viewer.set({ blocks: base.blocks, primary: base.primary, land: 0, year: 2010, geo: geo ?? undefined, date, venues: venuesOf(2), plots: plotViews(landMapOf('probe', 'stadtteil'), emptyLand(), '1990-07-01') });
+  const v = viewer as unknown as { scene: import('three').Scene };
+  const ids = Object.keys(SPECIES) as TreeId[];
+  const list: PlantInst[] = ids.map((id, i) => ({ kind: 'tree', id, x: (i - ids.length / 2) * 11, y: 200, z: 0, h: SPECIES[id].height * 0.8, rot: i, v: i % 3, tint: 0.5 }));
+  list.push({ kind: 'bush', x: -20, y: 193, z: 0.7, r: 1.2, rz: 0.9, rot: 0, v: 0, color: '#4a7847' }, { kind: 'bush', x: -16, y: 193, z: 0.6, r: 1, rz: 0.8, rot: 1, v: 1, color: '#c8473f' });
+  list.push({ kind: 'hedge', x: 10, y: 193, z: 0, len: 12, wid: 0.8, hgt: 1.4, rot: 0, color: '#4a7847' });
+  const old = v.scene.getObjectByName('flora-lineup'); if (old) v.scene.remove(old);
+  const g = buildFlora(list); g.name = 'flora-lineup'; g.scale.set(1, 1, 1); v.scene.add(g);
   viewer.setMarks({});
   viewer.still();
   return Number(cv.dataset.frames);

@@ -294,6 +294,9 @@ function fanshop(acc: Acc, f: Frame, lv: number, e: Era): number {
     for (const x of [fl / 2 - pw / 2 - 0.5, fl / 2 + pw / 2]) acc.box('cladClub', fw, x, x + 0.5, -0.9, 0, 0, 3.2);
     crest(acc, fw, fl / 2, (3.2 + h + 0.6) / 2, Math.min(1.6, (h - 2.6) * 0.42), 0.92);
     acc.box('lamp', fw, 0.8, fl - 0.8, -0.2, -0.05, 0.45, 0.5);
+    // Schriftzug links vom Portal über der Glasfront (oberstes Geschoss)
+    const a = 0.8, b = fl / 2 - pw / 2 - 1, zt = floors * 3.8 - 0.1;
+    letters(acc, fw, 'FANSHOP', (a + b) / 2, zt + 0.12, Math.min(0.5, h - zt - 0.3), 0.04, 'adWhite', b - a);
   }
   // Seiten: Fenster oben, Fallrohre
   for (const i of [1, 3]) { const [sw, sl] = ws[i]; if (floors > 1) winRow(acc, sw, 1.2, sl - 1.2, 4.6, 1.3, 1.5, 2.6, frame); downpipe(acc, sw, 0.4, h); }
@@ -302,7 +305,7 @@ function fanshop(acc: Acc, f: Frame, lv: number, e: Era): number {
   // davor: Bänke, Mülleimer, Fahrräder, Fahnen
   bench(acc, f, -hw - 2.5, -3); bench(acc, f, hw + 2.5, -3); bin(acc, f, -hw - 0.8, -2.6); bin(acc, f, hw + 0.8, -2.6);
   if (lv >= 2) bikeRack(acc, f, hw + 1.2, 3, 5);
-  if (e >= 2) for (const s of [-1, 1]) flag(acc, f, s * (hw - 1), -4.5, 7 + lv * 0.4);
+  if (e >= 2) for (const s of [-1, 1]) flag(acc, f, s * (hw + 1.6), -4.5, 7 + lv * 0.4);
   return h + 3;
 }
 
@@ -429,7 +432,10 @@ function hospitality(acc: Acc, f: Frame, lv: number, e: Era): number {
       for (const [u, v] of [[c - s / 2, 0], [c + s / 2, 0]]) acc.box('steel', f, u - 0.06, u + 0.06, v - 0.06, v + 0.06, 0, 2.9);
     }
     acc.box('awning', f, -3, 3, -3.5, 0, 0, 0.04); // Teppich zum Eingang
-    canopy(acc, walls(f, -n * s / 2, n * s / 2, 0, s)[0][0], n * s / 2 - 2, n * s / 2 + 2, 2.6, 3.2, 'membrane', true, 'fascia');
+    const cw = walls(f, -n * s / 2, n * s / 2, 0, s)[0][0];
+    canopy(acc, cw, n * s / 2 - 2, n * s / 2 + 2, 2.6, 3.2, 'membrane', true, 'fascia');
+    letters(acc, cw, 'VIP', n * s / 2, 2.56, 0.3, 3.27, 'awning', 3.4);
+    for (const u of [-n * s / 2 + 1, n * s / 2 - 1]) flag(acc, f, u, -3, 7);
     for (const u of [-n * s / 2 - 2, n * s / 2 + 2]) planter(acc, f, u, -2, 0.8, e);
     return 8;
   }
@@ -496,9 +502,9 @@ function vereinsheim(acc: Acc, f: Frame, lv: number, e: Era): number {
   if (floors > 1) winRow(acc, fw, 0.6, fl - 0.6, fh + 1.1, 1.3, 1.4, 2.4, frame);
   for (const i of [1, 2, 3]) { const [sw, sl] = ws[i]; winRow(acc, sw, 1, sl - 1, 1.1, 1.1, 1.3, 2.8, frame, e === 0 ? 1 : 0); downpipe(acc, sw, 0.3, h); }
   // Vordach über dem Eingang und Schild mit Wappen
-  canopy(acc, fw, du - 1.4, du + 1.4, 2.6, 1.4, modern ? 'dark' : 'roof');
+  canopy(acc, fw, du - 1.4, du + 1.4, modern ? 2.6 : 2.4, 1.4, modern ? 'dark' : 'roof');
   if (modern) signBand(acc, fw, du + 1.6, Math.min(fl - 0.8, du + 9), 3.35, 3.95, 0.15, true, 'CLUBHAUS');
-  else { acc.box('awning', fw, du - 1.6, du + 1.6, -0.12, 0, 2.95, 3.45); crest(acc, fw, du - 1.2, 3.2, 0.22, 0.14); }
+  else { acc.box('awning', fw, du - 2, du + 2, -0.12, 0, 2.66, 3.14); crest(acc, fw, du - 1.6, 2.9, 0.22, 0.14); letters(acc, fw, 'CLUBHAUS', du + 0.25, 2.76, 0.28, 0.12, 'adWhite', 3.1); }
   // Dach: Satteldach (Ziegel, ab 1986 dunkel) – moderner Bau mit Flachdach und Dachterrasse
   if (modern) flatRoof(acc, f, -hw, hw, 0, d, h, 'dark', 2, 9);
   else { gable(acc, e === 0 ? 'tile' : 'roofDark', wall, f, -hw, hw, 0, d, h, lv === 1 ? 2.8 : 3.4, 0.6); acc.box(e === 0 ? 'brick' : 'dark', f, hw * 0.4, hw * 0.4 + 0.8, d * 0.6, d * 0.6 + 0.8, h, h + 3.6); }
@@ -523,8 +529,9 @@ function museum(acc: Acc, f: Frame, lv: number, e: Era): number {
   door(acc, fw, fl * 0.27, 2.4, 2.7, 'dark');
   canopy(acc, fw, fl * 0.1, fl * 0.44, 5.3, 2.4, 'dark');
   letters(acc, fw, 'MUSEUM', fl * 0.27, 5.9, 0.9, 0.02, 'dark', fl * 0.3);
-  for (let x = fl * 0.5; x < fl - 1; x += 1.6) acc.box('glass', fw, x, x + 0.35, -0.03, 0, 1.2, big ? h - 4.6 : h - 1.4);
-  if (big) crest(acc, fw, fl * 0.75, h - 2.3, 1.7, 0.15); else crest(acc, fw, fl * 0.27, h - 2, Math.min(1.8, h * 0.17), 0.15);
+  // Schlitzfenster, darüber das Wappen (nicht über dem Schriftzug am Eingang)
+  for (let x = fl * 0.5; x < fl - 1; x += 1.6) acc.box('glass', fw, x, x + 0.35, -0.03, 0, 1.2, big ? h - 4.6 : h - 3.6);
+  crest(acc, fw, fl * 0.75, big ? h - 2.3 : h - 1.75, big ? 1.7 : 1.25, 0.15);
   for (const i of [1, 3]) { const [sw, sl] = ws[i]; acc.box('awning', sw, sl * 0.3, sl * 0.3 + 2.6, -0.1, 0, 1.5, h - 0.8); acc.box('adWhite', sw, sl * 0.3 + 0.4, sl * 0.3 + 2.2, -0.12, -0.1, h - 3.4, h - 2.4); }
   flatRoof(acc, f, -hw, hw, 0, d, h, 'facade', 2, 5);
   if (big) { // auskragende Box in Vereinsfarbe über dem Eingang mit LED-Band

@@ -11,21 +11,34 @@
 import type { Stadium, StadiumBlock } from '../types';
 import { blockCapacity } from './stadiumBlocks';
 
-export type StyleLine = 'A' | 'B' | 'C' | 'D' | 'E';
+export type StyleLine = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H';
 export const STYLE_LINES: { id: StyleLine; name: string }[] = [
   { id: 'A', name: 'Backstein & Giebel' }, { id: 'B', name: 'Sichtbeton' }, { id: 'C', name: 'Stahl' },
   { id: 'D', name: 'Geschwungene Schale' }, { id: 'E', name: 'Glaskasten' },
+  { id: 'F', name: 'Holzbau' }, { id: 'G', name: 'Faltwerk' }, { id: 'H', name: 'Raumfachwerk & Glas' },
 ];
+/**
+ * Die Linien F bis H gibt es erst ab der Epoche 2022 (Wahl Pascal 15.12.2026: je acht Stadien für „ab 2022“ und
+ * die 2030er). Für ältere Epochen tragen sie die Ausprägung einer verwandten Linie (A, C, E).
+ */
+export const LATE_LINES_FROM = 3;
+/** Wählbare Linien einer Epoche; `keep` bleibt in der Liste, auch wenn es sie dort sonst nicht gäbe. */
+export function styleLinesFor(epoch: number, keep?: StyleLine | null): StyleLine[] {
+  return STYLE_LINES.map((l) => l.id).filter((id) => epoch >= LATE_LINES_FROM || id <= 'E' || id === keep);
+}
 /** Beginn der fünf Epochen. */
 export const STYLE_EPOCHS = [0, 1988, 2003, 2022, 2030];
 export const EPOCH_NAME = ['bis 1987', 'ab 1988', 'ab 2003', 'ab 2022', '2030er'];
 /** Ausprägung je Linie und Epoche. */
 export const STYLE_TEXT: Record<StyleLine, string[]> = {
-  A: ['Giebeldach auf Stützen, Ziegelwände', 'Weißes Raumfachwerk, Ziegelsockel mit Bögen', 'Ziegelsockel mit Bögen, Glasband', 'Geschlossener Ring, dunkles Dach', 'Geschwungenes Gründach über Ziegelbögen'],
+  A: ['Giebeldach auf Stützen, Ziegelwände', 'Weißes Raumfachwerk, Ziegelsockel mit Bögen', 'Ziegelsockel mit Bögen, Glasband', 'Geschlossener Ring, dunkles Dach', 'Holzring mit Gründach'],
   B: ['Betonschüssel mit auskragendem Dach', 'Schräge Betonrippen', 'Wellendach über Lamellen', 'Weiße Lamellenhülle', 'V-Stützen, Betonband, Gründach'],
   C: ['Stahlfachwerk über dem Dach, Blechwände in Vereinsfarbe', 'Pylonen mit Abspannung, Blechwände in Vereinsfarbe', 'Hohe Masten tragen das Dach', 'Seilnetzdach, Glasfassade', 'Gefaltetes Stahldach, Rautengitter'],
   D: ['Erdwall, Tribüne mit Ziegeldach', 'Dach am Stahlbogen, Putzfassade mit Stufengiebeln', 'Runde weiße Hülle', 'Hülle mit Membranring', 'Geschwungene Dachkante'],
   E: ['Tonnendächer aus Blech, Wände in Vereinsfarbe', 'Treppentürme aus Beton, Trägerrost über dem Dach', 'Stahlbögen über Glasfassade', 'Lamellenfassade', 'Medienfassade mit Leuchtbändern'],
+  F: ['Giebeldach auf Stützen, Ziegelwände', 'Weißes Raumfachwerk, Ziegelsockel mit Bögen', 'Ziegelsockel mit Bögen, Glasband', 'Holzlamellen und Gründach', 'Holzlamellen, gewelltes Solardach'],
+  G: ['Stahlfachwerk über dem Dach, Blechwände in Vereinsfarbe', 'Pylonen mit Abspannung, Blechwände in Vereinsfarbe', 'Hohe Masten tragen das Dach', 'Faltdach über Rautengitter', 'Kristalldach über Leuchtbändern'],
+  H: ['Tonnendächer aus Blech, Wände in Vereinsfarbe', 'Treppentürme aus Beton, Trägerrost über dem Dach', 'Stahlbögen über Glasfassade', 'Weißes Raumfachwerk über Glas', 'Gefaltetes Solardach über Glas'],
 };
 /** Linie, die zur früheren Bauweise einer Epoche passt (alte Spielstände, KI). */
 const DEFAULT_LINE: StyleLine[] = ['B', 'C', 'E', 'E', 'E'];

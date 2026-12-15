@@ -13,7 +13,7 @@ import { Fragment, useState } from 'react';
 import { SEAT_CATS } from '../../../data/seatingCatalog';
 import { economyScale, yearOf } from '../../../engine/economy';
 import { REBUILD_MIN, stadiumComfort } from '../../../engine/stadiumStandard';
-import { STYLE_LINES, STYLE_TEXT, epochOf, stadiumStyle } from '../../../engine/stadiumStyles';
+import { STYLE_LINES, STYLE_TEXT, epochOf, stadiumStyle, styleLinesFor } from '../../../engine/stadiumStyles';
 import { BUILD_MODES, awayVenues, startStadiumBuild } from '../../../game/stadiumBuild';
 import { nominalCost, startRebuild } from '../../../game/stadiumGame';
 import type { Game } from '../../../game/state';
@@ -128,7 +128,7 @@ export function Planner({ g, blocks, p, onClose, onBuilt, onChange }: {
               <CycleTile<'partial' | 'full'> label="Dach" value={p.spec.roof} options={['partial', 'full']} name={(v) => (v === 'full' ? 'Volles Dach' : 'Teildach')}
                 sub={(v) => (v === 'full' ? 'alle Plätze trocken' : 'vordere Reihen im Regen')} onPick={(v) => p.setSpec({ roof: v })} />
             </div>
-            <StyleTile lines={STYLE_LINES.map((l) => l.id)} value={line} name={(v) => STYLE_LINES.find((l) => l.id === v)!.name} sub={STYLE_TEXT[line][epochOf(year)]} onPick={(v) => p.setSpec({ style: v })} />
+            <StyleTile lines={styleLinesFor(epochOf(year), line)} value={line} name={(v) => STYLE_LINES.find((l) => l.id === v)!.name} sub={STYLE_TEXT[line][epochOf(year)]} onPick={(v) => p.setSpec({ style: v })} />
             <div className="bc-note">Im nächsten Schritt passt du jede Tribüne einzeln an: Größe, Plätze, Dach, VIP-Bereich und Logen. Eine neue Vorgabe hier setzt diese Anpassungen zurück.</div>
           </section>}
           {!isNew && <div className="bc-note">So geht es weiter: erst die Tribünen, dann Anzeigetafel, Banden und Fankurve, dann der Bauablauf. Bezahlt und gebaut wird erst im letzten Schritt.</div>}
