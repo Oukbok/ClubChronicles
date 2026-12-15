@@ -388,6 +388,9 @@ export function potentialFactor(p: Player): number {
   return Math.max(0.1, Math.min(1, headroom / 20));
 }
 
+/** Trainingsgruppe eines Spielers (game/trainingGroups.ts): Lernreiz, Belastung, Verletzungsrisiko, Schwerpunkt. */
+export interface TrainAdj { learn: number; load: number; risk: number; focus?: AttributeKey[] }
+
 // -----------------------------------------------------------------------------
 // TÄGLICHE ANWENDUNG DES TRAININGS
 // -----------------------------------------------------------------------------
@@ -410,6 +413,8 @@ export function applyDailyTraining(
   blockFactor?: (b: TrainingBlock) => number,
   /** Optional: eigener Tagesplan je Spieler (Folgetag: Regeneration bzw. Training, engine/attrTraining.ts). */
   dayFor?: (p: Player) => DaySlots | null,
+  /** Optional: Trainingsgruppe je Spieler (eigener Verein, game/trainingGroups.ts). */
+  adj?: (p: Player) => TrainAdj | null,
 ): number {
   if (isMatchDay) return 0;
 
@@ -435,8 +440,11 @@ export function applyDailyTraining(
     // --- Trainingsreiz je Wert (Training von unten, engine/attrTraining.ts) ---
     // Abgestellte Jugendspieler (game/youthCall.ts) lernen über die Jugendentwicklung.
     const own = dayFor?.(p) ?? day;
-    if (!p.youthCall) addDayReiz(p, own, blockFactor);
-    const totalLoad = own === day ? dayLoadAll : dayLoad(own);
+    const a = adj?.(p) ?? null;
+    if (!p.youthCall) addDayReiz(p, own, blockFactor, a);
+    const raw = own === day ? dayLoadAll : dayLoad(own);
+    // Härte der Gruppe verschiebt nur echte Belastung (Erholung bleibt Erholung).
+    const totalLoad = a && raw > 0 ? raw * a.load : raw;
 
     // --- Fitness anpassen (Grund-Regeneration − Tagesbelastung) ---
     const delta = DAILY_BASE_RECOVERY - totalLoad;

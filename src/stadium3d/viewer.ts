@@ -229,8 +229,12 @@ export class StadiumViewer {
 
   /** Neues Stadion anzeigen (das alte wird freigegeben). */
   set(input: StadiumInput) {
-    if (this.model) { this.scene.remove(this.model.group); this.model.dispose(); }
-    if (this.actors) { this.scene.remove(this.actors.group); this.actors.dispose(); this.actors = null; }
+    // Das alte Modell erst nach dem ersten Bild des neuen freigeben: solange seine Materialien leben, behält three.js
+    // die Shader-Programme im Zwischenspeicher und das neue Modell nutzt sie wieder. Vorher wurde jedes Programm
+    // nach einer Änderung im Planer neu übersetzt – das Spiel hing danach kurz (Hinweis Pascal 15.12.2026).
+    const oldModel = this.model, oldActors = this.actors, oldVariants = [...this.variants.values()];
+    if (oldModel) this.scene.remove(oldModel.group);
+    if (oldActors) { this.scene.remove(oldActors.group); this.actors = null; }
     if (this.props) { this.scene.remove(this.props); this.props = null; }
     this.input = input;
     // fertige Modelle (nur hohe Grafikstufe): einmal laden, danach das Stadion mit ihnen neu aufbauen
@@ -258,7 +262,6 @@ export class StadiumViewer {
     this.canvas.dataset.actors = String(this.model.actors.length);
     this.canvas.dataset.props = String(this.model.props.length);
     this.loop();
-    for (const m of this.variants.values()) m.dispose();
     this.variants.clear();
     this.applyMarks();
     if (trackChanged) {
@@ -272,13 +275,15 @@ export class StadiumViewer {
       this.scene.add(this.field);
     }
     // Befestigter Vorplatz rund um die Tribünen
-    if (this.plaza) { this.scene.remove(this.plaza); this.plaza.geometry.dispose(); (this.plaza.material as MeshStandardMaterial).dispose(); }
+    // Material des Vorplatzes behalten: ein neues hieße, sein Shader-Programm nach jeder Änderung neu zu übersetzen
+    const plazaMat = (this.plaza?.material as MeshStandardMaterial | undefined) ?? new MeshStandardMaterial({ color: GROUND.plaza, roughness: 0.95, side: DoubleSide, map: this.surfaces.tile('paving') });
+    if (this.plaza) { this.scene.remove(this.plaza); this.plaza.geometry.dispose(); }
     {
       const d = this.model.dim, o = this.model.plaza, hx = d.fx + o, hy = d.fy + o, rr = d.r + o;
       const s = new Shape();
       s.moveTo(-hx + rr, -hy); s.lineTo(hx - rr, -hy); s.absarc(hx - rr, -hy + rr, rr, -Math.PI / 2, 0, false); s.lineTo(hx, hy - rr); s.absarc(hx - rr, hy - rr, rr, 0, Math.PI / 2, false);
       s.lineTo(-hx + rr, hy); s.absarc(-hx + rr, hy - rr, rr, Math.PI / 2, Math.PI, false); s.lineTo(-hx, -hy + rr); s.absarc(-hx + rr, -hy + rr, rr, Math.PI, Math.PI * 1.5, false);
-      this.plaza = new Mesh(new ShapeGeometry(s, 24), new MeshStandardMaterial({ color: GROUND.plaza, roughness: 0.95, side: DoubleSide, map: this.surfaces.tile('paving') }));
+      this.plaza = new Mesh(new ShapeGeometry(s, 24), plazaMat);
       this.plaza.rotation.x = -Math.PI / 2; this.plaza.position.y = -0.03; this.plaza.receiveShadow = true;
       this.scene.add(this.plaza);
     }
@@ -290,6 +295,7 @@ export class StadiumViewer {
     const sc = this.sun.shadow.camera;
     sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 1; sc.far = r * 4;
     sc.updateProjectionMatrix();
+    this.trash.push(() => { oldModel?.dispose(); oldActors?.dispose(); for (const m of oldVariants) m.dispose(); });
     this.warm();
   }
   /** Nach jedem Aufbau: neue Shader parallel übersetzen (KHR_parallel_shader_compile), statt beim ersten Zeichnen die Seite
@@ -303,6 +309,9 @@ export class StadiumViewer {
     const t = window.setTimeout(done, 4000);
     this.renderer.compileAsync(this.scene, this.camera).catch(() => undefined).then(() => { clearTimeout(t); if (this.warming) done(); });
   }
+  /** Nach einem Neuaufbau freizugebende alte Teile; `draw` leert die Liste nach dem ersten Bild des neuen Modells. */
+  private trash: (() => void)[] = [];
+  private emptyTrash() { const t = this.trash; this.trash = []; for (const f of t) f(); }
 
   /** Gezeichnete Zuschauer (für Tests). */
   get crowdCount() { return this.model?.crowd ?? 0; }
@@ -523,6 +532,7 @@ export class StadiumViewer {
     const prof = (window as unknown as { __s3dProf?: number[][] }).__s3dProf, p0 = prof ? performance.now() : 0;
     if (quick || !this.composer) this.renderer.render(this.scene, this.camera); else this.composer.render();
     const p1 = prof ? (this.renderer.getContext().finish(), performance.now()) : 0;
+    if (this.trash.length) this.emptyTrash();
     // nach dem Drehen oder Zoomen einmal in voller Güte nachzeichnen
     if (quick && this.composer) this.idle = window.setTimeout(() => this.render(), 140); this.frames++; this.canvas.dataset.frames = String(this.frames);
     if (this.opts.onLabels && this.model) {
@@ -662,6 +672,7 @@ export class StadiumViewer {
   dispose() {
     this.gone = true;
     cancelAnimationFrame(this.raf); cancelAnimationFrame(this.anim); cancelAnimationFrame(this.hoverRaf); clearTimeout(this.idle);
+    this.emptyTrash();
     this.actors?.dispose();
     this.ceremony?.dispose();
     this.composer?.dispose();

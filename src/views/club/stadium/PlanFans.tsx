@@ -1,6 +1,6 @@
 // =============================================================================
 // FANS IM STADION (Wunsch Pascal): Fankurve (beliebig viele Tribünen, z. B. Hinter-
-// tor + Ecke) und Gästeblock (eine Tribüne) auf einem Tribünenplan festlegen –
+// tor + Ecke) und Gästeblock (ebenso mehrere Tribünen) auf einem Tribünenplan festlegen –
 // wirkt sofort, ohne Bau (Stadium.fans). Oben wählst du, was du setzt, dann klickst
 // du Tribünen an. Der Gästeblock nimmt sein Kontingent zuerst von seiner Tribüne
 // (engine/seating.ts); günstige Stehplätze in der Fankurve heben die Stimmung
@@ -12,7 +12,7 @@ import { STAND, STANDS } from '../../../data/seatingCatalog';
 import { fanCultureOf, standingAllowed } from '../../../data/fanCulture';
 import { fanStandMood } from '../../../engine/fanStands';
 import { catAvailable } from '../../../engine/seating';
-import { homeStands, type FanStands } from '../../../engine/stadiumExtras';
+import { awayStands, homeStands, type FanStands } from '../../../engine/stadiumExtras';
 import { TIER_NAME } from '../../../engine/stadiumBlocks';
 import { homeCountryOf, type Game } from '../../../game/state';
 import type { StandId } from '../../../types';
@@ -38,16 +38,17 @@ export function PlanFans({ g, year, onChange }: { g: Game; year: number; onChang
   const club = g.clubs[g.managedClubId];
   const st = club.stadium;
   const fans = st.fans ?? {};
-  const homes = homeStands(fans);
+  const homes = homeStands(fans), aways = awayStands(fans);
   const cc = homeCountryOf(g);
   const culture = fanCultureOf(cc);
   const [paint, setPaint] = useState<'home' | 'away'>('home');
-  const save = (away: StandId | undefined, hs: StandId[], tiers?: Pick<FanStands, 'awayTiers' | 'homeTiers'>) => {
-    // Rang-Wahl bleibt, solange die Tribüne dieselbe Rolle hat
-    const awayTiers = tiers ? tiers.awayTiers : away === fans.away ? fans.awayTiers : undefined;
+  const save = (aw: StandId[], hs: StandId[], tiers?: Pick<FanStands, 'awayTiers' | 'homeTiers'>) => {
+    // Rang-Wahl bleibt, solange der Gästeblock dieselben Tribünen hat
+    const awayTiers = tiers ? tiers.awayTiers : aw.join() === aways.join() ? fans.awayTiers : undefined;
     const ht = tiers ? tiers.homeTiers : fans.homeTiers;
     const homeTiers = ht ? Object.fromEntries(Object.entries(ht).filter(([k, v]) => hs.includes(k as StandId) && v?.length)) : undefined;
-    st.fans = away || hs.length ? { away, homes: hs, ...(awayTiers?.length ? { awayTiers } : {}), ...(homeTiers && Object.keys(homeTiers).length ? { homeTiers } : {}) } : undefined;
+    // Gästeblock über mehrere Tribünen (Wunsch Pascal 15.12.2026): `aways`, dazu `away` = erste für ältere Leser
+    st.fans = aw.length || hs.length ? { ...(aw.length ? { away: aw[0], aways: aw } : {}), homes: hs, ...(awayTiers?.length ? { awayTiers } : {}), ...(homeTiers && Object.keys(homeTiers).length ? { homeTiers } : {}) } : undefined;
     onChange();
   };
   // Ränge je Tribüne (Wunsch Pascal 15.12.2026): wie viele und welche Ränge Fankurve bzw. Gästeblock belegen
@@ -59,13 +60,15 @@ export function PlanFans({ g, year, onChange }: { g: Game; year: number; onChang
     let next = cur.includes(i) ? cur.filter((k) => k !== i) : [...cur, i].sort();
     if (!next.length) return; // mindestens ein Rang
     if (next.length === n) next = [];
-    if (side === 'away') save(fans.away, homes, { awayTiers: next, homeTiers: fans.homeTiers });
-    else save(fans.away, homes, { awayTiers: fans.awayTiers, homeTiers: { ...fans.homeTiers, [s]: next } });
+    if (side === 'away') save(aways, homes, { awayTiers: next, homeTiers: fans.homeTiers });
+    else save(aways, homes, { awayTiers: fans.awayTiers, homeTiers: { ...fans.homeTiers, [s]: next } });
   };
-  const tierRows = [...(fans.away ? [[fans.away, 'away'] as const] : []), ...homes.map((h) => [h, 'home'] as const)].filter(([s]) => tierCount(s) > 1);
+  // Gästeblock über mehrere Tribünen: eine Zeile, die Rang-Wahl gilt für alle seine Tribünen
+  const awayRow = [...aways].sort((a, b) => tierCount(b) - tierCount(a))[0];
+  const tierRows = [...(awayRow ? [[awayRow, 'away'] as const] : []), ...homes.map((h) => [h, 'home'] as const)].filter(([s]) => tierCount(s) > 1);
   const click = (s: StandId) => {
-    if (paint === 'home') save(fans.away === s ? undefined : fans.away, homes.includes(s) ? homes.filter((h) => h !== s) : [...homes, s]);
-    else save(fans.away === s ? undefined : s, homes.filter((h) => h !== s));
+    if (paint === 'home') save(aways.filter((a) => a !== s), homes.includes(s) ? homes.filter((h) => h !== s) : [...homes, s]);
+    else save(aways.includes(s) ? aways.filter((a) => a !== s) : [...aways, s], homes.filter((h) => h !== s));
   };
   const info = fanStandMood(club, year, cc);
   const guestOk = catAvailable('gast', year);
@@ -78,7 +81,7 @@ export function PlanFans({ g, year, onChange }: { g: Game; year: number; onChang
             <i className="spf-sw home" /><span><b>{culture.curve}</b><small>eigene Fans · mehrere Tribünen</small></span>
           </button>
           <button className={`spf-pick ${paint === 'away' ? 'on' : ''}`} onClick={() => setPaint('away')} aria-pressed={paint === 'away'}>
-            <i className="spf-sw away" /><span><b>Gästeblock</b><small>{guestOk ? 'eine Tribüne' : 'erst ab 1984'}</small></span>
+            <i className="spf-sw away" /><span><b>Gästeblock</b><small>{guestOk ? 'Gäste · mehrere Tribünen' : 'erst ab 1984'}</small></span>
           </button>
         </div>
         <div className="spx-where">
@@ -86,7 +89,7 @@ export function PlanFans({ g, year, onChange }: { g: Game; year: number; onChang
             <rect x="48" y="44" width="204" height="72" className="pitch" />
             <line x1="150" y1="44" x2="150" y2="116" className="line" /><circle cx="150" cy="80" r="11" className="line" />
             {STANDS.map((d) => {
-              const kind = fans.away === d.id ? 'away' : homes.includes(d.id) ? 'home' : '';
+              const kind = aways.includes(d.id) ? 'away' : homes.includes(d.id) ? 'home' : '';
               const [lx, ly, lt] = LABEL[d.id];
               return (
                 <g key={d.id} className={`stand-pick ${kind}`} role="button" tabIndex={0} aria-pressed={!!kind} aria-label={`${d.name} · ${d.sub}`} data-tip={`${d.name} · ${d.sub}`}
@@ -99,7 +102,7 @@ export function PlanFans({ g, year, onChange }: { g: Game; year: number; onChang
           </svg>
           <div className="spf-list">
             <div><i className="spf-sw home" /><span><b>{culture.curve}</b>{homes.length ? homes.map((h) => STAND[h].name).join(', ') : 'nicht festgelegt'}</span></div>
-            <div><i className="spf-sw away" /><span><b>Gästeblock</b>{fans.away ? STAND[fans.away].name : 'automatisch (Stehplätze zuerst)'}</span></div>
+            <div><i className="spf-sw away" /><span><b>Gästeblock</b>{aways.length ? aways.map((a) => STAND[a].name).join(', ') : 'automatisch (Stehplätze zuerst)'}</span></div>
             <small className="spx-note">
               {guestOk ? `Gästekontingent laut Regel: ${Math.round(culture.guest * 100)} % der Plätze.` : 'Einen abgetrennten Gästeblock gibt es erst ab 1984.'}
               {standingAllowed(cc, year) ? ' Stehplätze sind erlaubt.' : ' In den oberen Ligen sind nur Sitzplätze erlaubt.'}
@@ -112,7 +115,7 @@ export function PlanFans({ g, year, onChange }: { g: Game; year: number; onChang
             const n = tierCount(s), sel = (side === 'away' ? fans.awayTiers : fans.homeTiers?.[s]) ?? [];
             return (
               <div key={`${side}${s}`} className="spf-tier-row" data-stand={s} data-side={side}>
-                <i className={`spf-sw ${side}`} /><b>{STAND[s].name}</b>
+                <i className={`spf-sw ${side}`} /><b>{side === 'away' ? aways.map((a) => STAND[a].name).join(', ') : STAND[s].name}</b>
                 <div className="spf-tier-btns">{tierNames(n).map((t, i) => {
                   const on = !sel.length || sel.includes(i);
                   return <button key={i} type="button" className={`b3 ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => toggleTier(s, side, i)}>{t}</button>;

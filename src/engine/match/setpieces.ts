@@ -11,6 +11,7 @@ import { advantage, aerial, airDefRole, airRole, fieldOf, keeperOf, pickC, pickM
 import { aerialSkill, duelP, finishSkill, keeperValue } from './skills';
 import { commBias, REF, whyAerial } from './traits';
 import type { MPlayer, ShotOutcome } from './types';
+import { airBias } from './physical';
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 const sq = (v: number) => (v / 60) * (v / 60);
@@ -46,7 +47,7 @@ function setPieceDelivery(sim: MatchSim, T: TeamState, O: TeamState, taker: MPla
   const adv = advantage(sim, T, O);
   // Hereingabe (Ecken/Freistöße) gegen Kopfball, Deckung der Verteidiger und Kommandos des Torwarts (traits.ts)
   const mk = dd.group === 'DEF' ? (dd.p.attributes.marking - REF.marking) * 0.25 : 0;
-  const p = duelP(aerialSkill(tgt) + (quality - 60) * 0.55, aerialSkill(dd) + mk, B_SP + adv * 0.4 - commBias(O.tr));
+  const p = duelP(aerialSkill(tgt) + (quality - 60) * 0.55, aerialSkill(dd) + mk, B_SP + adv * 0.4 - commBias(O.tr) + airBias(tgt, dd));
   const won = rng() < p;
   aerial(T, O, won ? tgt : dd, won ? dd : tgt, won);
   const told = sim.live || sim.trace;

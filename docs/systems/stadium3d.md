@@ -153,6 +153,8 @@ Wunsch Pascal: Neubau und Umbau Schritt für Schritt, nicht mehr „fummelig“ 
   je Tribüne; gebaut über `startRebuild(g, spec, financing, years, custom)`, Rechnung `summarizeNew` in `planModel.ts`.
 - Klick auf einen Block im Modell = `openStand(standOf(id))`; die offene Tribüne ist im Modell hervorgehoben (`group`).
 - `RebuildPanel` ist nur noch die Info „Bausubstanz“ (Klick auf die Kennzahl Stadion-Komfort) mit „Neubau planen“.
+- **Bild-Kacheln im Planer** (Wunsch Pascal 15.12.2026): `CycleTile` mit `art` (Linienzeichnung aus `views/club/stadium/PlanArt.tsx`: Platzart, Platzangebot, Dach, VIP, Kurven, Stehplätze hinter den Toren) oder `chip` (Bauzeit als Text) zeigt großes Symbol + Name und Vorschaubilder statt Punkten (`.pt-pictile`). Mehrere Tribünen: Größe rastet auf eine Stufe ein (`sizeTo`), Platzart eines Rangs gilt mit gewählten Kurven auch für deren Rang (`setCornerTierSeat`). Gästeblock über mehrere Tribünen (`FanStands.aways`, `awayStands`; `away` = erste).
+- **Kein Ruckeln nach Änderungen:** `viewer.set` gibt das alte Modell erst nach dem ersten Bild des neuen frei (`trash`), der Vorplatz behält sein Material – sonst übersetzt three.js die Shader nach jeder Planer-Änderung neu.
 - **Komfort 0–100 und Baujahr je Tribüne** (Wunsch Pascal 15.12.2026): jeder Block hat optional `StadiumBlock.built` (fehlt = `stadium.built`); fertige Umbauten setzen es über `stampBuilt` (nur wenn Ränge, Dach, VIP oder Logen sich ändern). `stadiumComfort` rechnet Obergrenze und Komfort als Mittel der Blöcke nach Plätzen (`blockComfortOf`), Anzeige als `score` 0–100 gegen `standardCap(laufendes Jahr)` (`comfortScore`); die Engine rechnet weiter mit den Rohwerten. Je Tribüne `standComfortScore` (Planer-Kopf, Liste „Tribünen“ im Popover Bausubstanz). `planModel.same()` ignoriert `built`.
 - Anzeigetafeln stehen im Stadion: ohne Dach auf Pfosten hinter der letzten Reihe, unter einem Dach flach an der
   Rückwand unter der Dachkante (`stadium3d/equipment.ts` `board(…, under)`), nie auf dem Dach.
@@ -454,3 +456,14 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
 - Prüfung der Anzeigen in allen 40 Stilen (Filter `stilanzeigen`, `sa<Stil>`; Testseite `showStyleBoards`): Sattel- und Tonnendächer
   (Epoche 0 der Linien A, D, E, F, H) enden weiter hinten und tiefer. `roofEdge()` in styleParts.ts gibt die Innenkante je Dachart;
   daran hängen der Videoring am Dach und das Flutlicht-Lichtband (beide schwebten dort vorher frei in der Luft).
+
+## Ausstattung beim Neubau (15.12.2026)
+- Wunsch Pascal: Anzeigen auch beim Neubau wählen. Planer-Schritt „Ausstattung“ auch für `kind === 'new'` (ohne Fan-Tribünen).
+  Ausgangspunkt ist `freshExtras(club, blocks, year)` (Tafel/Banden der Zeit, keine Laufbahn, im Baupreis enthalten); der Aufpreis
+  kommt aus `planExtras(freshExtras, Wahl)` in `rebuildPlanFor(g, spec, custom, extras)`. `startRebuild` legt die Wahl in
+  `blockProject.extras`, bei der Eröffnung wird sie `stadium.extras` (ohne Wahl wie bisher abgeleitet).
+- Dachring-Sperre (Meldung Pascal, Stand 2030): `haloAllowed` rechnete je Block mit eigenem Logenband, das 3D-Modell legt das Dach
+  bei rundum gleichen Rängen aber als Ring auf die höchste Tribüne. Jetzt `roofHeights()` wie build.ts; `haloNeeds()` nennt die
+  betroffenen Tribünen, der Planer zeigt den Grund offen unter den Kacheln (`.spx-why`). Die Ausstattung nutzt im Ring die gemeinsame Höhe.
+- Preise der Anzeigen gesenkt (Pascal 15.12.2026): Videowand 60.000, LED 45.000, Würfel 110.000, großer Würfel und Videoring 220.000,
+  Dachring 330.000 (1975-Basis); 2025 sind das rund 2,7 / 2 / 5 / 10 / 15 Mio. €.

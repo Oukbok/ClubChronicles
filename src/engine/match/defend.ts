@@ -25,6 +25,8 @@ export function jockeySkill(m: MPlayer): number {
 export const JOCK_OFF = 10.6, AGG_REF = 65, DEC_REF_D = 65;
 /** Grundneigung zum Draufgehen (Logit; ≈ 60 % im Mittel). */
 export const ENG0 = 0.8;
+/** Duellpunkte je Punkt Aggressivität beim Draufgehen. */
+export const AGG_DUEL = 0.2;
 /** Stellen: Angreifer kommt leichter vorbei (Logit für ihn), dafür schlechtere Lage und weniger Fouls. */
 export const JOCK_B = 0.3, JOCK_Q = 0.8, ENG_Q = 1.1, ENG_FOUL = 1.25, JOCK_FOUL = 0.6;
 
@@ -56,7 +58,8 @@ export function chooseStance(sim: MatchSim, def: MPlayer, att: MPlayer, central:
   const engage = sim.rng() < logistic(x);
   const s = OUT;
   s.engage = engage;
-  s.dv = engage ? tk : (tk + jk) / 2;
+  // Draufgehen mit Härte (Folgearbeit 15.12.2026): Aggressivität bringt Wucht in den Zweikampf, kostet aber Fouls (foulP)
+  s.dv = engage ? tk + (a.aggression - AGG_REF) * AGG_DUEL : (tk + jk) / 2;
   s.bias = engage ? 0 : JOCK_B;
   s.q = engage ? ENG_Q : JOCK_Q;
   s.foul = engage ? ENG_FOUL : JOCK_FOUL;

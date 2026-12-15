@@ -94,12 +94,31 @@ function aiPlan(): { mid: Reiz; week: Reiz; folge: Reiz } {
 }
 
 /** Eigener Verein: Reiz eines Trainingstags dem Konto der Woche gutschreiben. */
-export function addDayReiz(p: Player, day: DaySlots, blockFactor?: (b: TrainingBlock) => number): void {
+export function addDayReiz(p: Player, day: DaySlots, blockFactor?: (b: TrainingBlock) => number,
+  /** Trainingsgruppe (game/trainingGroups.ts): Lernreiz-Faktor und Schwerpunkt-Werte. */
+  group?: { learn: number; focus?: AttributeKey[] } | null): void {
   const d = p.development;
   const r = (d.tR ??= {});
-  dayReiz(day, r, blockFactor);
-  if (p.naturalPosition === 'TW' && (day.slot1 || day.slot2)) keeperReiz(r, 0.6);
-  for (const k of Object.keys(r) as AttributeKey[]) r[k] = Math.round((r[k] ?? 0) * 1000) / 1000;
+  const day1 = dayReiz(day, {}, blockFactor);
+  if (p.naturalPosition === 'TW' && (day.slot1 || day.slot2)) keeperReiz(day1, 0.6);
+  if (group) groupReiz(day1, group.learn, group.focus);
+  for (const [k, v] of Object.entries(day1) as [AttributeKey, number][]) r[k] = Math.round(((r[k] ?? 0) + v) * 1000) / 1000;
+}
+
+/**
+ * Trainingsgruppe auf den Tagesreiz: Faktor auf alles, dann Schwerpunkt als Nullsumme – die Werte des
+ * Bereichs holen sich bis zu GROUP_FOCUS_SHARE ihres Reizes (höchstens die Hälfte des Rests) von den übrigen.
+ */
+export function groupReiz(r: Reiz, learn: number, focus?: AttributeKey[], share = 0.25): void {
+  for (const k of Object.keys(r) as AttributeKey[]) r[k] = (r[k] ?? 0) * learn;
+  if (!focus?.length) return;
+  const fs = new Set(focus);
+  let inF = 0, rest = 0;
+  for (const [k, v] of Object.entries(r) as [AttributeKey, number][]) if (fs.has(k)) inF += v; else rest += v;
+  if (inF <= 0 || rest <= 0) return;
+  const extra = Math.min(rest * 0.5, inF * share);
+  const up = (inF + extra) / inF, down = (rest - extra) / rest;
+  for (const k of Object.keys(r) as AttributeKey[]) r[k] = (r[k] ?? 0) * (fs.has(k) ? up : down);
 }
 
 /** Folgetag eigener Verein: wer gestern mindestens 30 Minuten gespielt hat, regeneriert. */

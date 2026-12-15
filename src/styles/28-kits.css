@@ -168,3 +168,27 @@
 .kb-pick .seg3 > button { padding: 0 1.1em; }
 .kb-pick-l { display: inline-flex; align-items: center; gap: 10px; }
 .kb-pick-l .kt-img, .kb-pick-l canvas, .kb-pick-l img { flex: 0 0 auto; }
+/* Trikotwunsch der Fans im Gestaltungsfenster (views/club/kits/KitPlanModal.tsx) */
+.kp-wish { margin-right: auto; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.kp-wish-head { display: flex; align-items: baseline; gap: 10px; font-size: var(--fs-m); color: var(--text); }
+.kp-wish-k { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); font-weight: 600; }
+.kp-wish-lv { font-weight: 600; }
+.kp-lv0 { color: var(--neg); }
+.kp-lv1 { color: var(--text-2); }
+.kp-lv2 { color: var(--pos); }
+.kp-wish-parts { display: flex; gap: 14px; font-size: var(--fs-s); color: var(--text-3); }
+.kp-wish-slot { color: var(--text-2); }
+.kp-ok { color: var(--pos); }
+.kp-no { color: var(--text-3); }
+.kp-due { font-size: var(--fs-s); color: var(--text-3); margin-right: 6px; }
+/* Wunsch der Fans auf der Karte der Trikotvorstellung (KitLaunchModal) */
+.kl-wish { min-height: 74px; padding-top: 8px; border-top: 1px solid var(--border-soft); }
+.kl-wish-head { display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
+.kl-wish-head span { text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); font-weight: 600; font-size: 11px; }
+.kl-wish-head b { color: var(--text); }
+.kl-wish p { margin: 4px 0 0; font-size: 14px; line-height: 1.4; }
+.kl-wish-2 p { color: var(--pos); }
+.kl-wish-1 p { color: var(--text-2); }
+.kl-wish-0 p { color: var(--neg); }
+.kl-body.kl-w .kl-fans { height: 214px; }
+.kl-sum-wait { visibility: hidden; }

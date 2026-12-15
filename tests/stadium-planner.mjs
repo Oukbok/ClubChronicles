@@ -165,7 +165,7 @@ if (await newBtn.isEnabled()) {
   // jeder Rang einzeln, Stehplätze auch oben (Wunsch Pascal 14.12.2026)
   if (await s.locator('.pt-tile[data-label="Oberrang"]').count()) await chip(s, 'Oberrang', 'Stehplätze').catch(() => errors.push('Oberrang: Stehplätze lassen sich nicht wählen'));
   await audit('neubau_2_sued');
-  if ((await page.locator(`${P} .pln-steps button`).count()) !== 3) errors.push('Neubau: es sollten drei Schritte sein');
+  if ((await page.locator(`${P} .pln-steps button`).count()) !== 4) errors.push('Neubau: es sollten vier Schritte sein (Vorhaben, Tribünen, Ausstattung, Prüfen)');
   await next();
   await audit('neubau_3_pruefen');
   await page.locator(`${P} .spl-scroll`).evaluate((e) => { e.scrollTop = e.scrollHeight; });

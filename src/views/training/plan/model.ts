@@ -1,7 +1,7 @@
 // =============================================================================
 // Training › Trainingsplan – Anzeigedaten der vier Reiter (nichts wird gespeichert):
-// Bausteingruppen (= Fachgebiet des Trainerteams, das sie anleitet), Trainingsgruppen
-// aus dem Kader (nach echten Unterschieden im Trainingsablauf), Leitung je Gruppe.
+// Bausteingruppen (= Fachgebiet des Trainerteams, das sie anleitet), Leitung je Fach.
+// Trainingsgruppen: game/trainingGroups.ts.
 // =============================================================================
 import type { Player, TrainingBlock } from '../../../types';
 import type { Game } from '../../../game/state';
@@ -10,7 +10,6 @@ import { ensureStaff } from '../../../game/staffGame';
 import { skillForBlock } from '../../../game/trainerTeam';
 import { CoachSkill, SKILL_LABEL } from '../../../engine/staffSkills';
 import { effectiveOf, StaffMember } from '../../../engine/staffPeople';
-import { clubMgmt } from '../../../game/clubMgmt';
 
 export type PlanTab = 'team' | 'players' | 'groups' | 'youth' | 'long';
 export const PLAN_TABS: { id: PlanTab; label: string }[] = [
@@ -49,40 +48,6 @@ export function leaderFor(g: Game, skill: CoachSkill): { m: StaffMember; v: numb
 export function leaderText(g: Game, skill: CoachSkill): string {
   const l = leaderFor(g, skill);
   return l ? `${l.m.name} · ${SKILL_LABEL[skill]} ${l.v}` : `niemand vom Fach (${SKILL_LABEL[skill]})`;
-}
-
-// -----------------------------------------------------------------------------
-// Trainingsgruppen
-// -----------------------------------------------------------------------------
-export type GroupId = 'feld' | 'tw' | 'foerder' | 'position' | 'schonung' | 'verletzt';
-export interface TrainGroup { id: GroupId; title: string; lead: string; note: string; players: Player[] }
-
-/** Unter dieser Fitness steigt das Verletzungsrisiko im Training (engine/trainingPlan.ts dailyInjuryRisk). */
-export const LOW_FITNESS = 50;
-
-/**
- * Jeder Spieler genau einmal, Vorrang: verletzt › angeschlagen › Torhüter › Förderspieler ›
- * Positionstraining › Feldspieler. Alle (außer Verletzten) trainieren nach dem Wochenplan.
- */
-export function trainingGroups(g: Game, squad: Player[]): TrainGroup[] {
-  const foerder = new Set(clubMgmt(g).foerderSpieler ?? []);
-  const by: Record<GroupId, Player[]> = { feld: [], tw: [], foerder: [], position: [], schonung: [], verletzt: [] };
-  for (const p of squad) {
-    if (p.injury) by.verletzt.push(p);
-    else if ((p.attributes.fitness ?? 100) < LOW_FITNESS) by.schonung.push(p);
-    else if (p.naturalPosition === 'TW') by.tw.push(p);
-    else if (foerder.has(p.id)) by.foerder.push(p);
-    else if (p.positionSkill?.train) by.position.push(p);
-    else by.feld.push(p);
-  }
-  return [
-    { id: 'feld', title: 'Feldspieler', lead: leaderText(g, 'taktik'), note: 'Trainieren nach dem Wochenplan.', players: by.feld },
-    { id: 'tw', title: 'Torhüter', lead: leaderText(g, 'torwart'), note: 'Torwarttraining wirkt nur hier; der Torwarttrainer verstärkt es.', players: by.tw },
-    { id: 'foerder', title: 'Förderspieler', lead: 'Chef persönlich', note: '+25 % Entwicklungstempo, der übrige Kader −3 %.', players: by.foerder },
-    { id: 'position', title: 'Positionstraining', lead: 'Trainingsanlagen', note: 'Lernen zusätzlich eine Position (bis 85, Rest im Spiel).', players: by.position },
-    { id: 'schonung', title: 'Angeschlagen', lead: leaderText(g, 'fitness'), note: `Fitness unter ${LOW_FITNESS}: höheres Verletzungsrisiko bei harten Einheiten.`, players: by.schonung },
-    { id: 'verletzt', title: 'Verletzte Spieler', lead: leaderText(g, 'medizin'), note: 'Trainieren nicht, nur Reha.', players: by.verletzt },
-  ];
 }
 
 const POS_ORDER = ['TW', 'LIB', 'IV', 'RV', 'LV', 'DM', 'ZM', 'RM', 'LM', 'OM', 'RA', 'LA', 'HS', 'MS'];

@@ -13,7 +13,7 @@ import Seg from '../../../ui/Seg';
 import { defaultKit } from '../../../data/kits';
 import { decadeOf } from '../../../data/kitTemplates';
 import { THIRD_FROM, thirdKit, type KitSlot } from '../../../data/kitLaunchDesign';
-import { kitPlanOf, setOwnKit, SLOT_LABEL } from '../../../game/kitLaunch';
+import { kitPlanOf, planWishCheck, setOwnKit, SLOT_LABEL } from '../../../game/kitLaunch';
 
 export function KitPlanModal({ g, onClose }: { g: Game; onClose: () => void }) {
   const club = g.clubs[g.managedClubId];
@@ -28,6 +28,8 @@ export function KitPlanModal({ g, onClose }: { g: Game; onClose: () => void }) {
   });
   const [slot, setSlot] = useState<KitSlot>('home');
   const crest = crestSrcOf(club);
+  const wish = planWishCheck(g, draft);
+  const LEVEL = ['nicht erfüllt', 'zum Teil erfüllt', 'erfüllt'];
   const save = () => {
     for (const s of slots) setOwnKit(g, s, draft[s]);
     onClose();
@@ -46,7 +48,24 @@ export function KitPlanModal({ g, onClose }: { g: Game; onClose: () => void }) {
             onChange={(k) => setDraft((d) => ({ ...d, [slot]: k }))} />
         </div>
         <div className="ce-foot">
-          <span className="ce-foot-note">Der Ausrüster fertigt deine Entwürfe zur Trikotvorstellung Anfang Juli.</span>
+          {wish ? (
+            <div className="kp-wish">
+              <div className="kp-wish-head" title={wish.def.how}>
+                <span className="kp-wish-k">Wunsch der Fans</span>
+                <b>{wish.def.title}</b>
+                <span className={`kp-wish-lv kp-lv${wish.check.level}`}>{LEVEL[wish.check.level]}</span>
+              </div>
+              <div className="kp-wish-parts">
+                <span className="kp-wish-slot">{SLOT_LABEL[wish.def.slot]}:</span>
+                {wish.check.parts.map((p) => (
+                  <span key={p.label} className={p.ok ? 'kp-ok' : 'kp-no'}><span>{p.label}</span> <b>{p.ok ? 'ja' : 'nein'}</b></span>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <span className="ce-foot-note">Der Ausrüster fertigt deine Entwürfe zur Trikotvorstellung Anfang Juli.</span>
+          )}
+          <span className="kp-due">Abgabe bis 31. März</span>
           <button className="b3" onClick={onClose}>Schließen</button>
           <button className="b3 b3-primary" onClick={save}>Entwürfe übernehmen</button>
         </div>

@@ -47,12 +47,16 @@ if (process.env.KITLAUNCH) {
   if (await page.locator('.kl-modal').count()) {
     const size = async () => page.evaluate(() => { const r = document.querySelector('.kl-modal').getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}`; });
     const s0 = await size();
+    const cards = async () => page.evaluate(() => [...document.querySelectorAll('.kl-card .kl-stage, .kl-card .kl-fans, .kl-foot')].map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.top)}:${Math.round(r.height)}`; }).join(','));
+    const c0 = await cards();
     await page.waitForTimeout(600); await page.screenshot({ path: `${outDir}/${pre}20-vorstellung-verdeckt.png` });
     await page.locator('.kl-cover').first().click();
     await page.waitForTimeout(2200); await page.screenshot({ path: `${outDir}/${pre}21-vorstellung-eins.png` });
     await page.click('.kl-foot button:has-text("Alle enthüllen")');
     await page.waitForTimeout(2400); await page.screenshot({ path: `${outDir}/${pre}22-vorstellung-alle.png` });
     if (await size() !== s0) errors.push('Trikotvorstellung: Fenstergröße geändert');
+    const c1 = await cards();
+    if (c1 !== c0) errors.push(`Trikotvorstellung: Karten verschoben (${c0} → ${c1})`);
     await page.click('.kl-foot button:has-text("Weiter")');
     await page.waitForTimeout(400);
     if (await page.locator('.kl-modal').count()) errors.push('Trikotvorstellung schließt nicht');

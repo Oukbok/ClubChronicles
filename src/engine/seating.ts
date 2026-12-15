@@ -30,7 +30,7 @@ import { hospitalityMultiplier } from './grounds';
 import { honourFx } from './honourEffects';
 import { comfortDemandFactor } from './stadiumStandard';
 import { legacyFx } from './clubLegacy';
-import { onlyTiers } from './stadiumExtras';
+import { awayStands, onlyTiers } from './stadiumExtras';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -181,9 +181,9 @@ export function capsFor(club: Club, year: number, opts: { euro?: boolean; date?:
     const general = (caps.steh ?? 0) + (caps.sitz ?? 0) + (caps.dach ?? 0);
     let need = Math.round(general * (opts.euro ? GUEST_SHARE_EURO : GUEST_SHARE));
     caps.gast = need;
-    const awayStand = st.blocks?.length ? st.fans?.away : undefined;
-    if (awayStand) {
-      const raw = blockCaps(onlyTiers(st.blocks!.filter((b) => STAND[awayStand].blocks.includes(b.id)), st.fans?.awayTiers)).caps;
+    const aways = st.blocks?.length ? awayStands(st.fans) : [];
+    if (aways.length) {
+      const raw = blockCaps(onlyTiers(st.blocks!.filter((b) => aways.some((a) => STAND[a].blocks.includes(b.id))), st.fans?.awayTiers)).caps;
       for (const k of ['steh', 'sitz', 'dach', 'premium'] as SeatCat[]) {
         const take = Math.min(need, raw[k] ?? 0, caps[k] ?? 0);
         caps[k] = (caps[k] ?? 0) - take; need -= take;
@@ -392,12 +392,13 @@ export function standCaps(club: Club, caps: SeatNums): Record<StandId, SeatNums>
       continue;
     }
     // Festgelegte Gästetribüne: fehlende Plätze (Gästeblock) zuerst dort.
-    const away = club.stadium.fans?.away;
-    if (away && want < tot) {
-      const own = raw[away][k], fromAway = Math.min(tot - want, own);
+    const aways = awayStands(club.stadium.fans);
+    if (aways.length && want < tot) {
+      const own = aways.reduce((a, s) => a + raw[s][k], 0), fromAway = Math.min(tot - want, own);
+      const keep = own > 0 ? (own - fromAway) / own : 0;
       const restTot = tot - own, restWant = want - (own - fromAway);
       const f2 = restTot > 0 ? restWant / restTot : 0;
-      for (const d of STANDS) out[d.id][k] = d.id === away ? Math.round(own - fromAway) : Math.round(raw[d.id][k] * f2);
+      for (const d of STANDS) out[d.id][k] = Math.round(raw[d.id][k] * (aways.includes(d.id) ? keep : f2));
       continue;
     }
     const f = tot > 0 ? want / tot : 0;

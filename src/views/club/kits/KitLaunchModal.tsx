@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 import KitImage, { crestSrcOf } from '../../../components/kit/KitImage';
 import { KitOutfit } from '../../../components/kit/KitOutfit';
 import { kitBuild } from '../../../data/kitEra';
-import { SLOT_LABEL, type KitLaunchRecord } from '../../../game/kitLaunch';
+import { SLOT_LABEL, wishLine, type KitLaunchRecord } from '../../../game/kitLaunch';
 import type { Game } from '../../../game/state';
 import { modalHost } from '../../../ui/modalHost';
 
@@ -35,7 +35,7 @@ export function KitLaunchModal({ g, rec, onClose }: { g: Game; rec: KitLaunchRec
           <div><div className="mx-sub">Vorgestellt von <span translate="no">{rec.maker}</span></div><h2>Neue Trikots {rec.season}</h2></div>
           <button className="modal-close" onClick={onClose} aria-label="Schließen">×</button>
         </div>
-        <div className={`mx-body kl-body kl-n${rec.kits.length}`}>
+        <div className={`mx-body kl-body kl-n${rec.kits.length}${rec.kits.some((k) => k.wish) ? ' kl-w' : ''}`}>
           {rec.kits.map((k, i) => (
             <section key={k.slot} className={`kl-card ${shown[i] ? 'on' : ''}`}>
               <h3>{SLOT_LABEL[k.slot]}</h3>
@@ -55,13 +55,20 @@ export function KitLaunchModal({ g, rec, onClose }: { g: Game; rec: KitLaunchRec
                 <div className="kl-bar"><i style={{ width: shown[i] ? `${k.score}%` : '0%' }} /></div>
                 <div className="kl-verdict">{shown[i] ? verdict(k.score) : ''}</div>
                 <p className="kl-text">{shown[i] ? k.text : ''}</p>
+                {k.wish && (
+                  <div className={`kl-wish kl-wish-${k.wish.level}`}>
+                    {shown[i] && <><div className="kl-wish-head"><span>Wunsch der Fans</span><b>{k.wish.title}</b></div><p>{k.wish.text}</p></>}
+                  </div>
+                )}
               </div>
             </section>
           ))}
         </div>
         <div className="mx-foot kl-foot">
-          <span className="kl-sum">
-            {all && <><b>Fanstimmung {rec.mood > 0 ? `+${rec.mood}` : rec.mood < 0 ? `−${-rec.mood}` : '±0'}</b><i>Alle Trikots findest du unter Verein › Trikots.</i></>}
+          <span className={`kl-sum${all ? '' : ' kl-sum-wait'}`}>
+            {/* Platz immer belegt, damit sich nach dem letzten Enthüllen nichts verschiebt */}
+            <b>Fanstimmung {rec.mood > 0 ? `+${rec.mood}` : rec.mood < 0 ? `−${-rec.mood}` : '±0'}</b>
+            <i>{rec.wish ? wishLine(rec.wish.id, rec.wish.level) : 'Alle Trikots findest du unter Verein › Trikots.'}</i>
           </span>
           {all
             ? <button className="b3 b3-primary" onClick={onClose}>Weiter</button>

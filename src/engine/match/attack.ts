@@ -24,6 +24,7 @@ import {
 import { ROUTES, type Route } from './tacticPlan';
 import { chooseRoute, holdP, pressDuelF, pressResSkill, routeFit, squareP } from './decide';
 import { chooseStance, defAction } from './defend';
+import { airBias, bodyBias } from './physical';
 import { laneAdv, pressResist, type Lane } from '../defCover';
 import type { DefAction, MPlayer, Side } from './types';
 import { bigI, dBias, dribF, forcesShot, foulF, gkKickF, layF, laysOff, longF, markerOf, offF, passBiasI, runF, shotQ, steilPassF, steilQ } from './instr';
@@ -353,7 +354,7 @@ function kurz(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO: MPla
   const eng = st.engage, stQ = st.q, stFoul = st.foul;
   const dv = st.dv * O.mods.duel;
   // Spät lässt die Konzentration einer unkonzentrierten Abwehr nach (traits.ts)
-  const p = duelP(att, dv, B.box + st.bias + adv + T.plan.workBias + T.plan.threat - O.plan.tackleBias + lapseBias(O.tr, sim.minute) - dBias(def, recv));
+  const p = duelP(att, dv, B.box + st.bias + adv + T.plan.workBias + T.plan.threat - O.plan.tackleBias + lapseBias(O.tr, sim.minute) - dBias(def, recv) + bodyBias(recv, def));
   const won = rng() < p;
   const da = defAction(sim, def, recv, eng, !won);
   countDuel(won ? recv : def, won ? def : recv, won ? T.stats : O.stats, won ? O.stats : T.stats);
@@ -412,7 +413,7 @@ function flanke(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO: MP
     const tgt = pickC(sim, T, 8, (m) => airRole(m, false) * sq(aerialSkill(m)), crosser) ?? crosser;
     const dd = (tgt.mkBy ? markerOf(sim, tgt) : undefined) ?? pickMust(sim, O, 9, (m) => airDefRole(m) * sq(aerialSkill(m)));
     // Deckung (Zuordnung im Strafraum) und Kommandos des Torwarts helfen der Abwehr (traits.ts)
-    const p = duelP(aerialSkill(tgt) + (cq - 60) * 0.6, aerialSkill(dd) + markF(dd), B.air + adv * 0.5 - 0.15 * O.plan.lineHigh + (O.plan.zone > 0 ? 0.07 : 0) - commBias(O.tr) - dBias(dd, tgt));
+    const p = duelP(aerialSkill(tgt) + (cq - 60) * 0.6, aerialSkill(dd) + markF(dd), B.air + adv * 0.5 - 0.15 * O.plan.lineHigh + (O.plan.zone > 0 ? 0.07 : 0) - commBias(O.tr) - dBias(dd, tgt) + airBias(tgt, dd));
     const won = rng() < p;
     aerial(T, O, won ? tgt : dd, won ? dd : tgt, won);
     if (won) {
@@ -497,7 +498,7 @@ function dribbling(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO:
   // Abwehrhaltung (P4, defend.ts): draufgehen oder stellen – nach Aggressivität, Entscheidungen, Lage
   const st = chooseStance(sim, def, dr, !wide);
   const eng = st.engage, stQ = st.q, stFoul = st.foul;
-  const p = duelP(dribbleSkill(dr), st.dv * O.mods.duel, B.drib + st.bias + adv + T.plan.workBias + T.plan.dribBias - O.plan.tackleBias + paceDribBias(dr, def, wide) - dBias(def, dr));
+  const p = duelP(dribbleSkill(dr), st.dv * O.mods.duel, B.drib + st.bias + adv + T.plan.workBias + T.plan.dribBias - O.plan.tackleBias + paceDribBias(dr, def, wide) - dBias(def, dr) + bodyBias(dr, def));
   const won = rng() < p;
   const da = defAction(sim, def, dr, eng, !won);
   countDuel(won ? dr : def, won ? def : dr, won ? T.stats : O.stats, won ? O.stats : T.stats);
@@ -523,7 +524,7 @@ function dribbling(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO:
     const tgt = pickC(sim, T, 18, (m) => airRole(m, false) * sq(aerialSkill(m)), dr) ?? dr;
     const dd = pickMust(sim, O, 19, (m) => airDefRole(m) * sq(aerialSkill(m)), def);
     dr.crosses = (dr.crosses ?? 0) + 1; T.stats.crosses = (T.stats.crosses ?? 0) + 1;
-    const pa = duelP(aerialSkill(tgt) + (crossSkill(dr) - 60) * 0.35, aerialSkill(dd) + markF(dd), B.air + 0.3 + adv * 0.5 - commBias(O.tr));
+    const pa = duelP(aerialSkill(tgt) + (crossSkill(dr) - 60) * 0.35, aerialSkill(dd) + markF(dd), B.air + 0.3 + adv * 0.5 - commBias(O.tr) + airBias(tgt, dd));
     const w = rng() < pa;
     aerial(T, O, w ? tgt : dd, w ? dd : tgt, w);
     if (!w) return fail(sim, T, O, 'aerial', tgt, dd, told(sim) ? whyAerial(dd, tgt) : undefined);
@@ -549,7 +550,7 @@ function weit(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO: MPla
   if (!ok) return fail(sim, T, O, 'longball', passer, undefined);
   if (rng() < (0.06 + 0.06 * O.plan.trap) * 2 * duelP(64, timingSkill(tgt))) return offside(sim, T, tgt, passer, 'weit');
   const dd = (tgt.mkBy ? markerOf(sim, tgt) : undefined) ?? pickMust(sim, O, 22, (m) => airDefRole(m) * sq(aerialSkill(m)));
-  const p = duelP(aerialSkill(tgt), aerialSkill(dd), B.airLong + adv * 0.5 - dBias(dd, tgt));
+  const p = duelP(aerialSkill(tgt), aerialSkill(dd), B.airLong + adv * 0.5 - dBias(dd, tgt) + airBias(tgt, dd));
   const won = rng() < p;
   aerial(T, O, won ? tgt : dd, won ? dd : tgt, won);
   if (!won) return fail(sim, T, O, 'aerial', tgt, dd, told(sim) ? whyAerial(dd, tgt) : undefined);

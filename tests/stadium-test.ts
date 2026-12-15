@@ -15,7 +15,7 @@ import { MatchSim } from '../src/engine/match/sim';
 import { applyPlan, planList, putInPlan, summarize } from '../src/views/club/stadium/planModel';
 import { buildBlocker } from '../src/game/stadiumGame';
 import { StadiumBlock } from '../src/types';
-import { extrasOf, planExtras, type BoardSpot, boardsOf, boardComfort, haloAllowed, withBoards } from '../src/engine/stadiumExtras';
+import { extrasOf, planExtras, type BoardSpot, boardsOf, boardComfort, haloAllowed, withBoards, freshExtras, haloNeeds } from '../src/engine/stadiumExtras';
 import { buildPlanFor, startStadiumBuild } from '../src/game/stadiumBuild';
 import { bandenFactor } from '../src/engine/sponsorship';
 import { capsFor, ensureSeating, rawStandCaps, refPrice, standCaps } from '../src/engine/seating';
@@ -278,15 +278,37 @@ ok(maxEuro <= seated + hosp && maxLiga > seated, `Europapokal max. ${maxEuro} �
     {
       const two = withBoards(x1, [{ kind: 'elektro', spots: ['nw'] }, { kind: 'led', spots: ['north', 'south'] }]);
       const p2 = planExtras({ ...x1, board: 'elektro', spots: ['nw'] }, two, 2010, c.stadium.blocks!);
-      ok(!p2.errors.length && p2.costBase === 640000, `Tafel plus LED-Wände: nur die Wände kosten (${p2.costBase}, ${p2.errors.join(' ')})`);
+      ok(!p2.errors.length && p2.costBase === 90000, `Tafel plus LED-Wände: nur die Wände kosten (${p2.costBase}, ${p2.errors.join(' ')})`);
       ok(boardsOf(two).length === 2 && two.board === 'led' && boardComfort(two) === 0.9, 'Kombination: beste Anzeige zählt');
       ok(planExtras(x1, withBoards(x1, [{ kind: 'video', spots: ['north'] }, { kind: 'led', spots: ['south'] }]), 2010, c.stadium.blocks!).errors.length > 0, 'zwei Anzeigen desselben Typs abgelehnt');
       ok(planExtras(x1, withBoards(x1, [{ kind: 'elektro', spots: ['north'] }, { kind: 'led', spots: ['north'] }]), 2010, c.stadium.blocks!).errors.length > 0, 'ein Ort doppelt belegt abgelehnt');
       ok(boardsOf({ board: 'ledcube', spots: ['center'] }).map((s) => s.kind).join() === 'led,cube', 'alte Schreibweise Videowände plus Würfel wird zerlegt');
       const bowl = c.stadium.blocks!.map((b) => ({ ...b, tiers: [{ seat: 'schale' as const, rows: 30 }], roof: 'full' as const }));
       ok(haloAllowed(bowl) && !haloAllowed(bowl.map((b, i) => (i ? b : { ...b, tiers: [{ seat: 'schale' as const, rows: 60 }] }))) && !haloAllowed(bowl.map((b, i) => (i ? b : { ...b, roof: 'none' as const }))), 'Videoring am Dach: volles Dach in gleicher Höhe');
+      // rundum gleiche Ränge = Dach als Ring gleich hoch, auch mit Stehrang hinter dem Tor und Logen nur auf der Haupttribüne (Fall Pascal 15.12.2026)
+      const mixed = bowl.map((b) => (b.id.startsWith('north') ? { ...b, tiers: [{ seat: 'steh' as const, rows: 30 }] } : b.id.startsWith('main') ? { ...b, lounges: 4 } : b));
+      ok(haloAllowed(mixed), `Dachring im Ring mit Stehrang und Logen: ${haloNeeds(mixed)}`);
+      ok(/Nordtribüne/.test(haloNeeds(bowl.map((b) => (b.id.startsWith('north') ? { ...b, tiers: [{ seat: 'schale' as const, rows: 12 }] } : b)))), 'Dachring: Sperre nennt die zu niedrige Tribüne');
       ok(!planExtras(x1, withBoards(x1, [{ kind: 'ring', spots: [] }, { kind: 'halo', spots: [] }]), 2025, bowl).errors.length, 'Videoring und Videoring am Dach zusammen möglich');
       ok(planExtras(x1, withBoards(x1, [{ kind: 'ring', spots: [] }]), 2025, bowl.map((b, i) => (i ? b : { ...b, tiers: [] }))).errors.length > 0, 'Videoring braucht Ränge rundum');
+    }
+    // Neubau mit gewählter Ausstattung (Wunsch Pascal 15.12.2026): Aufpreis, Prüfung gegen die neuen Blöcke, bei Eröffnung gespeichert
+    {
+      const g3 = mk(); const c3 = g3.clubs[g3.managedClubId];
+      g3.calendar.currentDate = '2025-07-01'; c3.finances.balance = 9e10; delete c3.stadium.built;
+      const sp = { capacity: 52000, standing: 1 as const, roof: 'full' as const, lounges: 12, vip: true };
+      const base = rebuildPlanFor(g3, sp);
+      const fx = freshExtras(c3, base.plan.blocks, 2025);
+      const want = withBoards(fx, [{ kind: 'ring', spots: [] }, { kind: 'modcube', spots: ['center'] }]);
+      const more = rebuildPlanFor(g3, sp, undefined, want);
+      ok(!more.plan.errors.length && more.extrasCost > 0 && more.cost === base.cost + more.extrasCost, `Neubau: Aufpreis der Ausstattung (${more.plan.errors.join(' ')})`);
+      ok(rebuildPlanFor(g3, sp, undefined, fx).cost === base.cost, 'Neubau: mitgelieferte Ausstattung kostet nichts extra');
+      ok(rebuildPlanFor(g3, { ...sp, roof: 'partial' }, undefined, want).plan.errors.length > 0, 'Neubau: Würfel ohne volles Dach abgelehnt');
+      const r3 = startRebuild(g3, sp, 'loan', 30, undefined, want);
+      ok(r3.ok, `Neubau mit Ausstattung: ${r3.text}`);
+      const fin3 = c3.stadium.blockProject!.finishDate;
+      g3.calendar.currentDate = fin3; stadiumDaily(g3, fin3);
+      ok(!c3.stadium.blockProject && boardsOf(c3.stadium.extras!).map((s) => s.kind).join() === 'ring,modcube', 'Neubau: gewählte Anzeigen stehen im fertigen Stadion');
     }
     ok(planExtras(x1, { ...x1, board: 'video' }, 1980, c.stadium.blocks!).errors.length > 0, 'Videowand 1980 noch nicht erhältlich');
   }

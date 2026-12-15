@@ -930,6 +930,8 @@
 [data-fs] .pln-sel-head em { font-size: var(--fs-s); }
 [data-fs] .pln-sel-sub { font-size: var(--fs-xs); }
 [data-fs] .pln-empty { font-size: var(--fs-s); }
+[data-fs] .pt-pictile .pt-pic .pt-val { font-size: 20px; }
+[data-fs] .pt-chip-txt { font-size: 17.6px; }
 
 /* 28-fans.css */
 [data-fs] .fx-riv-lvl { font-size: var(--fs-m); }
@@ -1260,6 +1262,15 @@
 [data-fs] .pv-logrow { font-size: var(--fs-s); }
 [data-fs] .pv2-cap { font-size: 17.6px; }
 [data-fs] .pv2-m { font-size: 17.6px; }
+
+/* 28-private-wealth.css */
+[data-fs] .pvw-info b { font-size: 21px; }
+[data-fs] .pvw-info span { font-size: 17.6px; }
+[data-fs] .pvw-btn { font-size: 21px; }
+[data-fs] .pv-amt-b { font-size: 28px; }
+[data-fs] .pv-amt-v { font-size: 30px; }
+[data-fs] .pvw-mon > div { font-size: 17.6px; }
+[data-fs] .pvw-donate { font-size: var(--fs-s); }
 
 /* 28-briefing2.css */
 [data-fs] .bf2-search input { font-size: 17.6px; }
@@ -1649,9 +1660,6 @@
 [data-fs] .tr3-prog-txt { font-size: var(--fs-m); }
 [data-fs] .tr3-injtxt { font-size: var(--fs-m); }
 [data-fs] .tr3-ptext { font-size: var(--fs-m); }
-[data-fs] .tr3-glead { font-size: var(--fs-s); }
-[data-fs] .tr3-gnote { font-size: var(--fs-s); }
-[data-fs] .tr3-empty td { font-size: var(--fs-m); }
 [data-fs] .tr3-month td { font-size: var(--fs-s); }
 [data-fs] .tr3-mark { font-size: var(--fs-xs); }
 [data-fs] .tr3-tpl b { font-size: 17.6px; }
@@ -1890,6 +1898,20 @@
 [data-fs] .ts-pnote { font-size: 17.6px; }
 [data-fs] .ts-mtable .tr4-row.tr4-head { font-size: 15.5px; }
 [data-fs] .ts-sdir { font-size: 0.9em; }
+
+/* 28-training-groups.css */
+[data-fs] .trg-n span { font-size: 44px; }
+[data-fs] .trg-n b { font-size: 24px; }
+[data-fs] .trg-mini > span { font-size: 15.5px; }
+[data-fs] .trg-s { font-size: 17.6px; }
+[data-fs] .trg-opt small { font-size: var(--fs-s); }
+[data-fs] .trg-names { font-size: 17.6px; }
+[data-fs] .trg-names > span small { font-size: var(--fs-s); }
+[data-fs] .trg-w { font-size: 17.6px; }
+[data-fs] .trg-sum span { font-size: 17.6px; }
+[data-fs] .trg-sum b { font-size: 36px; }
+[data-fs] .trg-sum b .trg-load { font-size: 17.6px; }
+[data-fs] .trg-sum small { font-size: 17.6px; }
 
 /* 28-youthcomp.css */
 [data-fs] .yc-card-name { font-size: 24px; }
@@ -3586,6 +3608,13 @@
 [data-fs] .kl-sum b { font-size: 17.6px; }
 [data-fs] .kl-sum i { font-size: 17.6px; }
 [data-fs] .kt-dhead { font-size: var(--fs-m); }
+[data-fs] .kp-wish-head { font-size: var(--fs-m); }
+[data-fs] .kp-wish-k { font-size: var(--fs-xs); }
+[data-fs] .kp-wish-parts { font-size: var(--fs-s); }
+[data-fs] .kp-due { font-size: var(--fs-s); }
+[data-fs] .kl-wish-head { font-size: 17.6px; }
+[data-fs] .kl-wish-head span { font-size: 15px; }
+[data-fs] .kl-wish p { font-size: 17.6px; }
 
 /* 31-dossier.css */
 [data-fs] .hd-nav-item { font-size: 17.6px; }

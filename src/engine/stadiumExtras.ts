@@ -24,7 +24,8 @@
 // Reine Rechenlogik – Bau über game/stadiumGame.ts (startBlockBuild mit extras).
 // =============================================================================
 import type { BlockId, Club, StadiumBlock, StandId } from '../types';
-import { BLOCK_SIDE } from './stadiumBlocks';
+import { BLOCK_SIDE, SIDE_NAME } from './stadiumBlocks';
+import { loungeBand } from './stadiumRules';
 import { profileOf } from '../stadium3d/layout';
 
 export type BoardKind = 'hand' | 'elektro' | 'video' | 'led' | 'ring' | 'cube' | 'ledcube' | 'modcube' | 'halo';
@@ -49,17 +50,20 @@ export interface StadiumExtras {
 
 export interface KindDef<K extends string> { id: K; name: string; from: number; until?: number; text: string; cost: number; value: number }
 
-/** Anzeigetafeln je Epoche (Kosten in 1975-Basis je Ort, Wert = Komfortanteil 0…1). */
+/**
+ * Anzeigetafeln je Epoche (Kosten in 1975-Basis je Ort, Wert = Komfortanteil 0…1). Preise gesenkt (Pascal 15.12.2026):
+ * 2025 kostet eine LED-Wand rund 2 Mio. €, der Würfel 5, der große Würfel und der Videoring 10, der Dachring 15 Mio. €.
+ */
 export const BOARD_KINDS: KindDef<BoardKind>[] = [
   { id: 'hand', name: 'Handanzeigetafel', from: 0, until: 1995, cost: 8000, value: 0.35, text: 'Zahlentafeln, von Hand umgesteckt – Spielstand ja, Spielzeit nein.' },
   { id: 'elektro', name: 'Elektronische Tafel', from: 1965, until: 2012, cost: 20000, value: 0.6, text: 'Glühlampen-Matrix mit Uhr, Torschützen und Laufschrift.' },
-  { id: 'video', name: 'Videowand', from: 1994, cost: 250000, value: 0.8, text: 'Großbildleinwand mit Wiederholungen und Stadionprogramm.' },
-  { id: 'led', name: 'LED-Videowand', from: 2004, cost: 320000, value: 0.9, text: 'Helle LED-Wand, auch bei Sonne gut lesbar, Werbung zwischen den Szenen.' },
-  { id: 'ring', name: 'Videoring', from: 2012, cost: 1100000, value: 1, text: 'Ein Videoband läuft rund um das ganze Stadion – braucht Ränge auf allen Seiten.' },
-  { id: 'cube', name: 'Videowürfel', from: 2005, cost: 900000, value: 1, text: 'Vier Bildschirme über dem Mittelkreis unter dem Dach – jeder Platz sieht ein Bild.' },
-  { id: 'ledcube', name: 'Videowände plus Würfel', from: 2010, cost: 1400000, value: 1, text: 'Videowürfel über dem Mittelkreis, dazu LED-Videowände hinter beiden Toren.' },
-  { id: 'modcube', name: 'Großer Videowürfel', from: 2018, cost: 1800000, value: 1, text: 'Breiter Würfel mit vier großen Bildflächen und einem Laufband darunter.' },
-  { id: 'halo', name: 'Videoring am Dach', from: 2019, cost: 1500000, value: 1, text: 'Bildband an der Innenkante des Dachs rund um das Spielfeld, die Bilder zeigen zu den Rängen.' },
+  { id: 'video', name: 'Videowand', from: 1994, cost: 60000, value: 0.8, text: 'Großbildleinwand mit Wiederholungen und Stadionprogramm.' },
+  { id: 'led', name: 'LED-Videowand', from: 2004, cost: 45000, value: 0.9, text: 'Helle LED-Wand, auch bei Sonne gut lesbar, Werbung zwischen den Szenen.' },
+  { id: 'ring', name: 'Videoring', from: 2012, cost: 220000, value: 1, text: 'Ein Videoband läuft rund um das ganze Stadion – braucht Ränge auf allen Seiten.' },
+  { id: 'cube', name: 'Videowürfel', from: 2005, cost: 110000, value: 1, text: 'Vier Bildschirme über dem Mittelkreis unter dem Dach – jeder Platz sieht ein Bild.' },
+  { id: 'ledcube', name: 'Videowände plus Würfel', from: 2010, cost: 200000, value: 1, text: 'Videowürfel über dem Mittelkreis, dazu LED-Videowände hinter beiden Toren.' },
+  { id: 'modcube', name: 'Großer Videowürfel', from: 2018, cost: 220000, value: 1, text: 'Breiter Würfel mit vier großen Bildflächen und einem Laufband darunter.' },
+  { id: 'halo', name: 'Videoring am Dach', from: 2019, cost: 330000, value: 1, text: 'Bildband an der Innenkante des Dachs rund um das Spielfeld, die Bilder zeigen zu den Rängen.' },
 ];
 /** Banden je Epoche (Kosten in 1975-Basis für das ganze Feld, Wert = Faktor der Bandenwerbung). */
 export const ADS_KINDS: KindDef<AdsKind>[] = [
@@ -123,6 +127,13 @@ export function extrasOf(club: Club, year: number): StadiumExtras {
     track: (st.built ?? 1970) < 1980 && hashId(club.id) % 4 === 0,
   };
 }
+/**
+ * Ausstattung, die ein Neubau von sich aus mitbringt (im Baupreis enthalten): Tafel und Banden der Zeit an den Orten der
+ * neuen Blöcke, keine Laufbahn. Was der Bauherr anders wählt (Wunsch Pascal 15.12.2026), kostet den Aufpreis aus planExtras.
+ */
+export function freshExtras(club: Club, blocks: StadiumBlock[], year: number): StadiumExtras {
+  return { ...extrasOf({ ...club, stadium: { ...club.stadium, extras: undefined, blocks, built: year } } as Club, year), track: false };
+}
 /** Gespeicherte Ausstattung anlegen (idempotent). */
 export function ensureExtras(club: Club, year: number): StadiumExtras {
   if (!club.stadium.extras) club.stadium.extras = extrasOf(club, year);
@@ -137,16 +148,35 @@ export function cubeAllowed(blocks: StadiumBlock[]): boolean {
 
 /** Rundum Ränge? (Videoring ums Stadion) */
 export const closedBowl = (blocks: StadiumBlock[]): boolean => blocks.length > 0 && blocks.every((b) => b.tiers.length > 0);
-/** Videoring am Dach möglich? Volles Dach über allen Blöcken, überall gleich hoch (bis 2 m Unterschied). */
-export function haloAllowed(blocks: StadiumBlock[]): boolean {
-  if (!closedBowl(blocks) || !blocks.every((b) => b.roof === 'full')) return false;
-  const h = blocks.map((b) => profileOf(b, b.lounges > 0).height);
-  return Math.max(...h) - Math.min(...h) <= 2;
+/**
+ * Dachhöhe je Block, wie das 3D-Modell sie zeichnet (stadium3d/build.ts): Haben rundum alle Blöcke dieselben Ränge, liegt
+ * das Dach als Ring auf der Höhe der höchsten Tribüne (auch wenn Stehränge flacher sind oder nur eine Seite Logen hat);
+ * sonst richtet sich jedes Dach nach seiner Tribüne (Logenband je Seite, in den Kurven je Block).
+ */
+export function roofHeights(blocks: StadiumBlock[]): number[] {
+  const key = (b: StadiumBlock) => b.tiers.map((t) => t.rows).join('/');
+  const ring = blocks.length > 1 && blocks.every((b) => b.tiers.length && key(b) === key(blocks[0]));
+  const band = (b: StadiumBlock) => (BLOCK_SIDE[b.id] === 'curve' ? b.lounges > 0 || b.vip : loungeBand(blocks, BLOCK_SIDE[b.id]));
+  if (ring) { const any = blocks.some((b) => b.lounges > 0 || b.vip), top = Math.max(...blocks.map((b) => profileOf(b, any).height)); return blocks.map(() => top); }
+  return blocks.map((b) => profileOf(b, band(b)).height);
 }
+const sides = (bs: StadiumBlock[]) => [...new Set(bs.map((b) => SIDE_NAME[BLOCK_SIDE[b.id]].replace('alle Kurven', 'Kurven')))].join(', ');
+/** Was dem Videoring am Dach fehlt, mit den betroffenen Tribünen (leer = möglich). Höhen bis 2 m Unterschied gelten als gleich. */
+export function haloNeeds(blocks: StadiumBlock[]): string {
+  const open = blocks.filter((b) => !b.tiers.length);
+  if (!blocks.length || open.length) return `Der Videoring am Dach braucht rundum Ränge – es fehlen: ${sides(open)}.`;
+  const bare = blocks.filter((b) => b.roof !== 'full');
+  if (bare.length) return `Der Videoring am Dach braucht rundum ein volles Dach – es fehlt über: ${sides(bare)}.`;
+  const h = roofHeights(blocks), hi = Math.max(...h), lo = Math.min(...h);
+  if (hi - lo <= 2) return '';
+  const low = blocks.filter((_, i) => hi - h[i] > 2);
+  return `Der Videoring am Dach braucht rundum ein gleich hohes Dach. Zu niedrig: ${sides(low)} (bis ${Math.round(hi - lo)} m unter dem höchsten Dach) – plane dort gleich viele Reihen wie auf der höchsten Tribüne.`;
+}
+export const haloAllowed = (blocks: StadiumBlock[]): boolean => !haloNeeds(blocks);
 /** Was einer Anzeige am Bau fehlt (leer = möglich). */
 export function boardNeeds(kind: BoardKind, blocks: StadiumBlock[]): string {
   if (isCube(kind)) return cubeAllowed(blocks) ? '' : 'Der Videowürfel hängt unter dem Dach – beide Geraden brauchen ein volles Dach.';
-  if (kind === 'halo') return haloAllowed(blocks) ? '' : 'Der Videoring am Dach braucht rundum ein volles Dach in gleicher Höhe.';
+  if (kind === 'halo') return haloNeeds(blocks);
   if (kind === 'ring') return closedBowl(blocks) ? '' : 'Der Videoring braucht Ränge auf allen Seiten.';
   return '';
 }
@@ -186,7 +216,7 @@ export function planExtras(cur: StadiumExtras, target: StadiumExtras, year: numb
       }
       const fresh = usesSpots(t.kind) ? t.spots.filter((sp) => !old || !old.spots.includes(sp)).length : 1;
       cost += def.cost * Math.max(1, fresh);
-      months = Math.max(months, !usesSpots(t.kind) ? 5 : def.cost >= 200000 ? 3 : 1);
+      months = Math.max(months, !usesSpots(t.kind) ? 5 : def.cost >= 40000 ? 3 : 1);
     }
     if (boardComfort(target) > boardComfort(cur)) mood += 0.5;
   }
@@ -210,7 +240,10 @@ export function planExtras(cur: StadiumExtras, target: StadiumExtras, year: numb
 // Fan-Tribünen
 // -----------------------------------------------------------------------------
 export interface FanStands {
+  /** Gästeblock: erste Tribüne (ältere Stände, und so lesen ihn alte Fassungen). */
   away?: StandId;
+  /** Gästeblock über mehrere Tribünen (Wunsch Pascal 15.12.2026); `away` ist dann die erste davon. */
+  aways?: StandId[];
   /** Fankurve: eine Tribüne (ältere Stände). */
   home?: StandId;
   /** Fankurve über mehrere Tribünen (Wunsch Pascal: z. B. Hintertor + Ecke). */
@@ -225,5 +258,7 @@ export const fansOf = (club: Club): FanStands => club.stadium.fans ?? {};
 export function onlyTiers(blocks: StadiumBlock[], tiers?: number[]): StadiumBlock[] {
   return tiers?.length ? blocks.map((b) => ({ ...b, tiers: b.tiers.filter((_, i) => tiers.includes(i)) })) : blocks;
 }
+/** Tribünen des Gästeblocks (neu: `aways`, alt: `away`). */
+export const awayStands = (f: FanStands | undefined): StandId[] => f?.aways ?? (f?.away ? [f.away] : []);
 /** Tribünen der Fankurve (neu: `homes`, alt: `home`). */
 export const homeStands = (f: FanStands | undefined): StandId[] => f?.homes ?? (f?.home ? [f.home] : []);

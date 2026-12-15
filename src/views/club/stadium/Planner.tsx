@@ -29,6 +29,7 @@ import { PlanExtras } from './PlanExtras';
 import { PlanFans } from './PlanFans';
 import { PlannerStands } from './PlannerStands';
 import { CycleTile, StyleTile } from './PlanTiles';
+import { GoalStandArt, RoofArt } from './PlanArt';
 import { PlanFin, summarize, summarizeNew } from './planModel';
 import type { PlannerState } from './usePlanner';
 import { VenueStill } from './VenueStill';
@@ -50,7 +51,7 @@ export function Planner({ g, blocks, p, onClose, onBuilt, onChange }: {
   const [confirm, setConfirm] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [awayId, setAwayId] = useState<string | undefined>(undefined);
-  const sum = (f: PlanFin) => (isNew ? summarizeNew(g, blocks, p.spec, p.design, f) : summarize(g, blocks, p.plan, f, p.extras, p.mode, awayId));
+  const sum = (f: PlanFin) => (isNew ? summarizeNew(g, blocks, p.spec, p.design, f, p.extras) : summarize(g, blocks, p.plan, f, p.extras, p.mode, awayId));
   const s0 = sum(fin);
   const canCash = club.finances.balance >= s0.cost;
   const f: PlanFin = fin === 'cash' && !canCash ? (isNew ? 20 : 10) : fin === 30 && !isNew ? 20 : fin;
@@ -62,7 +63,7 @@ export function Planner({ g, blocks, p, onClose, onBuilt, onChange }: {
   const pick = (v: PlanFin) => { setFin(v); setConfirm(false); setMsg(null); };
   const build = () => {
     if (!confirm) { setConfirm(true); return; }
-    const r = isNew ? startRebuild(g, p.spec, f === 'cash' ? 'cash' : 'loan', f === 'cash' ? 0 : f, p.design)
+    const r = isNew ? startRebuild(g, p.spec, f === 'cash' ? 'cash' : 'loan', f === 'cash' ? 0 : f, p.design, p.extras)
       : startStadiumBuild(g, s.targets, p.extras, p.mode, f === 'cash' ? 'cash' : 'loan', f === 'cash' ? 0 : f, awayId);
     setConfirm(false);
     if (r.ok) onBuilt(r.text); else setMsg(r.text);
@@ -125,9 +126,9 @@ export function Planner({ g, blocks, p, onClose, onBuilt, onChange }: {
               <small className="pln-hint">Der Entwurf trifft die Zahl so genau, wie es die festen Tribünengrößen erlauben.</small>
             </div>
             <div className="pt-tiles">
-              <CycleTile<0 | 1 | 2> label="Stehplätze hinter den Toren" value={p.spec.standing} options={[0, 1, 2]} name={(v) => ['Keine', 'Eine Seite', 'Beide Seiten'][v]}
+              <CycleTile<0 | 1 | 2> label="Stehplätze hinter den Toren" value={p.spec.standing} options={[0, 1, 2]} name={(v) => ['Keine', 'Eine Seite', 'Beide Seiten'][v]} art={(v) => <GoalStandArt n={v} />}
                 sub={(v) => (v === 0 ? 'nur Sitzplätze' : v === 1 ? 'eine Fankurve' : 'Stehplätze auf beiden Seiten')} onPick={(v) => p.setSpec({ standing: v })} />
-              <CycleTile<'partial' | 'full'> label="Dach" value={p.spec.roof} options={['partial', 'full']} name={(v) => (v === 'full' ? 'Volles Dach' : 'Teildach')}
+              <CycleTile<'partial' | 'full'> label="Dach" value={p.spec.roof} options={['partial', 'full']} name={(v) => (v === 'full' ? 'Volles Dach' : 'Teildach')} art={(v) => <RoofArt roof={v} />}
                 sub={(v) => (v === 'full' ? 'alle Plätze trocken' : 'vordere Reihen im Regen')} onPick={(v) => p.setSpec({ roof: v })} />
             </div>
             <StyleTile lines={styleLinesFor(epochOf(year), line)} value={line} name={(v) => STYLE_LINES.find((l) => l.id === v)!.name} sub={STYLE_TEXT[line][epochOf(year)]} onPick={(v) => p.setSpec({ style: v })} />
@@ -139,7 +140,7 @@ export function Planner({ g, blocks, p, onClose, onBuilt, onChange }: {
         {p.step === 'stands' && <PlannerStands curveName={fanCultureOf(homeCountryOf(g)).curve} comfortOf={(bl) => standComfortScore(club, bl.map((b) => stampBuilt(blocks.find((c) => c.id === b.id), b, year)), year)} design={p.design} current={blocks} stadium={st} year={year} isNew={isNew} sel={p.sel} pick={p.pickStand} selectAll={p.selectAll} clearSel={p.clearSel} setDesign={(b) => { setConfirm(false); setMsg(null); p.setDesign(b); }} />}
 
         {p.step === 'extras' && <>
-          <PlanExtras x={p.extras ?? p.curExtras} cur={p.curExtras} year={year} blocks={p.design} onChange={(x) => p.setExtras(x)} />
+          <PlanExtras x={p.extras ?? p.curExtras} cur={p.curExtras} year={year} blocks={p.design} fresh={isNew} onChange={(x) => p.setExtras(x)} />
           <PlanFans g={g} year={year} onChange={onChange} />
         </>}
 
