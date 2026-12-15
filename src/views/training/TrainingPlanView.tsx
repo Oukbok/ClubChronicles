@@ -2,7 +2,7 @@
 // TRAINING › TRAININGSPLAN — vier Reiter nach Vorbild EA Fussball Manager:
 //   Mannschaftstraining – Wochenraster mit Belastung, Bausteinliste in Reitern, Trainingsinfo
 //   Individuelle Spieler – Trainingsziel (Zusatzposition), Fortschritt, Förderspieler
-//   Trainingsgruppen     – Kader nach Trainingsablauf, Leitung durch das Trainerteam
+//   Trainingsgruppen     – fünf Gruppen mit Leitung, Härte, Schwerpunkt (game/trainingGroups.ts)
 //   Jugendspieler        – Jugend im Profitraining (dauerhaft/befristet), Lernreiz, Abzug
 //   Langfristig          – Saisonverlauf je Woche, Vorlagen vormerken, Philosophie
 // Teile in views/training/plan/, Kacheln in planParts.tsx, CSS 28-training3.css.
@@ -26,7 +26,7 @@ export function TrainingPlanView({ g, onChange, onGoto }: { g: Game; onChange: (
     <SubTabsPage className="tr3-page" tabsClassName="tr3-tabs" tabs={PLAN_TABS} active={tab} onSelect={setTab}>
       {tab === 'team' && <TeamTab g={g} refresh={refresh} onTab={setTab} />}
       {tab === 'players' && <PlayersTab g={g} refresh={refresh} />}
-      {tab === 'groups' && <GroupsTab g={g} onGoto={(s) => onGoto?.(s)} />}
+      {tab === 'groups' && <GroupsTab g={g} refresh={refresh} onGoto={(s) => onGoto?.(s)} />}
       {tab === 'youth' && <YouthTab g={g} refresh={refresh} />}
       {tab === 'long' && <LongTermTab g={g} refresh={refresh} />}
     </SubTabsPage>

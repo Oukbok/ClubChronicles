@@ -11,7 +11,7 @@ export const CLUB_MGMT_KEYS = [
   'staff', 'hiredStaff', 'trainingPlan', 'trainingFocus', 'budget',
   'marketing', 'marketingFx', 'marketingBrand', 'activities', 'planResults',
   'environment', 'youthCamps', 'foerderSpieler', 'youthNotes', 'youthProTraining',
-  'youthApproaches', 'devReportSnapshot',
+  'youthApproaches', 'devReportSnapshot', 'trainGroups',
 ] as const satisfies readonly (keyof ClubMgmtFields)[];
 
 export type ClubMgmtKey = (typeof CLUB_MGMT_KEYS)[number];

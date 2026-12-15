@@ -175,15 +175,6 @@
 .tr3-pfoot-col { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .tr3-ptext { font-size: var(--fs-m); color: var(--text-2); line-height: 1.35; }
 
-/* =============================== Trainingsgruppen =============================== */
-.tr3-group .dbox-body.flush { display: flex; flex-direction: column; min-height: 0; }
-.tr3-glead { font-size: var(--fs-s); color: var(--text-3); text-transform: none; letter-spacing: 0; font-family: var(--font-ui); font-weight: 500; }
-.tr3-gnote { padding: 2px 16px 6px; font-size: var(--fs-s); color: var(--text-4); flex: 0 0 auto; }
-.tr3-gtable td { white-space: nowrap; }
-.tr3-gtable td.rl-name { max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
-.tr3-empty td { color: var(--text-4); font-size: var(--fs-m); }
-.tr3-gstack { display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; min-height: 0; }
-.tr3-gstack > .dbox { min-height: 0; }
 
 /* =============================== Langfristig =============================== */
 .tr3-long .dbox-body.flush { display: flex; flex-direction: column; min-height: 0; }
@@ -218,7 +209,6 @@
 .tr3-ok { color: var(--green); font-weight: 600; }
 .tr3-link { background: none; border: none; padding: 0; color: var(--accent-fg); font: inherit; font-weight: 600; cursor: pointer; }
 .tr3-link:hover { text-decoration: underline; }
-.tr3-glead.neg { color: var(--neg); }
 .ycall-tag.ptrain svg { color: var(--text-2); }
 .tr3-youth .rl-name { max-width: 0; width: 22%; }
 .tr3-youth .rl-name .tr3-namebtn { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }

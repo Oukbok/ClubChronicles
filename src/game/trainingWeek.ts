@@ -17,6 +17,7 @@ import {
 import { blockFactorFn, trainingInjuryReduction } from './trainerTeam';
 import { staffEffectsOf } from './staffGame';
 import { clubMgmt } from './clubMgmt';
+import { groupAdjFn } from './trainingGroups';
 
 /** Eigene Pflichtspiele (Liga, Pokal, Europapokal) im Zeitraum [from, to]. */
 export function ownFixtures(g: Game, from: string, to: string): Map<string, OwnFixture> {
@@ -80,7 +81,9 @@ export function ownTrainingDay(g: Game, club: Club, today: string): void {
         return (m?.minutes ?? 0) < 30 ? folgetagDay() : null;
       }
     : undefined;
-  applyDailyTraining(club, g.players, day, false, blockFactorFn(g), dayFor);
+  // Trainingsgruppen: Leitung, Härte, Schwerpunkt je Mannschaftsteil (game/trainingGroups.ts).
+  const adj = groupAdjFn(g, club.playerIds.map((id) => g.players[id]).filter((p): p is Player => !!p));
+  applyDailyTraining(club, g.players, day, false, blockFactorFn(g), dayFor, adj);
   noteHallDrill(g, today, [day.slot1, day.slot2, day.extra].filter((id) => id === 'halle').length);
   if (!g.injuriesEnabled) return;
   const load = dayLoad(day);
@@ -90,7 +93,7 @@ export function ownTrainingDay(g: Game, club: Club, today: string): void {
     const p = g.players[id];
     if (!p || p.injury) continue;
     // Diagnose aus dem Verletzungskatalog; gemeldet wird gesammelt (game/injuryDaily.ts).
-    if (Math.random() >= trainingRisk(p, dailyInjuryRisk(load, p.attributes.fitness, red))) continue;
+    if (Math.random() >= trainingRisk(p, dailyInjuryRisk(load, p.attributes.fitness, red) * (adj(p)?.risk ?? 1))) continue;
     const inj = rollInjury('training', today, p);
     p.injury = inj;
     p.availability = 'injured';
