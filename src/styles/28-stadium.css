@@ -320,6 +320,7 @@
 .spx-map .line { fill: none; stroke: rgba(var(--panel-rgb), 0.9); stroke-width: 1.2; }
 .spx-map .cap { font: 600 9px var(--font-ui); fill: var(--text-3); text-anchor: middle; text-transform: uppercase; letter-spacing: .06em; }
 .spx-map .spot { cursor: pointer; }
+.spx-map .spot.taken { cursor: default; opacity: 0.35; }
 .spx-map .spot rect { fill: var(--panel); stroke: var(--text-3); stroke-width: 1.4; }
 .spx-map .spot text { font: 700 10px var(--font-ui); fill: var(--text-2); text-anchor: middle; pointer-events: none; }
 .spx-map .spot:hover rect { stroke: var(--text); }

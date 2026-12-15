@@ -102,6 +102,18 @@ if (only === 'anzeige') for (const b of ['led', 'cube', 'ledcube', 'modcube']) {
   await page.screenshot({ path: `${outDir}/anzeige_${b}.png` });
   await page.evaluate(() => { window.proposalBoard = undefined; });
 }
+// Kombinierte Anzeigen (Wunsch Pascal 15.12.2026): Videoring ums Stadion, Videoring am Dach, dazu Wände und Würfel
+if (only === 'ringe') for (const [name, boards, cam] of [
+  ['ring', [{ kind: 'ring', spots: [] }], [1.3, 0.16, 0.6]],
+  ['halo', [{ kind: 'halo', spots: [] }], [1.3, 0.16, 0.6]],
+  ['alles', [{ kind: 'elektro', spots: ['nw'] }, { kind: 'led', spots: ['north', 'south'] }, { kind: 'modcube', spots: ['center'] }], [1.3, 0.16, 0.6]],
+  ['ringe_oben', [{ kind: 'ring', spots: [] }, { kind: 'halo', spots: [] }], [3.95, 0.7, 1.3]],
+]) {
+  await page.evaluate(([b, c]) => { window.proposalBoards = b; window.showProposal('W', 4, false, c[0], c[1], c[2]); }, [boards, cam]);
+  await page.waitForTimeout(600); await page.evaluate(() => window.stillAgain?.());
+  await page.screenshot({ path: `${outDir}/ringe_${name}.png` });
+  await page.evaluate(() => { window.proposalBoards = undefined; });
+}
 // Zehn Vorschläge für die Epoche ab 1988: einheitlich (a) und gewachsen (b)
 if (only === 'achtziger' || only?.startsWith('y8')) for (let i = 0; i < 10; i++) for (const [tag, grown] of [['a', false], ['b', true]]) {
   if (only !== 'achtziger' && only !== 'y8' + i) continue;

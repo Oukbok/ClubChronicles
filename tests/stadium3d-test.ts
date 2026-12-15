@@ -171,6 +171,8 @@ for (const track of [false, true]) {
   ok(count({ board: 'cube', spots: ['center'] }, fullRoof) > count({}, fullRoof), 'Videowürfel unter dem Dach fehlt');
   ok(count({ board: 'ledcube', spots: ['center'] }, fullRoof) > count({ board: 'cube', spots: ['center'] }, fullRoof), 'Videowände plus Würfel: die Wände fehlen');
   ok(count({ board: 'modcube', spots: ['center'] }, fullRoof) > count({ board: 'cube', spots: ['center'] }, fullRoof), 'Großer Videowürfel: das Laufband fehlt');
+  ok(count({ boards: [{ kind: 'elektro', spots: ['nw'] }, { kind: 'led', spots: ['north'] }, { kind: 'cube', spots: ['center'] }] }, fullRoof) > count({ board: 'cube', spots: ['center'] }, fullRoof), 'Kombinierte Anzeigen fehlen');
+  ok(count({ boards: [{ kind: 'ring', spots: [] }] }) > bare && count({ boards: [{ kind: 'halo', spots: [] }] }) === bare && count({ boards: [{ kind: 'halo', spots: [] }] }, fullRoof) > count({}, fullRoof), 'Videoring ums Stadion, Videoring am Dach nur unter vollem Dach');
   ok(count({ floodlight: 2 }) > bare && count({ floodlight: 2 }, fullRoof) < count({ floodlight: 2 }) - bare + count({}, fullRoof), 'Flutlicht: Masten ohne Dach, Lichtband unter dem Dach');
   ok(bounds(mid).hi < bounds(big).hi && mid.depth < big.depth, 'Großes Stadion ist nicht größer als das mittlere');
   ok(bounds(big).hi < 80, 'Größtes Stadion ist unglaubwürdig hoch');

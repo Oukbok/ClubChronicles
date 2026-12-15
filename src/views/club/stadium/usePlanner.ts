@@ -10,7 +10,7 @@
 import { useEffect, useState } from 'react';
 import { yearOf } from '../../../engine/economy';
 import { vipAvailable } from '../../../engine/stadiumBlocks';
-import { extrasOf, type StadiumExtras } from '../../../engine/stadiumExtras';
+import { extrasOf, sameBoards, type StadiumExtras } from '../../../engine/stadiumExtras';
 import { followsRules } from '../../../engine/stadiumRules';
 import { STAND_KEYS, templateBlocks, type StandKey } from '../../../engine/stadiumStands';
 import { nextSelection, ringPos, type PickHow } from './standSelect';
@@ -31,8 +31,7 @@ export const STEPS: Record<PlanKind, { id: StepId; name: string }[]> = {
 
 const KEY = 'fm_stadium_plan';
 const fingerprint = (g: Game) => `${g.managedClubId}|${personOf(g).manager?.name ?? ''}|${(g as unknown as { startYear?: number }).startYear ?? 1975}`;
-const sameX = (a: StadiumExtras, b: StadiumExtras) => a.board === b.board && a.ads === b.ads && a.track === b.track
-  && JSON.stringify([...a.spots].sort()) === JSON.stringify([...b.spots].sort());
+const sameX = (a: StadiumExtras, b: StadiumExtras) => a.ads === b.ads && a.track === b.track && sameBoards(a, b);
 
 interface Stored { fp?: string; plan?: PlanMap; extras?: StadiumExtras | null; mode?: BuildMode; kind?: PlanKind; spec?: RebuildSpec; fresh?: StadiumBlock[] }
 function load(g: Game, blocks: StadiumBlock[]): Stored {

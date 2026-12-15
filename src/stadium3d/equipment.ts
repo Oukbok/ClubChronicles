@@ -18,6 +18,8 @@ export interface EquipmentInput {
   /** 'ledcube' = LED-Videowände und Würfel zusammen, 'modcube' = moderner breiter Würfel mit Laufband (Wunsch Pascal 14.12.2026). */
   board?: 'none' | 'hand' | 'elektro' | 'video' | 'led' | 'cube' | 'ledcube' | 'modcube';
   spots?: string[];
+  /** Mehrere Anzeigen nebeneinander (Vorrang vor `board`/`spots`): 'ring' = Videoband ums Stadion, 'halo' = Videoring am Dach. */
+  boards?: { kind: string; spots: string[] }[];
   ads?: 'holz' | 'druck' | 'prisma' | 'led';
   /** Flutlicht-Stufe (0 = keines). */
   floodlight?: number;
@@ -67,6 +69,29 @@ function cube(acc: Acc, roofZ: number, reach: number, modern = false) {
 }
 
 /**
+ * Umlaufendes Bildband über alle Blöcke: `at` gibt je Block Abstand von der Vorderkante und Unterkante. `out` = Bild zeigt
+ * nach außen zu den Rängen (Videoring am Dach), sonst zum Feld (Videoring an der Rückwand). Ecken in sechs Stücken.
+ */
+function ribbon(acc: Acc, dim: Dim, ids: BlockId[], at: (id: BlockId) => { d: number; z: number } | null, h: number, out: boolean) {
+  for (const id of ids) {
+    const p = at(id);
+    if (!p) continue;
+    const n = BLOCK_SIDE[id] === 'curve' ? 6 : 1, back = out ? -0.35 : 0.35;
+    for (let i = 0; i < n; i++) {
+      const fa = frameOf(dim, id, i / n), fb = frameOf(dim, id, (i + 1) / n);
+      const q = (m: Mat, d: number, z0: number, z1: number) => {
+        const a = pointAt(fa, d, z0), b = pointAt(fb, d, z0), c = pointAt(fb, d, z1), e = pointAt(fa, d, z1);
+        acc.quad(m, a, b, c, e); acc.quad(m, e, c, b, a);
+      };
+      q('boardCase', p.d + back, p.z - 0.2, p.z + h + 0.2);
+      q('screenLed', p.d, p.z, p.z + h);
+      // Deckel oben und unten, damit das Band ein Körper ist
+      for (const z of [p.z - 0.2, p.z + h + 0.2]) { const a = pointAt(fa, p.d, z), b = pointAt(fb, p.d, z), c = pointAt(fb, p.d + back, z), e = pointAt(fa, p.d + back, z); acc.quad('boardCase', a, b, c, e); acc.quad('boardCase', e, c, b, a); }
+    }
+  }
+}
+
+/**
  * Flutlichtmast in der Ecke (Wunsch Pascal 14.12.2026: klar und ruhig statt Gittergewirr, das fertige Modell entfällt):
  * schlanker Stahlmast, der sich nach oben verjüngt, darauf ein aufgeräumtes Lampenfeld im Raster, zum Mittelpunkt gedreht.
  */
@@ -108,8 +133,10 @@ export function buildEquipment(dim: Dim, blocks: StadiumBlock[], profiles: Recor
     north: { ids: ['north_e', 'north_w'], t: 1 }, south: { ids: ['south_e', 'south_w'], t: 1 },
     nw: { ids: ['curve_nw'], t: 0.5 }, ne: { ids: ['curve_ne'], t: 0.5 }, sw: { ids: ['curve_sw'], t: 0.5 }, se: { ids: ['curve_se'], t: 0.5 },
   };
-  const wall = eq.board === 'ledcube' ? 'led' : eq.board;
-  if (wall && wall !== 'none' && wall !== 'cube' && wall !== 'modcube') for (const s of eq.board === 'ledcube' ? ['north', 'south'] : eq.spots ?? []) {
+  const sets = eq.boards ?? (!eq.board || eq.board === 'none' ? [] : eq.board === 'ledcube' ? [{ kind: 'led', spots: ['north', 'south'] }, { kind: 'cube', spots: [] }] : [{ kind: eq.board as string, spots: eq.spots ?? [] }]);
+  const has = (k: string) => sets.some((s) => s.kind === k);
+  for (const set of sets) if (['hand', 'elektro', 'video', 'led'].includes(set.kind)) for (const s of set.spots) {
+    const wall = set.kind;
     const sp = SPOT[s];
     if (!sp) continue;
     const p = profiles[sp.ids[0]];
@@ -120,7 +147,15 @@ export function buildEquipment(dim: Dim, blocks: StadiumBlock[], profiles: Recor
     else board(acc, wall, f, p && p.depth ? p.depth + 0.4 : 6, p && p.depth ? p.height : 0);
   }
   const roofTop = Math.max(0, ...blocks.filter((b) => b.roof === 'full').map((b) => profiles[b.id].height + 7));
-  if ((eq.board === 'cube' || eq.board === 'ledcube' || eq.board === 'modcube') && roofTop > 0) cube(acc, roofTop, PITCH_Y / 2 + 4, eq.board === 'modcube');
+  if ((has('cube') || has('modcube')) && roofTop > 0) cube(acc, roofTop, PITCH_Y / 2 + 4, has('modcube'));
+  const ids = blocks.filter((b) => b.tiers.length).map((b) => b.id);
+  // Videoring: Band an der Rückwand über der letzten Reihe, rund ums ganze Stadion
+  if (has('ring')) ribbon(acc, dim, ids, (id) => ({ d: profiles[id].depth - 0.45, z: profiles[id].height + 0.9 }), 2.2, false);
+  // Videoring am Dach: hängt unter der Innenkante des Dachs über dem Spielfeldrand, Bild zu den Rängen
+  if (has('halo') && blocks.every((b) => b.roof === 'full' && b.tiers.length)) {
+    const zr = Math.min(...blocks.map((b) => profiles[b.id].height + 5.2 + (profiles[b.id].depth + 3.3) * 0.06));
+    ribbon(acc, dim, ids, () => ({ d: -2.4, z: zr - 3.6 }), 3, true);
+  }
 
   // Flutlicht: unter einem vollen Dach als Lichtband an der Dachkante, sonst Masten in den Ecken
   const lv = eq.floodlight ?? 0;

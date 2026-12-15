@@ -177,7 +177,7 @@ w.showProposal = (set: string, i: number, grown = false, az = 0.6, el = 0.5, zoo
   viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz;
   viewer.resize();
   const s = P.list[i], blocks = seventiesBlocks(i, grown, P.list);
-  viewer.set({ blocks, primary: s.primary, track: s.track, styles: Object.fromEntries(blocks.map((b) => [b.id, set + i])), equipment: { board: w.proposalBoard ?? (grown && (P.board === 'cube' || P.board === 'modcube') ? 'led' : P.board), spots: w.proposalBoard ? ['north', 'south'] : ['north'], ads: P.ads, floodlight: P.floodlight } });
+  viewer.set({ blocks, primary: s.primary, track: s.track, styles: Object.fromEntries(blocks.map((b) => [b.id, set + i])), equipment: { boards: w.proposalBoards, board: w.proposalBoard ?? (grown && (P.board === 'cube' || P.board === 'modcube') ? 'led' : P.board), spots: w.proposalBoard ? ['north', 'south'] : ['north'], ads: P.ads, floodlight: P.floodlight } });
   viewer.setMarks({});
   viewer.still();
   return Number(cv.dataset.frames);
@@ -473,4 +473,17 @@ w.perf = (flora = true, frames = 5, hide = '') => {
   const r = { calls: info.render.calls / frames, triangles: info.render.triangles / frames, ms, floraMeshes: fm, floraInstances: fi, floraTris: ftri, shadowFlora, otherMeshes: om, otherTris: otri, top: Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, n]) => `${k} n=${cnt[k]} tri=${Math.round(n)} per=${per[k]}`) };
   info.autoReset = true;
   return r;
+};
+// Winter ohne Spieltag (winterWeather): Schneefall, kahle Laubbäume, Schnee auf Wiesen und Nadelbäumen
+w.showWinter = (az = 0.9, el = 0.35, zoom = 1.4, px = 120, pz = 140) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 2025, quality: 'high', animate: false });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz;
+  viewer.resize();
+  const base = SAMPLES.track;
+  viewer.set({ blocks: base.blocks, primary: base.primary, track: base.track, land: 0, year: 2025, geo: [50.1, 8.7], date: '2026-01-15', plots: plotViews(landMapOf('probe', 'stadtrand'), emptyLand(), '1990-07-01') });
+  viewer.setConditions(sceneConditions({ weather: 'schnee', date: '2026-01-15', time: '13:30', lat: 50.1, lon: 8.7, floodlight: false, seed: 'probe' }));
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
 };
