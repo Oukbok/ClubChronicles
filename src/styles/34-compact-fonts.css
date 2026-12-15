@@ -1649,9 +1649,6 @@
 [data-fs] .tr3-prog-txt { font-size: var(--fs-m); }
 [data-fs] .tr3-injtxt { font-size: var(--fs-m); }
 [data-fs] .tr3-ptext { font-size: var(--fs-m); }
-[data-fs] .tr3-glead { font-size: var(--fs-s); }
-[data-fs] .tr3-gnote { font-size: var(--fs-s); }
-[data-fs] .tr3-empty td { font-size: var(--fs-m); }
 [data-fs] .tr3-month td { font-size: var(--fs-s); }
 [data-fs] .tr3-mark { font-size: var(--fs-xs); }
 [data-fs] .tr3-tpl b { font-size: 17.6px; }
@@ -1890,6 +1887,20 @@
 [data-fs] .ts-pnote { font-size: 17.6px; }
 [data-fs] .ts-mtable .tr4-row.tr4-head { font-size: 15.5px; }
 [data-fs] .ts-sdir { font-size: 0.9em; }
+
+/* 28-training-groups.css */
+[data-fs] .trg-n span { font-size: 44px; }
+[data-fs] .trg-n b { font-size: 24px; }
+[data-fs] .trg-mini > span { font-size: 15.5px; }
+[data-fs] .trg-s { font-size: 17.6px; }
+[data-fs] .trg-opt small { font-size: var(--fs-s); }
+[data-fs] .trg-names { font-size: 17.6px; }
+[data-fs] .trg-names > span small { font-size: var(--fs-s); }
+[data-fs] .trg-w { font-size: 17.6px; }
+[data-fs] .trg-sum span { font-size: 17.6px; }
+[data-fs] .trg-sum b { font-size: 36px; }
+[data-fs] .trg-sum b .trg-load { font-size: 17.6px; }
+[data-fs] .trg-sum small { font-size: 17.6px; }
 
 /* 28-youthcomp.css */
 [data-fs] .yc-card-name { font-size: 24px; }

@@ -252,6 +252,8 @@ export interface ClubMgmtFields {
   youthCamps?: import('./youthCamps').YouthCampsState;
   /** Förderspieler (max. 3) mit besonderer Aufmerksamkeit im Training. */
   foerderSpieler?: string[];
+  /** Trainingsgruppen: Leitung, Härte, Schwerpunkt je Gruppe (game/trainingGroups.ts); fehlt = automatisch. */
+  trainGroups?: import('./trainingGroups').TrainGroupsState;
   /** Eigene Jugendspieler, die mit den Profis mittrainieren (game/youthProTraining.ts): ID → Beginn, Ende (fehlt = dauerhaft). */
   /** Gesendete Hinweise zu Jugendspielern ohne Folgevertrag (game/youthFollowUp.ts): Schlüssel „2025-S“/„2025-R“. */
   youthNotes?: string[];

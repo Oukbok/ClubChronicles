@@ -73,7 +73,7 @@
   .sb-keep, .calx-scroll, .pp-ratings, .nt-list, .nt-groups, .nt-ko,
   .mk-scroll, .sf-table-wrap, .tk-prices, .tk-gscroll, .mst-scroll, .pv-choices,
   .dz-fn-list, .tm-pt-list, .tm-talk-stats, .ms-hist, .gs-table-wrap, .tw-tablewrap,
-  .sel3-list, .modal-scroll
+  .sel3-list, .modal-scroll, .trg-names
 ) { scrollbar-gutter: stable; }
 /* Bündig mit dem Boxrand: Inhalt darin hat rechts keinen Rand mehr. */
 .dbox-body.flush { --sb-room: 0; }
@@ -111,7 +111,7 @@
   .sb-keep, .calx-scroll, .pp-ratings,
   .mk-scroll, .sf-table-wrap, .tk-prices, .tk-gscroll, .mst-scroll, .pv-choices,
   .dz-fn-list, .tm-pt-list, .tm-talk-stats, .ms-hist, .gs-table-wrap, .tw-tablewrap,
-  .sel3-list, .modal-scroll
+  .sel3-list, .modal-scroll, .trg-names
 )) {
   scrollbar-gutter: auto;
   padding-right: calc(var(--sb-room, 1) * var(--sb-w));
