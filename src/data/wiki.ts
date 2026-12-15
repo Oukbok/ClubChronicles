@@ -5152,7 +5152,13 @@ Dazu kommt ein **Ausrüster** (erfundene Firmen mit eigenem Zeichen), der alle v
 
 ## Neue Trikots zum Saisonstart
 Jedes Jahr Anfang Juli stellt dein **Ausrüster** (der Ausrüster-Partner aus dem Sponsoring, sonst der Ausrüster der Epoche) neue Trikots vor: Heim, Auswärts und ab 1993 ein **Ausweichtrikot**, oft in einer Sonderfarbe wie Gold, Silber oder Schwarz. Die **Vereinsfarben gewinnen**: Das Heimtrikot trägt immer die Grundfarbe deines Vereins, meist mit dem traditionellen Muster.
-Die Trikots werden in einem Fenster einzeln enthüllt. Darunter zeigt ein Balken, wie sie bei den Fans ankommen, mit einem kurzen Urteil. Gut kommen klare Vereinsfarben, das traditionelle Muster und edle Sonderfarben an, schlecht laute Grafiken auf dem Heimtrikot, zu viel Ähnlichkeit mit dem Vorjahr und billiger Stoff. Je nach Urteil steigt oder sinkt die Fanstimmung um bis zu 3 Punkte. Hast du im Vereins-Editor eigene Trikots gestaltet, bleibt es bei deinen.`,
+Die Trikots werden in einem Fenster einzeln enthüllt. Darunter zeigt ein Balken, wie sie bei den Fans ankommen, mit einem kurzen Urteil. Gut kommen klare Vereinsfarben, das traditionelle Muster und edle Sonderfarben an, schlecht laute Grafiken auf dem Heimtrikot, zu viel Ähnlichkeit mit dem Vorjahr und billiger Stoff. Je nach Urteil steigt oder sinkt die Fanstimmung um bis zu 3 Punkte. Hast du im Vereins-Editor eigene Trikots gestaltet, bleibt es bei deinen.
+
+## Trikots der nächsten Saison selbst gestalten
+Zu Beginn der Rückrunde fragt dein Ausrüster im Postfach, wer die Trikots der nächsten Saison entwirft. **Selbst gestalten** öffnet unter **Verein › Trikots** den Knopf „Trikots … gestalten“ mit dem Trikot-Editor (Muster der Epoche, Farben, Kragen); was du bis zur Vorstellung im Juli nicht gestaltest, entwirft der Ausrüster ohne Aufpreis. **Dem Ausrüster überlassen** kostet eine kleine Entwurfsgebühr, die mit der Zeit mitwächst. Antwortest du nicht, entscheidet nach zehn Tagen der Ausrüster.
+
+## Trikots und Fanshop
+Wie gut die Trikots bei den Fans ankommen, entscheidet mit über den Absatz: Das Urteil zum Heimtrikot (zu einem Drittel auch der Schnitt aller Trikots) gilt eine Saison lang als Faktor auf die Trikotverkäufe im Fanshop, von etwa × 0,8 bei einem Fehlgriff bis × 1,3 bei einem Liebling der Fans. Den aktuellen Wert zeigt **Finanzen › Fanartikel** unter „Beliebtheit der Trikots“.`,
   },
   {
     id: 'marketing-overview',

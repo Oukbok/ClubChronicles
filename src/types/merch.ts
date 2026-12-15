@@ -86,6 +86,8 @@ export interface MerchShop {
   /** Potenzial des alten Pauschalmodells in dieser Saison (nominal, Kontrolle) */
   pot: number;
   /** Zugkraft der Stars/Neuzugänge auf Trikots und Poster (wöchentlich gesetzt, ≈ 0,9–1,15) */
+  /** Zugkraft der aktuellen Trikots aus dem Fan-Urteil der Trikotvorstellung (game/kitLaunch.ts), × auf die Trikot-Nachfrage. Fehlt = 1. */
+  kitAppeal?: number;
   boost?: number;
   archive: MerchArchiveEntry[];
   /** letzte Bestellungen */

@@ -53,7 +53,7 @@ export function weeklyUnits(club: Club, shop: MerchShop, id: MerchItemId, date: 
   const d = MERCH_BY_ID[id];
   const y = yearOf(date);
   const st = shop.items[id] ?? newItemState();
-  const boost = isPlayerItem(id, y) ? (shop.boost ?? 1) : 1;
+  const boost = (isPlayerItem(id, y) ? (shop.boost ?? 1) : 1) * (id === 'trikot' ? (shop.kitAppeal ?? 1) : 1);
   return potUnits(d, weeklyPotential(club, date), y) * priceDemandFactor(st) * boost;
 }
 
