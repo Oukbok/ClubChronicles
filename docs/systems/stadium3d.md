@@ -52,7 +52,12 @@ Grundstücke (Etappe 8).
 
 ## Im Spiel
 Verein › Stadion zeigt das Modell. Tribüne anklicken öffnet den Planer bei dieser Tribüne, ein Platz im Umfeld sein
-Ausbau-Fenster, die Kassen den Kartenverkauf. Die Leiste unten filtert, was anklickbar ist.
+Ausbau-Fenster, die Kassen den Kartenverkauf. **Knopfleiste unten** (Wahl Pascal 15.12.2026, Mockup 02 „Kacheln mit Kennzahl“,
+`views/club/stadium/StadiumBar.tsx`): acht gleich breite Kacheln, Name + echter Wert darunter – Stadion planen (Plätze/Komfort, nach dem
+Bau die Rückmeldung), Vorher/Nachher, Ansicht (Auswahlliste, filtert was anklickbar ist; die Bedienhilfe steht als Erklärung daran),
+Spieltag (Anstoß/Wetter), Gelände (eigene Grundstücke), Veranstaltungen (offene/zugesagte Anfragen), Kartenverkauf (Ø Zuschauer,
+Auslastung), **Budget ändern** (freies Infrastruktur-Budget, öffnet das Saisonbudget-Fenster `finance/budget/BudgetModal.tsx`).
+Kein langer Hinweistext mehr in der Leiste. Mockups im Projektordner `stadium-bar-mockups/`.
 
 ## Stile (Etappe 5)
 `engine/stadiumStyles.ts`: fünf Linien (A Backstein & Giebel, B Sichtbeton, C Stahl, D Geschwungene Schale, E Glaskasten)
@@ -287,7 +292,7 @@ Gemeinsamer Baustein für alle 3D-Szenen (Stadion, 3D-Torszene), ohne Abhängigk
 - Stadion: `StadiumViewer.setConditions(cond | null)` (`setNight` bleibt als Kurzform). Animiert wird nur bei Regen/Schnee und mit
   Animationen an; niedrige Stufe: weniger Teilchen, Niederschlag steht still, keine Lichtkegel/Atemwolken.
 - Spiel: `views/club/stadium/matchWeather.ts` (nächstes Heimspiel: Wetter `forecastWeather`, Anstoß `kickoffOf`, Lage `cityGeo`,
-  Flutlicht-Modul, `hasHeating`), Auswahl `WeatherPick.tsx` in der Leiste (nur mit „Spieltag“).
+  Flutlicht-Modul, `hasHeating`), Auswahl `WeatherPick.tsx` und „Tor!“ in der Spieltag-Karte oben rechts (`FinalCard.tsx`, nur mit „Spieltag“; bis 15.12.2026 in der Leiste).
 - Tests: `npm run test:weather3d` (Sonnenstand, Phasen, Flutlicht, Schnee/Heizung), Bilder `node tests/stadium3d-shots.mjs [ordner] weather`,
   im Spiel `node tests/stadium-shots.mjs` (Schritt 9b/9c).
 

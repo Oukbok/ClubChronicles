@@ -880,6 +880,7 @@
 [data-fs] .sv-final-head b { font-size: 19px; }
 [data-fs] .sv-final-line { font-size: var(--fs-s); }
 [data-fs] .sv-final-note { font-size: var(--fs-xs); }
+[data-fs] .sv-final-btns .b3.b3-xl { font-size: 17.6px; }
 [data-fs] .sev-score > b { font-size: 44px; }
 [data-fs] .sev-score em { font-size: var(--fs-m); }
 [data-fs] .sev-score small { font-size: var(--fs-s); }
