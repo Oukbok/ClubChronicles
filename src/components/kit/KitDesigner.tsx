@@ -8,13 +8,18 @@
 // =============================================================================
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Kit, KitCut, KitStyle } from '../../types';
-import { KIT_CUTS, KIT_SLIDERS, KIT_STYLES, KIT_TEMPLATES, kitStyleInfo, type KitSlider } from '../../data/kitStudio';
+import { KIT_CUTS, KIT_SLIDERS, KIT_STYLES, kitStyleInfo, type KitSlider } from '../../data/kitStudio';
+import { KIT_DECADES, kitDecade, type KitDecade } from '../../data/kitTemplates';
+import { applyDesign, designLabel, designsOf, type KitDesign } from '../../data/kitDesigns';
+import { tr } from '../../i18n';
 import { kitEquals, resolveKit, type KitSpec } from '../../data/kits';
 import Seg from '../../ui/Seg';
 import Select from '../../ui/Select';
 import KitImage from './KitImage';
 
 import { decSep } from '../../i18n';
+
+const DECADE_LABEL = (d: KitDecade) => `${d}er`;
 const COLORS: { key: 'primary' | 'secondary' | 'accent' | 'collar' | 'cuff' | 'sleeve'; label: string }[] = [
   { key: 'primary', label: 'Grundfarbe' },
   { key: 'secondary', label: 'Musterfarbe' },
@@ -59,7 +64,44 @@ function Field({ label, children, dim }: { label: string; children: ReactNode; d
   return <label className={`kt-field ${dim ? 'dim' : ''}`}><span className="kt-lbl">{label}</span>{children}</label>;
 }
 
-export default function KitDesigner({ value, onChange, crest, reset, clubColors, image, head, extra }: {
+/** Gleiche Form wie ein Design (Muster + Regler, Farben egal)? */
+function isDesign(k: KitSpec, d: KitDesign): boolean {
+  const x = resolveKit(applyDesign(k, d));
+  return x.style === k.style && x.count === k.count && Math.abs(x.width - k.width) < 1e-3 && Math.abs(x.angle - k.angle) < 0.5
+    && Math.abs(x.offset - k.offset) < 1e-3 && Math.abs(x.wave - k.wave) < 1e-3 && x.flip === k.flip && x.sleevePlain === k.sleevePlain;
+}
+
+/** Muster der Epoche als Bildraster (Wunsch Pascal 15.12.2026); ohne Haken alle Epochen, nach Epoche getrennt. */
+function DesignGrid({ k, decade, keeper, onPick }: { k: KitSpec; decade: KitDecade; keeper: boolean; onPick: (d: KitDesign) => void }) {
+  const [onlyEra, setOnlyEra] = useState(true);
+  const groups = onlyEra ? [decade] : [decade, ...KIT_DECADES.filter((d) => d !== decade)];
+  return (
+    <>
+      <div className="kt-sec kt-sec-row">
+        <span>{onlyEra ? `Muster der ${DECADE_LABEL(decade)}` : 'Muster aller Epochen'}</span>
+        <button type="button" className={`chk b3-s ${onlyEra ? 'on' : ''}`} aria-pressed={onlyEra} data-act="kit-only-era"
+          onClick={() => setOnlyEra(!onlyEra)}>Nur Muster der Epoche anzeigen</button>
+      </div>
+      <div className="kt-dsgn sb-out">
+        {groups.map((d) => (
+          <div key={d} className="kt-dgroup">
+            {!onlyEra && <div className="kt-dhead">{d === decade ? `${DECADE_LABEL(d)} · Epoche des Trikots` : DECADE_LABEL(d)}</div>}
+            <div className="kt-tpls">
+              {designsOf(d, keeper).map((x) => (
+                <button key={x.id} type="button" className={`kt-tpl ${isDesign(k, x) ? 'on' : ''}`} title={designLabel(x, tr)}
+                  aria-label={`Muster ${designLabel(x, tr)}`} data-design={x.id} onClick={() => onPick(x)}>
+                  <KitImage kit={resolveKit({ ...applyDesign(k, x), era: d })} crest={null} size={44} />
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+export default function KitDesigner({ value, onChange, crest, reset, clubColors, image, head, extra, keeper = false }: {
   value: Kit;
   onChange: (k: Kit) => void;
   /** Wappen für die Vorschau (null = ohne). */
@@ -73,9 +115,12 @@ export default function KitDesigner({ value, onChange, crest, reset, clubColors,
   head?: ReactNode;
   /** Unter den Aktionen (z. B. eigenes Bild hochladen). */
   extra?: ReactNode;
+  /** Torwarttrikot (Torwartmuster der Epoche). */
+  keeper?: boolean;
 }) {
   const k = useMemo(() => resolveKit(value), [value]);
   const info = kitStyleInfo(k.style);
+  const decade = kitDecade(k);
   const set = (patch: Partial<Kit>) => {
     const next: Kit = { ...k, ...patch };
     if (patch.style) next.pattern = resolveKit({ ...next }).pattern;
@@ -121,15 +166,15 @@ export default function KitDesigner({ value, onChange, crest, reset, clubColors,
             {KIT_STYLES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
           </Select>
         </Field>
-        <div className="kt-sec">Vorlagen</div>
-        <div className="kt-tpls">
-          {KIT_TEMPLATES.map((t) => (
-            <button key={t.name} type="button" className={`kt-tpl ${kitEquals(t.kit, k) ? 'on' : ''}`} title={t.name}
-              aria-label={`Vorlage ${t.name}`} onClick={() => onChange(resolveKit(t.kit))}>
-              <KitImage kit={t.kit} crest={null} size={44} />
-            </button>
-          ))}
-        </div>
+        <Field label="Epoche">
+          <Select className="kt-select" size="s" value={String(decade)} onChange={(v) => set({ era: Number(v) })} aria-label="Epoche">
+            {KIT_DECADES.map((d) => <option key={d} value={String(d)}>{DECADE_LABEL(d)}</option>)}
+          </Select>
+        </Field>
+        <DesignGrid k={k} decade={decade} keeper={keeper} onPick={(d) => {
+          // Muster übernehmen, Epoche (Schnitt und Stoff) bleibt
+          set(applyDesign(k, d));
+        }} />
       </div>
 
       <div className="kt-col">

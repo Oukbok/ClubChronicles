@@ -66,8 +66,8 @@ function cached<T extends TreeGeo | BufferGeometry>(key: string, make: () => T):
   if (!g) { g = make(); geoCache.set(key, g); }
   return g;
 }
-const treeGeo = (id: TreeId, v: number, hi: boolean) => cached(`t:${id}:${v}:${hi}`, () => treeGeometry(id, v, hi));
-const bushGeo = (v: number, hi: boolean) => cached(`b:${v}:${hi}`, () => bushGeometry(v, hi));
+const treeGeo = (id: TreeId, v: number, hi: boolean, tiny = false) => cached(`t:${id}:${v}:${hi}:${tiny}`, () => treeGeometry(id, v, hi, tiny));
+const bushGeo = (v: number, hi: boolean, far = false) => cached(`b:${v}:${hi}:${far}`, () => bushGeometry(v, hi, far));
 const hedgeGeo = (hi: boolean) => cached(`h:${hi}`, () => hedgeGeometry(hi));
 
 /** Laubfarbe einer Art in der Jahreszeit; `null` = kahl (Winter). */
@@ -89,8 +89,8 @@ function batch(geo: BufferGeometry, mat: MeshStandardMaterial, n: number, set: (
   mesh.userData.flora = true;
   // Pflanzen fangen keine Klicks ab (Grundstücke und Plätze bleiben anklickbar, Strahltest bleibt schnell)
   mesh.raycast = () => {};
-  // Hülle nicht kleiner als die Pflanzen: sonst schneidet die Kamera Bäume am Bildrand weg
-  mesh.frustumCulled = false;
+  // Hülle über alle Instanzen (three rechnet sie aus den Matrizen): Kamera und Sonnenschatten lassen weg, was sie nicht sehen
+  mesh.computeBoundingSphere();
   return mesh;
 }
 /** Ton je Pflanze: kleine Unterschiede in Helligkeit und Gelb-Grün. */
@@ -104,48 +104,55 @@ function vary(c: Color, base: string, t: number) {
   return c;
 }
 
-/** Ab diesem Abstand von der Stadionmitte (m) zeichnen Bäume mit der einfachen Form (weit draußen sieht man keine Einzelballen). */
-const FAR = 330;
+/**
+ * Entfernungsstufen ab der Stadionmitte (Ruckeln 15.12.2026: die Gärten der Nachbarschaft brachten 18.000 Sträucher und
+ * Heckenstücke, 30 Mio. Dreiecke je Bild). Bis NEAR volle Form mit Schatten, bis FAR einfache Form ohne Schatten, dahinter
+ * die einfachste (ein Ballen, ein Kasten). Auf den Vorplatz und ins Stadionumfeld kommt man nah heran, auf die Gärten nicht.
+ */
+export const NEAR = 190, FAR = 330;
+const tier = (x: number, y: number) => { const d = Math.hypot(x, y); return d < NEAR ? 'n' : d < FAR ? 'm' : 'f'; };
 /** Zeichnet die gemerkten Pflanzen eines Bauteils (eine Gruppe mit wenigen InstancedMeshes). */
 export function buildFlora(list: PlantInst[], c: FloraContext = ctx): Group {
   const g = new Group();
   g.userData.flora = true;
-  const trees = new Map<string, Extract<PlantInst, { kind: 'tree' }>[]>(), bushes = new Map<number, Extract<PlantInst, { kind: 'bush' }>[]>(), hedges: Extract<PlantInst, { kind: 'hedge' }>[] = [];
+  const trees = new Map<string, Extract<PlantInst, { kind: 'tree' }>[]>(), bushes = new Map<string, Extract<PlantInst, { kind: 'bush' }>[]>(), hedges = new Map<string, Extract<PlantInst, { kind: 'hedge' }>[]>();
   for (const p of list) {
-    if (p.kind === 'tree') { const k = `${p.id}:${p.v}:${Math.hypot(p.x, p.y) > FAR ? 'f' : 'n'}`; let a = trees.get(k); if (!a) trees.set(k, (a = [])); a.push(p); }
-    else if (p.kind === 'bush') { let a = bushes.get(p.v); if (!a) bushes.set(p.v, (a = [])); a.push(p); }
-    else hedges.push(p);
+    if (p.kind === 'tree') { const k = `${p.id}:${p.v}:${tier(p.x, p.y)}`; let a = trees.get(k); if (!a) trees.set(k, (a = [])); a.push(p); }
+    else if (p.kind === 'bush') { const k = `${p.v}:${tier(p.x, p.y)}`; let a = bushes.get(k); if (!a) bushes.set(k, (a = [])); a.push(p); }
+    else { const k = tier(p.x, p.y); let a = hedges.get(k); if (!a) hedges.set(k, (a = [])); a.push(p); }
   }
   for (const [k, ps] of trees) {
-    const [id, v, far] = k.split(':') as [TreeId, string, string], sp = SPECIES[id], geo = treeGeo(id, Number(v), c.hi && far !== 'f');
+    const n0 = g.children.length;
+    const [id, v, t] = k.split(':') as [TreeId, string, string], sp = SPECIES[id], geo = treeGeo(id, Number(v), c.hi && t === 'n', t === 'f'), sh = t === 'n';
     const place = (p: (typeof ps)[number], m: Matrix4) => {
       const s = p.h / sp.height;
       tmp.q.setFromAxisAngle(tmp.up, p.rot); tmp.p.set(p.x, p.z, p.y); tmp.s.set(s, s, s);
       m.compose(tmp.p, tmp.q, tmp.s);
     };
-    g.add(batch(geo.wood, FLORA_MATS.wood, ps.length, (i, m, col) => { place(ps[i], m); vary(col, sp.bark, ps[i].tint * 0.6 + 0.2); }));
+    g.add(batch(geo.wood, FLORA_MATS.wood, ps.length, (i, m, col) => { place(ps[i], m); vary(col, sp.bark, ps[i].tint * 0.6 + 0.2); }, sh));
     const leaf = leafColor(id, c.season);
     if (leaf) g.add(batch(geo.leaves, FLORA_MATS.leaves, ps.length, (i, m, col) => {
       place(ps[i], m);
       // im Herbst färbt sich nicht jeder Baum gleich schnell
       if (c.season === 'autumn' && sp.autumn && ps[i].tint < 0.35) vary(col, sp.leaf, ps[i].tint * 2.5).lerp(new Color(sp.autumn), 0.45); else vary(col, leaf, ps[i].tint);
-    }));
+    }, sh));
     if (leaf && geo.cards) g.add(batch(geo.cards, FLORA_MATS.cards, ps.length, (i, m, col) => {
       place(ps[i], m);
       if (c.season === 'autumn' && sp.autumn && ps[i].tint < 0.35) vary(col, sp.leaf, ps[i].tint * 2.5).lerp(new Color(sp.autumn), 0.45); else vary(col, leaf, ps[i].tint);
-    }));
+    }, false));
     if (geo.bloom && sp.bloom && (c.season === 'spring' || (id === 'jacaranda' && c.season !== 'winter'))) g.add(batch(geo.bloom, FLORA_MATS.bloom, ps.length, (i, m, col) => { place(ps[i], m); vary(col, sp.bloom!, ps[i].tint); }, false));
+    for (let i = n0; i < g.children.length; i++) g.children[i].name = `tree:${k}:${i - n0}`;
   }
-  for (const [v, ps] of bushes) g.add(batch(bushGeo(v, c.hi), FLORA_MATS.leaves, ps.length, (i, m, col) => {
+  for (const [k, ps] of bushes) { const [v, t] = k.split(':'); g.add(batch(bushGeo(Number(v), c.hi && t === 'n', t === 'f'), FLORA_MATS.leaves, ps.length, (i, m, col) => {
     const p = ps[i];
     tmp.q.setFromAxisAngle(tmp.up, p.rot); tmp.p.set(p.x, p.z, p.y); tmp.s.set(p.r, p.rz, p.r);
     m.compose(tmp.p, tmp.q, tmp.s); vary(col, p.color, ((p.x * 0.37 + p.y * 0.71) % 1 + 1) % 1);
-  }, ps.length < 4000));
-  if (hedges.length) g.add(batch(hedgeGeo(c.hi), FLORA_MATS.hedge, hedges.length, (i, m, col) => {
-    const p = hedges[i];
+  }, t === 'n')); }
+  for (const [t, hs] of hedges) g.add(batch(hedgeGeo(c.hi && t === 'n'), FLORA_MATS.hedge, hs.length, (i, m, col) => {
+    const p = hs[i];
     tmp.q.setFromAxisAngle(tmp.up, p.rot); tmp.p.set(p.x, p.z, p.y); tmp.s.set(p.len, p.hgt, p.wid);
     m.compose(tmp.p, tmp.q, tmp.s); vary(col, p.color, ((p.x * 0.13 + p.y * 0.29) % 1 + 1) % 1 * 0.5 + 0.25);
-  }));
+  }, t !== 'f'));
   return g;
 }
 
@@ -154,9 +161,10 @@ export function floraTriangles(list: PlantInst[], c: FloraContext = ctx): number
   let n = 0;
   const tri = (geo: BufferGeometry) => geo.getAttribute('position').count / 3;
   for (const p of list) {
-    if (p.kind === 'tree') { const geo = treeGeo(p.id, p.v, c.hi && Math.hypot(p.x, p.y) <= FAR); n += tri(geo.wood) + (leafColor(p.id, c.season) ? tri(geo.leaves) + (geo.cards ? tri(geo.cards) : 0) : 0); }
-    else if (p.kind === 'bush') n += tri(bushGeo(p.v, c.hi));
-    else n += tri(hedgeGeo(c.hi));
+    const t = tier(p.x, p.y);
+    if (p.kind === 'tree') { const geo = treeGeo(p.id, p.v, c.hi && t === 'n', t === 'f'); n += tri(geo.wood) + (leafColor(p.id, c.season) ? tri(geo.leaves) + (geo.cards ? tri(geo.cards) : 0) : 0); }
+    else if (p.kind === 'bush') n += tri(bushGeo(p.v, c.hi && t === 'n', t === 'f'));
+    else n += tri(hedgeGeo(c.hi && t === 'n'));
   }
   return n;
 }

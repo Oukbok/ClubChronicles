@@ -12,13 +12,22 @@ import { CUT_GEOMETRY, KIT_STYLE_INDEX } from '../../data/kitStudio';
 import { hexRgb, kitKey, type KitSpec } from '../../data/kits';
 import { KIT_FRAG, KIT_VERT } from './kitShader';
 import { bottomShaderGeometry, BOTTOM_CUTS, type BottomCut, type BottomSpec } from '../../data/kitBottoms';
+import { kitTemplate, templateGeometry } from '../../data/kitTemplates';
 
 /** Trikot oder Hose/Stutzen (data/kitBottoms.ts) – gleicher Shader, eigene Vorlagen. */
 type AnySpec = KitSpec | BottomSpec;
 type AnyCut = KitCut | BottomCut;
 
-function geometryOf(cut: AnyCut) {
-  return cut in CUT_GEOMETRY ? CUT_GEOMETRY[cut as KitCut] : { ...bottomShaderGeometry(cut as BottomCut), crest: [0, 0, 0, 0] as [number, number, number, number] };
+function isBottom(cut: AnyCut): cut is BottomCut { return (BOTTOM_CUTS as string[]).includes(cut); }
+
+/** Vorlage eines Teils: Hose/Stutzen nach Schnitt, Trikots nach Schnitt + Epoche (data/kitTemplates.ts). */
+function templateOf(k: AnySpec, back = false): string {
+  return isBottom(k.cut) ? k.cut : kitTemplate(k as KitSpec, back);
+}
+
+function geometryOf(tpl: string) {
+  return isBottom(tpl as AnyCut) ? { ...bottomShaderGeometry(tpl as BottomCut), crest: [0, 0, 0, 0] as [number, number, number, number] }
+    : tpl in CUT_GEOMETRY ? CUT_GEOMETRY[tpl as KitCut] : templateGeometry(tpl);
 }
 
 /** Höchstens so viele Bytes an fertigen Trikotbildern im Speicher (RGBA). */
@@ -37,7 +46,7 @@ let prog: WebGLProgram | null = null;
 let failed = false;
 let ctxGen = 0;
 const uni = new Map<string, WebGLUniformLocation | null>();
-const cutTex = new Map<AnyCut, Promise<CutTex>>();
+const cutTex = new Map<string, Promise<CutTex>>();
 const crestTex = new Map<string, Promise<CrestTex | null>>();
 
 /** Fertige Trikotbilder (Einfügereihenfolge = LRU). */
@@ -116,11 +125,11 @@ function upload(src: TexImageSource, format: number, premult: boolean): WebGLTex
 }
 
 /** Adresse einer Schnitt-Vorlage (für Vorladen/Tests). */
-export function kitTemplateUrl(cut: AnyCut, part: 'shade' | 'mask' | 'mask2'): string {
+export function kitTemplateUrl(cut: string, part: 'shade' | 'mask' | 'mask2'): string {
   return `assets/kits/${cut}_${part}.webp`;
 }
 
-function ensureCut(cut: AnyCut): Promise<CutTex> {
+function ensureCut(cut: string): Promise<CutTex> {
   let p = cutTex.get(cut);
   if (!p) {
     const gen = ctxGen;
@@ -181,9 +190,9 @@ function setRgb(name: string, hex: string): void {
   gl!.uniform3f(u(name), r / 255, g / 255, b / 255);
 }
 
-function draw(k: AnySpec, cut: CutTex, crest: CrestTex | null, px: number): HTMLCanvasElement {
+function draw(k: AnySpec, tpl: string, cut: CutTex, crest: CrestTex | null, px: number): HTMLCanvasElement {
   const c = gl!;
-  const geo = geometryOf(k.cut);
+  const geo = geometryOf(tpl);
   if (glCanvas!.width !== px) { glCanvas!.width = px; glCanvas!.height = px; }
   c.viewport(0, 0, px, px);
   c.clearColor(0, 0, 0, 0);
@@ -242,8 +251,8 @@ export function kitPixels(cssSize: number, scale = 1.3): number {
 }
 
 /** Bereits fertiges Bild (ohne Warten), sonst undefined. */
-export function cachedKit(k: AnySpec, crest: string | null, px: number): HTMLCanvasElement | undefined {
-  const key = `${kitKey(k as KitSpec)}|${px}|${crest ?? ''}`;
+export function cachedKit(k: AnySpec, crest: string | null, px: number, back = false): HTMLCanvasElement | undefined {
+  const key = `${kitKey(k as KitSpec)}|${templateOf(k, back)}|${px}|${crest ?? ''}`;
   const hit = cache.get(key);
   if (hit) { cache.delete(key); cache.set(key, hit); }
   return hit;
@@ -253,15 +262,16 @@ export function cachedKit(k: AnySpec, crest: string | null, px: number): HTMLCan
  * Trikot als Bild (2D-Canvas px × px). `live` = nicht zwischenspeichern (Editor beim Ziehen).
  * null = kein WebGL (Rückfall auf JerseySVG).
  */
-export async function kitCanvas(k: AnySpec, crest: string | null, px: number, live = false): Promise<HTMLCanvasElement | null> {
-  const key = `${kitKey(k as KitSpec)}|${px}|${crest ?? ''}`;
-  const hit = cachedKit(k, crest, px);
+export async function kitCanvas(k: AnySpec, crest: string | null, px: number, live = false, back = false): Promise<HTMLCanvasElement | null> {
+  const tpl = templateOf(k, back);
+  const key = `${kitKey(k as KitSpec)}|${tpl}|${px}|${crest ?? ''}`;
+  const hit = cachedKit(k, crest, px, back);
   if (hit) return hit;
   if (!initGl()) return null;
   try {
-    const [ct, cr] = await Promise.all([ensureCut(k.cut), crest ? ensureCrest(crest) : Promise.resolve(null)]);
+    const [ct, cr] = await Promise.all([ensureCut(tpl), crest ? ensureCrest(crest) : Promise.resolve(null)]);
     if (!gl) return null;
-    const cv = draw(k, ct, cr, px);
+    const cv = draw(k, tpl, ct, cr, px);
     if (!live) remember(key, cv);
     return cv;
   } catch (e) {
@@ -274,7 +284,7 @@ export async function kitCanvas(k: AnySpec, crest: string | null, px: number, li
 /** Vorlagen aller Schnitte im Leerlauf laden (Spielstart, shell/warmImages.ts) – das erste Trikot erscheint dann sofort. */
 export function preloadKitTemplates(): void {
   if (!initGl()) return;
-  for (const c of ['crew', 'vneck', 'polo'] as const) ensureCut(c).catch(() => undefined);
+  for (const c of ['crew', 'vneck', 'polo'] as const) ensureCut(kitTemplate({ cut: c })).catch(() => undefined);
   for (const c of BOTTOM_CUTS) ensureCut(c).catch(() => undefined);
 }
 

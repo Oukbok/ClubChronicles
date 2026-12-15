@@ -10,7 +10,7 @@ import { kitKey } from '../../data/kits';
 import type { KitSpec } from '../../data/kits';
 import { cachedKit, kitCanvas, kitPixels } from './kitRenderer';
 import { KitShorts, KitSocks } from './KitBottoms';
-import { CUT_GEOMETRY } from '../../data/kitStudio';
+import { kitGeometry } from '../../data/kitTemplates';
 
 /** Hose oder Stutzen als quadratisches Bild (gleiche Pixelstufen wie die Trikots). */
 export function KitPart({ spec, size, fallback }: { spec: BottomSpec; size: number; fallback: ReactNode }) {
@@ -58,7 +58,7 @@ export function KitOutfit({ b, size, captions, children }: {
   const gs = BOTTOM_GEOMETRY[shorts.cut], gk = BOTTOM_GEOMETRY[socks.cut];
   const S = size;
   const Ss = Math.round(S * OUTFIT.shorts), Sk = Math.round(S * OUTFIT.socks);
-  const geo = CUT_GEOMETRY[b.kit.cut];
+  const geo = kitGeometry(b.kit);
   // Spalte rechts: sichtbare Höhe von Hose + Abstand + Stutzen, mittig zum Trikot
   const colH = (gs.bottom - gs.top) * Ss + S * OUTFIT.gap + (gk.bottom - gk.top) * Sk;
   const colTop = (geo.top + geo.hem) / 2 * S - colH / 2;

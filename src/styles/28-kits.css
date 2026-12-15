@@ -155,3 +155,16 @@
 .kl-sum { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .kl-sum b { font-size: 16px; font-weight: 700; color: var(--text); }
 .kl-sum i { font-style: normal; font-size: 14px; color: var(--text-3); }
+
+/* Muster der Epoche (Wunsch Pascal 15.12.2026): Raster, ohne Haken alle Epochen nach Epoche getrennt */
+.kt-sec-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kt-sec-row .chk { text-transform: none; letter-spacing: 0; font-weight: 600; }
+.kt-dsgn { flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.kt-dgroup { display: flex; flex-direction: column; gap: 6px; }
+.kt-dgroup + .kt-dgroup { padding-top: 8px; border-top: 1px solid var(--border-soft); }
+.kt-dhead { font-family: var(--font-display); font-size: var(--fs-m); font-weight: 600; color: var(--text-2); }
+/* Verein › Trikots: Auswahl Heim/Auswärts/Ausweich/Torwart groß oben in der Bühne */
+.kb-pick { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 2; }
+.kb-pick .seg3 > button { padding: 0 1.1em; }
+.kb-pick-l { display: inline-flex; align-items: center; gap: 10px; }
+.kb-pick-l .kt-img, .kb-pick-l canvas, .kb-pick-l img { flex: 0 0 auto; }
