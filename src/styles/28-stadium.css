@@ -481,10 +481,10 @@ button.sv-tile:hover:not(:disabled) { background: var(--btn-bg-hover); }
 .sv-tile.on, .sv-tile.on:hover:not(:disabled) { background: var(--btn-on-bg); border-color: var(--btn-on-border); color: var(--btn-on-text); }
 .sv-tile.on small { color: var(--btn-on-text); opacity: 0.85; }
 .sv-tile:disabled { opacity: var(--btn-off-opacity); cursor: not-allowed; }
-.sv-tile-view { padding: 0; gap: 0; cursor: default; }
-.sv-tile-view .sel3.sv-tile-sel { width: 100%; height: 30px; min-height: 0; padding: 0 12px 0 14px; border: 0; border-radius: 0; background: transparent; color: var(--navy-fg);
+.sv-tile-view { padding: 0; gap: 3px; cursor: default; }
+.sv-tile-view .sel3.sv-tile-sel { width: 100%; height: 24px; min-height: 0; padding: 0 12px 0 14px; border: 0; border-radius: 0; background: transparent; color: var(--navy-fg);
   font: 600 19px var(--font-display); }
 .sv-tile-view .sel3.sv-tile-sel:hover:not(:disabled) { background: var(--btn-bg-hover); }
 .sv-tile-view .sel3-val.ph { color: var(--navy-fg); }
 .sv-tile-view > small { padding: 0 14px; }
-.sv-bar .sv-tile-view button.sel3.sel3.sel3-l.sv-tile-sel { font: 600 19px var(--font-display); color: var(--navy-fg); }
+.sv-bar .sv-tile-view button.sel3.sel3.sel3-l.sv-tile-sel { flex: none; height: 24px; min-height: 0; font: 600 19px var(--font-display); color: var(--navy-fg); }
