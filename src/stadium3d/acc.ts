@@ -133,7 +133,7 @@ export class Acc {
       geo.setAttribute('position', new Float32BufferAttribute(pos, 3));
       geo.setAttribute('uv', new Float32BufferAttribute(this.uvs.get(m)!, 2));
       const mesh = new Mesh(geo, mats[m]);
-      mesh.castShadow = m !== 'glass' && m !== 'pad' && m !== 'asphalt';
+      mesh.castShadow = m !== 'glass' && m !== 'pad' && m !== 'asphalt' && m !== 'parkLawn' && m !== 'gravel' && m !== 'water';
       mesh.userData.mat = m;
       mesh.receiveShadow = true;
       g.add(mesh);

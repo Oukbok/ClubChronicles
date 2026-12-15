@@ -40,7 +40,9 @@
 .b3:disabled, .dchip:disabled, .dchip[aria-disabled="true"], .chip:disabled, .ms-chip:disabled, .tm-chip:disabled, .cp-map-tab:disabled, .lp-countries button:disabled {
   opacity: var(--btn-off-opacity); color: var(--btn-off-text); cursor: not-allowed;
 }
-.b3-s, .dchip.b3-s { min-height: var(--btn-h-s); padding: 0 12px; font-size: var(--fs-m); }
+/* Keine kleinen Knöpfe (Regel Pascal 15.12.2026): .b3-s zeichnet wie ein normaler Knopf. Die Klasse bleibt
+   nur, damit alte Stellen nichts verlieren – neue Knöpfe nehmen .b3 / .b3-l / .b3-xl. */
+.b3-s, .dchip.b3-s { min-height: var(--btn-h-m); padding: 0 16px; font-size: var(--btn-font); }
 .b3-l { min-height: var(--btn-h-l); padding: 0 22px; font-size: var(--fs-l); }
 /* Großer Aktionsknopf (Wunsch Pascal 7.12.2026, wie Taktik-Kopf): 56 px, 19 px, Navy-Rahmen; Hauptaktion mit .b3-primary.
    .b3-wide = volle Breite des Elternteils. Nur für Box-Aktionen, nie in Tabellenzeilen. */
@@ -132,8 +134,8 @@ button.active:not(.tab):not(.b3-primary):not(.hd-nav-item):not(.tn-sub-item):not
 .rad:disabled, .chk:disabled { opacity: var(--btn-off-opacity); color: var(--btn-off-text); cursor: not-allowed; }
 /* Größen */
 .seg3-s { min-height: calc(var(--btn-h-s) - 4px); }
-.seg3-s > button, .rad.b3-s, .chk.b3-s { font-size: var(--fs-m); padding: 0 0.7em; }
-.rad.b3-s, .chk.b3-s { min-height: calc(var(--btn-h-s) - 4px); }
+.seg3-s > button { font-size: var(--fs-m); padding: 0 0.7em; }
+.rad.b3-s, .chk.b3-s { font-size: var(--btn-font); padding: 0 0.85em; min-height: calc(var(--btn-h-m) - 6px); }
 .seg3-l { min-height: calc(var(--btn-h-l) - 6px); }
 .seg3-l > button { font-size: var(--fs-l); padding: 0 1em; }
 .seg3-fill { display: flex; width: 100%; }
@@ -262,7 +264,7 @@ button.sel3.sel3.sel3-l { height: var(--btn-h-l); min-height: var(--btn-h-l); fo
 
 /* Quadratischer Symbolknopf (Vor/Zurück neben Auswahllisten, Kopfzeile) */
 .b3.b3-icon { width: var(--btn-h-m); min-width: var(--btn-h-m); padding: 0; }
-.b3.b3-icon.b3-s { width: var(--btn-h-s); min-width: var(--btn-h-s); }
+.b3.b3-icon.b3-s { width: var(--btn-h-m); min-width: var(--btn-h-m); }
 
 /* ---- Posteingang (Newscenter, Nachrichten) ------------------------------------ */
 .inbox-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }

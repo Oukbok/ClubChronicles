@@ -5,7 +5,7 @@
 .gp-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 4px; }
 .gp-body .dmeter, .gd .dmeter { grid-template-columns: 130px 1fr 74px; font-size: 15px; padding: 4px 0; }
 .gp-body .dkv, .gd .dkv { font-size: 15px; padding: 5px 2px; }
-.gp-body .b3-s, .gd .b3-s { align-self: flex-start; font-size: var(--fs-s); }
+.gp-body .b3-s, .gd .b3-s { align-self: flex-start; }
 .gp-sec { display: flex; align-items: center; gap: 7px; margin-top: 10px; padding-bottom: 4px; border-bottom: 1px solid var(--border);
   font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.5px; font-size: 15px; color: var(--text-3); }
 .gp-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 8px; border: none; border-radius: var(--radius-sm); background: transparent;

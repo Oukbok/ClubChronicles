@@ -20,6 +20,7 @@ import { CrowdLod, crowdLod, crowdModelsReady } from './crowdModels';
 import { FansInput, FansModel, buildFans } from './fans';
 import { fanUniforms } from './fanShader';
 import { buildLand } from './land';
+import { apronOutline, type ApronOffsets } from './park';
 import { buildBlockDetails, buildPitchDetails } from './details';
 import { buildCornerFlags, buildGoalModels } from './goals';
 import { buildAdBoards } from './adboards';
@@ -130,6 +131,8 @@ export interface StadiumModel {
   radius: number; height: number; depth: number;
   /** Abstand des Vorplatzrands von der Vorderkante. */
   plaza: number;
+  /** Umriss des befestigten Umlaufs um die Tribünen (Spiel-Koordinaten, park.ts) */
+  apron: [number, number][];
   /** Punkte für Beschriftungen (Spiel-Koordinaten, z oben): Blöcke und Plätze im Umfeld. */
   anchors: Record<string, V>;
   /** Grundmaterialien (für die Hervorhebungen in viewer.ts). */
@@ -170,6 +173,8 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   const mats = materialsOf(pal);
   const group = new Group();
   let depth = 0, height = 0, triangles = 0;
+  // Tiefe je Seite inklusive Baustellen (Gerüst bis zur Zieltiefe): bis hierhin reicht der befestigte Umlauf, dahinter beginnt der Park
+  const reach: Record<string, number> = {};
   const band = new Map<BlockSide, boolean>();
   const anchors: Record<string, V> = {};
   const profiles: Record<string, Profile> = {};
@@ -223,6 +228,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     if (high) { const s = buildSeats(dim, shown, prof, mats); for (const m of s.meshes) g.add(m); triangles += s.triangles; }
     group.add(g);
     anchors[b.id] = pointAt(frameOf(dim, b.id, 0.5), Math.max(4, prof.depth * 0.5), prof.height + (b.roof !== 'none' ? 9 : 3));
+    { const key = side === 'curve' ? b.id : side; reach[key] = Math.max(reach[key] ?? 0, prof.depth, site ? profileOf(site.target, withBand).depth : 0); }
     depth = Math.max(depth, prof.depth); height = Math.max(height, prof.height + (shown.roof !== 'none' ? 12 : 0));
     triangles += acc.tris;
   }
@@ -265,7 +271,12 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     }
   }
   const plaza = MAX_DEPTH + 42;
-  const env = buildVenues(dim, MAX_DEPTH, input.venues ?? [], mats, input.year, input.land != null ? MAX_DEPTH + 64 : null);
+  // Umlauf: 10 m hinter der tiefsten Tribüne (park.ts legt den Park dahinter an)
+  const ap = (k: string) => Math.min(MAX_DEPTH + 20, Math.max(reach[k] ?? 0, hull ? depth + 4 : 0) + 10);
+  // Reihenfolge wie park.ts: Seiten +x (Süd), +y (Haupt), −x (Nord), −y (Gegen); Ecken +x+y, −x+y, −x−y, +x−y
+  const apronOff: ApronOffsets = { side: [ap('south'), ap('main'), ap('north'), ap('opposite')], corner: [ap('curve_sw'), ap('curve_nw'), ap('curve_ne'), ap('curve_se')] };
+  const apron = apronOutline(dim, apronOff);
+  const env = buildVenues(dim, MAX_DEPTH, input.venues ?? [], mats, input.year, input.land != null ? MAX_DEPTH + 64 : null, apronOff);
   for (const g of env.groups) group.add(g);
   Object.assign(anchors, env.anchors);
   props.push(...env.props);
@@ -299,7 +310,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     }
   }
   return {
-    group, dim, height, depth, triangles, plaza, anchors, mats, pal, crowd, fans, crowdLod: lod, profiles, plots: plotRects, actors, props,
+    group, dim, height, depth, triangles, plaza, apron, anchors, mats, pal, crowd, fans, crowdLod: lod, profiles, plots: plotRects, actors, props,
     // fester Bezug für die Kamera: Feld plus mittlere Tribünen – unabhängig vom Ausbau
     radius: Math.hypot(dim.fx + 45, dim.fy + 45),
     dispose: () => {
