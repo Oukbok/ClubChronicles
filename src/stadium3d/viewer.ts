@@ -132,6 +132,7 @@ export class StadiumViewer {
   private composer: EffectComposer | null = null;
   private idle = 0;
   private bloom: UnrealBloomPass | null = null;
+  private ao: GTAOPass | null = null;
   readonly high: boolean;
   /** Die Nachbearbeitung ist beim Drehen zu langsam (schwache Grafikkarte): dann erst im Stand. */
   private slow = false;
@@ -258,9 +259,10 @@ export class StadiumViewer {
       if (!got || this.gone || !this.model || !this.actors?.wantsPlayers) return;
       this.scene.remove(this.actors.group); this.actors.dispose();
       this.actors = new Actors(this.model.actors, this.model.mats); this.scene.add(this.actors.group);
-      this.actors.update(performance.now() / 1000); this.render();
+      this.actors.update(performance.now() / 1000); this.warm();
     });
     if (this.model.props.length) { this.props = buildProps(this.model.props); this.scene.add(this.props); }
+    this.canvas.dataset.builds = String(Number(this.canvas.dataset.builds ?? 0) + 1);
     this.canvas.dataset.actors = String(this.model.actors.length);
     this.canvas.dataset.props = String(this.model.props.length);
     this.loop();
@@ -306,16 +308,27 @@ export class StadiumViewer {
     this.warming = true;
     this.place();
     const done = () => { this.warming = false; this.canvas.dataset.warmPrograms = String(this.renderer.info.programs?.length ?? 0); (window as unknown as { __warmKeys?: string[] }).__warmKeys = (this.renderer.info.programs ?? []).map((p) => (p as unknown as { cacheKey: string }).cacheKey); if (!this.gone) this.render(); };
-    // ohne Grafikkarte (Tests mit Software-Grafik) gleich zeichnen; Rückfall nach 4 s, falls das Übersetzen hängt
+    // ohne Grafikkarte (Tests mit Software-Grafik) gleich zeichnen
     if (!this.high) { done(); return; }
-    const t = window.setTimeout(done, 4000);
+    // Rückfall nach 15 s; bis dahin bleibt das letzte Bild stehen (Spieltag mit Zuschauern braucht auf Windows mehrere Sekunden)
+    const t = window.setTimeout(done, 15000);
     // Mit Nachbearbeitung zeichnet die Szene in ein Zwischenbild (linearer Farbraum): sonst übersetzt compileAsync die
     // falsche Fassung jedes Shaders und das erste Bild übersetzt alle noch einmal – mitten im Öffnen
     const prev = this.renderer.getRenderTarget();
     if (this.composer) this.renderer.setRenderTarget(this.composer.readBuffer);
     const job = this.renderer.compileAsync(this.scene, this.camera);
+    // Abgedimmte Blöcke und Plätze (Planer, Tribüne gewählt) sind durchsichtig und brauchen eigene Shader: gleich mit
+    // übersetzen, sonst hängt der erste Klick auf eine Tribüne (Hinweis Pascal 15.12.2026). compileAsync legt die
+    // Programme sofort an, deshalb reicht der Tausch der Materialien für die Dauer des Aufrufs.
+    const swaps: [Mesh, Mesh['material']][] = [];
+    if (this.model) for (const g of this.model.group.children) {
+      if (!g.userData.blockId && !g.userData.venueKey) continue;
+      for (const c of g.children) { const mesh = c as Mesh; if (mesh.userData.mat) { swaps.push([mesh, mesh.material]); mesh.material = this.variant('dim', mesh.userData.mat); } }
+    }
+    const dimJob = swaps.length ? this.renderer.compileAsync(this.scene, this.camera) : Promise.resolve();
+    for (const [mesh, m] of swaps) mesh.material = m;
     this.renderer.setRenderTarget(prev);
-    job.catch(() => undefined).then(() => { clearTimeout(t); if (this.warming) done(); });
+    Promise.all([job, dimJob]).catch(() => undefined).then(() => { clearTimeout(t); if (this.warming) done(); });
   }
   /** Nach einem Neuaufbau freizugebende alte Teile; `draw` leert die Liste nach dem ersten Bild des neuen Modells. */
   private trash: (() => void)[] = [];
@@ -422,7 +435,7 @@ export class StadiumViewer {
       ao.blendIntensity = 0.9;
       // Die Netze haben keine Normalen und beliebige Umlaufrichtung: flach und beidseitig rechnen
       ao.normalMaterial.flatShading = true; ao.normalMaterial.side = DoubleSide;
-      composer.addPass(ao);
+      composer.addPass(ao); this.ao = ao;
       // Lichtschein um alles, was heller als weißes Papier im Flutlicht ist (Lampen, Tafeln, LED-Banden) – nur am Abend
       this.bloom = new UnrealBloomPass(new Vector2(4, 4), 0.55, 0.7, 1.9);
       this.bloom.enabled = false;
@@ -546,7 +559,11 @@ export class StadiumViewer {
     this.renderer.shadowMap.needsUpdate = this.shadowDirty; this.shadowDirty = false;
     // Messung (tests/stadium-page-perf.mjs): window.__s3dProf = [] sammelt Zeiten je Bild, mit Warten auf die Grafikkarte
     const prof = (window as unknown as { __s3dProf?: number[][] }).__s3dProf, p0 = prof ? performance.now() : 0;
-    if (quick || !this.composer) this.renderer.render(this.scene, this.camera); else this.composer.render();
+    // Schnell (beim Drehen auf langsamer Grafik): ohne Umgebungsverdeckung, aber weiter über das Zwischenbild –
+    // so brauchen alle Bilder dieselben (vorübersetzten) Shader und der Wechsel löst kein neues Übersetzen aus
+    if (!this.composer) this.renderer.render(this.scene, this.camera);
+    else if (quick && this.ao) { this.ao.enabled = false; this.composer.render(); this.ao.enabled = true; }
+    else this.composer.render();
     const p1 = prof ? (this.renderer.getContext().finish(), performance.now()) : 0;
     if (this.trash.length) this.emptyTrash();
     // nach dem Drehen oder Zoomen einmal in voller Güte nachzeichnen

@@ -45,6 +45,8 @@ if (electronApp) {
   await page.waitForTimeout(1200);
 } else await loadSave(page, url(), process.env.SAVE || 'public/saves/test-1980.txt');
 await closeAll(page);
+// HIGH=1: hohe Grafikstufe erzwingen (Software-Grafik in der Cloud wählt sonst die einfache)
+if (process.env.HIGH === '1') await page.evaluate(() => localStorage.setItem('fm_stadium_quality', 'high'));
 await page.evaluate(() => {
   const w = window;
   w.__t = { gaps: [], longs: [] }; w.__s3dProf = [];
@@ -85,6 +87,29 @@ await phase('Überfahren (120 Moves)', async () => {
   for (let i = 0; i < 120; i++) { const k = i / 119; await page.mouse.move(box.x + box.width * (0.15 + 0.7 * k), box.y + box.height * (0.3 + 0.4 * Math.sin(k * 6))); }
   await page.waitForTimeout(300);
 });
+if (process.env.PROFCLICK) {
+  const cdp = await page.context().newCDPSession(page);
+  const pt = await page.evaluate(() => document.querySelector('.s3d-canvas').stadium.screenOf({ block: 'main_m' }));
+  await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 300 }); await cdp.send('Profiler.start');
+  const b0 = await page.evaluate(() => document.querySelector('.s3d-canvas').dataset.builds);
+  const keys0 = await page.evaluate(() => document.querySelector('.s3d-canvas').stadium.renderer.info.programs.map((p) => p.cacheKey));
+  await page.mouse.click(pt.x, pt.y); await page.waitForTimeout(3000);
+  console.log('Aufbauten vorher/nachher', b0, await page.evaluate(() => document.querySelector('.s3d-canvas').dataset.builds));
+  const keys1 = await page.evaluate(() => document.querySelector('.s3d-canvas').stadium.renderer.info.programs.map((p) => p.cacheKey));
+  for (const k of keys1.filter((x) => !keys0.includes(x))) {
+    let best = '', bd = 1e9; const a2 = k.split(',');
+    for (const w of keys0) { const b2 = w.split(','); let d = 0; for (let i = 0; i < Math.max(a2.length, b2.length); i++) if (a2[i] !== b2[i]) d++; if (d < bd) { bd = d; best = a2.map((x, i) => x !== b2[i] ? `#${i}:${b2[i]}->${x}` : '').filter(Boolean).join(' '); } }
+    console.log('NEU', k.slice(0, 50), '||', best.slice(0, 200));
+  }
+  const { profile } = await cdp.send('Profiler.stop');
+  const byId = new Map(profile.nodes.map((n) => [n.id, n])), self = new Map(), parent = new Map();
+  profile.samples.forEach((id, i) => self.set(id, (self.get(id) ?? 0) + (profile.timeDeltas[i] ?? 0)));
+  for (const n of profile.nodes) for (const c of n.children ?? []) parent.set(c, n.id);
+  const key = (n) => `${n.callFrame.functionName || '(anon)'} ${n.callFrame.url.split('/').pop()}:${n.callFrame.lineNumber}`;
+  const incl = new Map(); for (const [id, t] of self) { const seen = new Set(); for (let x = id; x; x = parent.get(x)) { const k = key(byId.get(x)); if (seen.has(k)) continue; seen.add(k); incl.set(k, (incl.get(k) ?? 0) + t); } }
+  console.log([...incl].sort((a, b) => b[1] - a[1]).slice(0, 60).map(([k, t]) => `${(t / 1000).toFixed(0)} ${k}`).join('\n'));
+  await browser.close(); server.close(); process.exit(0);
+}
 if (process.env.PROFDRAG) {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 300 }); await cdp.send('Profiler.start');
