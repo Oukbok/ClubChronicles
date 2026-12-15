@@ -467,3 +467,17 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
   betroffenen Tribünen, der Planer zeigt den Grund offen unter den Kacheln (`.spx-why`). Die Ausstattung nutzt im Ring die gemeinsame Höhe.
 - Preise der Anzeigen gesenkt (Pascal 15.12.2026): Videowand 60.000, LED 45.000, Würfel 110.000, großer Würfel und Videoring 220.000,
   Dachring 330.000 (1975-Basis); 2025 sind das rund 2,7 / 2 / 5 / 10 / 15 Mio. €.
+
+## Fotoqualität – Probe-Tribüne (`src/stadium3d/hifi/`, Wunsch Pascal 15.12.2026)
+Vorlage Pascals: eine Tribüne in drei Ausbaustufen (ohne Dach, kleines Kragdach, großes Fachwerkdach) in Fotoqualität.
+Noch **nicht im Spiel**, nur Probe zum Vergleichen; Entscheidung über den Ausbau aufs ganze Stadion offen.
+- `geo.ts` – Teile je Material sammeln (`Parts`: Quader, Balken, Doppel-T-Träger, Rohre, Querschnitt-Körper `extrudeX`),
+  Textur-Koordinaten in Metern (`boxUV`), ein Zeichenaufruf je Material.
+- `pbr.ts` – Materialien ohne Bilddateien aus nahtlosem Rauschen: Sichtbeton (Poren, Wolken, Schalungsfugen; Farbe,
+  Rauheit, Normalen), verzinkter Stahl, Trapezblech, Kunststoff der Sitzschalen (Klarlack).
+- `seatShell.ts` – geformte Sitzschale mit Mulde, gewölbter Lehne, 2 cm Wandstärke und Stahlfuß; Entfernungsstufen
+  nah (≈ 870 Dreiecke mit Fuß), mittel (20), fern (Farbband je Reihe).
+- `standProbe.ts` – `buildStandProbe(stufe, materialien)`: 12 Reihen Fertigteile auf Schrägbalken und Stützen, Rückwand,
+  Seitenwange mit Stabgeländer, Treppe mit Zwischenstufen und Handläufen, Trapezblech als echte Rippen, Fachwerkbinder.
+- Licht der Probe (`tests/stand-probe-page.ts`): Raum-Umgebungslicht (PMREM), Sonne mit weichem Schatten, GTAO.
+- Bilder: `node tests/stand-probe-shots.mjs [ordner] [nur-bild]` (`GPU=1` echte Grafikkarte).
