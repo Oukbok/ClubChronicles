@@ -6,6 +6,8 @@
 // (eigenes Stück im Build), three.js liegt deshalb nicht im Hauptpaket.
 // Körper: build.ts.
 // =============================================================================
+import { applyFloraTextures } from './flora/textures';
+import { floraWeather } from './flora/instances';
 import {
   AmbientLight, CanvasTexture, Color, Fog, NeutralToneMapping, DirectionalLight, DoubleSide, HemisphereLight, Mesh, MeshStandardMaterial, PCFSoftShadowMap, PerspectiveCamera, SpotLight,
   HalfFloatType, WebGLRenderTarget, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
@@ -230,6 +232,7 @@ export class StadiumViewer {
     if (this.high) bakeCrowdCards(this.renderer);
     this.model = buildStadium({ ...input, year: input.year ?? this.opts.year, detail: this.high ? 'high' : 'low' });
     this.surfaces.apply(this.model.mats);
+    applyFloraTextures(this.renderer.capabilities.getMaxAnisotropy());
     applyFacades(this.model.mats, this.renderer.capabilities.getMaxAnisotropy(), () => { if (!this.gone) this.still(); });
     this.scene.add(this.model.group);
     if (this.model.actors.length) { this.actors = new Actors(this.model.actors, this.model.mats); this.scene.add(this.actors.group); }
@@ -318,6 +321,7 @@ export class StadiumViewer {
       if (this.plaza) list.push([this.plaza.material as MeshStandardMaterial, 'hard']);
       if (this.field) list.push([this.field.material as MeshStandardMaterial, 'pitch']);
       weatherSurfaces(list, c);
+      floraWeather(performance.now() / 1000, c.wind, c.snowCover);
     }
     for (const f of this.floods) { this.scene.remove(f, f.target); f.dispose(); }
     this.floods = [];
@@ -486,6 +490,7 @@ export class StadiumViewer {
     if (fast && this.composer && !this.slow) { this.lag = now - this.last < 200 && now - this.last > 55 ? this.lag + 1 : 0; if (this.lag >= 5) this.slow = true; }
     this.last = now;
     const quick = fast && this.slow;
+    floraWeather(now / 1000, this.cond.wind, this.cond.snowCover);
     if (quick || !this.composer) this.renderer.render(this.scene, this.camera); else this.composer.render();
     // nach dem Drehen oder Zoomen einmal in voller Güte nachzeichnen
     if (quick && this.composer) this.idle = window.setTimeout(() => this.render(), 140); this.frames++; this.canvas.dataset.frames = String(this.frames);

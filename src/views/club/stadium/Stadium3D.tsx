@@ -33,6 +33,8 @@ interface Props {
   plots?: PlotView[];
   /** Spieltagsansicht: Zuschauer nach Auslastung; Wetter und Tageszeit (weather3d/conditions.ts), fehlt = klarer Nachmittag. */
   crowd?: CrowdInput; weather?: SceneConditions | null;
+  /** Pflanzen (stadium3d/flora): Lage der Stadt (Klima) und Datum (Jahreszeit, monatsgenau übergeben, sonst baut das Modell täglich neu). */
+  geo?: [number, number]; date?: string;
   /** Fans und Choreos in der Kurve (nur mit `crowd`, stadium3d/fans.ts); `goal` hochzählen löst den Torjubel aus. */
   fans?: StadiumInput['fans']; goal?: number;
   /** Finaltag (stadium3d/ceremony.ts): Podest mit Pokal am Tunnel; `play` startet Einlaufen oder Siegerehrung (n hochzählen). */
@@ -62,8 +64,8 @@ export function Stadium3D(p: Props) {
   props.current = p;
   const venues = p.venues ?? [];
   // Schlüssel der sichtbaren Form: neu bauen nur, wenn sich daran etwas ändert
-  const key = JSON.stringify([p.blocks.map((b) => [b.id, b.tiers.map((t) => [t.seat, t.rows]), b.roof, b.lounges, b.vip]), p.primary, !!p.track, p.crowd ?? null, p.fans ?? null, p.land ?? null, (p.plots ?? []).map((x) => [x.id, x.kind, x.state, Math.round((x.progress ?? 0) * 10), x.sites ?? null]), Object.entries(p.sites ?? {}).map(([id, s]) => [id, s!.kind, Math.round(s!.progress * 20)]), p.blocks.map((b) => styleKey(blockStyle(b, { built: p.built }))), venues.map((v) => [v.key, v.level]), p.equipment]);
-  const input = () => ({ blocks: props.current.blocks, primary: props.current.primary, track: props.current.track, crowd: props.current.crowd, fans: props.current.fans, land: props.current.land, plots: props.current.plots, sites: props.current.sites, styles: Object.fromEntries(props.current.blocks.map((b) => [b.id, styleKey(blockStyle(b, { built: props.current.built }))])), equipment: props.current.equipment, venues: (props.current.venues ?? []).map((v) => ({ key: v.key, level: v.level, max: v.max })) });
+  const key = JSON.stringify([p.blocks.map((b) => [b.id, b.tiers.map((t) => [t.seat, t.rows]), b.roof, b.lounges, b.vip]), p.primary, !!p.track, p.crowd ?? null, p.fans ?? null, p.land ?? null, (p.plots ?? []).map((x) => [x.id, x.kind, x.state, Math.round((x.progress ?? 0) * 10), x.sites ?? null]), Object.entries(p.sites ?? {}).map(([id, s]) => [id, s!.kind, Math.round(s!.progress * 20)]), p.blocks.map((b) => styleKey(blockStyle(b, { built: p.built }))), venues.map((v) => [v.key, v.level]), p.equipment, p.geo ?? null, p.date ?? null]);
+  const input = () => ({ blocks: props.current.blocks, primary: props.current.primary, track: props.current.track, crowd: props.current.crowd, fans: props.current.fans, land: props.current.land, plots: props.current.plots, sites: props.current.sites, styles: Object.fromEntries(props.current.blocks.map((b) => [b.id, styleKey(blockStyle(b, { built: props.current.built }))])), equipment: props.current.equipment, venues: (props.current.venues ?? []).map((v) => ({ key: v.key, level: v.level, max: v.max })), geo: props.current.geo, date: props.current.date });
   const active = venues.filter((v) => (p.venueActive ? p.venueActive(v) : true)).map((v) => v.key);
   const marks: Marks = { link: p.link, selected: p.selected, group: p.group, ghost: p.ghost, building: p.building, venue: p.selectedVenue, blocksActive: p.blocksActive !== false, venuesActive: active, plot: p.selectedPlot ?? null, plotsActive: !!p.plotsActive };
   const marksKey = JSON.stringify(marks);
