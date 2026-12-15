@@ -12,6 +12,7 @@
 // =============================================================================
 import { annuity, makeLoan } from '../engine/clubBusiness';
 import { economyScale, formatMoney, yearOf } from '../engine/economy';
+import { stampBuilt } from '../engine/stadiumStandard';
 import { book } from '../engine/finances';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { BLOCK_NAME, BLOCK_SIDE, addMonths, blockCapacity, blocksCapacity, planBlock } from '../engine/stadiumBlocks';
@@ -228,7 +229,7 @@ export function stadiumBuildDaily(g: Game, today: string): void {
       const cur = blocks.find((b) => b.id === id);
       if (!t || !cur) continue;
       mood += planBlock(cur, t, yearOf(p.startDate), club.stadium.capacity + p.capacityLoss, env.tradition).mood;
-      club.stadium.blocks = club.stadium.blocks.map((b) => (b.id === id ? JSON.parse(JSON.stringify(t)) : b));
+      club.stadium.blocks = club.stadium.blocks.map((b) => (b.id === id ? (p.rebuild ? { ...JSON.parse(JSON.stringify(t)), built: yearOf(today) } : stampBuilt(b, JSON.parse(JSON.stringify(t)), yearOf(today))) : b));
     }
     const next = p.stages.find((x) => !x.done);
     const nextLoss = next ? next.ids.reduce((a, id) => a + blockCapacity(club.stadium.blocks!.find((b) => b.id === id)!), 0) : 0;

@@ -10,7 +10,7 @@
 import { addMonths, BLOCK_IDS, blocksCapacity } from '../../../engine/stadiumBlocks';
 import { CAT_KEYS } from '../../../data/seatingCatalog';
 import { blockCaps, capsFor, expectedSale, saleRevenue } from '../../../engine/seating';
-import { stadiumComfort } from '../../../engine/stadiumStandard';
+import { comfortScore, stadiumComfort, stampBuilt } from '../../../engine/stadiumStandard';
 import { extrasOf, type StadiumExtras } from '../../../engine/stadiumExtras';
 import { yearOf } from '../../../engine/economy';
 import { checkBudget } from '../../../game/budgetPlan';
@@ -23,7 +23,9 @@ import type { BlockId, Club, SeatNums, StadiumBlock } from '../../../types';
 export type PlanMap = Partial<Record<BlockId, StadiumBlock>>;
 export type PlanFin = 'cash' | 10 | 20 | 30;
 
-const same = (a: StadiumBlock | undefined, b: StadiumBlock | undefined) => JSON.stringify(a) === JSON.stringify(b);
+/** Gleicher Bau (das Baujahr `built` zählt nicht – es entsteht erst bei der Fertigstellung). */
+const noBuilt = (b: StadiumBlock | undefined) => (b ? { ...b, built: undefined } : b);
+const same = (a: StadiumBlock | undefined, b: StadiumBlock | undefined) => JSON.stringify(noBuilt(a)) === JSON.stringify(noBuilt(b));
 const copy = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 
 /** Stadion, wie es nach allen geplanten Umbauten aussieht. */
@@ -108,7 +110,7 @@ export function summarize(g: Game, blocks: StadiumBlock[], plan: PlanMap, fin: P
   const rows = targets.map((t) => { const one = groupPlanFor(g, [t], { part: true }); return { t, add: one.plan.addCapacity, cost: one.cost, months: one.plan.months, bad: !one.plan.ok }; });
   const capsOf = (bl: StadiumBlock[]) => blockCaps(bl).caps as Required<SeatNums>;
   const withSt = (bl: StadiumBlock[], x: StadiumExtras) => ({ ...club, stadium: { ...st, blocks: bl, capacity: blocksCapacity(bl), extras: x } } as Club);
-  const cB = stadiumComfort(withSt(blocks, curX), year), cA = stadiumComfort(withSt(planned, xAfter), year);
+  const cB = stadiumComfort(withSt(blocks, curX), year), cA = stadiumComfort(withSt(planned.map((b) => stampBuilt(blocks.find((c) => c.id === b.id), b, year)), xAfter), year);
   const changed = bp.changed;
   const cost = changed ? bp.cost : 0;
   const busy = !!st.blockProject || !!club.stadiumProject;
@@ -138,7 +140,7 @@ export function summarize(g: Game, blocks: StadiumBlock[], plan: PlanMap, fin: P
     before: perMatch(club, blocks, year, reps.avg, curX), after: avg,
     avgSold, avgVisitors: avg.visitors, topVisitors: top.visitors, lowVisitors: low.visitors, gameCaps,
     comfortBefore: cB ? cB.comfort : null, comfortAfter: cA ? cA.comfort : null, expect: cB ? cB.expect : null,
-    insideBefore: cB ? cB.inside : null, insideAfter: cA ? cA.inside : null, insideMax: cA ? cA.insideMax : null,
+    insideBefore: cB ? cB.score.inside : null, insideAfter: cA ? cA.score.inside : null, insideMax: cA ? 100 : null,
     notes: changed ? bp.notes : [], errors: approval, checks, blocker,
   };
 }
@@ -184,8 +186,8 @@ export function summarizeNew(g: Game, blocks: StadiumBlock[], spec: RebuildSpec,
     before: perMatch(club, blocks, year, reps.avg, curX), after: avg,
     avgSold, avgVisitors: avg.visitors, topVisitors: top.visitors, lowVisitors: low.visitors, gameCaps: capsFor(newClub, year).caps,
     comfortBefore: cB ? cB.comfort : null, comfortAfter: cA ? cA.comfort : null, expect: cB ? cB.expect : null,
-    insideBefore: cB ? cB.inside : null, insideAfter: cA ? cA.inside : null, insideMax: cA ? cA.insideMax : null,
-    notes: [`Gespielt wird während der Bauzeit im alten Stadion mit ${rb.plan.capWhile.toLocaleString('de-DE')} Plätzen.`, `Das neue Stadion setzt das Baujahr neu und hebt die Komfort-Obergrenze auf ${Math.round(rb.plan.newCap)}.`],
+    insideBefore: cB ? cB.score.inside : null, insideAfter: cA ? cA.score.inside : null, insideMax: cA ? 100 : null,
+    notes: [`Gespielt wird während der Bauzeit im alten Stadion mit ${rb.plan.capWhile.toLocaleString('de-DE')} Plätzen.`, `Das neue Stadion setzt das Baujahr neu und hebt die Komfort-Obergrenze auf ${comfortScore(rb.plan.newCap, year)} von 100.`],
     errors, checks, blocker, newCap: rb.plan.newCap, oldCap: cB ? cB.cap : null,
   };
 }

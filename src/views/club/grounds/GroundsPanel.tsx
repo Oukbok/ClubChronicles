@@ -68,7 +68,7 @@ function Overview({ g, club, gr, year, onChange, onSelect }: Props) {
     <>
       {comfort && <>
         <div className="gp-sec">Komfort gesamt<InfoTip k="stadionKomfort" /></div>
-        <KV k="Stadion (Tribünen, Dach, Tafel …)" v={`${Math.round(comfort.inside)} / ${Math.round(comfort.insideMax)}`} />
+        <KV k="Stadion (Tribünen, Dach, Tafel …)" v={`${comfort.score.inside} / 100`} />
         <KV k="Umfeld (Verpflegung & Anreise)" v={`${Math.round(comfort.outside)} / ${Math.round(comfort.outsideMax)}`} />
         <KV k="Gesamt gegen Anspruch der Fans" strong v={`${Math.round(comfort.comfort)} / ${Math.round(comfort.expect)}`} color={comfort.comfort < comfort.expect - 1 ? 'var(--red)' : 'var(--green)'} />
       </>}

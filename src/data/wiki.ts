@@ -4464,6 +4464,10 @@ Jeder Block ist in der Bauweise seiner Zeit gezeichnet: **Betonschüssel** (bis 
 ## Baujahr, Komfort und Anspruch der Fans
 Dein Stadion hat ein **Baujahr**. Es legt die **Komfort-Obergrenze** fest – den Stand der Technik seiner Zeit: 1930 = 28, 1975 = 56, 2000 = 71, 2030 = 90, danach jedes Jahr 0,4 mehr. Der **Komfort** ist Obergrenze × Ausstattung (60 % sind die Substanz, 40 % verdienst du dir): Sitzqualität (33 %), Überdachung (24 %), Anzeigetafel (10 %), Nähe zum Feld (5 %, ohne Laufbahn), Zustand (13 %) – das ist der **Stadion-Komfort**, den die Stadionseite zeigt – plus das **Umfeld**: Verpflegung und Anreise (15 %). Den **Gesamtkomfort** (Stadion + Umfeld) gegen den Anspruch der Fans siehst du unter *Verein › Stadion & Gelände*.
 
+**Jede Tribüne altert für sich:** Wird eine Tribüne umgebaut (Ränge, Dach, VIP-Bereich oder Logen), bekommt sie das Jahr der Fertigstellung als eigenes Baujahr und damit die Obergrenze dieses Jahres. Der Komfort des Stadions ist der Durchschnitt aller Tribünen nach Plätzen. Im Planer steht bei jeder Tribüne ihr Komfort und Baujahr, im Popover **Bausubstanz** die Liste aller Tribünen.
+
+**Anzeige 0–100:** Im Spiel wird der Komfort am Stand der Technik des laufenden Jahres gemessen – 100 ist ein heute gebautes, voll ausgestattetes Stadion. Weil der Stand der Technik jedes Jahr steigt, **veraltet ein Stadion und verliert so mit der Zeit an Komfort**, auch wenn es gepflegt wird.
+
 Die **Fans erwarten jedes Jahr mehr**: drei Viertel dessen, was vor 14 Jahren Stand der Technik war (unterklassig je Liga 5 Punkte weniger). Je Punkt Abstand kommen 0,6 % mehr oder weniger Zuschauer – höchstens **−15 %** bei einem veralteten und **+8 %** bei einem modernen Stadion. Liegt der Komfort 6 Punkte oder mehr unter dem Anspruch, meldet sich der Fanbeauftragte. Bei Spielbeginn und in älteren Spielständen ist das Baujahr so gesetzt, dass dein Stadion den Ansprüchen gerade genügt. Alles dazu steht im Popover **Bausubstanz** (Knopf „Neubau“ unten in der Leiste).
 
 ## Neubau
