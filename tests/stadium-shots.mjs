@@ -189,7 +189,7 @@ if (await page.locator('.sv-kpi-comfort').count()) {
     // Fans und Choreos: Zaunfahnen/Schals gebaut, Knopf „Tor!“ löst den Torjubel aus
     const fans = await page.evaluate(() => document.querySelector('.s3d canvas')?.stadium?.fanCounts ?? null);
     if (!fans || !(fans.banners > 0)) errors.push('Spieltag: keine Fans/Zaunfahnen in der Kurve (' + JSON.stringify(fans) + ')');
-    const goal = page.locator('.sv-bar .sv-goal');
+    const goal = page.locator('.sv-final .sv-goal');
     if (await goal.count()) { await goal.click(); await page.waitForTimeout(1200); await page.screenshot({ path: `${outDir}/${tag}_9d_torjubel.png` }); }
     else errors.push('Knopf „Tor!“ fehlt in der Spieltagsansicht');
     await btn.click(); await page.waitForTimeout(400);

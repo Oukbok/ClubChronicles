@@ -733,5 +733,22 @@
   "Querschnitt": "Cross-section",
   "Querschnitt · {0}": "Cross-section · {0}",
   "Querschnitt {0}": "Cross-section {0}",
-  "Logen {0}": "Boxes {0}"
+  "Logen {0}": "Boxes {0}",
+"Entwurf: {0} Änderungen": "Draft: {0} changes",
+"Tribüne anklicken oder links wählen": "Click a stand or pick one on the left",
+"{0} Plätze · Komfort {1} / {2}": "{0} seats · comfort {1} / {2}",
+"Entwurf und heute im Vergleich": "Draft and today side by side",
+"Erst etwas planen": "Plan something first",
+"Was im Modell anklickbar ist": "What can be clicked in the model",
+"Zuschauer, Wetter, Flutlicht": "Crowd, weather, floodlights",
+"{0} von {1} Grundstücken": "{0} of {1} plots",
+"{0} Anfragen offen": "{0} requests open",
+"{0} zugesagt": "{0} confirmed",
+"Keine Termine": "No dates",
+"Konzerte, Sportfeste und Feiern im Stadion: Anfragen, Termine, Einnahmen": "Concerts, athletics meetings and parties in the stadium: requests, dates, income",
+"Ø {0} · {1} % ausgelastet": "Avg. {0} · {1}% full",
+"Preise je Tribüne, Preiskategorie je Spiel, Prognose": "Prices per stand, price category per match, forecast",
+"Budget ändern": "Change budget",
+"Infrastruktur frei {0}": "Infrastructure left {0}",
+"Saisonbudget neu aufteilen: Gehälter, Transfers, Infrastruktur, Jugend, Reserve": "Split the season budget anew: wages, transfers, infrastructure, youth, reserve"
 }

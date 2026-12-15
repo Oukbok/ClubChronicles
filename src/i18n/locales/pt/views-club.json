@@ -693,5 +693,22 @@
   "Querschnitt": "Corte",
   "Querschnitt · {0}": "Corte · {0}",
   "Querschnitt {0}": "Corte {0}",
-  "Logen {0}": "Camarotes {0}"
+  "Logen {0}": "Camarotes {0}",
+"Entwurf: {0} Änderungen": "Rascunho: {0} alterações",
+"Tribüne anklicken oder links wählen": "Clique numa arquibancada ou escolha à esquerda",
+"{0} Plätze · Komfort {1} / {2}": "{0} lugares · conforto {1} / {2}",
+"Entwurf und heute im Vergleich": "Rascunho e situação atual lado a lado",
+"Erst etwas planen": "Planeje algo primeiro",
+"Was im Modell anklickbar ist": "O que é clicável no modelo",
+"Zuschauer, Wetter, Flutlicht": "Público, clima, refletores",
+"{0} von {1} Grundstücken": "{0} de {1} terrenos",
+"{0} Anfragen offen": "{0} pedidos em aberto",
+"{0} zugesagt": "{0} confirmados",
+"Keine Termine": "Sem datas",
+"Konzerte, Sportfeste und Feiern im Stadion: Anfragen, Termine, Einnahmen": "Shows, meetings e festas no estádio: pedidos, datas, receitas",
+"Ø {0} · {1} % ausgelastet": "Média {0} · {1}% de ocupação",
+"Preise je Tribüne, Preiskategorie je Spiel, Prognose": "Preços por setor, categoria por jogo, previsão",
+"Budget ändern": "Alterar orçamento",
+"Infrastruktur frei {0}": "Infraestrutura livre {0}",
+"Saisonbudget neu aufteilen: Gehälter, Transfers, Infrastruktur, Jugend, Reserve": "Redistribuir o orçamento da temporada: salários, transferências, infraestrutura, base, reserva"
 }
