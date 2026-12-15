@@ -439,7 +439,7 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
 - Eingabe `StadiumInput.geo` (Stadt, `cityGeo`) und `date` (Spieldatum, von der Stadionseite monatsgenau, damit das Modell nicht täglich neu baut); `setFloraContext` am Anfang von `buildStadium`.
 - Pflanzen-Meshes tragen `userData.flora`, sind nicht anklickbar (`raycast` leer); Tests zählen ihre Grundform nicht in die Höhe (`tests/stadium3d-test.ts`). Testseite `window.showFlora(geo, date, …)` zeigt alle Arten nebeneinander.
 - Leistung (Ruckeln 15.12.2026): drei Entfernungsstufen ab Stadionmitte (`NEAR` 190 m volle Form mit Schatten, bis `FAR` 330 m einfache Form ohne Schatten, dahinter Fernform: Zwanzigflächner, keine Blattkarten, Strauch = ein Ballen); Heckenstücke außerhalb `NEAR` bis 8 m lang; Hüllkugeln aus den Instanzen (`computeBoundingSphere`), damit Kamera und Sonnenschatten Unsichtbares weglassen. Messung auf der Testseite `window.perf(flora, frames, hide)` (Zeichenaufrufe, Dreiecke je Bild): Umfeld 2025 von 30,5 auf 4,2 Mio. Dreiecke.
-- Winter ohne Spieltag (Wunsch Pascal 15.12.2026): `winterWeather` (views/club/stadium/matchWeather.ts) setzt Dez.–Feb. in gemäßigtem/nördlichem Klima Schneefall um 13:30; Planen bleibt klar.
+- Winter ohne Spieltag (Wunsch Pascal 15.12.2026): `winterWeather` (views/club/stadium/matchWeather.ts) setzt Dez.–Feb. in gemäßigtem/nördlichem Klima Schneefall um 13:30, auch beim Planen (Pascal: Ansicht soll beim Planen nicht wechseln).
 
 ## Anzeigen kombinieren, Videoring, Videoring am Dach (15.12.2026)
 - Wunsch Pascal: verschiedene Anzeigen nebeneinander, gleicher Typ tauscht. Drei Typen (`boardGroup`): `tafel` (hand, elektro),
