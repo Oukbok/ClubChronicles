@@ -49,9 +49,17 @@ export function KitsView({ g }: { g: Game }) {
 
   return (
     <DashPage>
-      <DashBox title={`Trikots ${year}`} span={2} rows={2} flush className="kb-box"
-        right={<Seg<KitWhich> size="s" value={which} options={options} onChange={setWhich} aria-label="Trikot" />}>
+      <DashBox title={`Trikots ${year}`} span={2} rows={2} flush className="kb-box">
         <div className="kb-stage">
+          {/* große Auswahl mit Trikotbild statt kleiner Leiste im Box-Kopf (Wunsch Pascal 15.12.2026) */}
+          <div className="kb-pick">
+            <Seg<KitWhich> size="l" value={which} onChange={setWhich} aria-label="Trikot"
+              options={options.map((o) => ({ v: o.v, label: (
+                <span className="kb-pick-l">
+                  <KitImage kit={kitBuild(club, o.v, year).kit} crest={null} size={30} />{o.label}
+                </span>
+              ) }))} />
+          </div>
           <KitStage build={b} print={print} />
           {year !== now && (
             <div className="kb-stage-bar">
