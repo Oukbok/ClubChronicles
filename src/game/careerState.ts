@@ -27,6 +27,8 @@ export interface CareerSeason {
   goal?: string;
   /** Ziel erreicht? */
   ok?: boolean;
+  /** Erwarteter Platz (Saisonziel als Platz; für die Saisonbilanz der Fähigkeiten, seit 15.12.2026). */
+  exp?: number;
   /** Änderung des Ansehens durch diese Saison. */
   dRep?: number;
   titles?: string[];

@@ -18,7 +18,8 @@ import { spendUse, useBlock, useFx } from '../src/game/managerSkills/uses';
 import { mgrFeeFactor, mgrIncomeFactor, mgrTrainFactor, mgrYouthPotBonus } from '../src/game/managerSkills/effects';
 import { levelCost, MGR_BASE, MGR_MAX, MGR_SKILLS, RANK_CAP, START_POINTS } from '../src/game/managerSkills/skills';
 import { MILESTONES } from '../src/game/managerSkills/milestones';
-import { ensureMgrSkills, mgrSkillsPeek, pendingSkillNews, trimSkillNews, reachLevel, sanitizeStart, spendPoint, spentOf, startBonusFor, startBudget, startCanRaise } from '../src/game/managerSkills/state';
+import { applyDecay, mgrSkillsSeasonEnd, seasonPoints } from '../src/game/managerSkills/decay';
+import { ensureMgrSkills, isRefresh, nextCost, peakOf, mgrSkillsPeek, pendingSkillNews, trimSkillNews, reachLevel, sanitizeStart, spendPoint, spentOf, startBonusFor, startBudget, startCanRaise } from '../src/game/managerSkills/state';
 import { Game } from '../src/game/state';
 import { personOf } from '../src/game/person';
 
@@ -131,7 +132,7 @@ ok(spendPoint(g, 'abwehr') && s2.lv.abwehr === 7 && s2.bank.length === 1 && s2.b
 s2.bank = [{ rank: 'gold', src: 'a', date: d00 }, { rank: 'gold', src: 'b', date: d00 }, { rank: 'xp', src: 'xp', date: d00 }, { rank: 'xp', src: 'xp', date: d00 }];
 ok(reachLevel(s2, 'abwehr') === 9, `Erreichbar mit 2 Gold + 2 Erfahrung: Stufe 9 (${reachLevel(s2, 'abwehr')})`);
 // Erfahrung wird teurer (200 + 250 je Punkt).
-ok(xpNeed({ xpPts: 0 }) === 200 && xpNeed({ xpPts: 10 }) === 2700, 'Erfahrungsbalken wird je Punkt um 250 länger');
+ok(xpNeed({ xpPts: 0 }) === 200 && xpNeed({ xpPts: 1 }) === 450 && xpNeed({ xpPts: 10 }) === 700, 'Erfahrungsbalken wird je Punkt um 250 länger, höchstens 700 (seit Verfall 15.12.2026)');
 
 // --- Punkte einsetzen: zwei Münzen je Aktion, Kombination = Stärke (Wunsch Pascal 14.12.2026) ---------
 {
@@ -168,7 +169,7 @@ console.log(`     Meilensteine: ${MILESTONES.length} (Gold ${cnt('gold')}, Silbe
 ok(cnt('platinum') === 0, 'Keine Platin-Meilensteine mehr');
 ok(cnt('gold') >= MGR_SKILLS.length * 2, `Genug Gold für alle Fähigkeiten auf 10 (${cnt('gold')})`);
 const d0 = g.calendar.currentDate;
-s2.lv = Object.fromEntries(MGR_SKILLS.map((k) => [k, MGR_BASE])) as any;
+s2.lv = Object.fromEntries(MGR_SKILLS.map((k) => [k, MGR_BASE])) as any; delete s2.peak;
 s2.bank = [
   ...Array.from({ length: START_POINTS.normal + 20 }, () => ({ rank: 'start' as const, src: 'start', date: d0 })),
   ...Array.from({ length: 20 }, () => ({ rank: 'xp' as const, src: 'xp', date: d0 })),
@@ -177,7 +178,7 @@ s2.bank = [
 for (let L = MGR_BASE + 1; L <= MGR_MAX; L++) for (const k of MGR_SKILLS) if (s2.lv[k] < L) spendPoint(g, k);
 ok(MGR_SKILLS.every((k) => s2.lv[k] === MGR_MAX), `Ausnahmekarriere: alle Fähigkeiten auf 10 erreichbar (${MGR_SKILLS.map((k) => s2.lv[k]).join(' ')})`);
 // Ohne die Erfolge einer Ausnahmekarriere (verborgene Meilensteine) nicht alles auf 10.
-s2.lv = Object.fromEntries(MGR_SKILLS.map((k) => [k, MGR_BASE])) as any;
+s2.lv = Object.fromEntries(MGR_SKILLS.map((k) => [k, MGR_BASE])) as any; delete s2.peak;
 s2.bank = [
   ...Array.from({ length: START_POINTS.normal + 15 + 10 }, () => ({ rank: 'xp' as const, src: 'xp', date: d0 })),
   ...MILESTONES.filter((m) => !m.hidden).map((m) => ({ rank: m.rank, area: m.area, src: m.id, date: d0 })),
@@ -206,6 +207,50 @@ ok(MGR_SKILLS.length === 8, 'Acht Fähigkeiten');
   ok(st.news!.length === 1 && st.news![0].src === 'xp', 'Kein Goldpunkt im Konto: Gold-Grund fällt weg (Fehler „Das Triple“)');
   st.bank = [];
   ok(!pendingSkillNews(g) && !st.news, 'Leeres Konto: kein Fenster');
+}
+
+// --- Verfall, Auffrischen, Saisonbilanz (Wunsch Pascal 15.12.2026) ---------------------------------
+{
+  const st = ensureMgrSkills(g);
+  st.bank = []; delete st.news; delete st.wear; delete st.peak; delete st.decaySeason;
+  for (const k of MGR_SKILLS) st.lv[k] = 4;
+  st.lv.taktik = 9; st.lv.jugend = 5;
+  // Saisonbilanz: Meister mit Ziel 4 → Bronze (Ziel) + Silber (klar übertroffen) + Gold (Meisterschaft).
+  const sp = seasonPoints({ pos: 1, exp: 4, tier: 1, titles: ['Meisterschaft', 'Pokalsieg'] });
+  ok(sp.bronze === 2 && sp.silver === 3 && sp.gold === 1, `Saisonbilanz Double mit Ziel 4: ${JSON.stringify(sp)}`);
+  ok(seasonPoints({ pos: 5, exp: 6, tier: 1, titles: [], euro: true }).bronze === 3, 'Ziel erreicht + Europapokal gespielt: drei Bronzepunkte');
+  const sp0 = seasonPoints({ pos: 12, exp: 9, tier: 1, titles: [] });
+  ok(sp0.bronze + sp0.silver + sp0.gold === 0, 'Ziel verfehlt: keine Saisonpunkte');
+  // Verfall: Stufe 9 veraltet schneller als Stufe 5, Stufe 4 nie.
+  let drops9 = 0, drops5 = 0;
+  for (let i = 0; i < 10; i++) {
+    const lost = applyDecay(g, st);
+    if (lost.some((x) => x.k === 'taktik')) { drops9++; st.lv.taktik = 9; }
+    if (lost.some((x) => x.k === 'jugend')) { drops5++; st.lv.jugend = 5; }
+    ok(!lost.some((x) => x.k === 'angriff'), `Saison ${i + 1}: Stufe 4 veraltet nie`);
+  }
+  ok(drops9 >= 3 && drops9 <= 4 && drops5 >= 1 && drops5 <= 2 && drops9 > drops5, `10 Spielzeiten: Stufe 9 sinkt ${drops9}×, Stufe 5 ${drops5}× (Normal)`);
+  // Auffrischen: verlorene Stufe kostet einen beliebigen Punkt bis zur höchsten Stufe.
+  st.lv.taktik = 9; st.peak = { taktik: 9 }; st.wear = { taktik: 0.7 };
+  const lost = applyDecay(g, st);
+  ok(lost.length === 1 && st.lv.taktik === 8 && isRefresh(st, 'taktik') && peakOf(st, 'taktik') === 9, `Stufe 9 → 8, auffrischbar bis 9 (${JSON.stringify(lost)})`);
+  ok(nextCost(st, 'taktik') === 1, 'Auffrischen kostet einen Punkt (statt zwei mit Goldpunkt)');
+  st.bank = [{ rank: 'xp', src: 'xp', date: d0 }];
+  ok(spendPoint(g, 'taktik') && st.lv.taktik === 9 && st.bank.length === 0 && !isRefresh(st, 'taktik'), 'Mit einem Bronzepunkt zurück auf Stufe 9');
+  st.bank = [{ rank: 'xp', src: 'xp', date: d0 }, { rank: 'xp', src: 'xp', date: d0 }];
+  ok(!spendPoint(g, 'taktik'), 'Über die höchste Stufe hinaus gelten die normalen Kosten (Stufe 10 = zwei Goldpunkte)');
+  // Saisonwechsel: einmal je Saison, Punkte + Nachricht + Fenster-Vormerkung.
+  st.bank = []; delete st.news;
+  const c = personOf(g).career!;
+  const stint = c.stints[c.stints.length - 1];
+  stint.seasons.push({ season: g.season, tier: 1, pos: 2, size: 18, ok: true, exp: 6, titles: ['Pokalsieg'] });
+  mgrSkillsSeasonEnd(g);
+  const after = st.bank.length;
+  mgrSkillsSeasonEnd(g);
+  ok(after >= 5 && st.bank.length === after, `Saisonwechsel: Ziel (2) + übertroffen + Spitzenplatz + Pokal = mindestens 5 Punkte, nur einmal je Saison (${after}/${st.bank.length})`);
+  ok(personOf(g).messages.filter((m) => m.subject.startsWith('Saisonbilanz')).length === 1, 'Eine Nachricht „Saisonbilanz“');
+  ok((pendingSkillNews(g) ?? []).some((n) => n.src === 'season-s' && n.n === 3), `Fenster zeigt die Saisonbilanz (${JSON.stringify(st.news)})`);
+  stint.seasons.pop();
 }
 
 console.log(fails ? `\n${fails} Fehler` : '\nAlles in Ordnung');
