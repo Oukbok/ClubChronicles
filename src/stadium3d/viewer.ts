@@ -10,7 +10,7 @@ import { applyFloraTextures } from './flora/textures';
 import { floraWeather } from './flora/instances';
 import {
   AmbientLight, CanvasTexture, Color, Fog, NeutralToneMapping, DirectionalLight, DoubleSide, HemisphereLight, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, SpotLight,
-  HalfFloatType, WebGLRenderTarget, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, Path, Texture, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
+  HalfFloatType, WebGLRenderTarget, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, Path, Texture, Material, FrontSide, BackSide, MeshDepthMaterial, Camera, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
@@ -335,9 +335,56 @@ export class StadiumViewer {
     }
     const dimJob = swaps.length ? this.renderer.compileAsync(this.scene, this.camera) : Promise.resolve();
     for (const [mesh, m] of swaps) mesh.material = m;
+    const extra = this.warmPasses();
     this.renderer.setRenderTarget(prev);
     // danach die Bilder vorab hochladen, verteilt auf mehrere Bilder – sonst hängt das erste Bild beim Erscheinen 1–2 s
-    Promise.all([job, dimJob]).catch(() => undefined).then(() => this.uploadTextures(() => { clearTimeout(t); if (this.warming) done(); }));
+    Promise.all([job, dimJob, ...extra]).catch(() => undefined).then(() => this.uploadTextures(() => { clearTimeout(t); if (this.warming) done(); }));
+  }
+  /** Schattenkarte und Umgebungsverdeckung zeichnen jedes Teil mit eigenen Materialien (Tiefe bzw. Normalen), deren Shader
+   *  compileAsync nicht kennt: beim ersten Bild nach dem Aufbau entstanden so 16 (Öffnen) bis 41 (Spieltag mit Zuschauern)
+   *  Programme auf einmal, 0,9 bzw. 3,5 s Hänger auf Pascals PC. Hier dieselben Materialien wie three sie wählt kurz
+   *  einsetzen und parallel übersetzen (gleiche Parameter = gleicher Programmschlüssel). */
+  private warmMats: Material[] = [];
+  private warmPasses(): Promise<unknown>[] {
+    const jobs: Promise<unknown>[] = [], meshes: Mesh[] = [];
+    this.scene.traverse((o) => { if ((o as Mesh).isMesh && (o as Mesh).material) meshes.push(o as Mesh); });
+    const swapCompile = (pick: (m: Mesh, mat: Material) => Material | null, cam: Camera) => {
+      const back: [Mesh, Mesh['material']][] = [];
+      for (const m of meshes) {
+        const mat = Array.isArray(m.material) ? m.material[0] : m.material; if (!mat) continue;
+        const r = pick(m, mat); if (r) { back.push([m, m.material]); m.material = r; }
+      }
+      if (back.length) jobs.push(this.renderer.compileAsync(this.scene, cam));
+      for (const [m, mat] of back) m.material = mat;
+    };
+    // Umgebungsverdeckung: Normalen-Bild der ganzen Szene über scene.overrideMaterial
+    const nm = (this.ao as unknown as { normalMaterial?: Material } | null)?.normalMaterial;
+    if (nm) swapCompile((_, mat) => (mat.allowOverride !== false ? nm : null), this.camera);
+    // Schattenkarte: wie WebGLShadowMap.getDepthMaterial (eigenes Tiefenmaterial oder MeshDepthMaterial mit Bild/alphaTest)
+    if (this.renderer.shadowMap.enabled) {
+      // Vorderseiten werfen Schatten mit der Rückseite (three: shadowSide); die Seite gehört zum Programmschlüssel
+      for (const x of this.warmMats) x.dispose();
+      const flip = (m: Material) => (m.shadowSide ?? (m.side === FrontSide ? BackSide : m.side === BackSide ? FrontSide : DoubleSide));
+      const plain = new Map<number, MeshDepthMaterial>(), cache = new Map<Material, Material>();
+      swapCompile((m, mat) => {
+        if (!m.castShadow || !mat.visible) return null;
+        if (m.customDepthMaterial) return m.customDepthMaterial;
+        const sm = mat as MeshStandardMaterial;
+        const special = (sm.displacementMap && sm.displacementScale !== 0) || (sm.alphaMap && mat.alphaTest > 0) || (sm.map && mat.alphaTest > 0) || mat.alphaToCoverage;
+        if (!special) { const sd = flip(mat); let p0 = plain.get(sd); if (!p0) { p0 = new MeshDepthMaterial(); p0.side = sd as typeof p0.side; plain.set(sd, p0); } return p0; }
+        let d = cache.get(mat);
+        if (!d) {
+          const x = new MeshDepthMaterial();
+          x.map = sm.map ?? null; x.alphaMap = sm.alphaMap ?? null; x.alphaTest = mat.alphaToCoverage ? 0.5 : mat.alphaTest;
+          x.displacementMap = sm.displacementMap ?? null; x.displacementScale = sm.displacementScale ?? 1; x.side = flip(mat) as typeof x.side;
+          cache.set(mat, d = x);
+        }
+        return d;
+      }, this.sun.shadow.camera);
+      // erst beim nächsten Aufbau freigeben: sonst löscht three die eben übersetzten Programme gleich wieder
+      this.warmMats = [...plain.values(), ...cache.values()];
+    }
+    return jobs;
   }
   /** Bilder (Fassaden, Häuser, Bäume, Zuschauer-Atlas) lädt three erst beim ersten Sichtbarwerden auf die Grafikkarte:
    *  beim ersten Zoomen oder Verschieben hing deshalb jedes neue Bild die Seite an (Hinweis Pascal 15.12.2026). Nach dem
@@ -753,6 +800,7 @@ export class StadiumViewer {
   still(type = 'image/jpeg', quality = 0.9): string { this.warming = false; this.shadowDirty = true; this.draw(); return this.canvas.toDataURL(type, quality); }
 
   dispose() {
+    for (const x of this.warmMats) x.dispose();
     this.gone = true;
     cancelAnimationFrame(this.raf); cancelAnimationFrame(this.anim); cancelAnimationFrame(this.hoverRaf); clearTimeout(this.idle);
     this.emptyTrash();

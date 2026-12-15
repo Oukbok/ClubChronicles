@@ -87,19 +87,19 @@ await phase('Öffnen', async () => {
 const box = await page.locator('.s3d-canvas').boundingBox();
 console.log('  Bilder vorab hochgeladen [Anzahl, ms]:', JSON.stringify(await page.evaluate(() => window.__s3dTex ?? null)));
 // Erstes Herauszoomen und Verschieben: neue Teile (Häuser, Park, Umland) werden erst jetzt sichtbar (Hinweis Pascal 15.12.2026)
+const view0 = await page.evaluate(() => { const v = document.querySelector('.s3d-canvas').stadium; return { zoom: v.zoom, px: v.px, pz: v.pz, az: v.az, el: v.el }; });
 await phase('Erstes Zoom/Verschieben', async () => {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   for (let i = 0; i < 25; i++) { await page.mouse.wheel(0, 120); await page.waitForTimeout(16); }
   await page.mouse.down();
   for (let i = 0; i < 50; i++) await page.mouse.move(box.x + box.width / 2 - i * 8, box.y + box.height / 2 + i * 3, { steps: 2 });
   await page.mouse.up();
-  // zurückschieben, damit die Tribünenklicks danach dieselbe Ansicht treffen
-  await page.mouse.down();
-  for (let i = 49; i >= 0; i--) await page.mouse.move(box.x + box.width / 2 - i * 8, box.y + box.height / 2 + i * 3, { steps: 2 });
-  await page.mouse.up();
   for (let i = 0; i < 25; i++) { await page.mouse.wheel(0, -120); await page.waitForTimeout(16); }
   await page.waitForTimeout(400);
 });
+// Ansicht zurücksetzen (Zoom ist begrenzt, Hin und Zurück landet nicht am Start), damit die Tribünenklicks treffen
+await page.evaluate((s) => { const v = document.querySelector('.s3d-canvas').stadium; Object.assign(v, s); v.render(); }, view0);
+await page.waitForTimeout(300);
 await phase('Überfahren (120 Moves)', async () => {
   for (let i = 0; i < 120; i++) { const k = i / 119; await page.mouse.move(box.x + box.width * (0.15 + 0.7 * k), box.y + box.height * (0.3 + 0.4 * Math.sin(k * 6))); }
   await page.waitForTimeout(300);
