@@ -3,7 +3,8 @@
 // „Verein unbekannt“). Die echten Kader kennen nur die Spielzeiten bei den abgefragten Vereinen; wohin ein Spieler
 // dazwischen oder danach ging (MLS, Saudi-Arabien, 2. Ligen …), stand als „?“ in der Laufbahn. Quelle der
 // Stationen: Wikidata (Eigenschaft „Mannschaft“ mit Beginn/Ende, CC0) über die Transfermarkt-Nummer bzw. den
-// Wikipedia-Titel des Vorbilds; echter Verein → Spielverein über die Vereinszuordnung der Kader, die Vorbild-Namen
+// Wikipedia-Titel des Vorbilds, seit 15.12.2026 vorrangig die Transferhistorie von Transfermarkt (Pascal: „du darfst
+// alles abrufen“, 48.098 Spieler, Abruf auf Pascals PC); echter Verein → Spielverein über die Vereinszuordnung der Kader, die Vorbild-Namen
 // in docs/research und die Stadt (ein Spielverein = ein echter Verein). Echte Namen und Zuordnung nur im
 // Arbeitsordner (squads-unknown), nie im Repo.
 // Zeile: `Kennung|Beginn der Station „?“=Verein[,Datum Verein]…|…` – der erste Verein beginnt mit der Station,
@@ -16,12 +17,16 @@ import { UNKNOWN_FILL_1 } from './unknownFill-1';
 import { UNKNOWN_FILL_2 } from './unknownFill-2';
 import { UNKNOWN_FILL_3 } from './unknownFill-3';
 import { UNKNOWN_FILL_4 } from './unknownFill-4';
+import { UNKNOWN_FILL_5 } from './unknownFill-5';
+import { UNKNOWN_FILL_6 } from './unknownFill-6';
+import { UNKNOWN_FILL_7 } from './unknownFill-7';
+import { UNKNOWN_FILL_8 } from './unknownFill-8';
 
 let idx: Map<string, string> | null = null;
 function index(): Map<string, string> {
   if (!idx) {
     idx = new Map();
-    for (const list of [UNKNOWN_FILL_1, UNKNOWN_FILL_2, UNKNOWN_FILL_3, UNKNOWN_FILL_4]) for (const l of list) idx.set(l.slice(0, l.indexOf('|')), l);
+    for (const list of [UNKNOWN_FILL_1, UNKNOWN_FILL_2, UNKNOWN_FILL_3, UNKNOWN_FILL_4, UNKNOWN_FILL_5, UNKNOWN_FILL_6, UNKNOWN_FILL_7, UNKNOWN_FILL_8]) for (const l of list) idx.set(l.slice(0, l.indexOf('|')), l);
   }
   return idx;
 }
