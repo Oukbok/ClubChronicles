@@ -22,7 +22,7 @@ import {
   paceSkill, passSkill, recoverSkill, tackleSkill, timingSkill, weighted,
 } from './skills';
 import { ROUTES, type Route } from './tacticPlan';
-import { chooseRoute, holdP, pressDuelF, pressResSkill, routeFit } from './decide';
+import { chooseRoute, holdP, pressDuelF, pressResSkill, routeFit, squareP } from './decide';
 import { chooseStance, defAction } from './defend';
 import { laneAdv, pressResist, type Lane } from '../defCover';
 import type { DefAction, MPlayer, Side } from './types';
@@ -365,6 +365,9 @@ function kurz(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO: MPla
     const why = told(sim) ? (big ? whyPass(passer, recv, icp) : undefined) ?? whyDribble(recv, def, true) : undefined;
     // „Schüsse: selten“ – er legt aus guter Lage öfter auf den besser postierten Mitspieler ab (kann abgefangen werden)
     if (laysOff(sim, recv)) return layOff(sim, T, O, recv, def, 'kurzpass', big, (0.8 + 0.5 * (1 - margin)) * stQ);
+    // Selbst schießen oder ablegen (P5, decide.ts): Ehrgeiz/Flair gegen Teamwork, Entscheidungen
+    const mate = pickC(sim, T, 41, attRole, recv);
+    if (mate && rng() < squareP(recv, mate)) return layOff(sim, T, O, recv, def, 'kurzpass', big, (0.8 + 0.5 * (1 - margin)) * stQ, mate);
     return void shot(sim, T, O, { build: 'kurzpass', type: big ? 'big' : 'normal', shooter: recv, assister: passer, q: (0.8 + 0.5 * (1 - margin)) * shotQ(recv) * stQ, other: def.id, why, defAct: da });
   }
   if (forcesShot(sim, recv)) return void shot(sim, T, O, { build: 'kurzpass', type: 'normal', shooter: recv, assister: passer, q: 0.6, other: def.id, defAct: da });
@@ -373,8 +376,8 @@ function kurz(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO: MPla
 }
 
 /** Einzelanweisung „Schüsse: selten“: Ablage auf den besser postierten Mitspieler – bessere Chance, wenn sie ankommt. */
-function layOff(sim: MatchSim, T: TeamState, O: TeamState, from: MPlayer, def: MPlayer, build: 'kurzpass' | 'flanke' | 'dribbling', big: boolean, q: number): void {
-  const mate = pickC(sim, T, 41, attRole, from) ?? from;
+function layOff(sim: MatchSim, T: TeamState, O: TeamState, from: MPlayer, def: MPlayer, build: 'kurzpass' | 'flanke' | 'dribbling', big: boolean, q: number, mate0?: MPlayer): void {
+  const mate = mate0 ?? pickC(sim, T, 41, attRole, from) ?? from;
   const ok = mate !== from && sim.rng() < 0.76 + (from.p.attributes.passing - 62) / 250;
   passed(T, from, ok);
   if (!ok) { def.tackles++; return fail(sim, T, O, 'intercept', from, def); }
@@ -528,6 +531,8 @@ function dribbling(sim: MatchSim, T: TeamState, O: TeamState, fT: MPlayer[], fO:
     return void shot(sim, T, O, { build: 'flanke', type: 'header', shooter: tgt, assister: dr, q: 0.8 + 0.5 * (1 - pa), other: dd.id, why: told(sim) ? whyAerial(tgt, dd) : undefined });
   }
   if (laysOff(sim, dr)) return layOff(sim, T, O, dr, def, 'dribbling', false, (0.9 + 0.4 * (1 - p)) * stQ);
+  const mate = pickC(sim, T, 41, attRole, dr);
+  if (mate && rng() < squareP(dr, mate)) return layOff(sim, T, O, dr, def, 'dribbling', false, (0.9 + 0.4 * (1 - p)) * stQ, mate);
   return void shot(sim, T, O, { build: 'dribbling', type: 'normal', shooter: dr, q: (0.9 + 0.4 * (1 - p)) * shotQ(dr) * stQ, other: def.id, why, defAct: da });
 }
 

@@ -16,7 +16,7 @@
 import type { MatchSim } from './sim';
 import { fieldPlayers, type TeamState } from './state';
 import {
-  aerialSkill, crossSkill, DUEL_K, dribbleSkill, interceptSkill, longPassSkill, passSkill, skillGen, tackleSkill, boxSkill,
+  aerialSkill, crossSkill, DUEL_K, dribbleSkill, finishSkill, interceptSkill, longPassSkill, passSkill, skillGen, tackleSkill, boxSkill,
 } from './skills';
 import { ROUTES, type Route } from './tacticPlan';
 import { isWidePosition, isCentreForward } from '../positions';
@@ -149,4 +149,25 @@ export function holdP(T: TeamState, decider: MPlayer, fit: number): number {
   const calm = clamp(a.composure / REF.composure, 0.6, 1.3);
   const flair = clamp(1 - (a.flair - REF.flair) / 80, 0.6, 1.3);
   return clamp(-fit * HOLD_K * dec * calm * flair * (1 - 0.5 * clamp(T.plan.tempo, -1, 1)), 0, 0.6);
+}
+
+// -----------------------------------------------------------------------------
+// Selbst schießen oder ablegen (P5 Persönlichkeit, 12/2026)
+//   Wer sich am Strafraum durchgesetzt hat, wählt zwischen eigenem Abschluss und der Ablage auf
+//   einen Mitspieler. Nutzen der Ablage = Passsicherheit × bessere Lage (× 1,15) × Abschluss des
+//   Mitspielers gegen den eigenen. Entscheidungen schärfen die Wahl; Ehrgeiz und Flair machen
+//   eigensinnig, Teamwork mannschaftsdienlich.
+// -----------------------------------------------------------------------------
+
+/** Grundneigung zur Ablage (Logit; ≈ 9 % bei gleich starkem Mitspieler). */
+export const SQ0 = -2;
+/** Wahrscheinlichkeit, dass `from` den Ball auf `mate` ablegt statt selbst zu schießen. */
+export function squareP(from: MPlayer, mate: MPlayer): number {
+  if (mate === from) return 0;
+  const a = from.p.attributes;
+  const pOk = clamp(0.76 + (a.passing - 62) / 250, 0.5, 0.95);
+  const gain = Math.log(1.15 * pOk) + (finishSkill(mate, 'foot') - finishSkill(from, 'foot')) / DUEL_K;
+  const beta = 2 * clamp(a.decisions / DEC_REF, 0.5, 1.4) ** 1.5;
+  const selfish = ((from.p.development?.ambition ?? 60) - 60) / 60 * 0.6 + (a.flair - REF.flair) / 80 * 0.4 - (a.teamwork - 68) / 60 * 0.6;
+  return 1 / (1 + Math.exp(-(SQ0 + beta * gain - selfish)));
 }
