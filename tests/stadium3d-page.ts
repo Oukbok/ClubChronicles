@@ -454,3 +454,23 @@ w.showFlora = (geo: [number, number] | null, date: string, az = 0, el = 0.12, zo
   viewer.still();
   return Number(cv.dataset.frames);
 };
+// Messung (Ruckeln, 15.12.2026): Zeichenaufrufe, Dreiecke je Bild, Anteil der Pflanzen; `flora=false` blendet sie aus
+w.perf = (flora = true, frames = 5, hide = '') => {
+  const v = viewer as unknown as { renderer: { info: { autoReset: boolean; reset(): void; render: { calls: number; triangles: number } }; render(s: unknown, c: unknown): void }; scene: import('three').Scene; camera: unknown };
+  const top: Record<string, number> = {}, cnt: Record<string, number> = {}, per: Record<string, number> = {};
+  let fm = 0, fi = 0, ftri = 0, om = 0, otri = 0, shadowFlora = 0;
+  v.scene.traverse((o) => {
+    const m = o as import('three').Mesh & { count?: number; isInstancedMesh?: boolean };
+    if (!m.isMesh) return;
+    const g = m.geometry, t = (g.index ? g.index.count : g.getAttribute('position').count) / 3;
+    let fl = false; for (let x: import('three').Object3D | null = o; x; x = x.parent) if (x.userData.flora) fl = true;
+    if (fl) { const k = (m.name || 'bush/hedge').replace(/:\d+$/, '').replace(/:\d+:/, ':'); top[k] = (top[k] ?? 0) + t * (m.count ?? 1); cnt[k] = (cnt[k] ?? 0) + (m.name.endsWith(':0') || !m.name ? m.count ?? 1 : 0); per[k] = t; m.visible = flora && !(hide && (hide === 'cards' ? (m.material as { alphaTest?: number }).alphaTest! > 0 : hide === 'bush' ? !m.name : hide === 'shadow' ? false : m.name.includes(hide))); if (hide === 'shadow') m.castShadow = false; fm++; fi += m.count ?? 1; ftri += t * (m.count ?? 1); if (m.castShadow) shadowFlora++; } else { om++; otri += t * (m.isInstancedMesh ? m.count ?? 1 : 1); }
+  });
+  const info = v.renderer.info; info.autoReset = false; info.reset();
+  const t0 = performance.now();
+  for (let i = 0; i < frames; i++) v.renderer.render(v.scene, v.camera);
+  const ms = (performance.now() - t0) / frames;
+  const r = { calls: info.render.calls / frames, triangles: info.render.triangles / frames, ms, floraMeshes: fm, floraInstances: fi, floraTris: ftri, shadowFlora, otherMeshes: om, otherTris: otri, top: Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, n]) => `${k} n=${cnt[k]} tri=${Math.round(n)} per=${per[k]}`) };
+  info.autoReset = true;
+  return r;
+};
