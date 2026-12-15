@@ -234,8 +234,11 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   const tri = (o: Object3D) => { o.traverse((x) => { const g = (x as Mesh).geometry; if (g) triangles += (g.index ? g.index.count : g.getAttribute('position').count) / 3; }); return o; };
   group.add(tri(buildGoalModels()), tri(buildCornerFlags(input.primary ?? '#c8102e')));
   triangles += extra.tris;
-  const edges = Object.fromEntries(input.blocks.filter((b) => b.tiers.length).map((b) => [b.id, roofEdge(profiles[b.id], specOf(input.styles?.[b.id]))]));
-  const eq = buildEquipment(dim, input.blocks, profiles, input.equipment ?? {}, edges);
+  // Ausstattung hängt an Dach und Rückwand: im Ring aus einem Guss liegen beide auf der Höhe der höchsten Tribüne
+  const outerOf = (id: string): Profile => (ringTop > profiles[id].height && profiles[id].tiers.length ? { ...profiles[id], height: ringTop } : profiles[id]);
+  const outers = Object.fromEntries(input.blocks.map((b) => [b.id, outerOf(b.id)]));
+  const edges = Object.fromEntries(input.blocks.filter((b) => b.tiers.length).map((b) => [b.id, roofEdge(outers[b.id], specOf(input.styles?.[b.id]))]));
+  const eq = buildEquipment(dim, input.blocks, outers, input.equipment ?? {}, edges);
   group.add(eq.group(mats), tri(buildScreens(eq.screens, input.primary ?? '#c8102e')));
   if (input.equipment?.ads) group.add(tri(buildAdBoards(input.equipment.ads, dim.track, input.primary ?? '#c8102e')));
   triangles += eq.tris;

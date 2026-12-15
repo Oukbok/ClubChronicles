@@ -10,7 +10,7 @@
 import { useEffect, useState } from 'react';
 import { yearOf } from '../../../engine/economy';
 import { vipAvailable } from '../../../engine/stadiumBlocks';
-import { extrasOf, sameBoards, type StadiumExtras } from '../../../engine/stadiumExtras';
+import { extrasOf, freshExtras, sameBoards, type StadiumExtras } from '../../../engine/stadiumExtras';
 import { followsRules } from '../../../engine/stadiumRules';
 import { STAND_KEYS, templateBlocks, type StandKey } from '../../../engine/stadiumStands';
 import { nextSelection, ringPos, type PickHow } from './standSelect';
@@ -26,14 +26,14 @@ export type PlanKind = 'remodel' | 'new';
 export type StepId = 'start' | 'stands' | 'extras' | 'build' | 'check';
 export const STEPS: Record<PlanKind, { id: StepId; name: string }[]> = {
   remodel: [{ id: 'start', name: 'Vorhaben' }, { id: 'stands', name: 'Tribünen' }, { id: 'extras', name: 'Ausstattung' }, { id: 'build', name: 'Bauablauf' }, { id: 'check', name: 'Prüfen' }],
-  new: [{ id: 'start', name: 'Vorhaben' }, { id: 'stands', name: 'Tribünen' }, { id: 'check', name: 'Prüfen' }],
+  new: [{ id: 'start', name: 'Vorhaben' }, { id: 'stands', name: 'Tribünen' }, { id: 'extras', name: 'Ausstattung' }, { id: 'check', name: 'Prüfen' }],
 };
 
 const KEY = 'fm_stadium_plan';
 const fingerprint = (g: Game) => `${g.managedClubId}|${personOf(g).manager?.name ?? ''}|${(g as unknown as { startYear?: number }).startYear ?? 1975}`;
 const sameX = (a: StadiumExtras, b: StadiumExtras) => a.ads === b.ads && a.track === b.track && sameBoards(a, b);
 
-interface Stored { fp?: string; plan?: PlanMap; extras?: StadiumExtras | null; mode?: BuildMode; kind?: PlanKind; spec?: RebuildSpec; fresh?: StadiumBlock[] }
+interface Stored { fp?: string; plan?: PlanMap; extras?: StadiumExtras | null; newExtras?: StadiumExtras | null; mode?: BuildMode; kind?: PlanKind; spec?: RebuildSpec; fresh?: StadiumBlock[] }
 function load(g: Game, blocks: StadiumBlock[]): Stored {
   try {
     const raw = localStorage.getItem(KEY);
@@ -62,6 +62,8 @@ export function usePlanner(g: Game, blocks: StadiumBlock[], editable: boolean) {
   const [spec, setSpecRaw] = useState<RebuildSpec>(stored.spec ?? defaultSpec);
   const [fresh, setFresh] = useState<StadiumBlock[]>(() => stored.fresh ?? template(stored.spec ?? defaultSpec()));
   const [extrasRaw, setExtras] = useState<StadiumExtras | null>(stored.extras ?? null);
+  // Ausstattung des Neubaus (Wunsch Pascal 15.12.2026): eigener Entwurf, Ausgangspunkt ist die mitgelieferte Ausstattung
+  const [newXRaw, setNewX] = useState<StadiumExtras | null>(stored.newExtras ?? null);
   const [mode, setMode] = useState<BuildMode>(stored.mode ?? 'stages');
   // Gewählte Tribünen (Wunsch Pascal 14.12.2026): Klick wählt genau eine, mit Shift mehrere (nur Tribünen, die Ecken allein)
   const [sel, setSel] = useState<StandKey[]>([]);
@@ -69,14 +71,16 @@ export function usePlanner(g: Game, blocks: StadiumBlock[], editable: boolean) {
   const [anchor, setAnchor] = useState<number | null>(null);
   const open: StandKey | null = sel.length === 1 ? sel[0] : null;
   const setOpen = (k: StandKey | null) => setSel(k ? [k] : []);
-  const extras = kind === 'remodel' && extrasRaw && !sameX(extrasRaw, curX) ? extrasRaw : null;
+  const baseX = kind === 'new' ? freshExtras(club, fresh, year) : curX;
+  const rawX = kind === 'new' ? newXRaw : extrasRaw;
+  const extras = rawX && !sameX(rawX, baseX) ? rawX : null;
   const list = planList(blocks, plan);
   useEffect(() => {
     try {
-      if (list.length || extras || kind === 'new') localStorage.setItem(KEY, JSON.stringify({ fp: fingerprint(g), plan, extras, mode, kind, spec, fresh: kind === 'new' ? fresh : undefined }));
+      if (list.length || extras || kind === 'new') localStorage.setItem(KEY, JSON.stringify({ fp: fingerprint(g), plan, extras: extrasRaw, newExtras: newXRaw, mode, kind, spec, fresh: kind === 'new' ? fresh : undefined }));
       else localStorage.removeItem(KEY);
     } catch { /* ohne Speicher */ }
-  }, [plan, extras, mode, kind, spec, fresh]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [plan, extrasRaw, newXRaw, mode, kind, spec, fresh]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Entwurf des ganzen Stadions und der Weg, ihn zu ändern (je nach Vorhaben). */
   const design = kind === 'new' ? fresh : applyPlan(blocks, plan);
@@ -85,7 +89,7 @@ export function usePlanner(g: Game, blocks: StadiumBlock[], editable: boolean) {
   const setKind = (k: PlanKind) => { setKindRaw(k); setOpen(null); };
   const steps = STEPS[kind];
   const at = Math.max(0, steps.findIndex((s) => s.id === step));
-  const discard = () => { setPlan({}); setExtras(null); setOpen(null); setKindRaw('remodel'); const s = defaultSpec(); setSpecRaw(s); setFresh(template(s)); setStep('start'); };
+  const discard = () => { setPlan({}); setExtras(null); setNewX(null); setOpen(null); setKindRaw('remodel'); const s = defaultSpec(); setSpecRaw(s); setFresh(template(s)); setStep('start'); };
   /** Tribüne wählen (Grundriss oder Modell): Klick = nur diese, Strg = einzeln dazu/weg, Shift = Bereich rund ums Stadion. */
   const pickStand = (k: StandKey, how: PickHow = 'only', pos = ringPos(k)) => {
     const r = nextSelection(sel, anchor, k, pos, how);
@@ -104,7 +108,7 @@ export function usePlanner(g: Game, blocks: StadiumBlock[], editable: boolean) {
   return {
     kind, setKind, step: steps[at].id, steps, at, setStep, next: () => setStep(steps[Math.min(steps.length - 1, at + 1)].id), back: () => setStep(steps[Math.max(0, at - 1)].id),
     plan, list, design, setDesign, spec, setSpec, open, setOpen, sel, pickStand, openStand, selectAll, clearSel,
-    extras, curExtras: curX, shownExtras: extras ?? curX, setExtras, mode, setMode, discard,
+    extras, curExtras: baseX, shownExtras: extras ?? baseX, setExtras: kind === 'new' ? setNewX : setExtras, mode, setMode, discard,
     /** Etwas geplant? (Zähler am Knopf „Stadion planen“) */
     count: kind === 'new' ? 1 : list.length + (extras ? 1 : 0),
   };

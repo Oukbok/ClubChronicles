@@ -95,8 +95,9 @@ function Cat({ title, value, info, children }: { title: string; value: string; i
   );
 }
 
-export function PlanExtras({ x, cur, year, blocks, onChange }: {
-  x: StadiumExtras; cur: StadiumExtras; year: number; blocks: StadiumBlock[]; onChange: (x: StadiumExtras) => void;
+/** `fresh` = Neubau: `cur` ist die mitgelieferte Ausstattung (im Baupreis enthalten), jede andere Wahl kostet den Aufpreis. */
+export function PlanExtras({ x, cur, year, blocks, fresh, onChange }: {
+  x: StadiumExtras; cur: StadiumExtras; year: number; blocks: StadiumBlock[]; fresh?: boolean; onChange: (x: StadiumExtras) => void;
 }) {
   const sets = boardsOf(x), had = boardsOf(cur);
   const kinds = boardKindsFor(year, had.map((h) => h.kind));
@@ -121,7 +122,7 @@ export function PlanExtras({ x, cur, year, blocks, onChange }: {
   };
   const GROUP_NAME: Record<BoardGroup, string> = { tafel: 'Anzeigetafel', wand: 'Videowand', mitte: 'Über dem Spielfeld' };
   const adsName = ADS_KINDS.find((a) => a.id === x.ads)!.name;
-  const bestand = (same: boolean) => (same ? 'Bestand' : undefined);
+  const bestand = (same: boolean) => (same ? (fresh ? 'im Neubau enthalten' : 'Bestand') : undefined);
   return (
     <section className="bc-sec">
       <div className="bc-sec-h"><span>Ausstattung<InfoTip k="stadionAusstattung" /></span></div>
@@ -140,6 +141,8 @@ export function PlanExtras({ x, cur, year, blocks, onChange }: {
                     note={bestand(had.some((h) => h.kind === k.id)) ?? (need ? (k.id === 'ring' ? 'Ränge rundum nötig' : k.id === 'halo' ? 'gleich hohes volles Dach nötig' : 'volles Dach nötig') : undefined)} onClick={() => pick(g, k.id)} />;
                 })}
               </div>
+              {/* Gesperrte Anzeigen: Grund und was zu ändern ist, offen lesbar (Wunsch Pascal 15.12.2026) */}
+              {[...new Set(list.filter((k) => t?.kind !== k.id).map((k) => boardNeeds(k.id, blocks)).filter(Boolean))].map((why) => <small key={why} className="spx-note spx-why">{why}</small>)}
               {t && usesSpots(t.kind) && (
                 <div className="spx-where">
                   <SpotMap chosen={t.spots} taken={takenBy(g)} onToggle={(sp) => toggleSpot(g, sp)} />

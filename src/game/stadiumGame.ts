@@ -25,7 +25,7 @@ import { ensureEnvironment } from './environmentGame';
 import { checkBudget, noteBudgetSpend } from './budgetPlan';
 import { Game } from './state';
 import { honourFx } from '../engine/honourEffects';
-import { extrasOf, planExtras } from '../engine/stadiumExtras';
+import { extrasOf, freshExtras, planExtras, type StadiumExtras } from '../engine/stadiumExtras';
 import { stadiumBuildDaily } from './stadiumBuild';
 import { stadiumEventsDaily } from './stadiumEvents';
 import {
@@ -213,25 +213,29 @@ export function projectName(p: { blockId: BlockId; more?: StadiumBlock[] }): str
 // -----------------------------------------------------------------------------
 // Neubau des ganzen Stadions (engine/stadiumStandard.ts)
 // -----------------------------------------------------------------------------
-export function rebuildPlanFor(g: Game, spec: RebuildSpec, custom?: StadiumBlock[]) {
+/** `extras` = gewählte Ausstattung des Neubaus: Aufpreis gegenüber der mitgelieferten (freshExtras), Prüfung gegen die neuen Blöcke. */
+export function rebuildPlanFor(g: Game, spec: RebuildSpec, custom?: StadiumBlock[], extras?: StadiumExtras | null) {
   const club = g.clubs[g.managedClubId];
   const year = yearOf(g.calendar.currentDate);
   const plan = planRebuild(club, spec, year, custom);
   if (custom) plan.errors.push(...structureErrors(plan.blocks), ...plan.blocks.flatMap((b) => tierErrors(b)));
-  const cost = nominalCost(plan.costBase, year);
+  const xp = extras ? planExtras(freshExtras(club, plan.blocks, year), extras, year, plan.blocks) : null;
+  if (xp) plan.errors.push(...xp.errors);
+  const extrasCost = xp ? nominalCost(xp.costBase, year) : 0;
+  const cost = nominalCost(plan.costBase, year) + extrasCost;
   const rate = Math.max(0.01, loanInterest(year, club.finances.balance < 0) - honourFx(club.id, 'interest'));
-  return { plan, cost, rate, monthly: (years: number) => annuity(cost, rate, years * 12) };
+  return { plan, cost, extrasCost, rate, monthly: (years: number) => annuity(cost, rate, years * 12) };
 }
 
 /** Neubau beauftragen: gespielt wird während der Bauzeit im alten Stadion mit 60 % der Plätze. */
-export function startRebuild(g: Game, spec: RebuildSpec, financing: 'cash' | 'loan', years: number, custom?: StadiumBlock[]): { ok: boolean; text: string } {
+export function startRebuild(g: Game, spec: RebuildSpec, financing: 'cash' | 'loan', years: number, custom?: StadiumBlock[], extras?: StadiumExtras | null): { ok: boolean; text: string } {
   const club = g.clubs[g.managedClubId];
   const today = g.calendar.currentDate;
   const year = yearOf(today);
   const st = club.stadium;
   if (st.blockProject || club.stadiumProject) return { ok: false, text: 'Es läuft bereits ein Umbau im Stadion.' };
   if (!st.blocks?.length) return { ok: false, text: 'Das Stadion ist noch nicht in Blöcke eingeteilt.' };
-  const { plan, cost } = rebuildPlanFor(g, spec, custom);
+  const { plan, cost } = rebuildPlanFor(g, spec, custom, extras);
   if (plan.errors.length) return { ok: false, text: plan.errors[0] };
   if (financing === 'cash') {
     if (club.finances.balance < cost) return { ok: false, text: 'Der Kontostand reicht für eine Barzahlung nicht.' };
@@ -251,7 +255,7 @@ export function startRebuild(g: Game, spec: RebuildSpec, financing: 'cash' | 'lo
   const loss = Math.max(0, st.capacity - plan.capWhile);
   st.capacity = Math.max(1000, st.capacity - loss);
   const [first, ...rest] = plan.blocks;
-  st.blockProject = { blockId: first.id, target: first, more: rest, startDate: today, finishDate: addMonths(today, plan.months), cost, financing, capacityLoss: loss, rebuild: true };
+  st.blockProject = { blockId: first.id, target: first, more: rest, startDate: today, finishDate: addMonths(today, plan.months), cost, financing, capacityLoss: loss, rebuild: true, ...(extras ? { extras: JSON.parse(JSON.stringify(extras)) as StadiumExtras } : {}) };
   const fin = st.blockProject.finishDate;
   const text = `Baubeginn Stadion-Neubau: fertig zum ${fin.slice(8, 10)}.${fin.slice(5, 7)}.${fin.slice(0, 4)}.`;
   pushMessage(personOf(g).messages, makeMessage({
@@ -280,11 +284,12 @@ export function stadiumDaily(g: Game, today: string): void {
     }, 0);
     const onlyExtras = !!p.extras && targets.every((t) => JSON.stringify(t) === JSON.stringify(club.stadium.blocks!.find((b) => b.id === t.id)));
     // Neue Ausstattung (Anzeigetafel, Banden, Laufbahn; engine/stadiumExtras.ts)
-    const exMood = p.extras ? planExtras(extrasOf(club, yearOf(p.startDate)), p.extras, yearOf(p.startDate), club.stadium.blocks).mood : 0;
+    const exMood = p.extras && !p.rebuild ? planExtras(extrasOf(club, yearOf(p.startDate)), p.extras, yearOf(p.startDate), club.stadium.blocks).mood : 0;
     if (p.extras) club.stadium.extras = JSON.parse(JSON.stringify(p.extras));
     // Neubau: die Eröffnung begeistert (+6), verlorene Stehplätze wiegen höchstens −8; Rückkehr aus dem Ausweichstadion +2.
     const plan = { mood: Math.round(((p.rebuild ? 6 + Math.max(-8, mood) : mood) + exMood + (p.mode === 'away' ? 2 : 0)) * 10) / 10 };
-    if (p.rebuild) { club.stadium.built = yearOf(today); club.stadium.extras = undefined; } // Neubau: Ausstattung neu aus den Blöcken (Tafel/Banden der Zeit, keine Laufbahn)
+    // Neubau: gewählte Ausstattung, sonst neu aus den Blöcken (Tafel/Banden der Zeit, keine Laufbahn)
+    if (p.rebuild) { club.stadium.built = yearOf(today); club.stadium.extras = p.extras ? JSON.parse(JSON.stringify(p.extras)) : undefined; }
     // Tribünen altern einzeln: umgebaute Blöcke bekommen das Jahr der Fertigstellung (Neubau: alle)
     club.stadium.blocks = club.stadium.blocks.map((b) => { const t = targets.find((x) => x.id === b.id); return t ? (p.rebuild ? { ...t, built: yearOf(today) } : stampBuilt(b, t, yearOf(today))) : b; });
     club.stadium.capacity = blocksCapacity(club.stadium.blocks);

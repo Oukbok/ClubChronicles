@@ -11,7 +11,7 @@ import { addMonths, BLOCK_IDS, blocksCapacity } from '../../../engine/stadiumBlo
 import { CAT_KEYS } from '../../../data/seatingCatalog';
 import { blockCaps, capsFor, expectedSale, saleRevenue } from '../../../engine/seating';
 import { comfortScore, stadiumComfort, stampBuilt } from '../../../engine/stadiumStandard';
-import { extrasOf, type StadiumExtras } from '../../../engine/stadiumExtras';
+import { extrasOf, freshExtras, type StadiumExtras } from '../../../engine/stadiumExtras';
 import { yearOf } from '../../../engine/economy';
 import { checkBudget } from '../../../game/budgetPlan';
 import { buildBlocker, groupPlanFor, rebuildPlanFor } from '../../../game/stadiumGame';
@@ -149,16 +149,17 @@ export function summarize(g: Game, blocks: StadiumBlock[], plan: PlanMap, fin: P
  * Zusammenfassung eines Neubaus in derselben Form wie ein Umbau (für den Planer): Kosten und Bauzeit aus
  * rebuildPlanFor, Plätze und Eintritt für das neue Stadion, Komfort mit neuem Baujahr.
  */
-export function summarizeNew(g: Game, blocks: StadiumBlock[], spec: RebuildSpec, design: StadiumBlock[], fin: PlanFin): PlanSummary & { newCap: number; oldCap: number | null } {
+export function summarizeNew(g: Game, blocks: StadiumBlock[], spec: RebuildSpec, design: StadiumBlock[], fin: PlanFin, extras?: StadiumExtras | null): PlanSummary & { newCap: number; oldCap: number | null } {
   const club = g.clubs[g.managedClubId];
   const st = club.stadium;
   const today = g.calendar.currentDate;
   const year = yearOf(today);
-  const rb = rebuildPlanFor(g, spec, design);
+  const rb = rebuildPlanFor(g, spec, design, extras);
   const planned = rb.plan.blocks;
-  const curX = extrasOf(club, year);
+  // Erlöse und Komfort mit der Ausstattung des Neubaus (gewählt oder mitgeliefert)
+  const curX = extras ?? freshExtras(club, planned, year);
   const capsOf = (bl: StadiumBlock[]) => blockCaps(bl).caps as Required<SeatNums>;
-  const newClub = { ...club, stadium: { ...st, blocks: planned, capacity: blocksCapacity(planned), built: year + 2 } } as Club;
+  const newClub = { ...club, stadium: { ...st, blocks: planned, capacity: blocksCapacity(planned), built: year + 2, extras: curX } } as Club;
   const cB = stadiumComfort(club, year), cA = stadiumComfort(newClub, year);
   const cost = rb.cost;
   const busy = !!st.blockProject || !!club.stadiumProject;
