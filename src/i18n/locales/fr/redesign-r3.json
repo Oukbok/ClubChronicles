@@ -63,7 +63,7 @@
  "{0} Saisons × 3": "{0} saisons × 3",
  "{0} Stücke, Wert {1} × 5": "{0} pièces, valeur {1} × 5",
  "{0} Spieler × 1": "{0} joueurs × 1",
- "Der Vermächtnis-Wert misst, was du dem Verein hinterlässt: Jahre im Amt, Erinnerungsstücke im Vereinsmuseum und Spieler in deinem Sammelalbum.": "La valeur d’héritage mesure ce que vous laissez au club : années en poste, souvenirs au musée du club et joueurs dans votre album de vignettes.",
+ "Der Vermächtnis-Wert misst, was du dem Verein hinterlässt: Jahre im Amt und Erinnerungsstücke im Vereinsmuseum.": "La valeur d’héritage mesure ce que vous laissez au club : années en poste et souvenirs au musée du club.",
  "Übergibst du den Verein, startet dein Nachfolger mit +{0} Ansehen (je 60 Punkte +1, höchstens +{1}).": "Si vous transmettez le club, votre successeur commence avec +{0} de réputation (+1 par tranche de 60 points, au maximum +{1}).",
  "Ab 30 Punkten erbt dein Nachfolger Ansehen (je 60 Punkte +1, höchstens +{0}).": "À partir de 30 points, votre successeur hérite de réputation (+1 par tranche de 60 points, au maximum +{0}).",
  "Noch kein Titel in deiner Amtszeit. Jeder Pokal bekommt hier seinen Platz.": "Aucun titre pendant votre mandat pour l’instant. Chaque trophée aura sa place ici.",
@@ -88,5 +88,5 @@
  "Die ersten {0} von {1} Feldern – wähle links eine kleinere Gruppe.": "Les {0} premiers champs sur {1} – choisissez un groupe plus petit à gauche.",
  "neu": "nouveau",
  "entfernt": "supprimé",
- "Was deine Amtszeit hinterlässt: Saisons im Amt × 3, Wert der Erinnerungsstücke im Vereinsmuseum × 5 und Spieler im Sammelalbum × 1. Bei der Übergabe wird der Wert festgehalten; dein Nachfolger erbt je 60 Punkte +1 Ansehen (höchstens +8).": "Ce que laisse votre mandat : saisons en poste × 3, valeur des souvenirs au musée du club × 5 et joueurs dans votre album de vignettes × 1. Lors de la transmission, la valeur est enregistrée ; votre successeur hérite de +1 de réputation par tranche de 60 points (au maximum +8)."
+ "Was deine Amtszeit hinterlässt: Saisons im Amt × 3 und Wert der Erinnerungsstücke im Vereinsmuseum × 5. Bei der Übergabe wird der Wert festgehalten; dein Nachfolger erbt je 60 Punkte +1 Ansehen (höchstens +8).": "Ce que laisse votre mandat : saisons en poste × 3 et valeur des souvenirs au musée du club × 5. Lors de la transmission, la valeur est enregistrée ; votre successeur hérite de +1 de réputation par tranche de 60 points (au maximum +8)."
 }

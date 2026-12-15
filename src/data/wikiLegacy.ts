@@ -24,26 +24,6 @@ export const FAMILIES_WIKI: WikiArticle = {
 - Mit **15** schickt dir der Jugendleiter eine Einschätzung. Im Profil zeigt ein Haus-Zeichen hinter dem Namen, wessen Sohn er ist.`,
 };
 
-export const ALBUM_WIKI: WikiArticle = {
-  id: 'collector-album',
-  category: 'chronicle',
-  title: 'Sammelalbum',
-  keywords: ['album', 'sammelalbum', 'sammelbilder', 'bilder', 'glanzbild', 'sammlung', 'lücke', 'kader', 'erfolge'],
-  body: `Unter **Verein › Erfolge › Sammelalbum** bekommt jede Saison deines Vereins eine Albumseite.
-
-## Bilder
-- Jeder Spieler, der in der Saison zu deinem Kader gehörte, hat einen Platz auf der Seite. Der Kader wird jeden Montag notiert, auch Spieler, die mitten in der Saison kommen oder gehen.
-- Eingeklebt wird das Bild nach dem **ersten Pflichtspiel** für deinen Verein. Wer nie spielt, bleibt eine Lücke – der dritte Torwart braucht also einen Einsatz, damit die Seite komplett wird.
-- Das Bild zeigt den Spieler so, wie er damals aussah, im Stil seines Jahrzehnts. Wer insgesamt mindestens ${LEGEND_APPS} Pflichtspiele für dich bestritten hat, bekommt einen goldenen Rahmen.
-
-## Glanzbilder
-- **Meisterschaft**, **Landespokal**, **Aufstieg** (unterhalb der 1. Liga) und **Spieler der Saison** haben auf jeder Seite einen festen Platz. Nicht erreichte bleiben als leerer Rahmen stehen.
-- Dazu kommen Europapokal, Transatlantik-Pokal und Gipfelpokale, die **beste Platzierung der Vereinsgeschichte** und der **Vereinsrekord für Saisontore** (ab 10 Toren, mehr als auf allen früheren Seiten).
-
-## Sammlung
-Links steht, wie viele Bilder eingeklebt sind, wie viele verschiedene Spieler seit Beginn für dich gespielt haben und wie viele Glanzbilder du hast. Ältere Spielstände bekommen ihre vergangenen Seiten beim Laden aus den Spielerstationen – Lücken kennen diese Seiten nicht.`,
-};
-
 export const MUSEUM_WIKI: WikiArticle = {
   id: 'club-museum',
   category: 'chronicle',
@@ -80,7 +60,7 @@ export const GENERATIONS_WIKI: WikiArticle = {
 - Ohne Privatleben fragt der Vorstand mit 68 und mit 78 nach deinen Plänen. Du wechselst dann nur Name, Alter und Werdegang des Managers.
 
 ## Der Vermächtnis-Wert
-- Er zählt nur die laufende Amtszeit: jede Saison im Amt **3 Punkte**, jeder Wertpunkt eines Erinnerungsstücks im Museum **5 Punkte**, jeder Spieler, der unter dir ins Sammelalbum kam, **1 Punkt**.
+- Er zählt nur die laufende Amtszeit: jede Saison im Amt **3 Punkte** und jeder Wertpunkt eines Erinnerungsstücks im Museum **5 Punkte**.
 - Bei der Übergabe wird die Amtszeit mit ihrem Wert in die Liste der Generationen eingetragen.
 - Der Nachfolger erbt daraus Ansehen: je 60 Punkte +1, höchstens **+${LEGACY_REP_MAX}**.`,
 };

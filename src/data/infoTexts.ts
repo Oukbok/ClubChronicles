@@ -430,11 +430,6 @@ export const INFO_TEXTS = {
     text: 'Besondere Leistungen über eine Saison oder mehrere Jahre bringen dauerhafte Boni in Bronze, Silber oder Gold. Jede Stufe gilt 5 Jahre und verlängert sich, wenn du die Hürde erneut schaffst. Fahre über eine Medaille, um Voraussetzung und Wirkung zu sehen.',
     wiki: 'club-honours',
   },
-  sammelalbum: {
-    title: 'Sammelalbum',
-    text: 'Jede Saison bekommt eine Albumseite. Jeder Spieler deines Kaders hat dort einen Platz, eingeklebt wird sein Bild nach dem ersten Pflichtspiel. Wer nie spielt, bleibt eine Lücke. Titel, Aufstiege, der Spieler der Saison und Rekorde kommen als Glanzbilder dazu.',
-    wiki: 'collector-album',
-  },
   museum: {
     title: 'Museum',
     text: 'Titel, Aufstiege, Rekordsiege, das erste Europapokalspiel und die Trikots deiner Vereinslegenden bringen Erinnerungsstücke. Jedes hat einen Wert von 1 bis 5. Steht das Vereinsmuseum im Vereinsgelände, steigert die Sammlung seine Einnahmen und seine Wirkung auf die Marke.',
@@ -649,7 +644,7 @@ export const INFO_TEXTS = {
   },
   vermaechtnis: {
     title: 'Vermächtnis',
-    text: 'Was deine Amtszeit hinterlässt: Saisons im Amt × 3, Wert der Erinnerungsstücke im Vereinsmuseum × 5 und Spieler im Sammelalbum × 1. Bei der Übergabe wird der Wert festgehalten; dein Nachfolger erbt je 60 Punkte +1 Ansehen (höchstens +8).',
+    text: 'Was deine Amtszeit hinterlässt: Saisons im Amt × 3 und Wert der Erinnerungsstücke im Vereinsmuseum × 5. Bei der Übergabe wird der Wert festgehalten; dein Nachfolger erbt je 60 Punkte +1 Ansehen (höchstens +8).',
     wiki: 'generations',
   },
   nachfolge: {

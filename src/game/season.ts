@@ -73,7 +73,6 @@ import { sponsorSeasonStart } from './sponsorGame';
 import { cateringSeasonStart } from './cateringGame';
 import { contractSeasonStart } from './contractClausesGame';
 import { honoursSeasonEnd } from './clubHonours';
-import { albumSeasonEnd } from './legacy/album';
 import { museumSeasonEnd } from './legacy/museum';
 import { worldPoolSeason } from './worldPool';
 import { ensureOverseas } from './overseasLeagues';
@@ -566,8 +565,6 @@ function startNextSeasonInner(g: Game): void {
       + `Die Vorbereitung läuft – nutze die Transferphase und das Training.`,
   }));
   careerSeasonSwitchFinish(g, careerSw);
-  // Sammelalbum: letzte Einsätze, Glanzbilder, Seite schließen (vor dem Leeren der Saisonstatistik).
-  albumSeasonEnd(g, oldSeason, g.leagues.playerDivision?.tier);
   // Erinnerungsstücke fürs Vereinsmuseum: Titel, Aufstieg, Rekordsieg, erstes Europapokalspiel (game/legacy/museum.ts).
   museumSeasonEnd(g, oldSeason, g.leagues.playerDivision?.tier);
   // Saisonbilanz als Station festhalten, Saisonstatistik für die neue Saison leeren.
