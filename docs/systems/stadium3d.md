@@ -440,6 +440,15 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
 - Pflanzen-Meshes tragen `userData.flora`, sind nicht anklickbar (`raycast` leer); Tests zählen ihre Grundform nicht in die Höhe (`tests/stadium3d-test.ts`). Testseite `window.showFlora(geo, date, …)` zeigt alle Arten nebeneinander.
 - Leistung (Ruckeln 15.12.2026): drei Entfernungsstufen ab Stadionmitte (`NEAR` 190 m volle Form mit Schatten, bis `FAR` 330 m einfache Form ohne Schatten, dahinter Fernform: Zwanzigflächner, keine Blattkarten, Strauch = ein Ballen); Heckenstücke außerhalb `NEAR` bis 8 m lang; Hüllkugeln aus den Instanzen (`computeBoundingSphere`), damit Kamera und Sonnenschatten Unsichtbares weglassen. Messung auf der Testseite `window.perf(flora, frames, hide)` (Zeichenaufrufe, Dreiecke je Bild): Umfeld 2025 von 30,5 auf 4,2 Mio. Dreiecke.
 - Winter ohne Spieltag (Wunsch Pascal 15.12.2026): `winterWeather` (views/club/stadium/matchWeather.ts) setzt Dez.–Feb. in gemäßigtem/nördlichem Klima Schneefall um 13:30, auch beim Planen (Pascal: Ansicht soll beim Planen nicht wechseln).
+- Park statt Vorplatz (Wunsch Pascal 15.12.2026, Vorlagen aus Gemini in project-files `vegetation-3d/gemini/`): `src/stadium3d/park.ts`.
+  Umlauf `apronOutline` = 10 m hinter jeder Tribüne einzeln (Seiten +x/+y/−x/−y und vier Kurven, Baustellen zählen mit Zieltiefe;
+  `StadiumModel.apron` = Umriss, viewer.ts zeichnet ihn als Fläche mit Loch unter dem Feld, bis 1989 Asphalt, danach Platten).
+  Dahinter `parkLawn` (Wiesenkachel + Fotorasen, Mähstreifen 4 m über `grassDetail(…, stripe)`), Wege zu den Toren, Vorplätze der
+  Plätze bis auf die Promenade (`PROMENADE` 26–42 m hinter `MAX_DEPTH`, dort laufen die Besucher), Baumgürtel zwischen Umlauf und
+  Promenade, Parkweg rundum (`roundRect` + Welle, in den Ecken ausgewölbt) mit Bänken/Laternen, je Ecke Teich (`water`, Schilf,
+  ab 1990 Steg), Rondell oder Spielwiese mit Solitärbaum. Wege bis 1989 `gravel`/`asphalt`, danach `pad`. `buildPark` gibt ein
+  erweitertes `free` zurück, damit Allee/Gruppen/Haine (grounds.ts) Wege und Anlagen meiden. Buden/Läden (SPOTS) unverändert.
+  Leistung: 5,0 Mio. Dreiecke (vorher 4,2). Prüfbilder `test-output/veg-shots.mjs` (era75, era2025, cornerA–D, pond).
 
 ## Anzeigen kombinieren, Videoring, Videoring am Dach (15.12.2026)
 - Wunsch Pascal: verschiedene Anzeigen nebeneinander, gleicher Typ tauscht. Drei Typen (`boardGroup`): `tafel` (hand, elektro),

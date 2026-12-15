@@ -68,7 +68,7 @@ export function turfMaterial(map: Texture, w: number, h: number, aniso: number, 
  * Wuchs je 31 m, große Wolken je 170 m gegen Wiederholung –, dazu Licht auf den Halmen aus der Normalenkarte.
  * `rough` = Wiese (kräftigere Flecken), sonst gepflegter Rasen.
  */
-export function grassDetail(mat: MeshStandardMaterial, aniso: number, onLoad: () => void, rough = true) {
+export function grassDetail(mat: MeshStandardMaterial, aniso: number, onLoad: () => void, rough = true, stripe = 0) {
   const [grass, nrm] = photos(aniso, onLoad);
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uGrass = { value: grass };
@@ -93,6 +93,9 @@ export function grassDetail(mat: MeshStandardMaterial, aniso: number, onLoad: ()
   // nur Flächen, die nach oben zeigen (Böschungen ja, Kanten von Kästen kaum)
   float up = smoothstep(0.35, 0.8, abs(normalize(cross(dFdx(vGW), dFdy(vGW))).y));
   diffuseColor.rgb *= mix(vec3(1.0), det, up);
+  ${stripe ? `// Mähstreifen im Park: hell/dunkel im Wechsel, weicher Übergang
+  float sw = smoothstep(0.22, 0.28, abs(fract(vGW.x / ${(stripe * 2).toFixed(1)}) - 0.5));
+  diffuseColor.rgb *= mix(1.0, mix(0.9, 1.06, sw), up);` : ''}
 }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {
@@ -100,6 +103,6 @@ export function grassDetail(mat: MeshStandardMaterial, aniso: number, onLoad: ()
   normal = normalize(normal + (viewMatrix * vec4(tn.x * 0.55, 0.0, -tn.y * 0.55, 0.0)).xyz);
 }`);
   };
-  mat.customProgramCacheKey = () => `grass-${rough ? 'wild' : 'kept'}`;
+  mat.customProgramCacheKey = () => `grass-${rough ? 'wild' : 'kept'}-${stripe}`;
   mat.needsUpdate = true;
 }

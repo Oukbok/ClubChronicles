@@ -74,19 +74,19 @@ export function plantGrounds(acc: Acc, dim: Dim, plaza: number, fence: number | 
   const hx = dim.fx + plaza, hy = dim.fy + plaza, rr = dim.r + plaza;
   // 1) Allee: 5 m außerhalb des Vorplatzes, alle 11 m, eine Art – die Bäume wurden zusammen gepflanzt
   const av = avenueTree(climate, year, hash(seed + 3)), age = Math.min(1.25, 0.75 + (year - 1975) * 0.008);
-  for (const p of roundRect(hx + 5, hy + 5, rr + 5, av === 'poplar' ? 8 : 11, 5)) {
+  for (const p of roundRect(hx + 4, hy + 4, rr + 4, av === 'poplar' ? 8 : 11, 5)) {
     if (!free(p.x, p.y, 3)) continue;
     tree(acc, p.x, p.y, age * (0.95 + hash(p.x * 0.3 + p.y) * 0.1), { id: av });
   }
   // 2) Baumgruppen mit Strauchsaum im Grünring (bis zur Hecke am Zaun)
   const ring = fence != null ? Math.max(8, fence - plaza - 4) : 18;
   let k = seed * 13;
-  for (const p of roundRect(hx + 13, hy + 13, rr + 13, 31, 14)) {
+  for (const p of roundRect(hx + 13, hy + 13, rr + 13, 19, 14)) {
     k += 7.3;
     if (hash(k) < 0.22) continue; // Lichtung
     const x = p.x + p.nx * (hash(k + 1) - 0.5) * Math.min(6, ring * 0.4), y = p.y + p.ny * (hash(k + 1) - 0.5) * Math.min(6, ring * 0.4);
     if (!free(x, y, 5)) continue;
-    const n = 1 + Math.floor(hash(k + 2) * 3);
+    const n = 2 + Math.floor(hash(k + 2) * 4);
     for (let i = 0; i < n; i++) {
       const a = hash(k + 3 + i) * Math.PI * 2, d = i ? 3.5 + hash(k + 5 + i) * 3 : 0, tx = x + Math.cos(a) * d, ty = y + Math.sin(a) * d;
       if (free(tx, ty, 4)) tree(acc, tx, ty, 0.85 + hash(k + 7 + i) * 0.55, { id: pickTree(climate, 'park', hash(k + 9 + i)) });
@@ -97,9 +97,9 @@ export function plantGrounds(acc: Acc, dim: Dim, plaza: number, fence: number | 
   if (fence != null) {
     const ex = dim.fx + fence, ey = dim.fy + fence;
     for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-      for (let i = 0; i < 14; i++) {
+      for (let i = 0; i < 34; i++) {
         const kk = seed + sx * 31 + sy * 17 + i * 4.7;
-        const x = sx * (ex - 6 - hash(kk) * 34), y = sy * (ey - 6 - hash(kk + 1) * 34);
+        const x = sx * (ex - 6 - hash(kk) * 52), y = sy * (ey - 6 - hash(kk + 1) * 52);
         // nur außerhalb des Allee-Rings (Abstand zur Ecke des Vorplatzes)
         const cx = sx * (dim.fx - dim.r), cy = sy * (dim.fy - dim.r);
         if (Math.hypot(x - cx, y - cy) < rr + 16 || !free(x, y, 4)) continue;
