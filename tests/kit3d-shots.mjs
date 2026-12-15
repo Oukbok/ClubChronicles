@@ -84,9 +84,9 @@ const base = await sizes();
 if (process.env.DEBUG) console.log(await page.evaluate(() => { const b = document.querySelector('.kb-box > .dbox-body'); const s = getComputedStyle(b); const st = document.querySelector('.kb-stage').getBoundingClientRect(); const r = b.getBoundingClientRect(); return JSON.stringify({ pad: s.padding, margin: s.margin, gutter: s.scrollbarGutter, ov: s.overflow, w: r.width, cw: b.clientWidth, stage: st.width }); }));
 const shot = async (name) => { await page.waitForTimeout(900); await page.screenshot({ path: `${outDir}/${pre}${name}.png` }); const ink = await stageInk(); if (ink < 0.03) errors.push(`${name}: Trikotbild leer (${ink})`); if (await sizes() !== base) errors.push(`${name}: Boxgröße geändert`); };
 await shot('01-heim');
-await page.click('.dxh-right .seg3 >> text=Auswärts'); await shot('02-auswaerts');
-await page.click('.dxh-right .seg3 >> text=Torwart'); await shot('03-torwart');
-await page.click('.dxh-right .seg3 >> text=Heim');
+await page.click('.kb-pick .seg3 >> text=Auswärts'); await shot('02-auswaerts');
+await page.click('.kb-pick .seg3 >> text=Torwart'); await shot('03-torwart');
+await page.click('.kb-pick .seg3 >> text=Heim');
 const years = await page.locator('.kb-year').count();
 for (let i = 0; i < years; i++) {
   await page.locator('.kb-year').nth(i).click();

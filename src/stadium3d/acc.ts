@@ -2,7 +2,7 @@
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, ShapeUtils, Vector2 } from 'three';
 import type { MeshStandardMaterial } from 'three';
 import { Frame, pointAt } from './layout';
-import { buildFlora, type PlantInst } from './flora/instances';
+import { buildFlora, NEAR, type PlantInst } from './flora/instances';
 import type { Mat } from './palette';
 
 export type P = [number, number];
@@ -110,7 +110,9 @@ export class Acc {
   box(m: Mat, f: Frame, u0: number, u1: number, v0: number, v1: number, z0: number, z1: number) {
     // Geschnittene Hecke: belaubte Stücke von höchstens 2,5 m mit gerundeter Kante statt eines glatten Quaders
     if ((m === 'hedge' || m === 'treeDark') && z1 - z0 > 0.3 && z1 - z0 < 4.5) {
-      const len = Math.abs(u1 - u0), wid = Math.abs(v1 - v0), along = len >= wid, L = along ? len : wid, n = Math.max(1, Math.round(L / 2.5));
+      const len = Math.abs(u1 - u0), wid = Math.abs(v1 - v0), along = len >= wid, L = along ? len : wid;
+      // nah 2,5 m je Stück (Beulen sichtbar), in den Gärten weiter draußen bis 8 m (gleich aussehend, ein Drittel der Stücke)
+      const n = Math.max(1, Math.round(L / (Math.hypot(f.x + f.nx * (v0 + v1) / 2 - f.ny * (u0 + u1) / 2, f.y + f.ny * (v0 + v1) / 2 + f.nx * (u0 + u1) / 2) < NEAR ? 2.5 : 8)));
       const rot = along ? Math.atan2(-f.nx, -f.ny) : Math.atan2(-f.nx, -f.ny) + Math.PI / 2;
       for (let i = 0; i < n; i++) {
         const t = (i + 0.5) / n, u = along ? Math.min(u0, u1) + len * t : (u0 + u1) / 2, v = along ? (v0 + v1) / 2 : Math.min(v0, v1) + wid * t;

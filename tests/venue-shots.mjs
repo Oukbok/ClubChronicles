@@ -1,5 +1,5 @@
 // Bilder der Vereinsbauten rund ums Stadion (venues.ts): je Bau aus der Nähe, je Epoche.
-//   node tests/venue-shots.mjs [ausgabeordner] [jahr,jahr] [stufe] [bau,bau]
+//   node tests/venue-shots.mjs [ausgabeordner] [jahr,jahr] [stufe] [bau,bau]  (Bau auch free_az_el_zoom_px_pz)
 import * as esbuild from 'esbuild';
 import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
@@ -33,6 +33,8 @@ for (const y of years) for (const k of keys) {
   const [az, el, zoom] = VIEW[k] ?? [0.45, 0.28, 0.4];
   // Blick von außen auf die Front: Kamera-Azimut relativ zur Lage des Baus
   await page.evaluate(([yy, l, kk, a, e, z]) => window.showVenues(yy, l, kk === 'overview' ? undefined : kk.replace(/Near\d?$/, '').replace(/^car$/, 'parking'), a, e, z), [y, lv, k, az, el, zoom]).catch((e) => errors.push(`${k}: ${e.message}`));
+  // freier Blick: free_az_el_zoom_px_pz (z. B. aufs Gelände)
+  if (k.startsWith('free_')) await page.evaluate((v) => window.cam(...v), k.split('_').slice(1).map(Number));
   await page.screenshot({ path: `${outDir}/${y}_${k}.png` });
   console.log(`${y}_${k}.png`);
 }
