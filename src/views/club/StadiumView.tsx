@@ -40,8 +40,13 @@ import { STANDS } from '../../data/seatingCatalog';
 import type { StandId } from '../../types';
 import { levelOf } from '../../engine/grounds';
 import { Stadium3D } from './stadium/Stadium3D';
-import { stadiumWeather, type TimeChoice, type WeatherChoice } from './stadium/matchWeather';
+import { stadiumWeather, WEATHER_NAME, type TimeChoice, type WeatherChoice } from './stadium/matchWeather';
 import { WeatherPick } from './stadium/WeatherPick';
+import { BarTileButton, ViewTile } from './stadium/StadiumBar';
+import { BudgetModal } from '../finance/budget/BudgetModal';
+import { budgetRoom } from '../../game/budgetPlan';
+import { eventsState } from '../../game/stadiumEvents';
+import { t } from '../../i18n';
 import { landMapOf } from '../../engine/landMap';
 import { plotViews } from './stadium/plotViews';
 import { PlotPanel } from './stadium/PlotPanel';
@@ -85,6 +90,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   // Bausubstanz/Neubau (Popover rechts) und Vorschau des geplanten Neubaus in der Szene
   const [rebuild, setRebuild] = useState(false);
   const [events, setEvents] = useState(false);
+  const [budgetOpen, setBudgetOpen] = useState(false);
   const [plot, setPlot] = useState<string | null>(null);
   // Vom Grundstück aus geöffnetes Gebäude (Einrichtung oder Anlage); gebaut wird dann auf diesem Grundstück (engine/landSites.ts `chooseLot`)
   const [fac, setFac] = useState<{ kind: 'facility' | 'module'; key: string } | null>(null);
@@ -135,6 +141,12 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   const land = ensureLand(club, gr, today);
   const hood = plotViews(landMapOf(club.id, gr.location), land, today, { ...(club.infrastructure as unknown as Record<string, number>), ...Object.fromEntries(Object.entries(gr.modules).map(([k, m]) => [k, m?.level ?? 0])) });
   const venues = venuesOf(club, year);
+  // Werte der Kacheln unten (StadiumBar.tsx)
+  const ownedPlots = hood.filter((p) => !!land.plots[p.id]).length;
+  const evReq = eventsState(club).requests ?? [];
+  const evOpen = evReq.filter((r) => r.status === 'open').length;
+  const evYes = evReq.filter((r) => r.status === 'yes' && r.date >= today).length;
+  const infraRoom = budgetRoom(g, 'infra');
   // Planer: eine ganze Tribüne leuchtet beim Überfahren auf und heißt so (Wunsch Pascal 14.12.2026)
   const standLinks = STAND_KEYS.map((k) => blocks.filter((b) => standOf(b.id) === k).map((b) => b.id));
   const standName = (id: BlockId) => `${STAND_LABEL[standOf(id)]} · ${blocksCapacity(shown.filter((b) => standOf(b.id) === standOf(id))).toLocaleString('de-DE')}`;
@@ -221,7 +233,9 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
           </div>
 
           {mdOn && !(oldSel || vdef || rebuild || events || plot || over) && <FinalCard final={finalDay} myId={club.id} on={finalOn} onToggle={() => { setFinalPreview((v) => !v); setPlay(null); }}
-            phase={finalOn ? play?.phase ?? null : null} onPlay={(ph) => setPlay((x) => ({ phase: ph, n: (x?.n ?? 0) + 1 }))} />}
+            phase={finalOn ? play?.phase ?? null : null} onPlay={(ph) => setPlay((x) => ({ phase: ph, n: (x?.n ?? 0) + 1 }))}
+            weather={wx && <WeatherPick weather={wxPick} time={timePick} info={wx} onWeather={setWxPick} onTime={setTimePick} />}
+            onGoal={fansOn ? () => setGoal((n) => n + 1) : undefined} goalTip={`Torjubel in der Kurve zeigen${mdFans?.opponentName ? ` – nächstes Heimspiel gegen ${mdFans.opponentName}` : ''}`} />}
 
           {planOn && <Planner g={g} blocks={blocks} p={pd} onChange={onChange} onClose={exitPlan} onBuilt={(t) => { pd.discard(); exitPlan(); setNotice(t); onChange(); }} />}
 
@@ -249,25 +263,32 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
           )}
 
           <div className="sv-bar" onClick={(e) => e.stopPropagation()}>
-            {editable && <button className={`b3 b3-xl sv-plan-btn ${planOn ? 'on' : 'b3-primary'}`} aria-pressed={planOn} onClick={() => (planOn ? exitPlan() : openPlan())}>
-              {planOn ? 'Planung schließen' : 'Stadion planen'}{!planOn && pd.count > 0 && <em>{pd.count}</em>}
-            </button>}
-            {/* Ansicht: Auswahlliste statt Knopfleiste – die Leiste passt nicht neben die großen Knöpfe (Wunsch Pascal 14.12.2026) */}
-            <Select className="sv-modes" size="l" width={230} aria-label="Ansicht" placeholder="Ansicht"
-              value={planOn ? null : mode}
-              onChange={(k) => { exitPlan(); setMode(k as Mode); close(); }}
+            {editable && <BarTileButton tile={planOn
+              ? { key: 'plan', cls: 'sv-plan-btn', title: 'Planung schließen', sub: pd.count ? t('Entwurf: {0} Änderungen', pd.count) : 'Tribüne anklicken oder links wählen', on: true, onClick: exitPlan,
+                  tip: 'Planer: Tribüne im Stadion anklicken oder links wählen – das Modell zeigt den Entwurf. Gebaut wird erst im letzten Schritt.' }
+              : { key: 'plan', cls: 'sv-plan-btn', title: 'Stadion planen', primary: true, badge: pd.count, onClick: openPlan, tip: notice ?? undefined,
+                  sub: notice ?? (comfort ? t('{0} Plätze · Komfort {1} / {2}', cap.toLocaleString('de-DE'), Math.round(comfort.inside), Math.round(comfort.insideMax)) : t('{0} Plätze', cap.toLocaleString('de-DE'))) }} />}
+            <BarTileButton tile={{ key: 'compare', cls: 'sv-compare', title: 'Vorher/Nachher', on: compare && planOn, disabled: !planOn || !pd.count, onClick: () => setCompare((c) => !c),
+              sub: planOn && pd.count ? 'Entwurf und heute im Vergleich' : 'Erst etwas planen',
+              tip: planOn ? 'Entwurf und Stadion heute nebeneinander: die Kamera zeigt das ganze Stadion, der Schieber teilt das Bild' : 'Erst im Planer etwas planen, dann Entwurf und heute vergleichen' }} />
+            <ViewTile value={planOn ? null : mode} onChange={(k) => { exitPlan(); setMode(k as Mode); close(); }} sub="Was im Modell anklickbar ist"
+              tip="Linke Maustaste gedrückt verschiebt den Blick, rechte Maustaste gedrückt dreht, das Mausrad zoomt bis ins Stadion hinein. Grundstück der Nachbarschaft anklicken zum Kaufen. Tribüne anklicken zum Planen, Gebäude anklicken zum Ausbauen – die Kassen öffnen den Kartenverkauf."
               options={([['alles', 'Alles'], ['tribuenen', 'Tribünen'], ...VENUE_GROUPS.map((v) => [v.key, v.name])] as [Mode, string][]).map(([k, n]) => ({ value: k, label: n }))} />
-            <button className={`b3 b3-xl sv-big sv-compare ${compare && planOn ? 'on' : ''}`} aria-pressed={compare && planOn} disabled={!planOn || !pd.count} onClick={() => setCompare((c) => !c)}
-              title={planOn ? 'Entwurf und Stadion heute nebeneinander: die Kamera zeigt das ganze Stadion, der Schieber teilt das Bild' : 'Erst im Planer etwas planen, dann Entwurf und heute vergleichen'}>Vorher/Nachher</button>
-            <button className="b3 b3-xl sv-big" onClick={() => onGoto?.('kartenverkauf')}>Kartenverkauf</button>
-            <button className={`chk sv-matchday ${mdOn ? 'on' : ''}`} aria-pressed={mdOn} disabled={!sitesOn} onClick={toggleMatchday} title="Stadion am Spieltag zeigen: Zuschauer nach der Auslastung der letzten Heimspiele, Wetter und Tageszeit des nächsten Heimspiels">Spieltag</button>
-            {wx && <WeatherPick weather={wxPick} time={timePick} info={wx} onWeather={setWxPick} onTime={setTimePick} />}
-            {fansOn && <button className="b3 b3-xl sv-big sv-goal" onClick={() => setGoal((n) => n + 1)} title={`Torjubel in der Kurve zeigen${mdFans?.opponentName ? ` – nächstes Heimspiel gegen ${mdFans.opponentName}` : ''}`}>Tor!</button>}
-            <button className={`b3 b3-xl sv-big sv-grounds ${over ? 'on' : ''}`} title="Lage und Wirkung des Geländes, Bauliste aller Einrichtungen und Anlagen" onClick={() => { const o = !over; close(); exitPlan(); setOver(o ? 'list' : null); }}>Gelände</button>
-            <button className={`b3 b3-xl sv-big sv-events ${events ? 'on' : ''}`} onClick={() => { const o = !events; close(); exitPlan(); setEvents(o); }}>Veranstaltungen</button>
-            <span className={`sv-hint ${notice ? 'acc' : ''}`}>{notice ?? (planOn ? 'Planer: Tribüne im Stadion anklicken oder links wählen – das Modell zeigt den Entwurf. Gebaut wird erst im letzten Schritt.'
-              : vdef || rebuild || events || plot || over ? 'Außerhalb klicken schließt das Fenster.' : 'Linke Maustaste gedrückt verschiebt den Blick, rechte Maustaste gedrückt dreht, das Mausrad zoomt bis ins Stadion hinein. Grundstück der Nachbarschaft anklicken zum Kaufen. Tribüne anklicken zum Planen, Gebäude anklicken zum Ausbauen – die Kassen öffnen den Kartenverkauf.')}</span>
+            <BarTileButton tile={{ key: 'matchday', cls: 'sv-matchday', title: 'Spieltag', on: mdOn, disabled: !sitesOn, onClick: toggleMatchday,
+              sub: wx ? <><span translate="no">{`${Number(wx.date.slice(8, 10))}.${Number(wx.date.slice(5, 7))}. ${wx.time}`}</span> · {WEATHER_NAME[wx.cond.weather]} · <span translate="no">{`${Math.round(wx.cond.temp)} °C`}</span></> : 'Zuschauer, Wetter, Flutlicht',
+              tip: 'Stadion am Spieltag zeigen: Zuschauer nach der Auslastung der letzten Heimspiele, Wetter und Tageszeit des nächsten Heimspiels' }} />
+            <BarTileButton tile={{ key: 'grounds', cls: 'sv-grounds', title: 'Gelände', on: !!over, onClick: () => { const o = !over; close(); exitPlan(); setOver(o ? 'list' : null); },
+              sub: t('{0} von {1} Grundstücken', ownedPlots, hood.length), tip: 'Lage und Wirkung des Geländes, Bauliste aller Einrichtungen und Anlagen' }} />
+            <BarTileButton tile={{ key: 'events', cls: 'sv-events', title: 'Veranstaltungen', on: events, onClick: () => { const o = !events; close(); exitPlan(); setEvents(o); },
+              sub: evOpen ? t('{0} Anfragen offen', evOpen) : evYes ? t('{0} zugesagt', evYes) : 'Keine Termine', tip: 'Konzerte, Sportfeste und Feiern im Stadion: Anfragen, Termine, Einnahmen' }} />
+            <BarTileButton tile={{ key: 'tickets', cls: 'sv-tickets', title: 'Kartenverkauf', onClick: () => onGoto?.('kartenverkauf'),
+              sub: t('Ø {0} · {1} % ausgelastet', (avgAtt || exp.attendance).toLocaleString('de-DE'), Math.round(Math.min(1, (avgAtt || exp.attendance) / Math.max(1, cap)) * 100)),
+              tip: 'Preise je Tribüne, Preiskategorie je Spiel, Prognose' }} />
+            <BarTileButton tile={{ key: 'budget', cls: 'sv-budget', title: 'Budget ändern', on: budgetOpen, onClick: () => { close(); setBudgetOpen(true); },
+              sub: infraRoom == null ? 'Saisonbudget' : t('Infrastruktur frei {0}', fmtDM(Math.max(0, infraRoom))),
+              tip: 'Saisonbudget neu aufteilen: Gehälter, Transfers, Infrastruktur, Jugend, Reserve' }} />
           </div>
+          {budgetOpen && <BudgetModal g={g} onClose={() => { setBudgetOpen(false); onChange(); }} />}
         </div>
     </div>
   );

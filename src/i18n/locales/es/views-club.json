@@ -703,5 +703,22 @@
   "Querschnitt": "Sección",
   "Querschnitt · {0}": "Sección · {0}",
   "Querschnitt {0}": "Sección {0}",
-  "Logen {0}": "Palcos {0}"
+  "Logen {0}": "Palcos {0}",
+"Entwurf: {0} Änderungen": "Borrador: {0} cambios",
+"Tribüne anklicken oder links wählen": "Haz clic en una grada o elígela a la izquierda",
+"{0} Plätze · Komfort {1} / {2}": "{0} plazas · confort {1} / {2}",
+"Entwurf und heute im Vergleich": "Borrador y estado actual comparados",
+"Erst etwas planen": "Primero planifica algo",
+"Was im Modell anklickbar ist": "Qué se puede pulsar en el modelo",
+"Zuschauer, Wetter, Flutlicht": "Público, tiempo, focos",
+"{0} von {1} Grundstücken": "{0} de {1} parcelas",
+"{0} Anfragen offen": "{0} solicitudes abiertas",
+"{0} zugesagt": "{0} confirmadas",
+"Keine Termine": "Sin fechas",
+"Konzerte, Sportfeste und Feiern im Stadion: Anfragen, Termine, Einnahmen": "Conciertos, mítines y fiestas en el estadio: solicitudes, fechas, ingresos",
+"Ø {0} · {1} % ausgelastet": "Media {0} · {1} % de ocupación",
+"Preise je Tribüne, Preiskategorie je Spiel, Prognose": "Precios por grada, categoría por partido, previsión",
+"Budget ändern": "Cambiar presupuesto",
+"Infrastruktur frei {0}": "Infraestructura libre {0}",
+"Saisonbudget neu aufteilen: Gehälter, Transfers, Infrastruktur, Jugend, Reserve": "Repartir de nuevo el presupuesto: salarios, fichajes, infraestructura, cantera, reserva"
 }
