@@ -25,7 +25,7 @@ import { humanData, humanDataPeek } from './humanData';
 import { personOf } from './person';
 import { CHOICE_HANDLERS } from './eventsGame';
 import { ensureMerchShop } from './merchGame';
-import { checkWish, makerHonours, pickWish, wishDef, wishDesign, wishEffect, type KitWishId } from './kitWishes';
+import { checkWish, makerHonours, pickWish, wishDef, wishDesign, wishEffect, wishReaction, type KitWishId } from './kitWishes';
 import type { Game } from './state';
 
 export interface KitVerdict {
@@ -35,6 +35,8 @@ export interface KitVerdict {
   score: number;
   /** Kurzes Urteil (deutsch, wird im DOM übersetzt). */
   text: string;
+  /** Wunsch der Fans für dieses Trikot und ihre Reaktion bei der Enthüllung. */
+  wish?: { title: string; level: 0 | 1 | 2; text: string };
 }
 
 export interface KitLaunchRecord {
@@ -97,15 +99,21 @@ function planFor(g: Game, season: string): KitPlan | undefined {
   return p && p.season === season ? p : undefined;
 }
 
-/** Darf der Manager gerade die Trikots der nächsten Saison gestalten? */
+/** Abgabeschluss für eigene Entwürfe: 31. März vor der Saison (Wunsch Pascal 15.12.2026). */
+export function kitDeadline(season: string): string {
+  return `${season.slice(0, 4)}-03-31`;
+}
+
+/** Darf der Manager gerade die Trikots der nächsten Saison gestalten (selbst gewählt, Abgabe noch offen)? */
 export function canDesignNextKits(g: Game): boolean {
-  return kitPlanOf(g)?.mode === 'own';
+  const p = kitPlanOf(g);
+  return p?.mode === 'own' && g.calendar.currentDate <= kitDeadline(p.season);
 }
 
 /** Eigenen Entwurf für ein Trikot der nächsten Saison speichern. */
 export function setOwnKit(g: Game, slot: KitSlot, kit: Kit | undefined): void {
   const st = state(g);
-  if (!st.plan || st.plan.season !== nextSeasonOf(g.season) || st.plan.mode !== 'own') return;
+  if (!st.plan || st.plan.season !== nextSeasonOf(g.season) || !canDesignNextKits(g)) return;
   const own = (st.plan.own ??= {});
   if (kit) own[slot] = kit; else delete own[slot];
 }
@@ -123,7 +131,7 @@ function kitPlanDaily(g: Game, today: string): void {
   const club = g.clubs[g.managedClubId];
   if (!club) return;
   const m = Number(today.slice(5, 7));
-  if (m >= 6) return; // Planung ab Januar (bis Mai)
+  if (m >= 4) return; // Planung ab Januar, Abgabe bis Ende März
   const next = nextSeasonOf(g.season);
   const st = humanDataPeek(g)?.kitLaunch;
   if (st?.plan?.season === next) return;
@@ -141,16 +149,17 @@ function kitPlanDaily(g: Game, today: string): void {
     subject: `Trikots für die Saison ${next}`,
     shortText: 'Die Rückrunde läuft, der Ausrüster plant schon die neuen Trikots. Gestaltest du sie selbst?',
     bodyText: `Die Rückrunde hat begonnen, und ${maker} plant schon die Trikots für die Saison ${next}. Vorgestellt werden sie Anfang Juli.\n\n`
-      + '• Selbst gestalten: Du entwirfst die neuen Trikots selbst, unter Verein › Trikots. Was du bis zur Vorstellung nicht gestaltest, entwirft der Ausrüster ohne Aufpreis.\n'
+      + '• Selbst gestalten: Du entwirfst die neuen Trikots selbst, unter Verein › Trikots. Abgabe ist bis Ende März; was du bis dahin nicht gestaltest, entwirft der Ausrüster ohne Aufpreis.\n'
       + `• Dem Ausrüster überlassen: ${maker} entwirft alle Trikots, für den Entwurf berechnet er ${fmtDM(fee)}.\n\n`
       + 'Wie gut die Trikots bei den Fans ankommen, entscheidet mit darüber, wie viele im Fanshop verkauft werden.',
     actionRequired: true,
   });
   msg.choices = [
-    { id: 'selbst', label: 'Selbst gestalten', hint: 'Unter Verein › Trikots, bis zur Vorstellung im Juli' },
+    { id: 'selbst', label: 'Selbst gestalten', hint: 'Unter Verein › Trikots, Abgabe bis Ende März' },
     { id: 'ausruester', label: 'Dem Ausrüster überlassen', hint: `Entwurfsgebühr ${fmtDM(fee)}` },
   ];
-  msg.eventRef = { type: KIT_PLAN_TYPE, deadline: CalendarEngine.addDays(today, 10), defaultChoice: 'ausruester', data: { season: next, fee } };
+  const answerBy = CalendarEngine.addDays(today, 10);
+  msg.eventRef = { type: KIT_PLAN_TYPE, deadline: answerBy < kitDeadline(next) ? answerBy : kitDeadline(next), defaultChoice: 'ausruester', data: { season: next, fee } };
   pushMessage(personOf(g).messages, msg);
   const def = wishDef(wish)!;
   pushMessage(personOf(g).messages, makeMessage({
@@ -160,6 +169,38 @@ function kitPlanDaily(g: Game, today: string): void {
     bodyText: `${def.letter}
 
 Wer die Trikots gestaltet, sollte das im Blick haben: Ein erfüllter Wunsch hebt die Zustimmung bei der Vorstellung im Juli und damit den Verkauf im Fanshop, ein übergangener Wunsch kostet Zustimmung.`,
+  }));
+}
+
+/** Erinnerung am 21. März und Abgabe am 1. April (nur bei „Selbst gestalten“). */
+function kitDeadlineDaily(g: Game, today: string): void {
+  const md = today.slice(5);
+  if (md !== '03-21' && md !== '04-01') return;
+  const club = g.clubs[g.managedClubId];
+  const st = humanDataPeek(g)?.kitLaunch;
+  const plan = st?.plan;
+  if (!club || !plan || plan.mode !== 'own' || plan.season !== nextSeasonOf(g.season)) return;
+  const year = yearOf(today);
+  const slots: KitSlot[] = year + 1 >= THIRD_FROM ? ['home', 'away', 'third'] : ['home', 'away'];
+  const open = slots.filter((s) => !plan.own?.[s]).map((s) => SLOT_LABEL[s]);
+  const maker = kitMaker(club, year);
+  if (md === '03-21') {
+    if (!open.length) return;
+    pushMessage(personOf(g).messages, makeMessage({
+      date: today, category: 'general', from: maker, subject: 'Trikotentwürfe: Abgabe in zehn Tagen',
+      shortText: 'Bis Ende März müssen deine Trikotentwürfe vorliegen.',
+      bodyText: `Bis zum 31. März brauchen wir deine Entwürfe für die Saison ${plan.season}, sonst entwerfen wir die fehlenden Trikots selbst.\n\nNoch offen: ${open.join(', ')}.\n\nDu gestaltest sie unter Verein › Trikots.`,
+    }));
+    return;
+  }
+  pushMessage(personOf(g).messages, makeMessage({
+    date: today, category: 'general', from: maker, subject: `Trikotentwürfe ${plan.season} abgegeben`,
+    shortText: open.length ? 'Die Abgabe ist vorbei, fehlende Trikots entwirft der Ausrüster.' : 'Deine Trikotentwürfe sind eingegangen.',
+    bodyText: open.length === slots.length
+      ? `Bis Ende März ist kein Entwurf eingegangen. ${maker} entwirft die Trikots für die Saison ${plan.season} selbst und stellt sie Anfang Juli vor.`
+      : open.length
+        ? `Deine Entwürfe sind eingegangen. Noch offen war: ${open.join(', ')} – diese Trikots entwirft ${maker} selbst. Vorgestellt wird Anfang Juli.`
+        : `Alle deine Entwürfe sind eingegangen. ${maker} fertigt die Trikots und stellt sie Anfang Juli vor.`,
   }));
 }
 
@@ -183,7 +224,7 @@ CHOICE_HANDLERS[KIT_PLAN_TYPE] = (g, ref, choice) => {
   if (!st.plan || st.plan.season !== season) st.plan = { season };
   if (choice === 'selbst') {
     st.plan.mode = 'own';
-    return { text: `Gestalte die Trikots ${season} unter Verein › Trikots. Der Ausrüster fertigt sie zur Vorstellung im Juli.` };
+    return { text: `Gestalte die Trikots ${season} unter Verein › Trikots. Abgabe ist bis Ende März, der Ausrüster fertigt sie zur Vorstellung im Juli.` };
   }
   st.plan.mode = 'maker';
   const fee = Number(ref.data?.fee ?? 0);
@@ -243,7 +284,8 @@ export function judgeKit(club: Club, slot: KitSlot, kit: Kit, prev: Kit | undefi
   else if (q < 0.18) cons.push([8, 'der Stoff wirkt billig']);
   const score = Math.max(5, Math.min(98, Math.round(58 + pros.reduce((a, [v]) => a + v, 0) - cons.reduce((a, [v]) => a + v, 0) + (q - 0.5) * 8)));
   pros.sort((a, b) => b[0] - a[0]); cons.sort((a, b) => b[0] - a[0]);
-  const pro = pros[0]?.[1], con = cons[0]?.[1];
+  // Gründe ohne Text (Fanwunsch, eigene Zeile bei der Enthüllung) zählen nur für den Wert
+  const pro = pros.find(([, t]) => t)?.[1], con = cons.find(([, t]) => t)?.[1];
   let text: string;
   if (pro && con) text = `${pro}, aber ${con}.`;
   else if (pro) text = `${pro}.`;
@@ -277,11 +319,15 @@ export function launchKits(g: Game, club: Club, today: string): KitLaunchRecord 
     if (wish && slot === wslot && makerHonours(club, wish, g.season)) return { slot, ...wishDesign(club, wish, year, g.season, past) };
     return { slot, ...designKit(club, slot, year, g.season) };
   });
-  const level = wish ? checkWish(club, wish, Object.fromEntries(designs.map((d) => [d.slot, d.kit])), year, past).level : undefined;
+  const wc = wish ? checkWish(club, wish, Object.fromEntries(designs.map((d) => [d.slot, d.kit])), year, past) : undefined;
+  const level = wc?.level;
   const eff = wish && level !== undefined ? wishEffect(wish, level) : undefined;
   const kits: KitVerdict[] = designs.map((d) => {
-    const v = judgeKit(club, d.slot, d.kit, prevOf(d.slot), d.special, `${club.id}|${g.season}|${d.slot}`, d.slot === wslot ? eff : undefined);
-    return { slot: d.slot, kit: d.kit, ...v };
+    const v = judgeKit(club, d.slot, d.kit, prevOf(d.slot), d.special, `${club.id}|${g.season}|${d.slot}`, d.slot === wslot && eff ? { pro: eff.pro && [eff.pro[0], ''], con: eff.con && [eff.con[0], ''] } : undefined);
+    const w = wish && wc && d.slot === wslot
+      ? { title: wishDef(wish)!.title, level: wc.level, text: wishReaction(wish, wc.level, wc.parts.filter((x) => !x.ok).map((x) => x.label)) }
+      : undefined;
+    return { slot: d.slot, kit: d.kit, ...v, ...(w ? { wish: w } : {}) };
   });
   const isOwn = slots.some((slot) => own[slot]);
   const avg = kits.reduce((a, k) => a + k.score, 0) / kits.length;
@@ -333,7 +379,7 @@ function appealText(home: number): string {
 /** Täglich: Anfang Juli (bis Ende August nachholen) einmal je Saison den neuen Satz vorstellen. */
 export function kitLaunchDaily(g: Game, today: string): void {
   if (personOf(g).nationalOnly) return;
-  if (!(g as any).simAutoManage) kitPlanDaily(g, today);
+  if (!(g as any).simAutoManage) { kitPlanDaily(g, today); kitDeadlineDaily(g, today); }
   const md = today.slice(5);
   if (md < LAUNCH_DAY || md > '08-31') return;
   const club = g.clubs[g.managedClubId];
