@@ -9,7 +9,7 @@
 import { applyFloraTextures } from './flora/textures';
 import { floraWeather } from './flora/instances';
 import {
-  AmbientLight, CanvasTexture, Color, Fog, NeutralToneMapping, DirectionalLight, DoubleSide, HemisphereLight, Mesh, MeshStandardMaterial, PCFSoftShadowMap, PerspectiveCamera, SpotLight,
+  AmbientLight, CanvasTexture, Color, Fog, NeutralToneMapping, DirectionalLight, DoubleSide, HemisphereLight, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, SpotLight,
   HalfFloatType, WebGLRenderTarget, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -159,7 +159,9 @@ export class StadiumViewer {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = PCFSoftShadowMap;
+    this.renderer.shadowMap.type = PCFShadowMap;
+    // Sonne und Schattenbereich stehen fest: beim Drehen und Zoomen bleibt die Schattenkarte gleich (spart einen ganzen Durchgang je Bild)
+    this.renderer.shadowMap.autoUpdate = false;
     // Farbtreue Tonwertkurve: Vereinsfarben bleiben, helle Dächer brennen nicht aus
     this.renderer.toneMapping = NeutralToneMapping;
     this.renderer.toneMappingExposure = 0.98;
@@ -216,7 +218,7 @@ export class StadiumViewer {
         this.el = clamp(this.el + (e.clientY - this.drag.y) * 0.005, 0.03, 1.4);
       }
       this.drag = { ...this.drag, x: e.clientX, y: e.clientY };
-      this.render(true);
+      this.render(true, true);
     });
     const up = (e: PointerEvent) => {
       // Klick (kaum bewegt) wählt aus; Ziehen mit links verschiebt, mit rechts (oder Umschalt) dreht (Wunsch Pascal 13.12.2026)
@@ -224,7 +226,7 @@ export class StadiumViewer {
       this.drag = null; try { cv.releasePointerCapture(e.pointerId); } catch { /* schon gelöst */ } };
     on(cv, 'pointerup', up); on(cv, 'pointercancel', up);
     on(cv, 'pointerleave', () => { this.hoverAt = null; if (!this.drag) this.setHover(null); });
-    on(cv, 'wheel', (e) => { e.preventDefault(); this.zoom = clamp(this.zoom * Math.exp(e.deltaY * 0.0012), ZOOM_IN, 5.5); this.render(true); }, { passive: false });
+    on(cv, 'wheel', (e) => { e.preventDefault(); this.zoom = clamp(this.zoom * Math.exp(e.deltaY * 0.0012), ZOOM_IN, 5.5); this.render(true, true); }, { passive: false });
   }
 
   /** Neues Stadion anzeigen (das alte wird freigegeben). */
@@ -303,11 +305,17 @@ export class StadiumViewer {
   private warm() {
     this.warming = true;
     this.place();
-    const done = () => { this.warming = false; if (!this.gone) this.render(); };
+    const done = () => { this.warming = false; this.canvas.dataset.warmPrograms = String(this.renderer.info.programs?.length ?? 0); (window as unknown as { __warmKeys?: string[] }).__warmKeys = (this.renderer.info.programs ?? []).map((p) => (p as unknown as { cacheKey: string }).cacheKey); if (!this.gone) this.render(); };
     // ohne Grafikkarte (Tests mit Software-Grafik) gleich zeichnen; Rückfall nach 4 s, falls das Übersetzen hängt
     if (!this.high) { done(); return; }
     const t = window.setTimeout(done, 4000);
-    this.renderer.compileAsync(this.scene, this.camera).catch(() => undefined).then(() => { clearTimeout(t); if (this.warming) done(); });
+    // Mit Nachbearbeitung zeichnet die Szene in ein Zwischenbild (linearer Farbraum): sonst übersetzt compileAsync die
+    // falsche Fassung jedes Shaders und das erste Bild übersetzt alle noch einmal – mitten im Öffnen
+    const prev = this.renderer.getRenderTarget();
+    if (this.composer) this.renderer.setRenderTarget(this.composer.readBuffer);
+    const job = this.renderer.compileAsync(this.scene, this.camera);
+    this.renderer.setRenderTarget(prev);
+    job.catch(() => undefined).then(() => { clearTimeout(t); if (this.warming) done(); });
   }
   /** Nach einem Neuaufbau freizugebende alte Teile; `draw` leert die Liste nach dem ersten Bild des neuen Modells. */
   private trash: (() => void)[] = [];
@@ -426,23 +434,30 @@ export class StadiumViewer {
 
   /** Animationen laufen mit rund 25 Bildern je Sekunde, solange die Seite sichtbar ist und es Darsteller gibt. */
   private loop() {
-    cancelAnimationFrame(this.anim);
+    cancelAnimationFrame(this.anim); this.looping = false;
     if (!this.animate || (!this.actors && !this.rig.animated && !this.model?.fans && !this.ceremony?.active && !this.flight)) return;
     let last = 0;
+    this.looping = true;
     const step = (now: number) => {
       this.anim = requestAnimationFrame(step);
-      // läuft auch beim Ziehen und Zoomen weiter (Fehler Pascal 14.12.2026: beim Verschieben hielt alles an)
-      if (now - last < 38) return;
-      last = now;
+      // läuft auch beim Ziehen und Zoomen weiter (Fehler Pascal 14.12.2026: beim Verschieben hielt alles an).
+      // Ziehen und Zoomen zeichnen hier mit (render() merkt nur vor) – vorher kamen zwei Bilder je Anzeigebild.
+      if (now - last < 38) { if (this.pending) { this.pending = false; this.draw(this.pendingFast); } return; }
+      last = now; this.pending = false;
       this.actors?.update(now / 1000);
       this.model?.fans?.tick(now / 1000);
       this.ceremony?.tick(now / 1000);
       this.fly(now);
+      this.shadowDirty = true;
       this.draw(true);
     };
     this.anim = requestAnimationFrame(step);
   }
   private hoverAt: [number, number] | null = null; private hoverRaf = 0;
+  /** Schattenkarte neu zeichnen (Szene geändert); reine Kamerabewegungen lassen sie stehen. */
+  private shadowDirty = true;
+  /** Animationsschleife läuft: render() merkt nur vor, die Schleife zeichnet. */
+  private looping = false; private pending = false; private pendingFast = false;
   /** Teile des Modells, die der Treffertest prüft (ohne Nachbarschaft, Zuschauer, Fans – build.ts `noPick`). */
   private pickables: Object3D[] = [];
   /** Shader werden vor dem ersten Bild im Hintergrund übersetzt; bis dahin bleibt das Canvas leer statt die Seite anzuhalten. */
@@ -528,6 +543,7 @@ export class StadiumViewer {
     this.last = now;
     const quick = fast && this.slow;
     floraWeather(now / 1000, this.cond.wind, this.cond.snowCover);
+    this.renderer.shadowMap.needsUpdate = this.shadowDirty; this.shadowDirty = false;
     // Messung (tests/stadium-page-perf.mjs): window.__s3dProf = [] sammelt Zeiten je Bild, mit Warten auf die Grafikkarte
     const prof = (window as unknown as { __s3dProf?: number[][] }).__s3dProf, p0 = prof ? performance.now() : 0;
     if (quick || !this.composer) this.renderer.render(this.scene, this.camera); else this.composer.render();
@@ -664,10 +680,17 @@ export class StadiumViewer {
     return null;
   }
   /** Neu zeichnen beim nächsten Bild. */
-  render(fast = false) { if (this.raf) return; this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(fast); }); }
+  render(fast = false, cameraOnly = false) {
+    if (!cameraOnly) this.shadowDirty = true;
+    if (this.looping) { this.pendingFast = this.pending ? this.pendingFast && fast : fast; this.pending = true; return; }
+    if (this.raf) { if (!fast) this.rafFast = false; return; }
+    this.rafFast = fast;
+    this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(this.rafFast); });
+  }
+  private rafFast = false;
   /** Standbild der aktuellen Ansicht. */
   /** Standbild als Daten-URL. Nur für Bilder rufen: das Auslesen der Zeichenfläche ist teuer (zum Neuzeichnen `render()`). */
-  still(type = 'image/jpeg', quality = 0.9): string { this.warming = false; this.draw(); return this.canvas.toDataURL(type, quality); }
+  still(type = 'image/jpeg', quality = 0.9): string { this.warming = false; this.shadowDirty = true; this.draw(); return this.canvas.toDataURL(type, quality); }
 
   dispose() {
     this.gone = true;

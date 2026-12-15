@@ -557,7 +557,8 @@ w.openLike = (year = 2025) => {
   const gaps: [number, number][] = []; let prev = performance.now();
   const tick = () => { const n = performance.now(); if (n - prev > 50) gaps.push([Math.round(prev - T0), Math.round(n - prev)]); prev = n; if (n - T0 < 8000) requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
-  const v = new StadiumViewer(cv, { year, quality: 'high', onFrame: () => mark('firstFrame') });
+  let progFirst: string[] = [];
+  const v = new StadiumViewer(cv, { year, quality: 'high', onFrame: () => { if (!marks.firstFrame) progFirst = (raw.renderer.info.programs ?? []).map((p) => (p as { name: string; cacheKey: string }).name + '|' + (p as { cacheKey: string }).cacheKey.slice(0, 160)); mark('firstFrame'); } });
   mark('ctor');
   const raw = v as unknown as { set(i: unknown): void; renderer: { info: { programs: unknown[] | null } } };
   const sets: number[] = [], t0 = performance.now(), orig = raw.set.bind(v);
@@ -566,7 +567,8 @@ w.openLike = (year = 2025) => {
   const base = SAMPLES.arena;
   v.set({ blocks: base.blocks, primary: base.primary, land: 0, year, geo: [50.1, 8.7], date: '2026-06-01', venues: venuesOf(3), plots: plotViews(landMapOf('probe', 'stadtteil'), emptyLand(), '1990-07-01') } as never);
   mark('set');
-  w.openStats = () => ({ sets, marks, gaps, frames: Number(cv.dataset.frames), programs: raw.renderer.info.programs?.length ?? 0 });
+  w.openProgs = () => { const warm = (window as unknown as { __warmKeys?: string[] }).__warmKeys ?? []; const all = (raw.renderer.info.programs ?? []).map((p) => (p as { cacheKey: string }).cacheKey); const extra = all.filter((k) => !warm.includes(k)); return extra.map((k) => { let best = '', bd = 1e9; for (const w2 of warm) { let d = 0; const a = k.split(','), b = w2.split(','); for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) d++; if (d < bd) { bd = d; const a2 = k.split(','), b2 = w2.split(','); best = a2.map((x, i) => x !== b2[i] ? `#${i}:${b2[i]}->${x}` : '').filter(Boolean).join(' '); } } return k.slice(0, 40) + ' || ' + best.slice(0, 300); }); };
+  w.openStats = () => ({ warm: cv.dataset.warmPrograms, sets, marks, gaps, frames: Number(cv.dataset.frames), programs: raw.renderer.info.programs?.length ?? 0 });
   return 1;
 };
 // Bildrate beim Drehen (echte Grafikkarte nötig): `mode` schaltet einzelne Kosten ab – base | noshadow (Schatten nur einmal) | noao (ohne Nachbearbeitung) | dpr1

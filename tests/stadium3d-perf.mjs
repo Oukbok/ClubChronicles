@@ -49,6 +49,7 @@ if (process.env.OPEN) {
   await page.evaluate(() => { window.longs = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.longs.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: 'longtask', buffered: true }); });
   const t0 = await page.evaluate(() => performance.now());
   await page.evaluate((y) => window.openLike(y), Number(process.env.OPEN));
+  if (process.env.PROGS) { await page.waitForTimeout(20000); console.log((await page.evaluate(() => window.openProgs())).join("\n")); await browser.close(); server.close(); process.exit(0); }
   for (let i = 0; i < Number(process.env.ROUNDS || 12); i++) { await page.waitForTimeout(5000); console.log(i, JSON.stringify(await page.evaluate(() => window.openStats()))); }
   console.log(JSON.stringify(await page.evaluate((t) => window.longs.filter((l) => l[0] > t).map((l) => [l[0] - Math.round(t), l[1]]), t0)));
   await browser.close(); server.close(); process.exit(0);

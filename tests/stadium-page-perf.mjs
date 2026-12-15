@@ -4,17 +4,47 @@
 //   node tests/stadium-page-perf.mjs   GPU=1 (echte Grafikkarte) CHANNEL=chrome SAVE=public/saves/test-1980.txt VIEW=2560x1440
 import { chromium } from 'playwright';
 import { serveDist, loadSave, closeAll } from './popup-probe.mjs';
+// DESKTOP=1: in der Desktop-Fassung (Electron, desktop/main.cjs) statt im Browser – siehe unten
 import { waitStadium } from './stadium3d-click.mjs';
 
 const [VW, VH] = (process.env.VIEW || '1920x1080').split('x').map(Number);
 const { server, url } = serveDist();
 const gpu = process.env.GPU === '1';
-const browser = await chromium.launch(gpu ? { channel: process.env.CHANNEL || undefined, args: ['--ignore-gpu-blocklist', '--enable-gpu'] } : { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const page = await browser.newPage({ viewport: { width: VW, height: VH } });
+let browser, page, electronApp = null;
+if (process.env.DESKTOP === '1') {
+  // Desktop-Fassung: unverpackte App (cd desktop && npm install) oder APP=<pfad zur exe>; Spielstand wie im Browser per localStorage
+  const { _electron } = await import('playwright');
+  const { createRequire } = await import('node:module');
+  const { resolve } = await import('node:path');
+  const { mkdtempSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const exe = process.env.APP ? resolve(process.env.APP) : createRequire(resolve('desktop/package.json'))('electron');
+  // Spielstand vorher als Datei in den Benutzerordner legen (Desktop speichert in Dateien, nicht in IndexedDB)
+  const userData = mkdtempSync(`${tmpdir()}/fm-perf-`);
+  const { readFile } = await import('node:fs/promises');
+  const lz = (await import('lz-string')).default;
+  const raw = await readFile(process.env.SAVE || 'public/saves/test-1980.txt', 'utf8');
+  const json = raw.startsWith('LZ1:') ? lz.decompressFromUTF16(raw.slice(4)) : raw;
+  const { createSaveFiles } = createRequire(import.meta.url)('../desktop/saves.cjs');
+  await createSaveFiles(`${userData}/saves`).write('sim', { ...JSON.parse(json).meta, slot: 'sim' }, json);
+  electronApp = await _electron.launch({ executablePath: exe, args: process.env.APP ? [] : [resolve('desktop')], env: { ...process.env, FM1975_USER_DATA: userData, FM1975_TEST: '1' } });
+  page = await electronApp.firstWindow();
+  await electronApp.evaluate(({ BrowserWindow }, [w, h]) => { const b = BrowserWindow.getAllWindows()[0]; b.setFullScreen(false); b.setContentSize(w, h); }, [VW, VH]);
+  browser = { close: () => electronApp.close() };
+} else {
+  browser = await chromium.launch(gpu ? { channel: process.env.CHANNEL || undefined, args: ['--ignore-gpu-blocklist', '--enable-gpu'] } : { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  page = await browser.newPage({ viewport: { width: VW, height: VH } });
+}
 page.setDefaultTimeout(180000);
 page.on('pageerror', (e) => console.log('JS-Fehler:', e.message));
 await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
-await loadSave(page, url(), process.env.SAVE || 'public/saves/test-1980.txt'); await closeAll(page);
+if (electronApp) {
+  await page.waitForSelector('.st-menu', { timeout: 60000 });
+  await page.click('text=Spiel laden');
+  await page.click('.svb-row:has(button:has-text("Löschen")) button:has-text("Laden") >> nth=0');
+  await page.waitForTimeout(1200);
+} else await loadSave(page, url(), process.env.SAVE || 'public/saves/test-1980.txt');
+await closeAll(page);
 await page.evaluate(() => {
   const w = window;
   w.__t = { gaps: [], longs: [] }; w.__s3dProf = [];
@@ -78,6 +108,12 @@ await phase('Drehen (rechte Taste)', async () => {
   await page.mouse.up({ button: 'right' }); await page.waitForTimeout(400);
 });
 await phase('Zoomen', async () => { for (let i = 0; i < 20; i++) { await page.mouse.wheel(0, i < 10 ? -120 : 120); await page.waitForTimeout(16); } await page.waitForTimeout(400); });
+for (const id of ['main_m', 'opp_m', 'north_w']) await phase(`Klick Tribüne ${id}`, async () => {
+  const p = await page.evaluate((b) => document.querySelector('.s3d-canvas').stadium.screenOf({ block: b }), id);
+  if (!p) { console.log('  (nicht sichtbar)'); return; }
+  await page.mouse.click(p.x, p.y); await page.waitForTimeout(1500);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(600);
+});
 await phase('Klick Grundstück', async () => {
   const p = await page.evaluate(() => { const v = document.querySelector('.s3d-canvas').stadium; const m = v.model; const id = m?.plots?.[0]?.id; return id ? v.screenOf({ plot: id }) : null; });
   if (p) { await page.mouse.click(p.x, p.y); await page.waitForTimeout(1200); } else console.log('  (kein Grundstück sichtbar)');
