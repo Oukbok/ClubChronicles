@@ -119,12 +119,12 @@ const TILES: Record<string, Tile> = {
     g.fillStyle = grey(200, 0.5); g.fillRect(0, 0, 1, h); g.fillRect(0, 0, w, 1);
   } },
   // Wiese: große Flecken (Wuchs, Trockenstellen) und Halme
-  meadow: { w: 512, h: 512, mu: 140, mv: 140, draw: (g, w, h, r) => { g.fillStyle = grey(236); g.fillRect(0, 0, w, h); blotch(g, w, h, r, 70, 208, 252, 70); blotch(g, w, h, r, 160, 214, 250, 16); speckle(g, w, h, r, 9000, 214, 252, 1); } },
+  meadow: { w: 512, h: 512, mu: 140, mv: 140, draw: (g, w, h, r) => { g.fillStyle = grey(236); g.fillRect(0, 0, w, h); blotch(g, w, h, r, 60, 186, 255, 80); blotch(g, w, h, r, 90, 196, 252, 34); blotch(g, w, h, r, 200, 206, 250, 12); speckle(g, w, h, r, 14000, 196, 255, 1); } },
   // Gartenrasen: feine Halme, Mähstreifen alle 1,5 m, leichte Flecken
   turf: { w: 256, h: 256, mu: 6, mv: 6, draw: (g, w, h, r) => {
     g.fillStyle = grey(238); g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 4; i += 2) { g.fillStyle = grey(231); g.fillRect((i * w) / 4, 0, w / 4, h); }
-    blotch(g, w, h, r, 26, 214, 252, 30); speckle(g, w, h, r, 9000, 200, 255, 1);
+    for (let i = 0; i < 4; i += 2) { g.fillStyle = grey(222); g.fillRect((i * w) / 4, 0, w / 4, h); }
+    blotch(g, w, h, r, 26, 200, 252, 30); speckle(g, w, h, r, 9000, 200, 255, 1);
     for (let i = 0; i < 2600; i++) { g.fillStyle = grey(196 + r() * 50, 0.5); g.fillRect(r() * w, r() * h, 1, 2 + r() * 3); }
   } },
   // Gartenplatten: 60 cm mit dunkler Fuge

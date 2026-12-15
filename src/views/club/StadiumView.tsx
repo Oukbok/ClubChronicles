@@ -12,6 +12,7 @@
 // Das Gelände liegt fest außerhalb der größtmöglichen Tribünen: beim Ausbau wachsen nur
 // die Tribünen. Linke Maustaste verschiebt die Szene, das Mausrad zoomt (StadiumScene).
 // =============================================================================
+import { cityGeo } from '../../data/prematch/cityGeo';
 import { useRef, useState } from 'react';
 import Select from '../../ui/Select';
 import { yearOf } from '../../engine/economy';
@@ -199,7 +200,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
     // Szenen-Seite: kein Rahmen, kein Kalender – Stadion und Umfeld füllen die Fläche (shell-scene in GameShell).
     <div className="scene-page">
         <div className="gr-wrap st-wrap sv-wrap" ref={wrap} onClick={() => close()}>
-          <Stadium3D blocks={shown} primary={primary} year={year} built={isNew ? year : club.stadium.built} sites={sitesOn ? site.sites : undefined} crowd={crowdOf()} fans={fansOn} goal={goal} ceremony={ceremony} play={finalOn ? play : null} weather={wx?.cond ?? null} land={gr.plots?.length ?? 0} plots={hood} plotsActive={!planOn && !mdOn} selectedPlot={plot} onPlot={(id) => { close(); setPlot(id); }} track={shownX?.track}
+          <Stadium3D blocks={shown} primary={primary} year={year} geo={cityGeo(club.city)?.geo} date={`${today.slice(0, 7)}-15`} built={isNew ? year : club.stadium.built} sites={sitesOn ? site.sites : undefined} crowd={crowdOf()} fans={fansOn} goal={goal} ceremony={ceremony} play={finalOn ? play : null} weather={wx?.cond ?? null} land={gr.plots?.length ?? 0} plots={hood} plotsActive={!planOn && !mdOn} selectedPlot={plot} onPlot={(id) => { close(); setPlot(id); }} track={shownX?.track}
             equipment={{ board: shownX?.board, spots: shownX?.spots, ads: shownX?.ads ?? extrasOf(club, year).ads, floodlight: levelOf(club.grounds, 'floodlight') }}
             selected={oldSel} building={planOn ? [] : bp ? (bp.rebuild ? blocks.map((b) => b.id) : [bp.blockId, ...(bp.more ?? []).map((t) => t.id)]) : []}
             compare={compare && planOn && pd.count > 0 ? blocks : null} group={openIds} link={planOn ? standLinks : undefined} linkName={planOn ? standName : undefined} ghost={isNew ? [] : planOn ? pd.list.map((t) => t.id) : []}

@@ -22,7 +22,8 @@ const bounds = (m: ReturnType<typeof buildStadium>) => {
   m.group.updateMatrixWorld(true);
   const v = new Vector3();
   m.group.traverse((x) => {
-    const g = (x as Mesh).geometry; if (!g) return;
+    // Pflanzen sind Instanzen (flora/instances.ts): die Grundform liegt im Ursprung, die echte Lage steckt in den Instanzmatrizen
+    const g = (x as Mesh).geometry; if (!g || x.userData.flora) return;
     const p = g.getAttribute('position');
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(x.matrixWorld); const y = v.y; if (!Number.isFinite(y) || !Number.isFinite(v.x) || !Number.isFinite(v.z)) bad++; lo = Math.min(lo, y); hi = Math.max(hi, y); }
     n += g.index ? g.index.count : p.count;

@@ -6,6 +6,8 @@
 // Kein Zugriff auf DOM oder WebGL – läuft auch im Test unter Node.
 // Maße und Querschnitte: layout.ts. Anzeige: viewer.ts.
 // =============================================================================
+import { setFloraContext } from './flora/instances';
+import { climateOf, seasonOf } from './flora/species';
 import { promenade } from './paths';
 import { DoubleSide, Group, Mesh, MeshStandardMaterial, type Object3D } from 'three';
 import { Acc, Actor, Edge, P, Prop, V } from './acc';
@@ -115,7 +117,11 @@ export interface StadiumInput { blocks: StadiumBlock[]; track?: boolean; primary
   /** Jahr im Spiel: bestimmt die Häuser der Nachbarschaft (houses.ts); fehlt = gerechnete Häuser. */
   year?: number;
   /** Außenhülle um das ganze Stadion (hull.ts, Probe): nur wenn alle Blöcke stehen und keiner im Bau ist. */
-  hull?: HullKind }
+  hull?: HullKind;
+  /** Lage der Stadt [Breite, Länge]: bestimmt das Klima und damit die Baumarten (flora/species.ts); fehlt = Mitteleuropa. */
+  geo?: [number, number];
+  /** Datum im Spiel (YYYY-MM-DD): Jahreszeit der Bäume (Frühlingsgrün, Herbstlaub, kahl im Winter); fehlt = Sommer. */
+  date?: string }
 export interface StadiumModel {
   /** Alles zusammen; Kinder mit `userData.blockId` sind die Blöcke. */
   group: Group;
@@ -159,6 +165,7 @@ export function materialsOf(pal: Palette): Record<Mat, MeshStandardMaterial> {
 export function buildStadium(input: StadiumInput): StadiumModel {
   const dim = dimOf(!!input.track);
   const high = input.detail === 'high';
+  setFloraContext({ climate: climateOf(input.geo?.[0], input.geo?.[1]), season: seasonOf(input.date, input.geo?.[0]), year: input.year ?? 2000, hi: high, seed: (input.geo?.[0] ?? 0) * 3.7 + (input.geo?.[1] ?? 0) * 1.3 });
   const pal = paletteOf(input.primary);
   const mats = materialsOf(pal);
   const group = new Group();
@@ -252,7 +259,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     }
   }
   const plaza = MAX_DEPTH + 42;
-  const env = buildVenues(dim, MAX_DEPTH, input.venues ?? [], mats, input.year);
+  const env = buildVenues(dim, MAX_DEPTH, input.venues ?? [], mats, input.year, input.land != null ? MAX_DEPTH + 64 : null);
   for (const g of env.groups) group.add(g);
   Object.assign(anchors, env.anchors);
   props.push(...env.props);

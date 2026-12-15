@@ -2,6 +2,7 @@
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, ShapeUtils, Vector2 } from 'three';
 import type { MeshStandardMaterial } from 'three';
 import { Frame, pointAt } from './layout';
+import { buildFlora, type PlantInst } from './flora/instances';
 import type { Mat } from './palette';
 
 export type P = [number, number];
@@ -44,6 +45,8 @@ export class Acc {
   props: Prop[] = [];
   /** Bildflächen der Anzeigetafeln (scoreboards.ts): Ecken unten links, unten rechts, oben rechts, oben links – vom Feld aus gesehen. */
   screens: Screen[] = [];
+  /** Bäume, Sträucher, Heckenstücke (plants.ts): `group()` zeichnet sie je Art als InstancedMesh (flora/instances.ts). */
+  plants: PlantInst[] = [];
   /** Dreieck; ohne `uv` wird die Fläche eben abgewickelt (u waagerecht entlang der Fläche, v die Falllinie). */
   tri(m: Mat, a: V, b: V, c: V, uv?: [P, P, P]) {
     let p = this.parts.get(m), t = this.uvs.get(m);
@@ -105,6 +108,16 @@ export class Acc {
   }
   /** Quader im Rahmen f: u entlang (quer zur Blickrichtung nach außen), v nach außen, z nach oben. */
   box(m: Mat, f: Frame, u0: number, u1: number, v0: number, v1: number, z0: number, z1: number) {
+    // Geschnittene Hecke: belaubte Stücke von höchstens 2,5 m mit gerundeter Kante statt eines glatten Quaders
+    if ((m === 'hedge' || m === 'treeDark') && z1 - z0 > 0.3 && z1 - z0 < 4.5) {
+      const len = Math.abs(u1 - u0), wid = Math.abs(v1 - v0), along = len >= wid, L = along ? len : wid, n = Math.max(1, Math.round(L / 2.5));
+      const rot = along ? Math.atan2(-f.nx, -f.ny) : Math.atan2(-f.nx, -f.ny) + Math.PI / 2;
+      for (let i = 0; i < n; i++) {
+        const t = (i + 0.5) / n, u = along ? Math.min(u0, u1) + len * t : (u0 + u1) / 2, v = along ? (v0 + v1) / 2 : Math.min(v0, v1) + wid * t;
+        this.plants.push({ kind: 'hedge', x: f.x + f.nx * v - f.ny * u, y: f.y + f.ny * v + f.nx * u, z: z0, len: L / n + 0.05, wid: along ? wid : len, hgt: z1 - z0, rot, color: m });
+      }
+      return;
+    }
     const p = (u: number, v: number, z: number): V => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u, z];
     const c = [p(u0, v0, z0), p(u1, v0, z0), p(u1, v1, z0), p(u0, v1, z0), p(u0, v0, z1), p(u1, v0, z1), p(u1, v1, z1), p(u0, v1, z1)];
     for (const [i, j, k, l] of [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7]]) this.quad(m, c[i], c[j], c[k], c[l]);
@@ -120,6 +133,11 @@ export class Acc {
       mesh.userData.mat = m;
       mesh.receiveShadow = true;
       g.add(mesh);
+    }
+    if (this.plants.length) {
+      // Farben der Sträucher und Hecken aus der Palette (Materialname → Farbe)
+      const list = this.plants.map((p) => (p.kind !== 'tree' && mats[p.color as Mat] ? { ...p, color: '#' + mats[p.color as Mat].color.getHexString() } : p));
+      g.add(buildFlora(list));
     }
     return g;
   }

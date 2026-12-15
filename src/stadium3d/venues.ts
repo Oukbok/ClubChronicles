@@ -7,7 +7,7 @@
 // sie können: views/club/stadium/venues.ts, engine/grounds.ts.
 // =============================================================================
 import type { Group, MeshStandardMaterial } from 'three';
-import { tree } from './plants';
+import { plantGrounds, plazaBed } from './flora/grounds';
 import { available } from './props';
 import { Acc, V } from './acc';
 import type { Dim, Frame } from './layout';
@@ -128,7 +128,7 @@ export function venue(acc: Acc, key: string, lv: number, f: Frame, year?: number
 }
 
 /** Baut die Plätze und die Bäume. `depth` = Tiefe der größtmöglichen Tribüne (dahinter beginnt das Umfeld). */
-export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats: Record<Mat, MeshStandardMaterial>, year?: number): { groups: Group[]; anchors: Record<string, V>; triangles: number; props: Prop[] } {
+export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats: Record<Mat, MeshStandardMaterial>, year?: number, fence: number | null = null): { groups: Group[]; anchors: Record<string, V>; triangles: number; props: Prop[] } {
   const groups: Group[] = [], anchors: Record<string, V> = {};
   let triangles = 0;
   // belegte Rechtecke der Plätze (Frame, halbe Breite, Tiefe): Beete und Bäume halten Abstand zur ganzen Grundfläche
@@ -158,30 +158,13 @@ export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats:
       return Math.abs(u) < hw + m && v > -3 - m && v < fd + m;
     });
   };
-  // Bäume am Rand des Vorplatzes, nicht auf den Plätzen
+  // Grün rund ums Stadion (flora/grounds.ts): Allee am Vorplatz, Baumgruppen und Haine im Grünring, Hecke am Zaun,
+  // Pflanzflächen auf dem Vorplatz je Epoche
   const trees = new Acc();
-  const o = depth + 44, hx = dim.fx + o, hy = dim.fy + o;
-  let k = 0;
-  const put = (x: number, y: number) => {
-    k++;
-    if (hash(k * 1.7) < 0.3) return;
-    const tx = x + (hash(k) - 0.5) * 6, ty = y + (hash(k + 9) - 0.5) * 6;
-    if (free(tx, ty, 5)) tree(trees, tx, ty, 0.8 + hash(k + 3) * 0.6);
-  };
-  for (let x = -hx; x <= hx; x += 13) { put(x, -hy); put(x, hy); put(x + 6, -hy - 14); put(x + 6, hy + 14); }
-  for (let y = -hy + 13; y < hy; y += 13) { put(-hx, y); put(hx, y); put(-hx - 14, y + 6); put(hx + 14, y + 6); }
-  // Pflanzbeete auf dem Vorplatz: Rasen mit Einfassung, Hecke und Bäumen – lockern die Pflasterfläche auf
+  plantGrounds(trees, dim, depth + 42, fence, free, year);
   const bo = depth + 25, bx = dim.fx + bo, by = dim.fy + bo;
-  const bed = (f: Frame, u: number) => {
-    const x = f.x - f.ny * u, y = f.y + f.nx * u;
-    k++;
-    const w = 6 + hash(k * 2.3) * 4;
-    for (let du = -w - 0.3; du <= w + 0.3; du += 1) for (const dv of [-3.3, 0, 3.3]) if (!free(x - f.ny * du + f.nx * dv, y + f.nx * du + f.ny * dv, 3)) return;
-    trees.box('curb', f, u - w - 0.3, u + w + 0.3, -3.3, 3.3, 0, 0.22);
-    trees.box('lawn', f, u - w, u + w, -3, 3, 0.2, 0.26);
-    if (hash(k * 3.1) < 0.6) trees.box('hedge', f, u - w + 0.6, u + w - 0.6, -2.6, -1.8, 0.2, 1.1);
-    for (const du of w > 8 ? [-w * 0.5, w * 0.5] : [0]) tree(trees, x - f.ny * du + f.nx * 0.8, y + f.nx * du + f.ny * 0.8, 0.6 + hash(k + du) * 0.3);
-  };
+  let k = 0;
+  const bed = (f: Frame, u: number) => { k++; plazaBed(trees, f, u, 6 + hash(k * 2.3) * 4, k, free, year); };
   for (let u = -bx + 22; u <= bx - 22; u += 27) { bed({ x: 0, y: by, nx: 0, ny: 1 }, u); bed({ x: 0, y: -by, nx: 0, ny: -1 }, u); }
   for (let u = -by + 22; u <= by - 22; u += 27) { bed({ x: -bx, y: 0, nx: -1, ny: 0 }, u); bed({ x: bx, y: 0, nx: 1, ny: 0 }, u); }
   groups.push(trees.group(mats));
