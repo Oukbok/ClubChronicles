@@ -39,8 +39,8 @@ const upper = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const SEAT_SHORT: Record<SeatType, string> = { steh: 'Stehplätze', bank: 'Bänke', schale: 'Schalensitze', komfort: 'Komfortsitze', business: 'Business' };
 const VIP_NAME: Record<VipLevel, string> = { none: 'Kein', mid: 'Mittelblock', all: 'Ganze Tribüne' };
 
-export function PlannerStands({ design, current, stadium, year, isNew, sel, pick, selectAll, clearSel, setDesign, curveName }: {
-  curveName?: string; design: StadiumBlock[]; current: StadiumBlock[]; stadium: Stadium; year: number; isNew: boolean;
+export function PlannerStands({ design, current, stadium, year, isNew, sel, pick, selectAll, clearSel, setDesign, curveName, comfortOf }: {
+  curveName?: string; comfortOf?: (blocks: StadiumBlock[]) => { score: number; built: number } | null; design: StadiumBlock[]; current: StadiumBlock[]; stadium: Stadium; year: number; isNew: boolean;
   sel: StandKey[]; pick: (k: StandKey, how: PickHow, pos: number) => void; selectAll: () => void; clearSel: () => void; setDesign: (b: StadiumBlock[]) => void;
 }) {
   // Logen-Limit: beim Neubau das neue Baujahr, sonst das des Stadions
@@ -173,7 +173,9 @@ export function PlannerStands({ design, current, stadium, year, isNew, sel, pick
     const k = sel[0];
     if (k === 'corners') { const c = cornersState(design); return c.built ? `${c.state === 'mixed' ? 'unterschiedlich' : CORNER_NAME[c.state].toLowerCase()} · ${n0(c.capacity)} Plätze · ${ROOF_NAME[c.roof]}` : 'offen'; }
     const s = standState(design, k, built);
-    return s.rows.length ? `${stepName(s.step).split(' · ')[0]} · ${n0(s.capacity)} Plätze · ${ROOF_NAME[s.roof]}` : 'nicht gebaut';
+    // eigener Komfort der Tribüne (Wunsch Pascal 15.12.2026: Tribünen altern einzeln)
+    const cf = !isNew && comfortOf ? comfortOf(design.filter((b) => idsOf(k).includes(b.id))) : null;
+    return s.rows.length ? `${stepName(s.step).split(' · ')[0]} · ${n0(s.capacity)} Plätze · ${ROOF_NAME[s.roof]}${cf ? ` · Komfort ${cf.score}` : ''}` : 'nicht gebaut';
   })();
 
   return (

@@ -30,6 +30,7 @@ import { stadiumBuildDaily } from './stadiumBuild';
 import { stadiumEventsDaily } from './stadiumEvents';
 import {
   RebuildSpec, blockLook, initialBuilt, loungeLimit, neutralBuilt, planRebuild, stadiumComfort, stadiumLook,
+  stampBuilt,
 } from '../engine/stadiumStandard';
 import { personOf } from './person';
 
@@ -284,7 +285,8 @@ export function stadiumDaily(g: Game, today: string): void {
     // Neubau: die Eröffnung begeistert (+6), verlorene Stehplätze wiegen höchstens −8; Rückkehr aus dem Ausweichstadion +2.
     const plan = { mood: Math.round(((p.rebuild ? 6 + Math.max(-8, mood) : mood) + exMood + (p.mode === 'away' ? 2 : 0)) * 10) / 10 };
     if (p.rebuild) { club.stadium.built = yearOf(today); club.stadium.extras = undefined; } // Neubau: Ausstattung neu aus den Blöcken (Tafel/Banden der Zeit, keine Laufbahn)
-    club.stadium.blocks = club.stadium.blocks.map((b) => targets.find((t) => t.id === b.id) ?? b);
+    // Tribünen altern einzeln: umgebaute Blöcke bekommen das Jahr der Fertigstellung (Neubau: alle)
+    club.stadium.blocks = club.stadium.blocks.map((b) => { const t = targets.find((x) => x.id === b.id); return t ? (p.rebuild ? { ...t, built: yearOf(today) } : stampBuilt(b, t, yearOf(today))) : b; });
     club.stadium.capacity = blocksCapacity(club.stadium.blocks);
     club.stadium.vipBoxes = club.stadium.blocks.reduce((s, b) => s + b.lounges, 0);
     club.stadium.condition = Math.max(club.stadium.condition, 95);

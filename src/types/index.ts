@@ -996,6 +996,8 @@ export interface StadiumBlock {
   scoreboard?: boolean;
   /** Bauweise: Jahr, in dessen Look der Block gebaut ist (fehlt = Baujahr des Stadions; engine/stadiumStandard.ts). */
   look?: number;
+  /** Baujahr dieses Blocks (letzter Umbau; fehlt = Baujahr des Stadions). Setzt seine Komfort-Obergrenze (engine/stadiumStandard.ts). */
+  built?: number;
   /** Stillinie A–E (fehlt = Linie der früheren Bauweise; engine/stadiumStyles.ts). Rein optisch. */
   style?: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H';
 }

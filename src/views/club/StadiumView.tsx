@@ -32,7 +32,7 @@ import { useFreeArea } from './stadium/useFreeArea';
 import { STAND_KEYS, STAND_LABEL, standOf } from '../../engine/stadiumStands';
 import { RebuildPanel } from './stadium/RebuildPanel';
 import { EventsPanel } from './stadium/EventsPanel';
-import { stadiumComfort } from '../../engine/stadiumStandard';
+import { stadiumComfort, stampBuilt } from '../../engine/stadiumStandard';
 import { boardsOf, extrasOf } from '../../engine/stadiumExtras';
 import { siteView } from '../../engine/stadiumSites';
 import { fansOf, homeStands } from '../../engine/stadiumExtras';
@@ -194,13 +194,14 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   const draft = (() => {
     if (!preview) return null;
     const dCap = blocksCapacity(shown);
-    const dClub = { ...club, stadium: { ...st, blocks: shown, capacity: dCap, extras: pd.shownExtras ?? st.extras, built: isNew ? year : st.built, condition: isNew ? 100 : st.condition } } as typeof club;
+    const dBlocks = isNew ? shown : shown.map((b) => stampBuilt(blocks.find((c) => c.id === b.id), b, year));
+    const dClub = { ...club, stadium: { ...st, blocks: dBlocks, capacity: dCap, extras: pd.shownExtras ?? st.extras, built: isNew ? year : st.built, condition: isNew ? 100 : st.condition } } as typeof club;
     const dc = stadiumComfort(dClub, year);
     // Zuschauer und Eintritt heute und im Entwurf mit derselben Rechnung (Gegnerstärke, Ausstattung), damit ohne Änderung „gleich“ steht
     const rep = opponentReps(g).avg;
     const now = perMatch(club, blocks, year, rep, pd.curExtras), to = perMatch(club, shown, year, rep, pd.shownExtras);
     return { cap: dCap, seated: dCap ? Math.round((seatedCapacity(shown) / dCap) * 100) : 0, roof: Math.round(roofShare(shown) * 100),
-      att0: now.visitors, att: to.visitors, rev0: now.rev, rev: to.rev, comfort: dc ? Math.round(dc.inside) : null };
+      att0: now.visitors, att: to.visitors, rev0: now.rev, rev: to.rev, comfort: dc ? dc.score.inside : null };
   })();
 
   // Popover-Lage: Tribünen-Popover an den Rand gegenüber dem Block (die Vorschau bleibt sichtbar),
@@ -249,7 +250,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
               );
               const sg = (v: number, f: (x: number) => string) => (v > 0 ? `+${f(v)}` : v < 0 ? `−${f(-v)}` : 'gleich');
               const D = draft;
-              const comfortTo = D?.comfort != null && comfort ? <>{D.comfort}<small> / {Math.round(comfort.insideMax)}</small></> : null;
+              const comfortTo = D?.comfort != null && comfort ? <>{D.comfort}<small> / 100</small></> : null;
               return <>
                 {cell('cap', n(cap), 'Plätze', D ? { to: n(D.cap), diff: D.cap - cap, text: sg(D.cap - cap, n) } : undefined)}
                 {cell('seat', `${seatPct} %`, 'Sitzplätze', D ? { to: `${D.seated} %`, diff: D.seated - seatPct, text: D.seated === seatPct ? 'gleich' : `${sg(D.seated - seatPct, n)} Punkte` } : undefined)}
@@ -257,8 +258,8 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
                 {D ? cell('att', n(D.att0), 'Zuschauer erwartet', { to: n(D.att), diff: D.att - D.att0, text: sg(D.att - D.att0, n) })
                   : cell('att', n(avgAtt || exp.attendance), avgAtt ? 'Ø Zuschauer zuletzt' : 'Zuschauer erwartet')}
                 {cell('rev', fmtDM(D ? D.rev0 : expRev), 'Eintritt je Spiel', D ? { to: fmtDM(D.rev), diff: D.rev - D.rev0, text: sg(D.rev - D.rev0, fmtDM) } : undefined)}
-                {comfort && cell('comfort', <>{Math.round(comfort.inside)}{!comfortTo && <small> / {Math.round(comfort.insideMax)}</small>}</>, <>Stadion-Komfort<InfoTip k="stadionKomfortInnen" /></>,
-                  comfortTo && D?.comfort != null ? { to: comfortTo, diff: D.comfort - Math.round(comfort.inside), text: sg(D.comfort - Math.round(comfort.inside), n) } : undefined,
+                {comfort && cell('comfort', <>{comfort.score.inside}{!comfortTo && <small> / 100</small>}</>, <>Stadion-Komfort<InfoTip k="stadionKomfortInnen" /></>,
+                  comfortTo && D?.comfort != null ? { to: comfortTo, diff: D.comfort - comfort.score.inside, text: sg(D.comfort - comfort.score.inside, n) } : undefined,
                   { className: 'sv-kpi-comfort', onClick: () => { close(); setRebuild(true); }, role: 'button', tabIndex: 0, onKeyDown: (e) => { if (e.key === 'Enter') { close(); setRebuild(true); } } })}
               </>;
             })()}
@@ -300,7 +301,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
               ? { key: 'plan', cls: 'sv-plan-btn', title: 'Planung schließen', sub: pd.count ? t('Entwurf: {0} Änderungen', pd.count) : 'Tribüne anklicken oder links wählen', on: true, onClick: exitPlan,
                   tip: 'Planer: Tribüne im Stadion anklicken oder links wählen – das Modell zeigt den Entwurf. Gebaut wird erst im letzten Schritt.' }
               : { key: 'plan', cls: 'sv-plan-btn', title: 'Stadion planen', primary: true, badge: pd.count, onClick: openPlan, tip: notice ?? undefined,
-                  sub: notice ?? (comfort ? t('{0} Plätze · Komfort {1} / {2}', cap.toLocaleString('de-DE'), Math.round(comfort.inside), Math.round(comfort.insideMax)) : t('{0} Plätze', cap.toLocaleString('de-DE'))) }} />}
+                  sub: notice ?? (comfort ? t('{0} Plätze · Komfort {1} / {2}', cap.toLocaleString('de-DE'), comfort.score.inside, 100) : t('{0} Plätze', cap.toLocaleString('de-DE'))) }} />}
             <BarTileButton tile={{ key: 'compare', cls: 'sv-compare', title: 'Vorher/Nachher', on: compare && planOn, disabled: !planOn || !pd.count, onClick: () => setCompare((c) => !c),
               sub: planOn && pd.count ? 'Entwurf und heute im Vergleich' : 'Erst etwas planen',
               tip: planOn ? 'Entwurf und Stadion heute nebeneinander: die Kamera zeigt das ganze Stadion, der Schieber teilt das Bild' : 'Erst im Planer etwas planen, dann Entwurf und heute vergleichen' }} />

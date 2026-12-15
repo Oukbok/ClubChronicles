@@ -12,7 +12,7 @@
 import { Fragment, useState } from 'react';
 import { SEAT_CATS } from '../../../data/seatingCatalog';
 import { economyScale, yearOf } from '../../../engine/economy';
-import { REBUILD_MIN, stadiumComfort } from '../../../engine/stadiumStandard';
+import { REBUILD_MIN, stadiumComfort, standComfortScore, stampBuilt } from '../../../engine/stadiumStandard';
 import { MAX_CAPACITY } from '../../../engine/stadiumBlocks';
 import { fanCultureOf } from '../../../data/fanCulture';
 import { STYLE_LINES, STYLE_TEXT, epochOf, stadiumStyle, styleLinesFor } from '../../../engine/stadiumStyles';
@@ -111,7 +111,7 @@ export function Planner({ g, blocks, p, onClose, onBuilt, onChange }: {
             <div className="spl-kv">
               <span>Plätze</span><b>{n0(s.capBefore)}</b>
               <span>Baujahr</span><b>{st.built ?? '–'}</b>
-              {comfort && <><span>Komfort<InfoTip k="stadionKomfort" /></span><b className={comfort.comfort < comfort.expect - 1 ? 'neg' : ''}>{Math.round(comfort.comfort)} <small>· Anspruch der Fans {Math.round(comfort.expect)} · Obergrenze {Math.round(comfort.cap)}</small></b></>}
+              {comfort && <><span>Komfort<InfoTip k="stadionKomfort" /></span><b className={comfort.comfort < comfort.expect - 1 ? 'neg' : ''}>{comfort.score.comfort} <small>· Anspruch der Fans {comfort.score.expect} · höchstens {comfort.score.cap} von 100</small></b></>}
             </div>
           </section>
           {isNew && <section className="bc-sec" data-sec="spec">
@@ -136,7 +136,7 @@ export function Planner({ g, blocks, p, onClose, onBuilt, onChange }: {
           {!isNew && <div className="bc-note">So geht es weiter: erst die Tribünen, dann Anzeigetafel, Banden und Fankurve, dann der Bauablauf. Bezahlt und gebaut wird erst im letzten Schritt.</div>}
         </>}
 
-        {p.step === 'stands' && <PlannerStands curveName={fanCultureOf(homeCountryOf(g)).curve} design={p.design} current={blocks} stadium={st} year={year} isNew={isNew} sel={p.sel} pick={p.pickStand} selectAll={p.selectAll} clearSel={p.clearSel} setDesign={(b) => { setConfirm(false); setMsg(null); p.setDesign(b); }} />}
+        {p.step === 'stands' && <PlannerStands curveName={fanCultureOf(homeCountryOf(g)).curve} comfortOf={(bl) => standComfortScore(club, bl.map((b) => stampBuilt(blocks.find((c) => c.id === b.id), b, year)), year)} design={p.design} current={blocks} stadium={st} year={year} isNew={isNew} sel={p.sel} pick={p.pickStand} selectAll={p.selectAll} clearSel={p.clearSel} setDesign={(b) => { setConfirm(false); setMsg(null); p.setDesign(b); }} />}
 
         {p.step === 'extras' && <>
           <PlanExtras x={p.extras ?? p.curExtras} cur={p.curExtras} year={year} blocks={p.design} onChange={(x) => p.setExtras(x)} />
@@ -200,7 +200,7 @@ export function Planner({ g, blocks, p, onClose, onBuilt, onChange }: {
             <div className="spl-kv">
               <span>Zuschauer Ø Spiel</span><b>{n0(s.before.visitors)} → {n0(s.after.visitors)}</b>
               <span>Eintritt je Spiel</span><b>{fmtDM(s.before.rev)} → {fmtDM(s.after.rev)}</b>
-              {s.insideBefore != null && s.insideAfter != null && <><span>Stadion-Komfort<InfoTip k="stadionKomfortInnen" /></span><b className={cls(Math.round(s.insideAfter) - Math.round(s.insideBefore))}>{Math.round(s.insideBefore)} → {Math.round(s.insideAfter)}{s.insideMax != null && <small> / max. {Math.round(s.insideMax)}</small>}</b></>}
+              {s.insideBefore != null && s.insideAfter != null && <><span>Stadion-Komfort<InfoTip k="stadionKomfortInnen" /></span><b className={cls(Math.round(s.insideAfter) - Math.round(s.insideBefore))}>{Math.round(s.insideBefore)} → {Math.round(s.insideAfter)}{s.insideMax != null && <small> / 100</small>}</b></>}
               {!isNew && <><span>Fanstimmung</span><b className={cls(s.mood)}>{s.mood ? `${s.mood > 0 ? '+' : ''}${s.mood.toLocaleString('de-DE')}` : '±0'}</b></>}
               <span>Plätze während des Baus</span><b>{any ? n0(s.capWhile) : '–'}</b>
             </div>

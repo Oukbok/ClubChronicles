@@ -153,6 +153,7 @@ Wunsch Pascal: Neubau und Umbau Schritt für Schritt, nicht mehr „fummelig“ 
   je Tribüne; gebaut über `startRebuild(g, spec, financing, years, custom)`, Rechnung `summarizeNew` in `planModel.ts`.
 - Klick auf einen Block im Modell = `openStand(standOf(id))`; die offene Tribüne ist im Modell hervorgehoben (`group`).
 - `RebuildPanel` ist nur noch die Info „Bausubstanz“ (Klick auf die Kennzahl Stadion-Komfort) mit „Neubau planen“.
+- **Komfort 0–100 und Baujahr je Tribüne** (Wunsch Pascal 15.12.2026): jeder Block hat optional `StadiumBlock.built` (fehlt = `stadium.built`); fertige Umbauten setzen es über `stampBuilt` (nur wenn Ränge, Dach, VIP oder Logen sich ändern). `stadiumComfort` rechnet Obergrenze und Komfort als Mittel der Blöcke nach Plätzen (`blockComfortOf`), Anzeige als `score` 0–100 gegen `standardCap(laufendes Jahr)` (`comfortScore`); die Engine rechnet weiter mit den Rohwerten. Je Tribüne `standComfortScore` (Planer-Kopf, Liste „Tribünen“ im Popover Bausubstanz). `planModel.same()` ignoriert `built`.
 - Anzeigetafeln stehen im Stadion: ohne Dach auf Pfosten hinter der letzten Reihe, unter einem Dach flach an der
   Rückwand unter der Dachkante (`stadium3d/equipment.ts` `board(…, under)`), nie auf dem Dach.
 - Durchgang wie ein Spieler: `node tests/stadium-planner.mjs [ordner]` plant mehrere Stadien (Umbau, Klick im Modell,

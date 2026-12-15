@@ -16,7 +16,7 @@
 import type { BlockId, Club, RoofType, SeatType, Stadium, StadiumBlock, StadiumTier } from '../types';
 import {
   MAX_CAPACITY,
-  BLOCK_IDS, BLOCK_SIDE, LOUNGE_COST, MAX_LOUNGES, VIP_COST, blockCapacity, blocksCapacity, loungesAvailable, roofShare,
+  BLOCK_IDS, BLOCK_SIDE, LOUNGE_COST, MAX_LOUNGES, ROOF_COVER, VIP_COST, blockCapacity, blocksCapacity, loungesAvailable, roofShare,
   scoreboardAllowed, seatAvailable, tierCapacity, videoWall, vipAvailable,
 } from './stadiumBlocks';
 import { clubTier } from './economy';
@@ -80,7 +80,14 @@ export interface StadiumComfort {
   inside: number; outside: number;
   /** Höchstwerte beider Teile bei voller Ausstattung. */
   insideMax: number; outsideMax: number;
+  /** Anzeige 0–100 (Wunsch Pascal 15.12.2026): gemessen am Stand der Technik des Jahres – ein heute voll ausgestattetes
+   *  neues Stadion hat 100. Weil der Stand der Technik jedes Jahr steigt, sinken diese Werte bei einem alten Stadion von selbst. */
+  score: { comfort: number; cap: number; expect: number; inside: number; insideMax: number };
 }
+/** Umrechnung der Komfortpunkte auf 0–100 nach dem Stand der Technik des Jahres. */
+export const comfortScale = (year: number): number => 100 / standardCap(year);
+/** Komfortpunkte eines Jahres als Wert 0–100 (gerundet, höchstens 100). */
+export const comfortScore = (v: number, year: number): number => Math.min(100, Math.round(v * comfortScale(year)));
 /** Ausstattung 0…1 aus Blöcken, Ausstattung (Anzeigetafel, Laufbahn) und Umfeld. */
 function equipment(club: Club, year: number): { equip: number; parts: ComfortPart[] } {
   const blocks = club.stadium.blocks ?? [];
@@ -100,13 +107,51 @@ function equipment(club: Club, year: number): { equip: number; parts: ComfortPar
   ];
   return { equip: parts.reduce((s, p) => s + p.value * p.max, 0), parts };
 }
+/** Komfort eines Blocks: Obergrenze seines Baujahrs × (Sitze + Dach des Blocks + gemeinsame Ausstattung des Stadions). */
+function blockComfortOf(b: StadiumBlock, stBuilt: number, shared: number): { cap: number; comfort: number } {
+  const c = blockCapacity(b);
+  let seat = 0;
+  for (const t of b.tiers) seat += tierCapacity(b.id, t) * clamp(SEAT_SCORE[t.seat] + SPACE_SCORE[spaceOf(t)], 0, 1);
+  const equip = (c ? seat / c : 0) * 0.33 + ROOF_COVER(b.roof) * 0.24 + shared;
+  const cap = standardCap(b.built ?? stBuilt);
+  return { cap, comfort: cap * (0.6 + 0.4 * equip) };
+}
+/** Komfort einer Tribüne (mehrere Blöcke) als Wert 0–100 nach dem Stand der Technik des Jahres; null ohne Plätze. */
+export function standComfortScore(club: Club, blocks: StadiumBlock[], year: number): { score: number; built: number } | null {
+  const st = club.stadium;
+  if (!st.blocks?.length || st.built == null) return null;
+  const shared = equipment(club, year).parts.filter((p) => p.key !== 'seats' && p.key !== 'roof').reduce((a, p) => a + p.value * p.max, 0);
+  let n = 0, sum = 0, built = 0;
+  for (const b of blocks) {
+    const c = blockCapacity(b);
+    if (!c) continue;
+    n += c; sum += c * blockComfortOf(b, st.built, shared).comfort; built = Math.max(built, b.built ?? st.built);
+  }
+  return n ? { score: comfortScore(sum / n, year), built } : null;
+}
+/** Nach einem Umbau: Blöcke, deren Bau sich ändert (Ränge, Dach, VIP, Logen), bekommen das neue Baujahr. */
+export function stampBuilt(cur: StadiumBlock | undefined, next: StadiumBlock, year: number): StadiumBlock {
+  const core = (b: StadiumBlock) => JSON.stringify([b.tiers, b.roof, b.vip, b.lounges]);
+  if (cur && core(cur) === core(next)) return cur.built != null && next.built == null ? { ...next, built: cur.built } : next;
+  return { ...next, built: year };
+}
 /** Komfort des eigenen Stadions (null: Verein ohne Blöcke/Baujahr – KI-Vereine bleiben neutral). */
 export function stadiumComfort(club: Club, year: number): StadiumComfort | null {
   const st = club.stadium;
   if (!st.blocks?.length || st.built == null) return null;
-  const cap = standardCap(st.built);
   const { equip, parts } = equipment(club, year);
-  const comfort = Math.round(cap * (0.6 + 0.4 * equip) * 10) / 10;
+  // Tribünen altern einzeln (Wunsch Pascal 15.12.2026): jeder Block hat die Obergrenze seines eigenen Baujahrs
+  // (`StadiumBlock.built`, fehlt = Baujahr des Stadions); Stadion = Durchschnitt nach Plätzen.
+  const shared = parts.filter((p) => p.key !== 'seats' && p.key !== 'roof').reduce((a, p) => a + p.value * p.max, 0);
+  let n = 0, capSum = 0, comfSum = 0;
+  for (const b of st.blocks) {
+    const c = blockCapacity(b);
+    if (!c) continue;
+    const bc = blockComfortOf(b, st.built, shared);
+    n += c; capSum += c * bc.cap; comfSum += c * bc.comfort;
+  }
+  const cap = n ? Math.round((capSum / n) * 10) / 10 : standardCap(st.built);
+  const comfort = n ? Math.round((comfSum / n) * 10) / 10 : Math.round(cap * (0.6 + 0.4 * equip) * 10) / 10;
   const expect = fanExpectation(year, clubTier(club));
   const outShare = parts.filter((p) => p.outside).reduce((s2, p) => s2 + p.value * p.max, 0);
   const outMaxShare = parts.filter((p) => p.outside).reduce((s2, p) => s2 + p.max, 0);
@@ -115,6 +160,15 @@ export function stadiumComfort(club: Club, year: number): StadiumComfort | null 
     built: st.built, cap, comfort, expect, equip, parts, factor: clamp(1 + (comfort - expect) * 0.006, 0.85, 1.08),
     inside: Math.round((comfort - outside) * 10) / 10, outside,
     insideMax: Math.round(cap * (1 - 0.4 * outMaxShare) * 10) / 10, outsideMax: Math.round(cap * 0.4 * outMaxShare * 10) / 10,
+    score: (() => {
+      // „Stadion selbst“ (ohne Umfeld) wird an seinem eigenen Höchstwert eines heute gebauten Stadions gemessen
+      const insideToday = standardCap(year) * (1 - 0.4 * outMaxShare);
+      const k = (v: number) => Math.min(100, Math.round((v / Math.max(1, insideToday)) * 100));
+      return {
+        comfort: comfortScore(comfort, year), cap: comfortScore(cap, year), expect: comfortScore(expect, year),
+        inside: k(comfort - outside), insideMax: k(cap * (1 - 0.4 * outMaxShare)),
+      };
+    })(),
   };
 }
 /** Nachfragefaktor aus Komfort gegen Anspruch (1 ohne Baujahr). */

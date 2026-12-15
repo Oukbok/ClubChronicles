@@ -1073,7 +1073,7 @@ export const INFO_TEXTS = {
   },
   stadionKomfortInnen: {
     title: 'Stadion-Komfort',
-    text: 'Nur das Stadion selbst: Sitzqualität, Dach, Anzeigetafel, Nähe zum Feld (ohne Laufbahn) und Zustand – begrenzt durch das Baujahr. Dazu kommt das Umfeld (Verpflegung und Anreise); den Gesamtkomfort gegen den Anspruch der Fans siehst du unter Verein › Stadion & Gelände.',
+    text: 'Nur das Stadion selbst: Sitzqualität, Dach, Anzeigetafel, Nähe zum Feld (ohne Laufbahn) und Zustand – begrenzt durch das Baujahr. 100 ist ein heute gebautes, voll ausgestattetes Stadion. Der Stand der Technik steigt jedes Jahr: Ein Stadion veraltet deshalb und verliert mit der Zeit an Komfort, auch wenn es gut gepflegt ist. Jede Tribüne altert ab ihrem letzten Umbau für sich, das Stadion zeigt den Durchschnitt nach Plätzen. Dazu kommt das Umfeld (Verpflegung und Anreise).',
     wiki: 'stadium-blocks',
   },
   stadionAusstattung: {
@@ -1111,9 +1111,14 @@ export const INFO_TEXTS = {
     text: 'In Etappen: eine Seite nach der anderen, nur die laufende Etappe ist gesperrt – am längsten, 4 % teurer. Abriss & Ausweichstadion: alles auf einmal, Heimspiele in einem Ausweichstadion, das du aus mehreren Angeboten wählst (städtisches Stadion, Nachbarverein, Partnerverein – verschieden viele Plätze, verschiedene Miete je Monat, Fans murren) – am schnellsten, 8 % günstiger. Alles gleichzeitig: je Block die Hälfte gesperrt.',
     wiki: 'stadium-blocks',
   },
+  stadionKomfortTribuene: {
+    title: 'Komfort je Tribüne',
+    text: 'Jede Tribüne altert für sich: Ihr Komfort ist durch das Jahr ihres letzten Umbaus begrenzt und sinkt, weil der Stand der Technik jedes Jahr steigt. Ein Umbau setzt das Baujahr dieser Tribüne neu. Der Komfort des Stadions ist der Durchschnitt aller Tribünen nach Plätzen.',
+    wiki: 'stadium-blocks',
+  },
   stadionKomfort: {
     title: 'Komfort und Anspruch',
-    text: 'Der Komfort kommt aus dem Stadion (Sitzqualität, Dach, Anzeigetafel, Nähe zum Feld, Zustand) und dem Umfeld (Verpflegung und Anreise) – begrenzt durch das Baujahr des Stadions. Die Fans erwarten jedes Jahr etwas mehr. Liegt der Komfort darunter, kommen bis zu 15 % weniger Zuschauer, liegt er darüber, bis zu 8 % mehr.',
+    text: 'Der Komfort kommt aus dem Stadion (Sitzqualität, Dach, Anzeigetafel, Nähe zum Feld, Zustand) und dem Umfeld (Verpflegung und Anreise) – begrenzt durch das Baujahr jeder Tribüne. 100 ist ein heute gebautes, voll ausgestattetes Stadion; weil der Stand der Technik jedes Jahr steigt, veraltet ein Stadion und verliert mit der Zeit an Komfort. Die Fans erwarten jedes Jahr etwas mehr. Liegt der Komfort darunter, kommen bis zu 15 % weniger Zuschauer, liegt er darüber, bis zu 8 % mehr.',
     wiki: 'stadium-blocks',
   },
   stadionNeubau: {
