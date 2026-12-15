@@ -458,7 +458,7 @@
 .sev-req-fee { font-size: var(--fs-m); font-weight: 600; color: var(--text); text-align: right; }
 .sev-req-date { font-size: var(--fs-s); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .sev-req-act { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
-.sev-req-act .b3-s { min-height: 28px; padding: 0 10px; }
+.sev-req-act .b3-s { padding: 0 14px; }
 .sev-req-act em { font-style: normal; font-size: var(--fs-s); font-weight: 600; color: var(--text-2); }
 .sev-out { display: flex; flex-direction: column; }
 .sev-out-h { font-size: var(--fs-s); font-weight: 700; color: var(--text-2); padding: 4px 0; }
