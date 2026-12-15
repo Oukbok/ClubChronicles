@@ -6,8 +6,14 @@
 // Balken, wie es bei den Fans ankommt, und ein kurzes Urteil. Wirkung: Fanstimmung leicht ±.
 // Ablage je Manager: `humans[…].kitLaunch` (game/humanData.ts); die Trikots selbst in `Club.kits`.
 // Kein Satz, wenn der Verein im Vereins-Editor eigene Trikots hat (Override gewinnt sowieso).
+// Zu Beginn der Rückrunde fragt der Ausrüster, ob du die Trikots der nächsten Saison selbst
+// gestaltest (Verein › Trikots › „Trikots … gestalten“) oder ihm den Entwurf gegen eine kleine
+// Gebühr überlässt (Wunsch Pascal 15.12.2026). Das Fan-Urteil bestimmt mit, wie viele Trikots
+// im Fanshop verkauft werden (`MerchShop.kitAppeal`, engine/merch.ts).
 // =============================================================================
-import { yearOf } from '../engine/economy';
+import { CalendarEngine, seasonLabel } from '../engine/calendar';
+import { economyScale, yearOf } from '../engine/economy';
+import { fmtDM } from '../ui/format';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { getClubOverrideForClub } from '../data/clubOverrides';
 import { outfitterOf } from '../data/kitEra';
@@ -17,6 +23,8 @@ import type { Club, Kit } from '../types';
 import { clubMgmt } from './clubMgmt';
 import { humanData, humanDataPeek } from './humanData';
 import { personOf } from './person';
+import { CHOICE_HANDLERS } from './eventsGame';
+import { ensureMerchShop } from './merchGame';
 import type { Game } from './state';
 
 export interface KitVerdict {
@@ -37,6 +45,18 @@ export interface KitLaunchRecord {
   kits: KitVerdict[];
   /** Änderung der Fanstimmung. */
   mood: number;
+  /** Eigener Entwurf des Managers (Rückrunden-Frage). */
+  own?: boolean;
+}
+
+/** Plan für die Trikots der nächsten Saison (Frage zu Beginn der Rückrunde). */
+export interface KitPlan {
+  /** Saison, für die die Trikots gedacht sind (z. B. „1986/87“). */
+  season: string;
+  /** own = selbst gestalten, maker = Ausrüster entwirft (Gebühr bezahlt). Fehlt = noch offen. */
+  mode?: 'own' | 'maker';
+  /** Eigene Entwürfe je Trikot. */
+  own?: Partial<Record<KitSlot, Kit>>;
 }
 
 export interface KitLaunchState {
@@ -44,7 +64,101 @@ export interface KitLaunchState {
   pending?: string;
   /** Vorstellungen, neueste zuletzt (höchstens 40). */
   log: KitLaunchRecord[];
+  /** Trikots der nächsten Saison: selbst gestalten oder Ausrüster. */
+  plan?: KitPlan;
 }
+
+export const KIT_PLAN_TYPE = 'trikotplan';
+
+/** Saison nach der laufenden. */
+export function nextSeasonOf(season: string): string {
+  return seasonLabel(Number(season.slice(0, 4)) + 1);
+}
+
+/** Gebühr, wenn der Ausrüster entwirft (1975: 8.000 DM, mit der Wirtschaft skaliert). */
+export function kitDesignFee(year: number): number {
+  return Math.round((8000 * economyScale(year)) / 500) * 500;
+}
+
+/** Plan für die nächste Saison (nur lesen). */
+export function kitPlanOf(g: Game): KitPlan | undefined {
+  const p = humanDataPeek(g)?.kitLaunch?.plan;
+  return p && p.season === nextSeasonOf(g.season) ? p : undefined;
+}
+
+/** Gilt für die laufende Saison noch ein Plan (zwischen Saisonwechsel und Vorstellung)? */
+function planFor(g: Game, season: string): KitPlan | undefined {
+  const p = humanDataPeek(g)?.kitLaunch?.plan;
+  return p && p.season === season ? p : undefined;
+}
+
+/** Darf der Manager gerade die Trikots der nächsten Saison gestalten? */
+export function canDesignNextKits(g: Game): boolean {
+  return kitPlanOf(g)?.mode === 'own';
+}
+
+/** Eigenen Entwurf für ein Trikot der nächsten Saison speichern. */
+export function setOwnKit(g: Game, slot: KitSlot, kit: Kit | undefined): void {
+  const st = state(g);
+  if (!st.plan || st.plan.season !== nextSeasonOf(g.season) || st.plan.mode !== 'own') return;
+  const own = (st.plan.own ??= {});
+  if (kit) own[slot] = kit; else delete own[slot];
+}
+
+/** Spielt der eigene Verein schon die Rückrunde (Hälfte der Ligaspiele)? */
+function inSecondHalf(g: Game): boolean {
+  const rows = g.table?.rows ?? [];
+  const me = rows.find((r) => r.clubId === g.managedClubId);
+  if (!me || rows.length < 4) return false;
+  return me.played >= rows.length - 1;
+}
+
+/** Täglich: zu Beginn der Rückrunde einmal je Saison fragen. */
+function kitPlanDaily(g: Game, today: string): void {
+  const club = g.clubs[g.managedClubId];
+  if (!club) return;
+  const m = Number(today.slice(5, 7));
+  if (m >= 6 && m <= 9) return; // nur im Lauf der Saison (Winter bis Frühjahr)
+  const next = nextSeasonOf(g.season);
+  const st = humanDataPeek(g)?.kitLaunch;
+  if (st?.plan?.season === next) return;
+  if (!inSecondHalf(g)) return;
+  const ov = getClubOverrideForClub(club);
+  if (ov?.home || ov?.away) return;
+  state(g).plan = { season: next };
+  const year = yearOf(today);
+  const fee = kitDesignFee(year);
+  const maker = kitMaker(club, year);
+  const msg = makeMessage({
+    date: today, category: 'general', from: maker,
+    subject: `Trikots für die Saison ${next}`,
+    shortText: 'Die Rückrunde läuft, der Ausrüster plant schon die neuen Trikots. Gestaltest du sie selbst?',
+    bodyText: `Die Rückrunde hat begonnen, und ${maker} plant schon die Trikots für die Saison ${next}. Vorgestellt werden sie Anfang Juli.\n\n`
+      + '• Selbst gestalten: Du entwirfst die neuen Trikots selbst, unter Verein › Trikots. Was du bis zur Vorstellung nicht gestaltest, entwirft der Ausrüster ohne Aufpreis.\n'
+      + `• Dem Ausrüster überlassen: ${maker} entwirft alle Trikots, für den Entwurf berechnet er ${fmtDM(fee)}.\n\n`
+      + 'Wie gut die Trikots bei den Fans ankommen, entscheidet mit darüber, wie viele im Fanshop verkauft werden.',
+    actionRequired: true,
+  });
+  msg.choices = [
+    { id: 'selbst', label: 'Selbst gestalten', hint: 'Unter Verein › Trikots, bis zur Vorstellung im Juli' },
+    { id: 'ausruester', label: 'Dem Ausrüster überlassen', hint: `Entwurfsgebühr ${fmtDM(fee)}` },
+  ];
+  msg.eventRef = { type: KIT_PLAN_TYPE, deadline: CalendarEngine.addDays(today, 10), defaultChoice: 'ausruester', data: { season: next, fee } };
+  pushMessage(personOf(g).messages, msg);
+}
+
+CHOICE_HANDLERS[KIT_PLAN_TYPE] = (g, ref, choice) => {
+  const st = state(g);
+  const season = String(ref.data?.season ?? '');
+  if (!st.plan || st.plan.season !== season) st.plan = { season };
+  if (choice === 'selbst') {
+    st.plan.mode = 'own';
+    return { text: `Gestalte die Trikots ${season} unter Verein › Trikots. Der Ausrüster fertigt sie zur Vorstellung im Juli.` };
+  }
+  st.plan.mode = 'maker';
+  const fee = Number(ref.data?.fee ?? 0);
+  return { text: 'Der Ausrüster entwirft die neuen Trikots und stellt sie Anfang Juli vor.', money: fee > 0 ? { amount: -fee, text: `Trikotentwurf ${season} durch den Ausrüster` } : undefined };
+};
 
 /** Ab wann im Juli die Trikots vorgestellt werden (Monat-Tag). */
 const LAUNCH_DAY = '07-08';
@@ -120,18 +234,24 @@ export function launchKits(g: Game, club: Club, today: string): KitLaunchRecord 
   const prevRec = kitLaunchLog(g).filter((r) => r.clubId === club.id).slice(-1)[0];
   const prevOf = (slot: KitSlot): Kit | undefined => prevRec?.kits.find((k) => k.slot === slot)?.kit ?? (slot === 'third' ? club.kits?.third : club.kits?.[slot]);
   const slots: KitSlot[] = year >= THIRD_FROM ? ['home', 'away', 'third'] : ['home', 'away'];
+  const plan = planFor(g, g.season);
+  const own = plan?.mode === 'own' ? plan.own ?? {} : {};
   const kits: KitVerdict[] = slots.map((slot) => {
-    const d = designKit(club, slot, year, g.season);
+    const mine = own[slot];
+    const d = mine ? { kit: mine, special: undefined } : designKit(club, slot, year, g.season);
     const v = judgeKit(club, slot, d.kit, prevOf(slot), d.special, `${club.id}|${g.season}|${slot}`);
     return { slot, kit: d.kit, ...v };
   });
+  const isOwn = slots.some((slot) => own[slot]);
   const avg = kits.reduce((a, k) => a + k.score, 0) / kits.length;
   const mood = Math.max(-3, Math.min(3, Math.round((avg - 60) / 8)));
   const env = clubMgmt(g).environment;
   if (env) env.fanMood = Math.max(0, Math.min(100, env.fanMood + mood));
   club.kits = { home: kits[0].kit, away: kits[1].kit, ...(kits[2] ? { third: kits[2].kit } : {}) };
-  const rec: KitLaunchRecord = { season: g.season, year, clubId: club.id, maker: kitMaker(club, year), kits, mood };
+  const rec: KitLaunchRecord = { season: g.season, year, clubId: club.id, maker: kitMaker(club, year), kits, mood, ...(isOwn ? { own: true } : {}) };
   const st = state(g);
+  if (plan) delete st.plan;
+  setKitAppeal(g, kits[0].score, avg);
   st.log.push(rec);
   if (st.log.length > 40) st.log.splice(0, st.log.length - 40);
   st.pending = g.season;
@@ -139,16 +259,35 @@ export function launchKits(g: Game, club: Club, today: string): KitLaunchRecord 
     date: today, category: 'general', from: rec.maker,
     subject: `Neue Trikots ${g.season}`,
     shortText: 'Die neuen Trikots sind vorgestellt.',
-    bodyText: `${rec.maker} hat die neuen Trikots für die Saison ${g.season} vorgestellt.\n\n${kits.map((k) => `• ${SLOT_LABEL[k.slot]}: ${k.score} % Zustimmung. ${k.text}`).join('\n')}\n\nAlle Trikots findest du unter Verein › Trikots.`,
+    bodyText: `${rec.maker} hat die neuen Trikots für die Saison ${g.season} vorgestellt${isOwn ? ' – nach deinem Entwurf' : ''}.\n\n${kits.map((k) => `• ${SLOT_LABEL[k.slot]}: ${k.score} % Zustimmung. ${k.text}`).join('\n')}\n\nWie gut die Trikots ankommen, merkt auch der Fanshop: ${appealText(kits[0].score)}\n\nAlle Trikots findest du unter Verein › Trikots.`,
   }));
   return rec;
 }
 
 export const SLOT_LABEL: Record<KitSlot, string> = { home: 'Heimtrikot', away: 'Auswärtstrikot', third: 'Ausweichtrikot' };
 
+/** Zugkraft der Trikots im Fanshop aus dem Fan-Urteil (Heimtrikot zählt doppelt): 50 % → ×1,0, 90 % → ×1,24, 20 % → ×0,82. */
+export function kitAppealOf(home: number, avg: number): number {
+  const s = (2 * home + avg) / 3;
+  return Math.max(0.78, Math.min(1.3, Math.round((0.7 + s * 0.006) * 100) / 100));
+}
+
+function setKitAppeal(g: Game, home: number, avg: number): void {
+  const shop = ensureMerchShop(g);
+  if (shop) shop.kitAppeal = kitAppealOf(home, avg);
+}
+
+function appealText(home: number): string {
+  if (home >= 75) return 'Das Heimtrikot dürfte sich sehr gut verkaufen.';
+  if (home >= 58) return 'Das Heimtrikot dürfte sich ordentlich verkaufen.';
+  if (home >= 45) return 'Beim Verkauf ist nicht viel zu erwarten, aber auch kein Einbruch.';
+  return 'Das Heimtrikot dürfte im Fanshop liegen bleiben.';
+}
+
 /** Täglich: Anfang Juli (bis Ende August nachholen) einmal je Saison den neuen Satz vorstellen. */
 export function kitLaunchDaily(g: Game, today: string): void {
   if (personOf(g).nationalOnly) return;
+  if (!(g as any).simAutoManage) kitPlanDaily(g, today);
   const md = today.slice(5);
   if (md < LAUNCH_DAY || md > '08-31') return;
   const club = g.clubs[g.managedClubId];
