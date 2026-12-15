@@ -83,6 +83,13 @@ if ((await capOf()) !== cap0) errors.push('Planen hat die Kapazität verändert 
 // Ausstattung, dann Bauablauf „Abriss & Ausweichstadion“: mehrere Angebote mit Bild, eines wählen, zurück zu „In Etappen“
 await page.locator(`${P} .pln-next`).click(); await page.waitForTimeout(300);
 await page.screenshot({ path: `${outDir}/${tag}_5_ausstattung.png` });
+// Anzeigen kombinieren: je Typ eine Kachel wählen (was die Epoche hergibt), beide bleiben gewählt
+{
+  for (const n of ['Elektronische Tafel', 'LED-Videowand', 'Videoring']) { const t = page.locator(`.spx-tile:not([disabled]):has(b:text-is("${n}"))`); if (await t.count()) { await t.first().click(); await page.waitForTimeout(150); } }
+  const on = await page.locator('.spx-cat .spx-tile.on b').allTextContents();
+  await page.screenshot({ path: `${outDir}/${tag}_5b_ausstattung_kombi.png` });
+  console.log('Ausstattung gewählt:', on.join(' | '));
+}
 await page.locator(`${P} .pln-next`).click(); await page.waitForTimeout(300);
 {
   await page.locator('.spl-modes button:has-text("Ausweichstadion")').click(); await page.waitForTimeout(400);

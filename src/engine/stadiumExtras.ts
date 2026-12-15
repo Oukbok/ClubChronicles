@@ -17,12 +17,23 @@
 //   (fanStandMood, game/environmentGame.ts). Gäste- und Heimbereich gibt es in
 //   allen Ländern (DFL 10 %, England 3.000 bzw. 10 %, Uefa/Spanien 5 %); Stehen
 //   ist nicht überall erlaubt (data/fanCulture.ts).
+// • Kombinieren (Wunsch Pascal 15.12.2026): drei Typen – Anzeigetafel (Hand, elektronisch), Videowand (Videowand,
+//   LED-Wand, Videoring ums ganze Stadion) und „über dem Spielfeld“ (Würfel, großer Würfel, Videoring am Dach).
+//   Innerhalb eines Typs tauscht die Wahl, verschiedene Typen stehen nebeneinander (`StadiumExtras.boards`,
+//   lesen über boardsOf, schreiben über withBoards; `board`/`spots` bleiben als wichtigste Anzeige erhalten).
 // Reine Rechenlogik – Bau über game/stadiumGame.ts (startBlockBuild mit extras).
 // =============================================================================
 import type { BlockId, Club, StadiumBlock, StandId } from '../types';
 import { BLOCK_SIDE } from './stadiumBlocks';
+import { profileOf } from '../stadium3d/layout';
 
-export type BoardKind = 'hand' | 'elektro' | 'video' | 'led' | 'cube' | 'ledcube' | 'modcube';
+export type BoardKind = 'hand' | 'elektro' | 'video' | 'led' | 'ring' | 'cube' | 'ledcube' | 'modcube' | 'halo';
+export type BoardGroup = 'tafel' | 'wand' | 'mitte';
+export const BOARD_GROUPS: BoardGroup[] = ['tafel', 'wand', 'mitte'];
+export const boardGroup = (k: string): BoardGroup => (k === 'hand' || k === 'elektro' ? 'tafel' : k === 'video' || k === 'led' || k === 'ring' ? 'wand' : 'mitte');
+/** Anzeigen, die an gewählten Orten stehen (hinter den Toren, in den Ecken). */
+export const usesSpots = (k: string): boolean => k === 'hand' || k === 'elektro' || k === 'video' || k === 'led';
+export interface BoardSet { kind: BoardKind; spots: BoardSpot[] }
 /** Anzeigen, die unter dem Dach über dem Mittelkreis hängen (ein Ort „center“, volles Dach über beiden Geraden). */
 export const isCube = (k: string): boolean => k === 'cube' || k === 'ledcube' || k === 'modcube';
 export type BoardSpot = 'north' | 'south' | 'nw' | 'ne' | 'sw' | 'se' | 'center';
@@ -30,6 +41,8 @@ export type AdsKind = 'holz' | 'druck' | 'prisma' | 'led';
 export interface StadiumExtras {
   board: BoardKind | 'none';
   spots: BoardSpot[];
+  /** Alle Anzeigen nebeneinander, höchstens eine je Typ (fehlt = nur `board`/`spots`, ältere Stände). */
+  boards?: BoardSet[];
   ads: AdsKind;
   track: boolean;
 }
@@ -42,9 +55,11 @@ export const BOARD_KINDS: KindDef<BoardKind>[] = [
   { id: 'elektro', name: 'Elektronische Tafel', from: 1965, until: 2012, cost: 20000, value: 0.6, text: 'Glühlampen-Matrix mit Uhr, Torschützen und Laufschrift.' },
   { id: 'video', name: 'Videowand', from: 1994, cost: 250000, value: 0.8, text: 'Großbildleinwand mit Wiederholungen und Stadionprogramm.' },
   { id: 'led', name: 'LED-Videowand', from: 2004, cost: 320000, value: 0.9, text: 'Helle LED-Wand, auch bei Sonne gut lesbar, Werbung zwischen den Szenen.' },
+  { id: 'ring', name: 'Videoring', from: 2012, cost: 1500000, value: 1, text: 'Ein Videoband läuft rund um das ganze Stadion – braucht Ränge auf allen Seiten.' },
   { id: 'cube', name: 'Videowürfel', from: 2005, cost: 900000, value: 1, text: 'Vier Bildschirme über dem Mittelkreis unter dem Dach – jeder Platz sieht ein Bild.' },
   { id: 'ledcube', name: 'Videowände plus Würfel', from: 2010, cost: 1400000, value: 1, text: 'Videowürfel über dem Mittelkreis, dazu LED-Videowände hinter beiden Toren.' },
   { id: 'modcube', name: 'Großer Videowürfel', from: 2018, cost: 1800000, value: 1, text: 'Breiter Würfel mit vier großen Bildflächen und einem Laufband darunter.' },
+  { id: 'halo', name: 'Videoring am Dach', from: 2019, cost: 2600000, value: 1, text: 'Bildband an der Innenkante des Dachs rund um das Spielfeld, die Bilder zeigen zu den Rängen.' },
 ];
 /** Banden je Epoche (Kosten in 1975-Basis für das ganze Feld, Wert = Faktor der Bandenwerbung). */
 export const ADS_KINDS: KindDef<AdsKind>[] = [
@@ -69,7 +84,24 @@ const BLOCK_SPOT: Partial<Record<BlockId, BoardSpot>> = {
 export const MAX_SPOTS = 2;
 
 const inEra = (k: { from: number; until?: number }, year: number) => year >= k.from && (k.until == null || year <= k.until);
-export const boardKindsFor = (year: number, keep?: string) => BOARD_KINDS.filter((k) => inEra(k, year) || k.id === keep);
+/** Wählbare Anzeigen; „Videowände plus Würfel“ ist seit dem Kombinieren nur noch eine alte Schreibweise. */
+export const boardKindsFor = (year: number, keep: string[] = []) => BOARD_KINDS.filter((k) => k.id !== 'ledcube' && (inEra(k, year) || keep.includes(k.id)));
+
+/** Alle Anzeigen eines Stadions (alte Stände: aus `board`/`spots`). */
+export function boardsOf(x: Pick<StadiumExtras, 'board' | 'spots' | 'boards'>): BoardSet[] {
+  if (x.boards) return x.boards;
+  if (x.board === 'none') return [];
+  if (x.board === 'ledcube') return [{ kind: 'led', spots: ['north', 'south'] }, { kind: 'cube', spots: ['center'] }];
+  return [{ kind: x.board, spots: usesSpots(x.board) ? x.spots.filter((s) => s !== 'center') : x.spots }];
+}
+/** Anzeigen setzen; `board`/`spots` tragen die wertvollste (für ältere Leser). */
+export function withBoards(x: StadiumExtras, sets: BoardSet[]): StadiumExtras {
+  const list = [...sets].sort((a, b) => BOARD_GROUPS.indexOf(boardGroup(a.kind)) - BOARD_GROUPS.indexOf(boardGroup(b.kind)));
+  const top = [...list].sort((a, b) => boardDef(b.kind).value - boardDef(a.kind).value)[0];
+  return { ...x, board: top?.kind ?? 'none', spots: top?.spots ?? [], boards: list };
+}
+const setKey = (s: BoardSet) => `${s.kind}:${[...s.spots].sort().join(',')}`;
+export const sameBoards = (a: StadiumExtras, b: StadiumExtras) => boardsOf(a).map(setKey).sort().join('|') === boardsOf(b).map(setKey).sort().join('|');
 export const adsKindsFor = (year: number, keep?: string) => ADS_KINDS.filter((k) => inEra(k, year) || k.id === keep);
 export const boardDef = (id: BoardKind) => BOARD_KINDS.find((k) => k.id === id)!;
 export const adsDef = (id: AdsKind) => ADS_KINDS.find((k) => k.id === id)!;
@@ -103,11 +135,28 @@ export function cubeAllowed(blocks: StadiumBlock[]): boolean {
   return straight.length > 0 && straight.every((b) => b.roof === 'full');
 }
 
-/** Komfortanteil der Anzeigetafel (0…1). */
+/** Rundum Ränge? (Videoring ums Stadion) */
+export const closedBowl = (blocks: StadiumBlock[]): boolean => blocks.length > 0 && blocks.every((b) => b.tiers.length > 0);
+/** Videoring am Dach möglich? Volles Dach über allen Blöcken, überall gleich hoch (bis 2 m Unterschied). */
+export function haloAllowed(blocks: StadiumBlock[]): boolean {
+  if (!closedBowl(blocks) || !blocks.every((b) => b.roof === 'full')) return false;
+  const h = blocks.map((b) => profileOf(b, b.lounges > 0).height);
+  return Math.max(...h) - Math.min(...h) <= 2;
+}
+/** Was einer Anzeige am Bau fehlt (leer = möglich). */
+export function boardNeeds(kind: BoardKind, blocks: StadiumBlock[]): string {
+  if (isCube(kind)) return cubeAllowed(blocks) ? '' : 'Der Videowürfel hängt unter dem Dach – beide Geraden brauchen ein volles Dach.';
+  if (kind === 'halo') return haloAllowed(blocks) ? '' : 'Der Videoring am Dach braucht rundum ein volles Dach in gleicher Höhe.';
+  if (kind === 'ring') return closedBowl(blocks) ? '' : 'Der Videoring braucht Ränge auf allen Seiten.';
+  return '';
+}
+
+/** Komfortanteil der Anzeigetafel (0…1): die beste der Anzeigen zählt. */
 export function boardComfort(x: StadiumExtras): number {
-  if (x.board === 'none' || !x.spots.length) return 0;
-  const v = boardDef(x.board).value;
-  return isCube(x.board) ? v : v * (x.spots.length >= 2 ? 1 : 0.75);
+  return Math.max(0, ...boardsOf(x).map((s) => {
+    const v = boardDef(s.kind).value;
+    return !usesSpots(s.kind) ? v : !s.spots.length ? 0 : v * (s.spots.length >= 2 ? 1 : 0.75);
+  }));
 }
 /** Komfortanteil „Nähe zum Feld“ (0…1). */
 export const sightComfort = (x: StadiumExtras): number => (x.track ? 0.4 : 1);
@@ -117,21 +166,28 @@ export interface ExtrasPlan { costBase: number; months: number; mood: number; no
 export function planExtras(cur: StadiumExtras, target: StadiumExtras, year: number, blocks: StadiumBlock[]): ExtrasPlan {
   const errors: string[] = [], notes: string[] = [];
   let cost = 0, months = 0, mood = 0;
-  const boardChanged = cur.board !== target.board || JSON.stringify([...cur.spots].sort()) !== JSON.stringify([...target.spots].sort());
-  if (boardChanged && target.board !== 'none') {
-    const def = boardDef(target.board);
-    if (!inEra(def, year) && cur.board !== target.board) errors.push(`${def.name} gibt es ${year < def.from ? 'erst ab ' + def.from : 'nicht mehr'}.`);
-    if (isCube(target.board)) {
-      if (!cubeAllowed(blocks)) errors.push('Der Videowürfel hängt unter dem Dach – beide Geraden brauchen ein volles Dach.');
-      if (target.spots.length !== 1 || target.spots[0] !== 'center') errors.push('Der Videowürfel hängt über dem Mittelkreis.');
-    } else {
-      if (target.spots.includes('center')) errors.push('Über dem Mittelkreis hängt nur ein Videowürfel.');
-      if (!target.spots.length) errors.push('Wähle mindestens einen Ort für die Anzeigetafel.');
-      if (target.spots.length > MAX_SPOTS) errors.push(`Höchstens ${MAX_SPOTS} Anzeigetafeln.`);
+  const boardChanged = !sameBoards(cur, target);
+  if (boardChanged) {
+    const was = boardsOf(cur), now = boardsOf(target);
+    if (new Set(now.map((t) => boardGroup(t.kind))).size < now.length) errors.push('Je Typ ist nur eine Anzeige möglich.');
+    const placed = now.filter((t) => usesSpots(t.kind)).flatMap((t) => t.spots);
+    if (new Set(placed).size < placed.length) errors.push('An einem Ort steht nur eine Anzeige.');
+    for (const t of now) {
+      const old = was.find((c) => c.kind === t.kind);
+      if (old && setKey(old) === setKey(t)) continue;
+      const def = boardDef(t.kind);
+      if (!inEra(def, year) && !old) errors.push(`${def.name} gibt es ${year < def.from ? 'erst ab ' + def.from : 'nicht mehr'}.`);
+      const need = old ? '' : boardNeeds(t.kind, blocks);
+      if (need) errors.push(need);
+      if (usesSpots(t.kind)) {
+        if (t.spots.includes('center')) errors.push('Über dem Mittelkreis hängt nur ein Videowürfel.');
+        if (!t.spots.length) errors.push('Wähle mindestens einen Ort für die Anzeigetafel.');
+        if (t.spots.length > MAX_SPOTS) errors.push(`Höchstens ${MAX_SPOTS} Anzeigetafeln je Typ.`);
+      }
+      const fresh = usesSpots(t.kind) ? t.spots.filter((sp) => !old || !old.spots.includes(sp)).length : 1;
+      cost += def.cost * Math.max(1, fresh);
+      months = Math.max(months, !usesSpots(t.kind) ? 5 : def.cost >= 200000 ? 3 : 1);
     }
-    const fresh = target.spots.filter((s) => cur.board !== target.board || !cur.spots.includes(s)).length;
-    cost += def.cost * Math.max(1, fresh);
-    months = Math.max(months, isCube(target.board) ? 5 : def.cost >= 200000 ? 3 : 1);
     if (boardComfort(target) > boardComfort(cur)) mood += 0.5;
   }
   if (cur.ads !== target.ads) {

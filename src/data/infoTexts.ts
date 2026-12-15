@@ -1078,7 +1078,7 @@ export const INFO_TEXTS = {
   },
   stadionAusstattung: {
     title: 'Ausstattung',
-    text: 'Anzeigetafel nach Art und Ort (bis zwei Orte, ab 2005 als Videowürfel über dem Mittelkreis – braucht ein volles Dach über beiden Geraden), Banden (bessere Banden bringen mehr Bandenwerbung) und Laufbahn (Fans sitzen weiter weg). Gebaut wird mit dem übrigen Entwurf.',
+    text: 'Anzeigen in drei Typen, die du kombinieren kannst: Anzeigetafel, Videowand (auch als Videoring ums ganze Stadion) und über dem Spielfeld (Videowürfel oder Videoring am Dach, beide brauchen ein volles Dach). Im selben Typ tauscht die Wahl, je Typ bis zwei Orte. Banden (bessere Banden bringen mehr Bandenwerbung) und Laufbahn (Fans sitzen weiter weg). Gebaut wird mit dem übrigen Entwurf.',
     wiki: 'stadium-blocks',
   },
   fanTribuenen: {
