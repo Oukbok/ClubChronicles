@@ -127,13 +127,29 @@ function allotments(acc: Acc, l: Lot) {
 function homes(acc: Acc, l: Lot, year?: number) {
   const { f, w, d, k } = l;
   acc.box('lawn', f, -w, w, 0, d, 0, 0.05);
-  // zwei Reihen: vorn zur Ringstraße, hinten zur Wohnstraße
-  for (const back of [0, 1]) {
-    let u = -w + 1, i = 0;
-    while (u < w - 13) {
-      const lw = Math.min(15 + Math.floor(hash(k + i * 7 + back) * 3) * 2.5, w - 1 - u);
-      house(acc, f, u, lw, back ? d : 0, back ? -1 : 1, d / 2 - 1, k + i * 23 + back * 500, year);
-      u += lw; i++;
+  // Wunsch Pascal 15.12.2026: keine Schlauchgärten. Die Tiefe wird in Blöcke aus zwei Hausreihen (Rücken an
+  // Rücken, Gärten je ≈ 25 m) geteilt, dazwischen Wohnstraßen; die äußeren Reihen schauen zur Ringstraße bzw. zur
+  // hinteren Wohnstraße. Parzellen 13–20 m breit, ab und zu eine Lücke mit Bäumen.
+  const ST = 7, n = Math.max(1, Math.floor((d + ST) / (2 * 24 + ST))), G = (d - ST * (n - 1)) / (2 * n);
+  for (let b = 0; b < n; b++) {
+    const base = b * (2 * G + ST);
+    for (const back of [0, 1]) {
+      const v = back ? base + 2 * G : base, dir = back ? -1 : 1, s = k + b * 977 + back * 500;
+      let u = -w + 1, i = 0;
+      while (u < w - 12) {
+        const lw = Math.min(13 + Math.floor(hash(s + i * 7) * 4) * 2.2, w - 1 - u);
+        if (lw < 12) break;
+        if (hash(s + i * 3.7) < 0.07) { // Lücke: Wiese mit zwei Bäumen
+          for (const q of [0.3, 0.7]) { const [x, y] = world(f, u + lw * q, v + dir * G * (0.3 + q * 0.4)); tree(acc, x, y, 0.7 + hash(s + i + q) * 0.3); }
+        } else house(acc, f, u, lw, v, dir, G - 0.6, s + i * 23, year);
+        u += lw; i++;
+      }
+    }
+    if (b < n - 1) { // Wohnstraße mit Gehwegen und Straßenbäumen
+      const r0 = base + 2 * G;
+      acc.box('curb', f, -w, w, r0, r0 + ST, 0.02, 0.12);
+      acc.box('road', f, -w, w, r0 + 1.6, r0 + ST - 1.6, 0.03, 0.13);
+      for (let u = -w + 6; u < w - 4; u += 16) { const [x, y] = world(f, u + (b % 2) * 8, r0 + 0.8); tree(acc, x, y, 0.55, { place: 'park' }); }
     }
   }
 }
