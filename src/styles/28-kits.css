@@ -168,3 +168,15 @@
 .kb-pick .seg3 > button { padding: 0 1.1em; }
 .kb-pick-l { display: inline-flex; align-items: center; gap: 10px; }
 .kb-pick-l .kt-img, .kb-pick-l canvas, .kb-pick-l img { flex: 0 0 auto; }
+/* Trikotwunsch der Fans im Gestaltungsfenster (views/club/kits/KitPlanModal.tsx) */
+.kp-wish { margin-right: auto; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.kp-wish-head { display: flex; align-items: baseline; gap: 10px; font-size: var(--fs-m); color: var(--text); }
+.kp-wish-k { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); font-weight: 600; }
+.kp-wish-lv { font-weight: 600; }
+.kp-lv0 { color: var(--neg); }
+.kp-lv1 { color: var(--text-2); }
+.kp-lv2 { color: var(--pos); }
+.kp-wish-parts { display: flex; gap: 14px; font-size: var(--fs-s); color: var(--text-3); }
+.kp-wish-slot { color: var(--text-2); }
+.kp-ok { color: var(--pos); }
+.kp-no { color: var(--text-3); }
