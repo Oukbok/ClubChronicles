@@ -1,0 +1,51 @@
+/* =============================================================================
+   Reiterleisten im Stil „Segmentleiste“ (Wahl Pascal 15.12.2026, Mockup 01):
+   eine durchgehende, hohe Leiste aus Papierfeldern, der gewählte Reiter Navy
+   gefüllt mit weißer Schrift – wie das dritte Menü (28-subtabs.css) und die
+   Umschalter (.seg3). Ersetzt die dünnen Leisten mit roter Unterstreichung oder
+   rotem Rahmen. Gilt für: Profil-Reiter (Spieler/Verein/Land), Spielbericht,
+   Suche, Trainingslager-Karte, Vitrine, Wechsel/Taktik im Spiel.
+   Dunkle Bühnen (Textmodus .ms-root) und der Editor behalten ihren eigenen Look.
+   ========================================================================== */
+.pp2-tabs.pp-tabs, .mrs-tabs, .srx-tabs, .cp-map-tabs, .tro-cats, .tro-cab-modal .tro-cats, .tm-cs-tabs {
+  display: flex; flex-wrap: nowrap; align-items: stretch; gap: 0; overflow: hidden;
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+}
+.srx-tabs { padding: 10px 14px; background: var(--paper-card); border-bottom: 1px solid var(--border); }
+.tm-cs-tabs { padding: 14px 36px 12px; border-bottom: 1px solid var(--border); }
+.pp2-tabs.pp-tabs { margin-bottom: 14px; }
+.mrs-tabs { margin-bottom: 10px; }
+.tro-cats, .tro-cab-page .tro-cats { padding: 0; }
+
+.pp2-tabs .tab, .mrs-tabs button, .srx-tab, .cp-map-tab, .tro-cat, .tm-cs-tabs > button {
+  flex: 1 1 auto; min-width: 0; height: 44px; margin: 0; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 18px;
+  background: var(--paper-sheet, var(--panel)); color: var(--text-2);
+  border: 1px solid var(--border); border-left-width: 0; border-radius: 0; box-shadow: none;
+  font-family: var(--font-ui); font-size: 16px; font-weight: 600; letter-spacing: 0; text-transform: none;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+}
+.pp2-tabs .tab:first-child, .mrs-tabs button:first-child, .srx-tab:first-child, .cp-map-tab:first-child,
+.tro-cat:first-child, .tm-cs-tabs > button:first-child { border-left-width: 1px; border-radius: 6px 0 0 6px; }
+.pp2-tabs .tab:last-child, .mrs-tabs button:last-child, .srx-tab:last-child, .cp-map-tab:last-child,
+.tro-cat:nth-last-child(1 of .tro-cat), .tm-cs-tabs > button:last-child { border-radius: 0 6px 6px 0; }
+.pp2-tabs.many .tab { padding: 0 6px; font-size: 14px; }
+
+.pp2-tabs .tab:hover, .mrs-tabs button:hover, .srx-tab:hover, .cp-map-tab:hover:not(:disabled),
+.tro-cat:hover, .tm-cs-tabs > button:hover {
+  color: var(--text); background: var(--panel-hover, var(--paper-sheet, var(--panel))); border-color: var(--border);
+}
+.pp2-tabs .tab.active, .pp2-tabs .tab.active:hover, .mrs-tabs button.on, .mrs-tabs button.on:hover,
+.srx-tab.on, .srx-tab.on:hover, .cp-map-tab.on, .cp-map-tab.on:hover, .tro-cat.active, .tro-cat.active:hover,
+.tm-cs-tabs > button.on, .tm-cs-tabs > button.on:hover {
+  background: var(--opt-sel-bg, var(--opt-on)); color: var(--opt-sel-ink, var(--opt-tick));
+  border-color: var(--opt-sel-bg, var(--opt-on)); box-shadow: none; -webkit-text-stroke: 0.025em currentColor;
+  --text: var(--opt-sel-ink, var(--opt-tick)); --text-2: var(--opt-sel-ink, var(--opt-tick)); --text-3: var(--opt-sel-ink, var(--opt-tick));
+}
+.tro-cat.active .tro-cat-n { color: inherit; border-color: currentColor; }
+.cp-map-tab.dim, .cp-map-tab:disabled, .tro-cat.none { color: var(--text-4); }
+
+/* Keine kleinen Umschalter (Regel Pascal 15.12.2026: keine schmalen Knöpfe): `<Seg size="s">`
+   zeichnet in normaler Größe. Passt die Leiste nicht, wird sie wie immer zur Auswahlliste. */
+.seg3-s { min-height: calc(var(--btn-h-m) - 6px); }
+.seg3-s > button { font-size: var(--btn-font); padding: 0 0.85em; }

@@ -248,7 +248,7 @@ export class StadiumViewer {
     if (this.high && input.crowd) bakeCrowdCards(this.renderer);
     this.model = buildStadium({ ...input, year: input.year ?? this.opts.year, detail: this.high ? 'high' : 'low' });
     this.surfaces.apply(this.model.mats);
-    { const an = this.renderer.capabilities.getMaxAnisotropy(), re = () => { if (!this.gone) this.render(); }; grassDetail(this.model.mats.bank, an, re); grassDetail(this.model.mats.lawn, an, re, false); }
+    { const an = this.renderer.capabilities.getMaxAnisotropy(), re = () => { if (!this.gone) this.render(); }; grassDetail(this.model.mats.bank, an, re); grassDetail(this.model.mats.lawn, an, re, false); grassDetail(this.model.mats.pitchA, an, re, false); grassDetail(this.model.mats.pitchB, an, re, false); }
     applyFloraTextures(this.renderer.capabilities.getMaxAnisotropy());
     applyFacades(this.model.mats, this.renderer.capabilities.getMaxAnisotropy(), () => { if (!this.gone) this.render(); });
     this.scene.add(this.model.group);

@@ -31,7 +31,9 @@ export interface Actor { kind: 'person' | 'truck' | 'digger' | 'tram' | 'train' 
   /** Hemdfarbe als Hex (Vereinsfarbe am Spieltag); fehlt = Farbe von `tint`. */
   shirt?: string; /** Höhe über dem Boden (Züge auf dem Damm). */ lift?: number;
   /** Spieler im Training (trainingSquad.ts): 0 = Vereinstrikot, 1 = Leibchen. Mit geladenen Spielermodellen ersetzt die fertige Figur die einfache. */
-  player?: 0 | 1 }
+  player?: 0 | 1;
+  /** Torwart im Training (Torwartfigur, Hemd aus `shirt`); `rest` = Haltung beim Halt an den Enden (Sprung). */
+  keeper?: boolean; rest?: 'jump' | 'clap'; /** schaut immer zu diesem Punkt (Torwart zum Schützen) */ face?: P }
 
 /** Sammelt Dreiecke je Material. Spiel-Koordinaten (z oben) → three.js (y oben). */
 export class Acc {

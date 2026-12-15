@@ -1,0 +1,53 @@
+/* Privat › Freizeit (Wahl Pascal 15.12.2026, Mockup 06-freizeit/01 + Fenster 06-freizeit-popups 02–05).
+   views/private/LeisureView.tsx, LeisureModals.tsx. Farben nur über Tokens. */
+/* Wie planst du? – Auswahl-Boxen, gewählt Navy gefüllt */
+.fz-picks { display: grid; gap: 10px; }
+.fz-pickbtn { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+.fz-pickbtn b { font: 600 22px/1.1 var(--font-display); text-transform: uppercase; letter-spacing: .3px; }
+.fz-pickbtn span { font: 500 14.5px/1.35 var(--font-ui); color: var(--text-3); }
+.fz-pickbtn:hover:not(.on) { background: var(--panel-hover); border-color: var(--border); color: var(--text); }
+.fz-pickbtn:active { transform: none; }
+.fz-pickbtn.on, .fz-pickbtn.on:hover { background: var(--pick-on-bg); border-color: var(--pick-on-bg); color: var(--pick-on-ink); }
+.fz-pickbtn.on span { color: var(--pick-on-ink-2); }
+/* Hobby & Weiterbildung */
+.fz-rows { display: flex; flex-direction: column; }
+.fz-rows > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--border-soft); font-size: 15px; }
+.fz-rows > div:nth-child(even) { background: var(--row-zebra); }
+.fz-rows span { color: var(--text-3); }
+.fz-rows b { font-weight: 600; text-align: right; }
+.fz-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+.fz-log td:first-child { width: 90px; white-space: nowrap; }
+.fz-empty { padding: 12px 14px; }
+/* Fenster */
+.modal.modal-xl.fz-win { width: 74%; height: 82%; }
+.modal.modal-xl.fz-win.small { height: 64%; }
+.fz-body { display: flex; flex-direction: column; overflow: hidden; padding: 20px 28px; }
+.fz-foot { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 14px 28px 18px; border-top: 1px solid var(--border-soft); }
+.fz-foot .b3-xl { min-width: 240px; }
+.fz-foot-note { flex: 1; font: 500 15px var(--font-ui); color: var(--text-3); }
+.fz-box { display: flex; flex-direction: column; min-height: 0; }
+.fz-box > .dbox-body { flex: 1; min-height: 0; overflow-y: auto; }
+.fz-two { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 18px; height: 100%; min-height: 0; }
+.fz-cards { min-height: 0; }
+.fz-fx { display: flex !important; gap: 8px; margin-top: 8px; }
+.fz-fx i { font: 600 14px var(--font-ui); font-style: normal; padding: 4px 9px; border: 1px solid var(--pk-line); border-radius: 3px; background: var(--pk-tag); color: var(--pk-ink); }
+.fz-barcell { width: 40%; }
+.fz-bar { position: relative; display: block; height: 10px; border-radius: 2px; background: var(--bar-track); overflow: hidden; }
+.fz-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--navy-mark); }
+.fz-bar i.ghost { background: var(--text-4); opacity: .45; }
+.fz-plan { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 18px; height: 100%; min-height: 0; }
+.fz-plan-t td { vertical-align: middle; }
+.fz-step { display: inline-grid; grid-template-columns: 48px 64px 48px; height: 48px; border: 1px solid var(--navy-fg); border-radius: 6px; overflow: hidden; }
+.fz-step button { border: 0; border-radius: 0; background: var(--panel); color: var(--navy-fg); font: 600 24px var(--font-ui); cursor: pointer; }
+.fz-step button:first-child { border-right: 1px solid var(--border); }
+.fz-step button:last-child { border-left: 1px solid var(--border); }
+.fz-step button:hover:not(:disabled) { background: var(--panel-hover); color: var(--navy-fg); }
+.fz-step button:disabled { opacity: .35; cursor: default; }
+.fz-step b { display: flex; align-items: center; justify-content: center; font: 600 26px var(--font-display); color: var(--text); }
+.fz-to { font: 600 22px var(--font-display); }
+.fz-pick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 18px; height: 100%; min-height: 0; }
+.fz-stage { min-height: 0; border-radius: 6px; overflow: hidden; }
+.fz-list tbody tr { cursor: pointer; }
+.fz-list tr.fz-off td { color: var(--text-4); }
+.fz-cur { margin-left: 8px; padding: 2px 7px; border: 1px solid var(--border); border-radius: 3px; font: 600 12px var(--font-ui); color: var(--text-3); text-transform: uppercase; }
+.fz-from { color: var(--text-3); }
