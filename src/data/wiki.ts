@@ -23,7 +23,7 @@ import { LOAN_SOURCES } from './loanRules';
 import { SIDELINE_WIKI } from './wikiSideline';
 import { ACHIEVEMENTS_WIKI } from './wikiAchievements';
 import { PRESSCONF_WIKI } from './wikiPressConf';
-import { ALBUM_WIKI, FAMILIES_WIKI, GENERATIONS_WIKI, MUSEUM_WIKI } from './wikiLegacy';
+import { FAMILIES_WIKI, GENERATIONS_WIKI, MUSEUM_WIKI } from './wikiLegacy';
 import { RELEGATION_WIKI } from './wikiRelegation';
 import { CLUB_NAMES_WIKI } from './wikiClubNames';
 import { OPP_FOCUS_WIKI, PLAYER_INSTR_WIKI } from './wikiTacticInstr';
@@ -2058,7 +2058,6 @@ Der Kommentar wird aus einer Grammatik mit vielen ineinander verschachtelten Bau
   ACHIEVEMENTS_WIKI,
   PRESSCONF_WIKI,
   FAMILIES_WIKI,
-  ALBUM_WIKI,
   MUSEUM_WIKI,
   GENERATIONS_WIKI,
   {
@@ -3784,7 +3783,7 @@ Jedes Kind hat verdeckte Anlagen: **Fußballlust** (wächst mit gemeinsamer Zeit
 Ab 18 kann ein Kind **den Verein übernehmen** (Privat › Familie). Dann **wechselst du die Person**: Du spielst mit deinem Sohn oder deiner Tochter weiter – eigenes Alter, eigenes Privatleben, eigene Familie. Die Hälfte des Vermögens geht mit, das Haus bleibt bei den Eltern; spielt das Kind noch, endet seine Spielerkarriere. Das Startansehen hängt von Führungsstärke und Studium ab. Ab 68 fragt der Vorstand nach dem Ruhestand, spätestens mit 78 übergibst du – ohne Kind an einen Nachfolger von außen, mit dem eine neue Familie beginnt. Der **Stammbaum** (links auf Privat › Familie, über die ganze Höhe) zeigt alle Generationen als Porträtkarten und wer wann Manager war; die Karten deiner Kinder tragen ihre Einschätzung (Lust auf Fußball, Talent, Führung, Bindung) und die Knöpfe „In die Jugend“ und „Geschenk“. Rechts stehen Partnerschaft und Nachfolge.
 
 ## Vermächtnis
-Unter **Privat › Karriere › Vermächtnis** steht der **Vermächtnis-Wert** deiner Amtszeit mit seiner Rechnung: **Saisons im Amt × 3**, **Wert der Erinnerungsstücke** im Vereinsmuseum **× 5** und **Spieler in deinem Sammelalbum × 1**. Übergibst du den Verein, wird der Wert festgehalten, und dein Nachfolger startet mit mehr Ansehen (je 60 Punkte +1, höchstens +8). Darunter zeigt die **Vitrine** in zwei Reihen jeden Titel deiner Amtszeit einmal mit Anzahl und Jahren, rechts daneben die Bilanz. Die **Nachfolge** zeigt schon vor dem Mindestalter, wer infrage käme (Co-Trainer, Vereinslegenden, dein Kind); übergeben kannst du ab 60.
+Unter **Privat › Karriere › Vermächtnis** steht der **Vermächtnis-Wert** deiner Amtszeit mit seiner Rechnung: **Saisons im Amt × 3** und **Wert der Erinnerungsstücke** im Vereinsmuseum **× 5**. Übergibst du den Verein, wird der Wert festgehalten, und dein Nachfolger startet mit mehr Ansehen (je 60 Punkte +1, höchstens +8). Darunter zeigt die **Vitrine** in zwei Reihen jeden Titel deiner Amtszeit einmal mit Anzahl und Jahren, rechts daneben die Bilanz. Die **Nachfolge** zeigt schon vor dem Mindestalter, wer infrage käme (Co-Trainer, Vereinslegenden, dein Kind); übergeben kannst du ab 60.
 
 ## Vermögen
 Dein **Gehalt** richtet sich nach Größe des Vereins und deinem Ruf (Fußballgehälter wachsen mit der Zeit stark). **Kosten** für Leben, Wohnen, Auto, Hobby und Kinder folgen den Verbraucherpreisen; Häuser wurden 2010–2022 zusätzlich teurer. Geld liegt auf dem **Konto**, dem **Sparbuch** (Zins der Zeit) oder im **Aktienfonds** (Boom und Crash wie an den großen Börsen, z. B. 1987, 2000–2002, 2008). Vom Mietwohnung bis zum Landsitz und vom Kleinwagen bis zum Sportwagen; ein schöneres Zuhause hebt Laune und Beziehung. Mit **Verein unterstützen** gibst du Privatgeld als Zuschuss an den Verein – der Vorstand rechnet es dir an.`,

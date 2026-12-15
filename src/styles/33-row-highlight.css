@@ -17,7 +17,7 @@
   .pl-table tr.sel, .mk.side tr.sel, .pool-table tr.sel, .dtable tr.msel, .kb-table tr.kb-sel,
   .tt-table tr.sel, .tk-ptab tbody tr.sel, .tk-gtab tbody tr.sel, .mc-table tbody tr.mc-sel,
   .camp-table tr.camp-row-sel, .dlist-row.win-sel, .pv-shop tr.pv-cur, .sp3-trow.on,
-  .sp3-otable tr.sp3-orow2.on, .cp-hist-row.on, .alb-srow.active, .chm-row.current,
+  .sp3-otable tr.sp3-orow2.on, .cp-hist-row.on, .chm-row.current,
   .fx-rivals .fx-riv-row.on, .ix-pick-t tbody tr.on, .rgm-p.on, .dmsg.sel, .srch-row.on,
   .tr3-wrow.sel, .sf-table tbody tr.sel, .tro-row.sel, .aw-years tbody tr.sel, .lrp-row.sel
 ):not(.tm-pl *, .ms-root *) {
@@ -59,7 +59,7 @@
   .pl-table tr.sel, .mk.side tr.sel, .pool-table tr.sel, .dtable tr.msel, .kb-table tr.kb-sel,
   .tt-table tr.sel, .tk-ptab tbody tr.sel, .tk-gtab tbody tr.sel, .mc-table tbody tr.mc-sel,
   .camp-table tr.camp-row-sel, .dlist-row.win-sel, .pv-shop tr.pv-cur, .sp3-trow.on,
-  .sp3-otable tr.sp3-orow2.on, .cp-hist-row.on, .alb-srow.active, .chm-row.current,
+  .sp3-otable tr.sp3-orow2.on, .cp-hist-row.on, .chm-row.current,
   .fx-rivals .fx-riv-row.on, .ix-pick-t tbody tr.on, .rgm-p.on, .dmsg.sel, .srch-row.on,
   .tr3-wrow.sel, .sf-table tbody tr.sel, .tro-row.sel, .aw-years tbody tr.sel, .lrp-row.sel
 ):not(.tm-pl *, .ms-root *) .lu-cap {

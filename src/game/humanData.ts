@@ -5,7 +5,6 @@
 // genau einen Menschen (`HUMAN_ID`). Optionales Feld, alte Spielstände brauchen nichts.
 // =============================================================================
 import type { Game, PersonFields } from './state';
-import type { AlbumState } from './legacy/album';
 
 /** Kennung des (heute einzigen) menschlichen Managers. */
 export const HUMAN_ID = 'h1';
@@ -17,8 +16,6 @@ export interface HumanBundle extends Partial<PersonFields> {
    * am Zug sind; der Verein des Menschen am Zug steht in `g.managedClubId` (`switchActiveHuman` tauscht).
    */
   clubId?: string;
-  /** Sammelalbum (game/legacy/album.ts). */
-  album?: AlbumState;
   /** Vermächtnis: Amtszeiten der Generationen (game/legacy/generations.ts). */
   legacy?: import('./legacy/generations').LegacyState;
   /**

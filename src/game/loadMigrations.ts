@@ -122,7 +122,6 @@ import { ensureCountryPools } from '../engine/world';
 import { migrateTacticsRefs } from './tacticsRefsMigration';
 import { migrateTacticInstr } from './tacticInstrMigration';
 import { setCompetitionDate } from '../data/competitions/overrides';
-import { migrateAlbum } from './legacy/album';
 import { migrateMemorabilia } from './legacy/museum';
 import { migrateFamilies } from './families';
 import { bundleClubMgmt, clubMgmt } from './clubMgmt';
@@ -518,8 +517,8 @@ function prepareLoadedGameInner(g: Game): void {
   migrateTacticInstr(g); // Einzelanweisungen/Fokus: ungültige Angaben entfernen (engine/playerInstr.ts)
   // Potenzial-Einschätzung des eigenen Kaders nach Trainerteam + Jahren im Verein (idempotent, nur Anzeige).
   try { migrateKnownSquad(g); refreshOwnEstimates(g); } catch (err) { console.error('Potenzial-Einschätzung fehlgeschlagen:', err); }
-  // Sammelalbum für ältere Stände aus den Stationen nachbauen (idempotent, game/legacy/album.ts).
-  try { migrateAlbum(g); } catch (err) { console.error('Sammelalbum-Nachbau fehlgeschlagen:', err); }
+  // Sammelalbum entfernt (Pascal 15.12.2026): alte Albumdaten je Mensch löschen (idempotent).
+  for (const h of Object.values((g as { humans?: Record<string, { album?: unknown }> }).humans ?? {})) if (h && 'album' in h) delete h.album;
   // Erinnerungsstücke fürs Vereinsmuseum aus Titeln/Aufstiegen seit Spielstart nachtragen (idempotent, game/legacy/museum.ts).
   try { migrateMemorabilia(g); } catch (err) { console.error('Museums-Nachtrag fehlgeschlagen:', err); }
   // Familien der Legenden, die schon aufgehört haben (idempotent, game/families.ts).
