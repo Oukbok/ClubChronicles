@@ -93,6 +93,10 @@ await phase('Erstes Zoom/Verschieben', async () => {
   await page.mouse.down();
   for (let i = 0; i < 50; i++) await page.mouse.move(box.x + box.width / 2 - i * 8, box.y + box.height / 2 + i * 3, { steps: 2 });
   await page.mouse.up();
+  // zurückschieben, damit die Tribünenklicks danach dieselbe Ansicht treffen
+  await page.mouse.down();
+  for (let i = 49; i >= 0; i--) await page.mouse.move(box.x + box.width / 2 - i * 8, box.y + box.height / 2 + i * 3, { steps: 2 });
+  await page.mouse.up();
   for (let i = 0; i < 25; i++) { await page.mouse.wheel(0, -120); await page.waitForTimeout(16); }
   await page.waitForTimeout(400);
 });

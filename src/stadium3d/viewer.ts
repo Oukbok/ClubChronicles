@@ -586,6 +586,9 @@ export class StadiumViewer {
   }
   private draw(fast = false) {
     if (this.warming) return;
+    // Messung: was das erste Bild nach einem Aufbau noch anlegt (Shader, Geometrien, Bilder) und wie lange es dauert
+    const T = (window as unknown as { __s3dSet?: Record<string, number>[] }).__s3dSet, first = T?.length && T[T.length - 1].first === undefined ? T[T.length - 1] : null;
+    const inf = this.renderer.info, c0 = first ? [inf.programs?.length ?? 0, inf.memory.geometries, inf.memory.textures, performance.now()] : null;
     this.place();
     clearTimeout(this.idle);
     const now = performance.now();
@@ -593,6 +596,7 @@ export class StadiumViewer {
     // 30–45 → ~60 Bilder je Sekunde; 140 ms nach der letzten Bewegung kommt das volle Bild
     const quick = fast && !!this.ao;
     floraWeather(now / 1000, this.cond.wind, this.cond.snowCover);
+    const sh = this.shadowDirty ? 1 : 0;
     this.renderer.shadowMap.needsUpdate = this.shadowDirty; this.shadowDirty = false;
     // Messung (tests/stadium-page-perf.mjs): window.__s3dProf = [] sammelt Zeiten je Bild, mit Warten auf die Grafikkarte
     const prof = (window as unknown as { __s3dProf?: number[][] }).__s3dProf, p0 = prof ? performance.now() : 0;
@@ -602,6 +606,7 @@ export class StadiumViewer {
     else if (quick && this.ao) { this.ao.enabled = false; this.composer.render(); this.ao.enabled = true; }
     else this.composer.render();
     const p1 = prof ? (this.renderer.getContext().finish(), performance.now()) : 0;
+    if (first && c0) { this.renderer.getContext().finish(); Object.assign(first, { first: Math.round(performance.now() - c0[3]), newProgs: (inf.programs?.length ?? 0) - c0[0], newGeo: inf.memory.geometries - c0[1], newTex: inf.memory.textures - c0[2], geo: inf.memory.geometries, shadow: sh }); }
     if (this.trash.length) this.emptyTrash();
     // nach dem Drehen oder Zoomen einmal in voller Güte nachzeichnen
     if (quick && this.composer) this.idle = window.setTimeout(() => this.render(false, true), 140); this.frames++; this.canvas.dataset.frames = String(this.frames);
