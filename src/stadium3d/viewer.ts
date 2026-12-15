@@ -10,7 +10,7 @@ import { applyFloraTextures } from './flora/textures';
 import { floraWeather } from './flora/instances';
 import {
   AmbientLight, CanvasTexture, Color, Fog, NeutralToneMapping, DirectionalLight, DoubleSide, HemisphereLight, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, SpotLight,
-  HalfFloatType, WebGLRenderTarget, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, Path, Texture, Material, FrontSide, BackSide, MeshDepthMaterial, Camera, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
+  HalfFloatType, WebGLRenderTarget, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, Path, Texture, Material, OrthographicCamera, FrontSide, BackSide, MeshDepthMaterial, Camera, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
@@ -314,8 +314,9 @@ export class StadiumViewer {
   private warm() {
     this.warming = true;
     this.place();
-    const w0 = performance.now();
-    const done = () => { this.warming = false; const T = (window as unknown as { __s3dSet?: Record<string, number>[] }).__s3dSet; if (T?.length) T[T.length - 1].compile = Math.round(performance.now() - w0); this.canvas.dataset.warmPrograms = String(this.renderer.info.programs?.length ?? 0); (window as unknown as { __warmKeys?: string[] }).__warmKeys = (this.renderer.info.programs ?? []).map((p) => (p as unknown as { cacheKey: string }).cacheKey); if (!this.gone) this.render(); };
+    const w0 = performance.now(), gen = ++this.warmGen;
+    // nur der letzte Aufruf gibt das Zeichnen frei (Aufbau und gleich danach neues Licht übersetzen parallel)
+    const done = () => { if (gen !== this.warmGen) return; this.warming = false; const T = (window as unknown as { __s3dSet?: Record<string, number>[] }).__s3dSet; if (T?.length) T[T.length - 1].compile = Math.round(performance.now() - w0); this.canvas.dataset.warmPrograms = String(this.renderer.info.programs?.length ?? 0); (window as unknown as { __warmKeys?: string[] }).__warmKeys = (this.renderer.info.programs ?? []).map((p) => (p as unknown as { cacheKey: string }).cacheKey); if (!this.gone) this.render(); };
     // ohne Grafikkarte (Tests mit Software-Grafik) gleich zeichnen
     if (!this.high) { done(); return; }
     // Rückfall nach 15 s; bis dahin bleibt das letzte Bild stehen (Spieltag mit Zuschauern braucht auf Windows mehrere Sekunden)
@@ -344,7 +345,7 @@ export class StadiumViewer {
    *  compileAsync nicht kennt: beim ersten Bild nach dem Aufbau entstanden so 16 (Öffnen) bis 41 (Spieltag mit Zuschauern)
    *  Programme auf einmal, 0,9 bzw. 3,5 s Hänger auf Pascals PC. Hier dieselben Materialien wie three sie wählt kurz
    *  einsetzen und parallel übersetzen (gleiche Parameter = gleicher Programmschlüssel). */
-  private warmMats: Material[] = [];
+  private warmMats: Material[] = []; private passScene: Scene | null = null; private warmGen = 0;
   private warmPasses(): Promise<unknown>[] {
     const jobs: Promise<unknown>[] = [], meshes: Mesh[] = [];
     this.scene.traverse((o) => { if ((o as Mesh).isMesh && (o as Mesh).material) meshes.push(o as Mesh); });
@@ -360,6 +361,19 @@ export class StadiumViewer {
     // Umgebungsverdeckung: Normalen-Bild der ganzen Szene über scene.overrideMaterial
     const nm = (this.ao as unknown as { normalMaterial?: Material } | null)?.normalMaterial;
     if (nm) swapCompile((_, mat) => (mat.allowOverride !== false ? nm : null), this.camera);
+    // Nachbearbeitung (GTAO, Leuchten am Abend): Vollbild-Materialien der Durchgänge in einer leeren Szene übersetzen –
+    // das Leuchten ist erst mit Flutlicht an und hätte beim Einschalten des Spieltags sechs Shader auf einmal gebraucht.
+    // OutputPass setzt seine Defines erst beim Zeichnen und bleibt außen vor (ein Programm, beim Öffnen).
+    if (this.composer && !this.passScene) {
+      const sc = new Scene(), quad = new PlaneGeometry(2, 2), seen = new Set<Material>();
+      const add = (v: unknown) => { const m = v as Material; if (m && m.isMaterial && !seen.has(m) && m !== nm) { seen.add(m); sc.add(new Mesh(quad, m)); } };
+      for (const pass of this.composer.passes) {
+        if (pass instanceof OutputPass) continue;
+        for (const v of Object.values(pass)) { if (Array.isArray(v)) v.forEach(add); else add(v); }
+      }
+      this.passScene = sc;
+    }
+    if (this.passScene) jobs.push(this.renderer.compileAsync(this.passScene, new OrthographicCamera(-1, 1, 1, -1, 0, 1)));
     // Schattenkarte: wie WebGLShadowMap.getDepthMaterial (eigenes Tiefenmaterial oder MeshDepthMaterial mit Bild/alphaTest)
     if (this.renderer.shadowMap.enabled) {
       // Vorderseiten werfen Schatten mit der Rückseite (three: shadowSide); die Seite gehört zum Programmschlüssel
@@ -428,7 +442,11 @@ export class StadiumViewer {
     const next = c ?? CLEAR_DAY;
     if (JSON.stringify(next) === JSON.stringify(this.cond)) return;
     this.cond = next; this.canvas.dataset.weather = `${next.weather}:${next.phase}`;
-    this.applyLight(); this.loop(); this.render();
+    // Flutlicht an/aus ändert die Zahl der Lichter und damit den Shader jedes Materials: neu übersetzen, solange das
+    // letzte Bild stehen bleibt (sonst 4 s Hänger beim Einschalten des Spieltags auf Pascals PC, 41 Programme)
+    const before = this.floods.length + (this.bloom?.enabled ? 100 : 0);
+    this.applyLight(); this.loop();
+    if (this.model && before !== this.floods.length + (this.bloom?.enabled ? 100 : 0)) this.warm(); else this.render();
   }
   /** Sonne (am Abend Mond) nach Richtung; für Schatten nie ganz flach. */
   private placeSun() {
