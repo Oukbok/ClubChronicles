@@ -11,7 +11,7 @@ import {
 } from '../../data/kitEra';
 import { KitStage } from './kits/KitStage';
 import { THIRD_FROM, thirdKit } from '../../data/kitLaunchDesign';
-import { kitPlanOf } from '../../game/kitLaunch';
+import { canDesignNextKits, kitPlanOf } from '../../game/kitLaunch';
 import { KitPlanModal } from './kits/KitPlanModal';
 
 // =============================================================================
@@ -31,6 +31,7 @@ export function KitsView({ g }: { g: Game }) {
   const [year, setYear] = useState(now);
   const [planOpen, setPlanOpen] = useState(false);
   const plan = kitPlanOf(g);
+  const canPlan = canDesignNextKits(g);
   // Ausweichtrikots erst ab 1993 (data/kitLaunchDesign.ts THIRD_FROM)
   const which: KitWhich = pick === 'third' && year < THIRD_FROM ? 'home' : pick;
   const options = WHICH.filter((o) => o.v !== 'third' || year >= THIRD_FROM);
@@ -65,10 +66,10 @@ export function KitsView({ g }: { g: Game }) {
               ) }))} />
           </div>
           <KitStage build={b} print={print} />
-          {(year !== now || plan?.mode === 'own') && (
+          {(year !== now || canPlan) && (
             <div className="kb-stage-bar">
               {year !== now && <button className="b3 b3-s" onClick={() => setYear(now)}>Zurück nach {now}</button>}
-              {plan?.mode === 'own' && (
+              {canPlan && plan && (
                 <button className="b3 b3-primary" onClick={() => setPlanOpen(true)}>
                   Trikots {plan.season} gestalten{plan.own && Object.keys(plan.own).length ? ' (Entwurf gespeichert)' : ''}
                 </button>

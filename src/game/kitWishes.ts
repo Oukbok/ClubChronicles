@@ -197,6 +197,29 @@ const BASICS = [
   { key: 'koenigsblau', hex: '#1d3f9e', w: 2 }, { key: 'rot', hex: '#c8102e', w: 2 },
 ];
 
+/** Reaktion der Fans bei der Enthüllung des betroffenen Trikots. */
+const REACTION: Record<KitWishId, [string, string]> = {
+  tradition: ['Die Kurve ist zufrieden: Das Heimtrikot sieht endlich wieder aus wie der Verein – genau das hatten sich die Fans gewünscht.',
+    'In der Kurve ist man enttäuscht: Vom Wunsch nach Tradition auf dem Heimtrikot ist nichts zu sehen.'],
+  calm: ['Erleichterung bei den Fans: schlicht, ruhig, in der Vereinsfarbe – so hatten sie es sich gewünscht.',
+    'Die Fans hatten sich ein schlichtes Heimtrikot gewünscht – bekommen haben sie etwas anderes.'],
+  awayColors: ['Die Auswärtsfahrer freuen sich: Die Vereinsfarbe ist auf dem Auswärtstrikot deutlich zu sehen, wie gewünscht.',
+    'Die Auswärtsfahrer sind verärgert: Von der Vereinsfarbe ist auf dem Auswärtstrikot kaum etwas zu sehen.'],
+  specialAway: ['Die Kurve jubelt: Genau so ein besonderes Auswärtstrikot hatten sich die Fans gewünscht – das wird ein Verkaufsschlager.',
+    'Ernüchterung in der Kurve: Die Fans hatten sich ein besonderes Auswärtstrikot gewünscht, bekommen haben sie Gewöhnliches.'],
+  specialThird: ['Die Fans sind begeistert: Das Ausweichtrikot ist so mutig, wie sie es sich gewünscht hatten.',
+    'Die Fans hatten sich ein mutiges Ausweichtrikot gewünscht – dieses ist ihnen zu brav.'],
+  retro: ['Gänsehaut bei den älteren Fans: Das Heimtrikot im Stil früherer Jahrzehnte ist genau das, was sich die Kurve gewünscht hat.',
+    'Den Retro-Wunsch der Fans hat niemand gehört – das Heimtrikot sieht ganz nach heute aus.'],
+};
+
+/** Satz der Fans zu ihrem Wunsch (Enthüllung). `missing` = nicht erfüllte Teilbedingungen. */
+export function wishReaction(id: KitWishId, level: 0 | 1 | 2, missing: string[] = []): string {
+  if (level === 2) return REACTION[id][0];
+  if (level === 0) return REACTION[id][1];
+  return missing.length ? `Die Fans sehen ihren Wunsch nur zum Teil erfüllt. Ihnen fehlt: ${missing.join(', ')}.` : 'Die Fans sehen ihren Wunsch nur zum Teil erfüllt.';
+}
+
 /** Zu- oder Abschlag auf die Zustimmung zum betroffenen Trikot (mit Grund für das Fan-Urteil). */
 export function wishEffect(id: KitWishId, level: 0 | 1 | 2): { pro?: [number, string]; con?: [number, string]; mood: number } {
   const def = wishDef(id)!;

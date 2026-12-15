@@ -35,7 +35,7 @@ export function KitLaunchModal({ g, rec, onClose }: { g: Game; rec: KitLaunchRec
           <div><div className="mx-sub">Vorgestellt von <span translate="no">{rec.maker}</span></div><h2>Neue Trikots {rec.season}</h2></div>
           <button className="modal-close" onClick={onClose} aria-label="Schließen">×</button>
         </div>
-        <div className={`mx-body kl-body kl-n${rec.kits.length}`}>
+        <div className={`mx-body kl-body kl-n${rec.kits.length}${rec.kits.some((k) => k.wish) ? ' kl-w' : ''}`}>
           {rec.kits.map((k, i) => (
             <section key={k.slot} className={`kl-card ${shown[i] ? 'on' : ''}`}>
               <h3>{SLOT_LABEL[k.slot]}</h3>
@@ -55,6 +55,11 @@ export function KitLaunchModal({ g, rec, onClose }: { g: Game; rec: KitLaunchRec
                 <div className="kl-bar"><i style={{ width: shown[i] ? `${k.score}%` : '0%' }} /></div>
                 <div className="kl-verdict">{shown[i] ? verdict(k.score) : ''}</div>
                 <p className="kl-text">{shown[i] ? k.text : ''}</p>
+                {k.wish && (
+                  <div className={`kl-wish kl-wish-${k.wish.level}`}>
+                    {shown[i] && <><div className="kl-wish-head"><span>Wunsch der Fans</span><b>{k.wish.title}</b></div><p>{k.wish.text}</p></>}
+                  </div>
+                )}
               </div>
             </section>
           ))}

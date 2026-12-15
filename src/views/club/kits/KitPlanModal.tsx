@@ -65,6 +65,7 @@ export function KitPlanModal({ g, onClose }: { g: Game; onClose: () => void }) {
           ) : (
             <span className="ce-foot-note">Der Ausrüster fertigt deine Entwürfe zur Trikotvorstellung Anfang Juli.</span>
           )}
+          <span className="kp-due">Abgabe bis 31. März</span>
           <button className="b3" onClick={onClose}>Schließen</button>
           <button className="b3 b3-primary" onClick={save}>Entwürfe übernehmen</button>
         </div>
