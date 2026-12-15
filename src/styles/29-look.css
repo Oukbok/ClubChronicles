@@ -150,3 +150,11 @@ td.ctr > .posb { justify-content: flex-start; }
 /* Sortierpfeil: Platz immer reserviert (ui/SortTh.tsx), sichtbar nur in der sortierten Spalte. */
 .dtable th .sdir { display: inline-block; width: 0.9em; margin-left: 3px; font-size: 0.8em; text-align: center; visibility: hidden; }
 .dtable th .sdir.on { visibility: visible; color: var(--accent-fg); }
+
+/* Schließen-× immer genau mittig (Wunsch Pascal 15.12.2026: das Textzeichen „×“ saß je nach Schrift unten rechts).
+   Das Zeichen bleibt für Bildschirmleser im Knopf, sichtbar sind zwei gezeichnete Striche in currentColor. */
+.bc-x, .modal-close:not(:has(svg)) { position: relative; display: inline-flex; align-items: center; justify-content: center; padding: 0; font-size: 0 !important; line-height: 0; }
+.bc-x::before, .bc-x::after, .modal-close:not(:has(svg))::before, .modal-close:not(:has(svg))::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 44%; height: 2px; border-radius: 1px; background: currentColor; }
+.bc-x::before, .modal-close:not(:has(svg))::before { transform: translate(-50%, -50%) rotate(45deg); }
+.bc-x::after, .modal-close:not(:has(svg))::after { transform: translate(-50%, -50%) rotate(-45deg); }

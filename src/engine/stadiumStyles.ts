@@ -78,6 +78,11 @@ export function epochChoices(st: Pick<Stadium, 'built' | 'blocks'>, year: number
   const old = (st.blocks ?? []).filter((b) => b.tiers.length).map((b) => blockStyle(b, st).epoch).filter((e) => e < now);
   return [...new Set([...old, now])].sort((a, b) => a - b);
 }
+/** Alle Epochen bis heute (Wunsch Pascal 15.12.2026: Stil jeder früheren Bauzeit wählbar, auch beim Neubau). */
+export function allEpochsUntil(year: number, keep?: number | null): number[] {
+  const now = epochOf(year);
+  return [...new Set([...Array.from({ length: now + 1 }, (_, i) => i), ...(keep != null ? [keep] : [])])].sort((a, b) => a - b);
+}
 /** Jahr, das für eine Epoche steht (für `StadiumBlock.look`). */
 export function epochYear(epoch: number, st: Pick<Stadium, 'built'>, year: number): number {
   if (epochOf(year) === epoch) return year;

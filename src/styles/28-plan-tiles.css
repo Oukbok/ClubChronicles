@@ -31,7 +31,13 @@
 .pt-sub { font-size: var(--fs-xs); color: var(--text-3); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Stil: große Kachel mit Zeichnung */
-.pt-tile.pt-style { height: 196px; }
+.pt-tile.pt-style { height: 226px; }
+/* Vorschaubilder je Stil (so hoch wie der Schließen-Knopf), gewählt = lila Rahmen */
+.pt-thumbs { display: flex; justify-content: center; gap: 4px; height: 32px; }
+.pt-thumb { flex: 0 1 52px; min-width: 0; height: 32px; padding: 2px 4px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--panel); color: var(--text-3); cursor: pointer; }
+.pt-thumb:hover { color: var(--navy-fg); border-color: var(--text-3); }
+.pt-thumb.on { color: var(--hl-fg); border-color: var(--hl-fg); background: var(--hl-soft); box-shadow: inset 0 0 0 1px var(--hl-fg); }
+.pt-thumb .pt-art { width: 100%; height: 100%; color: inherit; }
 .pt-stylerow { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 8px; }
 .pt-stylerow .pt-arrow.b3.b3-xl { width: 48px; }
 .pt-pic { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }

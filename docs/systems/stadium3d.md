@@ -58,6 +58,13 @@ Bau die Rückmeldung), Vorher/Nachher, Ansicht (Auswahlliste, filtert was anklic
 Spieltag (Anstoß/Wetter), Gelände (eigene Grundstücke), Veranstaltungen (offene/zugesagte Anfragen), Kartenverkauf (Ø Zuschauer,
 Auslastung), **Budget ändern** (freies Infrastruktur-Budget, öffnet das Saisonbudget-Fenster `finance/budget/BudgetModal.tsx`).
 Kein langer Hinweistext mehr in der Leiste. Mockups im Projektordner `stadium-bar-mockups/`.
+**Tribünenauswahl im Planer** (Wahl Pascal 15.12.2026, Mockup 01 Ring + Stufen, Leiste aus Mockup 05): Grundriss
+`views/club/stadium/StandPicker.tsx` mit allen Tribünen und vier runden Kurven (im Code eine Gruppe `corners`, Name „Kurven“),
+gewählt = lila (auch im Modell, `TINT.sel`). Klick = nur diese, Strg = einzeln dazu/weg, Shift = Bereich auf dem Ring
+(Haupt→Kurve NW→Nord→NO→Gegen→SO→Süd→SW, kürzester Weg), sind alle im Bereich schon gewählt, werden sie abgewählt
+(`stadium/standSelect.ts`). Knopf „Ganzes Stadion auswählen“, ein Kasten `.pln-sel` für alle Gewählten. Kennzahlenleiste im
+Planer immer „heute › Entwurf“ + farbige Änderung (`.sv-kpi-two`). Querschnitt `StandSection.tsx` zeichnet Ränge als Stufen.
+Tests `tests/stadium-planner.mjs`, `tests/planner-overlap.mjs`; Mockups `stadium-stand-select/`.
 
 ## Stile (Etappe 5)
 `engine/stadiumStyles.ts`: fünf Linien (A Backstein & Giebel, B Sichtbeton, C Stahl, D Geschwungene Schale, E Glaskasten)

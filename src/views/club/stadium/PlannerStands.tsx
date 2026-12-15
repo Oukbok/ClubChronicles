@@ -14,7 +14,7 @@ import {
   LADDER, LADDER_MAX, STAND_KEYS, STAND_LABEL, cornersState, seatChoices, setCornerRoof, setCornerSeat, setCorners, setStandLounges, setStandRoof, setStandSpace,
   resetStand, setStandStep, setStandStyle, setStandTierSeat, setStandVip, standState, stepName, type StandKey, type StandState, type VipLevel,
 } from '../../../engine/stadiumStands';
-import { EPOCH_NAME, STYLE_LINES, STYLE_TEXT, blockStyle, epochChoices, epochOf, epochYear, styleLinesFor, type StyleLine } from '../../../engine/stadiumStyles';
+import { EPOCH_NAME, STYLE_LINES, STYLE_TEXT, blockStyle, allEpochsUntil, epochOf, epochYear, styleLinesFor, type StyleLine } from '../../../engine/stadiumStyles';
 import type { RoofType, SeatType, Stadium, StadiumBlock } from '../../../types';
 import { CycleTile, NumberField, StyleTile } from './PlanTiles';
 import { StandPicker, type StandInfo } from './StandPicker';
@@ -52,7 +52,7 @@ export function PlannerStands({ design, current, stadium, year, isNew, sel, pick
     const sy = blockStyle(first, isNew ? { built: year } : stadium);
     const cur = current.find((b) => b.id === first.id);
     const syCur = cur && cur.tiers.length ? blockStyle(cur, stadium) : null;
-    const epochs = isNew ? [] : [...new Set([...epochChoices(stadium, year), ...(syCur ? [syCur.epoch] : [])])].sort((a, b) => a - b);
+    const epochs = allEpochsUntil(year, syCur?.epoch);
     return {
       style: <StyleTile lines={styleLinesFor(sy.epoch, sy.line)} value={sy.line} name={(v) => STYLE_LINES.find((l) => l.id === v)!.name}
         sub={STYLE_TEXT[sy.line][sy.epoch]} onPick={(v) => setDesign(setStandStyle(design, k, v))} />,

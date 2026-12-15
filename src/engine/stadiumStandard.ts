@@ -15,6 +15,7 @@
 // =============================================================================
 import type { BlockId, Club, RoofType, SeatType, Stadium, StadiumBlock, StadiumTier } from '../types';
 import {
+  MAX_CAPACITY,
   BLOCK_IDS, BLOCK_SIDE, LOUNGE_COST, MAX_LOUNGES, VIP_COST, blockCapacity, blocksCapacity, loungesAvailable, roofShare,
   scoreboardAllowed, seatAvailable, tierCapacity, videoWall, vipAvailable,
 } from './stadiumBlocks';
@@ -169,7 +170,7 @@ export function rebuildBlocks(spec: RebuildSpec, year: number): StadiumBlock[] {
     vip: false, lounges: 0, scoreboard: false, look: year, ...(spec.style ? { style: spec.style } : {}),
   }));
   // ein Neubau ist aus einem Guss: rundum dieselben Ränge (engine/stadiumRules.ts `fitUniform`)
-  fitUniform(blocks, clamp(spec.capacity, REBUILD_MIN, 90000), () => seat);
+  fitUniform(blocks, clamp(spec.capacity, REBUILD_MIN, MAX_CAPACITY), () => seat);
   const by = (id: BlockId) => blocks.find((b) => b.id === id)!;
   if (spec.vip && vipAvailable(year)) {
     by('main_m').vip = true;
@@ -212,7 +213,7 @@ export function planRebuild(club: Club, spec: RebuildSpec, year: number, custom?
   const errors: string[] = [];
   if (custom) {
     if (capacity < REBUILD_MIN) errors.push(`Ein Neubau hat mindestens ${REBUILD_MIN.toLocaleString('de-DE')} Plätze.`);
-    if (capacity > 90000) errors.push('Mehr als 90.000 Plätze genehmigt die Stadt nicht.');
+    if (capacity > MAX_CAPACITY) errors.push(`Mehr als ${MAX_CAPACITY.toLocaleString('de-DE')} Plätze genehmigt die Stadt nicht.`);
     for (const b of blocks) for (const t of b.tiers) if (!seatAvailable(t.seat, year)) { errors.push('Eine gewählte Platzart gibt es in diesem Jahr nicht.'); break; }
   } else if (spec.capacity < REBUILD_MIN) errors.push(`Ein Neubau hat mindestens ${REBUILD_MIN.toLocaleString('de-DE')} Plätze.`);
   if (club.stadium.built != null && year - club.stadium.built < 10) errors.push('Das Stadion ist noch keine zehn Jahre alt – ein Neubau wird nicht genehmigt.');

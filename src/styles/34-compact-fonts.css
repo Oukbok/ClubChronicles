@@ -3512,6 +3512,8 @@
 [data-fs] .pb-tip-note { font-size: var(--fs-xs); }
 [data-fs] .dform i { font-size: var(--fs-xs); }
 [data-fs] .dtable th .sdir { font-size: 0.8em; }
+[data-fs] .bc-x,
+[data-fs] .modal-close:not(:has(svg)) { font-size: 0 !important; }
 
 /* 29-buttons.css */
 [data-fs] .b3,

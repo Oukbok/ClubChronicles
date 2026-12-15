@@ -89,7 +89,10 @@ export function StyleTile({ label = 'Stil', lines, value, name, sub, onPick }: {
           <div className="pt-pic"><StyleArt line={value} /><b className="pt-val">{name(value)}</b></div>
           <button className="b3 b3-xl pt-arrow" disabled={i >= lines.length - 1} onClick={() => onPick(lines[i + 1])} aria-label="Nächster Stil">›</button>
         </div>
-        <div className="pt-dots" aria-hidden="true">{lines.map((l, k) => <i key={l} className={k === i ? 'on' : ''} />)}</div>
+        {/* Kleine Vorschaubilder zum direkten Anklicken (Wunsch Pascal 15.12.2026), statt nur ‹ › zu blättern */}
+        <div className="pt-thumbs" role="group" aria-label="Stile">{lines.map((l) => (
+          <button key={l} type="button" className={`pt-thumb ${l === value ? 'on' : ''}`} onClick={() => l !== value && onPick(l)} title={name(l)} aria-label={name(l)} aria-pressed={l === value}><StyleArt line={l} /></button>
+        ))}</div>
         <small className="pt-sub">{sub} · {i + 1} von {lines.length}</small>
       </div>
     </div>

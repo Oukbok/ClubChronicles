@@ -13,6 +13,7 @@ import { Fragment, useState } from 'react';
 import { SEAT_CATS } from '../../../data/seatingCatalog';
 import { economyScale, yearOf } from '../../../engine/economy';
 import { REBUILD_MIN, stadiumComfort } from '../../../engine/stadiumStandard';
+import { MAX_CAPACITY } from '../../../engine/stadiumBlocks';
 import { STYLE_LINES, STYLE_TEXT, epochOf, stadiumStyle, styleLinesFor } from '../../../engine/stadiumStyles';
 import { BUILD_MODES, awayVenues, startStadiumBuild } from '../../../game/stadiumBuild';
 import { nominalCost, startRebuild } from '../../../game/stadiumGame';
@@ -117,7 +118,7 @@ export function Planner({ g, blocks, p, onClose, onBuilt, onChange }: {
             <div className="pln-field">
               <span className="pln-label">Plätze</span>
               <div className="bc-range"><span>{n0(REBUILD_MIN)}</span>
-                <input type="range" min={REBUILD_MIN} max={90000} step={1000} value={p.spec.capacity} onChange={(e) => p.setSpec({ capacity: Number(e.target.value) })} aria-label="Plätze" />
+                <input type="range" min={REBUILD_MIN} max={MAX_CAPACITY} step={1000} value={p.spec.capacity} onChange={(e) => p.setSpec({ capacity: Number(e.target.value) })} aria-label="Plätze" />
                 <b>{n0(s.capAfter)}</b>
               </div>
               <small className="pln-hint">Der Entwurf trifft die Zahl so genau, wie es die festen Tribünengrößen erlauben.</small>
