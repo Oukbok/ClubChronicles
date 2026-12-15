@@ -474,3 +474,16 @@ w.perf = (flora = true, frames = 5, hide = '') => {
   info.autoReset = true;
   return r;
 };
+// Winter ohne Spieltag (winterWeather): Schneefall, kahle Laubbäume, Schnee auf Wiesen und Nadelbäumen
+w.showWinter = (az = 0.9, el = 0.35, zoom = 1.4, px = 120, pz = 140) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 2025, quality: 'high', animate: false });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz;
+  viewer.resize();
+  const base = SAMPLES.track;
+  viewer.set({ blocks: base.blocks, primary: base.primary, track: base.track, land: 0, year: 2025, geo: [50.1, 8.7], date: '2026-01-15', plots: plotViews(landMapOf('probe', 'stadtrand'), emptyLand(), '1990-07-01') });
+  viewer.setConditions(sceneConditions({ weather: 'schnee', date: '2026-01-15', time: '13:30', lat: 50.1, lon: 8.7, floodlight: false, seed: 'probe' }));
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};

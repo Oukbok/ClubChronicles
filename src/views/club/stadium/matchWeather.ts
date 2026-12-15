@@ -11,6 +11,7 @@ import { forecastWeather } from '../../../game/matchWeather';
 import { kickoffOf } from '../../../game/prematch';
 import { cityGeo } from '../../../data/prematch/cityGeo';
 import { hasHeating } from '../../../engine/fixtureRules';
+import { climateOf, seasonOf } from '../../../stadium3d/flora/species';
 import { sceneConditions, type SceneConditions, type WeatherKind } from '../../../weather3d/conditions';
 
 export type WeatherChoice = 'auto' | WeatherKind;
@@ -45,6 +46,21 @@ export function stadiumWeather(g: Game, club: Club, floodlight: boolean, pick: {
     heated: hasHeating(club.id, Math.max(1, playerLevel(g)), year),
   });
   return { cond, date, time, fixture: !!next };
+}
+
+/**
+ * Winter ohne Spieltag (Wunsch Pascal 15.12.2026: „Lass im Winter noch Schnee fallen“): in Dezember bis Februar fällt
+ * in gemäßigten und nördlichen Städten Schnee und bleibt liegen, sonst bleibt es beim klaren Nachmittag (null).
+ */
+export function winterWeather(g: Game, club: Club): SceneConditions | null {
+  const date = g.calendar.currentDate.slice(0, 10), geo = cityGeo(club.city)?.geo;
+  if (seasonOf(date, geo?.[0]) !== 'winter') return null;
+  const cl = climateOf(geo?.[0], geo?.[1]);
+  if (cl !== 'temperate' && cl !== 'boreal') return null;
+  return sceneConditions({
+    weather: 'schnee', date, time: '13:30', lat: geo?.[0], lon: geo?.[1], floodlight: false, seed: club.id,
+    heated: hasHeating(club.id, Math.max(1, playerLevel(g)), Number(date.slice(0, 4))),
+  });
 }
 
 export const WEATHER_NAME: Record<WeatherKind, string> = {
