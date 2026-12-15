@@ -97,7 +97,7 @@ export function shot(sim: MatchSim, T: TeamState, O: TeamState, s: ShotSpec): vo
   const press = sim.pressureNow() * leadPressF(T.tr);
   let fin = finishSkill(shooter, KIND[type], press);
   // Nervenstärke allein vor dem Torwart: wer ruhig bleibt, schiebt ein (zusätzlich zum Anteil im Abschluss)
-  if (SIT[type] === 'oneOnOne') fin *= 1 + (shooter.p.attributes.composure - REF.composure) / 220;
+  if (SIT[type] === 'oneOnOne') fin *= 1 + (shooter.p.attributes.composure - REF.composure) / 140;
   const keeper = keeperOf(O);
   const gk = keeperValue(keeper, SIT[type], press);
   const wetBoost = (sim.weather === 'regen' || sim.weather === 'schnee') && (type === 'long' || type === 'freekick') ? 1.12 : 1;

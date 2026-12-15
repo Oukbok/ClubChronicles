@@ -29,6 +29,7 @@ import { minutesHunger } from '../squadRoles';
 import { aiHalftimeTalk } from './aiTalk';
 import { aiPrepOf } from './aiPrep';
 import { aiCoverShape, teamLanes, teamPress } from './cover';
+import { airBias, duelCtrlF } from './physical';
 
 export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -485,7 +486,9 @@ export class MatchSim {
     const homeCtrl = 1 + (this.era.homeAdvantage - 1) * 0.25;
     const ctrl = (t: TeamState) => t.units.control * t.mods.ctrl * (t.side === 'home' ? homeCtrl : 1) * (1 - 0.025 * Math.max(-2, Math.min(2, lead(t))))
       * (this.weather === 'schnee' ? 0.97 : 1);
-    const ch = ctrl(H) ** 1.6, ca = ctrl(A) ** 1.6;
+    // Zweikampfhärte und Lufthoheit (physical.ts): wer die Duelle gewinnt, hat mehr vom Spiel
+    const dcf = duelCtrlF(H, A);
+    const ch = (ctrl(H) * dcf) ** 1.6, ca = (ctrl(A) / dcf) ** 1.6;
     let ph = ch / (ch + ca) + (this.rng() - 0.5) * 0.12;
     ph = Math.max(0.2, Math.min(0.8, ph));
     H.stats.possession += ph; A.stats.possession += 1 - ph;
@@ -565,7 +568,7 @@ export class MatchSim {
       if (carrier.mkBy && carrier.mkBy.onPitch && this.rng() < 0.45) chal = carrier.mkBy;
       const bu = tacticsOf(T)?.buildup, air = this.rng() < airP * (bu === 'long' ? 1.3 : bu === 'mixed' ? 1.15 : 1);
       const bias = (T.mods.duel - O.mods.duel) * 3 + (T.plan.tackleBias - O.plan.tackleBias) * 0.5 - dBias(chal, carrier);
-      const p = air ? duelP(aerialSkill(carrier), aerialSkill(chal), bias) : duelP(duelSkill(carrier) * 0.5 + dribbleSkill(carrier) * 0.5, tackleSkill(chal), bias);
+      const p = air ? duelP(aerialSkill(carrier), aerialSkill(chal), bias + airBias(carrier, chal)) : duelP(duelSkill(carrier) * 0.5 + dribbleSkill(carrier) * 0.5, tackleSkill(chal), bias);
       const w = this.rng() < p;
       if (air) aerial(T, O, w ? carrier : chal, w ? chal : carrier, w);
       else countDuel(w ? carrier : chal, w ? chal : carrier, w ? T.stats : O.stats, w ? O.stats : T.stats);
