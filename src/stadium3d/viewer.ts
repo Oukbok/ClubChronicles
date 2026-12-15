@@ -10,7 +10,7 @@ import { applyFloraTextures } from './flora/textures';
 import { floraWeather } from './flora/instances';
 import {
   AmbientLight, CanvasTexture, Color, Fog, NeutralToneMapping, DirectionalLight, DoubleSide, HemisphereLight, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, SpotLight,
-  HalfFloatType, WebGLRenderTarget, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, Path, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
+  HalfFloatType, WebGLRenderTarget, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, Path, Texture, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
@@ -247,8 +247,11 @@ export class StadiumViewer {
     if (this.high && !this.modelsAsked) { this.modelsAsked = true; if (!modelsSettled()) void loadModels().then((got) => { if (got && this.input && !this.gone) { this.set(this.input); this.render(); } }); }
     const trackChanged = !this.field || this.model?.dim.track !== !!input.track;
     // Bildatlas der Zuschauer nur, wenn Zuschauer zu sehen sind (kostet beim ersten Mal über eine Sekunde)
+    const T = (window as unknown as { __s3dSet?: Record<string, number>[] }).__s3dSet, t0 = performance.now();
     if (this.high && input.crowd) bakeCrowdCards(this.renderer);
+    const t1 = performance.now();
     this.model = buildStadium({ ...input, year: input.year ?? this.opts.year, detail: this.high ? 'high' : 'low' });
+    this.lastBuild = performance.now() - t1;
     this.surfaces.apply(this.model.mats);
     { const an = this.renderer.capabilities.getMaxAnisotropy(), re = () => { if (!this.gone) this.render(); }; grassDetail(this.model.mats.bank, an, re); grassDetail(this.model.mats.lawn, an, re, false); grassDetail(this.model.mats.pitchA, an, re, false); grassDetail(this.model.mats.pitchB, an, re, false); grassDetail(this.model.mats.parkLawn, an, re, false, 4); }
     applyFloraTextures(this.renderer.capabilities.getMaxAnisotropy());
@@ -305,14 +308,17 @@ export class StadiumViewer {
     sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 1; sc.far = r * 4;
     sc.updateProjectionMatrix();
     this.trash.push(() => { oldModel?.dispose(); oldActors?.dispose(); for (const m of oldVariants) m.dispose(); });
+    if (T) T.push({ at: Math.round(t0), atlas: Math.round(t1 - t0), build: Math.round(this.lastBuild), set: Math.round(performance.now() - t0) });
     this.warm();
   }
+  private lastBuild = 0;
   /** Nach jedem Aufbau: neue Shader parallel übersetzen (KHR_parallel_shader_compile), statt beim ersten Zeichnen die Seite
    *  anzuhalten. Bis dahin bleibt das letzte Bild stehen (beim ersten Öffnen: leeres Canvas mit Ladehinweis). */
   private warm() {
     this.warming = true;
     this.place();
-    const done = () => { this.warming = false; this.canvas.dataset.warmPrograms = String(this.renderer.info.programs?.length ?? 0); (window as unknown as { __warmKeys?: string[] }).__warmKeys = (this.renderer.info.programs ?? []).map((p) => (p as unknown as { cacheKey: string }).cacheKey); if (!this.gone) this.render(); };
+    const w0 = performance.now();
+    const done = () => { this.warming = false; const T = (window as unknown as { __s3dSet?: Record<string, number>[] }).__s3dSet; if (T?.length) T[T.length - 1].compile = Math.round(performance.now() - w0); this.canvas.dataset.warmPrograms = String(this.renderer.info.programs?.length ?? 0); (window as unknown as { __warmKeys?: string[] }).__warmKeys = (this.renderer.info.programs ?? []).map((p) => (p as unknown as { cacheKey: string }).cacheKey); if (!this.gone) { this.render(); this.uploadTextures(); } };
     // ohne Grafikkarte (Tests mit Software-Grafik) gleich zeichnen
     if (!this.high) { done(); return; }
     // Rückfall nach 15 s; bis dahin bleibt das letzte Bild stehen (Spieltag mit Zuschauern braucht auf Windows mehrere Sekunden)
@@ -334,6 +340,34 @@ export class StadiumViewer {
     for (const [mesh, m] of swaps) mesh.material = m;
     this.renderer.setRenderTarget(prev);
     Promise.all([job, dimJob]).catch(() => undefined).then(() => { clearTimeout(t); if (this.warming) done(); });
+  }
+  /** Bilder (Fassaden, Häuser, Bäume, Zuschauer-Atlas) lädt three erst beim ersten Sichtbarwerden auf die Grafikkarte:
+   *  beim ersten Zoomen oder Verschieben hing deshalb jedes neue Bild die Seite an (Hinweis Pascal 15.12.2026). Nach dem
+   *  Übersetzen der Shader werden alle noch fehlenden Bilder vorab hochgeladen, wenige je Bild, damit nichts ruckelt. */
+  private uploadTextures() {
+    const props = (this.renderer as unknown as { properties: { get(o: object): { __webglInit?: boolean } } }).properties;
+    const seen = new Set<Texture>(); const todo: Texture[] = [];
+    this.scene.traverse((o) => {
+      const m = (o as Mesh).material; if (!m) return;
+      for (const mat of Array.isArray(m) ? m : [m]) for (const v of Object.values(mat)) {
+        const t = v as Texture;
+        if (t && t.isTexture && !seen.has(t)) { seen.add(t); if (t.image && !props.get(t).__webglInit) todo.push(t); }
+      }
+      // eigene Shader (Wind, Schnee, Zuschauerkarten) tragen ihre Bilder in den Uniforms
+      for (const mat of Array.isArray(m) ? m : [m]) for (const u of Object.values((mat as { uniforms?: Record<string, { value: unknown }> }).uniforms ?? {})) {
+        const t = u?.value as Texture;
+        if (t && t.isTexture && !seen.has(t)) { seen.add(t); if (t.image && !props.get(t).__webglInit) todo.push(t); }
+      }
+    });
+    const T0 = performance.now();
+    const step = () => {
+      if (this.gone) return;
+      const t0 = performance.now();
+      while (todo.length && performance.now() - t0 < 6) { const t = todo.pop()!; if (!props.get(t).__webglInit) this.renderer.initTexture(t); }
+      if (todo.length) requestAnimationFrame(step);
+      else (window as unknown as { __s3dTex?: number[] }).__s3dTex = [seen.size, Math.round(performance.now() - T0)];
+    };
+    if (todo.length) requestAnimationFrame(step);
   }
   /** Nach einem Neuaufbau freizugebende alte Teile; `draw` leert die Liste nach dem ersten Bild des neuen Modells. */
   private trash: (() => void)[] = [];

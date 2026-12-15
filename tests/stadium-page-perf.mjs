@@ -49,7 +49,7 @@ await closeAll(page);
 if (process.env.HIGH === '1') await page.evaluate(() => localStorage.setItem('fm_stadium_quality', 'high'));
 await page.evaluate(() => {
   const w = window;
-  w.__t = { gaps: [], longs: [] }; w.__s3dProf = [];
+  w.__t = { gaps: [], longs: [] }; w.__s3dProf = []; w.__s3dSet = [];
   new PerformanceObserver((l) => { for (const e of l.getEntries()) w.__t.longs.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: 'longtask' });
   let prev = performance.now();
   const tick = () => { const n = performance.now(); if (n - prev > 50) w.__t.gaps.push([Math.round(prev), Math.round(n - prev)]); prev = n; requestAnimationFrame(tick); };
@@ -74,6 +74,8 @@ async function phase(name, fn) {
   }, t0);
   console.log(name.padEnd(22), `${Date.now() - w0} ms`.padStart(9), JSON.stringify(r));
   await frames(name);
+  const sets = await page.evaluate(() => { const a = window.__s3dSet ?? []; window.__s3dSet = []; return a; });
+  if (sets.length) console.log('  Aufbauten:', JSON.stringify(sets));
 }
 await page.waitForTimeout(1500); await closeAll(page); // „Nächstes Spiel“ geht erst nach dem Laden auf
 await phase('Öffnen', async () => {
@@ -83,6 +85,17 @@ await phase('Öffnen', async () => {
   await page.waitForTimeout(6000); // Nachladen (Modelle, Bilder) abwarten
 });
 const box = await page.locator('.s3d-canvas').boundingBox();
+console.log('  Bilder vorab hochgeladen [Anzahl, ms]:', JSON.stringify(await page.evaluate(() => window.__s3dTex ?? null)));
+// Erstes Herauszoomen und Verschieben: neue Teile (Häuser, Park, Umland) werden erst jetzt sichtbar (Hinweis Pascal 15.12.2026)
+await phase('Erstes Zoom/Verschieben', async () => {
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  for (let i = 0; i < 25; i++) { await page.mouse.wheel(0, 120); await page.waitForTimeout(16); }
+  await page.mouse.down();
+  for (let i = 0; i < 50; i++) await page.mouse.move(box.x + box.width / 2 - i * 8, box.y + box.height / 2 + i * 3, { steps: 2 });
+  await page.mouse.up();
+  for (let i = 0; i < 25; i++) { await page.mouse.wheel(0, -120); await page.waitForTimeout(16); }
+  await page.waitForTimeout(400);
+});
 await phase('Überfahren (120 Moves)', async () => {
   for (let i = 0; i < 120; i++) { const k = i / 119; await page.mouse.move(box.x + box.width * (0.15 + 0.7 * k), box.y + box.height * (0.3 + 0.4 * Math.sin(k * 6))); }
   await page.waitForTimeout(300);
