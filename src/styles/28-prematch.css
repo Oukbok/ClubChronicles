@@ -20,8 +20,8 @@
 .pmw {
   /* Maße im Mockup-Raster 1920 × 1080; zoom bringt sie auf die Designfläche 2560 × 1440 (ui/DisplayFrame.tsx). */
   zoom: 1.3333; position: relative; display: flex; flex-direction: column; width: 1760px; max-width: 100%; height: 980px; max-height: 100%;
-  background: var(--akte-paper) left top / 627px 627px repeat, var(--desk-paper-tint, var(--paper-sheet));
-  background-blend-mode: multiply;
+  /* Glattes Papier wie alle Boxen, ohne Körnung; Stadion bleibt dahinter (Wahl Pascal 15.12.2026, Mockup 7/201) */
+  background: var(--paper-card);
   border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--desk-shadow, var(--shadow-lg));
   overflow: hidden; animation: modalIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
