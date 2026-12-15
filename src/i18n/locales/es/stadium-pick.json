@@ -17,5 +17,10 @@
  "Grundriss des Stadions": "Plano del estadio",
  "alle Tribünen und Kurven · jede Wahl gilt für alle": "todas las gradas y esquinas · cada elección vale para todas",
  "{0} · jede Wahl gilt für alle": "{0} · cada elección vale para todas",
- "Tribüne im Grundriss oder im Stadion anklicken, mit Strg oder Shift mehrere.": "Haz clic en una grada en el plano o en el estadio; con Ctrl o Mayús, varias."
+ "Tribüne im Grundriss oder im Stadion anklicken, mit Strg oder Shift mehrere.": "Haz clic en una grada en el plano o en el estadio; con Ctrl o Mayús, varias.",
+ "Ränge": "Anillos",
+ "alle Ränge": "todos los anillos",
+ "ein Rang": "un anillo",
+ "{0} Ränge": "{0} anillos",
+ "Stile": "Estilos"
 }

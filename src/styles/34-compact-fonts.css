@@ -899,6 +899,7 @@
 [data-fs] .sv-tile b em { font-size: 17.6px; }
 [data-fs] .sv-tile-view .sel3.sv-tile-sel { font-size: 19px; }
 [data-fs] .sv-bar .sv-tile-view button.sel3.sel3.sel3-l.sv-tile-sel { font-size: 19px; }
+[data-fs] .spf-tiers-h { font-size: var(--fs-xs); }
 
 /* 28-plan-tiles.css */
 [data-fs] .pt-lab { font-size: var(--fs-xs); }

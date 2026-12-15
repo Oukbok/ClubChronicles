@@ -146,3 +146,11 @@
 .pln-empty { margin: 0; padding: 18px 14px; border: 1px dashed var(--border); border-radius: var(--r-l); font-size: var(--fs-s); color: var(--text-3); text-align: center; }
 .spl.pln .pln-pick-btns .b3.on { background: var(--btn-on-bg); border-color: var(--btn-on-border); color: var(--btn-on-text); }
 .pln-pick-map svg text { text-transform: none; letter-spacing: 0; }
+
+/* Fankurve/Gästeblock im Grundriss (Wunsch Pascal 15.12.2026): Band an der Innenkante in den Farben aus „Fans im Stadion“ */
+.pln-pick-map .spk-fan { fill: none; stroke-width: 6; stroke-linecap: round; pointer-events: none; }
+.pln-pick-map .spk-fan.home { stroke: var(--club-accent, var(--accent)); }
+.pln-pick-map .spk-fan.away { stroke: var(--navy-fg); }
+.pln-pick-cap .spk-fans { display: inline-flex; gap: 12px; margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--text-2); }
+.pln-pick-cap .spk-fans > span { display: inline-flex; align-items: center; gap: 5px; }
+.pln-pick-cap .spk-fans .spf-sw { width: 12px; height: 12px; }

@@ -497,3 +497,13 @@ button.sv-tile:hover:not(:disabled) { background: var(--btn-bg-hover); }
 .sv-tile-view .sel3-val.ph { color: var(--navy-fg); }
 .sv-tile-view > small { padding: 0 14px; }
 .sv-bar .sv-tile-view button.sel3.sel3.sel3-l.sv-tile-sel { flex: none; height: 24px; min-height: 0; font: 600 19px var(--font-display); color: var(--navy-fg); }
+/* Ränge von Fankurve/Gästeblock (PlanFans, Wunsch Pascal 15.12.2026) */
+.spf-tiers { display: flex; flex-direction: column; gap: 6px; }
+.spf-tiers-h { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.spf-tier-row { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; grid-template-areas: "sw name n" "btns btns btns"; align-items: center; gap: 4px 8px; }
+.spf-tier-row > .spf-sw { grid-area: sw; } .spf-tier-row > b { grid-area: name; } .spf-tier-row > small { grid-area: n; }
+.spf-tier-row .spf-tier-btns { grid-area: btns; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.spf-tier-row b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spf-tier-row small { color: var(--text-3); text-align: right; white-space: nowrap; }
+.spf-tier-btns { gap: 4px; }
+.spf-tier-btns .b3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

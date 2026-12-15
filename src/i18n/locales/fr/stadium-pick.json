@@ -17,5 +17,10 @@
  "Grundriss des Stadions": "Plan du stade",
  "alle Tribünen und Kurven · jede Wahl gilt für alle": "toutes les tribunes et angles · chaque choix s'applique à tous",
  "{0} · jede Wahl gilt für alle": "{0} · chaque choix s'applique à tous",
- "Tribüne im Grundriss oder im Stadion anklicken, mit Strg oder Shift mehrere.": "Cliquez sur une tribune dans le plan ou dans le stade ; avec Ctrl ou Maj, plusieurs."
+ "Tribüne im Grundriss oder im Stadion anklicken, mit Strg oder Shift mehrere.": "Cliquez sur une tribune dans le plan ou dans le stade ; avec Ctrl ou Maj, plusieurs.",
+ "Ränge": "Niveaux",
+ "alle Ränge": "tous les niveaux",
+ "ein Rang": "un niveau",
+ "{0} Ränge": "{0} niveaux",
+ "Stile": "Styles"
 }

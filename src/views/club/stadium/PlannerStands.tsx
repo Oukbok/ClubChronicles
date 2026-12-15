@@ -17,9 +17,16 @@ import {
 import { EPOCH_NAME, STYLE_LINES, STYLE_TEXT, blockStyle, allEpochsUntil, epochOf, epochYear, styleLinesFor, type StyleLine } from '../../../engine/stadiumStyles';
 import type { RoofType, SeatType, Stadium, StadiumBlock } from '../../../types';
 import { CycleTile, NumberField, StyleTile } from './PlanTiles';
-import { StandPicker, type StandInfo } from './StandPicker';
+import { StandPicker, type FanMark, type StandInfo } from './StandPicker';
+import { STANDS } from '../../../data/seatingCatalog';
+import { homeStands, type FanStands } from '../../../engine/stadiumExtras';
 import type { PickHow } from './standSelect';
 
+/** Fankurve/Gästeblock je Platz im Ring (StandId-Reihenfolge = Ring-Reihenfolge, standSelect.RING). */
+const fanMarks = (f: FanStands | undefined): FanMark[] => {
+  const homes = homeStands(f);
+  return STANDS.map((d) => (f?.away === d.id ? 'away' : homes.includes(d.id) ? 'home' : null));
+};
 const n0 = (v: number) => Math.round(v).toLocaleString('de-DE');
 const ROOFS: RoofType[] = ['none', 'partial', 'full'];
 const SPACES: SpaceKind[] = ['tight', 'normal', 'wide'];
@@ -32,8 +39,8 @@ const upper = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const SEAT_SHORT: Record<SeatType, string> = { steh: 'Stehplätze', bank: 'Bänke', schale: 'Schalensitze', komfort: 'Komfortsitze', business: 'Business' };
 const VIP_NAME: Record<VipLevel, string> = { none: 'Kein', mid: 'Mittelblock', all: 'Ganze Tribüne' };
 
-export function PlannerStands({ design, current, stadium, year, isNew, sel, pick, selectAll, clearSel, setDesign }: {
-  design: StadiumBlock[]; current: StadiumBlock[]; stadium: Stadium; year: number; isNew: boolean;
+export function PlannerStands({ design, current, stadium, year, isNew, sel, pick, selectAll, clearSel, setDesign, curveName }: {
+  curveName?: string; design: StadiumBlock[]; current: StadiumBlock[]; stadium: Stadium; year: number; isNew: boolean;
   sel: StandKey[]; pick: (k: StandKey, how: PickHow, pos: number) => void; selectAll: () => void; clearSel: () => void; setDesign: (b: StadiumBlock[]) => void;
 }) {
   // Logen-Limit: beim Neubau das neue Baujahr, sonst das des Stadions
@@ -172,7 +179,7 @@ export function PlannerStands({ design, current, stadium, year, isNew, sel, pick
   return (
     // data-tx="corner": „Kurve(n)“ heißt hier die Ecke des Stadions, nicht die Fankurve (Wörterbuch „Kurve@corner“)
     <div className="pln-stands" data-tx="corner">
-      <StandPicker sel={sel} info={info} isNew={isNew} onPick={pick} onAll={selectAll} onClear={clearSel} />
+      <StandPicker sel={sel} info={info} isNew={isNew} curveName={curveName} fans={isNew ? undefined : fanMarks(stadium.fans)} onPick={pick} onAll={selectAll} onClear={clearSel} />
       {sel.length > 0 ? (
         <section className={`pln-stand open pln-sel ${sel.some(changed) ? 'changed' : ''}`} data-stand={sel.length === 1 ? sel[0] : 'multi'}>
           <div className="pln-sel-head">

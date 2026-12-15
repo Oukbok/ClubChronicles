@@ -36,10 +36,19 @@ const SIDES: { k: StandKey; pos: number; d: string; at: [number, number]; rot: n
   { k: 'opposite', pos: 4, d: `M${X0 + R} ${Y0} H${X1 - R} V${Y0 + T} H${X0 + R} Z`, at: [210, 46], rot: 0 },
   { k: 'south', pos: 6, d: `M${X1 - T} ${Y0 + R} H${X1} V${Y1 - R} H${X1 - T} Z`, at: [374, 160], rot: 90 },
 ];
+/** Innenkante je Platz im Ring (für die Fan-Markierung: Fankurve/Gästeblock als Band zum Spielfeld hin). */
+const arcIn = ([cx, cy]: readonly [number, number], a0: number) => `M${pt(cx, cy, RI + 4, a0)} A${RI + 4} ${RI + 4} 0 0 1 ${pt(cx, cy, RI + 4, a0 + PI / 2)}`;
+const INNER: string[] = [
+  `M${X0 + R} ${Y1 - T + 4} H${X1 - R}`, arcIn(C.nw, PI / 2), `M${X0 + T - 4} ${Y1 - R} V${Y0 + R}`, arcIn(C.ne, PI),
+  `M${X0 + R} ${Y0 + T - 4} H${X1 - R}`, arcIn(C.se, -PI / 2), `M${X1 - T + 4} ${Y0 + R} V${Y1 - R}`, arcIn(C.sw, 0),
+];
+export type FanMark = 'home' | 'away' | null;
 const PX = X0 + T + 12, PY = Y0 + T + 12, PW = X1 - X0 - 2 * T - 24, PH = Y1 - Y0 - 2 * T - 24;
 
-export function StandPicker({ sel, info, isNew, onPick, onAll, onClear }: {
+export function StandPicker({ sel, info, isNew, fans, curveName, onPick, onAll, onClear }: {
   sel: StandKey[]; info: Record<StandKey, StandInfo>; isNew: boolean;
+  /** Fankurve/Gästeblock je Platz im Ring (Reihenfolge wie StandId: haupt, ecke1, tor1 …), Wunsch Pascal 15.12.2026. */
+  fans?: FanMark[]; curveName?: string;
   onPick: (k: StandKey, how: PickHow, pos: number) => void; onAll: () => void; onClear: () => void;
 }) {
   const all = STAND_KEYS.every((k) => sel.includes(k));
@@ -62,7 +71,12 @@ export function StandPicker({ sel, info, isNew, onPick, onAll, onClear }: {
         <span><kbd>Klick</kbd>nur diese</span><span><kbd>Strg</kbd>einzeln dazu / weg</span><span><kbd>Shift</kbd>alle bis hierher</span>
       </div>
       <div className="pln-pick-map">
-        <div className="pln-pick-cap"><span>Tribünen wählen</span><em>{all ? 'Ganzes Stadion' : sel.length ? `${sel.length} gewählt` : 'nichts gewählt'}</em></div>
+        <div className="pln-pick-cap"><span>Tribünen wählen</span>
+          {fans?.some(Boolean) && <span className="spk-fans">
+            {fans.includes('home') && <span><i className="spf-sw home" />{curveName ?? 'Fankurve'}</span>}
+            {fans.includes('away') && <span><i className="spf-sw away" />Gästeblock</span>}
+          </span>}
+          <em>{all ? 'Ganzes Stadion' : sel.length ? `${sel.length} gewählt` : 'nichts gewählt'}</em></div>
         <svg viewBox="0 0 420 320" role="group" aria-label="Grundriss des Stadions" onMouseDown={noSelect}>
           {CURVES.map((c) => (
             <path key={c.pos} className={`spk-st ${cOn ? 'on' : ''} ${info.corners.built ? '' : 'open'}`} d={c.d} data-stand="corners" data-pos={c.pos} onClick={click('corners', c.pos)}>
@@ -70,6 +84,7 @@ export function StandPicker({ sel, info, isNew, onPick, onAll, onClear }: {
             </path>
           ))}
           {SIDES.map((s) => <path key={s.k} className={`spk-st ${sel.includes(s.k) ? 'on' : ''} ${info[s.k].built ? '' : 'open'}`} d={s.d} data-stand={s.k} data-pos={s.pos} onClick={click(s.k, s.pos)} />)}
+          {fans?.map((f, i) => f && <path key={`f${i}`} className={`spk-fan ${f}`} d={INNER[i]}><title>{f === 'home' ? curveName ?? 'Fankurve' : 'Gästeblock'}</title></path>)}
           <rect className="spk-pitch" x={PX} y={PY} width={PW} height={PH} rx="3" />
           <path className="spk-line" d={`M${PX + PW / 2} ${PY} V${PY + PH} M${PX} ${PY + PH * 0.3} h${PW * 0.11} v${PH * 0.4} h${-PW * 0.11} M${PX + PW} ${PY + PH * 0.3} h${-PW * 0.11} v${PH * 0.4} h${PW * 0.11}`} />
           <circle className="spk-line" cx={PX + PW / 2} cy={PY + PH / 2} r={PH * 0.15} />

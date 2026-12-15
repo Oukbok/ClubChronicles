@@ -159,7 +159,15 @@ export interface FanStands {
   home?: StandId;
   /** Fankurve über mehrere Tribünen (Wunsch Pascal: z. B. Hintertor + Ecke). */
   homes?: StandId[];
+  /** Ränge des Gästeblocks (0 = Unterrang …; fehlt = alle), Wunsch Pascal 15.12.2026. */
+  awayTiers?: number[];
+  /** Ränge der Fankurve je Tribüne (fehlt = alle). */
+  homeTiers?: Partial<Record<StandId, number[]>>;
 }
 export const fansOf = (club: Club): FanStands => club.stadium.fans ?? {};
+/** Nur die gewählten Ränge der Blöcke (keine Wahl = alle). */
+export function onlyTiers(blocks: StadiumBlock[], tiers?: number[]): StadiumBlock[] {
+  return tiers?.length ? blocks.map((b) => ({ ...b, tiers: b.tiers.filter((_, i) => tiers.includes(i)) })) : blocks;
+}
 /** Tribünen der Fankurve (neu: `homes`, alt: `home`). */
 export const homeStands = (f: FanStands | undefined): StandId[] => f?.homes ?? (f?.home ? [f.home] : []);
