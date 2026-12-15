@@ -1,100 +1,119 @@
 // =============================================================================
-// PRIVAT › FREIZEIT (Wunsch Pascal #47): Wochenplan (Prioritäten 0–5 auf die
-// Freizeit-Einheiten der Woche), Hobby, Weiterbildung, Urlaub, Zustand.
-// Wirkung je Einheit: game/private/privateGame.ts `weekly`.
+// PRIVAT › FREIZEIT (Wunsch Pascal #47; Look Wahl Pascal 15.12.2026, Mockup 06-freizeit/01 „Automatisch mit
+// Schalter“): Fotobühne mit Zustand, „Wie planst du?“ (automatisch / Wochenrhythmus / selbst planen),
+// Zustand, Wochenverlauf, Hobby & Weiterbildung mit großen Knöpfen. Fenster in LeisureModals.tsx,
+// Logik game/private/leisurePlan.ts + privateGame.ts `weekly`. CSS 28-private-leisure.css.
 // =============================================================================
+import { useState } from 'react';
 import type { Game } from '../../game/state';
-import { ensurePrivate, partnerOf, kidsOf, ageOf } from '../../game/private/privateState';
-import { freeUnitsFor, setHobby, setPlan, setStudy, vacation, vacationCost } from '../../game/private/privateGame';
-import { cpi, hobbiesFor, PLAN_DEF, SKILLS } from '../../data/privateLife';
+import { ensurePrivate, partnerOf } from '../../game/private/privateState';
+import { freeUnitsFor, vacation, vacationCost } from '../../game/private/privateGame';
+import { courses, modeLabel, modeOf, rhythmOf, setMode } from '../../game/private/leisurePlan';
+import { HOBBIES } from '../../data/privateLife';
 import { yearOf } from '../../engine/economy';
 import { CalendarEngine } from '../../engine/calendar';
 import { DashBox, DashPage } from '../../ui/DashPage';
+import { PhotoFigure, PhotoStage, photoFor } from '../../ui/photo/PhotoKit';
 import { fmtDM } from '../../ui/format';
-import { Bar, Feedback, MeterRow, Steps, useFeedback } from './parts';
+import { Feedback, MeterRow, useFeedback } from './parts';
+import { CourseModal, HobbyModal, PlanWeekModal, RhythmModal } from './LeisureModals';
 
-import { decSep } from '../../i18n';
-const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+type Win = 'rhythm' | 'plan' | 'hobby' | 'course' | null;
 
 export function LeisureView({ g, onChange }: { g: Game; onChange: () => void }) {
   const st = ensurePrivate(g);
   const [fb, setFb] = useFeedback();
+  const [win, setWin] = useState<Win>(null);
   const today = g.calendar.currentDate;
+  const year = yearOf(today);
   const monday = CalendarEngine.addDays(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7));
   const wk = freeUnitsFor(g, monday);
-  const sum = Object.values(st.plan).reduce((a, b) => a + b, 0) || 1;
-  const hobbies = hobbiesFor(yearOf(today));
+  const mode = modeOf(st);
   const partner = partnerOf(st);
-  const kids = kidsOf(st).filter((k) => ageOf(g, k) < 18);
   const onVac = !!st.vacation && st.vacation.to >= today;
-  const sideNote: Record<string, string> = {
-    partner: partner ? '' : ' – ohne Partner: Leute kennenlernen',
-    familie: kids.length ? '' : ' – noch keine Kinder im Haus',
-  };
+  const hobby = HOBBIES.find((h) => h.id === st.hobby);
+  const kurs = courses(g).find((c) => c.running);
+  const done = (t: string) => { setWin(null); setFb(t); onChange(); };
+
+  const title = mode === 'auto' ? 'Läuft von allein' : mode === 'self' ? 'Selbst geplant' : rhythmOf(st.rhythm).label;
+  const sub = mode === 'auto'
+    ? (partner ? `Der Alltag plant sich selbst: genug Erholung in englischen Wochen, Zeit für ${partner.first}, dein Hobby am Wochenende. Du musst hier nichts tun.` : 'Der Alltag plant sich selbst: genug Erholung in englischen Wochen, Zeit für dich, dein Hobby am Wochenende. Du musst hier nichts tun.')
+    : mode === 'self' ? 'Du verteilst deine Abende selbst. Der Plan gilt jede Woche, bis du ihn änderst.'
+      : `${rhythmOf(st.rhythm).text} Gilt jede Woche, bis du es änderst.`;
+  const picks: { k: 'auto' | 'rhythm' | 'self'; t: string; s: string; on: () => void }[] = [
+    { k: 'auto', t: 'Automatisch', s: 'Dein Alltag regelt sich selbst. Wird es eng, meldet sich der Co-Trainer im Newscenter.', on: () => { setMode(g, 'auto'); setFb('Freizeit läuft wieder automatisch.'); onChange(); } },
+    { k: 'rhythm', t: 'Wochenrhythmus wählen', s: 'Einmal festlegen, gilt bis du es änderst.', on: () => setWin('rhythm') },
+    { k: 'self', t: 'Selbst planen', s: 'Abende frei verteilen.', on: () => setWin('plan') },
+  ];
+  const vacTxt = onVac ? `${st.vacation!.label} bis ${CalendarEngine.formatDate(st.vacation!.to)}`
+    : wk.off ? (mode === 'auto' ? 'Pause · wird automatisch gebucht' : 'Pause · jetzt buchbar') : 'nur in Sommer- und Winterpause';
 
   return (
-    <DashPage className="pv-page">
-      <DashBox title="Wochenplan" span={2} info="privatwoche" right={`${wk.units} Einheiten diese Woche`}>
-        <div className="pv-plan">
-          {PLAN_DEF.map((p) => {
-            const u = (wk.units * st.plan[p.k]) / sum;
-            return (
-              <div key={p.k} className="pv-plan-row">
-                <span className="pv-plan-k"><b>{p.label}</b><span className="pv-sub">{p.text}{sideNote[p.k] ?? ''}</span></span>
-                <Steps value={st.plan[p.k]} label={p.label} onChange={(v) => { setPlan(g, p.k, v); onChange(); }} />
-                <span className="pv-units">{u.toFixed(1).replace('.', decSep())}</span>
-              </div>
-            );
-          })}
-        </div>
-        <div className="dnote">Jede Woche hast du {6} Freizeit-Einheiten, eine weniger je weiterem Pflichtspiel, vier mehr in Sommer- und Winterpause. Die Punkte verteilen sie: Der Plan wird montags ausgewertet.{wk.matches > 1 ? ` Diese Woche ${wk.matches} Pflichtspiele – wenig Zeit.` : ''}</div>
+    <DashPage className="pv-page fz-page">
+      <DashBox title="Freizeit" bare span={2} className="pk-box">
+        <PhotoStage src={photoFor(year, { news: ['private'] }, `leisure|${mode}|${st.rhythm ?? ''}`, null)} shade="left" cap={`Freizeit · ${modeLabel(st)}`} title={title} sub={sub}>
+          <div className="pk-figs">
+            <PhotoFigure label="Energie" value={Math.round(st.energy)} />
+            <PhotoFigure label="Laune" value={Math.round(st.mood)} />
+            <PhotoFigure label="Gesundheit" value={Math.round(st.health)} />
+            <PhotoFigure label="Kontakte" value={Math.round(st.net)} />
+          </div>
+        </PhotoStage>
       </DashBox>
 
-      <DashBox title="Zustand">
+      <DashBox title="Wie planst du?" right="Einstellung" info="privatwoche">
+        <div className="fz-picks">
+          {picks.map((p) => (
+            <button key={p.k} type="button" className={`fz-pickbtn ${mode === p.k ? 'on' : ''}`} onClick={p.on}>
+              <b>{p.t}</b><span>{p.s}</span>
+            </button>
+          ))}
+        </div>
+        <Feedback text={fb} />
+      </DashBox>
+
+      <DashBox title="Zustand" right={`${wk.units} Abende diese Woche`}>
         <MeterRow k="Energie" v={st.energy} hint="Unter 30: Training −3 %, Gespräche schwerer" />
         <MeterRow k="Laune" v={st.mood} />
         <MeterRow k="Gesundheit" v={st.health} />
         <MeterRow k="Kontakte" v={st.net} />
         {partner && <MeterRow k="Beziehung" v={st.rel} />}
-        {st.last && <div className="pv-deltas">Letzte Woche: Energie {signed(st.last.energy)} · Laune {signed(st.last.mood)}{partner ? ` · Beziehung ${signed(st.last.rel)}` : ''} · Kontakte {signed(st.last.net)}</div>}
-        <div className="dnote">Spiele kosten Energie, Niederlagen etwas mehr. Erholung, Hobby und Urlaub geben sie zurück. Ab 50 kostet das Alter langsam Gesundheit – Bewegung hält dagegen.</div>
       </DashBox>
 
-      <DashBox title="Hobby" flush>
-        <div className="pv-choices">
-          {hobbies.map((h) => (
-            <button key={h.id} type="button" className={`pv-choice ${st.hobby === h.id ? 'on' : ''}`} onClick={() => { setHobby(g, h.id); onChange(); }}>
-              <span className="pv-choice-t"><b>{h.label}</b><span className="pv-sub">{h.text}</span></span>
-              <span className="pv-choice-r">{h.monthly ? `${fmtDM(Math.round(h.monthly * cpi(yearOf(today))))}/Mon.` : 'kostenlos'}<span className="pv-sub">Erholung {h.energy}{h.net ? ` · Kontakte ${h.net}` : ''}{h.health ? ` · Fitness ${h.health}` : ''}</span></span>
-            </button>
-          ))}
+      <DashBox title="Was zuletzt passiert ist" right="letzte Wochen" flush>
+        {st.weeks?.length ? (
+          <table className="dtable rl-sm fz-log">
+            <tbody>
+              {st.weeks.slice(0, 6).map((w) => {
+                const [kw, ...rest] = w.t.split(': ');
+                const parts = rest.join(': ').split(' · ');
+                return <tr key={w.d}><td className="rl-main">{kw}</td><td>{parts.map((x, i) => <span key={i}>{i ? ' · ' : ''}<span>{x}</span></span>)}</td></tr>;
+              })}
+            </tbody>
+          </table>
+        ) : <div className="dnote fz-empty">Noch keine Woche ausgewertet. Montags wird die Woche abgerechnet.</div>}
+      </DashBox>
+
+      <DashBox title="Hobby & Weiterbildung" right="einmal wählen" info="privatbildung">
+        <div className="fz-rows">
+          <div><span>Hobby</span><b>{hobby ? `${hobby.label} · Erholung ${hobby.energy}${hobby.net ? ` · Kontakte ${hobby.net}` : ''}` : '–'}</b></div>
+          <div><span>Lehrgang</span><b>{kurs ? `${kurs.label} · ${Math.round((kurs.prog / kurs.need) * 100)} %` : 'keiner'}</b></div>
+          <div><span>Urlaub</span><b>{vacTxt}</b></div>
+        </div>
+        <div className="fz-acts">
+          <button type="button" className="b3 b3-xl" onClick={() => setWin('hobby')}>Hobby wechseln</button>
+          <button type="button" className="b3 b3-xl" onClick={() => setWin('course')}>Lehrgang wählen</button>
+          {wk.off && !onVac && <>
+            <button type="button" className="b3 b3-xl" onClick={() => { setFb(vacation(g, 'kurz')); onChange(); }}>{`Kurzurlaub · ${fmtDM(vacationCost(g, 'kurz'))}`}</button>
+            <button type="button" className="b3 b3-xl" onClick={() => { setFb(vacation(g, 'lang')); onChange(); }}>{`Familienurlaub · ${fmtDM(vacationCost(g, 'lang'))}`}</button>
+          </>}
         </div>
       </DashBox>
 
-      <DashBox title="Weiterbildung" info="privatbildung">
-        {SKILLS.map((s) => {
-          const need = 8 + st.skills[s.k] * 3;
-          return (
-            <button key={s.k} type="button" className={`pv-skill ${st.study === s.k ? 'on' : ''}`} onClick={() => { setStudy(g, s.k); onChange(); }}>
-              <span className="pv-skill-t"><b>{s.label}</b><span className="pv-sub">{s.text}</span></span>
-              <span className="pv-skill-v"><Bar v={st.skills[s.k]} max={20} tone="pos" /><b>{st.skills[s.k]}</b></span>
-              {/* Zeile immer da (leer ohne Lehrgang): die Wahl schiebt die Liste nicht. */}
-              <span className="pv-sub pv-skill-xp">{st.study !== s.k ? '\u00a0' : st.skills[s.k] >= 20 ? 'Höchste Stufe erreicht' : `Lehrgang läuft · ${Math.min(99, Math.round((st.xp[s.k] / need) * 100))} % bis Stufe ${st.skills[s.k] + 1}`}</span>
-            </button>
-          );
-        })}
-      </DashBox>
-
-      <DashBox title="Urlaub">
-        <div className="dbtnrow">
-          <button type="button" className="b3 b3-s" disabled={!wk.off || onVac} onClick={() => { setFb(vacation(g, 'kurz')); onChange(); }}>Kurzurlaub · {fmtDM(vacationCost(g, 'kurz'))}</button>
-          <button type="button" className="b3 b3-s" disabled={!wk.off || onVac} onClick={() => { setFb(vacation(g, 'lang')); onChange(); }}>Familienurlaub · {fmtDM(vacationCost(g, 'lang'))}</button>
-        </div>
-        {/* Unter den Knöpfen: der Hinweis nach der Buchung schiebt die Knöpfe nicht nach unten. */}
-        {onVac ? <div className="pv-vac">{st.vacation!.label} bis {CalendarEngine.formatDate(st.vacation!.to)}</div> : null}
-        <Feedback text={fb} />
-        <div className="dnote">{wk.off ? 'Jetzt ist Pause – ideal zum Durchatmen.' : 'Urlaub geht nur in der Sommer- oder Winterpause (Wochen ohne Pflichtspiel).'} Kurzurlaub: eine Woche, Energie +10. Familienurlaub: zwei Wochen, Energie +20, Beziehung und Kinder profitieren.</div>
-      </DashBox>
+      {win === 'rhythm' && <RhythmModal g={g} onClose={() => setWin(null)} onDone={done} />}
+      {win === 'plan' && <PlanWeekModal g={g} onClose={() => setWin(null)} onDone={done} />}
+      {win === 'hobby' && <HobbyModal g={g} onClose={() => setWin(null)} onDone={done} />}
+      {win === 'course' && <CourseModal g={g} onClose={() => setWin(null)} onDone={done} />}
     </DashPage>
   );
 }

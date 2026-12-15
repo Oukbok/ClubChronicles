@@ -99,10 +99,18 @@ export interface PrivateState {
   /** Monatsabschluss (Anzeige). */
   ledger?: { d: string; income: number; living: number; home: number; car: number; hobby: number; kids: number; interest: number; stocks: number };
   /** Urlaub bis (Energie-Bonus, keine Kontakte). */
-  vacation?: { to: string; label: string };
+  vacation?: { to: string; label: string; auto?: boolean };
   /** Hinweise schon gegeben: Schlüssel → Datum. */
   told: Record<string, string>;
   log: PrivLog[];
+  /** Freizeit-Planung (game/private/leisurePlan.ts): fehlt = automatisch. */
+  mode?: 'auto' | 'rhythm' | 'self';
+  rhythm?: 'arbeit' | 'ausgewogen' | 'familie';
+  /** Wochenverlauf (neueste zuerst, höchstens 8). */
+  weeks?: PrivLog[];
+  /** Laufender Lehrgang (Manager-Fähigkeit, Fortschritt) und pausierte (bezahlt). */
+  kurs?: { k: string; prog: number };
+  kursProg?: Record<string, number>;
   /** Generation des aktuellen Managers. */
   gen: number;
 }
