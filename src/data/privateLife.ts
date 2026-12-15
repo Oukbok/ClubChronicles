@@ -132,8 +132,8 @@ export const PLAN_DEF: { k: PlanKey; label: string; text: string }[] = [
   { k: 'bildung', label: 'Weiterbildung', text: 'Lehrgänge und Bücher – baut deine Fähigkeiten aus.' },
 ];
 
-/** Freizeit-Einheiten je Woche: wenig in englischen Wochen, viel in Sommer- und Winterpause. */
-export const FREE_UNITS = { base: 6, perMatch: -1, offSeason: 4 };
+/** Freie Abende je Woche (Pascal 16.12.2026: eine Woche hat 7 Abende): jedes Pflichtspiel kostet einen. */
+export const FREE_UNITS = { base: 7, perMatch: -1, min: 2 };
 
 // -----------------------------------------------------------------------------
 // Geldanlage: Sparbuchzins und Aktienfonds-Rendite je Jahr (gerundet, neutraler Index)
