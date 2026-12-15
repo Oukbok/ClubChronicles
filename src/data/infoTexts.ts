@@ -664,7 +664,7 @@ export const INFO_TEXTS = {
   },
   privatwoche: {
     title: 'Wie planst du?',
-    text: 'Automatisch plant der Alltag sich selbst, ein Wochenrhythmus gilt bis du ihn änderst, selbst geplant verteilst du die Abende frei. Jede Woche hat 6 freie Abende, einen weniger je weiterem Pflichtspiel, vier mehr in den Pausen; montags wird ausgewertet.',
+    text: 'Automatisch plant der Alltag sich selbst, ein Wochenrhythmus gilt bis du ihn änderst, selbst geplant verteilst du die Abende frei. Eine Woche hat 7 Abende, jedes Pflichtspiel kostet einen; montags wird ausgewertet.',
     wiki: 'private-life',
   },
   privatbildung: {

@@ -66,7 +66,7 @@ export function RhythmModal({ g, onClose, onDone }: P) {
   const cur = modeOf(st) === 'rhythm' ? st.rhythm ?? 'ausgewogen' : undefined;
   const [pick, setPick] = useState<RhythmKey>(cur ?? 'ausgewogen');
   const r = rhythmOf(pick);
-  const nu = eveningsOf(r.plan, 6);
+  const nu = eveningsOf(r.plan, 7);
   const old = eveningsOf(effectivePlan(g, st, 1), 6);
   const kw = isoWeek(nextMonday(g.calendar.currentDate));
   return (
@@ -81,7 +81,7 @@ export function RhythmModal({ g, onClose, onDone }: P) {
             </PhotoCard>
           ))}
         </div>
-        <Box title="So sieht deine Woche aus" right={`${r.label} · 6 Abende`}>
+        <Box title="So sieht deine Woche aus" right={`${r.label} · 7 Abende`}>
           <table className="dtable rl-sm fz-table">
             <thead><tr><th>Bereich</th><th>neu · grau = bisher</th><th className="rl-num" /></tr></thead>
             <tbody>
@@ -144,7 +144,7 @@ export function PlanWeekModal({ g, onClose, onDone }: P) {
               ))}
             </tbody>
           </table>
-          <div className="dnote">{`Diese Woche ${wk.units} Abende: jedes weitere Pflichtspiel kostet einen, in Sommer- und Winterpause sind es vier mehr.`}</div>
+          <div className="dnote">{`Diese Woche ${wk.units} freie Abende: Eine Woche hat 7 Abende, jedes Pflichtspiel kostet einen.`}</div>
         </Box>
         <Box title="Nach der Woche" right="Vorschau">
           <table className="dtable rl-sm fz-table">

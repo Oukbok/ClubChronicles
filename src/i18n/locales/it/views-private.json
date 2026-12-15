@@ -247,5 +247,7 @@
  "Lehrgang {0} fertig: Stufe {1}": "Corso {0} finito: livello {1}",
  "Lehrgang {0} fertig: Punkt im Konto": "Corso {0} finito: punto sul conto",
  "Energie {0} ({1}{2})": "Energia {0} ({1}{2})",
- "Aktienfonds · Vorjahr {0}{1}": "Fondo azionario · anno precedente {0}{1}"
+ "Aktienfonds · Vorjahr {0}{1}": "Fondo azionario · anno precedente {0}{1}",
+ "Diese Woche {0} freie Abende: Eine Woche hat 7 Abende, jedes Pflichtspiel kostet einen.": "Questa settimana {0} serate libere: una settimana ha 7 serate, ogni partita ufficiale ne costa una.",
+ "{0} · 7 Abende": "{0} · 7 serate"
 }

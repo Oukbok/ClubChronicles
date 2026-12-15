@@ -65,7 +65,7 @@ export function freeUnitsFor(g: Game, monday: string): { units: number; matches:
   const matches = ownFixtures(g, monday, add(monday, 6)).size;
   const sw = summerWindow(g);
   const off = (monday >= sw.from && monday <= sw.to) || inWinterBreak(g, monday) || matches === 0;
-  return { units: Math.max(2, FREE_UNITS.base + FREE_UNITS.perMatch * Math.max(0, matches - 1) + (off ? FREE_UNITS.offSeason : 0)), matches, off };
+  return { units: Math.max(FREE_UNITS.min, FREE_UNITS.base + FREE_UNITS.perMatch * matches), matches, off };
 }
 
 function weekResults(g: Game, from: string, to: string): { w: number; l: number } {

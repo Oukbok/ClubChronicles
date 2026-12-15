@@ -247,5 +247,7 @@
 "Lehrgang {0} fertig: Stufe {1}": "Course {0} finished: level {1}",
 "Lehrgang {0} fertig: Punkt im Konto": "Course {0} finished: point banked",
 "Energie {0} ({1}{2})": "Energy {0} ({1}{2})",
-"Aktienfonds · Vorjahr {0}{1}": "Equity fund · last year {0}{1}"
+"Aktienfonds · Vorjahr {0}{1}": "Equity fund · last year {0}{1}",
+"Diese Woche {0} freie Abende: Eine Woche hat 7 Abende, jedes Pflichtspiel kostet einen.": "{0} free evenings this week: a week has 7 evenings, each competitive game costs one.",
+"{0} · 7 Abende": "{0} · 7 evenings"
 }
