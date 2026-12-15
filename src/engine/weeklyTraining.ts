@@ -389,7 +389,7 @@ export function potentialFactor(p: Player): number {
 }
 
 /** Trainingsgruppe eines Spielers (game/trainingGroups.ts): Lernreiz, Belastung, Verletzungsrisiko, Schwerpunkt. */
-export interface TrainAdj { learn: number; load: number; risk: number; focus?: AttributeKey[] }
+export interface TrainAdj { learn: number; load: number; risk: number; focus?: AttributeKey[]; /** Form je Trainingstag (Motto), 0 = keine. */ form?: number }
 
 // -----------------------------------------------------------------------------
 // TÄGLICHE ANWENDUNG DES TRAININGS
@@ -461,7 +461,7 @@ export function applyDailyTraining(
     } else if (totalLoad > 12 && p.attributes.fitness < 45) {
       p.form = Math.max(0, Math.min(100, p.form - 1.2)); // Überlastung schadet
     } else {
-      p.form = Math.max(0, Math.min(100, p.form + 0.3)); // sinnvolles Training hilft
+      p.form = Math.max(0, Math.min(100, p.form + 0.3 + (a?.form ?? 0))); // sinnvolles Training hilft (+ Motto der Gruppe)
     }
   }
 

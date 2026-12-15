@@ -66,6 +66,15 @@ await pickOption(page, abw.locator('.sel3').nth(1), { index: 1 });
 const ang = page.locator('.trg-card[data-group="angriff"]');
 await pickOption(page, ang.locator('.sel3').first(), 'chef');
 await page.locator('.trg-card[data-group="reha"] .seg3 button:has-text("Schonen")').click();
+await pickOption(page, abw.locator('.sel3').nth(2), 'konkurrenz');
+// Ziehen: ersten Mittelfeldspieler in den Angriff, dann Standardaufteilung
+const cnt = async (id) => Number(await page.locator(`.trg-card[data-group="${id}"] .trg-n span`).innerText());
+const angBefore = await cnt('angriff');
+await page.dragAndDrop('.trg-card[data-group="mittelfeld"] .trg-p >> nth=0', '.trg-card[data-group="angriff"] .trg-names');
+await page.waitForTimeout(300);
+if (await cnt('angriff') !== angBefore + 1) errors.push('Ziehen in eine andere Gruppe wirkt nicht');
+if (!(await page.locator('button:has-text("Standardaufteilung")').count())) errors.push('Knopf Standardaufteilung fehlt nach dem Ziehen');
+await page.screenshot({ path: `${outDir}/gezogen-3840x2160.png` });
 await page.waitForTimeout(400);
 const after = await boxes();
 if (before !== after) errors.push('Nach dem Umstellen hat sich etwas verschoben');
@@ -75,6 +84,14 @@ const txt = await page.locator('.trg-card[data-group="abwehr"] .trg-w').innerTex
 if (!/Risiko erhöht/.test(txt)) errors.push(`Härte „Hart“ wirkt nicht in der Anzeige: ${txt}`);
 const sum = await page.locator('.trg-sum').innerText();
 if (!/Angriff/.test(sum)) errors.push(`„Ohne eigenen Trainer“ nennt den Angriff nicht: ${sum}`);
+await page.locator('button:has-text("Standardaufteilung")').click();
+await page.waitForTimeout(300);
+if (await cnt('angriff') !== angBefore) errors.push('Standardaufteilung stellt nicht zurück');
+// Offene Motto-Liste
+await page.locator('.trg-card[data-group="abwehr"] .sel3').nth(2).click();
+await page.waitForTimeout(300);
+await page.screenshot({ path: `${outDir}/motto-offen.png` });
+await page.keyboard.press('Escape');
 // Offene Leitungs-Liste
 await page.locator('.trg-card[data-group="mittelfeld"] .sel3').first().click();
 await page.waitForTimeout(300);
