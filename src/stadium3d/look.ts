@@ -127,6 +127,8 @@ const TILES: Record<string, Tile> = {
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
     blotch(g, w, h, r, 26, 214, 252, 30);
   } },
+  // Rasen der Trainingsplätze: gleichmäßig mit leichten Flecken, keine Streifen (die Mähbahnen sind eigene Flächen)
+  pitchTurf: { w: 256, h: 256, mu: 12, mv: 12, draw: (g, w, h, r) => { g.fillStyle = grey(240); g.fillRect(0, 0, w, h); blotch(g, w, h, r, 30, 226, 252, 24); } },
   // Gartenplatten: 60 cm mit dunkler Fuge
   slabs: { w: 128, h: 128, mu: 1.2, mv: 1.2, draw: (g, w, h, r) => {
     g.fillStyle = grey(168); g.fillRect(0, 0, w, h);
@@ -144,7 +146,7 @@ const TILE_OF: Partial<Record<Mat, keyof typeof TILES>> = {
   concrete: 'concrete', deck: 'concrete', terrace: 'concrete', soffit: 'concrete', wall: 'concrete', pad: 'paving', facade: 'panel', fascia: 'plaster', plaster: 'plaster', shell: 'plaster',
   brick: 'brick', clad: 'ribbed', cladClub: 'ribbed', roof: 'seam', roofDark: 'seam', roofGreen: 'meadow', membrane: 'seam', tile: 'rooftile',
   seat: 'seat', seatComfort: 'seat', seatBusiness: 'seat', bench: 'bench', glass: 'glazing', glassClear: 'glazing', dark: 'plaster', hullGreen: 'leaves',
-  asphalt: 'asphalt', bank: 'meadow', tree: 'leaves', treeDark: 'leaves', treeLight: 'leaves', hedge: 'leaves', trunk: 'rough', earth: 'rough', road: 'asphalt', lawn: 'turf', paved: 'slabs', sand: 'rough',
+  asphalt: 'asphalt', bank: 'meadow', tree: 'leaves', treeDark: 'leaves', treeLight: 'leaves', hedge: 'leaves', trunk: 'rough', earth: 'rough', road: 'asphalt', lawn: 'turf', pitchA: 'pitchTurf', pitchB: 'pitchTurf', paved: 'slabs', sand: 'rough',
 };
 
 /** Fassadenbilder der Häuser (facadeHouses.ts): Material → Datei in `assets/stadium3d/facades/`. */

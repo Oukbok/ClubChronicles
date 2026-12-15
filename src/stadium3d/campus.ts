@@ -39,7 +39,9 @@ export function goalFrame(acc: Acc, f: Frame, u: number, dir: number, vm: number
 function pitch(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, good: boolean, art = false) {
   const n = Math.max(4, Math.round((u1 - u0) / 9));
   if (art) acc.box('asphalt', f, u0 - 2, u1 + 2, v0 - 2, v1 + 2, 0.05, 0.08);
-  for (let i = 0; i < n; i++) acc.box(art ? 'treeLight' : good ? (i % 2 ? 'lawn' : 'treeLight') : (i % 2 ? 'lawn' : 'bank'), f, u0 + ((u1 - u0) * i) / n, u0 + ((u1 - u0) * (i + 1)) / n, v0, v1, 0.08, 0.11);
+  // Mähbahnen quer zur Länge in eigenen Rasenflächen (Fehler Pascal 15.12.2026: der Gartenrasen brachte schräge
+  // Streifen und Blattbild auf den Platz); ein schlechter Platz ist einfarbig
+  for (let i = 0; i < n; i++) acc.box(art ? 'pitchB' : i % 2 ? 'pitchA' : good ? 'pitchB' : 'pitchA', f, u0 + ((u1 - u0) * i) / n, u0 + ((u1 - u0) * (i + 1)) / n, v0, v1, 0.08, 0.11);
   const t = 0.14, z0 = 0.11, z1 = 0.13, um = (u0 + u1) / 2, vm = (v0 + v1) / 2;
   acc.box('mark', f, u0, u1, v0, v0 + t, z0, z1); acc.box('mark', f, u0, u1, v1 - t, v1, z0, z1);
   acc.box('mark', f, u0, u0 + t, v0, v1, z0, z1); acc.box('mark', f, u1 - t, u1, v0, v1, z0, z1); acc.box('mark', f, um - t / 2, um + t / 2, v0, v1, z0, z1);
