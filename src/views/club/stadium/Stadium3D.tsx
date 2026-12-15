@@ -10,6 +10,7 @@ import { BLOCK_NAME, blockCapacity } from '../../../engine/stadiumBlocks';
 import type { BlockId, StadiumBlock } from '../../../types';
 import type { Marks, StadiumViewer } from '../../../stadium3d/viewer';
 import type { Venue } from './venues';
+import { CompareSlider } from './CompareSlider';
 import { blockStyle, styleKey } from '../../../engine/stadiumStyles';
 import type { BlockSite } from '../../../engine/stadiumSites';
 import type { CrowdInput } from '../../../stadium3d/crowd';
@@ -44,6 +45,8 @@ interface Props {
   selected?: BlockId | null; group?: BlockId[]; ghost?: BlockId[]; building?: BlockId[]; blocksActive?: boolean;
   /** Planer: Blöcke einer Tribüne leuchten beim Überfahren gemeinsam, die Beschriftung nennt die Tribüne (`linkName`). */
   link?: BlockId[][]; linkName?: (id: BlockId) => string;
+  /** Vorher/Nachher (CompareSlider.tsx): Stadion heute; die Kamera springt auf das ganze Stadion, rechts vom Schieber das Standbild. */
+  compare?: StadiumBlock[] | null;
   onSelect?: (id: BlockId | null, at?: Pt) => void;
   onVenue?: (v: Venue, at: Pt) => void;
   onHover?: (id: BlockId | null) => void;
@@ -123,6 +126,22 @@ export function Stadium3D(p: Props) {
   // Neue Beschriftungen (Hover, Auswahl) brauchen ein Bild, damit sie ihre Lage bekommen
   useEffect(() => { viewer.current?.render(); }, [hover, p.selected, p.selectedVenue, marksKey, key]);
 
+  // Vorher/Nachher: Standbild des heutigen Stadions aus einer Übersicht, Kamera danach zurück, sobald der Regler aus ist
+  const [shot, setShot] = useState<string | null>(null);
+  const cmpKey = p.compare ? JSON.stringify(p.compare.map((b) => [b.id, b.tiers, b.roof, b.lounges, b.vip])) : '';
+  useEffect(() => {
+    const v = viewer.current;
+    if (!v || !p.compare || state !== 'ready') { setShot(null); return; }
+    const cam = { az: v.az, el: v.el, zoom: v.zoom, px: v.px, pz: v.pz };
+    Object.assign(v, { az: 0.5, el: 0.9, zoom: 3.0, px: 0, pz: 0 });
+    v.setMarks({ blocksActive: true });
+    v.set({ ...input(), blocks: p.compare });
+    const img = v.still('image/jpeg', 0.92);
+    v.set(input()); v.setMarks(marks); v.render();
+    setShot(img);
+    return () => { if (viewer.current) { Object.assign(viewer.current, cam); viewer.current.render(); } };
+  }, [cmpKey, state]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const shown = hover ?? p.selected ?? null;
   const sb = shown ? p.blocks.find((b) => b.id === shown) : null;
   return (
@@ -137,6 +156,7 @@ export function Stadium3D(p: Props) {
         ))}
         {sb && <div key="blk" data-at={sb.id} className="s3d-tag strong" style={{ display: 'none' }}>{p.linkName ? p.linkName(sb.id) : `${BLOCK_NAME[sb.id]} · ${blockCapacity(sb).toLocaleString('de-DE')}`}</div>}
       </div>
+      {shot && p.compare && <CompareSlider shot={shot} />}
       {state !== 'ready' && <div className="s3d-note">{state === 'loading' ? '3D-Ansicht wird geladen …' : 'Die 3D-Ansicht lässt sich auf diesem Gerät nicht starten.'}</div>}
     </div>
   );

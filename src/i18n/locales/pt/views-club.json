@@ -692,5 +692,16 @@
   "Eine Wahl gibt allen gewählten Tribünen denselben Stil": "Uma escolha dá o mesmo estilo a todas as arquibancadas escolhidas",
   "Gewählte Tribünen zurücksetzen": "Redefinir arquibancadas escolhidas",
   "Wähle eine Tribüne aus der Liste oder klicke sie im Stadion an, mit gedrückter Umschalttaste (Shift) mehrere. Jede Einstellung gilt für die ganze Tribüne und ist sofort im Modell zu sehen.": "Escolha uma arquibancada na lista ou clique nela no estádio; com Shift pressionado, várias. Cada ajuste vale para a arquibancada inteira e aparece na hora no modelo.",
-  "{0} Tribünen": "{0} arquibancadas"
+  "{0} Tribünen": "{0} arquibancadas",
+  "Entwurf und Stadion heute nebeneinander: die Kamera zeigt das ganze Stadion, der Schieber teilt das Bild": "Projeto e estádio atual lado a lado: a câmera mostra o estádio inteiro, o controle divide a imagem",
+  "Erst im Planer etwas planen, dann Entwurf und heute vergleichen": "Planeje algo primeiro e depois compare projeto e situação atual",
+  "Vorher/Nachher": "Antes/depois",
+  "Entwurf": "Projeto",
+  "Logen im ganzen Stadion": "Camarotes no estádio inteiro",
+  "Verteilt wird nach Lage: Haupttribüne, dann Gegengerade, dann hinter den Toren. Im Kasten einer Tribüne lässt sich ihre Zahl einzeln ändern.": "Distribuídos pela posição: primeiro a arquibancada principal, depois a oposta e por fim atrás dos gols. No quadro de cada arquibancada dá para mudar o número.",
+  "Ohne Dach": "Sem cobertura",
+  "Querschnitt": "Corte",
+  "Querschnitt · {0}": "Corte · {0}",
+  "Querschnitt {0}": "Corte {0}",
+  "Logen {0}": "Camarotes {0}"
 }

@@ -718,5 +718,16 @@
   "Eine Wahl gibt allen gewählten Tribünen denselben Stil": "One choice gives all selected stands the same style",
   "Gewählte Tribünen zurücksetzen": "Reset selected stands",
   "Wähle eine Tribüne aus der Liste oder klicke sie im Stadion an, mit gedrückter Umschalttaste (Shift) mehrere. Jede Einstellung gilt für die ganze Tribüne und ist sofort im Modell zu sehen.": "Pick a stand from the list or click it in the stadium; hold Shift to select several. Every setting applies to the whole stand and shows in the model right away.",
-  "{0} Tribünen": "{0} stands"
+  "{0} Tribünen": "{0} stands",
+  "Entwurf und Stadion heute nebeneinander: die Kamera zeigt das ganze Stadion, der Schieber teilt das Bild": "Draft and today's stadium side by side: the camera shows the whole stadium, the slider splits the picture",
+  "Erst im Planer etwas planen, dann Entwurf und heute vergleichen": "Plan something first, then compare draft and today",
+  "Vorher/Nachher": "Before/after",
+  "Entwurf": "Draft",
+  "Logen im ganzen Stadion": "Boxes in the whole stadium",
+  "Verteilt wird nach Lage: Haupttribüne, dann Gegengerade, dann hinter den Toren. Im Kasten einer Tribüne lässt sich ihre Zahl einzeln ändern.": "Distributed by location: main stand first, then the opposite stand, then behind the goals. Each stand's own box lets you change its number.",
+  "Ohne Dach": "No roof",
+  "Querschnitt": "Cross-section",
+  "Querschnitt · {0}": "Cross-section · {0}",
+  "Querschnitt {0}": "Cross-section {0}",
+  "Logen {0}": "Boxes {0}"
 }

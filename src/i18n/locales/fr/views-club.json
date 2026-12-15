@@ -692,5 +692,16 @@
   "Eine Wahl gibt allen gewählten Tribünen denselben Stil": "Un choix donne le même style à toutes les tribunes choisies",
   "Gewählte Tribünen zurücksetzen": "Réinitialiser les tribunes choisies",
   "Wähle eine Tribüne aus der Liste oder klicke sie im Stadion an, mit gedrückter Umschalttaste (Shift) mehrere. Jede Einstellung gilt für die ganze Tribüne und ist sofort im Modell zu sehen.": "Choisissez une tribune dans la liste ou cliquez-la dans le stade ; avec Maj enfoncée, plusieurs. Chaque réglage vaut pour toute la tribune et apparaît aussitôt dans le modèle.",
-  "{0} Tribünen": "{0} tribunes"
+  "{0} Tribünen": "{0} tribunes",
+  "Entwurf und Stadion heute nebeneinander: die Kamera zeigt das ganze Stadion, der Schieber teilt das Bild": "Projet et stade actuel côte à côte : la caméra montre tout le stade, le curseur partage l’image",
+  "Erst im Planer etwas planen, dann Entwurf und heute vergleichen": "Planifiez d’abord quelque chose, puis comparez le projet et l’existant",
+  "Vorher/Nachher": "Avant/après",
+  "Entwurf": "Projet",
+  "Logen im ganzen Stadion": "Loges dans tout le stade",
+  "Verteilt wird nach Lage: Haupttribüne, dann Gegengerade, dann hinter den Toren. Im Kasten einer Tribüne lässt sich ihre Zahl einzeln ändern.": "Réparties selon l’emplacement : tribune principale d’abord, puis tribune opposée, puis derrière les buts. Le cadre de chaque tribune permet d’en changer le nombre.",
+  "Ohne Dach": "Sans toit",
+  "Querschnitt": "Coupe",
+  "Querschnitt · {0}": "Coupe · {0}",
+  "Querschnitt {0}": "Coupe {0}",
+  "Logen {0}": "Loges {0}"
 }

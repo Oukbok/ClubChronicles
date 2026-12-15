@@ -73,6 +73,8 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   const month = Number(today.slice(5, 7));
   const wrap = useRef<HTMLDivElement>(null);
   const free = useFreeArea(wrap);
+  // Vorher/Nachher-Regler im Planer (Wahl Pascal 14.12.2026), Knopf unten in der Leiste
+  const [compare, setCompare] = useState(false);
   const [mode, setMode] = useState<Mode>('alles');
   const [planOn, setPlanOn] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -142,7 +144,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   };
   // Klick ins Leere schließt nur das Block-Popover; der Planungsmodus bleibt offen.
   const close = () => { setOldSel(null); setVenue(null); setRebuild(false); setEvents(false); setPlot(null); setFac(null); setOver(null); chooseLot(null); };
-  const exitPlan = () => { pd.setOpen(null); setPlanOn(false); };
+  const exitPlan = () => { pd.setOpen(null); setPlanOn(false); setCompare(false); };
   const openPlan = () => { close(); setNotice(null); setMode('alles'); setPlanOn(true); };
   // Klick auf eine Tribüne im Modell: Planer öffnen, Schritt „Tribünen“, diese Tribüne aufgeklappt.
   const selectBlock = (id: BlockId | null, e?: { clientX: number; clientY: number; shiftKey?: boolean }) => {
@@ -200,7 +202,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
           <Stadium3D blocks={shown} primary={primary} year={year} built={isNew ? year : club.stadium.built} sites={sitesOn ? site.sites : undefined} crowd={crowdOf()} fans={fansOn} goal={goal} ceremony={ceremony} play={finalOn ? play : null} weather={wx?.cond ?? null} land={gr.plots?.length ?? 0} plots={hood} plotsActive={!planOn && !mdOn} selectedPlot={plot} onPlot={(id) => { close(); setPlot(id); }} track={shownX?.track}
             equipment={{ board: shownX?.board, spots: shownX?.spots, ads: shownX?.ads ?? extrasOf(club, year).ads, floodlight: levelOf(club.grounds, 'floodlight') }}
             selected={oldSel} building={planOn ? [] : bp ? (bp.rebuild ? blocks.map((b) => b.id) : [bp.blockId, ...(bp.more ?? []).map((t) => t.id)]) : []}
-            group={openIds} link={planOn ? standLinks : undefined} linkName={planOn ? standName : undefined} ghost={isNew ? [] : planOn ? pd.list.map((t) => t.id) : []}
+            compare={compare && planOn && pd.count > 0 ? blocks : null} group={openIds} link={planOn ? standLinks : undefined} linkName={planOn ? standName : undefined} ghost={isNew ? [] : planOn ? pd.list.map((t) => t.id) : []}
             blocksActive={blocksActive} venues={venues.filter((v) => !land.sites[v.key])} venueActive={venueActive} selectedVenue={venue}
             onSelect={(id, e) => (id ? selectBlock(id, e) : close())} onVenue={selectVenue} />
 
@@ -254,6 +256,8 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
               value={planOn ? null : mode}
               onChange={(k) => { exitPlan(); setMode(k as Mode); close(); }}
               options={([['alles', 'Alles'], ['tribuenen', 'Tribünen'], ...VENUE_GROUPS.map((v) => [v.key, v.name])] as [Mode, string][]).map(([k, n]) => ({ value: k, label: n }))} />
+            <button className={`b3 b3-xl sv-big sv-compare ${compare && planOn ? 'on' : ''}`} aria-pressed={compare && planOn} disabled={!planOn || !pd.count} onClick={() => setCompare((c) => !c)}
+              title={planOn ? 'Entwurf und Stadion heute nebeneinander: die Kamera zeigt das ganze Stadion, der Schieber teilt das Bild' : 'Erst im Planer etwas planen, dann Entwurf und heute vergleichen'}>Vorher/Nachher</button>
             <button className="b3 b3-xl sv-big" onClick={() => onGoto?.('kartenverkauf')}>Kartenverkauf</button>
             <button className={`chk sv-matchday ${mdOn ? 'on' : ''}`} aria-pressed={mdOn} disabled={!sitesOn} onClick={toggleMatchday} title="Stadion am Spieltag zeigen: Zuschauer nach der Auslastung der letzten Heimspiele, Wetter und Tageszeit des nächsten Heimspiels">Spieltag</button>
             {wx && <WeatherPick weather={wxPick} time={timePick} info={wx} onWeather={setWxPick} onTime={setTimePick} />}
