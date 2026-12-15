@@ -15,7 +15,7 @@ import { MatchSim } from '../src/engine/match/sim';
 import { applyPlan, planList, putInPlan, summarize } from '../src/views/club/stadium/planModel';
 import { buildBlocker } from '../src/game/stadiumGame';
 import { StadiumBlock } from '../src/types';
-import { extrasOf, planExtras, type BoardSpot } from '../src/engine/stadiumExtras';
+import { extrasOf, planExtras, type BoardSpot, boardsOf, boardComfort, haloAllowed, withBoards } from '../src/engine/stadiumExtras';
 import { buildPlanFor, startStadiumBuild } from '../src/game/stadiumBuild';
 import { bandenFactor } from '../src/engine/sponsorship';
 import { capsFor, ensureSeating, rawStandCaps, refPrice, standCaps } from '../src/engine/seating';
@@ -274,6 +274,20 @@ ok(maxEuro <= seated + hosp && maxLiga > seated, `Europapokal max. ${maxEuro} �
     ok(c2.parts.find((p) => p.key === 'board')!.value >= comfort0.parts.find((p) => p.key === 'board')!.value, 'zwei elektronische Tafeln: Komfortteil Anzeigetafel nicht kleiner');
     ok(planExtras(x1, { ...x1, board: 'cube', spots: ['center'] }, 2010, c.stadium.blocks!).errors.length > 0, 'Videowürfel ohne volles Dach über den Geraden wird abgelehnt');
     for (const k of ['ledcube', 'modcube'] as const) ok(planExtras(x1, { ...x1, board: k, spots: ['center'] }, 2025, c.stadium.blocks!).errors.length > 0, `${k} ohne volles Dach wird abgelehnt`);
+    // Kombinieren: verschiedene Typen nebeneinander, gleicher Typ tauscht, Ringe mit ihren Voraussetzungen
+    {
+      const two = withBoards(x1, [{ kind: 'elektro', spots: ['nw'] }, { kind: 'led', spots: ['north', 'south'] }]);
+      const p2 = planExtras({ ...x1, board: 'elektro', spots: ['nw'] }, two, 2010, c.stadium.blocks!);
+      ok(!p2.errors.length && p2.costBase === 640000, `Tafel plus LED-Wände: nur die Wände kosten (${p2.costBase}, ${p2.errors.join(' ')})`);
+      ok(boardsOf(two).length === 2 && two.board === 'led' && boardComfort(two) === 0.9, 'Kombination: beste Anzeige zählt');
+      ok(planExtras(x1, withBoards(x1, [{ kind: 'video', spots: ['north'] }, { kind: 'led', spots: ['south'] }]), 2010, c.stadium.blocks!).errors.length > 0, 'zwei Anzeigen desselben Typs abgelehnt');
+      ok(planExtras(x1, withBoards(x1, [{ kind: 'elektro', spots: ['north'] }, { kind: 'led', spots: ['north'] }]), 2010, c.stadium.blocks!).errors.length > 0, 'ein Ort doppelt belegt abgelehnt');
+      ok(boardsOf({ board: 'ledcube', spots: ['center'] }).map((s) => s.kind).join() === 'led,cube', 'alte Schreibweise Videowände plus Würfel wird zerlegt');
+      const bowl = c.stadium.blocks!.map((b) => ({ ...b, tiers: [{ seat: 'schale' as const, rows: 30 }], roof: 'full' as const }));
+      ok(haloAllowed(bowl) && !haloAllowed(bowl.map((b, i) => (i ? b : { ...b, tiers: [{ seat: 'schale' as const, rows: 60 }] }))) && !haloAllowed(bowl.map((b, i) => (i ? b : { ...b, roof: 'none' as const }))), 'Videoring am Dach: volles Dach in gleicher Höhe');
+      ok(!planExtras(x1, withBoards(x1, [{ kind: 'ring', spots: [] }, { kind: 'halo', spots: [] }]), 2025, bowl).errors.length, 'Videoring und Videoring am Dach zusammen möglich');
+      ok(planExtras(x1, withBoards(x1, [{ kind: 'ring', spots: [] }]), 2025, bowl.map((b, i) => (i ? b : { ...b, tiers: [] }))).errors.length > 0, 'Videoring braucht Ränge rundum');
+    }
     ok(planExtras(x1, { ...x1, board: 'video' }, 1980, c.stadium.blocks!).errors.length > 0, 'Videowand 1980 noch nicht erhältlich');
   }
   // Gästeblock auf der Haupttribüne nimmt dort Plätze, Fankurve mit günstigen Stehplätzen hebt die Stimmung

@@ -1,8 +1,8 @@
 // =============================================================================
 // AUSSTATTUNG im Planungsmodus (Wunsch Pascal: ordentliche Kategorien mit schönen
 // Auswahl-Kacheln statt kleiner Knöpfe). Vier Karten untereinander:
-//   Anzeigetafel – Kacheln je Art der Epoche (Bild, Name, Zeitraum, Preis),
-//   Standort     – Stadionplan von oben, Orte direkt anklicken (bis 2; Würfel = Mitte),
+//   Anzeigen     – drei Typen nebeneinander (Anzeigetafel, Videowand, über dem Spielfeld): im Typ tauscht die Wahl,
+//                  verschiedene Typen kombinierst du (Wunsch Pascal 15.12.2026); Orte im Stadionplan anklicken (bis 2 je Typ),
 //   Banden       – Kacheln je Bandenart mit Werbefaktor,
 //   Laufbahn     – zwei Kacheln mit/ohne.
 // Jede Wahl landet im Entwurf; gebaut wird mit „Bauen“. Regeln/Kosten:
@@ -10,8 +10,8 @@
 // =============================================================================
 import type { ReactNode } from 'react';
 import {
-  ADS_KINDS, BOARD_KINDS, MAX_SPOTS, SPOT_NAME, TRACK_ADD_COST, TRACK_REMOVE_COST, adsKindsFor, boardKindsFor, cubeAllowed, isCube,
-  type AdsKind, type BoardKind, type BoardSpot, type StadiumExtras,
+  ADS_KINDS, MAX_SPOTS, SPOT_NAME, TRACK_ADD_COST, TRACK_REMOVE_COST, adsKindsFor, boardDef, boardGroup, boardKindsFor, boardNeeds, boardsOf, usesSpots, withBoards,
+  type AdsKind, type BoardGroup, type BoardKind, type BoardSpot, type StadiumExtras,
 } from '../../../engine/stadiumExtras';
 import { nominalCost } from '../../../game/stadiumGame';
 import type { StadiumBlock } from '../../../types';
@@ -28,6 +28,8 @@ const BOARD_ART: Record<BoardKind | 'none', ReactNode> = {
   elektro: <><rect x="6" y="6" width="36" height="20" rx="2" className="ln" />{[0, 1, 2].map((r) => [0, 1, 2, 3, 4, 5, 6].map((c) => <circle key={`${r}${c}`} cx={11 + c * 4.3} cy={11 + r * 5} r="1.3" className="ac" />))}<line x1="24" y1="26" x2="24" y2="31" className="ln" /></>,
   video: <><rect x="4" y="5" width="40" height="22" rx="2" className="ln" /><path d="M8 23 L18 14 L25 19 L31 12 L40 23 Z" className="fl" /><line x1="24" y1="27" x2="24" y2="31" className="ln" /></>,
   led: <><rect x="4" y="5" width="40" height="22" rx="2" className="fl2" /><path d="M8 23 L18 14 L25 19 L31 12 L40 23 Z" className="ac" /><circle cx="36" cy="10" r="2.5" className="ac" /></>,
+  ring: <><rect x="4" y="5" width="40" height="24" rx="10" className="fl2" /><rect x="9" y="10" width="30" height="14" rx="5" className="pitch" /><rect x="6.5" y="7.5" width="35" height="19" rx="8" className="ln" /></>,
+  halo: <><rect x="4" y="5" width="40" height="24" rx="10" className="ln" /><rect x="13" y="11" width="22" height="12" rx="3" className="fl2" /><rect x="16" y="13.5" width="16" height="7" rx="1.5" className="pitch" /></>,
   ledcube: <><rect x="3" y="20" width="13" height="9" rx="1" className="fl2" /><rect x="32" y="20" width="13" height="9" rx="1" className="fl2" /><path d="M24 3 L33 7 L33 16 L24 20 L15 16 L15 7 Z" className="ln" /><path d="M15 7 L24 11 L33 7 M24 11 L24 20" className="ln" /><path d="M17 9.5 L22.5 12 L22.5 17.5 L17 15 Z" className="ac" /></>,
   modcube: <><path d="M24 5 L42 10 L42 20 L24 25 L6 20 L6 10 Z" className="ln" /><path d="M6 10 L24 15 L42 10 M24 15 L24 25" className="ln" /><path d="M8 12.5 L22 16.5 L22 22.5 L8 18.5 Z" className="ac" /><path d="M26 16.5 L40 12.5 L40 18.5 L26 22.5 Z" className="fl" /><path d="M10 23 L24 27 L38 23 L38 26 L24 30 L10 26 Z" className="fl2" /></>,
   cube: <><path d="M24 4 L38 10 L38 24 L24 30 L10 24 L10 10 Z" className="ln" /><path d="M10 10 L24 16 L38 10 M24 16 L24 30" className="ln" /><path d="M12 13 L22 17.5 L22 26 L12 21.5 Z" className="ac" /><path d="M26 17.5 L36 13 L36 21.5 L26 26 Z" className="fl" /></>,
@@ -57,9 +59,8 @@ function Tile({ on, disabled, title, art, name, sub, note, onClick }: { on: bool
 /** Standort-Plan: Spielfeld von oben, Tafel-Orte zum Anklicken. Norden links (wie in der Szene). */
 const SPOT_POS: Record<BoardSpot, [number, number]> = { north: [18, 60], south: [222, 60], nw: [30, 106], ne: [30, 14], sw: [210, 106], se: [210, 14], center: [120, 60] };
 const SPOT_SHORT: Record<BoardSpot, string> = { north: 'N', south: 'S', nw: 'NW', ne: 'NO', sw: 'SW', se: 'SO', center: '' };
-function SpotMap({ x, onToggle }: { x: StadiumExtras; onToggle: (s: BoardSpot) => void }) {
-  const cube = isCube(x.board);
-  const spots: BoardSpot[] = cube ? ['center'] : ['north', 'south', 'nw', 'ne', 'sw', 'se'];
+function SpotMap({ chosen, taken, onToggle }: { chosen: BoardSpot[]; taken: BoardSpot[]; onToggle: (s: BoardSpot) => void }) {
+  const spots: BoardSpot[] = ['north', 'south', 'nw', 'ne', 'sw', 'se'];
   return (
     <svg viewBox="0 0 240 120" className="spx-map" role="group" aria-label="Standort der Anzeigetafel">
       <rect x="4" y="4" width="232" height="112" rx="26" className="stand" />
@@ -70,8 +71,9 @@ function SpotMap({ x, onToggle }: { x: StadiumExtras; onToggle: (s: BoardSpot) =
       <text x="120" y="114" className="cap">Haupttribüne</text>
       <text x="120" y="13" className="cap">Gegengerade</text>
       {spots.map((s) => {
-        const on = x.spots.includes(s);
+        const on = chosen.includes(s), off = taken.includes(s);
         const [cx, cy] = SPOT_POS[s];
+        if (off) return <g key={s} className="spot taken" aria-label={`${SPOT_NAME[s]}: belegt`} data-tip={`${SPOT_NAME[s]}: von einer anderen Anzeige belegt`}><rect x={cx - 13} y={cy - 9} width="26" height="18" rx="4" /></g>;
         return (
           <g key={s} className={`spot ${on ? 'on' : ''}`} role="button" tabIndex={0} aria-pressed={on} aria-label={SPOT_NAME[s]} data-tip={SPOT_NAME[s]}
             onClick={() => onToggle(s)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(s); } }}>
@@ -96,48 +98,58 @@ function Cat({ title, value, info, children }: { title: string; value: string; i
 export function PlanExtras({ x, cur, year, blocks, onChange }: {
   x: StadiumExtras; cur: StadiumExtras; year: number; blocks: StadiumBlock[]; onChange: (x: StadiumExtras) => void;
 }) {
-  const kinds = boardKindsFor(year, cur.board === 'none' ? undefined : cur.board);
+  const sets = boardsOf(x), had = boardsOf(cur);
+  const kinds = boardKindsFor(year, had.map((h) => h.kind));
   const ads = adsKindsFor(year, cur.ads);
-  const cube = isCube(x.board);
-  const cubeOk = cubeAllowed(blocks);
   const price = (base: number) => fmtDM(nominalCost(base, year));
-  const setBoard = (k: BoardKind | 'none') => {
-    if (isCube(k)) onChange({ ...x, board: k, spots: ['center'] });
-    else if (k === 'none') onChange({ ...x, board: k, spots: [] });
-    else onChange({ ...x, board: k, spots: cube || !x.spots.length ? ['north'] : x.spots.filter((s) => s !== 'center') });
+  const inGroup = (g: BoardGroup) => sets.find((t) => boardGroup(t.kind) === g);
+  const takenBy = (g: BoardGroup) => sets.filter((t) => boardGroup(t.kind) !== g && usesSpots(t.kind)).flatMap((t) => t.spots);
+  /** Wahl im Typ tauscht die Anzeige dieses Typs, die anderen Typen bleiben stehen. */
+  const pick = (g: BoardGroup, k: BoardKind | 'none') => {
+    const rest = sets.filter((t) => boardGroup(t.kind) !== g), old = inGroup(g);
+    if (k === 'none') return onChange(withBoards(x, rest));
+    const keep = old && usesSpots(old.kind) ? old.spots : [];
+    const free = (['north', 'south', 'nw', 'ne', 'sw', 'se'] as BoardSpot[]).filter((sp) => !takenBy(g).includes(sp));
+    onChange(withBoards(x, [...rest, { kind: k, spots: !usesSpots(k) ? (boardGroup(k) === 'mitte' && k !== 'halo' ? ['center'] : []) : keep.length ? keep : free.slice(0, 1) }]));
   };
-  const toggleSpot = (s: BoardSpot) => {
-    if (cube) return;
-    const on = x.spots.includes(s);
-    if (on && x.spots.length === 1) return;
-    onChange({ ...x, spots: on ? x.spots.filter((v) => v !== s) : [...x.spots, s].slice(-MAX_SPOTS) });
+  const toggleSpot = (g: BoardGroup, s: BoardSpot) => {
+    const t = inGroup(g);
+    if (!t || !usesSpots(t.kind)) return;
+    const on = t.spots.includes(s);
+    if (on && t.spots.length === 1) return;
+    onChange(withBoards(x, sets.map((o) => (o === t ? { ...t, spots: on ? t.spots.filter((v) => v !== s) : [...t.spots, s].slice(-MAX_SPOTS) } : o))));
   };
-  const boardName = x.board === 'none' ? 'Keine' : BOARD_KINDS.find((k) => k.id === x.board)!.name;
+  const GROUP_NAME: Record<BoardGroup, string> = { tafel: 'Anzeigetafel', wand: 'Videowand', mitte: 'Über dem Spielfeld' };
   const adsName = ADS_KINDS.find((a) => a.id === x.ads)!.name;
   const bestand = (same: boolean) => (same ? 'Bestand' : undefined);
   return (
     <section className="bc-sec">
       <div className="bc-sec-h"><span>Ausstattung<InfoTip k="stadionAusstattung" /></span></div>
       <div className="spx">
-        <Cat title="Anzeigetafel" value={boardName}>
-          <div className="spx-tiles">
-            <Tile on={x.board === 'none'} art={BOARD_ART.none} name="Keine" sub="ohne Tafel" note={bestand(cur.board === 'none')} onClick={() => setBoard('none')} />
-            {kinds.map((k) => (
-              <Tile key={k.id} on={x.board === k.id} disabled={isCube(k.id) && !cubeOk && x.board !== k.id} title={isCube(k.id) && !cubeOk ? 'Braucht ein volles Dach über beiden Geraden' : k.text}
-                art={BOARD_ART[k.id]} name={k.name} sub={`${span(k.from, k.until)} · ${price(k.cost)}${isCube(k.id) ? '' : ' je Ort'}`}
-                note={bestand(cur.board === k.id) ?? (isCube(k.id) && !cubeOk ? 'volles Dach nötig' : undefined)} onClick={() => setBoard(k.id)} />
-            ))}
-          </div>
-        </Cat>
-
-        {x.board !== 'none' && (
-          <Cat title="Standort" value={x.spots.map((s) => SPOT_NAME[s]).join(' · ')}>
-            <div className="spx-where">
-              <SpotMap x={x} onToggle={toggleSpot} />
-              <small className="spx-note">{cube ? 'Der Videowürfel hängt über dem Mittelkreis – jeder Platz sieht ein Bild.' : `Klicke bis zu ${MAX_SPOTS} Orte an. Zwei Tafeln sehen alle Ränge – voller Komfortwert; eine Tafel zählt drei Viertel.`}</small>
-            </div>
-          </Cat>
-        )}
+        {(['tafel', 'wand', 'mitte'] as BoardGroup[]).map((g) => {
+          const list = kinds.filter((k) => boardGroup(k.id) === g), t = inGroup(g);
+          if (!list.length) return null;
+          return (
+            <Cat key={g} title={GROUP_NAME[g]} value={t ? boardDef(t.kind).name + (usesSpots(t.kind) ? ' · ' + t.spots.map((sp) => SPOT_NAME[sp]).join(' · ') : '') : 'Keine'}>
+              <div className="spx-tiles">
+                <Tile on={!t} art={BOARD_ART.none} name="Keine" sub={g === 'tafel' ? 'ohne Tafel' : g === 'wand' ? 'ohne Videowand' : 'nichts unter dem Dach'} note={bestand(!had.some((h) => boardGroup(h.kind) === g))} onClick={() => pick(g, 'none')} />
+                {list.map((k) => {
+                  const need = t?.kind === k.id ? '' : boardNeeds(k.id, blocks);
+                  return <Tile key={k.id} on={t?.kind === k.id} disabled={!!need} title={need || k.text} art={BOARD_ART[k.id]} name={k.name}
+                    sub={`${span(k.from, k.until)} · ${price(k.cost)}${usesSpots(k.id) ? ' je Ort' : ''}`}
+                    note={bestand(had.some((h) => h.kind === k.id)) ?? (need ? (k.id === 'ring' ? 'Ränge rundum nötig' : k.id === 'halo' ? 'gleich hohes volles Dach nötig' : 'volles Dach nötig') : undefined)} onClick={() => pick(g, k.id)} />;
+                })}
+              </div>
+              {t && usesSpots(t.kind) && (
+                <div className="spx-where">
+                  <SpotMap chosen={t.spots} taken={takenBy(g)} onToggle={(sp) => toggleSpot(g, sp)} />
+                  <small className="spx-note">Klicke bis zu {MAX_SPOTS} Orte an. Zwei Tafeln sehen alle Ränge – voller Komfortwert; eine Tafel zählt drei Viertel.</small>
+                </div>
+              )}
+            </Cat>
+          );
+        })}
+        {new Set(kinds.map((k) => boardGroup(k.id))).size > 1 && <small className="spx-note">Die drei Typen kannst du kombinieren: Im selben Typ tauscht deine Wahl die Anzeige aus, ein anderer Typ kommt dazu. Für den Komfort zählt die beste Anzeige.</small>}
 
         <Cat title="Banden" value={adsName}>
           <div className="spx-tiles">

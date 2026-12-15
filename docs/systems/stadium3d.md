@@ -429,4 +429,17 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
 - Eingabe `StadiumInput.geo` (Stadt, `cityGeo`) und `date` (Spieldatum, von der Stadionseite monatsgenau, damit das Modell nicht täglich neu baut); `setFloraContext` am Anfang von `buildStadium`.
 - Pflanzen-Meshes tragen `userData.flora`, sind nicht anklickbar (`raycast` leer); Tests zählen ihre Grundform nicht in die Höhe (`tests/stadium3d-test.ts`). Testseite `window.showFlora(geo, date, …)` zeigt alle Arten nebeneinander.
 - Leistung (Ruckeln 15.12.2026): drei Entfernungsstufen ab Stadionmitte (`NEAR` 190 m volle Form mit Schatten, bis `FAR` 330 m einfache Form ohne Schatten, dahinter Fernform: Zwanzigflächner, keine Blattkarten, Strauch = ein Ballen); Heckenstücke außerhalb `NEAR` bis 8 m lang; Hüllkugeln aus den Instanzen (`computeBoundingSphere`), damit Kamera und Sonnenschatten Unsichtbares weglassen. Messung auf der Testseite `window.perf(flora, frames, hide)` (Zeichenaufrufe, Dreiecke je Bild): Umfeld 2025 von 30,5 auf 4,2 Mio. Dreiecke.
+<<<<<<< HEAD
 - Winter ohne Spieltag (Wunsch Pascal 15.12.2026): `winterWeather` (views/club/stadium/matchWeather.ts) setzt Dez.–Feb. in gemäßigtem/nördlichem Klima Schneefall um 13:30; Planen bleibt klar.
+=======
+
+## Anzeigen kombinieren, Videoring, Videoring am Dach (15.12.2026)
+- Wunsch Pascal: verschiedene Anzeigen nebeneinander, gleicher Typ tauscht. Drei Typen (`boardGroup`): `tafel` (hand, elektro),
+  `wand` (video, led, **ring** = Bildband rund ums Stadion an der Rückwand), `mitte` (cube, modcube, **halo** = Videoring an der
+  Innenkante des Dachs, Bild nach außen zu den Rängen). Gespeichert in `StadiumExtras.boards` (optional); lesen nur über
+  `boardsOf`, schreiben über `withBoards` (`board`/`spots` tragen weiter die wertvollste Anzeige). Die alte Art `ledcube`
+  wird beim Lesen in LED-Wände plus Würfel zerlegt und nicht mehr angeboten.
+- Voraussetzungen (`boardNeeds`): Würfel = volles Dach über beiden Geraden; ring = Ränge auf allen Blöcken; halo = volles Dach
+  über allen Blöcken, Höhen höchstens 2 m auseinander (`haloAllowed`). Je Typ bis zwei Orte, ein Ort nur einmal. Komfort = beste Anzeige.
+- 3D: `EquipmentInput.boards`, Bänder über `ribbon()` in equipment.ts. Bilder: Filter `ringe`.
+>>>>>>> 06c8b6d0 (Stadion: Anzeigen kombinierbar, Videoring ums Stadion, Videoring am Dach)

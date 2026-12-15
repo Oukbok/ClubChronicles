@@ -24,7 +24,7 @@
 import type { Club } from '../types';
 import { revenueScale } from './economy';
 import { blockCapacity, roofShare, vipAreaBoxes, loungesAvailable, vipAvailable, videoWall } from './stadiumBlocks';
-import { BOARD_KINDS, boardComfort, extrasOf, isCube } from './stadiumExtras';
+import { BOARD_KINDS, boardComfort, boardGroup, boardsOf, extrasOf } from './stadiumExtras';
 import { stadiumComfort, standardCap } from './stadiumStandard';
 import { hash, poisson, rng } from './worldRandom';
 
@@ -61,7 +61,7 @@ export function eventQuality(club: Club, year: number): EventQuality {
   if (vipAvailable(year)) parts.splice(3, 0, { key: 'hosp', name: 'Logen & VIP', value: clamp(lounges / loungeNorm(year), 0, 1), weight: 0.15 });
   const w = parts.reduce((s, p) => s + p.weight, 0);
   const score = Math.round((parts.reduce((s, p) => s + p.value * p.weight, 0) / w) * 100);
-  return { score, parts, capacity, roof, lounges, video: videoWall(year) && (x.board === 'video' || x.board === 'led' || isCube(x.board)) && x.spots.length > 0, track: x.track };
+  return { score, parts, capacity, roof, lounges, video: videoWall(year) && boardsOf(x).some((s) => boardGroup(s.kind) !== 'tafel'), track: x.track };
 }
 
 /** Kurzurteil zum Veranstaltungswert. */

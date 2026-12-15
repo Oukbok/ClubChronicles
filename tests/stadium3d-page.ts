@@ -177,7 +177,7 @@ w.showProposal = (set: string, i: number, grown = false, az = 0.6, el = 0.5, zoo
   viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz;
   viewer.resize();
   const s = P.list[i], blocks = seventiesBlocks(i, grown, P.list);
-  viewer.set({ blocks, primary: s.primary, track: s.track, styles: Object.fromEntries(blocks.map((b) => [b.id, set + i])), equipment: { board: w.proposalBoard ?? (grown && (P.board === 'cube' || P.board === 'modcube') ? 'led' : P.board), spots: w.proposalBoard ? ['north', 'south'] : ['north'], ads: P.ads, floodlight: P.floodlight } });
+  viewer.set({ blocks, primary: s.primary, track: s.track, styles: Object.fromEntries(blocks.map((b) => [b.id, set + i])), equipment: { boards: w.proposalBoards, board: w.proposalBoard ?? (grown && (P.board === 'cube' || P.board === 'modcube') ? 'led' : P.board), spots: w.proposalBoard ? ['north', 'south'] : ['north'], ads: P.ads, floodlight: P.floodlight } });
   viewer.setMarks({});
   viewer.still();
   return Number(cv.dataset.frames);
