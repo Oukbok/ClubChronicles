@@ -3753,3 +3753,13 @@
 [data-fs] .ng-persons button { font-size: 18px; }
 [data-fs] .ng-persons small { font-size: 17.6px; }
 [data-fs] .ng-players-rules { font-size: 17.6px; }
+
+/* 33-tabbars.css */
+[data-fs] .pp2-tabs .tab,
+[data-fs] .mrs-tabs button,
+[data-fs] .srx-tab,
+[data-fs] .cp-map-tab,
+[data-fs] .tro-cat,
+[data-fs] .tm-cs-tabs > button { font-size: 17.6px; }
+[data-fs] .pp2-tabs.many .tab { font-size: 17.6px; }
+[data-fs] .seg3-s > button { font-size: var(--btn-font); }
