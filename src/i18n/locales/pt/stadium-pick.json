@@ -1,0 +1,21 @@
+{
+ "Kurve@corner": "Canto",
+ "Kurven@corner": "Cantos",
+ "Alle vier Kurven": "Os quatro cantos",
+ "Kurven zurücksetzen": "Repor cantos",
+ "Ganzes Stadion auswählen": "Selecionar o estádio inteiro",
+ "Ganzes Stadion": "Estádio inteiro",
+ "Klick": "Clique",
+ "nur diese": "só esta",
+ "Strg": "Ctrl",
+ "einzeln dazu / weg": "adicionar ou remover uma",
+ "Shift": "Shift",
+ "alle bis hierher": "todas até aqui",
+ "Tribünen wählen": "Escolher arquibancadas",
+ "{0} gewählt": "{0} selecionadas",
+ "nichts gewählt": "nada selecionado",
+ "Grundriss des Stadions": "Planta do estádio",
+ "alle Tribünen und Kurven · jede Wahl gilt für alle": "todas as arquibancadas e cantos · cada escolha vale para todas",
+ "{0} · jede Wahl gilt für alle": "{0} · cada escolha vale para todas",
+ "Tribüne im Grundriss oder im Stadion anklicken, mit Strg oder Shift mehrere.": "Clique numa arquibancada na planta ou no estádio; com Ctrl ou Shift, várias."
+}

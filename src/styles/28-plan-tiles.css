@@ -100,3 +100,43 @@
 /* Lange Werte (es/pt: „Localidades de pie“, „Assentos anatômicos“) brechen in eine zweite Zeile um statt abgeschnitten
    unter den Pfeil zu laufen; die Höhe bleibt die des Pfeils, nichts verschiebt sich */
 .pt-cyc .pt-val { white-space: normal; overflow-wrap: anywhere; line-height: 1.08; max-height: 48px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+
+/* Grundriss zum Anklicken (views/club/stadium/StandPicker.tsx, Wahl Pascal 15.12.2026): Ring mit runden Kurven,
+   gewählte Tribünen lila; Knöpfe „Ganzes Stadion“/„Auswahl aufheben“, Tastenhinweis. Feste Höhe. */
+.pln-pick { display: flex; flex-direction: column; gap: 8px; flex: none; }
+.pln-pick-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pln-pick-btns .b3 { height: 40px; min-width: 0; white-space: normal; line-height: 1.1; }
+.pln-pick-btns .b3.on { background: var(--btn-on-bg); border-color: var(--btn-on-border); color: var(--btn-on-text); }
+.pln-pick-keys { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--fs-xs); color: var(--text-3); min-height: 2.6em; align-content: flex-start; }
+.pln-pick-keys kbd { display: inline-block; min-width: 18px; padding: 1px 6px; margin-right: 5px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px;
+  font: 600 var(--fs-xs) var(--font-ui); color: var(--text-2); background: var(--elevated); text-align: center; }
+.pln-pick-map { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--border-soft); border-radius: var(--r-l); background: var(--elevated); }
+.pln-pick-cap { display: flex; justify-content: space-between; gap: 10px; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.pln-pick-cap em { font-style: normal; color: var(--hl-fg); }
+.pln-pick-map svg { display: block; width: 100%; aspect-ratio: 420 / 320; user-select: none; }
+.spk-st { fill: var(--text); fill-opacity: .05; stroke: var(--border); stroke-width: 1.5; stroke-linejoin: round; cursor: pointer; transition: fill-opacity .12s; }
+.spk-st:hover { fill-opacity: .12; stroke: var(--text-3); stroke-dasharray: 5 4; }
+.spk-st.open { fill-opacity: 0; stroke-dasharray: 3 4; }
+.spk-st.on { fill: var(--hl); fill-opacity: .45; stroke: var(--hl-fg); stroke-width: 2.4; stroke-dasharray: none; filter: drop-shadow(0 0 6px var(--hl)); }
+.spk-st.on:hover { fill-opacity: .55; }
+.spk-pitch { fill: var(--pos); fill-opacity: .15; stroke: var(--text-4); stroke-width: 1.2; pointer-events: none; }
+.spk-line { fill: none; stroke: var(--text-4); stroke-width: 1; pointer-events: none; }
+.spk-lab, .spk-k { pointer-events: none; }
+.spk-lab text { text-anchor: middle; font-family: var(--font-ui); stroke: none; }
+.spk-n { font-size: 14px; font-weight: 700; fill: var(--text); }
+.spk-s { font-size: 12.5px; fill: var(--text-2); }
+.spk-d { font-weight: 700; } .spk-d.pos { fill: var(--pos); } .spk-d.neg { fill: var(--neg); }
+.spk-lab.on .spk-n, .spk-lab.on .spk-s, .spk-d.on { fill: var(--hl-ink); }
+.spk-k { text-anchor: middle; font: 500 12px var(--font-ui); fill: var(--text-2); stroke: none; }
+.spk-k.on { fill: var(--hl-ink); }
+/* Kasten für alle gewählten Tribünen */
+.pln-stand.pln-sel { border-color: var(--hl); box-shadow: 0 0 0 1px var(--hl-soft); }
+.pln-sel-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 10px; padding: 10px 12px 6px; }
+.pln-sel-head b { font-family: var(--font-display); font-size: var(--fs-l); font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--text); white-space: nowrap; }
+.pln-sel-head span { min-width: 0; font-size: var(--fs-s); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pln-sel-head em { font-style: normal; font-size: var(--fs-s); font-weight: 700; font-variant-numeric: tabular-nums; }
+.pln-sel-head em.pos { color: var(--pos); } .pln-sel-head em.neg { color: var(--neg); }
+.pln-sel-sub { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.pln-empty { margin: 0; padding: 18px 14px; border: 1px dashed var(--border); border-radius: var(--r-l); font-size: var(--fs-s); color: var(--text-3); text-align: center; }
+.spl.pln .pln-pick-btns .b3.on { background: var(--btn-on-bg); border-color: var(--btn-on-border); color: var(--btn-on-text); }
+.pln-pick-map svg text { text-transform: none; letter-spacing: 0; }

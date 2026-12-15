@@ -15,7 +15,7 @@ import { loungeLimit } from './stadiumStandard';
 
 export type StandKey = StandSide | 'corners';
 export const STAND_KEYS: StandKey[] = ['main', 'opposite', 'north', 'south', 'corners'];
-export const STAND_LABEL: Record<StandKey, string> = { main: 'Haupttribüne', opposite: 'Gegengerade', north: 'Nordtribüne', south: 'Südtribüne', corners: 'Ecken' };
+export const STAND_LABEL: Record<StandKey, string> = { main: 'Haupttribüne', opposite: 'Gegengerade', north: 'Nordtribüne', south: 'Südtribüne', corners: 'Kurven' };
 /** Tribüne (oder „Ecken“) eines Blocks. */
 export const standOf = (id: BlockId): StandKey => (BLOCK_SIDE[id] === 'curve' ? 'corners' : BLOCK_SIDE[id] as StandSide);
 

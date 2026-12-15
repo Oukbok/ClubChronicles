@@ -12,7 +12,8 @@ import { yearOf } from '../../../engine/economy';
 import { vipAvailable } from '../../../engine/stadiumBlocks';
 import { extrasOf, type StadiumExtras } from '../../../engine/stadiumExtras';
 import { followsRules } from '../../../engine/stadiumRules';
-import { templateBlocks, type StandKey } from '../../../engine/stadiumStands';
+import { STAND_KEYS, templateBlocks, type StandKey } from '../../../engine/stadiumStands';
+import { nextSelection, ringPos, type PickHow } from './standSelect';
 import { REBUILD_MIN, rebuildBlocks, type RebuildSpec } from '../../../engine/stadiumStandard';
 import { stadiumStyle } from '../../../engine/stadiumStyles';
 import type { BuildMode } from '../../../game/stadiumBuild';
@@ -65,6 +66,8 @@ export function usePlanner(g: Game, blocks: StadiumBlock[], editable: boolean) {
   const [mode, setMode] = useState<BuildMode>(stored.mode ?? 'stages');
   // Gewählte Tribünen (Wunsch Pascal 14.12.2026): Klick wählt genau eine, mit Shift mehrere (nur Tribünen, die Ecken allein)
   const [sel, setSel] = useState<StandKey[]>([]);
+  // Letzte Wahl im Ring (Anfang eines Shift-Bereichs), standSelect.ts
+  const [anchor, setAnchor] = useState<number | null>(null);
   const open: StandKey | null = sel.length === 1 ? sel[0] : null;
   const setOpen = (k: StandKey | null) => setSel(k ? [k] : []);
   const extras = kind === 'remodel' && extrasRaw && !sameX(extrasRaw, curX) ? extrasRaw : null;
@@ -84,21 +87,24 @@ export function usePlanner(g: Game, blocks: StadiumBlock[], editable: boolean) {
   const steps = STEPS[kind];
   const at = Math.max(0, steps.findIndex((s) => s.id === step));
   const discard = () => { setPlan({}); setExtras(null); setOpen(null); setKindRaw('remodel'); const s = defaultSpec(); setSpecRaw(s); setFresh(template(s)); setStep('start'); };
-  /** Tribüne wählen (Liste oder Modell): ohne Shift genau diese, mit Shift dazu oder wieder weg. */
-  const pickStand = (k: StandKey, add = false) => setSel((cur) => {
-    if (!add || k === 'corners' || cur.includes('corners')) return cur.length === 1 && cur[0] === k && !add ? [] : [k];
-    return cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k];
-  });
-  /** Tribüne im Modell angeklickt: Schritt „Tribünen“ mit dieser Tribüne gewählt (Shift: zur Auswahl dazu). */
-  const openStand = (k: StandKey | null, add = false) => {
-    if (!k) { setSel([]); return; }
-    setSel((cur) => (add && k !== 'corners' && !cur.includes('corners') ? (cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k]) : [k]));
+  /** Tribüne wählen (Grundriss oder Modell): Klick = nur diese, Strg = einzeln dazu/weg, Shift = Bereich rund ums Stadion. */
+  const pickStand = (k: StandKey, how: PickHow = 'only', pos = ringPos(k)) => {
+    const r = nextSelection(sel, anchor, k, pos, how);
+    setSel(r.sel); setAnchor(r.anchor);
+  };
+  /** „Ganzes Stadion auswählen“ / „Auswahl aufheben“. */
+  const selectAll = () => { setSel([...STAND_KEYS]); setAnchor(null); };
+  const clearSel = () => { setSel([]); setAnchor(null); };
+  /** Tribüne im Modell angeklickt: Schritt „Tribünen“ mit dieser Wahl. */
+  const openStand = (k: StandKey | null, how: PickHow = 'only', pos?: number) => {
+    if (!k) { clearSel(); return; }
+    pickStand(k, how, pos ?? ringPos(k));
     setStep('stands');
   };
 
   return {
     kind, setKind, step: steps[at].id, steps, at, setStep, next: () => setStep(steps[Math.min(steps.length - 1, at + 1)].id), back: () => setStep(steps[Math.max(0, at - 1)].id),
-    plan, list, design, setDesign, spec, setSpec, open, setOpen, sel, pickStand, openStand,
+    plan, list, design, setDesign, spec, setSpec, open, setOpen, sel, pickStand, openStand, selectAll, clearSel,
     extras, curExtras: curX, shownExtras: extras ?? curX, setExtras, mode, setMode, discard,
     /** Etwas geplant? (Zähler am Knopf „Stadion planen“) */
     count: kind === 'new' ? 1 : list.length + (extras ? 1 : 0),

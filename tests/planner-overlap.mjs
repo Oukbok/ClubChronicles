@@ -77,12 +77,11 @@ async function walk(prefix) {
   for (let i = 0; i < steps; i++) {
     await page.locator(`${P} .pln-steps button`).nth(i).click();
     await page.waitForTimeout(150);
-    const stands = await page.locator(`${P} .pln-stand`).count();
+    // Grundriss im Schritt „Tribünen“: jede Tribüne einmal wählen (StandPicker)
+    const stands = (await page.locator(`${P} .spk-st`).count()) ? ['main', 'opposite', 'north', 'south', 'corners'] : [];
     await check(`${prefix} schritt${i + 1}`);
-    for (let s = 0; s < stands; s++) {
-      const st = page.locator(`${P} .pln-stand`).nth(s);
-      const id = await st.getAttribute('data-stand');
-      if (!(await st.getAttribute('class')).includes('open')) await st.locator('.pln-stand-head').click();
+    for (const id of stands) {
+      if (!(await page.locator(`${P} .pln-sel[data-stand="${id}"]`).count())) await page.locator(`${P} .spk-st[data-stand="${id}"]`).first().click();
       await check(`${prefix} schritt${i + 1} ${id}`);
     }
   }
@@ -90,8 +89,8 @@ async function walk(prefix) {
 /** Vorher/Nachher-Regler: Südtribüne größer, Regler an, Schilder und Leisten dürfen sich nicht überdecken. */
 async function compareCheck(prefix) {
   await page.locator(`${P} .pln-steps button`).nth(1).click();
-  const st = page.locator(`${P} .pln-stand[data-stand="south"]`);
-  if (!(await st.getAttribute('class')).includes('open')) await st.locator('.pln-stand-head').click();
+  if (!(await page.locator(`${P} .pln-sel[data-stand="south"]`).count())) await page.locator(`${P} .spk-st[data-stand="south"]`).first().click();
+  const st = page.locator(`${P} .pln-sel`);
   await st.locator('.pt-size button').last().click();
   await page.waitForTimeout(400);
   await page.locator('.sv-bar .sv-compare').click();

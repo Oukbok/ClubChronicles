@@ -1,0 +1,21 @@
+{
+ "Kurve@corner": "Esquina",
+ "Kurven@corner": "Esquinas",
+ "Alle vier Kurven": "Las cuatro esquinas",
+ "Kurven zurücksetzen": "Restablecer esquinas",
+ "Ganzes Stadion auswählen": "Seleccionar todo el estadio",
+ "Ganzes Stadion": "Todo el estadio",
+ "Klick": "Clic",
+ "nur diese": "solo esta",
+ "Strg": "Ctrl",
+ "einzeln dazu / weg": "añadir o quitar una",
+ "Shift": "Mayús",
+ "alle bis hierher": "todas hasta aquí",
+ "Tribünen wählen": "Elegir gradas",
+ "{0} gewählt": "{0} seleccionadas",
+ "nichts gewählt": "nada seleccionado",
+ "Grundriss des Stadions": "Plano del estadio",
+ "alle Tribünen und Kurven · jede Wahl gilt für alle": "todas las gradas y esquinas · cada elección vale para todas",
+ "{0} · jede Wahl gilt für alle": "{0} · cada elección vale para todas",
+ "Tribüne im Grundriss oder im Stadion anklicken, mit Strg oder Shift mehrere.": "Haz clic en una grada en el plano o en el estadio; con Ctrl o Mayús, varias."
+}

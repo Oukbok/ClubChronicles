@@ -892,6 +892,9 @@
 [data-fs] .sev-req-act em { font-size: var(--fs-s); }
 [data-fs] .sev-out-h { font-size: var(--fs-s); }
 [data-fs] .sev-out-row { font-size: var(--fs-s); }
+[data-fs] .sv-kpis .sv-kpi-was { font-size: 17.6px; }
+[data-fs] .sv-kpis .sv-kpi-was small { font-size: 17.6px; }
+[data-fs] .sv-kpis .sv-kpi-arrow { font-size: 17.6px; }
 
 /* 28-plan-tiles.css */
 [data-fs] .pt-lab { font-size: var(--fs-xs); }
@@ -912,6 +915,16 @@
 [data-fs] .pln-lg-row { font-size: var(--fs-s); }
 [data-fs] .s3d-cmp-knob { font-size: 20px; }
 [data-fs] .s3d-cmp-tag { font-size: 17.6px; }
+[data-fs] .pln-pick-keys { font-size: var(--fs-xs); }
+[data-fs] .pln-pick-cap { font-size: var(--fs-xs); }
+[data-fs] .spk-n { font-size: 17.6px; }
+[data-fs] .spk-s { font-size: 17.6px; }
+[data-fs] .spk-k { font-size: 17.6px; }
+[data-fs] .pln-sel-head b { font-size: var(--fs-l); }
+[data-fs] .pln-sel-head span { font-size: var(--fs-s); }
+[data-fs] .pln-sel-head em { font-size: var(--fs-s); }
+[data-fs] .pln-sel-sub { font-size: var(--fs-xs); }
+[data-fs] .pln-empty { font-size: var(--fs-s); }
 
 /* 28-fans.css */
 [data-fs] .fx-riv-lvl { font-size: var(--fs-m); }

@@ -134,7 +134,7 @@ export function Planner({ g, blocks, p, onClose, onBuilt, onChange }: {
           {!isNew && <div className="bc-note">So geht es weiter: erst die Tribünen, dann Anzeigetafel, Banden und Fankurve, dann der Bauablauf. Bezahlt und gebaut wird erst im letzten Schritt.</div>}
         </>}
 
-        {p.step === 'stands' && <PlannerStands design={p.design} current={blocks} stadium={st} year={year} isNew={isNew} sel={p.sel} pick={p.pickStand} setDesign={(b) => { setConfirm(false); setMsg(null); p.setDesign(b); }} />}
+        {p.step === 'stands' && <PlannerStands design={p.design} current={blocks} stadium={st} year={year} isNew={isNew} sel={p.sel} pick={p.pickStand} selectAll={p.selectAll} clearSel={p.clearSel} setDesign={(b) => { setConfirm(false); setMsg(null); p.setDesign(b); }} />}
 
         {p.step === 'extras' && <>
           <PlanExtras x={p.extras ?? p.curExtras} cur={p.curExtras} year={year} blocks={p.design} onChange={(x) => p.setExtras(x)} />

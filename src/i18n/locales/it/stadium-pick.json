@@ -1,0 +1,21 @@
+{
+ "Kurve@corner": "Curva",
+ "Kurven@corner": "Curve",
+ "Alle vier Kurven": "Tutte e quattro le curve",
+ "Kurven zurücksetzen": "Ripristina le curve",
+ "Ganzes Stadion auswählen": "Seleziona tutto lo stadio",
+ "Ganzes Stadion": "Tutto lo stadio",
+ "Klick": "Clic",
+ "nur diese": "solo questa",
+ "Strg": "Ctrl",
+ "einzeln dazu / weg": "aggiungi o togli una",
+ "Shift": "Maiusc",
+ "alle bis hierher": "tutte fin qui",
+ "Tribünen wählen": "Scegli le tribune",
+ "{0} gewählt": "{0} selezionate",
+ "nichts gewählt": "niente selezionato",
+ "Grundriss des Stadions": "Pianta dello stadio",
+ "alle Tribünen und Kurven · jede Wahl gilt für alle": "tutte le tribune e curve · ogni scelta vale per tutte",
+ "{0} · jede Wahl gilt für alle": "{0} · ogni scelta vale per tutte",
+ "Tribüne im Grundriss oder im Stadion anklicken, mit Strg oder Shift mehrere.": "Clicca una tribuna nella pianta o nello stadio; con Ctrl o Maiusc più di una."
+}

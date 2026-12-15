@@ -13,7 +13,7 @@
 // die Tribünen. Linke Maustaste verschiebt die Szene, das Mausrad zoomt (StadiumScene).
 // =============================================================================
 import { cityGeo } from '../../data/prematch/cityGeo';
-import { useRef, useState } from 'react';
+import { useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import Select from '../../ui/Select';
 import { yearOf } from '../../engine/economy';
 import { expectedSale, saleRevenue } from '../../engine/seating';
@@ -56,6 +56,7 @@ import { matchdayFans } from '../../game/stadiumFans';
 import { ceremonyInput, finalDayOf } from '../../game/finalCeremony';
 import { FinalCard } from './stadium/FinalCard';
 import type { CeremonyPhase } from '../../stadium3d/ceremony';
+import { howOf, ringPos } from './stadium/standSelect';
 
 type Mode = 'alles' | 'tribuenen' | VenueGroup;
 interface Anchor { x: number; y: number }
@@ -148,11 +149,11 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   const exitPlan = () => { pd.setOpen(null); setPlanOn(false); setCompare(false); };
   const openPlan = () => { close(); setNotice(null); setMode('alles'); setPlanOn(true); };
   // Klick auf eine Tribüne im Modell: Planer öffnen, Schritt „Tribünen“, diese Tribüne aufgeklappt.
-  const selectBlock = (id: BlockId | null, e?: { clientX: number; clientY: number; shiftKey?: boolean }) => {
+  const selectBlock = (id: BlockId | null, e?: { clientX: number; clientY: number; shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean }) => {
     setVenue(null); setRebuild(false); setEvents(false); setPlot(null); setOver(null); place(e);
     if (!id) return;
     if (!editable) { setOldSel(id); return; }
-    setNotice(null); setMode('alles'); setPlanOn(true); pd.openStand(standOf(id), !!e?.shiftKey);
+    setNotice(null); setMode('alles'); setPlanOn(true); pd.openStand(standOf(id), howOf(e), ringPos(standOf(id), id));
   };
   const selectVenue = (v: Venue, e: { clientX: number; clientY: number }) => {
     if (v.kind === 'tickets') { close(); onGoto?.('kartenverkauf'); return; }
@@ -173,8 +174,20 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   const bp = st.blockProject, old = club.stadiumProject;
   const primary = lum(club.colors?.primary ?? '') < 0.18 ? (club.colors?.secondary ?? '#c0392b') : (club.colors?.primary ?? '#c0392b');
   const secondary = club.colors?.secondary ?? '#ffffff';
-  const preview = planOn && pd.count ? perMatch(club, shown, year) : null;
+  const preview = planOn ? perMatch(club, shown, year) : null;
   const comfort = stadiumComfort(club, year);
+  // Entwurf im Planer: dieselben Kennzahlen nach dem Umbau, oben in der Leiste als „heute › Entwurf“ mit Änderung (Wahl Pascal 15.12.2026, Mockup 05)
+  const draft = (() => {
+    if (!preview) return null;
+    const dCap = blocksCapacity(shown);
+    const dClub = { ...club, stadium: { ...st, blocks: shown, capacity: dCap, extras: pd.shownExtras ?? st.extras, built: isNew ? year : st.built, condition: isNew ? 100 : st.condition } } as typeof club;
+    const dc = stadiumComfort(dClub, year);
+    // Zuschauer und Eintritt heute und im Entwurf mit derselben Rechnung (Gegnerstärke, Ausstattung), damit ohne Änderung „gleich“ steht
+    const rep = opponentReps(g).avg;
+    const now = perMatch(club, blocks, year, rep, pd.curExtras), to = perMatch(club, shown, year, rep, pd.shownExtras);
+    return { cap: dCap, seated: dCap ? Math.round((seatedCapacity(shown) / dCap) * 100) : 0, roof: Math.round(roofShare(shown) * 100),
+      att0: now.visitors, att: to.visitors, rev0: now.rev, rev: to.rev, comfort: dc ? Math.round(dc.inside) : null };
+  })();
 
   // Popover-Lage: Tribünen-Popover an den Rand gegenüber dem Block (die Vorschau bleibt sichtbar),
   // Umfeld-Popover direkt neben dem Gebäude; eine Führungslinie zeigt aufs Objekt.
@@ -209,14 +222,32 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
 
           <div className="sv-kpis" onClick={(e) => e.stopPropagation()}>
             <div className="sv-kpi-name"><b>{st.name}<InfoTip k="stadionBloecke" /></b><span>Kontostand {fmtDM(club.finances.balance)}</span></div>
-            <div><b className="num">{cap.toLocaleString('de-DE')}</b><span>Plätze</span></div>
-            <div><b className="num">{cap ? Math.round((seated / cap) * 100) : 0} %</b><span>Sitzplätze</span></div>
-            <div><b className="num">{Math.round(roofShare(blocks) * 100)} %</b><span>überdacht<InfoTip k="ueberdacht" /></span></div>
-            <div><b className="num">{(avgAtt || exp.attendance).toLocaleString('de-DE')}</b><span>{avgAtt ? 'Ø Zuschauer zuletzt' : 'Zuschauer erwartet'}</span></div>
-            <div><b className="num">{fmtDM(expRev)}</b><span>Eintritt je Spiel</span></div>
-            {comfort && <div className="sv-kpi-comfort" onClick={() => { close(); setRebuild(true); }} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') { close(); setRebuild(true); } }}>
-              <b className="num">{Math.round(comfort.inside)}<small> / {Math.round(comfort.insideMax)}</small></b><span>Stadion-Komfort<InfoTip k="stadionKomfortInnen" /></span></div>}
-            {preview && <div className="sv-kpi-plan"><b className="num">{fmtDM(preview.rev)}</b><span>nach Umbau</span></div>}
+            {(() => {
+              const n = (v: number) => v.toLocaleString('de-DE');
+              const seatPct = cap ? Math.round((seated / cap) * 100) : 0, roofPct = Math.round(roofShare(blocks) * 100);
+              /** Kennzahl; im Planer „heute › Entwurf“ und darunter die Änderung in Farbe. */
+              const cell = (key: string, now: ReactNode, label: ReactNode, d?: { to: ReactNode; diff: number; text: string }, extra?: Partial<HTMLAttributes<HTMLDivElement>>) => (
+                <div key={key} {...extra} className={`${extra?.className ?? ''} ${d ? 'sv-kpi-two' : ''}`}>
+                  <b className="num">{d ? <><span className="sv-kpi-was">{now}</span><span className="sv-kpi-arrow">›</span>{d.to}</> : now}</b>
+                  <span>{label}</span>
+                  {d && <small className={`sv-kpi-diff ${d.diff > 0 ? 'pos' : d.diff < 0 ? 'neg' : ''}`}>{d.text}</small>}
+                </div>
+              );
+              const sg = (v: number, f: (x: number) => string) => (v > 0 ? `+${f(v)}` : v < 0 ? `−${f(-v)}` : 'gleich');
+              const D = draft;
+              const comfortTo = D?.comfort != null && comfort ? <>{D.comfort}<small> / {Math.round(comfort.insideMax)}</small></> : null;
+              return <>
+                {cell('cap', n(cap), 'Plätze', D ? { to: n(D.cap), diff: D.cap - cap, text: sg(D.cap - cap, n) } : undefined)}
+                {cell('seat', `${seatPct} %`, 'Sitzplätze', D ? { to: `${D.seated} %`, diff: D.seated - seatPct, text: D.seated === seatPct ? 'gleich' : `${sg(D.seated - seatPct, n)} Punkte` } : undefined)}
+                {cell('roof', `${roofPct} %`, <>überdacht<InfoTip k="ueberdacht" /></>, D ? { to: `${D.roof} %`, diff: D.roof - roofPct, text: D.roof === roofPct ? 'gleich' : `${sg(D.roof - roofPct, n)} Punkte` } : undefined)}
+                {D ? cell('att', n(D.att0), 'Zuschauer erwartet', { to: n(D.att), diff: D.att - D.att0, text: sg(D.att - D.att0, n) })
+                  : cell('att', n(avgAtt || exp.attendance), avgAtt ? 'Ø Zuschauer zuletzt' : 'Zuschauer erwartet')}
+                {cell('rev', fmtDM(D ? D.rev0 : expRev), 'Eintritt je Spiel', D ? { to: fmtDM(D.rev), diff: D.rev - D.rev0, text: sg(D.rev - D.rev0, fmtDM) } : undefined)}
+                {comfort && cell('comfort', <>{Math.round(comfort.inside)}{!comfortTo && <small> / {Math.round(comfort.insideMax)}</small>}</>, <>Stadion-Komfort<InfoTip k="stadionKomfortInnen" /></>,
+                  comfortTo && D?.comfort != null ? { to: comfortTo, diff: D.comfort - Math.round(comfort.inside), text: sg(D.comfort - Math.round(comfort.inside), n) } : undefined,
+                  { className: 'sv-kpi-comfort', onClick: () => { close(); setRebuild(true); }, role: 'button', tabIndex: 0, onKeyDown: (e) => { if (e.key === 'Enter') { close(); setRebuild(true); } } })}
+              </>;
+            })()}
             {(bp || old) && <div className="sv-kpi-build"><b>{bp ? projectName(bp) : `Ausbau Stufe ${old!.targetLevel}`}</b><span>im Bau bis {fmtD(bp ? bp.finishDate : old!.finishDate)}{bp ? ` · ${bp.capacityLoss.toLocaleString('de-DE')} Plätze gesperrt` : ''}</span></div>}
           </div>
 

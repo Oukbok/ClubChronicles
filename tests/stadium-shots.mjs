@@ -50,7 +50,7 @@ await page.screenshot({ path: `${outDir}/${tag}_1_uebersicht.png` });
 const capOf = async () => Number((await page.locator('.sv-kpis > div').nth(1).locator('b').innerText()).replace(/\D/g, ''));
 const cap0 = await capOf();
 const P = '.spl.pln';
-const openStand = async (k) => { const st = page.locator(`${P} .pln-stand[data-stand="${k}"]`); if (!(await st.getAttribute('class')).includes('open')) await st.locator('.pln-stand-head').click(); await page.waitForTimeout(150); return st; };
+const openStand = async (k) => { if (!(await page.locator(`${P} .pln-sel[data-stand="${k}"]`).count())) await page.locator(`${P} .spk-st[data-stand="${k}"]`).first().click(); await page.waitForTimeout(150); return page.locator(`${P} .pln-sel`); };
 const chip = (s, label, text) => pickTile(s, label, text);
 await page.locator('.sv-bar .sv-plan-btn').click();
 await page.waitForTimeout(300);
@@ -66,16 +66,15 @@ await page.screenshot({ path: `${outDir}/${tag}_3_tribuene.png` });
 // 2) Nordtribüne: Klick im Modell öffnet sie im Planer, zwei Stufen größer
 if (!(await clickStadium(page, { block: 'north_w' }))) errors.push('Nordtribüne lässt sich im Modell nicht anklicken');
 await page.waitForTimeout(300);
-st = page.locator(`${P} .pln-stand[data-stand="north"]`);
-if (!(await st.getAttribute('class')).includes('open')) errors.push('Klick auf die Nordtribüne öffnet sie nicht im Planer');
+if (!(await page.locator(`${P} .pln-sel[data-stand="north"]`).count())) errors.push('Klick auf die Nordtribüne öffnet sie nicht im Planer');
 st = await openStand('north');
 for (let i = 0; i < 2; i++) { await st.locator('button[aria-label="Tribüne größer"]').click(); await page.waitForTimeout(150); }
 // 3) Ecken: drei Zustände, offen und voll
 st = await openStand('corners');
-if ((await st.locator('.pt-tile[data-label="Alle vier Ecken"] .pt-dots i').count()) !== 3) errors.push('Ecken zeigen nicht die drei Zustände offen/niedrig/voll');
-await chip(st, 'Alle vier Ecken', 'Offen'); await page.waitForTimeout(200);
+if ((await st.locator('.pt-tile[data-label="Alle vier Kurven"] .pt-dots i').count()) !== 3) errors.push('Ecken zeigen nicht die drei Zustände offen/niedrig/voll');
+await chip(st, 'Alle vier Kurven', 'Offen'); await page.waitForTimeout(200);
 await page.screenshot({ path: `${outDir}/${tag}_4a_ecke_offen.png` });
-await chip(st, 'Alle vier Ecken', 'Voll'); await page.waitForTimeout(300);
+await chip(st, 'Alle vier Kurven', 'Voll'); await page.waitForTimeout(300);
 await page.screenshot({ path: `${outDir}/${tag}_4_planung_tribuenen.png` });
 const ghosts = Number(await page.locator('.s3d-canvas').getAttribute('data-ghost'));
 if (!(ghosts >= 6)) errors.push(`Modell markiert nur ${ghosts} geplante Blöcke (erwartet ≥ 6)`);

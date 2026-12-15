@@ -49,7 +49,7 @@ async function audit(label) {
       if (el.scrollWidth > el.clientWidth + 2 && !el.querySelector('span')) out.issues.push(`Knopftext abgeschnitten: „${el.textContent.trim().slice(0, 30)}“`);
     }
     for (const el of p.querySelectorAll('.pln-steps button span')) if (el.scrollWidth > el.clientWidth + 1) out.issues.push(`Schrittname abgeschnitten: „${el.textContent}“`);
-    for (const el of p.querySelectorAll('.pln-stand-head b')) if (el.scrollWidth > el.clientWidth + 1) out.issues.push(`Tribünenname abgeschnitten: „${el.textContent}“`);
+    for (const el of p.querySelectorAll('.pln-sel-head b')) if (el.scrollWidth > el.clientWidth + 1) out.issues.push(`Tribünenname abgeschnitten: „${el.textContent}“`);
     return out;
   });
   const name = `${tag}_${String(++shot).padStart(2, '0')}_${label}`;
@@ -63,7 +63,8 @@ async function audit(label) {
 const P = '.spl.pln';
 const step = (n) => page.locator(`${P} .pln-steps button`).nth(n).click();
 const next = () => page.locator(`${P} .pln-next`).click();
-const stand = async (k) => { const s = page.locator(`${P} .pln-stand[data-stand="${k}"]`); if ((await s.getAttribute('class')).includes('open')) return s; await s.locator('.pln-stand-head').click(); await page.waitForTimeout(150); return s; };
+// Tribüne im Grundriss wählen (StandPicker); der Kasten der Auswahl ist .pln-sel
+const stand = async (k) => { const s = page.locator(`${P} .pln-sel[data-stand="${k}"]`); if (await s.count()) return s; await page.locator(`${P} .spk-st[data-stand="${k}"]`).first().click(); await page.waitForTimeout(150); return page.locator(`${P} .pln-sel`); };
 const chip = (s, label, text) => pickTile(s, label, text);
 const bigger = async (s, n = 1) => { for (let i = 0; i < n; i++) { const b = s.locator('button[aria-label="Tribüne größer"]'); if (await b.isEnabled()) await b.click(); await page.waitForTimeout(120); } };
 const cap = async () => Number((await page.locator(`${P} .bc-cost > div:nth-child(2) b`).innerText()).replace(/\s.*$/, '').replace(/\./g, ''));
@@ -85,7 +86,7 @@ s = await stand('north');
 await bigger(s, 2);
 await audit('umbau_2_nord');
 s = await stand('corners');
-await chip(s, 'Alle vier Ecken', 'Niedrig').catch(() => errors.push('Ecken: Zustand lässt sich nicht wählen'));
+await chip(s, 'Alle vier Kurven', 'Niedrig').catch(() => errors.push('Ecken: Zustand lässt sich nicht wählen'));
 await audit('umbau_2_ecken');
 s = await stand('main');
 await bigger(s, 1);
@@ -122,21 +123,22 @@ s = await stand('south');
 await bigger(s, 3);
 await chip(s, 'Dach', 'volles Dach').catch(() => errors.push('Südtribüne: Dach lässt sich nicht wählen'));
 await audit('klick_suedtribuene');
-// Shift-Klick: Nordtribüne dazu, gemeinsamer Kasten, eine Wahl gilt für beide
-await page.keyboard.down('Shift');
+// Strg-Klick: Nordtribüne dazu, gemeinsamer Kasten, eine Wahl gilt für beide (Shift wählt den Bereich rund ums Stadion)
+await page.keyboard.down('Control');
 const okN = await clickStadium(page, { block: 'north_w' });
-await page.keyboard.up('Shift');
+await page.keyboard.up('Control');
 await page.waitForTimeout(400);
 if (!okN) errors.push('Nordtribüne lässt sich im Modell nicht anklicken');
-else if (!(await page.locator(`${P} .pln-multi`).count())) errors.push('Shift-Klick wählt keine zweite Tribüne');
+else if (!(await page.locator(`${P} .pln-sel[data-stand="multi"]`).count())) errors.push('Strg-Klick wählt keine zweite Tribüne');
 else {
   await audit('shift_zwei_tribuenen');
-  await chip(page.locator(`${P} .pln-multi`), 'Dach', 'Teildach').catch(() => errors.push('Mehrfachauswahl: Dach lässt sich nicht wählen'));
-  const roofs = await page.locator(`${P} .pln-stand[data-stand="north"] .pln-stand-head span, ${P} .pln-stand[data-stand="south"] .pln-stand-head span`).allInnerTexts();
+  await chip(page.locator(`${P} .pln-sel`), 'Dach', 'Teildach').catch(() => errors.push('Mehrfachauswahl: Dach lässt sich nicht wählen'));
+  // Die Kachel zeigt nur dann einen Wert, wenn beide Tribünen gleich sind
+  const roofs = await page.locator(`${P} .pln-sel .pt-tile[data-label="Dach"] .pt-val`).allInnerTexts();
   if (!roofs.every((t) => /Teildach/i.test(t))) errors.push(`Mehrfachauswahl: Dach nicht auf beiden Tribünen (${roofs.join(' | ')})`);
-  // Klick ohne Shift wählt wieder genau eine
+  // Klick ohne Strg/Shift wählt wieder genau eine
   await clickStadium(page, { block: 'main_m' }); await page.waitForTimeout(300);
-  if (await page.locator(`${P} .pln-multi`).count()) errors.push('Klick ohne Shift hebt die Mehrfachauswahl nicht auf');
+  if (await page.locator(`${P} .pln-sel[data-stand="multi"]`).count()) errors.push('Klick ohne Strg hebt die Mehrfachauswahl nicht auf');
 }
 await step(0); await page.locator(`${P} .bc-reset`).click(); await page.waitForTimeout(200);
 
