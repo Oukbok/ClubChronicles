@@ -10,7 +10,7 @@ import { applyFloraTextures } from './flora/textures';
 import { floraWeather } from './flora/instances';
 import {
   AmbientLight, CanvasTexture, Color, Fog, NeutralToneMapping, DirectionalLight, DoubleSide, HemisphereLight, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, SpotLight,
-  HalfFloatType, WebGLRenderTarget, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, Path, Texture, Material, OrthographicCamera, FrontSide, BackSide, MeshDepthMaterial, Camera, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
+  HalfFloatType, WebGLRenderTarget, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, Path, Texture, Material, OrthographicCamera, BufferGeometry, Float32BufferAttribute, FrontSide, BackSide, MeshDepthMaterial, Camera, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
@@ -349,13 +349,16 @@ export class StadiumViewer {
   private warmPasses(): Promise<unknown>[] {
     const jobs: Promise<unknown>[] = [], meshes: Mesh[] = [];
     this.scene.traverse((o) => { if ((o as Mesh).isMesh && (o as Mesh).material) meshes.push(o as Mesh); });
-    const swapCompile = (pick: (m: Mesh, mat: Material) => Material | null, cam: Camera) => {
+    const swapCompile = (pick: (m: Mesh, mat: Material) => Material | null, cam: Camera, noFog = false) => {
       const back: [Mesh, Mesh['material']][] = [];
       for (const m of meshes) {
         const mat = Array.isArray(m.material) ? m.material[0] : m.material; if (!mat) continue;
         const r = pick(m, mat); if (r) { back.push([m, m.material]); m.material = r; }
       }
+      // die Schattenkarte zeichnet ohne Nebel (three: leere Szene), der Nebel steht im Programmschlüssel
+      const fog = this.scene.fog; if (noFog) this.scene.fog = null;
       if (back.length) jobs.push(this.renderer.compileAsync(this.scene, cam));
+      this.scene.fog = fog;
       for (const [m, mat] of back) m.material = mat;
     };
     // Umgebungsverdeckung: Normalen-Bild der ganzen Szene über scene.overrideMaterial
@@ -365,7 +368,9 @@ export class StadiumViewer {
     // das Leuchten ist erst mit Flutlicht an und hätte beim Einschalten des Spieltags sechs Shader auf einmal gebraucht.
     // OutputPass setzt seine Defines erst beim Zeichnen und bleibt außen vor (ein Programm, beim Öffnen).
     if (this.composer && !this.passScene) {
-      const sc = new Scene(), quad = new PlaneGeometry(2, 2), seen = new Set<Material>();
+      // Geometrie wie three's FullScreenQuad (nur Lage + uv, ohne Normalen – die gehören zum Programmschlüssel)
+      const sc = new Scene(), quad = new BufferGeometry(), seen = new Set<Material>();
+      quad.setAttribute('position', new Float32BufferAttribute([-1, 3, 0, -1, -1, 0, 3, -1, 0], 3)); quad.setAttribute('uv', new Float32BufferAttribute([0, 2, 0, 0, 2, 0], 2));
       const add = (v: unknown) => { const m = v as Material; if (m && m.isMaterial && !seen.has(m) && m !== nm) { seen.add(m); sc.add(new Mesh(quad, m)); } };
       for (const pass of this.composer.passes) {
         if (pass instanceof OutputPass) continue;
@@ -394,7 +399,7 @@ export class StadiumViewer {
           cache.set(mat, d = x);
         }
         return d;
-      }, this.sun.shadow.camera);
+      }, this.sun.shadow.camera, true);
       // erst beim nächsten Aufbau freigeben: sonst löscht three die eben übersetzten Programme gleich wieder
       this.warmMats = [...plain.values(), ...cache.values()];
     }
