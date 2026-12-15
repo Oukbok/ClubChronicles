@@ -1,13 +1,16 @@
 // =============================================================================
 // Sponsoring — Heimtrikot in Vereinsfarben mit den Logos der Trikot-Partner:
 // Brust (Druck in Kontrastfarbe), Ausrüster (klein auf der linken Brust),
-// Ärmel (ab 2017/18). Freie Flächen gestrichelt. Die Logos liegen als eigene
+// Ärmel (ab 2017/18, linker Ärmel = rechts im Bild, Lage und Drehung je Vorlage aus der Maske,
+// `data/kitSleeveGeometry.ts`). Gedruckt wird nur das Logo, ohne Hintergrundfläche (Wunsch Pascal 15.12.2026).
+// Freie Flächen gestrichelt. Die Logos liegen als eigene
 // Ebene über dem Studio-Trikot <KitImage> (Raster 200×200 = quadratische Vorlage), damit auch ein
 // hochgeladenes Trikotbild bedruckt wird. Lage der Flächen aus dem Schnitt (`CUT_GEOMETRY`/`sponsorRect`).
 // =============================================================================
 import KitImage from '../../../components/kit/KitImage';
 import { getClubKitDisplay } from '../../../data/kits';
-import { kitGeometry, sponsorRectOf } from '../../../data/kitTemplates';
+import { kitGeometry, kitTemplate, sponsorRectOf } from '../../../data/kitTemplates';
+import { SLEEVE_GEOMETRY } from '../../../data/kitSleeveGeometry';
 import type { Club } from '../../../types';
 import type { SponsorDeal, SponsorDealOffer, SponsorIndustry } from '../../../types/sponsor';
 import { SponsorLogo } from './SponsorLogo';
@@ -36,8 +39,14 @@ export function SponsorJersey({ club, brust, ausruester, aermel, year, ui, aerme
   const geo = kitGeometry(kit);
   const [sx, sy, sw, sh] = sponsorRectOf(geo).map((v) => v * 200);
   const crestCx = geo.crest[0] + geo.crest[2] / 2;
-  const ax = (2 * geo.center - crestCx) * 200 - 7, ay = (geo.crest[1] + geo.crest[3] * 0.3) * 200 - 7;
-  const rx = (image ? 0.85 : geo.center + 0.355) * 200 - 8, ry = 0.24 * 200 - 8;
+  // Ausrüster gegenüber dem Wappen, breites Feld (Logos sind quer)
+  const AW = 20, AH = 9;
+  const ax = (2 * geo.center - crestCx) * 200 - AW / 2, ay = (geo.crest[1] + geo.crest[3] * 0.35) * 200 - AH / 2;
+  // Ärmel: Mitte des Oberarms, entlang des Arms gedreht; ohne Maske (eigenes Trikotbild) feste Lage
+  const key = kitTemplate(kit);
+  const sl = SLEEVE_GEOMETRY[key] ?? SLEEVE_GEOMETRY[key.match(/^(crew|vneck|polo)/)?.[1] ?? 'crew'] ?? [0.82, 0.3, -6, 0.12];
+  const RW = Math.min(30, sl[3] * 200 * 0.95), RH = RW * 0.6;
+  const rx = (image ? 0.82 : sl[0]) * 200 - RW / 2, ry = (image ? 0.3 : sl[1]) * 200 - RH / 2, rrot = image ? -6 : sl[2];
   const zone = (t: SpTarget, label: string, x: number, y: number, w: number, h: number, children: JSX.Element | null, rot = 0) => (
     <g className={`sp3-zone ${ui.isOpen(t) ? 'on' : ''}`} {...ui.bind(t, label)} transform={rot ? `rotate(${rot} ${x + w / 2} ${y + h / 2})` : undefined}>
       <rect x={x - 3} y={y - 3} width={w + 6} height={h + 6} rx="4" className={children ? 'sp3-zone-hit' : 'sp3-zone-free'} />
@@ -57,10 +66,10 @@ export function SponsorJersey({ club, brust, ausruester, aermel, year, ui, aerme
         {zone(brust ? { kind: 'deal', id: brust.id } : { kind: 'free', slot: 'brust' }, 'Brustsponsor', sx, sy, sw, sh,
           lb ? <svg className={`sp3-logo-on${pv('brust')}`} x={sx} y={sy} width={sw} height={sh} viewBox="0 0 120 50"><SponsorLogo key={lb.name} name={lb.name} industry={lb.industry} year={lb.year} variant="chest" ink={ink} /></svg>
             : <text x={sx + sw / 2} y={sy + sh / 2 + 3} textAnchor="middle" className="sp3-zone-txt">Brust frei</text>)}
-        {zone(ausruester ? { kind: 'deal', id: ausruester.id } : { kind: 'free', slot: 'ausruester' }, 'Ausrüster', ax, ay, 14, 14,
-          la ? <svg className={`sp3-logo-on${pv('ausruester')}`} x={ax} y={ay} width={14} height={14} viewBox="0 0 40 40"><SponsorLogo key={la.name} name={la.name} industry={la.industry} year={la.year} variant="mark" /></svg> : null)}
-        {(aermel || aermelOpen) && zone(aermel ? { kind: 'deal', id: aermel.id } : { kind: 'free', slot: 'aermel' }, 'Ärmelsponsor', rx, ry, 16, 16,
-          lr ? <svg className={`sp3-logo-on${pv('aermel')}`} x={rx} y={ry} width={16} height={16} viewBox="0 0 40 40"><SponsorLogo key={lr.name} name={lr.name} industry={lr.industry} year={lr.year} variant="mark" /></svg> : null, 18)}
+        {zone(ausruester ? { kind: 'deal', id: ausruester.id } : { kind: 'free', slot: 'ausruester' }, 'Ausrüster', ax, ay, AW, AH,
+          la ? <svg className={`sp3-logo-on${pv('ausruester')}`} x={ax} y={ay} width={AW} height={AH} viewBox="0 0 120 50"><SponsorLogo key={la.name} name={la.name} industry={la.industry} year={la.year} variant="chest" ink={ink} /></svg> : null)}
+        {(aermel || aermelOpen) && zone(aermel ? { kind: 'deal', id: aermel.id } : { kind: 'free', slot: 'aermel' }, 'Ärmelsponsor', rx, ry, RW, RH,
+          lr ? <svg className={`sp3-logo-on${pv('aermel')}`} x={rx} y={ry} width={RW} height={RH} viewBox="0 0 120 50"><SponsorLogo key={lr.name} name={lr.name} industry={lr.industry} year={lr.year} variant="chest" ink={ink} /></svg> : null, rrot)}
       </svg>
     </div>
   );
