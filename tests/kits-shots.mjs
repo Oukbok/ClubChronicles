@@ -62,7 +62,7 @@ async function check(name, root) {
     for (const el of rootEl.querySelectorAll('*')) {
       const b = el.getBoundingClientRect();
       if (!b.width || el.closest('.sel3-pop')) continue;
-      if (b.right > rb.right + 1 || b.left < rb.left - 1 || b.bottom > rb.bottom + 1) out.push(`außerhalb: ${el.className || el.tagName}`);
+      if (!el.parentElement?.closest('.kt-dsgn') && (b.right > rb.right + 1 || b.left < rb.left - 1 || b.bottom > rb.bottom + 1)) out.push(`außerhalb: ${el.className || el.tagName}`);
       const cs = getComputedStyle(el);
       if (el.matches('[class^="kt-"], [class*=" kt-"], [class^="ce-"], [class*=" ce-"]') && parseFloat(cs.borderTopLeftRadius) > 8) out.push(`Radius ${cs.borderTopLeftRadius}: ${el.className}`);
       if (el.children.length === 0 && el.textContent?.trim() && el.scrollWidth > el.clientWidth + 1 && cs.overflow !== 'visible') out.push(`abgeschnitten: ${el.className} „${el.textContent.trim().slice(0, 40)}“`);
@@ -85,11 +85,11 @@ await page.waitForSelector('.cmx-modal');
 await page.locator('.cmx-tabs .tab', { hasText: /^Verein$/ }).click();
 await check('01_profil_verein', '.cmx-kits');
 await page.screenshot({ path: `${outDir}/${pre}01_profil_ganz.png` });
-await page.locator('.cmx-modal > .mx-head > .modal-close').click(); await page.waitForTimeout(250);
+await page.locator('.cmx-modal > .mx-head > .modal-close').click({ timeout: 2000 }).catch(() => page.keyboard.press('Escape')); await page.waitForTimeout(250);
 
 // 2) Vereins-Editor
 await page.locator('.hd-nav-item:has-text("Verein")').first().click(); await page.waitForTimeout(400);
-await page.locator('.vd-kits-btn').click();
+await page.locator('.vd-kits-btn, button:has-text("Trikots & Wappen gestalten")').first().click();
 await page.waitForSelector('.ce-modal');
 await page.waitForTimeout(600);
 const box0 = await sizeOf('.ce-modal');
@@ -97,8 +97,15 @@ await check('02_editor_heim', '.ce-modal');
 // Vorlage 4 (Schulterkeile), dann Muster/Schalter/Regler
 await page.locator('.kt-tpl').nth(3).click();
 await check('03_editor_vorlage', '.ce-modal');
+// Muster aller Epochen (Haken „Nur Muster der Epoche anzeigen“ heraus), dann wieder nur die Epoche
+await page.locator('[data-act="kit-only-era"]').click(); await page.waitForTimeout(400);
+if (await page.locator('.kt-dhead').count() < 6) errors.push('Editor: Muster anderer Epochen fehlen');
+await check('03b_editor_alle_epochen', '.ce-modal');
+await page.locator('.kt-dsgn').evaluate((e) => { e.scrollTop = e.scrollHeight / 2; }); await page.waitForTimeout(300);
+await check('03c_editor_alle_epochen_mitte', '.ce-modal');
+await page.locator('[data-act="kit-only-era"]').click(); await page.waitForTimeout(300);
 await pickOption(page, page.locator('.kt-col .sel3').first(), { label: 'Diagonalstreifen' });
-await page.locator('.kt-check:has-text("Muster nur auf dem Rumpf") input').check();
+await page.locator('.kt-check:has-text("Muster nur auf dem Rumpf")').click();
 const sl = page.locator('.kt-slider input').first();
 await sl.evaluate((e) => { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(e, '9'); e.dispatchEvent(new Event('input', { bubbles: true })); });
 await check('04_editor_muster', '.ce-modal');

@@ -3575,6 +3575,7 @@
 [data-fs] .kl-text { font-size: 17.6px; }
 [data-fs] .kl-sum b { font-size: 17.6px; }
 [data-fs] .kl-sum i { font-size: 17.6px; }
+[data-fs] .kt-dhead { font-size: var(--fs-m); }
 
 /* 31-dossier.css */
 [data-fs] .hd-nav-item { font-size: 17.6px; }

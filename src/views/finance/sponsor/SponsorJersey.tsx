@@ -7,7 +7,7 @@
 // =============================================================================
 import KitImage from '../../../components/kit/KitImage';
 import { getClubKitDisplay } from '../../../data/kits';
-import { CUT_GEOMETRY, sponsorRect } from '../../../data/kitStudio';
+import { kitGeometry, sponsorRectOf } from '../../../data/kitTemplates';
 import type { Club } from '../../../types';
 import type { SponsorDeal, SponsorDealOffer, SponsorIndustry } from '../../../types/sponsor';
 import { SponsorLogo } from './SponsorLogo';
@@ -33,8 +33,8 @@ export function SponsorJersey({ club, brust, ausruester, aermel, year, ui, aerme
   const { kit, image } = getClubKitDisplay(club, 'home');
   const ink = luma(kit.primary) > 0.55 ? '#16181c' : '#f6f7f9';
   // Flächen im 200er-Raster: Brust unter dem Wappen, Ausrüster gegenüber dem Wappen, Ärmel rechts
-  const geo = CUT_GEOMETRY[kit.cut];
-  const [sx, sy, sw, sh] = sponsorRect(kit.cut).map((v) => v * 200);
+  const geo = kitGeometry(kit);
+  const [sx, sy, sw, sh] = sponsorRectOf(geo).map((v) => v * 200);
   const crestCx = geo.crest[0] + geo.crest[2] / 2;
   const ax = (2 * geo.center - crestCx) * 200 - 7, ay = (geo.crest[1] + geo.crest[3] * 0.3) * 200 - 7;
   const rx = (image ? 0.85 : geo.center + 0.355) * 200 - 8, ry = 0.24 * 200 - 8;

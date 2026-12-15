@@ -5120,8 +5120,8 @@ Jeder Verein trägt ein Heim- und ein Auswärtstrikot mit Licht, Falten und Stof
 
 ## Selbst gestalten
 Öffne unter **Verein › Verein** im **Vereinsausweis** **Trikots & Wappen gestalten**. Oben wählst du den Verein, rechts die Reiter **Wappen**, **Heimtrikot** und **Auswärtstrikot**:
-- **Vorlagen:** 20 fertige Trikots als Ausgangspunkt (ohne deren Wappen).
 - **Schnitt:** Rundhals, V-Ausschnitt oder Polokragen.
+- **Epoche und Muster der Epoche:** Wähle die Epoche des Trikots (1970er bis 2030er). Darunter stehen die 50 Muster dieser Epoche als Bilder zum Anklicken (beim Torwart die 10 Torwartmuster). Nimmst du den Haken bei **Nur Muster der Epoche anzeigen** heraus, erscheinen auch die Muster aller anderen Epochen, nach Epoche getrennt.
 - **Muster:** 50 Muster von Einfarbig, Streifen und Ringel über Schärpe, Brustring, Seitenbahnen und Trikolore bis Waben, Marmor, Tarnmuster und Pixel. Jedes Muster taucht bei den erzeugten Trikots erst in seiner Zeit auf (Pixel und Tarnmuster erst ab 2010).
 - **Farben:** Grundfarbe, Musterfarbe, Akzent (Paspel, Verlauf, Linien), Kragen, Bündchen und Ärmel.
 - **Schalter:** Ärmel in eigener Farbe, Muster nur auf dem Rumpf, Muster spiegeln, Ärmel getauscht (bei Zweigeteilt/Geviertelt).
@@ -5144,7 +5144,10 @@ Unter **Verein › Trikots** siehst du die Ausrüstung deines Vereins als ganzes
 | 1980er | eng, sehr kurze Hosen | glänzender Kunststoff mit Schattenmuster | Ziffern mit Kontur |
 | 1990er | weit, lange Hosen | Polyester | breite Ziffern, ab 1994 mit Namen |
 | 2000er | normal, knielang | Netzstoff | schmale Ziffern mit Kontur |
-| ab 2010 | schmal geschnitten | gestrickter Kunststoff | schmale Ligaschrift |
+| 2010er | schmal geschnitten | gestrickter Kunststoff | schmale Ligaschrift |
+| 2020er | eng anliegend | Strick mit Luftzonen | schmale Ligaschrift |
+| 2030er | nahtlos gestrickt | gelaserte Luftzonen, technische Raster | schmale Ligaschrift |
+Jede Epoche hat ihre eigenen **Trikotschnitte** (Kragen, Ärmel, Stoffstruktur, Vorder- und Rückseite) und **50 Feldmuster sowie 10 Torwartmuster**, die zu ihrer Zeit passen. Der **Torwart** trägt ein eigenes Muster mit langen Ärmeln und bekommt jede Saison ein neues Trikot.
 Dazu kommt ein **Ausrüster** (erfundene Firmen mit eigenem Zeichen), der alle vier bis sechs Jahre wechselt und eine typische Zierde mitbringt: Paspeln in den 70ern, Bänder über den Schultern in den 80ern und 90ern, Einsätze an den Seiten ab den 2000ern. Hose und Stutzen passen zum Trikot, der Torwart trägt eine Farbe der Epoche, die sich von beiden Vereinsfarben abhebt. Unter **Im Lauf der Zeit** schaust du dir die Trikots früherer Jahrzehnte an. Der Brustsponsor ist dein aktueller Trikotsponsor. Alles ist rein kosmetisch.
 
 ## Neue Trikots zum Saisonstart

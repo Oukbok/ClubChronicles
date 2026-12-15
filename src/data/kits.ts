@@ -12,6 +12,8 @@ import { Club, Kit, KitCut, KitPattern, KitStyle } from '../types';
 import { getClubOverrideForClub } from './clubOverrides';
 import { KIT_DEFAULTS, KIT_STYLES, isKitCut, isKitStyle } from './kitStudio';
 import { datasetKits, kitYear } from './dataset/apply';
+import { decadeOf } from './kitTemplates';
+import { designsOf } from './kitDesigns';
 
 /** Vollständig aufgelöstes Trikot (alle Felder gesetzt) – Eingabe des Renderers. */
 export type KitSpec = Required<Kit>;
@@ -121,13 +123,15 @@ export function resolveKit(kit: Kit): KitSpec {
     angle: clamp(kit.angle ?? lp.angle, -80, 80, KIT_DEFAULTS.angle),
     offset: clamp(kit.offset, 0, 1, KIT_DEFAULTS.offset),
     wave: clamp(kit.wave, 0, 2, KIT_DEFAULTS.wave),
+    era: typeof kit.era === 'number' && kit.era >= 1900 ? kit.era : 0,
+    long: !!kit.long,
   };
 }
 
 /** Schlüssel eines Trikots für Zwischenspeicher (gleiches Aussehen = gleicher Schlüssel). */
 export function kitKey(k: KitSpec): string {
   return [k.cut, k.style, k.primary, k.secondary, k.accent, k.collar, k.cuff, k.sleeve,
-    +k.sleeveOwn, +k.sleevePlain, +k.sleeveSwap, +k.flip, k.count, k.width.toFixed(3), k.angle.toFixed(1), k.offset.toFixed(3), k.wave.toFixed(3)].join('|');
+    +k.sleeveOwn, +k.sleevePlain, +k.sleeveSwap, +k.flip, k.count, k.width.toFixed(3), k.angle.toFixed(1), k.offset.toFixed(3), k.wave.toFixed(3), k.era, +k.long].join('|');
 }
 
 /** Gleiches Aussehen? (alte und neue Form vergleichbar) */
@@ -158,7 +162,8 @@ export function cutsFor(year: number): [KitCut, number][] {
   if (year < 1990) return [['vneck', 4], ['polo', 3], ['crew', 3]];
   if (year < 2000) return [['polo', 4], ['vneck', 3], ['crew', 3]];
   if (year < 2010) return [['crew', 4], ['vneck', 4], ['polo', 2]];
-  return [['crew', 5], ['vneck', 4], ['polo', 1]];
+  if (year < 2020) return [['crew', 5], ['vneck', 4], ['polo', 1]];
+  return [['crew', 6], ['vneck', 3], ['polo', 1]];
 }
 
 /** Klassische Muster, die ein Verein über Jahrzehnte trägt (Identität). */
@@ -167,20 +172,10 @@ export const CLASSIC: [KitStyle, number][] = [
 ];
 /** Zeitgeist-Muster je Epoche (nur Muster, deren `from` erreicht ist). */
 export function eraStylesFor(year: number): [KitStyle, number][] {
-  const w: Partial<Record<KitStyle, number>> = year < 1980
-    ? { einfarbig: 4, brustring: 2, mittelstreifen: 1, ringel: 1, brustband: 2, doppelstreifen: 1, schulterjoch: 1, quergeteilt: 1 }
-    : year < 1990
-      ? { nadelstreifen: 3, schulterkeile: 3, diagonalstreifen: 2, chevron: 2, karo: 1, geviertelt: 1, brustring: 1,
-        seitenbahnen: 2, feinringel: 2, schulterbahn: 2, seitenstreifen: 1, gitter: 1, vichy: 1, fischgrat: 1, diagonalgeteilt: 1 }
-      : year < 2000
-        ? { abstrakt: 3, kanten: 2, wellen: 2, schulterkeile: 2, rauten: 1, verlaufsstreifen: 1, tannen: 1, geviertelt: 1, chevron: 1,
-          zickzack: 2, splitter: 2, pfeil: 1, strahlen: 1, grossewelle: 2, punkte: 1, bogen: 1, querbahnen: 1, linienraster: 1 }
-        : year < 2010
-          ? { einfarbig: 3, farbverlauf: 2, verlaufsstreifen: 2, kanten: 1, chevron: 1, nadelstreifen: 2, tannen: 1,
-            seitenbahnen: 2, saum: 1, auslaufstreifen: 1, doppelstreifen: 1, bogen: 1, brustband: 1, waben: 1 }
-          : { einfarbig: 3, farbverlauf: 2, wellen: 1, tannen: 2, nadelstreifen: 2, verlaufsstreifen: 1, kanten: 1, rauten: 1,
-            waben: 2, pixel: 1, punkte: 2, marmor: 1, kreise: 1, linienraster: 1, fischgrat: 1, schulterjoch: 1, auslaufstreifen: 1, tarnung: 0.5 };
-  return KIT_STYLES.filter((s) => (w[s.key] ?? 0) > 0 && s.from <= year).map((s) => [s.key, w[s.key]!] as [KitStyle, number]);
+  // aus den 50 Mustern der Epoche (data/kitDesigns.ts): Gewicht = Anzahl der Designs je Muster, ohne Einfarbig
+  const w = new Map<KitStyle, number>();
+  for (const d of designsOf(decadeOf(year))) if (d.style !== 'einfarbig') w.set(d.style, (w.get(d.style) ?? 0) + 1);
+  return KIT_STYLES.filter((st) => w.has(st.key) && (st.from ?? 0) <= year).map((st) => [st.key, w.get(st.key)!] as [KitStyle, number]);
 }
 
 /** Regler je Muster für erzeugte Trikots (ruhige, gut lesbare Werte). */
@@ -237,10 +232,18 @@ function paramsFor(style: KitStyle, r: (s: string) => number): Partial<Kit> {
   }
 }
 
+/** Regler aus einem Design der Epoche mit diesem Muster (data/kitDesigns.ts), sonst die alten Spannen. */
+function designParams(style: KitStyle, r: (s: string) => number, year?: number): Partial<Kit> {
+  if (year === undefined) return paramsFor(style, r);
+  const list = designsOf(decadeOf(year)).filter((d) => d.style === style);
+  if (!list.length) return paramsFor(style, r);
+  return { flip: false, sleevePlain: false, ...list[Math.floor(r('dv') * list.length) % list.length].params };
+}
+
 /** Ton-in-Ton-Muster brauchen eine nahe Zweitfarbe statt eines Kontrasts. */
 export const TONAL: KitStyle[] = ['tannen', 'verlaufsstreifen', 'farbverlauf', 'waben', 'fischgrat', 'marmor'];
 
-export function buildKit(base: string, second: string, style: KitStyle, cut: KitCut, r: (s: string) => number): Kit {
+export function buildKit(base: string, second: string, style: KitStyle, cut: KitCut, r: (s: string) => number, year?: number): Kit {
   let sec = second;
   if (style === 'tannen' || style === 'waben' || style === 'fischgrat' || style === 'marmor') sec = mixHex(base, luma(base) > 0.5 ? '#000000' : '#ffffff', 0.1);
   else if (style === 'verlaufsstreifen') sec = mixHex(base, '#000000', 0.12);
@@ -250,7 +253,8 @@ export function buildKit(base: string, second: string, style: KitStyle, cut: Kit
   return {
     primary: base, secondary: sec, pattern: legacyPatternOf(style), cut, style,
     accent, collar, cuff: r('cuff') < 0.85 ? collar : trim,
-    ...paramsFor(style, r),
+    ...designParams(style, r, year),
+    ...(year ? { era: decadeOf(year) } : {}),
   };
 }
 
@@ -276,7 +280,7 @@ export function defaultKit(club: Club, which: 'home' | 'away', year = kitYear())
 
   if (which === 'home') {
     const style = r('era') < 0.3 && era.length ? pick(era, r('es')) : identity;
-    return buildKit(p, s, style, cut, r);
+    return buildKit(p, s, style, cut, r, year);
   }
   // Auswärts: Grundfarbe mit klarem Abstand zum Heimtrikot
   const homeDark = luma(p) < 0.55;
@@ -287,7 +291,7 @@ export function defaultKit(club: Club, which: 'home' | 'away', year = kitYear())
   const awayStyles: [KitStyle, number][] = [['einfarbig', 6], ['brustring', 1], ['schaerpe', 1], ['mittelstreifen', 1],
     ...eraStylesFor(year).filter(([k]) => !TONAL.includes(k)).map(([k, w]) => [k, w * 0.4] as [KitStyle, number])];
   const style = pick(awayStyles, r('style'));
-  return buildKit(base, accentColor, style, cut, r);
+  return buildKit(base, accentColor, style, cut, r, year);
 }
 
 /** Liefert Heim- und Auswärtstrikot eines Vereins (Save-Trikots oder erzeugt). */
