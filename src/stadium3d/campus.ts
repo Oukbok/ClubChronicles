@@ -15,6 +15,7 @@ import type { Mat } from './palette';
 import { hash, tree } from './plants';
 import { venue } from './venues';
 import { carAt } from './houses';
+import { session } from './drills';
 
 export interface CampusSite { key: string; level: number; parcels: number }
 const world = (f: Frame, u: number, v: number): [number, number] => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u];
@@ -24,7 +25,7 @@ const P = (f: Frame, u: number, v: number, z: number): V => { const [x, y] = wor
  * Tor auf dem Trainingsplatz mit Tiefe (Fehler Pascal 14.12.2026: bloße Rahmen „standen komisch“): Pfosten, Latte,
  * Bodenrahmen und schräge Streben nach hinten. `u` = Torlinie, `dir` = Richtung nach hinten, `half` = halbe Breite.
  */
-function goalFrame(acc: Acc, f: Frame, u: number, dir: number, vm: number, half: number, h: number, depth: number, w: number, z = 0.11) {
+export function goalFrame(acc: Acc, f: Frame, u: number, dir: number, vm: number, half: number, h: number, depth: number, w: number, z = 0.11) {
   const ub = u + dir * depth;
   for (const v of [vm - half, vm + half]) {
     acc.beam('goal', P(f, u, v, z), P(f, u, v, h), w);
@@ -53,36 +54,6 @@ function pitch(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: numbe
   const r = Math.min(9.15, (v1 - v0) * 0.17), ring = (a: number, q: number) => P(f, um + Math.cos(a) * q, vm + Math.sin(a) * q, z1);
   for (let k = 0; k < 48; k++) { const a = (k / 48) * Math.PI * 2, b = ((k + 1) / 48) * Math.PI * 2; acc.quad('mark', ring(a, r - t / 2), ring(b, r - t / 2), ring(b, r + t / 2), ring(a, r + t / 2)); }
   acc.box('mark', f, um - 0.15, um + 0.15, vm - 0.15, vm + 0.15, z0, z1);
-}
-/** Laufendes Training: `n` Spieler pendeln auf dem Platz zwischen zwei Punkten (Hälfte in Vereinsfarbe, Hälfte im Leibchen), ein Trainer am Rand. */
-function drill(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, n: number, seed: number, scale = 1) {
-  const pt = (k: number): [number, number] => world(f, u0 + 3 + hash(k) * (u1 - u0 - 6), v0 + 3 + hash(k + 0.37) * (v1 - v0 - 6));
-  for (let i = 0; i < n; i++) {
-    const k = seed + i * 7.3;
-    acc.actors.push({ kind: 'person', player: i % 2 ? 0 : 1, a: pt(k), b: pt(k + 3.1), speed: (1.25 + hash(k + 1) * 0.9) * scale, phase: hash(k + 2), tint: i % 2 ? 'awning' : 'adYellow', scale, pause: 0.03 + hash(k + 4) * 0.1 });
-  }
-  // Übungsaufbau auf dem Platz, auf dem trainiert wird (Wunsch Pascal 13.12.2026): Hütchen-Reihe und -Viereck,
-  // Slalomstangen, zwei kleine Tore, Ballnetz am Rand
-  const L = u1 - u0, B = v1 - v0, cone = (u: number, v: number, m: Mat = 'adYellow') => acc.box(m, f, u - 0.14, u + 0.14, v - 0.14, v + 0.14, 0.11, 0.42);
-  for (let i = 0; i < 8; i++) cone(u0 + L * 0.12 + i * 2, v0 + B * 0.2, i % 2 ? 'adRed' : 'adYellow');
-  for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0], [0.5, 1], [0, 0.5], [1, 0.5]]) cone(u0 + L * 0.58 + a * Math.min(20, L * 0.2), v0 + B * 0.55 + b * Math.min(15, B * 0.25));
-  for (let i = 0; i < 6; i++) { const u = u0 + L * 0.2 + i * 1.8, v = v0 + B * 0.72 + (i % 2 ? 0.5 : -0.5); acc.box('adRed', f, u - 0.03, u + 0.03, v - 0.03, v + 0.03, 0.11, 1.7); }
-  // zwei kleine Tore an den Stirnseiten des Hütchen-Vierecks, Öffnung zueinander
-  [u0 + L * 0.58 - 2, u0 + L * 0.58 + Math.min(20, L * 0.2) + 2].forEach((u, i) => goalFrame(acc, f, u, i ? 1 : -1, v0 + B * 0.55 + Math.min(15, B * 0.25) / 2, 1, 1.1, 0.8, 0.08));
-  acc.box('siteNet', f, (u0 + u1) / 2 + 8, (u0 + u1) / 2 + 9, v0 - 2.2, v0 - 1.2, 0, 0.5);
-  // Bälle nur zwischen zwei Spielern (Wunsch Pascal 13.12.2026): je Ball ein Paar, das sich gegenübersteht und passt –
-  // zwei flache Pässe über 12–16 m und ein hoher Ball über 28 m; der Ball ruht kurz beim Annehmen
-  for (let i = 0; i < 3; i++) {
-    const k = seed + 90 + i * 4.1, d = i === 2 ? 28 : 12 + i * 4, ang = hash(k + 5) * 6.28;
-    const ua = u0 + 4 + d / 2 + hash(k) * Math.max(0, L - 8 - d), va = v0 + 4 + d / 2 + hash(k + 0.37) * Math.max(0, B - 8 - d);
-    const p = (s: number): [number, number] => world(f, ua + Math.cos(ang) * s, va + Math.sin(ang) * s);
-    const a = p(-d / 2), b = p(d / 2), tint: Mat = i % 2 ? 'awning' : 'adYellow';
-    // die beiden Spieler stehen 0,6 m hinter dem Ball und schauen einander an
-    acc.actors.push({ kind: 'person', player: i % 2 ? 0 : 1, a: p(-d / 2 - 0.6), b: p(-d / 2 - 0.59), speed: 0, phase: 0, tint, scale, pause: 0.45 });
-    acc.actors.push({ kind: 'person', player: i % 2 ? 0 : 1, a: p(d / 2 + 0.6), b: p(d / 2 + 0.59), speed: 0, phase: 0, tint, scale, pause: 0.45 });
-    acc.actors.push({ kind: 'ball', a, b, speed: i === 2 ? 16 : 11, phase: hash(k + 2), tint: 'goal', pause: 0.22, lift: i === 2 ? 4 : 0 });
-  }
-  acc.actors.push({ kind: 'person', a: world(f, (u0 + u1) / 2 - 6, v0 - 1.5), b: world(f, (u0 + u1) / 2 + 6, v0 - 1.5), speed: 0.8, phase: hash(seed), tint: 'dark', pause: 0.3 });
 }
 function mast(acc: Acc, f: Frame, u: number, v: number, h: number) {
   acc.box('steel', f, u - 0.15, u + 0.15, v - 0.15, v + 0.15, 0, h);
@@ -132,7 +103,8 @@ function training(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: num
   const S = Math.max(0, W - n * LANE), side = S >= 14, hx = PITCH_Y / 2;
   for (let i = 0; i < n; i++) {
     const t = fullPitch(acc, f, u1 - S - LANE / 2 - i * LANE, d, lv >= 2, lv >= 5 && i === n - 1 && n > 1);
-    if (i === 0) drill(acc, t, 0, PITCH_X, -hx, hx, 12 + lv * 2, u0 * 1.7 + f.x * 0.01 + f.y * 0.013);
+    // Wunsch Pascal 15.12.2026: auf jedem Platz ein anderes Training, jeder zweite mit wenigen Spielern (drills.ts)
+    session(acc, t, 0, PITCH_X, -hx, hx, i, 12 + lv * 2, u0 * 1.7 + f.x * 0.01 + f.y * 0.013);
     if (lv >= 3) {
       for (const u of [-1.6, PITCH_X + 1.6]) ballFence(acc, turned(t, u, 0), -hx + 6, hx - 6, 0, 5); // hinter beiden Toren
       for (const u of [PITCH_X * 0.2, PITCH_X * 0.8]) for (const v of [-hx - 1.6, hx + 1.6]) mast(acc, t, u, v, 14 + lv);
@@ -170,7 +142,7 @@ function youth(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number
   if (W < LANE - 1) { // eine Parzelle: Schulhaus vorn, Kleinfeld dahinter
     const um = (u0 + u1) / 2, hw = Math.min(17.5, W / 2 - 1), t = turned(f, um, d - 58);
     pitch(acc, t, 0, 55, -hw, hw, lv >= 2, modern);
-    drill(acc, t, 0, 55, -hw, hw, 8 + lv, seed, sc);
+    session(acc, t, 0, 55, -hw, hw, 0, 8 + lv, seed, sc);
     hall(acc, f, u0 + 4, u1 - 4, 9, 9 + 10 + lv, lv >= 3 ? 2 : 1, wall, modern);
     if (lv >= 3) hall(acc, f, u0 + 4, u1 - 4, 9 + 10 + lv + 5, Math.min(d - 62, 9 + 10 + lv + 5 + 11), lv >= 5 ? 3 : 2, wall2);
     for (let u = u0 + 5; u < u1 - 6; u += 1.2) acc.box('steel', f, u, u + 0.08, 4.5, 6.3, 0, 1); // Fahrradständer
@@ -180,7 +152,7 @@ function youth(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number
   const S = Math.max(0, W - n * LANE), side = S >= 14, hx = PITCH_Y / 2;
   for (let i = 0; i < n; i++) {
     const t = fullPitch(acc, f, u1 - S - LANE / 2 - i * LANE, d, lv >= 2, modern && i === 0);
-    if (i === 0) drill(acc, t, 0, PITCH_X, -hx, hx, 9 + lv, seed, sc);
+    session(acc, t, 0, PITCH_X, -hx, hx, i + 1, 9 + lv, seed, sc);
     if (lv >= 3) for (const u of [-1.6, PITCH_X + 1.6]) ballFence(acc, turned(t, u, 0), -hx + 8, hx - 8, 0, 4);
     if (lv >= 4 || modern) for (const u of [PITCH_X * 0.25, PITCH_X * 0.75]) mast(acc, t, u, hx + 1.6, 12);
   }
