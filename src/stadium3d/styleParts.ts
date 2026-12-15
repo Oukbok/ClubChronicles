@@ -218,6 +218,15 @@ export function buildFacade(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, 
 }
 
 // ----------------------------------------------------------------------------- Dach
+/**
+ * Innenkante eines vollen Dachs (Abstand von der Vorderkante, Höhe der Unterseite): Sattel- und Tonnendächer stehen auf
+ * Stützen in der Tribüne und enden früher als die frei tragenden Dächer. Daran hängt der Videoring am Dach (equipment.ts).
+ */
+export function roofEdge(prof: Profile, st: StyleSpec): { d: number; z: number } {
+  const top = prof.tiers[prof.tiers.length - 1], dB = prof.depth + 0.8, zB = prof.height + 5.2;
+  if (st.roof === 'gable' || st.roof === 'barrel') return { d: Math.max(1.5, (top?.d0 ?? 0) * 0.25) - 0.6, z: zB - 0.45 };
+  return { d: -2.5, z: zB + (dB + 2.5) * 0.06 };
+}
 export function buildRoof(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: StyleSpec, run: BlockId[] = [b.id]) {
   const top = prof.tiers[prof.tiers.length - 1];
   const full = b.roof === 'full';

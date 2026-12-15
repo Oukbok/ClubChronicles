@@ -102,6 +102,14 @@ if (only === 'anzeige') for (const b of ['led', 'cube', 'ledcube', 'modcube']) {
   await page.screenshot({ path: `${outDir}/anzeige_${b}.png` });
   await page.evaluate(() => { window.proposalBoard = undefined; });
 }
+// Anzeigen in allen 40 Stilen: innen (a) und von oben (b)
+if (only === 'stilanzeigen' || only?.startsWith('sa')) for (const line of 'ABCDEFGH') for (let ep = 0; ep < 5; ep++) for (const [tag, cam] of [['a', [1.3, 0.16, 0.6]], ['b', [3.95, 0.7, 1.3]]]) {
+  const key = line + ep;
+  if (only !== 'stilanzeigen' && only !== 'sa' + key) continue;
+  await page.evaluate(([k, c]) => window.showStyleBoards(k, c[0], c[1], c[2]), [key, cam]).catch((e) => errors.push(`Anzeigen ${key}: ${e.message}`));
+  await page.waitForTimeout(500); await page.evaluate(() => window.stillAgain?.());
+  await page.screenshot({ path: `${outDir}/sa_${tag}_${key}.png` });
+}
 // Kombinierte Anzeigen (Wunsch Pascal 15.12.2026): Videoring ums Stadion, Videoring am Dach, dazu Wände und Würfel
 if (only === 'ringe') for (const [name, boards, cam] of [
   ['ring', [{ kind: 'ring', spots: [] }], [1.3, 0.16, 0.6]],
