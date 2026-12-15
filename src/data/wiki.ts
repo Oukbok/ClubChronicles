@@ -3764,12 +3764,12 @@ Der Menüpunkt **Privat** bündelt dein Leben neben dem Verein: **Karriere** (Ma
 Den eigenen Spielmodus „Junger Manager“ gibt es nicht mehr: Wer jung anfangen will, wählt im Teammanager ein Geburtsjahr ab 18 Jahren. Ältere Spielstände mit Hintergrundgeschichte (Das Erbe, Das Knie, Das Wunderkind, Der Notnagel) laufen unverändert weiter.
 
 ## Freizeit: der Wochenplan
-Jede Woche hast du **6 Freizeit-Einheiten**, eine weniger je weiterem Pflichtspiel, **4 mehr in Sommer- und Winterpause**. Du verteilst Prioritäten (0–5) auf Erholung, Partner, Familie, Hobby, Kontakte und Weiterbildung; montags wird ausgewertet.
+Jede Woche hast du **6 freie Abende**, einen weniger je weiterem Pflichtspiel, **4 mehr in Sommer- und Winterpause**. Sie verteilen sich auf Erholung, Partner, Familie, Hobby, Kontakte und Weiterbildung; montags wird ausgewertet. Unter **Wie planst du?** wählst du: **Automatisch** (Standard: mehr Erholung bei wenig Energie, englische Wochen kürzen zuerst Kontakte und Weiterbildung, Urlaub in der Pause wird gebucht), einen festen **Wochenrhythmus** (Arbeitstier, Ausgewogen, Familienmensch) oder **Selbst planen** (Abende frei verteilen, mit Vorschau).
 - **Energie** sinkt mit jedem Spiel (Niederlagen etwas mehr) und steigt mit Erholung, Hobby und Urlaub. **Unter 30** wirkt das Training 3 % schwächer und Spielergespräche gelingen seltener.
 - **Laune** folgt Ergebnissen, Hobby und den Menschen um dich. **Gesundheit** sinkt ab 50 langsam; Bewegung (Laufen, Rennrad, Fitness) hält dagegen.
 - **Hobbys** kosten unterschiedlich viel und bringen Erholung – Golf, Segeln und Tennis zusätzlich **Kontakte**. Fitnessstudio ab 1982, Rennrad ab 1985.
 - **Urlaub** (nur in den Pausen): Kurzurlaub eine Woche, Familienurlaub zwei Wochen mit Bonus für Beziehung und Kinder.
-- **Weiterbildung** (Stufe 0–20, jede Stufe dauert länger): **Trainingslehre** bis +4 % Lernwirkung im Training, **Menschenführung** bis +8 Prozentpunkte Erfolgsaussicht in Spielergesprächen, **Medien** für Ansehen, **Wirtschaft** für Geldanlage und Sponsorenkontakte.
+- **Lehrgänge**: Ein Lehrgang gilt einer Manager-Fähigkeit und bringt am Ende **direkt eine Stufe** (bis Stufe 6, darüber nur über Erfolge). Je höher die Stufe, desto **länger und teurer** der Lehrgang; Weiterbildungs-Abende machen ihn schneller, ein pausierter behält seinen Stand.
 
 ## Kontakte
 Jeden Monat können Kontakte etwas bringen (Chance ≈ Kontakte ÷ 5 %): einen **Zuschuss eines Unternehmers** für den Verein, einen **Abend mit dem Vorstand** (Vertrauen +4) oder **gute Presse** (Ansehen).
