@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 import KitImage, { crestSrcOf } from '../../../components/kit/KitImage';
 import { KitOutfit } from '../../../components/kit/KitOutfit';
 import { kitBuild } from '../../../data/kitEra';
-import { SLOT_LABEL, type KitLaunchRecord } from '../../../game/kitLaunch';
+import { SLOT_LABEL, wishLine, type KitLaunchRecord } from '../../../game/kitLaunch';
 import type { Game } from '../../../game/state';
 import { modalHost } from '../../../ui/modalHost';
 
@@ -61,7 +61,7 @@ export function KitLaunchModal({ g, rec, onClose }: { g: Game; rec: KitLaunchRec
         </div>
         <div className="mx-foot kl-foot">
           <span className="kl-sum">
-            {all && <><b>Fanstimmung {rec.mood > 0 ? `+${rec.mood}` : rec.mood < 0 ? `−${-rec.mood}` : '±0'}</b><i>Alle Trikots findest du unter Verein › Trikots.</i></>}
+            {all && <><b>Fanstimmung {rec.mood > 0 ? `+${rec.mood}` : rec.mood < 0 ? `−${-rec.mood}` : '±0'}</b><i>{rec.wish ? wishLine(rec.wish.id, rec.wish.level) : 'Alle Trikots findest du unter Verein › Trikots.'}</i></>}
           </span>
           {all
             ? <button className="b3 b3-primary" onClick={onClose}>Weiter</button>

@@ -3586,6 +3586,9 @@
 [data-fs] .kl-sum b { font-size: 17.6px; }
 [data-fs] .kl-sum i { font-size: 17.6px; }
 [data-fs] .kt-dhead { font-size: var(--fs-m); }
+[data-fs] .kp-wish-head { font-size: var(--fs-m); }
+[data-fs] .kp-wish-k { font-size: var(--fs-xs); }
+[data-fs] .kp-wish-parts { font-size: var(--fs-s); }
 
 /* 31-dossier.css */
 [data-fs] .hd-nav-item { font-size: 17.6px; }
