@@ -47,7 +47,7 @@ Test: `npm run test:land` (`tests/land-test.ts`).
 
 ## Etappe 5 (erster Teil): kleine Animationen
 
-- Bauteile melden Darsteller als `Actor` über `Acc.actors` (`acc.ts`): Trainingsspieler und Trainer (`campus.ts` `drill`), Bagger, Kipper und Arbeiter bei Räumungen (`neighbourhood.ts`), Besucher zwischen Toren und Läden (`build.ts`). `StadiumModel.actors`.
+- Bauteile melden Darsteller als `Actor` über `Acc.actors` (`acc.ts`): Trainingsspieler, Torhüter und Trainer (`drills.ts` `session`), Bagger, Kipper und Arbeiter bei Räumungen (`neighbourhood.ts`), Besucher zwischen Toren und Läden (`build.ts`). `StadiumModel.actors`.
 - `stadium3d/actors.ts` baut daraus Figuren (InstancedMesh je Farbe) und Fahrzeuge und bewegt sie in `update(t)`; Arten `tram` und `train` sind für Etappe 4 vorbereitet.
 - `viewer.ts`: Schleife mit rund 25 Bildern je Sekunde, nur in der hohen Grafikstufe (`ViewerOptions.animate`, aus mit localStorage `fm_stadium_anim` = 0), pausiert beim Ziehen und im verdeckten Fenster; kommt die Nachbearbeitung nicht mit, läuft die Animation ohne sie weiter. `poseAt(t)` für Tests, `canvas.dataset.actors`.
 - Feinschliff (12/2026): Figuren aus Rumpf, Kopf, Beinen und Armen, die beim Gehen schwingen (je Teil ein InstancedMesh), Bälle im Training (`kind: 'ball'`, `lift` = Flughöhe), Fahrzeuge mit Rädern, Türen, Zierstreifen, Scheinwerfern, Stromabnehmer.
@@ -71,7 +71,8 @@ Test: `npm run test:land` (`tests/land-test.ts`).
 
 ## Nachträge 13.12.2026
 - **Verkehr in einer Richtung** (Wunsch Pascal): `Actor.oneWay` (+ `stop`, `pause`) fährt von a nach b und beginnt wieder bei a (`actors.ts` `oneWay`). `transit.ts`: Rechtsverkehr, Busspur an der Haltebucht −u mit Halt, Gegenspur +u; je Gleis eine Richtung für Straßenbahn und Zug; `stopPhase` stellt haltende Wagen zur Zeit 0 an ihren Halt.
-- **Bälle nur zwischen zwei Spielern**: `campus.ts` `drill` stellt je Ball ein Paar auf, das sich anschaut (zwei flache Pässe, ein hoher Ball).
+- **Bälle nur zwischen zwei Spielern**: die Übungen in `drills.ts` stellen je Ball ein Paar auf, das sich anschaut (Pässe, hoher Ball), oder schießen aufs Tor, in dem ein Torwart steht.
+- **Jeder Platz ein anderes Training** (Wunsch Pascal 15.12.2026): `drills.ts` `session` wechselt große Übungen (gemischt, Spielform auf halbem Platz, Torschuss) und kleine (Torwarttraining, Steigerungsläufe mit Leiter und Hürden, Rondo) ab; über alle Plätze eines Geländes keine doppelt, kleine beginnen mit Torwarttraining. Torhüter (`Actor.keeper`, Hemd aus `shirt`, Blick `face`, Sprung `rest`) und Trainer im Trainingsanzug sind fertige Spielerfiguren (`trainingSquad.ts`). Torwart- und Schussübung liegen am hinteren Tor, das Kabinenhaus und Fangzaun nicht verdecken. Tempo höchstens 2,3 m/s (Geh-Aufnahme, Test in `stadium3d-test.ts`). Bilder: `GPU=1 node tests/drill-shots.mjs <ordner> <zeit,…> <stufe> <az_el_zoom_px_pz,…>`.
 - **Hier könnte stehen** (`PlotPanel.tsx`): je Einrichtung aus `INFRA_AREA` die höchste Stufe, die auf die freien Parzellen des Grundstücks passt; Erklärung `gelaendeMoeglich`.
 
 ## Etappe 6: ein Reiter „Stadion & Gelände“ (13.12.2026, Wunsch Pascal)

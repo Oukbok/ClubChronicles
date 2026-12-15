@@ -8,6 +8,7 @@
 // =============================================================================
 import type { Group, MeshStandardMaterial } from 'three';
 import { plantGrounds, plazaBed } from './flora/grounds';
+import { PROMENADE, buildPark, type ApronOffsets } from './park';
 import { available } from './props';
 import { Acc, V } from './acc';
 import type { Dim, Frame } from './layout';
@@ -128,11 +129,12 @@ export function venue(acc: Acc, key: string, lv: number, f: Frame, year?: number
 }
 
 /** Baut die Plätze und die Bäume. `depth` = Tiefe der größtmöglichen Tribüne (dahinter beginnt das Umfeld). */
-export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats: Record<Mat, MeshStandardMaterial>, year?: number, fence: number | null = null): { groups: Group[]; anchors: Record<string, V>; triangles: number; props: Prop[] } {
+export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats: Record<Mat, MeshStandardMaterial>, year?: number, fence: number | null = null, apron: ApronOffsets = { side: [depth, depth, depth, depth], corner: [depth, depth, depth, depth] }): { groups: Group[]; anchors: Record<string, V>; triangles: number; props: Prop[] } {
   const groups: Group[] = [], anchors: Record<string, V> = {};
   let triangles = 0;
   // belegte Rechtecke der Plätze (Frame, halbe Breite, Tiefe): Beete und Bäume halten Abstand zur ganzen Grundfläche
   const taken: [Frame, number, number][] = [];
+  const placed: [Frame, number, number, number, string][] = [];
   const props: Prop[] = [];
   for (const v of venues) {
     const spot = SPOTS[v.key];
@@ -146,6 +148,7 @@ export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats:
     anchors[`venue:${v.key}`] = [f.x + f.nx * 4, f.y + f.ny * 4, top + 2];
     const [hw, fd] = footprint(v.key, v.level);
     taken.push([f, hw, fd]);
+    placed.push([f, hw, fd, spot.out, v.key]);
     triangles += acc.tris;
     props.push(...acc.props);
   }
@@ -158,13 +161,14 @@ export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats:
       return Math.abs(u) < hw + m && v > -3 - m && v < fd + m;
     });
   };
-  // Grün rund ums Stadion (flora/grounds.ts): Allee am Vorplatz, Baumgruppen und Haine im Grünring, Hecke am Zaun,
-  // Pflanzflächen auf dem Vorplatz je Epoche
+  // Park ums Stadion (park.ts): Rasen, Wege, Vorplätze, Teich, Rondell, Baumgürtel; dann das Grün aus flora/grounds.ts:
+  // Allee außen an der Promenade, Baumgruppen und Haine bis zur Grenze, Hecke am Zaun, Beete am Rand der Promenade je Epoche
   const trees = new Acc();
-  plantGrounds(trees, dim, depth + 42, fence, free, year);
-  const bo = depth + 25, bx = dim.fx + bo, by = dim.fy + bo;
+  const parkFree = buildPark(trees, { dim, apron, base: depth, fence, year: year ?? 2000, venues: placed, free });
+  plantGrounds(trees, dim, depth + PROMENADE[1], fence, parkFree, year);
+  const bo = depth + PROMENADE[1] - 3, bx = dim.fx + bo, by = dim.fy + bo;
   let k = 0;
-  const bed = (f: Frame, u: number) => { k++; plazaBed(trees, f, u, 6 + hash(k * 2.3) * 4, k, free, year); };
+  const bed = (f: Frame, u: number) => { k++; plazaBed(trees, f, u, 6 + hash(k * 2.3) * 4, k, parkFree, year); };
   for (let u = -bx + 22; u <= bx - 22; u += 27) { bed({ x: 0, y: by, nx: 0, ny: 1 }, u); bed({ x: 0, y: -by, nx: 0, ny: -1 }, u); }
   for (let u = -by + 22; u <= by - 22; u += 27) { bed({ x: -bx, y: 0, nx: -1, ny: 0 }, u); bed({ x: bx, y: 0, nx: 1, ny: 0 }, u); }
   groups.push(trees.group(mats));

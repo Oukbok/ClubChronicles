@@ -9,26 +9,34 @@
 /* Wunsch Pascal: Die Leiste liegt im oberen Seitenrand – die erste Box beginnt genau dort, wo sie
    ohne Leiste stünde (wie Zentrale/Kalender: 64 px). Leiste = 8 px Abstand + feste 42 px Höhe,
    darunter 14 px (8 + 42 + 14 = 64). */
-/* Aussehen (Wunsch Pascal 12/2026, Mockup 2 „Eckige Chips“): keine Leiste mehr, einzelne eckige
-   Kästchen in Archivo auf dem Papier; der aktive Reiter bekommt einen Rahmen in Vereinsfarbe,
-   seine Zahl steht in Vereinsfarbe. */
+/* Aussehen (Wunsch Pascal 15.12.2026, Mockup 01 „Segmentleiste“, ersetzt die dünnen Chips mit rotem Rahmen):
+   eine durchgehende, hohe Papierleiste auf dem Holz, der gewählte Reiter Navy gefüllt mit weißer Schrift –
+   wie die Umschalter (.seg3, 29-buttons.css). Höhe 48 px, darunter 16 px bis zur ersten Box. */
 .sub3-tabs {
-  margin: 8px 2.5% 0; flex: 0 0 auto; padding: 0; height: 42px; box-sizing: border-box;
-  display: flex; align-items: center; gap: 10px; overflow: hidden;
+  margin: 8px 2.5% 0; flex: 0 0 auto; padding: 0; height: 48px; box-sizing: border-box;
+  display: flex; align-items: center; gap: 0; overflow: hidden;
   background: none; border: none; border-radius: 0;
 }
 .sub3-tabs .tab {
-  font-family: var(--font-ui); font-weight: 600; font-size: 14px; letter-spacing: 0; text-transform: none;
-  height: 34px; box-sizing: border-box; padding: 0 14px; display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
+  font-family: var(--font-ui); font-weight: 600; font-size: 16px; letter-spacing: 0; text-transform: none;
+  height: 48px; box-sizing: border-box; padding: 0 26px; display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
   background: var(--paper-sheet, var(--panel)); color: var(--text-2);
-  border: 1px solid var(--border); border-radius: 4px;
+  border: 1px solid var(--border); border-left-width: 0; border-radius: 0;
+  box-shadow: var(--desk-shadow-dark);
 }
-.sub3-tabs .tab:hover { color: var(--text); background: var(--paper-sheet, var(--panel)); border-color: var(--border-strong); }
-.sub3-tabs .tab.active { color: var(--text); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.sub3-tabs .tab:first-child { border-left-width: 1px; border-radius: 6px 0 0 6px; }
+.sub3-tabs .tab:not(:has(+ .tab)) { border-radius: 0 6px 6px 0; }
+.sub3-tabs .tab:first-child:not(:has(+ .tab)) { border-radius: 6px; }
+.sub3-tabs .tab:not(:has(+ .tab)) + * { margin-left: 12px; }
+.sub3-tabs .tab:hover { color: var(--text); background: var(--panel-hover, var(--paper-sheet, var(--panel))); }
+.sub3-tabs .tab.active, .sub3-tabs .tab.active:hover {
+  background: var(--opt-sel-bg, var(--opt-on)); color: var(--opt-sel-ink, var(--opt-tick)); border-color: var(--opt-sel-bg, var(--opt-on));
+  -webkit-text-stroke: 0.025em currentColor;
+}
 .sub3-tabs .tab:disabled { color: var(--text-4); cursor: default; opacity: .6; }
-.sub3-tabs .tab:disabled:hover { color: var(--text-4); border-color: var(--border); }
+.sub3-tabs .tab:disabled:hover { color: var(--text-4); background: var(--paper-sheet, var(--panel)); }
 .sub3-n { font-family: var(--font-ui); font-size: 14px; font-weight: 700; letter-spacing: 0; color: var(--text); }
-.sub3-tabs .tab.active .sub3-n { color: var(--accent-fg); }
+.sub3-tabs .tab.active .sub3-n { color: inherit; }
 /* Aktionen der Seite rechts in der Leiste (statt in einem eigenen Box-Kopf, siehe DashBox `bare`) */
 .sub3-page-n { font-size: var(--fs-m); white-space: nowrap; }
 .sub3-right > .itip { margin: 0 6px 0 0; }
@@ -59,7 +67,7 @@
 /* Seitenraster unter der Leiste: Außenkanten = Leiste (Rand 2,5 %), drei Spalten
    à 30 % der Seite (Lücke 2,5 % der Seite = 2,632 % der Innenbreite). */
 .sub3-page > .dpage {
-  padding: 14px 2.5% 34px; row-gap: 22px;
+  padding: 16px 2.5% 34px; row-gap: 22px;
   justify-content: stretch;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: 2.632%;

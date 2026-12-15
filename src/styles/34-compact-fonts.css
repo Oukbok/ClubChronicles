@@ -704,8 +704,6 @@
 [data-fs] .gd .dmeter { font-size: 17.6px; }
 [data-fs] .gp-body .dkv,
 [data-fs] .gd .dkv { font-size: 17.6px; }
-[data-fs] .gp-body .b3-s,
-[data-fs] .gd .b3-s { font-size: var(--fs-s); }
 [data-fs] .gp-sec { font-size: 17.6px; }
 [data-fs] .gp-row { font-size: 17.6px; }
 [data-fs] .gp-row small { font-size: var(--fs-s); }
@@ -1271,6 +1269,17 @@
 [data-fs] .pv-amt-v { font-size: 30px; }
 [data-fs] .pvw-mon > div { font-size: 17.6px; }
 [data-fs] .pvw-donate { font-size: var(--fs-s); }
+
+/* 28-private-leisure.css */
+[data-fs] .fz-pickbtn b { font-size: 22px; }
+[data-fs] .fz-pickbtn span { font-size: 17.6px; }
+[data-fs] .fz-rows > div { font-size: 17.6px; }
+[data-fs] .fz-foot-note { font-size: 17.6px; }
+[data-fs] .fz-fx i { font-size: 17.6px; }
+[data-fs] .fz-step button { font-size: 24px; }
+[data-fs] .fz-step b { font-size: 26px; }
+[data-fs] .fz-to { font-size: 22px; }
+[data-fs] .fz-cur { font-size: 17.6px; }
 
 /* 28-briefing2.css */
 [data-fs] .bf2-search input { font-size: 17.6px; }
@@ -3550,7 +3559,7 @@
 [data-fs] .pp-preset,
 [data-fs] .bf-toggle { font-size: var(--btn-font); }
 [data-fs] .b3-s,
-[data-fs] .dchip.b3-s { font-size: var(--fs-m); }
+[data-fs] .dchip.b3-s { font-size: var(--btn-font); }
 [data-fs] .b3-l { font-size: var(--fs-l); }
 [data-fs] .b3.b3-xl { font-size: 19px; }
 [data-fs] .b3-n { font-size: 0.9em; }
@@ -3564,9 +3573,9 @@
 [data-fs] .mr-lu-toggle > button,
 [data-fs] .rad,
 [data-fs] .chk { font-size: var(--btn-font); }
-[data-fs] .seg3-s > button,
+[data-fs] .seg3-s > button { font-size: var(--fs-m); }
 [data-fs] .rad.b3-s,
-[data-fs] .chk.b3-s { font-size: var(--fs-m); }
+[data-fs] .chk.b3-s { font-size: var(--btn-font); }
 [data-fs] .seg3-l > button { font-size: var(--fs-l); }
 [data-fs] .sel3 { font-size: var(--btn-font); }
 [data-fs] .sel3-s { font-size: var(--fs-m); }
@@ -3754,3 +3763,13 @@
 [data-fs] .ng-persons button { font-size: 18px; }
 [data-fs] .ng-persons small { font-size: 17.6px; }
 [data-fs] .ng-players-rules { font-size: 17.6px; }
+
+/* 33-tabbars.css */
+[data-fs] .pp2-tabs .tab,
+[data-fs] .mrs-tabs button,
+[data-fs] .srx-tab,
+[data-fs] .cp-map-tab,
+[data-fs] .tro-cat,
+[data-fs] .tm-cs-tabs > button { font-size: 17.6px; }
+[data-fs] .pp2-tabs.many .tab { font-size: 17.6px; }
+[data-fs] .seg3-s > button { font-size: var(--btn-font); }

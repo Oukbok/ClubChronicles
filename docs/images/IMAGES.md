@@ -137,6 +137,7 @@ Je mehr Personen eine Gruppe hat, desto seltener sehen zwei Spieler gleich aus (
 |---|---|---|---|
 | `stadium/luftbild-{1975,1990,2005,2020}.webp` | Stadion-Luftbild schräg von oben, Umfeld mit Parkplatz, Bäumen | 1920×1080 | Stadionseite, Kartenverkauf, Namensrechte |
 | `stadium/tribuene-<art>.webp` | Stehplatz-Kurve, Sitzplatz-Gerade, Haupttribüne mit Logen, Gästeblock | 1200×800 | Kartenverkauf, Tribünen-Popover |
+| `stadium-planner/<gruppe>-<wahl>.webp` | Planer-Kacheln (Wahl Pascal 15.12.2026, „große Fotokarten“): isometrisches 3D-Bild auf hellgrauem Grund, Navy-Sitze, ohne Text. `seat-{steh,bank,schale,komfort,business}`, `space-{tight,normal,wide}`, `roof-{none,partial,full}`, `vip-{none,mid,all}`, `corner-{open,low,full}`, `goal-{0,1,2}` **vorhanden** (KI, Gemini); Ersatz = Linienzeichnung in `PlanArt.tsx`. Offen: Tribünenstil je Bauzeit | 360×360 | Verein › Stadion › Planer |
 | `grounds/<gebäude>.webp` | Fanshop, Imbissbude, Parkhaus, Trainingszentrum, Jugendinternat, Geschäftsstelle | 800×600, Alpha | Vereinsgelände-Bauliste |
 | `stadium3d/surfaces/grass-{color,normal}.jpg` | Rasen-Fototextur „Grass 005“ (ambientCG, CC0), vorhanden 14.12.2026 | 1024×1024 | 3D-Stadion, Spielfeld (`stadium3d/turf.ts`) |
 

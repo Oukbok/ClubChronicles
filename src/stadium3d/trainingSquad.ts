@@ -25,14 +25,18 @@ export class TrainingSquad {
   group: Group;
   private models: CeremonyModels;
   private states: ActorState[];
+  /** Beginn der Halt-Haltung je Darsteller (für `rest`). */
+  private since: number[];
 
   /** Nur aufrufen, wenn `ceremonyAssets()` geladen ist. */
   constructor(private list: Actor[], mats: Record<Mat, MeshStandardMaterial>) {
     const club = `#${mats.cladClub.color.getHexString()}`;
-    const cast: CastMember[] = list.map((a) => ({ role: 'player', team: 0, scale: a.scale ?? 1 }));
-    const looks = list.map((a) => ({ shirt: a.player ? BIB : club, shorts: '#1b1e24', socks: a.player ? '#1b1e24' : club }));
+    const cast: CastMember[] = list.map((a) => ({ role: a.keeper ? 'keeper' : 'player', team: 0, scale: a.scale ?? 1 }));
+    // Torhüter und Trainer im Trainingsanzug tragen ihr eigenes Hemd (drills.ts)
+    const looks = list.map((a) => a.shirt ? { shirt: a.shirt, shorts: '#1b1e24', socks: a.shirt } : { shirt: a.player ? BIB : club, shorts: '#1b1e24', socks: a.player ? '#1b1e24' : club });
     this.models = new CeremonyModels(cast, looks, ceremonyAssets()!);
     this.group = this.models.group;
+    this.since = list.map(() => 0);
     this.states = list.map(() => ({ x: 0, y: 0, z: 0.11, heading: 0, moving: 0, pose: 'stand', prev: 'stand', blend: 1, since: 0, visible: true }));
   }
 
@@ -42,8 +46,11 @@ export class TrainingSquad {
       const [u, dir] = sway((t * a.speed) / (2 * len) + a.phase, a.pause ?? 0.04);
       const s = this.states[i];
       s.x = a.a[0] + dx * u; s.y = a.a[1] + dy * u;
-      s.heading = Math.atan2(dx, dy) + (dir < 0 || (dir === 0 && u >= 1) ? Math.PI : 0);
-      s.moving = dir ? a.speed : 0; s.since = t;
+      s.heading = a.face ? Math.atan2(a.face[0] - s.x, a.face[1] - s.y) : Math.atan2(dx, dy) + (dir < 0 || (dir === 0 && u >= 1) ? Math.PI : 0);
+      s.moving = dir ? a.speed : 0;
+      const pose = !dir && a.rest && a.speed > 0 ? a.rest : 'stand';
+      if (pose !== s.pose) { s.prev = s.pose; s.pose = pose; this.since[i] = t; }
+      s.since = pose === 'stand' ? t : t - this.since[i]; s.blend = Math.min(1, (t - this.since[i]) / 0.3);
     });
     this.models.update(this.states, t);
   }

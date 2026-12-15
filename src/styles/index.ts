@@ -50,6 +50,7 @@ import './28-nationscup.css'; // Wettbewerbe › Weltmeisterschaft / Europameist
 import './28-ranking.css'; // Weltrangliste (Länderprofil + Wettbewerbe › Nationalteams)
 import './28-private.css'; // Privat (Familie, Freizeit, Vermögen)
 import './28-private-wealth.css'; // Privat › Vermögen: Fotobühnen mit Betragsfeld
+import './28-private-leisure.css'; // Privat › Freizeit: Planung, Fenster
 import './28-briefing2.css'; // Zentrale › Briefing (Archiv im Zeitungslayout)
 import './28-briefing-article.css'; // Zentrale › Briefing: Artikel im Popup
 import './28-briefing-window.css'; // Saison-Briefing-Fenster „Seitenreiter“
@@ -154,6 +155,7 @@ import './33-unified-screens.css'; // Neues Spiel, Saisonauftakt, Auslosung im S
 import './33-compact.css'; // kleine Flächen (Steam Deck, 1366×768) über [data-ui] am Spielrahmen
 import './33-hotseat.css'; // Hot Seat: Übergabe-Bildschirm + „Am Zug“ (shell/HotSeatHandoff.tsx)
 import './33-tables.css'; // Tabellen einpassen: enge Zellen, Kurzköpfe, Spalten nach data-pri (ui/stableTables.ts)
+import './33-tabbars.css'; // Reiterleisten als Segmentleiste (Wahl Pascal 15.12.2026, Mockup 01)
 import './35-dark.css'; // Dark Mode „Nachtholz“, nur mit data-theme="dark" an <html> (ui/theme.ts)
 import './36-form-marks.css'; // Form-Marken S/U/N einheitlich (Wahl Pascal 13.12.2026, Mockup 04)
 import './34-compact-fonts.css'; // zuletzt, erzeugt: node scripts/compact-fonts.mjs (läuft im Build)

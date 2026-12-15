@@ -126,8 +126,8 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   // Wetter und Tageszeit am Spieltag (src/weather3d): nächstes Heimspiel oder zum Ansehen gewählt
   const [wxPick, setWxPick] = useState<WeatherChoice>('auto');
   const [timePick, setTimePick] = useState<TimeChoice>('auto');
-  // ohne Spieltag: im Winter fällt Schnee (Planen bleibt beim klaren Nachmittag, damit die Ränge gut lesbar sind)
-  const snow = !mdOn && !planOn ? winterWeather(g, club) : null;
+  // ohne Spieltag: im Winter fällt Schnee, auch beim Planen (Wunsch Pascal 15.12.2026: Ansicht wechselt beim Planen nicht)
+  const snow = !mdOn ? winterWeather(g, club) : null;
   const wx = mdOn ? stadiumWeather(g, club, levelOf(club.grounds, 'floodlight') > 0, { weather: wxPick, time: timePick }) : null;
   const fansOn = mdOn && !!mdFans && fanHomes.length > 0 ? { display: mdFans.display, awayAlt: mdFans.awayAlt } : undefined;
   const [goal, setGoal] = useState(0);

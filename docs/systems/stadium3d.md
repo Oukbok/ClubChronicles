@@ -153,7 +153,7 @@ Wunsch Pascal: Neubau und Umbau Schritt für Schritt, nicht mehr „fummelig“ 
   je Tribüne; gebaut über `startRebuild(g, spec, financing, years, custom)`, Rechnung `summarizeNew` in `planModel.ts`.
 - Klick auf einen Block im Modell = `openStand(standOf(id))`; die offene Tribüne ist im Modell hervorgehoben (`group`).
 - `RebuildPanel` ist nur noch die Info „Bausubstanz“ (Klick auf die Kennzahl Stadion-Komfort) mit „Neubau planen“.
-- **Bild-Kacheln im Planer** (Wunsch Pascal 15.12.2026): `CycleTile` mit `art` (Linienzeichnung aus `views/club/stadium/PlanArt.tsx`: Platzart, Platzangebot, Dach, VIP, Kurven, Stehplätze hinter den Toren) oder `chip` (Bauzeit als Text) zeigt großes Symbol + Name und Vorschaubilder statt Punkten (`.pt-pictile`). Mehrere Tribünen: Größe rastet auf eine Stufe ein (`sizeTo`), Platzart eines Rangs gilt mit gewählten Kurven auch für deren Rang (`setCornerTierSeat`). Gästeblock über mehrere Tribünen (`FanStands.aways`, `awayStands`; `away` = erste).
+- **Bild-Kacheln im Planer** (Wunsch Pascal 15.12.2026): `CycleTile` mit `art` (Linienzeichnung aus `views/club/stadium/PlanArt.tsx`: Platzart, Platzangebot, Dach, VIP, Kurven, Stehplätze hinter den Toren) oder `chip` (Bauzeit als Text) zeigt großes Symbol + Name und Vorschaubilder statt Punkten (`.pt-pictile`). Mehrere Tribünen: Größe rastet auf eine Stufe ein (`sizeTo`), Platzart eines Rangs gilt mit gewählten Kurven auch für deren Rang (`setCornerTierSeat`). Gästeblock über mehrere Tribünen (`FanStands.aways`, `awayStands`; `away` = erste). Seit Wahl 02 (15.12.2026) zeigen die Zeichnungen KI-Bilder `images/stadium-planner/*.webp` (Komponente `Photo` in `PlanArt.tsx`, Ersatz bei fehlender Datei = Linienzeichnung); Kacheln mit Bild sind 318 px hoch (`.pt-pictile:has(.pt-photo)`), Bild 200 × 150, Vorschaubilder 62 × 46.
 - **Kein Ruckeln nach Änderungen:** `viewer.set` gibt das alte Modell erst nach dem ersten Bild des neuen frei (`trash`), der Vorplatz behält sein Material – sonst übersetzt three.js die Shader nach jeder Planer-Änderung neu.
 - **Komfort 0–100 und Baujahr je Tribüne** (Wunsch Pascal 15.12.2026): jeder Block hat optional `StadiumBlock.built` (fehlt = `stadium.built`); fertige Umbauten setzen es über `stampBuilt` (nur wenn Ränge, Dach, VIP oder Logen sich ändern). `stadiumComfort` rechnet Obergrenze und Komfort als Mittel der Blöcke nach Plätzen (`blockComfortOf`), Anzeige als `score` 0–100 gegen `standardCap(laufendes Jahr)` (`comfortScore`); die Engine rechnet weiter mit den Rohwerten. Je Tribüne `standComfortScore` (Planer-Kopf, Liste „Tribünen“ im Popover Bausubstanz). `planModel.same()` ignoriert `built`.
 - Anzeigetafeln stehen im Stadion: ohne Dach auf Pfosten hinter der letzten Reihe, unter einem Dach flach an der
@@ -439,7 +439,16 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
 - Eingabe `StadiumInput.geo` (Stadt, `cityGeo`) und `date` (Spieldatum, von der Stadionseite monatsgenau, damit das Modell nicht täglich neu baut); `setFloraContext` am Anfang von `buildStadium`.
 - Pflanzen-Meshes tragen `userData.flora`, sind nicht anklickbar (`raycast` leer); Tests zählen ihre Grundform nicht in die Höhe (`tests/stadium3d-test.ts`). Testseite `window.showFlora(geo, date, …)` zeigt alle Arten nebeneinander.
 - Leistung (Ruckeln 15.12.2026): drei Entfernungsstufen ab Stadionmitte (`NEAR` 190 m volle Form mit Schatten, bis `FAR` 330 m einfache Form ohne Schatten, dahinter Fernform: Zwanzigflächner, keine Blattkarten, Strauch = ein Ballen); Heckenstücke außerhalb `NEAR` bis 8 m lang; Hüllkugeln aus den Instanzen (`computeBoundingSphere`), damit Kamera und Sonnenschatten Unsichtbares weglassen. Messung auf der Testseite `window.perf(flora, frames, hide)` (Zeichenaufrufe, Dreiecke je Bild): Umfeld 2025 von 30,5 auf 4,2 Mio. Dreiecke.
-- Winter ohne Spieltag (Wunsch Pascal 15.12.2026): `winterWeather` (views/club/stadium/matchWeather.ts) setzt Dez.–Feb. in gemäßigtem/nördlichem Klima Schneefall um 13:30; Planen bleibt klar.
+- Winter ohne Spieltag (Wunsch Pascal 15.12.2026): `winterWeather` (views/club/stadium/matchWeather.ts) setzt Dez.–Feb. in gemäßigtem/nördlichem Klima Schneefall um 13:30, auch beim Planen (Pascal: Ansicht soll beim Planen nicht wechseln).
+- Park statt Vorplatz (Wunsch Pascal 15.12.2026, Vorlagen aus Gemini in project-files `vegetation-3d/gemini/`): `src/stadium3d/park.ts`.
+  Umlauf `apronOutline` = 10 m hinter jeder Tribüne einzeln (Seiten +x/+y/−x/−y und vier Kurven, Baustellen zählen mit Zieltiefe;
+  `StadiumModel.apron` = Umriss, viewer.ts zeichnet ihn als Fläche mit Loch unter dem Feld, bis 1989 Asphalt, danach Platten).
+  Dahinter `parkLawn` (Wiesenkachel + Fotorasen, Mähstreifen 4 m über `grassDetail(…, stripe)`), Wege zu den Toren, Vorplätze der
+  Plätze bis auf die Promenade (`PROMENADE` 26–42 m hinter `MAX_DEPTH`, dort laufen die Besucher), Baumgürtel zwischen Umlauf und
+  Promenade, Parkweg rundum (`roundRect` + Welle, in den Ecken ausgewölbt) mit Bänken/Laternen, je Ecke Teich (`water`, Schilf,
+  ab 1990 Steg), Rondell oder Spielwiese mit Solitärbaum. Wege bis 1989 `gravel`/`asphalt`, danach `pad`. `buildPark` gibt ein
+  erweitertes `free` zurück, damit Allee/Gruppen/Haine (grounds.ts) Wege und Anlagen meiden. Buden/Läden (SPOTS) unverändert.
+  Leistung: 5,0 Mio. Dreiecke (vorher 4,2). Prüfbilder `test-output/veg-shots.mjs` (era75, era2025, cornerA–D, pond).
 
 ## Anzeigen kombinieren, Videoring, Videoring am Dach (15.12.2026)
 - Wunsch Pascal: verschiedene Anzeigen nebeneinander, gleicher Typ tauscht. Drei Typen (`boardGroup`): `tafel` (hand, elektro),
@@ -467,3 +476,21 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
   betroffenen Tribünen, der Planer zeigt den Grund offen unter den Kacheln (`.spx-why`). Die Ausstattung nutzt im Ring die gemeinsame Höhe.
 - Preise der Anzeigen gesenkt (Pascal 15.12.2026): Videowand 60.000, LED 45.000, Würfel 110.000, großer Würfel und Videoring 220.000,
   Dachring 330.000 (1975-Basis); 2025 sind das rund 2,7 / 2 / 5 / 10 / 15 Mio. €.
+
+## Fotoqualität – Probe-Tribüne (`src/stadium3d/hifi/`, Wunsch Pascal 15.12.2026)
+Vorlage Pascals: eine Tribüne in drei Ausbaustufen (ohne Dach, kleines Kragdach, großes Fachwerkdach) in Fotoqualität.
+Noch **nicht im Spiel**, nur Probe zum Vergleichen; Entscheidung über den Ausbau aufs ganze Stadion offen.
+- `geo.ts` – Teile je Material sammeln (`Parts`: Quader, Balken, Doppel-T-Träger, Rohre, Querschnitt-Körper `extrudeX`),
+  Textur-Koordinaten in Metern (`boxUV`), ein Zeichenaufruf je Material.
+- `pbr.ts` – Materialien ohne Bilddateien aus nahtlosem Rauschen: Sichtbeton (Poren, Wolken, Schalungsfugen; Farbe,
+  Rauheit, Normalen), verzinkter Stahl, Trapezblech, Kunststoff der Sitzschalen (Klarlack).
+- `seatShell.ts` – geformte Sitzschale mit Mulde, gewölbter Lehne, 2 cm Wandstärke und Stahlfuß; Entfernungsstufen
+  nah (≈ 870 Dreiecke mit Fuß), mittel (20), fern (Farbband je Reihe).
+- `standProbe.ts` – `buildStandProbe(stufe, materialien)`: 12 Reihen Fertigteile auf Schrägbalken und Stützen, Rückwand,
+  Seitenwange mit Stabgeländer, Treppe mit Zwischenstufen und Handläufen, Trapezblech als echte Rippen, Fachwerkbinder.
+- Licht der Probe (`tests/stand-probe-page.ts`): Raum-Umgebungslicht (PMREM), Sonne mit weichem Schatten, GTAO.
+- Bilder: `node tests/stand-probe-shots.mjs [ordner] [nur-bild]` (`GPU=1` echte Grafikkarte).
+- `arenaProbe.ts` – zweite Probe „moderne Arena am Abend“ (Vorlage Pascals Luftbild): Superellipse-Grundriss, zwei Ränge mit
+  Publikum als Textur, Logenband, Glasfassade mit leuchtendem Farbband, Rautengitter aus Rohren (nach oben ausgestellt),
+  Druckring als Dreiecksfachwerk, Kissendach zwischen Rippen, Strahlerband, Promenade auf Stelzen mit Treppen. Rund 80.000
+  Dreiecke, 34 Zeichenaufrufe mit Stadt. Bilder `node tests/arena-probe-shots.mjs` (Dämmerung, Flutlicht, Leuchtschein).

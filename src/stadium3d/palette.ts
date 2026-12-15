@@ -22,7 +22,11 @@ export type Mat = 'concrete' | 'terrace' | 'facade' | 'fascia' | 'soffit' | 'gla
   // Gärten (gardens.ts): Blüten, Plattenweg, Sand
   | 'flowerRed' | 'flowerYellow' | 'flowerWhite' | 'flowerPink' | 'flowerViolet' | 'paved' | 'sand'
   | 'deck' | 'treeDark' | 'treeLight' | 'hedge' | 'road' | 'curb' | 'lawn' | 'house' | 'slate'
+  // Trainingsplätze (campus.ts): helle und dunkle Mähbahn, ohne eigene Streifen im Bild
+  | 'pitchA' | 'pitchB'
   // Autolacke (cars.ts), je Epoche andere Mischung
+  // Park ums Stadion (park.ts): gemähter Parkrasen, Kieswege, Teich
+  | 'parkLawn' | 'gravel' | 'water'
   | 'carRed' | 'carBlue' | 'carGreen' | 'carBeige' | 'carWhite' | 'carBlack' | 'carOrange' | 'carBrown' | 'carNavy' | 'tyre';
 
 export interface Palette { color: Record<Mat, string>; rough: Partial<Record<Mat, number>>; metal: Partial<Record<Mat, number>>; /** Eigenleuchten (0–1) in der eigenen Farbe. */ glow: Partial<Record<Mat, number>> }
@@ -40,18 +44,18 @@ export function paletteOf(primary?: string): Palette {
       adWhite: '#f2f1ec', adClub: seat, adYellow: '#e8cf6a', adBlue: '#3f6fa8', adRed: '#c2473d', adLed: seat, adLedB: '#e9eef5', adLedC: '#3f8fd0',
       boardCase: '#23272c', boardLit: '#f0a63a', screen: '#4f86b8', screenLed: '#6fb2e8', lamp: '#fff4d6', glassClear: '#9fc4d6',
       brick: '#8d4f3d', dark: '#2d3136', clad: '#b4bac0', cladClub: seat, bank: '#739b5c', shell: '#f1f0eb', roofDark: '#454a50', roofGreen: '#78a062', solar: '#2a3a52', membrane: '#f6f5f0',
-      deck: '#84827c', treeDark: '#3b6b43', treeLight: '#6c9c52', hedge: '#4a7847', road: '#63676b', curb: '#cfccc3', lawn: '#68905a', house: '#d9cdb6', slate: '#565b63',
+      deck: '#84827c', treeDark: '#3b6b43', treeLight: '#6c9c52', hedge: '#4a7847', road: '#63676b', curb: '#cfccc3', lawn: '#68905a', house: '#d9cdb6', slate: '#565b63', pitchA: '#568d46', pitchB: '#487c3b',
       hullGlass: '#a9c8da', hullGreen: '#5c8c47', hullLedA: seat, hullLedB: '#f3f2ee', hullLedC: dark(seat, 0.55),
       ...(Object.fromEntries(FX.map((n) => [`fx_${n}`, '#ffffff'])) as Record<FxMat, string>),
       flowerRed: '#c8473f', flowerYellow: '#e6c84a', flowerWhite: '#f2f0e8', flowerPink: '#dc8fae', flowerViolet: '#8a6cb8', paved: '#c6c1b6', sand: '#dccb9a',
-      earth: '#8c7660', scaffold: '#8b9198', siteNet: '#7fa79a', siteFence: '#d67c3c', crane: '#e3b53c',
+      earth: '#8c7660', parkLawn: '#5e8a4c', gravel: '#cbbd9f', water: '#3d5c66', scaffold: '#8b9198', siteNet: '#7fa79a', siteFence: '#d67c3c', crane: '#e3b53c',
     },
-    rough: { hullGlass: 0.08, hullLedA: 0.35, hullLedB: 0.35, hullLedC: 0.35, glass: 0.12, glassClear: 0.1, roof: 0.6, steel: 0.45, clad: 0.55, cladClub: 0.55, roofDark: 0.6, solar: 0.25, seat: 0.6, seatComfort: 0.6, seatBusiness: 0.55, car: 0.3, carRed: 0.3, carBlue: 0.3, carGreen: 0.35, carBeige: 0.4, carWhite: 0.3, carBlack: 0.25, carOrange: 0.35, carBrown: 0.4, carNavy: 0.3, tyre: 0.9, slate: 0.7, goal: 0.5 },
-    metal: { hullGlass: 0.55, glass: 0.5, glassClear: 0.4, steel: 0.6, clad: 0.5, cladClub: 0.35, solar: 0.6, car: 0.45, carRed: 0.3, carBlue: 0.35, carGreen: 0.2, carBlack: 0.3, carNavy: 0.35, carWhite: 0.1 },
+    rough: { water: 0.06, hullGlass: 0.08, hullLedA: 0.35, hullLedB: 0.35, hullLedC: 0.35, glass: 0.12, glassClear: 0.1, roof: 0.6, steel: 0.45, clad: 0.55, cladClub: 0.55, roofDark: 0.6, solar: 0.25, seat: 0.6, seatComfort: 0.6, seatBusiness: 0.55, car: 0.3, carRed: 0.3, carBlue: 0.3, carGreen: 0.35, carBeige: 0.4, carWhite: 0.3, carBlack: 0.25, carOrange: 0.35, carBrown: 0.4, carNavy: 0.3, tyre: 0.9, slate: 0.7, goal: 0.5 },
+    metal: { water: 0.3, hullGlass: 0.55, glass: 0.5, glassClear: 0.4, steel: 0.6, clad: 0.5, cladClub: 0.35, solar: 0.6, car: 0.45, carRed: 0.3, carBlue: 0.35, carGreen: 0.2, carBlack: 0.3, carNavy: 0.35, carWhite: 0.1 },
     glow: { hullLedA: 0.3, hullLedB: 0.22, hullLedC: 0.3, adLed: 0.55, adLedB: 0.5, adLedC: 0.55, boardLit: 0.6, screen: 0.45, screenLed: 0.7, lamp: 0.9 },
   };
 }
-export const GROUND = { night: '#0f1826', sky: '#cfdbe4', land: '#869f6e', plaza: '#b4b1a8', apron: '#5d8f4e', grassA: '#3d6a34', grassB: '#4a7b3e', line: '#f3f6ef', track: '#b5523d', trackOld: '#8b6f5a' };
+export const GROUND = { night: '#0f1826', sky: '#cfdbe4', land: '#869f6e', plaza: '#b4b1a8', apronOld: '#8e8f8c', apron: '#5d8f4e', grassA: '#3d6a34', grassB: '#4a7b3e', line: '#f3f6ef', track: '#b5523d', trackOld: '#8b6f5a' };
 /** Himmel: Zenit, Mitte, Dunst am Horizont (Tag und Nacht), dazu das vom Boden zurückgeworfene Licht. */
 export const SKY = { day: ['#4f89c4', '#a3c6e3', '#e2e9ec'], night: ['#05080f', '#0d1522', '#1b2636'], bounce: '#b4ad9c', haze: '#dde5e8', hazeNight: '#18212f' };
 /** Licht: Farben und Stärken für Tag und Abend (viewer.ts). Mit dem Himmel als Umgebungslicht braucht es weniger Fülllicht. */
