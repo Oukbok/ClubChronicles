@@ -4,7 +4,7 @@
 // Wunsch Pascal 14.12.2026: saubere Trikots statt der gezeichneten 3D-Puppe; Set als Trikot links, Hose und Stutzen rechts (KitOutfit, Mockup 02).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KitBuild } from '../../../data/kitEra';
-import { CUT_GEOMETRY, sponsorRect } from '../../../data/kitStudio';
+import { kitGeometry, sponsorRectOf } from '../../../data/kitTemplates';
 import { drawOutfitterMark } from '../../../kit3d/kitTexture';
 import KitImage from '../../../components/kit/KitImage';
 import { KitOutfit, OUTFIT } from '../../../components/kit/KitOutfit';
@@ -46,8 +46,8 @@ function useBoxSize(): [React.RefObject<HTMLDivElement>, number] {
 export function KitStage({ build: b, print }: { build: KitBuild; print: KitPrint }) {
   const [ref, size] = useBoxSize();
   const mark = useMemo(() => markSrc(b), [b.outfitter.mark, b.ink]); // eslint-disable-line react-hooks/exhaustive-deps
-  const geo = CUT_GEOMETRY[b.kit.cut];
-  const [sx, sy, sw, sh] = sponsorRect(b.kit.cut).map((v) => v * 200);
+  const geo = kitGeometry(b.kit);
+  const [sx, sy, sw, sh] = sponsorRectOf(geo).map((v) => v * 200);
   // Ausrüster gegenüber dem Wappen, auf Wappenhöhe
   const crestCx = geo.crest[0] + geo.crest[2] / 2;
   const mx = (2 * geo.center - crestCx) * 200, my = (geo.crest[1] + geo.crest[3] * 0.45) * 200;

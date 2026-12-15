@@ -12,6 +12,9 @@ import { thirdKit } from './kitLaunchDesign';
 import type { Club, Kit, KitStyle } from '../types';
 import { defaultKit, getClubKitDisplay, hexRgb, luma, mixHex, resolveKit, type KitSpec } from './kits';
 import { kitYear } from './dataset/apply';
+import { decadeOf } from './kitTemplates';
+import { pickDesign } from './kitDesigns';
+import { kitStyleInfo } from './kitStudio';
 
 /** Passform des Hemds (3D: so weit wird der Stoff vom Körper abgehoben). */
 export type KitFit = 'eng' | 'normal' | 'weit' | 'schmal';
@@ -77,6 +80,10 @@ export const KIT_ERAS: KitEra[] = [
     numberStyle: 'modern', nameFrom: 0, trims: [['keine', 3], ['seitenteil', 1]],
     keeper: ['#d9b21c', '#2a9a58', '#1c1e23', '#e0641e', '#6c3ab0', '#c8327a', '#2bb3c0', '#9cc43a'],
     note: 'Sehr leichte Stoffe mit feinen Wabenmustern, schmale Schnitte, Farbverläufe und Ton-in-Ton-Grafiken.' },
+  { from: 2030, label: '2030er', fit: 'schmal', fabric: 'strick', weave: 'waben', roughness: 0.72, inflate: -0.003, shortsInflate: -0.002, shorts: 'kurz und schmal',
+    numberStyle: 'modern', nameFrom: 0, trims: [['keine', 4], ['seitenteil', 1]],
+    keeper: ['#d9b21c', '#2a9a58', '#1c1e23', '#e0641e', '#6c3ab0', '#c8327a', '#2bb3c0', '#9cc43a', '#e8e4da'],
+    note: 'Nahtlos gestrickte Hemden mit gelaserten Luftzonen, fast unsichtbare Kragen, technische Raster und Verläufe.' },
 ];
 
 export function kitEraOf(year: number): KitEra {
@@ -176,20 +183,21 @@ export function keeperKit(club: Club, year: number): Kit {
   const era = kitEraOf(year);
   const id = club.id || club.name || 'x';
   const p = club.colors?.primary ?? '#c8102e', s = club.colors?.secondary ?? LIGHT;
-  const bucket = Math.floor(year / 3);
-  const scored = era.keeper.map((c) => [c, Math.min(dist(c, p), dist(c, s)) + rnd(`${id}|tw|${bucket}|${c}`) * 0.25] as [string, number]);
+  // jede Saison ein neues Torwarttrikot (Wunsch Pascal 15.12.2026): Farbe und Muster je Jahr
+  const r = (k: string) => rnd(`${id}|tw|${year}|${k}`);
+  const scored = era.keeper.map((c) => [c, Math.min(dist(c, p), dist(c, s)) + r(c) * 0.35] as [string, number]);
   scored.sort((a, b) => b[1] - a[1]);
   const base = scored[0][0];
-  const r = (k: string) => rnd(`${id}|tw|${bucket}|${k}`);
-  // 1990er: laute Grafiken, sonst meist schlicht
-  const wild: KitStyle[] = ['abstrakt', 'kanten', 'schulterkeile', 'rauten'];
-  const style: KitStyle = era.from === 1990 ? wild[Math.floor(r('st') * wild.length)]
-    : era.from >= 2000 && r('st') < 0.3 ? 'farbverlauf' : 'einfarbig';
-  const second = mixHex(base, luma(base) > 0.5 ? '#000000' : '#ffffff', 0.35);
+  const design = pickDesign(decadeOf(year), r('design'), true, (d) => (kitStyleInfo(d.style).from ?? 0) <= year);
+  const second = mixHex(base, luma(base) > 0.5 ? '#000000' : '#ffffff', TONAL_KEEPER.includes(design.style) ? 0.18 : 0.38);
   const trim = luma(base) > 0.55 ? DARK : LIGHT;
-  return { primary: base, secondary: second, accent: trim, collar: trim, cuff: trim, pattern: 'solid', style,
-    cut: era.from < 1980 ? 'crew' : era.from < 2000 ? 'polo' : 'crew', count: 5, width: 0.6, angle: 30, offset: 0.4 };
+  return { primary: base, secondary: second, accent: trim, collar: trim, cuff: trim, pattern: 'solid', style: design.style,
+    cut: decadeOf(year) === 1980 ? 'vneck' : decadeOf(year) === 1990 ? 'polo' : 'crew', // wie die Torwartvorlagen je Epoche count: 5, width: 0.6, angle: 30, offset: 0.4,
+    ...design.params, era: decadeOf(year), long: true };
 }
+
+/** Ton-in-Ton-Muster brauchen eine nahe Zweitfarbe. */
+const TONAL_KEEPER: KitStyle[] = ['tannen', 'verlaufsstreifen', 'farbverlauf', 'waben', 'fischgrat', 'marmor'];
 
 /**
  * Ganze Ausrüstung (Hemd, Hose, Stutzen, Nummer, Ausrüster) eines Vereins für ein Jahr.
@@ -199,10 +207,11 @@ export function keeperKit(club: Club, year: number): Kit {
 export function kitBuild(club: Club, which: KitWhich, year = kitYear()): KitBuild {
   const id = club.id || club.name || 'x';
   const era = kitEraOf(year);
-  const kit = which === 'keeper' ? resolveKit(keeperKit(club, year))
+  const kit0 = which === 'keeper' ? resolveKit(keeperKit(club, year))
     : which === 'third' ? resolveKit((year === kitYear() ? club.kits?.third : undefined) ?? thirdKit(club, year))
       : year === kitYear() ? getClubKitDisplay(club, which).kit
         : resolveKit(defaultKit(club, which, year));
+  const kit: KitSpec = { ...kit0, era: decadeOf(year), long: which === 'keeper' };
   const outfitter = outfitterOf(id, year);
   const r = (k: string) => rnd(`${id}|${Math.floor(year / 3)}|${which}|${k}`);
   const trim = outfitter.trim && era.trims.some(([t]) => t === outfitter.trim) ? outfitter.trim : pick(era.trims, r('trim'));

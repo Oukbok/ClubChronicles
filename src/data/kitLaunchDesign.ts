@@ -62,7 +62,7 @@ export function designKit(club: Club, slot: KitSlot, year: number, seed = ''): K
   if (slot === 'home') {
     const x = r('mode');
     const style = x < 0.55 || !era.length ? identityStyle(club) : pick(era, r('es'));
-    return { kit: buildKit(p, s, style, cut, r), style };
+    return { kit: buildKit(p, s, style, cut, r, year), style };
   }
   if (slot === 'away') {
     const homeDark = luma(p) < 0.55;
@@ -73,7 +73,7 @@ export function designKit(club: Club, slot: KitSlot, year: number, seed = ''): K
     const pool: [KitStyle, number][] = [['einfarbig', 5], ['brustring', 1], ['schaerpe', 1], ['mittelstreifen', 1], ['brustband', 1],
       ...era.filter(([k]) => !TONAL.includes(k)).map(([k, w]) => [k, w * 0.5] as [KitStyle, number])];
     const style = pick(pool, r('style'));
-    return { kit: buildKit(base, accent, style, cut, r), style };
+    return { kit: buildKit(base, accent, style, cut, r, year), style };
   }
   // Ausweich: Sonderfarbe mit Abstand zu Heim und Auswärts, Vereinsfarbe als Akzent
   const away = designKit(club, 'away', year, seed).kit;
@@ -82,7 +82,7 @@ export function designKit(club: Club, slot: KitSlot, year: number, seed = ''): K
   const accent = colorDist(p, sc.hex) > 0.3 ? p : colorDist(s, sc.hex) > 0.3 ? s : contrastOf(sc.hex);
   const pool: [KitStyle, number][] = [['einfarbig', 4], ...era.map(([k, w]) => [k, w] as [KitStyle, number])];
   const style = pick(pool, r('style'));
-  return { kit: buildKit(sc.hex, accent, style, cut, r), style, special: sc.key };
+  return { kit: buildKit(sc.hex, accent, style, cut, r, year), style, special: sc.key };
 }
 
 /** Erzeugtes Ausweichtrikot (ohne Vorstellung, z. B. frühere Jahre auf der Trikotseite). */

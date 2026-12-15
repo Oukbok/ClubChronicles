@@ -1467,6 +1467,10 @@ export interface Kit {
   angle?: number;
   offset?: number;
   wave?: number;
+  /** Epoche der Vorlage (erstes Jahr des Jahrzehnts, data/kitTemplates.ts; 0/fehlt = laufende Saison). */
+  era?: number;
+  /** Lange Ärmel (Torwart). */
+  long?: boolean;
 }
 
 // -----------------------------------------------------------------------------
