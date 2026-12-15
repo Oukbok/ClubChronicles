@@ -140,9 +140,54 @@ export function house(acc: Acc, f: Frame, u: number, w: number, v: number, dir: 
   garden(acc, f, { u, w, depth, c, hw: bw, d0, d1, garage, k }, at, hasShed ? [u + 2.9, depth - 4.3] : null);
 }
 
+/** Neubau ab 2016: heller Putz, dunkler Sockel, raumhohe Fenster in dunklen Rahmen, Loggien mit Glasbrüstung,
+ *  zurückgesetztes Dachgeschoss, Eingang mit Vordach. Front zur Straße bei v0. */
+function modernBlock(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, floors: number, k: number) {
+  const fh = 3, h = floors * fh + 0.6, wall: Mat = hash(k + 53) < 0.5 ? 'plaster' : 'fascia';
+  acc.box('dark', f, u0, u1, v0, v1, 0, 0.9); // Sockel
+  acc.box(wall, f, u0, u1, v0, v1, 0.9, h);
+  acc.box('fascia', f, u0 - 0.15, u1 + 0.15, v0 - 0.15, v1 + 0.15, h, h + 0.5); // Attika
+  acc.box('roofDark', f, u0 + 0.2, u1 - 0.2, v0 + 0.2, v1 - 0.2, h + 0.3, h + 0.35);
+  // zurückgesetztes Dachgeschoss mit Glasfront und Dachterrasse
+  const su0 = u0 + (u1 - u0) * 0.18, su1 = u1 - (u1 - u0) * 0.18, sv0 = v0 + 2.6, sv1 = v1 - 1.2;
+  acc.box(wall, f, su0, su1, sv0, sv1, h + 0.35, h + 3.2); acc.box('fascia', f, su0 - 0.3, su1 + 0.3, sv0 - 0.5, sv1 + 0.3, h + 3.2, h + 3.5);
+  for (let x = su0 + 0.6; x < su1 - 1.6; x += 2.4) { acc.box('dark', f, x - 0.06, x + 1.66, sv0 - 0.06, sv0, h + 0.4, h + 2.9); acc.box('glass', f, x, x + 1.6, sv0 - 0.09, sv0 - 0.03, h + 0.45, h + 2.85); }
+  acc.box('glassClear', f, u0 + 0.2, u1 - 0.2, v0 + 0.1, v0 + 0.16, h + 0.5, h + 1.5);
+  // Fensterachsen: vorn mit Loggien im Wechsel, hinten und an den Seiten einfache Fenster
+  const n = Math.max(3, Math.round((u1 - u0) / 3.2)), aw = (u1 - u0) / n, mid = Math.floor(n / 2);
+  for (let s = 0; s < floors; s++) for (let i = 0; i < n; i++) {
+    const x = u0 + (i + 0.5) * aw, z = 0.9 + s * fh + 0.35, loggia = s > 0 && i !== mid && (i + s) % 2 === 0;
+    for (const [v, dv] of [[v0, -1], [v1, 1]] as const) {
+      if (dv === -1 && i === mid) continue;
+      const ww = loggia && dv === -1 ? aw - 0.6 : Math.min(1.6, aw - 0.9), wz = loggia && dv === -1 ? 2.3 : 1.9;
+      const a = dv < 0 ? v - 0.04 : v, b = dv < 0 ? v : v + 0.04, c = dv < 0 ? v - 0.06 : v + 0.02, e = dv < 0 ? v - 0.02 : v + 0.06;
+      acc.box('dark', f, x - ww / 2 - 0.08, x + ww / 2 + 0.08, a, b, z - 0.08, z + wz + 0.08);
+      acc.box('glass', f, x - ww / 2, x + ww / 2, c, e, z, z + wz);
+    }
+    if (loggia) { // Balkonplatte mit Glasbrüstung
+      acc.box('fascia', f, x - aw / 2 + 0.15, x + aw / 2 - 0.15, v0 - 1.5, v0, z - 0.35, z - 0.15);
+      acc.box('glassClear', f, x - aw / 2 + 0.2, x + aw / 2 - 0.2, v0 - 1.5, v0 - 1.42, z - 0.15, z + 0.85);
+      acc.box('steel', f, x - aw / 2 + 0.2, x + aw / 2 - 0.2, v0 - 1.52, v0 - 1.4, z + 0.85, z + 0.92);
+    }
+  }
+  for (const [u, du] of [[u0, -1], [u1, 1]] as const) for (let s = 0; s < floors; s++) for (let j = 0; j < 2; j++) {
+    const v = v0 + (v1 - v0) * (0.3 + j * 0.4), z = 0.9 + s * fh + 0.5, a = du < 0 ? u - 0.05 : u, b = du < 0 ? u : u + 0.05;
+    acc.box('dark', f, a, b, v - 0.8, v + 0.8, z - 0.08, z + 1.68); acc.box('glass', f, du < 0 ? u - 0.07 : u + 0.02, du < 0 ? u - 0.02 : u + 0.07, v - 0.7, v + 0.7, z, z + 1.6);
+  }
+  // Treppenhaus mit Glasband und Eingang, Vordach
+  const sx = u0 + (mid + 0.5) * aw;
+  acc.box('dark', f, sx - 1.0, sx + 1.0, v0 - 0.06, v0, 1.2, h - 0.5); acc.box('glass', f, sx - 0.9, sx + 0.9, v0 - 0.09, v0 - 0.04, 3.2, h - 0.6);
+  acc.box('glass', f, sx - 0.9, sx + 0.9, v0 - 0.09, v0 - 0.03, 0.1, 2.4); acc.box('dark', f, sx - 0.05, sx + 0.05, v0 - 0.1, v0 - 0.03, 0.1, 2.4);
+  acc.box('fascia', f, sx - 1.8, sx + 1.8, v0 - 1.8, v0, 2.7, 2.9);
+  acc.box('paved', f, sx - 1.2, sx + 1.2, v0 - 6, v0, 0.04, 0.08);
+}
+
 /** Wohnblock: Flachdach mit Attika, Fensterachsen, Balkone zur Straße, Treppenhaus mit Glasband, Eingang. */
 export function tower(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, floors: number, k: number, year?: number) {
-  const style = year != null ? (year >= 2016 && hash(k + 51) < 0.5 ? 'flats20' : 'block60') : '';
+  // Wunsch Pascal 15.12.2026: das gekaufte Neubau-Modell (schiefe Linien, verschmierte Textur) entfällt;
+  // Neubauten ab 2016 werden sauber gerechnet (modernBlock).
+  if (year != null && year >= 2016 && hash(k + 51) < 0.5) { modernBlock(acc, f, u0, u1, v0, v1, Math.min(floors + 1, 6), k); return; }
+  const style = year != null ? 'block60' : '';
   if (style === 'block60') { const skin = pick(BLOCK_SKINS, k + 52); skinned(acc, f, skin, (u0 + u1) / 2, v0, 1, v1 - v0, Math.max(0.7, Math.min(1.15, (u1 - u0) / SKINS[skin].wide)), k); return; }
   if (style && available.has(style)) { model(acc, f, style, (u0 + u1) / 2, (v0 + v1) / 2, 1, 1); return; }
   const wall = WALLS[Math.floor(hash(k + 4) * 3)], h = floors * 2.8 + 0.6;
