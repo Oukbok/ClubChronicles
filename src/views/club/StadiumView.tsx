@@ -40,7 +40,7 @@ import { STANDS } from '../../data/seatingCatalog';
 import type { StandId } from '../../types';
 import { levelOf } from '../../engine/grounds';
 import { Stadium3D } from './stadium/Stadium3D';
-import { stadiumWeather, WEATHER_NAME, type TimeChoice, type WeatherChoice } from './stadium/matchWeather';
+import { stadiumWeather, winterWeather, WEATHER_NAME, type TimeChoice, type WeatherChoice } from './stadium/matchWeather';
 import { WeatherPick } from './stadium/WeatherPick';
 import { BarTileButton, ViewTile } from './stadium/StadiumBar';
 import { BudgetModal } from '../finance/budget/BudgetModal';
@@ -125,6 +125,8 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   // Wetter und Tageszeit am Spieltag (src/weather3d): nächstes Heimspiel oder zum Ansehen gewählt
   const [wxPick, setWxPick] = useState<WeatherChoice>('auto');
   const [timePick, setTimePick] = useState<TimeChoice>('auto');
+  // ohne Spieltag: im Winter fällt Schnee (Planen bleibt beim klaren Nachmittag, damit die Ränge gut lesbar sind)
+  const snow = !mdOn && !planOn ? winterWeather(g, club) : null;
   const wx = mdOn ? stadiumWeather(g, club, levelOf(club.grounds, 'floodlight') > 0, { weather: wxPick, time: timePick }) : null;
   const fansOn = mdOn && !!mdFans && fanHomes.length > 0 ? { display: mdFans.display, awayAlt: mdFans.awayAlt } : undefined;
   const [goal, setGoal] = useState(0);
@@ -212,7 +214,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
     // Szenen-Seite: kein Rahmen, kein Kalender – Stadion und Umfeld füllen die Fläche (shell-scene in GameShell).
     <div className="scene-page">
         <div className="gr-wrap st-wrap sv-wrap" ref={wrap} onClick={() => close()}>
-          <Stadium3D blocks={shown} primary={primary} year={year} geo={cityGeo(club.city)?.geo} date={`${today.slice(0, 7)}-15`} built={isNew ? year : club.stadium.built} sites={sitesOn ? site.sites : undefined} crowd={crowdOf()} fans={fansOn} goal={goal} ceremony={ceremony} play={finalOn ? play : null} weather={wx?.cond ?? null} land={gr.plots?.length ?? 0} plots={hood} plotsActive={!planOn && !mdOn} selectedPlot={plot} onPlot={(id) => { close(); setPlot(id); }} track={shownX?.track}
+          <Stadium3D blocks={shown} primary={primary} year={year} geo={cityGeo(club.city)?.geo} date={`${today.slice(0, 7)}-15`} built={isNew ? year : club.stadium.built} sites={sitesOn ? site.sites : undefined} crowd={crowdOf()} fans={fansOn} goal={goal} ceremony={ceremony} play={finalOn ? play : null} weather={wx?.cond ?? snow} land={gr.plots?.length ?? 0} plots={hood} plotsActive={!planOn && !mdOn} selectedPlot={plot} onPlot={(id) => { close(); setPlot(id); }} track={shownX?.track}
             equipment={{ board: shownX?.board, spots: shownX?.spots, ads: shownX?.ads ?? extrasOf(club, year).ads, floodlight: levelOf(club.grounds, 'floodlight') }}
             selected={oldSel} building={planOn ? [] : bp ? (bp.rebuild ? blocks.map((b) => b.id) : [bp.blockId, ...(bp.more ?? []).map((t) => t.id)]) : []}
             compare={compare && planOn && pd.count > 0 ? blocks : null} group={openIds} link={planOn ? standLinks : undefined} linkName={planOn ? standName : undefined} ghost={isNew ? [] : planOn ? pd.list.map((t) => t.id) : []}
