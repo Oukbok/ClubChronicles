@@ -1,62 +1,7 @@
 /* =============================================================================
-   ÜBER JAHRZEHNTE: Sammelalbum (views/club/legacy/AlbumView.tsx), Museum (MuseumView.tsx).
-   Nur Tokens. Bilder im Stil ihres Jahrzehnts: .alb-e1970 … .alb-e2020.
+   ÜBER JAHRZEHNTE: Museum (views/club/legacy/MuseumView.tsx), Vermächtnis.
+   Nur Tokens.
    ============================================================================= */
-.alb-dash .alb-list-box .dbox-body { display: flex; flex-direction: column; overflow: hidden; }
-.alb-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--border-soft); }
-.alb-sum div { display: flex; flex-direction: column; gap: 2px; }
-.alb-sum b { font-family: var(--font-display); font-size: 30px; font-weight: 600; color: var(--text); line-height: 1; }
-.alb-sum span { font-size: var(--fs-s); color: var(--text-3); }
-.alb-seasons { flex: 1; min-height: 0; overflow-y: auto; }
-.alb-srow { display: grid; grid-template-columns: 74px 1fr auto 34px; align-items: center; gap: 8px; width: 100%; padding: 8px 14px;
-  background: none; border: 0; border-bottom: 1px solid var(--border-soft); text-align: left; color: var(--text-2); font: inherit; cursor: pointer; }
-.alb-srow:nth-child(even) { background: var(--panel-2); }
-.alb-srow:hover { background: var(--panel-hover); }
-.alb-srow.active { background: var(--accent-soft); color: var(--text); }
-.alb-s { font-family: var(--font-display); font-weight: 600; color: var(--text); }
-.alb-c { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.alb-n { color: var(--text-3); font-size: var(--fs-s); }
-.alb-g { display: inline-flex; align-items: center; gap: 3px; color: var(--text-3); font-size: var(--fs-s); }
-
-.alb-page-box .dbox-body { overflow: hidden; }
-.alb-page { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 14px 16px 0; }
-.alb-page-head { display: flex; align-items: baseline; gap: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
-.alb-season { font-family: var(--font-display); font-size: 34px; font-weight: 600; color: var(--text); line-height: 1; }
-.alb-sub { color: var(--text-2); flex: 1; }
-.alb-count { color: var(--text-3); font-size: var(--fs-s); text-transform: uppercase; letter-spacing: .04em; }
-
-.alb-gloss { display: flex; gap: 10px; padding: 12px 0; flex-wrap: wrap; }
-.alb-gl { width: 196px; height: 74px; display: grid; grid-template-columns: 32px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-content: center;
-  padding: 6px 10px; border-radius: 6px; border: 1px dashed var(--border); color: var(--text-4); }
-.alb-gl svg { grid-row: span 2; align-self: center; }
-.alb-gl b { font-family: var(--font-display); font-weight: 600; font-size: 15px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.alb-gl span { font-size: var(--fs-s); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.alb-gl.got { border: 2px solid var(--gilt-2); background: linear-gradient(135deg, var(--gilt-hi), var(--gilt-1)); color: var(--gilt-3); }
-.alb-gl.got b { color: var(--gilt-3); }
-
-.alb-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; padding: 4px 0 16px; align-content: start; }
-.alb-card { height: 178px; display: flex; flex-direction: column; border-radius: 4px; background: var(--paper-sheet, var(--panel)); border: 1px solid var(--border); overflow: hidden; }
-.alb-photo { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; background: var(--panel-2); }
-.alb-photo.alb-empty { align-items: center; color: var(--text-4); background: repeating-linear-gradient(45deg, var(--panel-2) 0 6px, var(--panel) 6px 12px); }
-.alb-band { display: flex; align-items: center; gap: 5px; padding: 4px 6px; background: var(--navy); color: var(--navy-ink); min-width: 0; }
-.alb-name { font-family: var(--font-display); font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.alb-name .player-link, .alb-name a { color: inherit; }
-.alb-meta { display: flex; gap: 6px; justify-content: center; padding: 3px 4px; font-size: 11.5px; color: var(--text-3); }
-.alb-card.gap { border-style: dashed; }
-.alb-card.gap .alb-band { background: var(--panel-hover); color: var(--text-3); }
-.alb-card.legend { border: 2px solid var(--gilt-2); }
-
-/* Jahrzehnte */
-.alb-e1970 .alb-card.got { padding: 5px 5px 0; background: var(--elevated); }
-.alb-e1970 .alb-card.got .alb-photo { border-radius: 3px; }
-.alb-e1980 .alb-card.got { flex-direction: column-reverse; }
-.alb-e1980 .alb-card.got .alb-meta { order: 3; }
-.alb-e1990 .alb-card.got .alb-photo { background: linear-gradient(180deg, var(--face-bg-1), var(--face-bg-2)); }
-.alb-e2000 .alb-card.got { border: 3px solid var(--metal-2); background: linear-gradient(160deg, var(--metal-hi), var(--metal-1)); }
-.alb-e2010 .alb-card.got, .alb-e2020 .alb-card.got { border-radius: 8px; border-color: var(--border-strong); }
-.alb-e2010 .alb-card.got .alb-photo, .alb-e2020 .alb-card.got .alb-photo { background: linear-gradient(180deg, var(--panel-2), var(--panel-hover)); }
-.alb-e2000 .alb-card.legend, .alb-e2010 .alb-card.legend, .alb-e2020 .alb-card.legend, .alb-e1970 .alb-card.legend { border: 2px solid var(--gilt-2); }
-
 /* ---- Museum ---------------------------------------------------------------- */
 .mus-stat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 4px 0 10px; }
 .mus-stat div { display: flex; flex-direction: column; gap: 2px; }
@@ -86,7 +31,6 @@
 .mus-src-h { display: block; font-size: var(--fs-s); text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); margin-bottom: 4px; }
 .mus-src > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 0; font-size: 12.5px; color: var(--text-2); border-bottom: 1px solid var(--border-soft); }
 .mus-src > div:last-child { border-bottom: 0; }
-.alb-gl svg { width: 26px; height: 26px; }
 
 /* Privat › Karriere › Vermächtnis (views/office/career/LegacyTab.tsx) */
 

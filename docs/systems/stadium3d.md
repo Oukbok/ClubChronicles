@@ -193,7 +193,8 @@ Ausgelegt wird für den Desktop-PC mit Grafikkarte; die einfache Stufe ist nur d
 
 ## Rasen, Tore, Eckfahnen, Spielertunnel (14.12.2026, Wunsch Pascal: realistischer Rasen, ordentliche Assets)
 - **Rasen** (`turf.ts`): Fototextur „Grass 005“ von ambientCG (CC0), auf 1024 px verkleinert in `images/stadium3d/surfaces/`
-  (`grass-color.jpg`, `grass-normal.jpg`). Das gezeichnete Feldbild (`pitchTexture`, Mähstreifen `GROUND.grassA/B`, Linien) bleibt;
+  (`grass-color.jpg`, `grass-normal.jpg`). Seit 15.12.2026 (Wunsch Pascal) liegt dieselbe Fotostruktur auch auf allem Rasen außerhalb des Feldes
+  (`grassDetail` in `turf.ts`: Materialien `bank` und `lawn` sowie der Boden der Landschaft, in Weltkoordinaten, drei Maßstäbe + Normalen). Das gezeichnete Feldbild (`pitchTexture`, Mähstreifen `GROUND.grassA/B`, Linien) bleibt;
   das Foto liegt per Shader als Halmstruktur darüber (fein je 2 m, grob je 23 m gegen Wiederholung), Linien nur schwach, dazu die
   Normalenkarte. Ohne Bilder wie vorher. Testseite: `setSurfaceBase('surfaces/')`, die Testserver liefern `/surfaces/`.
 - **Tore** (`goals.ts`, `buildGoalModels`): runde Pfosten/Latte (12 cm), Netzbügel, Netz als Rautenmasche mit Durchsicht (Canvas-

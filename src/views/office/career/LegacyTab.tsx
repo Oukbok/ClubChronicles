@@ -85,10 +85,9 @@ export function LegacyTab({ g, d, onChange }: { g: Game; d: CareerData; onChange
           <div className="pk-figs">
             <PhotoFigure label="Saisons im Amt" value={s.seasons * 3} sub={tt('{0} Saisons × 3', s.seasons)} />
             <PhotoFigure label="Erinnerungsstücke" value={s.piecePts * 5} sub={tt('{0} Stücke, Wert {1} × 5', s.pieces, s.piecePts)} />
-            <PhotoFigure label="Sammelalbum" value={s.players} sub={tt('{0} Spieler × 1', s.players)} />
           </div>
           <span className="pk-sub leg2-why">
-            {tt('Der Vermächtnis-Wert misst, was du dem Verein hinterlässt: Jahre im Amt, Erinnerungsstücke im Vereinsmuseum und Spieler in deinem Sammelalbum.')}
+            {tt('Der Vermächtnis-Wert misst, was du dem Verein hinterlässt: Jahre im Amt und Erinnerungsstücke im Vereinsmuseum.')}
             {' '}{bonus > 0 ? tt('Übergibst du den Verein, startet dein Nachfolger mit +{0} Ansehen (je 60 Punkte +1, höchstens +{1}).', bonus, LEGACY_REP_MAX)
               : tt('Ab 30 Punkten erbt dein Nachfolger Ansehen (je 60 Punkte +1, höchstens +{0}).', LEGACY_REP_MAX)}
           </span>

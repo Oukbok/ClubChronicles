@@ -165,7 +165,7 @@ export function sellFromStock(shop: MerchShop, potNominal: number, year: number)
     const share = shares[d.id];
     if (!share) continue;
     const st = shop.items[d.id] ?? (shop.items[d.id] = newItemState());
-    const boost = isPlayerItem(d.id, year) ? (shop.boost ?? 1) : 1;
+    const boost = (isPlayerItem(d.id, year) ? (shop.boost ?? 1) : 1) * (d.id === 'trikot' ? (shop.kitAppeal ?? 1) : 1);
     const eS = itemPriceScale(d, year);
     const want = share * potNominal / (d.price * eS) * priceDemandFactor(st) * boost + st.frac;
     const whole = Math.floor(want);

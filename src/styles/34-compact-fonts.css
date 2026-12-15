@@ -3261,16 +3261,6 @@
 [data-fs] .hm-tip-foot { font-size: var(--fs-s); }
 
 /* 28-legacy.css */
-[data-fs] .alb-sum b { font-size: 30px; }
-[data-fs] .alb-sum span { font-size: var(--fs-s); }
-[data-fs] .alb-n { font-size: var(--fs-s); }
-[data-fs] .alb-g { font-size: var(--fs-s); }
-[data-fs] .alb-season { font-size: 34px; }
-[data-fs] .alb-count { font-size: var(--fs-s); }
-[data-fs] .alb-gl b { font-size: 17.6px; }
-[data-fs] .alb-gl span { font-size: var(--fs-s); }
-[data-fs] .alb-name { font-size: 17.6px; }
-[data-fs] .alb-meta { font-size: 15.5px; }
 [data-fs] .mus-stat b { font-size: 30px; }
 [data-fs] .mus-stat span { font-size: var(--fs-s); }
 [data-fs] .mus-label b { font-size: 17.6px; }
