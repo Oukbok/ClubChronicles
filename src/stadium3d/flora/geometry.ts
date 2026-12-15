@@ -27,8 +27,10 @@ function noise3(x: number, y: number, z: number, seed: number) {
 
 /** Laubballen: verbeulte Kugel mit Ecken-Farben (Eigenschatten) und Kugel-Texturkoordinaten. */
 interface Crown { lo: number; hi: number; c: V3; r: number }
+/** Fernform (flora/instances.ts Stufe „f“): Ballen als grobe Zwanzigflächner, Äste dreikantig, keine Blattkarten. */
+let TINY = false;
 function lump(c: V3, r: V3, detail: number, seed: number, crown: Crown, tint = 1, amp = 0.2, freq = 1.8, cards?: number[]): BufferGeometry {
-  const g = new IcosahedronGeometry(1, detail);
+  const g = new IcosahedronGeometry(1, TINY ? 0 : detail);
   const p = g.getAttribute('position'), n = p.count;
   const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), uv = new Float32Array(n * 2);
   for (let i = 0; i < n; i++) {
@@ -63,6 +65,7 @@ function lump(c: V3, r: V3, detail: number, seed: number, crown: Crown, tint = 1
 
 /** Ast/Stamm: verjüngter Zylinder von a nach b. Farbe hell (Rinde kommt über die Instanzfarbe), unten dunkler. */
 function limb(a: V3, b: V3, r0: number, r1: number, seg: number): BufferGeometry {
+  if (TINY) seg = 3;
   const A = new Vector3(...a), B = new Vector3(...b), d = B.clone().sub(A), len = d.length() || 0.01;
   const g = new CylinderGeometry(r1, r0, len, seg, 1, true);
   g.translate(0, len / 2, 0);
@@ -277,7 +280,12 @@ function palm(H: number, seed: number, hi: boolean, date: boolean): TreeGeo {
 }
 
 /** Geometrie einer Baumart in Variante `v` (0–2); `hi` = hohe Grafikstufe. */
-export function treeGeometry(id: TreeId, v: number, hi: boolean): TreeGeo {
+export function treeGeometry(id: TreeId, v: number, hi: boolean, tiny = false): TreeGeo {
+  if (!tiny) return treeForm(id, v, hi);
+  TINY = true;
+  try { const g = treeForm(id, v, false); g.cards = undefined; return g; } finally { TINY = false; }
+}
+function treeForm(id: TreeId, v: number, hi: boolean): TreeGeo {
   const sp = SPECIES[id], H = sp.height, seed = v * 101 + id.length * 13 + id.charCodeAt(0);
   switch (id) {
     case 'linden': return broadleaf(H, seed, hi, { width: 0.62, tall: 1.05, lift: 0.3, lumps: 7, trunk: 0.03 });
@@ -301,20 +309,22 @@ export function treeGeometry(id: TreeId, v: number, hi: boolean): TreeGeo {
 }
 
 /** Strauch: drei bis fünf Ballen, Fuß im Ursprung, passt in eine Kugel mit Radius 1 um (0, 0, 0). */
-export function bushGeometry(v: number, hi: boolean): BufferGeometry {
+export function bushGeometry(v: number, hi: boolean, far = false): BufferGeometry {
   const seed = 500 + v * 37, crown: Crown = { lo: -1, hi: 1, c: [0, 0, 0], r: 1 };
+  // weit weg: ein einziger Ballen (Gärten der Nachbarschaft haben Tausende Sträucher)
+  if (far) return lump([0, 0, 0], [0.95, 0.85, 0.95], 0, seed, crown, 0.95, 0.25, 2);
   const list = [lump([0, 0, 0], [0.8, 0.75, 0.8], hi ? 2 : 1, seed, crown, 0.92, 0.3, 2.2)];
   const n = 3 + (v % 2);
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2 + hash(seed + i) * 0.8;
-    list.push(lump([Math.cos(a) * 0.42, (hash(seed + i * 3) - 0.3) * 0.35, Math.sin(a) * 0.42], [0.5, 0.48, 0.5], hi ? 2 : 1, seed + i * 7, crown, 1, 0.32, 2.6));
+    list.push(lump([Math.cos(a) * 0.42, (hash(seed + i * 3) - 0.3) * 0.35, Math.sin(a) * 0.42], [0.5, 0.48, 0.5], hi ? 1 : 0, seed + i * 7, crown, 1, 0.32, 2.6));
   }
   return merge(list);
 }
 
 /** Heckenstück: Quader 1 × 1 × 1 (x/z −0,5…0,5, y 0…1) mit gerundeter Oberkante und kleinen Beulen (geschnittene Hecke). */
 export function hedgeGeometry(hi: boolean): BufferGeometry {
-  const nx = hi ? 8 : 4, ny = hi ? 6 : 3, nz = hi ? 4 : 2;
+  const nx = hi ? 6 : 2, ny = hi ? 3 : 1, nz = hi ? 3 : 2;
   const pos: number[] = [], nor: number[] = [], col: number[] = [], uv: number[] = [];
   // Hülle aus Feldern je Seite; jede Ecke wird auf die abgerundete Form gezogen und leicht verbeult
   const shape = (x: number, y: number, z: number): [V3, V3] => {
