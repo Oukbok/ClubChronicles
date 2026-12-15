@@ -108,6 +108,8 @@ if (only === 'ringe') for (const [name, boards, cam] of [
   ['halo', [{ kind: 'halo', spots: [] }], [1.3, 0.16, 0.6]],
   ['alles', [{ kind: 'elektro', spots: ['nw'] }, { kind: 'led', spots: ['north', 'south'] }, { kind: 'modcube', spots: ['center'] }], [1.3, 0.16, 0.6]],
   ['ringe_oben', [{ kind: 'ring', spots: [] }, { kind: 'halo', spots: [] }], [3.95, 0.7, 1.3]],
+  ['halo_rang', [{ kind: 'halo', spots: [] }, { kind: 'ring', spots: [] }], [1.57, 0.3, 0.95]],
+  ['halo_rang2', [{ kind: 'halo', spots: [] }, { kind: 'modcube', spots: ['center'] }], [0.4, 0.36, 1.05]],
 ]) {
   await page.evaluate(([b, c]) => { window.proposalBoards = b; window.showProposal('W', 4, false, c[0], c[1], c[2]); }, [boards, cam]);
   await page.waitForTimeout(600); await page.evaluate(() => window.stillAgain?.());

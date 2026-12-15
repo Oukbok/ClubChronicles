@@ -447,3 +447,6 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
 - Voraussetzungen (`boardNeeds`): Würfel = volles Dach über beiden Geraden; ring = Ränge auf allen Blöcken; halo = volles Dach
   über allen Blöcken, Höhen höchstens 2 m auseinander (`haloAllowed`). Je Typ bis zwei Orte, ein Ort nur einmal. Komfort = beste Anzeige.
 - 3D: `EquipmentInput.boards`, Bänder über `ribbon()` in equipment.ts. Bilder: Filter `ringe`.
+- Nachprüfung 15.12.2026: `viewer.still()` liest die ganze Zeichenfläche aus (`toDataURL`) und ist nur für Bilder gedacht. Drei
+  Rückrufe (Modelle, Rasenstruktur, Fassaden) nutzten es zum Neuzeichnen und blockierten die Stadionseite beim Laden (im
+  Test ohne Grafikkarte 40 s, Rauchtest brach ab); sie rufen jetzt `render()`. Preise der Ringe gesenkt (1,1 / 1,5 Mio. Basis).
