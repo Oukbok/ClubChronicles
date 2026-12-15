@@ -181,4 +181,12 @@
 .pt-pictile .pt-thumb:has(.pt-photo) { flex: 0 1 62px; height: 46px; padding: 1px; }
 .pt-photo { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-s); user-select: none; }
 .pt-big > .pt-photo { border-radius: 6px; }
+.pt-style .pt-big { display: block; }
+/* Stil-Kachel mit Foto (Bilder kommen je Linie + Bauzeit, `STYLE_PHOTOS` in PlanTiles.tsx): gleiches Format wie oben */
+.pt-tile.pt-style:has(.pt-photo) { height: 318px; }
+.pt-style:has(.pt-photo) .pt-stylerow, .pt-style:has(.pt-photo) .pt-pic { height: 196px; }
+.pt-style:has(.pt-photo) .pt-pic { justify-content: center; gap: 6px; }
+.pt-style:has(.pt-photo) .pt-big { width: 100%; max-width: 200px; aspect-ratio: 4 / 3; }
+.pt-style:has(.pt-photo) .pt-thumbs { height: 46px; gap: 5px; }
+.pt-style .pt-thumb:has(.pt-photo) { flex: 0 1 62px; height: 46px; padding: 1px; }
 .pt-chip-txt { font: 600 12px var(--font-ui); color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }

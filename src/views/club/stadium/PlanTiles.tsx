@@ -8,6 +8,7 @@
 // =============================================================================
 import { useEffect, useState, type ReactNode } from 'react';
 import type { StyleLine } from '../../../engine/stadiumStyles';
+import { Photo } from './PlanArt';
 
 /** Kachel mit ‹ Wert › für eine Wahl aus wenigen Möglichkeiten. Kein Umlauf: an den Enden ist der Pfeil gesperrt.
  *  Mit `art` (Wunsch Pascal 15.12.2026, wie der Tribünenstil): großes Symbol über dem Namen und statt der Punkte
@@ -71,8 +72,22 @@ export function NumberField({ label, value, max, onSet, disabled, hint }: { labe
   );
 }
 
+/** Fotos je Stil und Bauzeit (Wunsch Pascal 15.12.2026, Format wie die übrigen Planer-Kacheln, Wahl 02):
+ *  `images/stadium-planner/style-<Linie>-<Bauzeit>.webp`, Bauzeit = Startjahr der Epoche (1975/1988/2003/2022/2030,
+ *  `EPOCH_NAME` bis 1987 … 2030er), z. B. `style-E-2003`. Nur hier eingetragene Dateien
+ *  werden geladen (sonst je Vorschaubild ein 404); ohne Eintrag bleibt die Linienzeichnung. */
+export const STYLE_PHOTOS = new Set<string>([]);
+const EPOCH_FILE_YEAR = [1975, 1988, 2003, 2022, 2030];
+
+/** Stil-Bild: Foto für Linie + Bauzeit, wenn vorhanden, sonst die Linienzeichnung. */
+export function StyleArt({ line, epoch }: { line: StyleLine; epoch?: number }) {
+  const file = epoch != null && EPOCH_FILE_YEAR[epoch] ? `style-${line}-${EPOCH_FILE_YEAR[epoch]}` : null;
+  const art = <StyleLineArt line={line} />;
+  return file && STYLE_PHOTOS.has(file) ? <Photo file={file}>{art}</Photo> : art;
+}
+
 /** Schlichte Linienzeichnung je Stillinie (Fassade), über currentColor. */
-export function StyleArt({ line }: { line: StyleLine }) {
+function StyleLineArt({ line }: { line: StyleLine }) {
   const p: Record<StyleLine, ReactNode> = {
     A: <><path d="M10 58 H110" /><path d="M16 58 V30 H104 V58" /><path d="M12 30 L60 10 L108 30" />
       <path d="M16 40 H104 M16 49 H104 M38 30 V40 M60 30 V40 M82 30 V40 M27 40 V49 M49 40 V49 M71 40 V49 M93 40 V49 M38 49 V58 M60 49 V58 M82 49 V58" strokeWidth="1.2" /></>,
@@ -90,7 +105,7 @@ export function StyleArt({ line }: { line: StyleLine }) {
 }
 
 /** Große Stil-Kachel: ‹ Zeichnung + Name › mit Punkten und Beschreibung. */
-export function StyleTile({ label = 'Stil', lines, value, name, sub, onPick }: { label?: string; lines: StyleLine[]; value: StyleLine; name: (v: StyleLine) => string; sub: string; onPick: (v: StyleLine) => void }) {
+export function StyleTile({ label = 'Stil', lines, value, name, sub, onPick, epoch }: { label?: string; lines: StyleLine[]; value: StyleLine; name: (v: StyleLine) => string; sub: string; onPick: (v: StyleLine) => void; epoch?: number }) {
   const i = lines.indexOf(value);
   return (
     <div className="pt-field" data-label={label}>
@@ -98,12 +113,12 @@ export function StyleTile({ label = 'Stil', lines, value, name, sub, onPick }: {
       <div className="pt-tile pt-style">
         <div className="pt-stylerow">
           <button className="b3 b3-xl pt-arrow" disabled={i <= 0} onClick={() => onPick(lines[i - 1])} aria-label="Voriger Stil">‹</button>
-          <div className="pt-pic"><StyleArt line={value} /><b className="pt-val">{name(value)}</b></div>
+          <div className="pt-pic"><span className="pt-big">{<StyleArt line={value} epoch={epoch} />}</span><b className="pt-val">{name(value)}</b></div>
           <button className="b3 b3-xl pt-arrow" disabled={i >= lines.length - 1} onClick={() => onPick(lines[i + 1])} aria-label="Nächster Stil">›</button>
         </div>
         {/* Kleine Vorschaubilder zum direkten Anklicken (Wunsch Pascal 15.12.2026), statt nur ‹ › zu blättern */}
         <div className="pt-thumbs" role="group" aria-label="Stile">{lines.map((l) => (
-          <button key={l} type="button" className={`pt-thumb ${l === value ? 'on' : ''}`} onClick={() => l !== value && onPick(l)} title={name(l)} aria-label={name(l)} aria-pressed={l === value}><StyleArt line={l} /></button>
+          <button key={l} type="button" className={`pt-thumb ${l === value ? 'on' : ''}`} onClick={() => l !== value && onPick(l)} title={name(l)} aria-label={name(l)} aria-pressed={l === value}><StyleArt line={l} epoch={epoch} /></button>
         ))}</div>
         <small className="pt-sub">{sub} · {i + 1} von {lines.length}</small>
       </div>
