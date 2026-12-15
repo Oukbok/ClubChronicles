@@ -454,3 +454,14 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
 - Prüfung der Anzeigen in allen 40 Stilen (Filter `stilanzeigen`, `sa<Stil>`; Testseite `showStyleBoards`): Sattel- und Tonnendächer
   (Epoche 0 der Linien A, D, E, F, H) enden weiter hinten und tiefer. `roofEdge()` in styleParts.ts gibt die Innenkante je Dachart;
   daran hängen der Videoring am Dach und das Flutlicht-Lichtband (beide schwebten dort vorher frei in der Luft).
+
+## Ausstattung beim Neubau (15.12.2026)
+- Wunsch Pascal: Anzeigen auch beim Neubau wählen. Planer-Schritt „Ausstattung“ auch für `kind === 'new'` (ohne Fan-Tribünen).
+  Ausgangspunkt ist `freshExtras(club, blocks, year)` (Tafel/Banden der Zeit, keine Laufbahn, im Baupreis enthalten); der Aufpreis
+  kommt aus `planExtras(freshExtras, Wahl)` in `rebuildPlanFor(g, spec, custom, extras)`. `startRebuild` legt die Wahl in
+  `blockProject.extras`, bei der Eröffnung wird sie `stadium.extras` (ohne Wahl wie bisher abgeleitet).
+- Dachring-Sperre (Meldung Pascal, Stand 2030): `haloAllowed` rechnete je Block mit eigenem Logenband, das 3D-Modell legt das Dach
+  bei rundum gleichen Rängen aber als Ring auf die höchste Tribüne. Jetzt `roofHeights()` wie build.ts; `haloNeeds()` nennt die
+  betroffenen Tribünen, der Planer zeigt den Grund offen unter den Kacheln (`.spx-why`). Die Ausstattung nutzt im Ring die gemeinsame Höhe.
+- Preise der Anzeigen gesenkt (Pascal 15.12.2026): Videowand 60.000, LED 45.000, Würfel 110.000, großer Würfel und Videoring 220.000,
+  Dachring 330.000 (1975-Basis); 2025 sind das rund 2,7 / 2 / 5 / 10 / 15 Mio. €.
