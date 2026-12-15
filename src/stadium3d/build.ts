@@ -35,7 +35,7 @@ import { loungeBand } from '../engine/stadiumRules';
 import { Dim, Frame, MAX_DEPTH, PITCH_X, Profile, SLAB, TREAD, TierProfile, dimOf, frameOf, lengthOf, pointAt, profileOf, sectionsOf } from './layout';
 import { Mat, Palette, paletteOf } from './palette';
 import { HullKind, buildHull } from './hull';
-import { buildSeats } from './seats';
+import { buildSeats, type SeatChunk } from './seats';
 
 const SEAT_MAT: Record<string, Mat | null> = { steh: null, bank: 'bench', schale: 'seat', komfort: 'seatComfort', business: 'seatBusiness' };
 
@@ -151,6 +151,8 @@ export interface StadiumModel {
   fans?: FansModel;
   /** Zuschauer nahe der Kamera als fertige Modelle (crowdModels.ts, nur hohe Stufe mit geladenen Modellen); `update(kamera)` je Bild. */
   crowdLod?: CrowdLod;
+  /** Sitzabschnitte mit Entfernungsstufen (hohe Grafikstufe, seats.ts). */
+  seatChunks: SeatChunk[];
   /** Querschnitte je Block (für Flutlicht und Tests). */
   profiles: Record<string, Profile>;
   dispose: () => void;
@@ -168,6 +170,7 @@ export function materialsOf(pal: Palette): Record<Mat, MeshStandardMaterial> {
 export function buildStadium(input: StadiumInput): StadiumModel {
   const dim = dimOf(!!input.track);
   const high = input.detail === 'high';
+  Acc.hifi = high;
   setFloraContext({ climate: climateOf(input.geo?.[0], input.geo?.[1]), season: seasonOf(input.date, input.geo?.[0]), year: input.year ?? 2000, hi: high, seed: (input.geo?.[0] ?? 0) * 3.7 + (input.geo?.[1] ?? 0) * 1.3 });
   const pal = paletteOf(input.primary);
   const mats = materialsOf(pal);
@@ -177,6 +180,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   const reach: Record<string, number> = {};
   const band = new Map<BlockSide, boolean>();
   const anchors: Record<string, V> = {};
+  const seatChunks: SeatChunk[] = [];
   const profiles: Record<string, Profile> = {};
   // Ring aus einem Guss (rundum dieselben Ränge, z. B. Neubau): hat eine Tribüne ein Logenband, läuft es als Umgang
   // rundum – sonst stünden Geraden und Kurven verschieden hoch und die Dächer passten nicht zusammen.
@@ -225,7 +229,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     }
     const g = acc.group(mats);
     g.userData.blockId = b.id;
-    if (high) { const s = buildSeats(dim, shown, prof, mats); for (const m of s.meshes) g.add(m); triangles += s.triangles; }
+    if (high) { const s = buildSeats(dim, shown, prof, mats); for (const m of s.meshes) g.add(m); seatChunks.push(...s.chunks); triangles += s.triangles; }
     group.add(g);
     anchors[b.id] = pointAt(frameOf(dim, b.id, 0.5), Math.max(4, prof.depth * 0.5), prof.height + (b.roof !== 'none' ? 9 : 3));
     { const key = side === 'curve' ? b.id : side; reach[key] = Math.max(reach[key] ?? 0, prof.depth, site ? profileOf(site.target, withBand).depth : 0); }
@@ -310,7 +314,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     }
   }
   return {
-    group, dim, height, depth, triangles, plaza, apron, anchors, mats, pal, crowd, fans, crowdLod: lod, profiles, plots: plotRects, actors, props,
+    group, dim, height, depth, triangles, plaza, apron, anchors, mats, pal, crowd, fans, crowdLod: lod, seatChunks, profiles, plots: plotRects, actors, props,
     // fester Bezug für die Kamera: Feld plus mittlere Tribünen – unabhängig vom Ausbau
     radius: Math.hypot(dim.fx + 45, dim.fy + 45),
     dispose: () => {

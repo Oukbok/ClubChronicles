@@ -21,6 +21,8 @@ import { StadiumInput, StadiumModel, buildStadium } from './build';
 import { Dim, PITCH_X, PITCH_Y } from './layout';
 import { GROUND, LIGHT, Mat, SKY } from './palette';
 import { Surfaces, applyFacades, skyEnvironment } from './look';
+import { HifiSurfaces } from './hifi/surfaces';
+import { seatLod } from './seats';
 import type { BlockId } from '../types';
 import type { Object3D } from 'three';
 import { plotAt } from './neighbourhood';
@@ -121,6 +123,8 @@ export class StadiumViewer {
   private ambient = new AmbientLight(LIGHT.ambient, LIGHT.day.ambient);
   /** Oberflächen-Kacheln und Dunst – siehe look.ts. */
   private surfaces: Surfaces;
+  /** Gerechnete Oberflächen der hohen Grafikstufe (hifi/surfaces.ts). */
+  private hifi: HifiSurfaces | null = null;
   /** Wetter und Tageszeit: Himmel mit Wolken, Regen/Schnee, Schneedecke (src/weather3d). */
   private rig: WeatherRig;
   private cond: SceneConditions = CLEAR_DAY;
@@ -174,6 +178,7 @@ export class StadiumViewer {
     try { animOn = localStorage.getItem('fm_stadium_anim') !== '0'; } catch { /* ohne Speicher */ }
     this.animate = this.opts.animate ?? (this.high && animOn);
     this.surfaces = new Surfaces(this.renderer.capabilities.getMaxAnisotropy(), this.high ? 2 : 1, this.high ? ['seat', 'seatComfort', 'seatBusiness'] : []);
+    if (this.high) this.hifi = new HifiSurfaces(this.renderer.capabilities.getMaxAnisotropy());
     this.rig = new WeatherRig({ quality: this.high ? 'high' : 'low', pitch: [PITCH_X, PITCH_Y] });
     this.scene.add(this.rig.group);
     this.scene.fog = this.fog;
@@ -250,6 +255,7 @@ export class StadiumViewer {
     if (this.high && input.crowd) bakeCrowdCards(this.renderer);
     this.model = buildStadium({ ...input, year: input.year ?? this.opts.year, detail: this.high ? 'high' : 'low' });
     this.surfaces.apply(this.model.mats);
+    this.hifi?.apply(this.model.mats);
     { const an = this.renderer.capabilities.getMaxAnisotropy(), re = () => { if (!this.gone) this.render(); }; grassDetail(this.model.mats.bank, an, re); grassDetail(this.model.mats.lawn, an, re, false); grassDetail(this.model.mats.pitchA, an, re, false); grassDetail(this.model.mats.pitchB, an, re, false); grassDetail(this.model.mats.parkLawn, an, re, false, 4); }
     applyFloraTextures(this.renderer.capabilities.getMaxAnisotropy());
     applyFacades(this.model.mats, this.renderer.capabilities.getMaxAnisotropy(), () => { if (!this.gone) this.render(); });
@@ -549,6 +555,7 @@ export class StadiumViewer {
     [this.fog.near, this.fog.far] = fogRange(this.cond, dist, r);
     this.camera.updateMatrixWorld();
     this.model?.crowdLod?.update(this.camera.position);
+    if (this.model?.seatChunks.length) seatLod(this.model.seatChunks, this.camera.position);
     this.rig.update(performance.now() / 1000, this.camera, (this.canvas.height || 900) / 2);
   }
   private draw(fast = false) {
@@ -729,7 +736,7 @@ export class StadiumViewer {
     if (this.plaza) this.plaza.geometry.dispose();
     for (const m of this.plazaMats) m?.dispose();
     this.ground.geometry.dispose(); (this.ground.material as MeshStandardMaterial).dispose();
-    this.surfaces.dispose(); this.rig.dispose(); if (this.cones) disposeGroup(this.cones); this.scene.environment?.dispose();
+    this.surfaces.dispose(); this.hifi?.dispose(); this.rig.dispose(); if (this.cones) disposeGroup(this.cones); this.scene.environment?.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
   }

@@ -36,7 +36,12 @@ export interface Actor { kind: 'person' | 'truck' | 'digger' | 'tram' | 'train' 
   keeper?: boolean; rest?: 'jump' | 'clap'; /** schaut immer zu diesem Punkt (Torwart zum Schützen) */ face?: P }
 
 /** Sammelt Dreiecke je Material. Spiel-Koordinaten (z oben) → three.js (y oben). */
+/** Stahl-Materialien, die in der hohen Grafikstufe als Profil gezeichnet werden. */
+const STEEL = new Set<Mat>(['steel', 'scaffold', 'crane']);
+
 export class Acc {
+  /** Fotoqualität: Stahl als Profil (build.ts setzt es je Aufbau nach der Grafikstufe). */
+  static hifi = false;
   parts = new Map<Mat, number[]>();
   /** Textur-Koordinaten in Metern (zwei je Ecke); die Texturen wiederholen sich über `repeat` (look.ts). */
   uvs = new Map<Mat, number[]>();
@@ -103,6 +108,25 @@ export class Acc {
     const cr = (p: V, q: V): V => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
     const nm = (p: V): V => { const l = Math.hypot(...p) || 1; return [(p[0] / l) * w / 2, (p[1] / l) * w / 2, (p[2] / l) * w / 2]; };
     const s = nm(cr(dir, up)), t = nm(cr(dir, s));
+    // Fotoqualität (hohe Grafikstufe): Stahl als echtes Profil – Stützen und Masten rund, Träger als Doppel-T
+    if (Acc.hifi && STEEL.has(m) && w >= 0.12) {
+      const at = (o: V, u: number, v: number): V => [o[0] + s[0] * u + t[0] * v, o[1] + s[1] * u + t[1] * v, o[2] + s[2] * u + t[2] * v];
+      if (Math.abs(dir[2]) / len > 0.7 || w >= 0.7) {
+        const n = w >= 0.7 ? 14 : 10, ring = (o: V) => Array.from({ length: n }, (_, i) => at(o, Math.cos((i / n) * Math.PI * 2), Math.sin((i / n) * Math.PI * 2)));
+        const ra = ring(a), rb = ring(b);
+        for (let i = 0; i < n; i++) { const j = (i + 1) % n; this.quad(m, ra[i], ra[j], rb[j], rb[i]); }
+        for (let i = 1; i + 1 < n; i++) { this.tri(m, ra[0], ra[i + 1], ra[i]); this.tri(m, rb[0], rb[i], rb[i + 1]); }
+        return;
+      }
+      // Doppel-T: Gurte oben und unten (in t), Steg dazwischen
+      const box = (u0: number, u1: number, v0: number, v1: number) => {
+        const c = (o: V, i: number): V => at(o, i === 0 || i === 3 ? u0 : u1, i < 2 ? v0 : v1);
+        for (let i = 0; i < 4; i++) this.quad(m, c(a, i), c(a, (i + 1) % 4), c(b, (i + 1) % 4), c(b, i));
+        this.quad(m, c(a, 0), c(a, 1), c(a, 2), c(a, 3)); this.quad(m, c(b, 0), c(b, 1), c(b, 2), c(b, 3));
+      };
+      box(-1, 1, -1, -0.8); box(-1, 1, 0.8, 1); box(-0.12, 0.12, -0.8, 0.8);
+      return;
+    }
     const c = (o: V, i: number): V => { const u = i === 0 || i === 3 ? -1 : 1, v = i < 2 ? -1 : 1; return [o[0] + s[0] * u + t[0] * v, o[1] + s[1] * u + t[1] * v, o[2] + s[2] * u + t[2] * v]; };
     for (let i = 0; i < 4; i++) this.quad(m, c(a, i), c(a, (i + 1) % 4), c(b, (i + 1) % 4), c(b, i));
     this.quad(m, c(a, 0), c(a, 1), c(a, 2), c(a, 3));
@@ -132,6 +156,8 @@ export class Acc {
       const geo = new BufferGeometry();
       geo.setAttribute('position', new Float32BufferAttribute(pos, 3));
       geo.setAttribute('uv', new Float32BufferAttribute(this.uvs.get(m)!, 2));
+      // Sitzfarben tragen glatte Schalen (hifi/surfaces.ts schaltet die Facetten ab): Flächennormalen mitgeben
+      if (m === 'seat' || m === 'seatComfort' || m === 'seatBusiness') geo.computeVertexNormals();
       const mesh = new Mesh(geo, mats[m]);
       mesh.castShadow = m !== 'glass' && m !== 'pad' && m !== 'asphalt' && m !== 'parkLawn' && m !== 'gravel' && m !== 'water';
       mesh.userData.mat = m;
