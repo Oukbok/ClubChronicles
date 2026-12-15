@@ -11,6 +11,8 @@ import {
 } from '../../data/kitEra';
 import { KitStage } from './kits/KitStage';
 import { THIRD_FROM, thirdKit } from '../../data/kitLaunchDesign';
+import { kitPlanOf } from '../../game/kitLaunch';
+import { KitPlanModal } from './kits/KitPlanModal';
 
 // =============================================================================
 // VEREIN › TRIKOTS — Trikot-Baukasten je Jahrzehnt (Wunsch Pascal 12/2026)
@@ -27,6 +29,8 @@ export function KitsView({ g }: { g: Game }) {
   const now = yearOf(g.calendar.currentDate);
   const [pick, setWhich] = useState<KitWhich>('home');
   const [year, setYear] = useState(now);
+  const [planOpen, setPlanOpen] = useState(false);
+  const plan = kitPlanOf(g);
   // Ausweichtrikots erst ab 1993 (data/kitLaunchDesign.ts THIRD_FROM)
   const which: KitWhich = pick === 'third' && year < THIRD_FROM ? 'home' : pick;
   const options = WHICH.filter((o) => o.v !== 'third' || year >= THIRD_FROM);
@@ -61,9 +65,14 @@ export function KitsView({ g }: { g: Game }) {
               ) }))} />
           </div>
           <KitStage build={b} print={print} />
-          {year !== now && (
+          {(year !== now || plan?.mode === 'own') && (
             <div className="kb-stage-bar">
-              <button className="b3 b3-s" onClick={() => setYear(now)}>Zurück nach {now}</button>
+              {year !== now && <button className="b3 b3-s" onClick={() => setYear(now)}>Zurück nach {now}</button>}
+              {plan?.mode === 'own' && (
+                <button className="b3 b3-primary" onClick={() => setPlanOpen(true)}>
+                  Trikots {plan.season} gestalten{plan.own && Object.keys(plan.own).length ? ' (Entwurf gespeichert)' : ''}
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -92,6 +101,7 @@ export function KitsView({ g }: { g: Game }) {
         </div>
         <div className="dnote">Erzeugte Trikots je Epoche. Eigene Trikots gestaltest du im Vereins-Editor.</div>
       </DashBox>
+      {planOpen && <KitPlanModal g={g} onClose={() => setPlanOpen(false)} />}
     </DashPage>
   );
 }

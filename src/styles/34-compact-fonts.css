@@ -777,7 +777,6 @@
 [data-fs] .sv-sub { font-size: var(--fs-s); }
 [data-fs] .sv-kpis b { font-size: 19px; }
 [data-fs] .sv-kpis span { font-size: var(--fs-xs); }
-[data-fs] .sv-hint { font-size: var(--fs-s); }
 [data-fs] .sv-seg button { font-size: var(--fs-s); }
 [data-fs] .sv-pop-head { font-size: var(--fs-xl); }
 [data-fs] .sv-sec { font-size: var(--fs-xs); }
@@ -829,7 +828,6 @@
 [data-fs] .pz-ctl .b3-icon { font-size: 20px; }
 [data-fs] .pz-zoom { font-size: 17.6px; }
 [data-fs] .pz-hint { font-size: var(--fs-m); }
-[data-fs] .sv-plan-btn em { font-size: 17.6px; }
 [data-fs] .spl-name { font-size: 17.6px; }
 [data-fs] .spl-add,
 [data-fs] .spl-cost { font-size: var(--fs-s); }
@@ -861,7 +859,7 @@
 [data-fs] .spf-map .stand-pick text { font-size: 13.5px; }
 [data-fs] .spf-list { font-size: var(--fs-s); }
 [data-fs] .spf-list b { font-size: var(--fs-s); }
-[data-fs] .sv-bar .sv-wx-note { font-size: var(--fs-s); }
+[data-fs] .sv-wx-note { font-size: var(--fs-s); }
 [data-fs] .bc-opt.sv-fit { font-size: 17.6px; }
 [data-fs] .pln-steps button { font-size: 17.6px; }
 [data-fs] .pln-steps button i { font-size: var(--fs-xs); }
@@ -882,6 +880,7 @@
 [data-fs] .sv-final-head b { font-size: 19px; }
 [data-fs] .sv-final-line { font-size: var(--fs-s); }
 [data-fs] .sv-final-note { font-size: var(--fs-xs); }
+[data-fs] .sv-final-btns .b3.b3-xl { font-size: 17.6px; }
 [data-fs] .sev-score > b { font-size: 44px; }
 [data-fs] .sev-score em { font-size: var(--fs-m); }
 [data-fs] .sev-score small { font-size: var(--fs-s); }
@@ -895,6 +894,11 @@
 [data-fs] .sv-kpis .sv-kpi-was { font-size: 17.6px; }
 [data-fs] .sv-kpis .sv-kpi-was small { font-size: 17.6px; }
 [data-fs] .sv-kpis .sv-kpi-arrow { font-size: 17.6px; }
+[data-fs] .sv-tile b { font-size: 19px; }
+[data-fs] .sv-tile small { font-size: 17.6px; }
+[data-fs] .sv-tile b em { font-size: 17.6px; }
+[data-fs] .sv-tile-view .sel3.sv-tile-sel { font-size: 19px; }
+[data-fs] .sv-bar .sv-tile-view button.sel3.sel3.sel3-l.sv-tile-sel { font-size: 19px; }
 
 /* 28-plan-tiles.css */
 [data-fs] .pt-lab { font-size: var(--fs-xs); }
@@ -3270,16 +3274,6 @@
 [data-fs] .hm-tip-foot { font-size: var(--fs-s); }
 
 /* 28-legacy.css */
-[data-fs] .alb-sum b { font-size: 30px; }
-[data-fs] .alb-sum span { font-size: var(--fs-s); }
-[data-fs] .alb-n { font-size: var(--fs-s); }
-[data-fs] .alb-g { font-size: var(--fs-s); }
-[data-fs] .alb-season { font-size: 34px; }
-[data-fs] .alb-count { font-size: var(--fs-s); }
-[data-fs] .alb-gl b { font-size: 17.6px; }
-[data-fs] .alb-gl span { font-size: var(--fs-s); }
-[data-fs] .alb-name { font-size: 17.6px; }
-[data-fs] .alb-meta { font-size: 15.5px; }
 [data-fs] .mus-stat b { font-size: 30px; }
 [data-fs] .mus-stat span { font-size: var(--fs-s); }
 [data-fs] .mus-label b { font-size: 17.6px; }

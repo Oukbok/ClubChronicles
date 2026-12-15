@@ -33,8 +33,8 @@ const privStart = privOn(g);
 privOff(g);
 console.log(`Privatleben ${privOn(g) ? 'an' : 'aus'}, Manager ${personOf(g).manager.name}, Alter ${managerAge(g)}`);
 const s = legacyScore(g);
-console.log(`Vermächtnis ${s.total}: ${s.seasons} Saisons, ${s.pieces} Stücke (${s.piecePts}), ${s.players} Spieler`);
-ok(s.total > 0 && s.seasons >= 20 && s.players > 30, 'Vermächtnis aus Saisons, Museum und Album');
+console.log(`Vermächtnis ${s.total}: ${s.seasons} Saisons, ${s.pieces} Stücke (${s.piecePts})`);
+ok(s.total > 0 && s.seasons >= 20 && s.total === s.seasons * 3 + s.piecePts * 5, 'Vermächtnis aus Saisons und Museum');
 
 {
   setAge(g, 50);

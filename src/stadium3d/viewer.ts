@@ -26,7 +26,7 @@ import type { Object3D } from 'three';
 import { plotAt } from './neighbourhood';
 import { Actors } from './actors';
 import { buildProps, loadModels } from './props';
-import { turfMaterial } from './turf';
+import { grassDetail, turfMaterial } from './turf';
 import { bakeCrowdCards } from './crowdModels';
 import { CeremonyView, type CeremonyInput, type CeremonyPhase } from './ceremony';
 import { loadCeremonyModels } from './ceremonyModels';
@@ -185,6 +185,7 @@ export class StadiumViewer {
     this.ground.rotation.x = -Math.PI / 2;
     this.ground.position.y = -0.05;
     this.ground.receiveShadow = true;
+    grassDetail(this.ground.material as MeshStandardMaterial, this.renderer.capabilities.getMaxAnisotropy(), () => { if (!this.gone) this.render(); });
     this.scene.add(this.ground);
     if (this.high) this.initPost();
     this.bind();
@@ -233,6 +234,7 @@ export class StadiumViewer {
     if (this.high) bakeCrowdCards(this.renderer);
     this.model = buildStadium({ ...input, year: input.year ?? this.opts.year, detail: this.high ? 'high' : 'low' });
     this.surfaces.apply(this.model.mats);
+    { const an = this.renderer.capabilities.getMaxAnisotropy(), re = () => { if (!this.gone) this.still(); }; grassDetail(this.model.mats.bank, an, re); grassDetail(this.model.mats.lawn, an, re, false); }
     applyFloraTextures(this.renderer.capabilities.getMaxAnisotropy());
     applyFacades(this.model.mats, this.renderer.capabilities.getMaxAnisotropy(), () => { if (!this.gone) this.still(); });
     this.scene.add(this.model.group);

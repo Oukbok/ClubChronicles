@@ -17,14 +17,24 @@ let color: Texture | null = null, normal: Texture | null = null;
 const MEAN = 0.2;
 
 /** Rasen-Material: `map` = Feldbild, Größe des Feldbilds in Metern. `onLoad`: Bild ist da (neu zeichnen). */
-export function turfMaterial(map: Texture, w: number, h: number, aniso: number, onLoad: () => void): MeshStandardMaterial {
+const waiting: (() => void)[] = [];
+/** Foto und Normalen einmal laden; jeder Wartende wird nach dem Laden einmal benachrichtigt. */
+function photos(aniso: number, onLoad: () => void): [Texture, Texture] {
+  const ready = (t: Texture | null) => !!(t?.image as { width?: number } | undefined)?.width;
+  if (!ready(color) || !ready(normal)) waiting.push(onLoad);
+  const done = () => { if (ready(color) && ready(normal)) for (const f of waiting.splice(0)) f(); };
   const load = (f: string, srgb: boolean) => {
-    const t = new TextureLoader().load(`${base}${f}`, onLoad);
+    const t = new TextureLoader().load(`${base}${f}`, done);
     t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = aniso; if (srgb) t.colorSpace = SRGBColorSpace;
     return t;
   };
   color ??= load('grass-color.jpg', true);
   normal ??= load('grass-normal.jpg', false);
+  return [color, normal];
+}
+
+export function turfMaterial(map: Texture, w: number, h: number, aniso: number, onLoad: () => void): MeshStandardMaterial {
+  const [color, normal] = photos(aniso, onLoad);
   const nrm = normal.clone(); nrm.repeat.set(w / 2, h / 2); nrm.needsUpdate = true;
   const mat = new MeshStandardMaterial({ map, roughness: 0.92, transparent: true, alphaTest: 0.5, normalMap: nrm, normalScale: new Vector2(0.6, 0.6) });
   const grass = color;
@@ -49,4 +59,47 @@ export function turfMaterial(map: Texture, w: number, h: number, aniso: number, 
   };
   mat.customProgramCacheKey = () => 'turf2';
   return mat;
+}
+
+/**
+ * Rasen außerhalb des Spielfelds (Wunsch Pascal 15.12.2026: hochwertigere Textur überall, wo Rasen ist):
+ * Wiese, Böschungen, Gärten und der Boden der Landschaft bekommen dieselbe Fotostruktur wie das Feld,
+ * in Weltkoordinaten (unabhängig von den Kachel-Koordinaten der Flächen) in drei Maßstäben – Halme je 2,5 m,
+ * Wuchs je 31 m, große Wolken je 170 m gegen Wiederholung –, dazu Licht auf den Halmen aus der Normalenkarte.
+ * `rough` = Wiese (kräftigere Flecken), sonst gepflegter Rasen.
+ */
+export function grassDetail(mat: MeshStandardMaterial, aniso: number, onLoad: () => void, rough = true) {
+  const [grass, nrm] = photos(aniso, onLoad);
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uGrass = { value: grass };
+    sh.uniforms.uGrassN = { value: nrm };
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vGW;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvGW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform sampler2D uGrass; uniform sampler2D uGrassN; varying vec3 vGW;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+{
+  vec2 m = vGW.xz;
+  vec3 fine = texture2D(uGrass, m / 2.5).rgb;
+  vec3 mid = texture2D(uGrass, m / 31.0 + 0.37).rgb;
+  vec3 big = texture2D(uGrass, m / 170.0 + 0.71).rgb;
+  float L = 1.0 / ${MEAN.toFixed(3)};
+  float lf = dot(fine, vec3(0.2126, 0.7152, 0.0722)) * L;
+  float lm = dot(mid, vec3(0.2126, 0.7152, 0.0722)) * L;
+  float lb = dot(big, vec3(0.2126, 0.7152, 0.0722)) * L;
+  vec3 tint = fine / max(dot(fine, vec3(0.2126, 0.7152, 0.0722)), 0.02) * 0.12 + 0.88;
+  vec3 det = tint * pow(clamp(lf, 0.3, 2.0), 1.15) * mix(1.0, clamp(lm, 0.6, 1.45), ${rough ? '0.55' : '0.45'}) * mix(1.0, clamp(lb, 0.7, 1.3), ${rough ? '0.6' : '0.35'});
+  // nur Flächen, die nach oben zeigen (Böschungen ja, Kanten von Kästen kaum)
+  float up = smoothstep(0.35, 0.8, abs(normalize(cross(dFdx(vGW), dFdy(vGW))).y));
+  diffuseColor.rgb *= mix(vec3(1.0), det, up);
+}`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{
+  vec3 tn = texture2D(uGrassN, vGW.xz / 2.5).xyz * 2.0 - 1.0;
+  normal = normalize(normal + (viewMatrix * vec4(tn.x * 0.55, 0.0, -tn.y * 0.55, 0.0)).xyz);
+}`);
+  };
+  mat.customProgramCacheKey = () => `grass-${rough ? 'wild' : 'kept'}`;
+  mat.needsUpdate = true;
 }

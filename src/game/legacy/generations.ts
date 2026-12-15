@@ -7,14 +7,13 @@
 // • Geht auch ohne Privatleben (dann nur Name, Geburt, Werdegang des Managers).
 // • Übergabe ab MIN_HANDOVER_AGE; ohne Privatleben Hinweise mit 68 und 78.
 // • Vermächtnis-Wert je Amtszeit: Erinnerungsstücke im Museum (Wert × 5), Saisons
-//   im Amt (× 3), Spieler im Sammelalbum (× 1). Der Nachfolger erbt Ansehen daraus
+//   im Amt (× 3). Der Nachfolger erbt Ansehen daraus
 //   (höchstens +LEGACY_REP_MAX). Generationen-Liste in game.humans[h].legacy.
 // =============================================================================
 import type { Game } from '../state';
 import type { Player } from '../../types';
 import { humanData, humanDataPeek } from '../humanData';
 import { memorabiliaOf } from './museum';
-import { albumOf } from './album';
 import { privOn, ensurePrivate, ageOn } from '../private/privateState';
 import { heirsOf } from '../private/privateGame';
 import { handOver } from '../private/succession';
@@ -80,7 +79,7 @@ export function managerAge(g: Game): number {
   return ageOn(birth, today);
 }
 
-export interface LegacyScore { total: number; pieces: number; piecePts: number; seasons: number; players: number }
+export interface LegacyScore { total: number; pieces: number; piecePts: number; seasons: number }
 
 /** Vermächtnis der laufenden Amtszeit. */
 export function legacyScore(g: Game): LegacyScore {
@@ -88,14 +87,7 @@ export function legacyScore(g: Game): LegacyScore {
   const items = memorabiliaOf(g.clubs[g.managedClubId]).filter((x) => x.y >= since);
   const piecePts = items.reduce((s, x) => s + x.v, 0);
   const seasons = Math.max(0, Math.floor((Date.parse(g.calendar.currentDate) - Date.parse(since)) / (365.25 * 86_400_000)));
-  // Nach einer Übergabe zählt das Album erst ab der nächsten Saison (die laufende gehört dem Vorgänger).
-  const sinceSeason = Number(since.slice(0, 4)) + (Number(since.slice(5, 7)) >= 7 ? 0 : -1) + (humanDataPeek(g)?.legacy?.since ? 1 : 0);
-  const players = new Set<string>();
-  for (const [s, pg] of Object.entries(albumOf(g)?.pages ?? {})) {
-    if (Number(s.slice(0, 4)) < sinceSeason) continue;
-    for (const c of pg.cards) if (c.a > 0) players.add(c.i);
-  }
-  return { total: piecePts * 5 + seasons * 3 + players.size, pieces: items.length, piecePts, seasons, players: players.size };
+  return { total: piecePts * 5 + seasons * 3, pieces: items.length, piecePts, seasons };
 }
 
 /** Alle bisherigen Amtszeiten + laufende. */
@@ -190,7 +182,7 @@ export function handOverTo(g: Game, s: Successor): string {
     pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'milestone', from: 'Vereinschronist', subject: `Das Vermächtnis von ${oldName}`,
       shortText: `Vermächtnis ${score.total} – der Nachfolger erbt +${bonus} Ansehen.`,
-      bodyText: `${score.seasons} Saisons, ${score.pieces} Erinnerungsstücke im Museum, ${score.players} Spieler im Sammelalbum. Wer so ein Erbe antritt, bekommt Kredit: +${bonus} Ansehen für ${managerName(g)}.`,
+      bodyText: `${score.seasons} Saisons, ${score.pieces} Erinnerungsstücke im Museum. Wer so ein Erbe antritt, bekommt Kredit: +${bonus} Ansehen für ${managerName(g)}.`,
     }));
   }
   return text;

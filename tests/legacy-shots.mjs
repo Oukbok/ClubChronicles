@@ -1,4 +1,4 @@
-// Screenshots der Systeme über Jahrzehnte: Verein › Erfolge › Sammelalbum / Museum.
+// Screenshots der Systeme über Jahrzehnte: Verein › Erfolge › Museum.
 //   npm run build && node tests/legacy-shots.mjs [ordner]   (VIEW=1366x768, VORLAGE=1980|1990|2000|2010|2020|2030)
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -32,16 +32,10 @@ await page.waitForTimeout(300);
 await page.locator(`.tn-sub-item:has-text("${subMenu}")`).first().click();
 await page.waitForTimeout(500);
 const shot = (n) => page.screenshot({ path: `${outDir}/${VW}_${n}.png` });
-for (const [label, name] of (process.env.TABS || 'Sammelalbum:album').split(',').map((x) => x.split(':'))) {
+for (const [label, name] of (process.env.TABS || 'Museum:museum').split(',').map((x) => x.split(':'))) {
   await page.locator(`.sub3-tab:has-text("${label}"), button:has-text("${label}")`).first().click();
   await page.waitForTimeout(1200);
   await shot(`${name}-1`);
-  if (name === 'album') {
-    const rows = page.locator('.alb-srow');
-    console.log('Albumseiten:', await rows.count());
-    if (await rows.count() > 6) { await rows.nth(6).click(); await page.waitForTimeout(900); await shot(`${name}-2-alt`); }
-    if (await rows.count() > 20) { await rows.nth(20).click(); await page.waitForTimeout(900); await shot(`${name}-3-alt`); }
-  }
 }
 console.log(errors.length ? errors.join('\n') : 'keine JS-Fehler');
 await browser.close(); server.close();

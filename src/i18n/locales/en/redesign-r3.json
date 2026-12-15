@@ -63,7 +63,7 @@
  "{0} Saisons × 3": "{0} seasons × 3",
  "{0} Stücke, Wert {1} × 5": "{0} pieces, value {1} × 5",
  "{0} Spieler × 1": "{0} players × 1",
- "Der Vermächtnis-Wert misst, was du dem Verein hinterlässt: Jahre im Amt, Erinnerungsstücke im Vereinsmuseum und Spieler in deinem Sammelalbum.": "The legacy score measures what you leave the club: years in charge, memorabilia in the club museum and players in your sticker album.",
+ "Der Vermächtnis-Wert misst, was du dem Verein hinterlässt: Jahre im Amt und Erinnerungsstücke im Vereinsmuseum.": "The legacy score measures what you leave the club: years in charge and memorabilia in the club museum.",
  "Übergibst du den Verein, startet dein Nachfolger mit +{0} Ansehen (je 60 Punkte +1, höchstens +{1}).": "If you hand over the club, your successor starts with +{0} reputation (+1 per 60 points, at most +{1}).",
  "Ab 30 Punkten erbt dein Nachfolger Ansehen (je 60 Punkte +1, höchstens +{0}).": "From 30 points your successor inherits reputation (+1 per 60 points, at most +{0}).",
  "Noch kein Titel in deiner Amtszeit. Jeder Pokal bekommt hier seinen Platz.": "No title in your tenure yet. Every trophy gets its place here.",
@@ -88,5 +88,5 @@
  "Die ersten {0} von {1} Feldern – wähle links eine kleinere Gruppe.": "The first {0} of {1} fields – pick a smaller group on the left.",
  "neu": "new",
  "entfernt": "removed",
- "Was deine Amtszeit hinterlässt: Saisons im Amt × 3, Wert der Erinnerungsstücke im Vereinsmuseum × 5 und Spieler im Sammelalbum × 1. Bei der Übergabe wird der Wert festgehalten; dein Nachfolger erbt je 60 Punkte +1 Ansehen (höchstens +8).": "What your tenure leaves behind: seasons in charge × 3, value of memorabilia in the club museum × 5 and players in your sticker album × 1. At handover the score is recorded; your successor inherits +1 reputation per 60 points (at most +8)."
+ "Was deine Amtszeit hinterlässt: Saisons im Amt × 3 und Wert der Erinnerungsstücke im Vereinsmuseum × 5. Bei der Übergabe wird der Wert festgehalten; dein Nachfolger erbt je 60 Punkte +1 Ansehen (höchstens +8).": "What your tenure leaves behind: seasons in charge × 3 and value of memorabilia in the club museum × 5. At handover the score is recorded; your successor inherits +1 reputation per 60 points (at most +8)."
 }

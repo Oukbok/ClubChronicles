@@ -212,6 +212,7 @@ function DemandBox({ g, club, shop, year }: Props) {
       <KV k="Zuschauer je Heimspiel" v={n0(att)} />
       <KV k="Marke & Reichweite" info="merchMarke" v={`× ${commercialMultiplier(club, year).toFixed(2).replace('.', decSep())}`} />
       <KV k={year >= FLOCK_YEAR ? 'Zugkraft der Stars (Trikots)' : 'Zugkraft der Stars (Poster)'} v={`× ${(shop.boost ?? 1).toFixed(2).replace('.', decSep())}`} />
+      {shop.kitAppeal !== undefined && <KV k="Beliebtheit der Trikots" v={`× ${shop.kitAppeal.toFixed(2).replace('.', decSep())}`} />}
       <KV k="Umsatz zum Richtpreis / Woche" v={fmtDM(pot)} />
       {year >= 1978 && <KV k="Trikotmodell" v={newKitSeason(startYear) ? 'neu in dieser Saison' : 'aus der Vorsaison'} />}
       {m.merchGlobal > 0 && <KV k="Lizenzen & Versand weltweit / Jahr" info="merchLizenzen" v={fmtDM(m.merchGlobal * 12)} />}

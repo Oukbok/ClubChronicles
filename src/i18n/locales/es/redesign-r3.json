@@ -63,7 +63,7 @@
  "{0} Saisons × 3": "{0} temporadas × 3",
  "{0} Stücke, Wert {1} × 5": "{0} piezas, valor {1} × 5",
  "{0} Spieler × 1": "{0} jugadores × 1",
- "Der Vermächtnis-Wert misst, was du dem Verein hinterlässt: Jahre im Amt, Erinnerungsstücke im Vereinsmuseum und Spieler in deinem Sammelalbum.": "El valor de legado mide lo que dejas al club: años en el cargo, recuerdos en el museo del club y jugadores en tu álbum de cromos.",
+ "Der Vermächtnis-Wert misst, was du dem Verein hinterlässt: Jahre im Amt und Erinnerungsstücke im Vereinsmuseum.": "El valor de legado mide lo que dejas al club: años en el cargo y recuerdos en el museo del club.",
  "Übergibst du den Verein, startet dein Nachfolger mit +{0} Ansehen (je 60 Punkte +1, höchstens +{1}).": "Si entregas el club, tu sucesor empieza con +{0} de prestigio (+1 por cada 60 puntos, como máximo +{1}).",
  "Ab 30 Punkten erbt dein Nachfolger Ansehen (je 60 Punkte +1, höchstens +{0}).": "A partir de 30 puntos tu sucesor hereda prestigio (+1 por cada 60 puntos, como máximo +{0}).",
  "Noch kein Titel in deiner Amtszeit. Jeder Pokal bekommt hier seinen Platz.": "Aún no hay ningún título en tu etapa. Cada trofeo tendrá aquí su sitio.",
@@ -88,5 +88,5 @@
  "Die ersten {0} von {1} Feldern – wähle links eine kleinere Gruppe.": "Los primeros {0} de {1} campos – elige a la izquierda un grupo más pequeño.",
  "neu": "nuevo",
  "entfernt": "eliminado",
- "Was deine Amtszeit hinterlässt: Saisons im Amt × 3, Wert der Erinnerungsstücke im Vereinsmuseum × 5 und Spieler im Sammelalbum × 1. Bei der Übergabe wird der Wert festgehalten; dein Nachfolger erbt je 60 Punkte +1 Ansehen (höchstens +8).": "Lo que deja tu etapa: temporadas en el cargo × 3, valor de los recuerdos en el museo del club × 5 y jugadores en tu álbum de cromos × 1. Al entregar el club se registra el valor; tu sucesor hereda +1 de prestigio por cada 60 puntos (como máximo +8)."
+ "Was deine Amtszeit hinterlässt: Saisons im Amt × 3 und Wert der Erinnerungsstücke im Vereinsmuseum × 5. Bei der Übergabe wird der Wert festgehalten; dein Nachfolger erbt je 60 Punkte +1 Ansehen (höchstens +8).": "Lo que deja tu etapa: temporadas en el cargo × 3 y valor de los recuerdos en el museo del club × 5. Al entregar el club se registra el valor; tu sucesor hereda +1 de prestigio por cada 60 puntos (como máximo +8)."
 }
