@@ -290,9 +290,9 @@
 
 /* Ausstattung als Kategorien mit Auswahl-Kacheln (Wunsch Pascal) */
 .spx-cat { border: 1px solid var(--border-soft); border-radius: var(--r-l); padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px; background: rgba(var(--panel-rgb), 0.35); }
-.spx-cat-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.spx-cat-h { display: flex; align-items: baseline; min-width: 0; justify-content: space-between; gap: 10px; }
 .spx-cat-h > span { font-family: var(--font-display); font-size: var(--fs-l); font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--text); }
-.spx-cat-h > b { font-size: var(--fs-s); font-weight: 600; color: var(--text-2); text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spx-cat-h > b { font-size: var(--fs-s); font-weight: 600; color: var(--text-2); text-align: right; min-width: 0; overflow-wrap: anywhere; }
 .spx-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .spx-tiles.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .spx-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; height: 118px; padding: 10px 8px 8px;

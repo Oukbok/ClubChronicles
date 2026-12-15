@@ -42,12 +42,13 @@ if (process.env.SAVE) {
 await page.locator('.hd-nav-item:has-text("Verein")').click();
 await page.waitForTimeout(200);
 await page.locator('.tn-sub-item:has-text("Stadion")').click();
-await waitStadium(page).catch(() => errors.push('3D-Modell startet nicht'));
+await waitStadium(page, 240000).catch(async (e) => errors.push(`3D-Modell startet nicht (${await page.evaluate(() => { const c = document.querySelector('.s3d-canvas'); return c ? `state=${c.dataset.state} frames=${c.dataset.frames}` : 'kein Canvas'; })}; ${String(e).slice(0, 120)})`));
 await page.waitForTimeout(500);
 await page.screenshot({ path: `${outDir}/${tag}_1_uebersicht.png` });
 // Stadion-Planer: Knopf öffnet das Fenster, Tribünen in Schritt 2 umplanen, in Schritt 5 bauen
 // (ausführlicher Durchgang mit mehreren Stadien: tests/stadium-planner.mjs)
-const capOf = async () => Number((await page.locator('.sv-kpis > div').nth(1).locator('b').innerText()).replace(/\D/g, ''));
+// Plätze heute: im Planer zeigt die Kennzahl „heute › Entwurf“ – dann zählt der Wert vor dem Pfeil
+const capOf = async () => { const b = page.locator('.sv-kpis > div').nth(1).locator('b'); const was = b.locator('.sv-kpi-was'); return Number((await (await was.count() ? was : b).innerText()).replace(/\D/g, '')); };
 const cap0 = await capOf();
 const P = '.spl.pln';
 const openStand = async (k) => { if (!(await page.locator(`${P} .pln-sel[data-stand="${k}"]`).count())) await page.locator(`${P} .spk-st[data-stand="${k}"]`).first().click(); await page.waitForTimeout(150); return page.locator(`${P} .pln-sel`); };
@@ -136,13 +137,13 @@ await page.screenshot({ path: `${outDir}/${tag}_8_tickets.png` });
 await page.locator('.tn-sub-item:has-text("Stadion")').click();
 await page.waitForTimeout(400);
 // Gastronomie-Filter + Würstchenbuden
-await page.locator('.sv-modes button:has-text("Gastronomie")').click();
+await pickOption(page, page.locator('.sv-bar .sel3.sv-modes'), 'gastro');
 await page.waitForTimeout(200);
 if (!(await clickStadium(page, { venue: 'catering' }))) errors.push('Würstchenbuden lassen sich im Modell nicht anklicken');
 await page.waitForTimeout(300);
 await page.screenshot({ path: `${outDir}/${tag}_9_buden.png` });
 // Bausubstanz: Popover über die Kennzahl „Stadion-Komfort“ mit dem Knopf „Neubau planen“
-await page.locator('.sv-modes button:has-text("Alles")').click();
+await pickOption(page, page.locator('.sv-bar .sel3.sv-modes'), 'alles');
 if (await page.locator('.sv-kpi-comfort').count()) {
   await page.locator('.sv-kpi-comfort').click(); await page.waitForTimeout(300);
   await page.screenshot({ path: `${outDir}/${tag}_10_bausubstanz.png` });

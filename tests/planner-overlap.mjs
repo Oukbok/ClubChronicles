@@ -36,7 +36,7 @@ for (let k = 0; k < 6 && await page.locator('.modal-overlay').count(); k++) {
 }
 await page.locator('.hd-nav-item:has-text("Verein")').first().click(); await page.waitForTimeout(250);
 await page.locator('.tn-sub-item:has-text("Stadion")').first().click();
-await waitStadium(page, 60000).catch(() => errors.push('3D-Modell startet nicht'));
+await waitStadium(page, 240000).catch(() => errors.push('3D-Modell startet nicht'));
 await page.addStyleTag({ content: '.ach-toast, .toast, [class*="toast"] { display: none !important; }' });
 await page.locator('.sv-bar .sv-plan-btn').click();
 await page.waitForTimeout(300);

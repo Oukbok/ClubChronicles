@@ -53,6 +53,17 @@ if (process.env.SAVE) {
 }
 
 let shots = 0;
+// Bildschirmfoto: Playwright wartet vorher auf document.fonts.ready – auf der 3D-Stadionseite hängt das mit Software-WebGL.
+// Dann direkt über das DevTools-Protokoll aufnehmen (wartet nicht auf Schriften).
+async function shot(path) {
+  try { await page.screenshot({ path, timeout: 15000 }); }
+  catch {
+    const cdp = await page.context().newCDPSession(page);
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' });
+    await (await import('node:fs/promises')).writeFile(path, Buffer.from(data, 'base64'));
+    await cdp.detach();
+  }
+}
 const mains = await page.locator('.hd-nav-item').count();
 for (let m = 0; m < mains; m++) {
   await page.locator('.hd-nav-item').nth(m).click();
@@ -63,7 +74,7 @@ for (let m = 0; m < mains; m++) {
     const label = (await item.innerText()).trim().replace(/[^A-Za-z0-9]+/g, '_');
     await item.click();
     await page.waitForTimeout(250);
-    await page.screenshot({ path: `${outDir}/${String(m)}${String(s).padStart(2, '0')}_${label}.png` });
+    await shot(`${outDir}/${String(m)}${String(s).padStart(2, '0')}_${label}.png`);
     shots++;
   }
 }
