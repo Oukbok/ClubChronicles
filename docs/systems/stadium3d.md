@@ -481,3 +481,7 @@ Noch **nicht im Spiel**, nur Probe zum Vergleichen; Entscheidung über den Ausba
   Seitenwange mit Stabgeländer, Treppe mit Zwischenstufen und Handläufen, Trapezblech als echte Rippen, Fachwerkbinder.
 - Licht der Probe (`tests/stand-probe-page.ts`): Raum-Umgebungslicht (PMREM), Sonne mit weichem Schatten, GTAO.
 - Bilder: `node tests/stand-probe-shots.mjs [ordner] [nur-bild]` (`GPU=1` echte Grafikkarte).
+- `arenaProbe.ts` – zweite Probe „moderne Arena am Abend“ (Vorlage Pascals Luftbild): Superellipse-Grundriss, zwei Ränge mit
+  Publikum als Textur, Logenband, Glasfassade mit leuchtendem Farbband, Rautengitter aus Rohren (nach oben ausgestellt),
+  Druckring als Dreiecksfachwerk, Kissendach zwischen Rippen, Strahlerband, Promenade auf Stelzen mit Treppen. Rund 80.000
+  Dreiecke, 34 Zeichenaufrufe mit Stadt. Bilder `node tests/arena-probe-shots.mjs` (Dämmerung, Flutlicht, Leuchtschein).
