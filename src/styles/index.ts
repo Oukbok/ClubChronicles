@@ -49,6 +49,7 @@ import './28-national.css'; // Wettbewerbe › Nationalteams
 import './28-nationscup.css'; // Wettbewerbe › Weltmeisterschaft / Europameisterschaft
 import './28-ranking.css'; // Weltrangliste (Länderprofil + Wettbewerbe › Nationalteams)
 import './28-private.css'; // Privat (Familie, Freizeit, Vermögen)
+import './28-private-wealth.css'; // Privat › Vermögen: Fotobühnen mit Betragsfeld
 import './28-briefing2.css'; // Zentrale › Briefing (Archiv im Zeitungslayout)
 import './28-briefing-article.css'; // Zentrale › Briefing: Artikel im Popup
 import './28-briefing-window.css'; // Saison-Briefing-Fenster „Seitenreiter“

@@ -1261,6 +1261,15 @@
 [data-fs] .pv2-cap { font-size: 17.6px; }
 [data-fs] .pv2-m { font-size: 17.6px; }
 
+/* 28-private-wealth.css */
+[data-fs] .pvw-info b { font-size: 21px; }
+[data-fs] .pvw-info span { font-size: 17.6px; }
+[data-fs] .pvw-btn { font-size: 21px; }
+[data-fs] .pv-amt-b { font-size: 28px; }
+[data-fs] .pv-amt-v { font-size: 30px; }
+[data-fs] .pvw-mon > div { font-size: 17.6px; }
+[data-fs] .pvw-donate { font-size: var(--fs-s); }
+
 /* 28-briefing2.css */
 [data-fs] .bf2-search input { font-size: 17.6px; }
 [data-fs] .bf2-lbl { font-size: var(--fs-s); }
