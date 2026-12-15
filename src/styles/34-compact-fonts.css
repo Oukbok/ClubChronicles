@@ -1906,7 +1906,8 @@
 [data-fs] .trg-s { font-size: 17.6px; }
 [data-fs] .trg-opt small { font-size: var(--fs-s); }
 [data-fs] .trg-names { font-size: 17.6px; }
-[data-fs] .trg-names > span small { font-size: var(--fs-s); }
+[data-fs] .trg-pn small { font-size: var(--fs-s); }
+[data-fs] .trg-p .mk-ov { font-size: 17.6px; }
 [data-fs] .trg-w { font-size: 17.6px; }
 [data-fs] .trg-sum span { font-size: 17.6px; }
 [data-fs] .trg-sum b { font-size: 36px; }

@@ -27,8 +27,13 @@ export interface TGroupSet {
   hard?: Hardness;
   /** Schlüssel aus FOCUS_OPTIONS, fehlt = keiner. */
   focus?: string;
+  /** Motto der Gruppe (MOTTOS), fehlt = keins. */
+  motto?: string;
 }
-export type TrainGroupsState = Partial<Record<TGroupId, TGroupSet>>;
+export type TrainGroupsState = { [K in TGroupId]?: TGroupSet } & {
+  /** Spieler, die du in eine andere Gruppe gezogen hast (Spieler-ID → Gruppe); fehlt = Standardaufteilung. */
+  assign?: Record<string, TGroupId>;
+};
 
 /** Unter dieser Fitness trainiert ein Spieler in der Reha-Gruppe (Verletzungsrisiko steigt, engine/trainingPlan.ts). */
 export const LOW_FITNESS = 50;
@@ -85,11 +90,54 @@ const HARD_BY = Object.fromEntries(HARDNESS.map((h) => [h.v, h])) as Record<Hard
 /** Lernreiz, wenn der Cheftrainer die Gruppe nebenbei leitet. */
 export const SIDE_LEAD = 0.95;
 
+/**
+ * Mottos der Gruppen (Wunsch Pascal 15.12.2026, reiche Auswahl per Dropdown): kleine Verschiebungen von
+ * Lernreiz, Belastung, Verletzungsrisiko und Form je Trainingstag. Kein Motto ist besser als alle anderen.
+ */
+export interface Motto { k: string; label: string; learn: number; load: number; risk: number; form: number }
+export const MOTTOS: Motto[] = [
+  { k: 'spass', label: 'Spaß am Ball', learn: 0.97, load: 0.92, risk: 0.95, form: 0.15 },
+  { k: 'disziplin', label: 'Disziplin', learn: 1.03, load: 1, risk: 0.95, form: 0 },
+  { k: 'konkurrenz', label: 'Konkurrenzkampf', learn: 1.06, load: 1.05, risk: 1.1, form: 0 },
+  { k: 'vollgas', label: 'Vollgas', learn: 1.05, load: 1.15, risk: 1.2, form: 0.05 },
+  { k: 'hunger', label: 'Hunger auf mehr', learn: 1.05, load: 1.08, risk: 1.05, form: 0.05 },
+  { k: 'ehrgeiz', label: 'Ehrgeiz', learn: 1.04, load: 1.05, risk: 1, form: 0 },
+  { k: 'fehler', label: 'Aus Fehlern lernen', learn: 1.04, load: 1, risk: 1, form: -0.05 },
+  { k: 'perfektion', label: 'Perfektion im Detail', learn: 1.05, load: 0.97, risk: 1, form: -0.08 },
+  { k: 'effizienz', label: 'Effizienz', learn: 1.02, load: 0.92, risk: 0.95, form: 0 },
+  { k: 'teamgeist', label: 'Teamgeist', learn: 1, load: 1, risk: 1, form: 0.12 },
+  { k: 'leidenschaft', label: 'Leidenschaft', learn: 1.03, load: 1.03, risk: 1.1, form: 0.1 },
+  { k: 'kopffrei', label: 'Kopf frei', learn: 0.98, load: 0.95, risk: 1, form: 0.2 },
+  { k: 'ruhe', label: 'Ruhe bewahren', learn: 1, load: 0.97, risk: 0.9, form: 0.05 },
+  { k: 'vorbild', label: 'Vorbild sein', learn: 1.02, load: 1, risk: 1, form: 0.05 },
+  { k: 'kleineschritte', label: 'Kleine Schritte', learn: 0.98, load: 0.9, risk: 0.85, form: 0 },
+  { k: 'gesund', label: 'Gesund bleiben', learn: 0.94, load: 0.85, risk: 0.7, form: 0 },
+  { k: 'comeback', label: 'Stark zurückkommen', learn: 0.97, load: 0.9, risk: 0.8, form: 0.1 },
+];
+export const MOTTO_BY = Object.fromEntries(MOTTOS.map((m) => [m.k, m])) as Record<string, Motto>;
+
+/** Wirkung eines Mottos in Worten (für die Auswahl), höchstens drei Teile. */
+export function mottoHint(m: Motto): string {
+  const out: string[] = [];
+  if (m.learn >= 1.01) out.push('mehr Lernreiz'); else if (m.learn <= 0.99) out.push('weniger Lernreiz');
+  if (m.form >= 0.1) out.push('bessere Form'); else if (m.form < 0) out.push('etwas Formdruck');
+  if (m.risk <= 0.9) out.push('weniger Verletzungen'); else if (m.risk >= 1.1) out.push('mehr Verletzungen');
+  if (out.length < 3) { if (m.load <= 0.95) out.push('weniger Belastung'); else if (m.load >= 1.05) out.push('mehr Belastung'); }
+  return out.slice(0, 3).join(' · ') || 'ausgeglichen';
+}
+
 const state = (g: Game): TrainGroupsState => (clubMgmt(g).trainGroups ??= {});
 const hardOf = (s: TGroupSet | undefined, id: TGroupId): Hardness => s?.hard ?? (id === 'reha' ? 'schonen' : 'normal');
 
 /** Gruppe eines Spielers: verletzt oder angeschlagen → Reha, sonst nach Position. */
-export function groupOfPlayer(p: Player): TGroupId {
+export function groupOfPlayer(p: Player, assign?: Record<string, TGroupId>): TGroupId {
+  if (p.injury) return 'reha';
+  const own = assign?.[p.id];
+  if (own) return own;
+  return defaultGroupOf(p);
+}
+/** Standardaufteilung (wie im Mockup): angeschlagen → Reha, sonst nach Position. */
+export function defaultGroupOf(p: Player): TGroupId {
   if (p.injury || (p.attributes.fitness ?? 100) < LOW_FITNESS) return 'reha';
   for (const d of GROUP_DEFS) if (d.positions?.includes(p.naturalPosition)) return d.id;
   return 'angriff';
@@ -126,8 +174,8 @@ export function groupLeads(g: Game): Record<TGroupId, StaffMember | null> {
 
 export interface GroupView {
   id: TGroupId; title: string; skill: CoachSkill; players: Player[];
-  lead: StaffMember | null; leadVal: number; leadRole: string; hard: Hardness; focus: string;
-  learn: number; load: number; risk: number;
+  lead: StaffMember | null; leadVal: number; leadRole: string; hard: Hardness; focus: string; motto: string;
+  learn: number; load: number; risk: number; form: number;
 }
 
 /** Lernfaktor aus Leitung und Gruppengröße (ohne Härte). */
@@ -142,7 +190,7 @@ export function groupViews(g: Game, squad: Player[]): GroupView[] {
   const leads = groupLeads(g);
   const year = yearOf(g.calendar.currentDate);
   const by: Record<TGroupId, Player[]> = { tw: [], abwehr: [], mittelfeld: [], angriff: [], reha: [] };
-  for (const p of squad) by[groupOfPlayer(p)].push(p);
+  for (const p of squad) by[groupOfPlayer(p, st.assign)].push(p);
   return GROUP_DEFS.map((d) => {
     const m = leads[d.id];
     const val = m ? skillOf(m, d.skill, year) : 0;
@@ -151,10 +199,12 @@ export function groupViews(g: Game, squad: Player[]): GroupView[] {
     const focus = FOCUS_OPTIONS[d.id].some((f) => f.k === st[d.id]?.focus) ? st[d.id]!.focus! : '';
     // Reha: Verletzte trainieren nicht; die Härte gilt nur für die Angeschlagenen.
     const trainees = by[d.id].filter((p) => !p.injury).length;
+    const mo = MOTTO_BY[st[d.id]?.motto ?? ''];
     return {
       id: d.id, title: d.title, skill: d.skill, players: by[d.id], lead: m, leadVal: val,
-      leadRole: m ? roleName(m.roleId) : 'Cheftrainer',
-      hard, focus, learn: leadFactor(m ? val : null, trainees) * h.learn, load: h.load, risk: h.risk,
+      leadRole: m ? roleName(m.roleId) : 'Cheftrainer', hard, focus, motto: mo?.k ?? '',
+      learn: leadFactor(m ? val : null, trainees) * h.learn * (mo?.learn ?? 1),
+      load: h.load * (mo?.load ?? 1), risk: h.risk * (mo?.risk ?? 1), form: mo?.form ?? 0,
     };
   });
 }
@@ -162,11 +212,12 @@ export function groupViews(g: Game, squad: Player[]): GroupView[] {
 /** Anpassung je Spieler fürs Tagestraining (eigener Verein). */
 export function groupAdjFn(g: Game, squad: Player[]): (p: Player) => TrainAdj | null {
   const views = Object.fromEntries(groupViews(g, squad).map((v) => [v.id, v])) as Record<TGroupId, GroupView>;
+  const assign = state(g).assign;
   return (p) => {
-    const v = views[groupOfPlayer(p)];
+    const v = views[groupOfPlayer(p, assign)];
     if (!v) return null;
     const f = v.focus ? FOCUS_OPTIONS[v.id].find((x) => x.k === v.focus) : undefined;
-    return { learn: v.learn, load: v.load, risk: v.risk, focus: f?.attrs };
+    return { learn: v.learn, load: v.load, risk: v.risk, form: v.form, focus: f?.attrs };
   };
 }
 
@@ -179,6 +230,27 @@ export function setGroupLead(g: Game, id: TGroupId, lead: string | undefined): v
   if (lead) s.lead = lead; else delete s.lead;
 }
 export function setGroupHard(g: Game, id: TGroupId, hard: Hardness): void { (state(g)[id] ??= {}).hard = hard; }
+/** Spieler in eine Gruppe setzen; die Standardgruppe löscht die eigene Zuordnung. */
+export function assignPlayer(g: Game, p: Player, id: TGroupId): void {
+  const st = state(g);
+  const a = (st.assign ??= {});
+  if (id === defaultGroupOf(p)) delete a[p.id]; else a[p.id] = id;
+  if (!Object.keys(a).length) delete st.assign;
+}
+/** Alle eigenen Zuordnungen löschen (Standardaufteilung). */
+export function resetAssign(g: Game): void { delete state(g).assign; }
+/** Zuordnungen von Spielern, die nicht mehr im Kader sind, aufräumen; true = es gibt noch eigene. */
+export function hasOwnAssign(g: Game, squad: Player[]): boolean {
+  const a = state(g).assign;
+  if (!a) return false;
+  const ids = new Set(squad.map((p) => p.id));
+  for (const id of Object.keys(a)) if (!ids.has(id)) delete a[id];
+  return Object.keys(a).length > 0;
+}
+export function setGroupMotto(g: Game, id: TGroupId, motto: string): void {
+  const s = (state(g)[id] ??= {});
+  if (motto) s.motto = motto; else delete s.motto;
+}
 export function setGroupFocus(g: Game, id: TGroupId, focus: string): void {
   const s = (state(g)[id] ??= {});
   if (focus) s.focus = focus; else delete s.focus;
