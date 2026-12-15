@@ -9,10 +9,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { StyleLine } from '../../../engine/stadiumStyles';
 
-/** Kachel mit ‹ Wert › für eine Wahl aus wenigen Möglichkeiten. Kein Umlauf: an den Enden ist der Pfeil gesperrt. */
-export function CycleTile<T extends string | number>({ label, value, options, name, sub, onPick, disabled, wide, hl, empty = 'unterschiedlich' }: {
+/** Kachel mit ‹ Wert › für eine Wahl aus wenigen Möglichkeiten. Kein Umlauf: an den Enden ist der Pfeil gesperrt.
+ *  Mit `art` (Wunsch Pascal 15.12.2026, wie der Tribünenstil): großes Symbol über dem Namen und statt der Punkte
+ *  eine Reihe kleiner Vorschaubilder zum direkten Anklicken; `chip` ersetzt das Vorschaubild (z. B. Jahrzehnt). */
+export function CycleTile<T extends string | number>({ label, value, options, name, sub, onPick, disabled, wide, hl, empty = 'unterschiedlich', art, chip }: {
   label: string; value: T | null; options: T[]; name: (v: T) => string; sub?: (v: T | null) => string | undefined;
   onPick: (v: T) => void; disabled?: boolean; wide?: boolean; hl?: boolean; empty?: string;
+  art?: (v: T) => ReactNode; chip?: (v: T) => ReactNode;
 }) {
   const i = value == null ? -1 : options.indexOf(value);
   const go = (d: number) => {
@@ -20,16 +23,25 @@ export function CycleTile<T extends string | number>({ label, value, options, na
     if (j >= 0 && j < options.length) onPick(options[j]);
   };
   const off = disabled || options.length < 2;
+  const pic = !!(art || chip);
+  const subText = sub?.(value);
   return (
-    <div className={`pt-tile ${wide ? 'wide' : ''} ${disabled ? 'off' : ''} ${hl ? 'hl' : ''}`} data-label={label}>
+    <div className={`pt-tile ${pic ? 'pt-pictile' : ''} ${wide ? 'wide' : ''} ${disabled ? 'off' : ''} ${hl ? 'hl' : ''}`} data-label={label}>
       <span className="pt-lab">{label}</span>
       <div className="pt-cyc">
         <button className="b3 b3-xl pt-arrow" disabled={off || i === 0} onClick={() => go(-1)} aria-label={`${label}: vorige Wahl`}>‹</button>
-        <b className="pt-val">{i < 0 ? empty : name(options[i])}</b>
+        {pic
+          ? <div className="pt-pic">{art && <span className={`pt-big ${i < 0 ? 'mixed' : ''}`}>{art(i < 0 ? options[0] : options[i])}</span>}<b className="pt-val">{i < 0 ? empty : name(options[i])}</b></div>
+          : <b className="pt-val">{i < 0 ? empty : name(options[i])}</b>}
         <button className="b3 b3-xl pt-arrow" disabled={off || i === options.length - 1} onClick={() => go(1)} aria-label={`${label}: nächste Wahl`}>›</button>
       </div>
-      <div className="pt-dots" aria-hidden="true">{options.map((o, k) => <i key={String(o)} className={k === i ? 'on' : ''} />)}</div>
-      <small className="pt-sub">{sub?.(value) ?? ' '}</small>
+      {pic
+        ? <div className="pt-thumbs" role="group" aria-label={label}>{options.map((o, k) => (
+            <button key={String(o)} type="button" className={`pt-thumb ${k === i ? 'on' : ''} ${chip ? 'txt' : ''}`} disabled={off}
+              onClick={() => k !== i && onPick(o)} title={name(o)} aria-label={name(o)} aria-pressed={k === i}>{chip ? chip(o) : art!(o)}</button>
+          ))}</div>
+        : <div className="pt-dots" aria-hidden="true">{options.map((o, k) => <i key={String(o)} className={k === i ? 'on' : ''} />)}</div>}
+      <small className="pt-sub">{pic && wide && i >= 0 ? <>{subText && <>{subText} · </>}{i + 1} von {options.length}</> : subText ?? ' '}</small>
     </div>
   );
 }

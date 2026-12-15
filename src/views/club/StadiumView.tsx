@@ -35,7 +35,7 @@ import { EventsPanel } from './stadium/EventsPanel';
 import { stadiumComfort, stampBuilt } from '../../engine/stadiumStandard';
 import { boardsOf, extrasOf } from '../../engine/stadiumExtras';
 import { siteView } from '../../engine/stadiumSites';
-import { fansOf, homeStands } from '../../engine/stadiumExtras';
+import { awayStands, fansOf, homeStands } from '../../engine/stadiumExtras';
 import { STANDS } from '../../data/seatingCatalog';
 import type { StandId } from '../../types';
 import { levelOf } from '../../engine/grounds';
@@ -121,7 +121,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   const fanHomes: StandId[] = homeStands(fanSt).length ? homeStands(fanSt) : ([(['tor1', 'tor2', 'gegen'] as StandId[]).filter((id) => standRows(id) > 0).sort((a, b) => standRows(b) - standRows(a))[0]].filter(Boolean) as StandId[]);
   const crowdOf = () => mdOn ? {
     rate: mdRate, home: primary, alt: secondary, away: mdFans?.away,
-    fanBlocks: standBlocks(fanHomes), awayBlocks: fanSt.away ? standBlocks([fanSt.away]) : [],
+    fanBlocks: standBlocks(fanHomes), awayBlocks: standBlocks(awayStands(fanSt)),
   } : undefined;
   // Wetter und Tageszeit am Spieltag (src/weather3d): nächstes Heimspiel oder zum Ansehen gewählt
   const [wxPick, setWxPick] = useState<WeatherChoice>('auto');

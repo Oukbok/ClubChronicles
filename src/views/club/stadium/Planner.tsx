@@ -29,6 +29,7 @@ import { PlanExtras } from './PlanExtras';
 import { PlanFans } from './PlanFans';
 import { PlannerStands } from './PlannerStands';
 import { CycleTile, StyleTile } from './PlanTiles';
+import { GoalStandArt, RoofArt } from './PlanArt';
 import { PlanFin, summarize, summarizeNew } from './planModel';
 import type { PlannerState } from './usePlanner';
 import { VenueStill } from './VenueStill';
@@ -125,9 +126,9 @@ export function Planner({ g, blocks, p, onClose, onBuilt, onChange }: {
               <small className="pln-hint">Der Entwurf trifft die Zahl so genau, wie es die festen Tribünengrößen erlauben.</small>
             </div>
             <div className="pt-tiles">
-              <CycleTile<0 | 1 | 2> label="Stehplätze hinter den Toren" value={p.spec.standing} options={[0, 1, 2]} name={(v) => ['Keine', 'Eine Seite', 'Beide Seiten'][v]}
+              <CycleTile<0 | 1 | 2> label="Stehplätze hinter den Toren" value={p.spec.standing} options={[0, 1, 2]} name={(v) => ['Keine', 'Eine Seite', 'Beide Seiten'][v]} art={(v) => <GoalStandArt n={v} />}
                 sub={(v) => (v === 0 ? 'nur Sitzplätze' : v === 1 ? 'eine Fankurve' : 'Stehplätze auf beiden Seiten')} onPick={(v) => p.setSpec({ standing: v })} />
-              <CycleTile<'partial' | 'full'> label="Dach" value={p.spec.roof} options={['partial', 'full']} name={(v) => (v === 'full' ? 'Volles Dach' : 'Teildach')}
+              <CycleTile<'partial' | 'full'> label="Dach" value={p.spec.roof} options={['partial', 'full']} name={(v) => (v === 'full' ? 'Volles Dach' : 'Teildach')} art={(v) => <RoofArt roof={v} />}
                 sub={(v) => (v === 'full' ? 'alle Plätze trocken' : 'vordere Reihen im Regen')} onPick={(v) => p.setSpec({ roof: v })} />
             </div>
             <StyleTile lines={styleLinesFor(epochOf(year), line)} value={line} name={(v) => STYLE_LINES.find((l) => l.id === v)!.name} sub={STYLE_TEXT[line][epochOf(year)]} onPick={(v) => p.setSpec({ style: v })} />
