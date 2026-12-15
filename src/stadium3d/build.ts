@@ -27,7 +27,7 @@ import { buildScreens } from './scoreboards';
 import { buildSurroundings } from './surroundings';
 import type { PlotRect, PlotView } from './neighbourhood';
 import { buildColumns, buildCrane, buildGround, buildScaffold } from './sites';
-import { StyleSpec, buildFacade, buildRoof, framesOf, specOf } from './styleParts';
+import { StyleSpec, buildFacade, buildRoof, framesOf, roofEdge, specOf } from './styleParts';
 import type { BlockId, BlockSide, StadiumBlock } from '../types';
 import { BLOCK_SIDE } from '../engine/stadiumBlocks';
 import { loungeBand } from '../engine/stadiumRules';
@@ -234,7 +234,8 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   const tri = (o: Object3D) => { o.traverse((x) => { const g = (x as Mesh).geometry; if (g) triangles += (g.index ? g.index.count : g.getAttribute('position').count) / 3; }); return o; };
   group.add(tri(buildGoalModels()), tri(buildCornerFlags(input.primary ?? '#c8102e')));
   triangles += extra.tris;
-  const eq = buildEquipment(dim, input.blocks, profiles, input.equipment ?? {});
+  const edges = Object.fromEntries(input.blocks.filter((b) => b.tiers.length).map((b) => [b.id, roofEdge(profiles[b.id], specOf(input.styles?.[b.id]))]));
+  const eq = buildEquipment(dim, input.blocks, profiles, input.equipment ?? {}, edges);
   group.add(eq.group(mats), tri(buildScreens(eq.screens, input.primary ?? '#c8102e')));
   if (input.equipment?.ads) group.add(tri(buildAdBoards(input.equipment.ads, dim.track, input.primary ?? '#c8102e')));
   triangles += eq.tris;

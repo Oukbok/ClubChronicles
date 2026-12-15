@@ -115,7 +115,7 @@ function mast(acc: Acc, x: number, y: number, hgt: number, lv: number) {
   acc.box('steel', f, -w, w, -0.5, 0.9, z0 - 0.25, z0 - 0.1);
 }
 
-export function buildEquipment(dim: Dim, blocks: StadiumBlock[], profiles: Record<string, Profile>, eq: EquipmentInput): Acc {
+export function buildEquipment(dim: Dim, blocks: StadiumBlock[], profiles: Record<string, Profile>, eq: EquipmentInput, roofEdges: Record<string, { d: number; z: number }> = {}): Acc {
   const acc = new Acc();
   const by = Object.fromEntries(blocks.map((b) => [b.id, b])) as Record<BlockId, StadiumBlock>;
   // Werbebanden: adboards.ts
@@ -153,8 +153,10 @@ export function buildEquipment(dim: Dim, blocks: StadiumBlock[], profiles: Recor
   if (has('ring')) ribbon(acc, dim, ids, (id) => ({ d: profiles[id].depth - 0.45, z: profiles[id].height + 0.9 }), 2.2, false);
   // Videoring am Dach: hängt unter der Innenkante des Dachs über dem Spielfeldrand, Bild zu den Rängen
   if (has('halo') && blocks.every((b) => b.roof === 'full' && b.tiers.length)) {
-    const zr = Math.min(...blocks.map((b) => profiles[b.id].height + 5.2 + (profiles[b.id].depth + 3.3) * 0.06));
-    ribbon(acc, dim, ids, () => ({ d: -2.4, z: zr - 3.6 }), 3, true);
+    // an der Innenkante des jeweiligen Dachs (styleParts.ts roofEdge): Satteldächer enden weiter hinten und tiefer
+    const edge = (id: BlockId) => roofEdges[id] ?? { d: -2.5, z: profiles[id].height + 5.2 + (profiles[id].depth + 3.3) * 0.06 };
+    const zr = Math.min(...ids.map((id) => edge(id).z)), dr = Math.max(...ids.map((id) => edge(id).d));
+    ribbon(acc, dim, ids, () => ({ d: dr + 0.15, z: zr - 3.4 }), 3, true);
   }
 
   // Flutlicht: unter einem vollen Dach als Lichtband an der Dachkante, sonst Masten in den Ecken
@@ -164,9 +166,10 @@ export function buildEquipment(dim: Dim, blocks: StadiumBlock[], profiles: Recor
     const inRoof = straight.length > 0 && straight.every((b) => b.roof === 'full' && b.tiers.length);
     if (inRoof) {
       for (const b of straight) {
-        const p = profiles[b.id], zB = p.height + 5.2, dB = p.depth + 0.8, zF = zB + (dB + 2.5) * 0.06;
+        // Lichtband unter der Innenkante des jeweiligen Dachs (Sattel- und Tonnendächer enden weiter hinten: dort hing es sonst frei in der Luft)
+        const p = profiles[b.id], e = roofEdges[b.id] ?? { d: -2.5, z: p.height + 5.2 + (p.depth + 3.3) * 0.06 };
         const a = frameOf(dim, b.id, 0.04), c = frameOf(dim, b.id, 0.96);
-        acc.quad('lamp', pointAt(a, -2.3, zF - 0.1), pointAt(c, -2.3, zF - 0.1), pointAt(c, -1.2, zF - 0.16), pointAt(a, -1.2, zF - 0.16));
+        acc.quad('lamp', pointAt(a, e.d + 0.2, e.z - 0.1), pointAt(c, e.d + 0.2, e.z - 0.1), pointAt(c, e.d + 1.3, e.z - 0.16), pointAt(a, e.d + 1.3, e.z - 0.16));
       }
     } else {
       const maxD = Math.max(0, ...blocks.filter((b) => BLOCK_SIDE[b.id] === 'curve').map((b) => profiles[b.id].depth));

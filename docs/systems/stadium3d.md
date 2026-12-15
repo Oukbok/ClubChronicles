@@ -450,3 +450,6 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
 - Nachprüfung 15.12.2026: `viewer.still()` liest die ganze Zeichenfläche aus (`toDataURL`) und ist nur für Bilder gedacht. Drei
   Rückrufe (Modelle, Rasenstruktur, Fassaden) nutzten es zum Neuzeichnen und blockierten die Stadionseite beim Laden (im
   Test ohne Grafikkarte 40 s, Rauchtest brach ab); sie rufen jetzt `render()`. Preise der Ringe gesenkt (1,1 / 1,5 Mio. Basis).
+- Prüfung der Anzeigen in allen 40 Stilen (Filter `stilanzeigen`, `sa<Stil>`; Testseite `showStyleBoards`): Sattel- und Tonnendächer
+  (Epoche 0 der Linien A, D, E, F, H) enden weiter hinten und tiefer. `roofEdge()` in styleParts.ts gibt die Innenkante je Dachart;
+  daran hängen der Videoring am Dach und das Flutlicht-Lichtband (beide schwebten dort vorher frei in der Luft).
