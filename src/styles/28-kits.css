@@ -191,3 +191,4 @@
 .kl-wish-1 p { color: var(--text-2); }
 .kl-wish-0 p { color: var(--neg); }
 .kl-body.kl-w .kl-fans { height: 214px; }
+.kl-sum-wait { visibility: hidden; }

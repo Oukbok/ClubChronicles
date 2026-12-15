@@ -65,8 +65,10 @@ export function KitLaunchModal({ g, rec, onClose }: { g: Game; rec: KitLaunchRec
           ))}
         </div>
         <div className="mx-foot kl-foot">
-          <span className="kl-sum">
-            {all && <><b>Fanstimmung {rec.mood > 0 ? `+${rec.mood}` : rec.mood < 0 ? `−${-rec.mood}` : '±0'}</b><i>{rec.wish ? wishLine(rec.wish.id, rec.wish.level) : 'Alle Trikots findest du unter Verein › Trikots.'}</i></>}
+          <span className={`kl-sum${all ? '' : ' kl-sum-wait'}`}>
+            {/* Platz immer belegt, damit sich nach dem letzten Enthüllen nichts verschiebt */}
+            <b>Fanstimmung {rec.mood > 0 ? `+${rec.mood}` : rec.mood < 0 ? `−${-rec.mood}` : '±0'}</b>
+            <i>{rec.wish ? wishLine(rec.wish.id, rec.wish.level) : 'Alle Trikots findest du unter Verein › Trikots.'}</i>
           </span>
           {all
             ? <button className="b3 b3-primary" onClick={onClose}>Weiter</button>
