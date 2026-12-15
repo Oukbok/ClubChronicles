@@ -77,6 +77,7 @@
     "test:seats": "node scripts/run-ts.mjs tests/seats-test.ts",
     "test:tickets": "node scripts/run-ts.mjs tests/tickets-test.ts",
     "test:draw": "node scripts/run-ts.mjs tests/draw-test.ts",
+    "test:sponsorevents": "node scripts/run-ts.mjs tests/sponsor-events-test.ts",
     "test:sponsor": "node scripts/run-ts.mjs tests/sponsor-test.ts",
     "test:names": "node scripts/run-ts.mjs tests/names-test.ts && node scripts/run-ts.mjs tests/nickname-test.ts && node scripts/run-ts.mjs tests/realnames-test.ts && node scripts/run-ts.mjs tests/real-in-fake-test.ts && node scripts/run-ts.mjs tests/name-celeb-check.ts",
     "test:i18n": "node scripts/build.mjs && node tests/i18n-coverage.mjs",

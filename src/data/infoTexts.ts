@@ -1698,6 +1698,16 @@ export const INFO_TEXTS = {
     text: 'Mit dem Schloss erklärst du einen Punkt für nicht verhandelbar: Dein Gegenüber lässt ihn im Gegenvorschlag stehen und sucht den Wert bei den übrigen Punkten. Jede Sperre kostet etwas Geduld – und steht sie gegen eine Bedingung der anderen Seite, kommt ihr nicht zusammen.',
     wiki: 'negotiation-table',
   },
+  sponsorStimmung: {
+    title: 'Stimmung der Sponsoren',
+    text: 'Jeder Partner hat eine Stimmung von verärgert bis begeistert. Sie folgt dem Abschneiden gegen die Erwartung, der Stimmung im Umfeld, der Fernsehpräsenz, erfüllten oder verpassten Pflichtreisen, Fan-Kritik an umstrittenen Partnern und dem Ruf des Vereins bei Sponsoren. Begeisterte Partner bieten von sich aus eine vorzeitige Verlängerung an, verärgerte wollen weniger zahlen. Einmal je Saison und Partner darfst du selbst nach einer vorzeitigen Verlängerung fragen.',
+    wiki: 'sponsor-events',
+  },
+  sponsorEreignisse: {
+    title: 'Sponsor-Ereignisse',
+    text: 'Partner und Konkurrenten melden sich im Lauf der Saison: vorzeitige Verlängerung, Abwerbeangebote (der Herausforderer zahlt mehr und übernimmt die Ablöse), Schieflage in Wirtschaftskrisen, Kürzungswünsche, Aufstockungen und Skandale. Annehmen ist sicher, Verhandeln bringt vielleicht mehr: Beim Abwerbeangebot sitzen beide Firmen am Tisch und können sich überbieten. Jede Entscheidung hat eine Frist, danach entscheidet der Partner selbst. Wie oft etwas passiert, hängt von der Epoche ab.',
+    wiki: 'sponsor-events',
+  },
   sponsorVerhandlung: {
     title: 'Verhandlung mit Sponsoren',
     text: 'Der Sponsor rechnet dein ganzes Paket in Kosten pro Jahr: Jahresbetrag, Laufzeit, Erfolgsprämien, gestrichene Klauseln und die Verlängerungsoption. Bis zu seiner verdeckten Obergrenze sagt er zu, darüber macht er einen Gegenvorschlag und verliert Geduld. Nach vier Runden ohne Einigung oder ohne Geduld zieht er sein Angebot zurück.',

@@ -84,7 +84,19 @@ export interface SponsorDeal {
   inherited?: boolean;
   /** Verlängerte Konditionen ab der nächsten Saison. */
   next?: { annualValue: number; clauses: SponsorClause[]; bonuses: SponsorBonuses };
+  /**
+   * Stimmung des Partners 0–100 (game/sponsorMood.ts, nur eigener Verein, monatlich). Anzeige nur in Worten
+   * (verärgert … begeistert). Fehlt = noch nicht berechnet (alte Stände, KI-Vereine).
+   */
+  mood?: number;
+  /** Was die Stimmung zuletzt bewegt hat (Anzeige „Was die Stimmung bewegt“). */
+  moodWhy?: SponsorMoodReason[];
+  /** Nachwirkung von Entscheidungen (Treue, Kürzung angenommen …), klingt monatlich ab. */
+  moodAdj?: number;
 }
+
+/** Ein Grund für die Stimmung eines Partners: Text + Richtung/Stärke (−3 … +3). */
+export interface SponsorMoodReason { t: string; v: number }
 
 /** Angebot eines Sponsors (je Saison neu, verhandelbar). */
 export interface SponsorDealOffer {
