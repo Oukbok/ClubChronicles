@@ -7,7 +7,7 @@
 // und Schnee auf den Oberseiten. Ohne DOM; Texturen hängt viewer.ts an
 // (flora/textures.ts).
 // =============================================================================
-import { Color, DoubleSide, Group, InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, Vector3, type BufferGeometry } from 'three';
+import { Color, DoubleSide, FrontSide, Group, InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, Vector3, type BufferGeometry } from 'three';
 import { bushGeometry, hedgeGeometry, treeGeometry, type TreeGeo } from './geometry';
 import { SPECIES, type Climate, type Season, type TreeId } from './species';
 
@@ -51,7 +51,7 @@ function sway(m: MeshStandardMaterial, snowy: boolean) {
   m.customProgramCacheKey = () => (snowy ? 'flora-snow' : 'flora');
 }
 const make = (rough: number, double: boolean, alphaTest = 0) => {
-  const m = new MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: rough, metalness: 0, side: double ? DoubleSide : undefined, alphaTest });
+  const m = new MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: rough, metalness: 0, side: double ? DoubleSide : FrontSide, alphaTest });
   sway(m, true);
   return m;
 };
