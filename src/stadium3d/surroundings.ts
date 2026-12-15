@@ -15,7 +15,8 @@ import { ROW_DEPTH } from '../engine/landMap';
 import { buildNeighbourhood, PlotKind, PlotRect, PlotView, quarter } from './neighbourhood';
 
 /** Abstand der Ringstraße von der Grundstücksgrenze (dahinter liegen die Grundstücke bis 42 m). */
-const RING = 50, ROAD = 8;
+export const RING = 50;
+const ROAD = 8;
 const WALLS: Mat[] = ['plaster', 'house', 'brick', 'plaster', 'house'];
 const ROOFS: Mat[] = ['tile', 'slate', 'tile'];
 const world = (f: Frame, u: number, v: number): [number, number] => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u];
