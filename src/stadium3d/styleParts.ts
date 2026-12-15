@@ -17,12 +17,16 @@ export interface StyleSpec { roof: Roof; facade: Facade; roofMat?: Mat; /** Mate
 
 const S = (roof: Roof, facade: Facade, o: Partial<StyleSpec> = {}): StyleSpec => ({ roof, facade, ...o });
 export const STYLE_SPECS: Record<string, StyleSpec[]> = {
-  A: [S('gable', 'brick', { roofMat: 'roofDark' }), S('grid', 'brickarch', { frame: 'shell' }), S('truss', 'brickarch', { roofMat: 'roofDark' }), S('ring', 'brickarch', { roofMat: 'roofDark' }), S('wave', 'brickarch', { roofMat: 'roofGreen', amp: 3 })],
+  A: [S('gable', 'brick', { roofMat: 'roofDark' }), S('grid', 'brickarch', { frame: 'shell' }), S('truss', 'brickarch', { roofMat: 'roofDark' }), S('ring', 'brickarch', { roofMat: 'roofDark' }), S('ring', 'timber', { roofMat: 'roofGreen', spokes: true })],
   B: [S('cantilever', 'plain', { roofMat: 'concrete' }), S('truss', 'fins', { roofMat: 'concrete' }), S('wave', 'lamella', { amp: 3 }), S('ring', 'fins', { skin: 'shell' }), S('wave', 'vcol', { roofMat: 'roofGreen', amp: 4 })],
   C: [S('truss', 'clad', { skin: 'cladClub', frame: 'steel' }), S('pylon', 'clad', { skin: 'cladClub' }), S('mast', 'glass'), S('ring', 'glass', { roofMat: 'membrane', spokes: true }), S('fold', 'diagrid', { roofMat: 'membrane' })],
   D: [S('gable', 'bank', { roofMat: 'tile' }), S('arch', 'postmodern', { frame: 'shell' }), S('ring', 'shell', { roofMat: 'membrane' }), S('ring', 'shell', { roofMat: 'membrane', spokes: true }), S('wave', 'shell', { roofMat: 'membrane', amp: 6 })],
   E: [S('barrel', 'clad', { skin: 'cladClub' }), S('grid', 'towers', { frame: 'steel' }), S('arch', 'glass', { frame: 'shell' }), S('ring', 'lamella'), S('ring', 'media', { roofMat: 'solar' })],
 };
+// Linien F bis H (ab 2022, Wahl Pascal 15.12.2026); davor die Ausprägung der verwandten Linie
+STYLE_SPECS.F = [...STYLE_SPECS.A.slice(0, 3), S('wave', 'timber', { roofMat: 'roofGreen', amp: 3 }), S('wave', 'timber', { roofMat: 'solar', amp: 5 })];
+STYLE_SPECS.G = [...STYLE_SPECS.C.slice(0, 3), S('fold', 'diagrid', { roofMat: 'membrane' }), S('fold', 'media', { roofMat: 'membrane' })];
+STYLE_SPECS.H = [...STYLE_SPECS.E.slice(0, 3), S('grid', 'glass', { frame: 'shell' }), S('fold', 'glass', { roofMat: 'solar' })];
 /**
  * Vorschläge für die Siebziger (Auftrag Pascal 14.12.2026: zehn Stadien je Epoche, er wählt fünf). Noch nicht im Spiel wählbar,
  * nur über die Kurzform „X0“ … „X9“ auf der Testseite (`showSeventies`). Namen dazu in `tests/stadium3d-page.ts`.

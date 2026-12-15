@@ -50,8 +50,8 @@ if (!only || only === 'near') {
   await page.screenshot({ path: `${outDir}/near_crowd.png` });
   await page.evaluate(() => window.dayAgain());
 }
-// Stile: alle 25 Ausprägungen (fünf Linien, fünf Epochen) müssen sich zeichnen lassen
-for (const line of 'ABCDE') for (let ep = 0; ep < 5; ep++) {
+// Stile: alle 40 Ausprägungen (acht Linien, fünf Epochen) müssen sich zeichnen lassen
+for (const line of 'ABCDEFGH') for (let ep = 0; ep < 5; ep++) {
   const key = line + ep;
   if (only && only !== 'styles' && only !== key) continue;
   const frames = await page.evaluate((k) => window.showStyle(k), key).catch((e) => { errors.push(`Stil ${key}: ${e.message}`); return 0; });
@@ -67,6 +67,12 @@ if (only === 'siebziger' || only?.startsWith('x7')) for (let i = 0; i < 10; i++)
     await page.waitForTimeout(600); await page.evaluate(() => window.stillAgain?.());
     await page.screenshot({ path: `${outDir}/siebziger_${i}${tag}_${v}.png` });
   }
+}
+// Flutlichtmast von hinten (Fehler Pascal 15.12.2026: helle Punkte auf der Rückseite)
+if (only === 'flutlicht') for (const [i, az] of [3.95, 3.6, 4.3].entries()) {
+  await page.evaluate((a) => window.showProposal('X', 0, false, a, 0.5, 1.6, -62, -44), az);
+  await page.waitForTimeout(600); await page.evaluate(() => window.stillAgain?.());
+  await page.screenshot({ path: `${outDir}/flutlicht_${i}.png` });
 }
 // Zehn Vorschläge für die Epoche ab 2030: einheitlich (a) und gewachsen (b)
 if (only === 'dreissiger' || only?.startsWith('v3')) for (let i = 0; i < 10; i++) for (const [tag, grown] of [['a', false], ['b', true]]) {
