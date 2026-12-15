@@ -154,3 +154,18 @@
 .pln-pick-cap .spk-fans { display: inline-flex; gap: 12px; margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--text-2); }
 .pln-pick-cap .spk-fans > span { display: inline-flex; align-items: center; gap: 5px; }
 .pln-pick-cap .spk-fans .spf-sw { width: 12px; height: 12px; }
+
+/* Kacheln mit Bild (Wunsch Pascal 15.12.2026, wie der Tribünenstil): großes Symbol über dem Namen, darunter kleine
+   Vorschaubilder statt der Punkte. Feste Höhe; der Name darf zweizeilig werden, ohne dass sich etwas verschiebt. */
+.pt-tile.pt-pictile { height: 214px; }
+.pt-pictile .pt-cyc { flex: none; height: 98px; }
+.pt-pictile .pt-pic { justify-content: center; height: 98px; gap: 2px; }
+.pt-pictile .pt-big { display: block; width: 100%; max-width: 120px; height: 50px; color: var(--navy-fg); }
+.pt-pictile .pt-big.mixed { opacity: .35; }
+.pt-pictile .pt-big .pt-art { width: 100%; height: 100%; }
+.pt-pictile .pt-pic .pt-val { font-size: 20px; max-width: 100%; }
+.pt-pictile .pt-thumbs { flex: none; height: 30px; gap: 3px; }
+.pt-pictile .pt-thumb { flex: 0 1 46px; height: 30px; padding: 2px 3px; }
+.pt-pictile .pt-thumb:disabled { cursor: default; opacity: .5; }
+.pt-thumb.txt { display: grid; place-items: center; flex-basis: 64px; }
+.pt-chip-txt { font: 600 12px var(--font-ui); color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }

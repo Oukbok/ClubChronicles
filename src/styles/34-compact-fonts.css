@@ -930,6 +930,8 @@
 [data-fs] .pln-sel-head em { font-size: var(--fs-s); }
 [data-fs] .pln-sel-sub { font-size: var(--fs-xs); }
 [data-fs] .pln-empty { font-size: var(--fs-s); }
+[data-fs] .pt-pictile .pt-pic .pt-val { font-size: 20px; }
+[data-fs] .pt-chip-txt { font-size: 17.6px; }
 
 /* 28-fans.css */
 [data-fs] .fx-riv-lvl { font-size: var(--fs-m); }

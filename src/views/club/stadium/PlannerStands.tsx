@@ -11,21 +11,22 @@ import { StandSection, tierLabel } from './StandSection';
 import { ROOF_NAME, SEAT_NAME, blocksCapacity, loungesAvailable, sideBlocks, vipAvailable } from '../../../engine/stadiumBlocks';
 import { CORNER_IDS, CORNER_NAME, SPACE_NAME, STAND_SIDES, type CornerState, type SpaceKind, type StandSide } from '../../../engine/stadiumRules';
 import {
-  LADDER, LADDER_MAX, STAND_KEYS, STAND_LABEL, cornersState, seatChoices, setCornerRoof, setCornerSeat, setCorners, setStandLounges, setStandRoof, setStandSpace,
+  LADDER, LADDER_MAX, STAND_KEYS, STAND_LABEL, cornersState, seatChoices, setCornerRoof, setCornerSeat, setCornerTierSeat, setCorners, setStandLounges, setStandRoof, setStandSpace,
   resetStand, setStandStep, setStandStyle, setStandTierSeat, setStandVip, standState, stepName, type StandKey, type StandState, type VipLevel,
 } from '../../../engine/stadiumStands';
 import { EPOCH_NAME, STYLE_LINES, STYLE_TEXT, blockStyle, allEpochsUntil, epochOf, epochYear, styleLinesFor, type StyleLine } from '../../../engine/stadiumStyles';
 import type { RoofType, SeatType, Stadium, StadiumBlock } from '../../../types';
 import { CycleTile, NumberField, StyleTile } from './PlanTiles';
+import { CornerArt, EpochChip, RoofArt, SeatArt, SpaceArt, VipArt } from './PlanArt';
 import { StandPicker, type FanMark, type StandInfo } from './StandPicker';
 import { STANDS } from '../../../data/seatingCatalog';
-import { homeStands, type FanStands } from '../../../engine/stadiumExtras';
+import { awayStands, homeStands, type FanStands } from '../../../engine/stadiumExtras';
 import type { PickHow } from './standSelect';
 
 /** Fankurve/Gästeblock je Platz im Ring (StandId-Reihenfolge = Ring-Reihenfolge, standSelect.RING). */
 const fanMarks = (f: FanStands | undefined): FanMark[] => {
-  const homes = homeStands(f);
-  return STANDS.map((d) => (f?.away === d.id ? 'away' : homes.includes(d.id) ? 'home' : null));
+  const homes = homeStands(f), aways = awayStands(f);
+  return STANDS.map((d) => (aways.includes(d.id) ? 'away' : homes.includes(d.id) ? 'home' : null));
 };
 const n0 = (v: number) => Math.round(v).toLocaleString('de-DE');
 const ROOFS: RoofType[] = ['none', 'partial', 'full'];
@@ -63,7 +64,7 @@ export function PlannerStands({ design, current, stadium, year, isNew, sel, pick
     return {
       style: <StyleTile lines={styleLinesFor(sy.epoch, sy.line)} value={sy.line} name={(v) => STYLE_LINES.find((l) => l.id === v)!.name}
         sub={STYLE_TEXT[sy.line][sy.epoch]} onPick={(v) => setDesign(setStandStyle(design, k, v))} />,
-      epoch: epochs.length > 1 ? <CycleTile<number> label="Bauzeit des Stils" value={sy.epoch} options={epochs} name={(v) => EPOCH_NAME[v]}
+      epoch: epochs.length > 1 ? <CycleTile<number> label="Bauzeit des Stils" value={sy.epoch} options={epochs} name={(v) => EPOCH_NAME[v]} chip={(v) => <EpochChip name={EPOCH_NAME[v]} />}
         sub={(v) => (v === epochOf(year) ? 'aktuelle Bauweise' : syCur && v === syCur.epoch ? 'wie heute gebaut' : 'Bauweise dieser Zeit')}
         onPick={(v) => setDesign(setStandStyle(design, k, sy.line, syCur && v === syCur.epoch ? cur!.look : epochYear(v, stadium, year)))} /> : null,
     };
@@ -92,6 +93,20 @@ export function PlannerStands({ design, current, stadium, year, isNew, sel, pick
       let left = n;
       each((b, sd, x) => { const k = x.canLounge ? Math.min(left, x.maxLounges) : x.lounges; left -= k; return setStandLounges(b, sd, k, built); });
     };
+    // Größe: mehrere gewählte Tribünen rasten auf dieselbe Stufe ein (Wunsch Pascal 15.12.2026). Sind sie gleich groß,
+    // geht es für alle eine Stufe weiter; sonst bringt Plus alle auf die größte, Minus alle auf die kleinste.
+    const sizeTo = (d: 1 | -1) => {
+      if (!multi) {
+        const x = states[0];
+        if (d < 0) each((b, sd) => (x.step <= x.minStep ? b : setStandStep(b, sd, x.exact ? x.step - 1 : Math.min(x.step, LADDER_MAX), year)));
+        else each((b, sd) => (x.step >= LADDER_MAX && x.exact ? b : setStandStep(b, sd, x.exact ? x.step + 1 : Math.max(x.step, x.minStep), year)));
+        return;
+      }
+      const steps = states.map((x) => Math.min(x.step, LADDER_MAX));
+      const lo = Math.min(...steps), hi = Math.max(...steps);
+      const target = step != null && exact ? Math.max(0, Math.min(LADDER_MAX, step + d)) : d > 0 ? hi : lo;
+      each((b, sd, x) => { const t = Math.max(target, x.minStep); return x.exact && x.step === t ? b : setStandStep(b, sd, t, year); });
+    };
     const sf = !multi ? styleFields(sides[0]) : { style: null, epoch: null };
     const line = same((x) => { const f = design.find((b) => x.ids.includes(b.id) && b.tiers.length); return f ? blockStyle(f, isNew ? { built: year } : stadium).line : null; });
     const tiles: ReactNode[] = [];
@@ -100,12 +115,12 @@ export function PlannerStands({ design, current, stadium, year, isNew, sel, pick
       const has = states.filter((x) => x.rows.length > i);
       const v = has.every((x) => x.seats[i] === has[0].seats[i]) ? has[0].seats[i] : null;
       seatsOf.push(v);
-      tiles.push(<CycleTile<SeatType> key={`t${i}`} label={tierLabel(i, tiers)} hl={tierPick === i} value={v} options={seatChoices(year, i === 0 ? 'lower' : 'upper', seatSide, v)} name={(x) => SEAT_SHORT[x]}
-        sub={(x) => (x ? SEAT_SUB[x] : undefined)} onPick={(x) => each((b, sd) => setStandTierSeat(b, sd, i, x))} />);
+      tiles.push(<CycleTile<SeatType> key={`t${i}`} label={tierLabel(i, tiers)} hl={tierPick === i} value={v} options={seatChoices(year, i === 0 ? 'lower' : 'upper', seatSide, v)} name={(x) => SEAT_SHORT[x]} art={(x) => <SeatArt seat={x} />}
+        sub={(x) => (x ? SEAT_SUB[x] : undefined)} onPick={(x) => { const b = apply((d, sd) => setStandTierSeat(d, sd, i, x)); setDesign(withCorners ? setCornerTierSeat(b, i, x) : b); }} />);
     }
-    tiles.push(<CycleTile<SpaceKind> key="space" label="Platzangebot" value={same((x) => x.space)} options={SPACES} name={(v) => SPACE_NAME[v]} sub={(v) => (v ? SPACE_SUB[v] : undefined)} onPick={(v) => each((b, sd) => setStandSpace(b, sd, v))} />);
-    tiles.push(<CycleTile<RoofType> key="roof" label="Dach" value={same((x) => x.roof)} options={ROOFS} name={(v) => upper(ROOF_NAME[v])} sub={(v) => (v ? ROOF_SUB[v] : undefined)} onPick={(v) => { const b = apply((x, sd) => setStandRoof(x, sd, v)); setDesign(withCorners ? setCornerRoof(b, v) : b); }} />);
-    tiles.push(<CycleTile<VipLevel> key="vip" label="VIP-Bereich" value={vip} options={vipOpts} name={(v) => VIP_NAME[v]} disabled={vipOff}
+    tiles.push(<CycleTile<SpaceKind> key="space" label="Platzangebot" value={same((x) => x.space)} options={SPACES} name={(v) => SPACE_NAME[v]} art={(v) => <SpaceArt space={v} />} sub={(v) => (v ? SPACE_SUB[v] : undefined)} onPick={(v) => each((b, sd) => setStandSpace(b, sd, v))} />);
+    tiles.push(<CycleTile<RoofType> key="roof" label="Dach" value={same((x) => x.roof)} options={ROOFS} name={(v) => upper(ROOF_NAME[v])} art={(v) => <RoofArt roof={v} />} sub={(v) => (v ? ROOF_SUB[v] : undefined)} onPick={(v) => { const b = apply((x, sd) => setStandRoof(x, sd, v)); setDesign(withCorners ? setCornerRoof(b, v) : b); }} />);
+    tiles.push(<CycleTile<VipLevel> key="vip" label="VIP-Bereich" value={vip} options={vipOpts} name={(v) => VIP_NAME[v]} art={(v) => <VipArt vip={v} />} disabled={vipOff}
       sub={(v) => (!vipAvailable(year) ? 'VIP-Bereiche gibt es ab 1980' : v ? VIP_SUB[v] : undefined)} onPick={(v) => each((b, sd) => setStandVip(b, sd, v))} />);
     if (sf.epoch) tiles.push(sf.epoch);
     return (
@@ -116,13 +131,13 @@ export function PlannerStands({ design, current, stadium, year, isNew, sel, pick
         <div className="pt-field" data-label="Größe">
           <span className="pt-lab">Größe<em>{built0.length ? `${n0(capAll)} Plätze` : 'nicht gebaut'}</em></span>
           <div className="pt-size">
-            <button className="b3 b3-xl" aria-label="Tribüne kleiner" disabled={states.every((x) => x.step <= x.minStep)} onClick={() => each((b, sd, x) => (x.step <= x.minStep ? b : setStandStep(b, sd, x.exact ? x.step - 1 : Math.min(x.step, LADDER_MAX), year)))}>−</button>
+            <button className="b3 b3-xl" aria-label="Tribüne kleiner" disabled={states.every((x) => x.step <= x.minStep)} onClick={() => sizeTo(-1)}>−</button>
             <div className={`pln-ladder ${step == null ? 'mixed' : ''}`} role="img" aria-label={step == null ? 'unterschiedlich groß' : `Stufe ${step} von ${LADDER_MAX}`}>
               {LADDER.slice(1).map((l, i) => <i key={i} className={`${step != null && i < step ? 'on' : ''} ${l.length !== (LADDER[i]?.length ?? 0) ? 'first' : ''}`} />)}
             </div>
-            <button className="b3 b3-xl" aria-label="Tribüne größer" disabled={states.every((x) => x.step >= LADDER_MAX && x.exact)} onClick={() => each((b, sd, x) => (x.step >= LADDER_MAX && x.exact ? b : setStandStep(b, sd, x.exact ? x.step + 1 : Math.max(x.step, x.minStep), year)))}>+</button>
+            <button className="b3 b3-xl" aria-label="Tribüne größer" disabled={states.every((x) => x.step >= LADDER_MAX && x.exact)} onClick={() => sizeTo(1)}>+</button>
           </div>
-          <small className="pt-hint">{step == null ? 'Die gewählten Tribünen sind unterschiedlich groß. Minus oder Plus ändert jede um eine Stufe.' : exact ? `Stufe ${step} von ${LADDER_MAX}: ${stepName(step)}.` : 'Eigener Zuschnitt aus früheren Umbauten. Minus oder Plus bringt die Tribüne auf die nächste feste Stufe.'} Ein weiterer Rang beginnt, wenn der Rang darunter voll ausgebaut ist.</small>
+          <small className="pt-hint">{step == null ? 'Die gewählten Tribünen sind unterschiedlich groß. Plus bringt alle auf die Größe der größten, Minus auf die der kleinsten.' : exact ? `Stufe ${step} von ${LADDER_MAX}: ${stepName(step)}.` : 'Eigener Zuschnitt aus früheren Umbauten. Minus oder Plus bringt die Tribüne auf die nächste feste Stufe.'} Ein weiterer Rang beginnt, wenn der Rang darunter voll ausgebaut ist.</small>
         </div>
         {built0.length > 0 && <>
           <div className="pt-tiles">{tiles.map((t, i) => (tiles.length % 2 && i === tiles.length - 1 ? <div key="last" className="pt-span">{t}</div> : t))}</div>
@@ -153,11 +168,11 @@ export function PlannerStands({ design, current, stadium, year, isNew, sel, pick
       <div className="pln-stand-body pt-body" data-part="corners">
         {inGroup && <div className="pln-sel-sub">{STAND_LABEL.corners}</div>}
         <div className="pt-tiles">
-          <CycleTile<CornerState> label="Alle vier Kurven" wide value={c.state === 'mixed' ? null : c.state} options={['open', 'low', 'full']} name={(v) => CORNER_NAME[v]}
+          <CycleTile<CornerState> label="Alle vier Kurven" wide value={c.state === 'mixed' ? null : c.state} options={['open', 'low', 'full']} name={(v) => CORNER_NAME[v]} art={(v) => <CornerArt state={v} />}
             sub={(v) => (v ? CORNER_SUB[v] : 'heute unterschiedlich hoch, eine Wahl gleicht alle an')} onPick={(v) => setDesign(setCorners(design, v, year))} />
           {c.built > 0 && <>
-            <CycleTile<SeatType> label="Plätze" value={c.seat} options={seatChoices(year, 'corner', 'corners', c.seat)} name={(v) => SEAT_NAME[v]} sub={(v) => (v ? SEAT_SUB[v] : undefined)} onPick={(v) => setDesign(setCornerSeat(design, v))} />
-            {!inGroup && <CycleTile<RoofType> label="Dach" value={c.roof} options={ROOFS} name={(v) => upper(ROOF_NAME[v])} sub={(v) => (v ? ROOF_SUB[v] : undefined)} onPick={(v) => setDesign(setCornerRoof(design, v))} />}
+            <CycleTile<SeatType> label="Plätze" value={c.seat} options={seatChoices(year, 'corner', 'corners', c.seat)} name={(v) => SEAT_NAME[v]} art={(v) => <SeatArt seat={v} />} sub={(v) => (v ? SEAT_SUB[v] : undefined)} onPick={(v) => setDesign(setCornerSeat(design, v))} />
+            {!inGroup && <CycleTile<RoofType> label="Dach" value={c.roof} options={ROOFS} name={(v) => upper(ROOF_NAME[v])} art={(v) => <RoofArt roof={v} />} sub={(v) => (v ? ROOF_SUB[v] : undefined)} onPick={(v) => setDesign(setCornerRoof(design, v))} />}
             {sf.epoch}
           </>}
         </div>

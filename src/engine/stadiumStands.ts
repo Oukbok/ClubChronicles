@@ -178,6 +178,16 @@ export function setCorners(blocks: StadiumBlock[], state: CornerState, year: num
 export function setCornerSeat(blocks: StadiumBlock[], seat: SeatType): StadiumBlock[] {
   return put(blocks, CORNER_IDS.map((id) => { const b = copy(by(blocks, id)); b.tiers = b.tiers.map((t) => ({ ...t, seat })); return b; }));
 }
+/** Rang i aller vier Ecken (Auswahl „Ganzes Stadion“, Wunsch Pascal 15.12.2026: eine Wahl gilt auch für die Kurven).
+ *  Komfort-/Business-Sitze gibt es in den Kurven nicht: dort werden es Schalensitze. Hat eine Kurve diesen Rang nicht, bleibt sie. */
+export function setCornerTierSeat(blocks: StadiumBlock[], i: number, seat: SeatType): StadiumBlock[] {
+  const s: SeatType = seat === 'komfort' || seat === 'business' ? 'schale' : seat;
+  return put(blocks, CORNER_IDS.map((id) => {
+    const b = copy(by(blocks, id));
+    b.tiers = b.tiers.map((t, j) => (j === i ? { ...t, seat: s } : t));
+    return b;
+  }));
+}
 export function setCornerRoof(blocks: StadiumBlock[], roof: RoofType): StadiumBlock[] {
   return put(blocks, CORNER_IDS.map((id) => ({ ...by(blocks, id), roof: by(blocks, id).tiers.length ? roof : 'none' })));
 }

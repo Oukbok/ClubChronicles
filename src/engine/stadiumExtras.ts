@@ -210,7 +210,10 @@ export function planExtras(cur: StadiumExtras, target: StadiumExtras, year: numb
 // Fan-Tribünen
 // -----------------------------------------------------------------------------
 export interface FanStands {
+  /** Gästeblock: erste Tribüne (ältere Stände, und so lesen ihn alte Fassungen). */
   away?: StandId;
+  /** Gästeblock über mehrere Tribünen (Wunsch Pascal 15.12.2026); `away` ist dann die erste davon. */
+  aways?: StandId[];
   /** Fankurve: eine Tribüne (ältere Stände). */
   home?: StandId;
   /** Fankurve über mehrere Tribünen (Wunsch Pascal: z. B. Hintertor + Ecke). */
@@ -225,5 +228,7 @@ export const fansOf = (club: Club): FanStands => club.stadium.fans ?? {};
 export function onlyTiers(blocks: StadiumBlock[], tiers?: number[]): StadiumBlock[] {
   return tiers?.length ? blocks.map((b) => ({ ...b, tiers: b.tiers.filter((_, i) => tiers.includes(i)) })) : blocks;
 }
+/** Tribünen des Gästeblocks (neu: `aways`, alt: `away`). */
+export const awayStands = (f: FanStands | undefined): StandId[] => f?.aways ?? (f?.away ? [f.away] : []);
 /** Tribünen der Fankurve (neu: `homes`, alt: `home`). */
 export const homeStands = (f: FanStands | undefined): StandId[] => f?.homes ?? (f?.home ? [f.home] : []);
