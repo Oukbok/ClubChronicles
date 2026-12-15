@@ -35,7 +35,7 @@ import { managerBuildDaily, managerBuildReport } from './simManagerBuild';
 import { managerInboxDaily, managerInboxReport } from './simManagerInbox';
 import { managerMatchReport } from './simManagerMatch';
 import { managerPlansDaily, managerPlansReport } from './simManagerPlans';
-import { ensureMgrSkills, fittingPoints, spendPoint } from '../src/game/managerSkills/state';
+import { ensureMgrSkills, fittingPoints, isRefresh, nextCost, spendPoint } from '../src/game/managerSkills/state';
 import { MGR_USES, spendUse, USE_COST } from '../src/game/managerSkills/uses';
 import { MGR_MAX, type MgrSkill } from '../src/game/managerSkills/skills';
 
@@ -168,18 +168,36 @@ export function managerDaily(g: Game): void {
 
 /** Fähigkeiten-Punkte wie ein Trainer mit Schwerpunkt Taktik/Jugend/Führung, aber ohne Lücken. */
 const SKILL_PREF: MgrSkill[] = ['taktik', 'jugend', 'fuehrung', 'athletik', 'abwehr', 'angriff', 'verhandlung', 'marketing'];
+/** Bericht je Saison: Punkte nach Herkunft und wofür sie ausgegeben wurden (Kalibrierung Verfall, 15.12.2026). */
+const skillFlow = { xp: 0, ms: 0, season: 0, refresh: 0, raise: 0, uses: 0, lost: 0 };
+const seenPts = new WeakSet<object>();
 function spendSkills(g: Game): void {
   const st = ensureMgrSkills(g);
-  for (let guard = 0; guard < 20 && st.bank.length; guard++) {
-    const order = [...SKILL_PREF].sort((a, b) => (st.lv[a] - SKILL_PREF.indexOf(a) * 0.35) - (st.lv[b] - SKILL_PREF.indexOf(b) * 0.35));
+  for (const p of st.bank) {
+    if (seenPts.has(p)) continue;
+    seenPts.add(p);
+    if (p.src === 'xp') skillFlow.xp++;
+    else if (p.src.startsWith('season-')) skillFlow.season++;
+    else if (p.src !== 'start' && p.src !== 'bg') skillFlow.ms++;
+  }
+  for (let guard = 0; guard < 30 && st.bank.length; guard++) {
+    // Zuerst Verlorenes auffrischen (billig), dann wie bisher die schwächste Fähigkeit nach Vorliebe.
+    const order = [...SKILL_PREF].sort((a, b) => (Number(isRefresh(st, b)) - Number(isRefresh(st, a)))
+      || ((st.lv[a] - SKILL_PREF.indexOf(a) * 0.35) - (st.lv[b] - SKILL_PREF.indexOf(b) * 0.35)));
     const k = order.find((x) => st.lv[x] < MGR_MAX && fittingPoints(st, x) > 0);
-    if (!k || !spendPoint(g, k)) break;
+    if (!k) break;
+    const ref = isRefresh(st, k);
+    const cost = nextCost(st, k);
+    // Neue Stufen ab 9 nur mit Reserve für die Einsätze (ein Mensch nutzt die Aktionen auch).
+    if (!ref && st.lv[k] >= 8 && st.bank.length < cost + USE_COST) break;
+    if (!spendPoint(g, k)) break;
+    if (ref) skillFlow.refresh += cost; else skillFlow.raise += cost;
   }
   // Der Autopilot hat das Fenster „Neuer Fähigkeitspunkt“ damit gesehen (sonst stauten sich die Gründe seit 1975).
   delete st.news;
-  // Übrige Punkte (nichts passt mehr) wie ein Mensch einsetzen, Reserve 2 für die nächste Stufe.
-  if (MGR_SKILLS_ALL.some((k) => st.lv[k] < MGR_MAX && fittingPoints(st, k) > 0)) return;
-  for (const u of MGR_USES) if (st.bank.length >= USE_COST + 2) spendUse(g, u);
+  // Übrige Punkte (nichts passt mehr) wie ein Mensch einsetzen.
+  if (MGR_SKILLS_ALL.some((k) => st.lv[k] < MGR_MAX && fittingPoints(st, k) > 0 && (isRefresh(st, k) || st.lv[k] < 8))) return;
+  for (const u of MGR_USES) if (st.bank.length >= USE_COST && spendUse(g, u)) skillFlow.uses += USE_COST;
 }
 const MGR_SKILLS_ALL = SKILL_PREF;
 
@@ -192,6 +210,10 @@ export function managerReport(g: Game): string {
   const r = `   MANAGER Stab ${staff.length} (Ziel ${aiStaffTarget(g.clubs[g.managedClubId], year).toFixed(1)}) | Chef ${head ? `${head.name} ${head.age} J. Eignung ${fitOf(head).toFixed(1)}` : '—'} | Co ${team.assistants.length}/${team.need} Niveau ${team.level.toFixed(0)} | neu ${managerStats.hires} verlängert ${managerStats.extended} ersetzt ${managerStats.replaced} Ruhestand ${managerStats.letGo}`;
   managerStats.hires = managerStats.extended = managerStats.letGo = managerStats.replaced = 0;
   const sk = ensureMgrSkills(g);
-  const skills = `   FÄHIGKEITEN ${SKILL_PREF.map((k) => `${k.slice(0, 4)} ${sk.lv[k]}`).join(' · ')} | Konto ${sk.bank.length} | Erfahrungspunkte ${sk.xpPts} | Meilensteine ${Object.keys(sk.ms).length} | Einsätze ${Object.keys(sk.uses ?? {}).length}`;
+  const avg = SKILL_PREF.reduce((a, k) => a + sk.lv[k], 0) / SKILL_PREF.length;
+  const f = skillFlow;
+  const skills = `   FÄHIGKEITEN ${SKILL_PREF.map((k) => `${k.slice(0, 4)} ${sk.lv[k]}`).join(' · ')} | Ø ${avg.toFixed(2)} | Konto ${sk.bank.length} | Erfahrungspunkte ${sk.xpPts} | Meilensteine ${Object.keys(sk.ms).length} | Einsätze ${Object.keys(sk.uses ?? {}).length}`
+    + `\n   SKILLFLOW ein xp ${f.xp} ms ${f.ms} saison ${f.season} = ${f.xp + f.ms + f.season} | aus auffrischen ${f.refresh} neu ${f.raise} einsätze ${f.uses} | Ø ${avg.toFixed(2)}`;
+  for (const k of Object.keys(f) as (keyof typeof f)[]) f[k] = 0;
   return [r, skills, managerBoardReport(), managerBuildReport(g), managerInboxReport(), managerMatchReport(), managerPlansReport()].join(String.fromCharCode(10));
 }

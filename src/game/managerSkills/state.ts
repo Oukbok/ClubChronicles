@@ -59,6 +59,12 @@ export interface MgrSkillState {
   track?: { euro?: string[]; tplus?: string[] };
   /** Einsätze (game/managerSkills/uses.ts): Einsatz-ID → Saison des letzten Einsatzes. */
   uses?: Record<string, string>;
+  /** Verfall (decay.ts): wie weit eine Fähigkeit schon veraltet ist (0…1), fehlt = 0. */
+  wear?: Partial<Record<MgrSkill, number>>;
+  /** Höchste je erreichte Stufe (Auffrischen bis dorthin kostet einen beliebigen Punkt), fehlt = aktuelle Stufe. */
+  peak?: Partial<Record<MgrSkill, number>>;
+  /** Saison, deren Saisonbilanz/Verfall schon gerechnet ist. */
+  decaySeason?: string;
   /** Neue Punkte, die noch im Fenster „Neuer Fähigkeitspunkt“ gezeigt werden (shell/usePopupQueue.ts). */
   news?: MgrPointNews[];
   /** Protokoll (neueste zuerst, höchstens 40). */
@@ -176,10 +182,12 @@ const rankIx = (p: MgrPoint) => RANK_ORDER.indexOf(p.rank);
  * Kosten nach `levelCost`; ein Schlüsselpunkt mit passendem Rang (der niedrigste, der reicht),
  * dazu die niedrigsten übrigen Punkte – so bleiben die wertvollen Punkte übrig.
  */
-export function planRaise(bank: readonly MgrPoint[], level: number): number[] | null {
+export function planRaise(bank: readonly MgrPoint[], level: number, refresh = false): number[] | null {
   const to = level + 1;
   if (to > MGR_MAX) return null;
   const order = bank.map((p, i) => i).sort((a, b) => rankIx(bank[a]) - rankIx(bank[b]));
+  // Auffrischen (verlorene Stufe bis zur höchsten je erreichten, decay.ts): ein beliebiger Punkt, der niedrigste.
+  if (refresh) return order.length ? [order[0]] : null;
   const key = order.find((i) => pointFits(bank[i], 'angriff', level));
   if (key == null) return null;
   // Stufe 10: auch die übrigen Punkte müssen reichen (zwei Goldpunkte, Wahl Pascal 14.12.2026).
@@ -189,32 +197,50 @@ export function planRaise(bank: readonly MgrPoint[], level: number): number[] | 
   return [key, ...rest];
 }
 
+/** Höchste je erreichte Stufe einer Fähigkeit. */
+export function peakOf(st: MgrSkillState, k: MgrSkill): number {
+  return Math.max(st.peak?.[k] ?? 0, st.lv[k]);
+}
+
+/** Ist die nächste Stufe ein Auffrischen (verlorene Stufe, kostet einen beliebigen Punkt)? */
+export function isRefresh(st: MgrSkillState, k: MgrSkill): boolean {
+  return st.lv[k] < peakOf(st, k);
+}
+
+/** Punkte für die nächste Stufe dieser Fähigkeit (Auffrischen beachtet). */
+export function planFor(st: MgrSkillState, k: MgrSkill): number[] | null {
+  return planRaise(st.bank, st.lv[k], isRefresh(st, k));
+}
+
 /** Bester Schlüsselpunkt für eine Fähigkeit (Index) oder −1 (ältere Aufrufer). */
 export function pickPoint(st: MgrSkillState, k: MgrSkill): number {
-  return planRaise(st.bank, st.lv[k])?.[0] ?? -1;
+  return planFor(st, k)?.[0] ?? -1;
 }
 
 /** Eine Stufe auf eine Fähigkeit setzen (true = gesetzt). Vergebene Punkte bleiben (kein Umverteilen). */
 export function spendPoint(g: Game, k: MgrSkill): boolean {
   const st = ensureMgrSkills(g);
-  const plan = planRaise(st.bank, st.lv[k]);
+  const plan = planFor(st, k);
   if (!plan) return false;
+  const peak = peakOf(st, k);
   for (const i of [...plan].sort((a, b) => b - a)) st.bank.splice(i, 1);
   st.lv[k] += 1;
+  (st.peak ??= {})[k] = Math.max(peak, st.lv[k]);
   return true;
 }
 
 /** Kann die Fähigkeit mit dem Konto gerade eine Stufe steigen? (Früher: Zahl passender Punkte.) */
 export function fittingPoints(st: MgrSkillState, k: MgrSkill): number {
-  return planRaise(st.bank, st.lv[k]) ? 1 : 0;
+  return planFor(st, k) ? 1 : 0;
 }
 
 /** Höchste Stufe, die mit dem ganzen Konto für diese Fähigkeit allein erreichbar wäre (gestrichelte Kästchen). */
 export function reachLevel(st: MgrSkillState, k: MgrSkill): number {
   const bank = [...st.bank];
   let lv = st.lv[k];
+  const peak = peakOf(st, k);
   for (;;) {
-    const plan = planRaise(bank, lv);
+    const plan = planRaise(bank, lv, lv < peak);
     if (!plan) return lv;
     for (const i of [...plan].sort((a, b) => b - a)) bank.splice(i, 1);
     lv++;
@@ -223,7 +249,7 @@ export function reachLevel(st: MgrSkillState, k: MgrSkill): number {
 
 /** Punkte, die die nächste Stufe kostet (0 = höchste Stufe). */
 export function nextCost(st: MgrSkillState, k: MgrSkill): number {
-  return st.lv[k] >= MGR_MAX ? 0 : levelCost(st.lv[k] + 1);
+  return st.lv[k] >= MGR_MAX ? 0 : isRefresh(st, k) ? 1 : levelCost(st.lv[k] + 1);
 }
 
 /** Stufe einer Fähigkeit des Menschen (ohne Zustand: neutral). */
@@ -260,7 +286,7 @@ export function trimSkillNews(st: MgrSkillState): void {
   const keep: MgrPointNews[] = [];
   for (let i = st.news.length - 1; i >= 0; i--) {
     const n = st.news[i];
-    const r = coin(n.src === 'xp' ? 'xp' : MS_BY_ID[n.src]?.rank ?? 'xp');
+    const r = coin(newsRank(n.src));
     const take = Math.min(n.n, room[r] ?? 0);
     if (take <= 0) continue;
     keep.unshift(take === n.n ? n : { ...n, n: take });
@@ -268,6 +294,14 @@ export function trimSkillNews(st: MgrSkillState): void {
   }
   if (keep.length) st.news = keep;
   else delete st.news;
+}
+
+/** Rang der Punkte einer Vormerkung: Erfahrung = Bronze, Saisonbilanz (decay.ts, `season-b/s/g`), sonst Meilenstein. */
+export function newsRank(src: string): PointRank {
+  if (src === 'season-b') return 'bronze';
+  if (src === 'season-s') return 'silver';
+  if (src === 'season-g') return 'gold';
+  return src === 'xp' ? 'xp' : MS_BY_ID[src]?.rank ?? 'xp';
 }
 
 /** Fenster geschlossen: Vormerkung löschen (die Punkte bleiben auf dem Konto). */

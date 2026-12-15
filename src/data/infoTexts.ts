@@ -624,7 +624,12 @@ export const INFO_TEXTS = {
   },
   mgrPoints: {
     title: 'Punkte und Erfahrung',
-    text: 'Siege bringen Erfahrung, je nach Wettbewerb: in der 1. Liga mehr als weiter unten, im Europapokal am meisten, gegen klar stärkere Gegner das Doppelte. Ist der Balken voll, gibt es einen Bronzepunkt (bis Stufe 6). Meilensteine geben Punkte mit Rang: Bronze bis Stufe 6, Silber bis 7, Gold bis 10. Ab Stufe 7 kostet jede Stufe zwei Punkte; einer davon muss so weit reichen, der andere darf jeden Rang haben. Stufe 10 kostet zwei Goldpunkte.',
+    text: 'Siege bringen Erfahrung, je nach Wettbewerb: in der 1. Liga mehr als weiter unten, im Europapokal am meisten, gegen klar stärkere Gegner das Doppelte. Ist der Balken voll, gibt es einen Bronzepunkt (bis Stufe 6). Jede Saison bringt außerdem Punkte nach deiner Bilanz: Bronze für das erreichte Saisonziel und Spiele im Europapokal, Silber für ein klar übertroffenes Ziel, einen Spitzenplatz, Pokalsieg oder Aufstieg, Gold für Meisterschaft und Europapokalsieg. Meilensteine geben Punkte mit Rang: Bronze bis Stufe 6, Silber bis 7, Gold bis 10. Ab Stufe 7 kostet jede Stufe zwei Punkte; einer davon muss so weit reichen, der andere darf jeden Rang haben. Stufe 10 kostet zwei Goldpunkte.',
+    wiki: 'manager-skills',
+  },
+  mgrDecay: {
+    title: 'Wissen veraltet',
+    text: 'Der Fußball entwickelt sich weiter: neue Trainingslehren, neue Taktiken, ein anderer Umgang mit Spielern. Deshalb veraltet jede Fähigkeit über Stufe 4 mit jeder Saison ein Stück, hohe Stufen schneller als niedrige. Ist es so weit, sinkt sie zum Saisonwechsel um eine Stufe. Eine verlorene Stufe frischst du mit einem beliebigen Punkt wieder auf, bis zu deiner bisher höchsten Stufe. Neue Punkte bringt jede Saison: Saisonziel erreicht oder klar übertroffen, Spitzenplatz, Europapokal, Titel und Aufstieg, dazu Erfahrung aus Siegen.',
     wiki: 'manager-skills',
   },
   mgrUses: {

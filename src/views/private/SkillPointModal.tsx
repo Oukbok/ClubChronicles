@@ -13,10 +13,11 @@ import type { Game } from '../../game/state';
 import { xpNeed } from '../../game/managerSkills/apply';
 import { MS_BY_ID } from '../../game/managerSkills/milestones';
 import { AREA_OF, effectLine, MGR_LABEL, MGR_MAX, MGR_SKILLS, type MgrSkill } from '../../game/managerSkills/skills';
-import { ensureMgrSkills, spendPoint, type MgrPointNews, type MgrSkillState } from '../../game/managerSkills/state';
+import { ensureMgrSkills, isRefresh, newsRank, spendPoint, type MgrPointNews, type MgrSkillState } from '../../game/managerSkills/state';
+import { isSeasonSrc } from '../../game/managerSkills/decay';
 import { LevelBoxes } from '../../ui/StepBoxes';
 import { modalHost } from '../../ui/modalHost';
-import { AREA_DE } from './SkillsView';
+import { AREA_DE, decayNote } from './SkillsView';
 import { coinOf, COIN_LABEL, COIN_PLURAL, CostCoins, lockReason, PointCoin, stepCostText, type CoinRank } from './PointCoin';
 import { CoinBank, SkillUses, useCoinStage } from './SkillUses';
 
@@ -37,6 +38,10 @@ export const SKILL_POP_TEXT = {
   top: 'Höchste Stufe erreicht',
   topBtn: 'Stufe 10 erreicht',
   costs: (lv: number) => `Stufe ${lv} kostet`,
+  refreshCosts: (lv: number) => `Stufe ${lv} auffrischen`,
+  refreshBtn: (lv: number) => `Auffrischen auf ${lv}`,
+  seasonTitle: 'Saisonbilanz',
+  seasonText: 'Deine Leistung in der letzten Saison',
   bank: 'Verfügbare Punkte',
   uses: 'Übrige Punkte einsetzen',
   usesNote: 'Zwei Münzen aus dem Konto in die Felder einer Aktion ziehen. Je stärker die Münzen, desto größer die Wirkung. Jede Aktion einmal je Saison.',
@@ -63,16 +68,17 @@ function Reasons({ st, news }: { st: MgrSkillState; news: MgrPointNews[] }) {
       <h5 className="skp-h">{T.gotTitle}</h5>
       <div className="skp-why" style={{ '--skp-why-n': Math.max(2, shown.length + (rest > 0 ? 1 : 0)) } as CSSProperties}>
         {shown.map((n) => {
-          const m = n.src === 'xp' ? undefined : MS_BY_ID[n.src];
-          if (n.src !== 'xp' && !m) return null;
-          const r = (m ? coinOf(m.rank) : 'bronze') as CoinRank;
+          const season = isSeasonSrc(n.src);
+          const m = n.src === 'xp' || season ? undefined : MS_BY_ID[n.src];
+          if (n.src !== 'xp' && !season && !m) return null;
+          const r = coinOf(newsRank(n.src)) as CoinRank;
           return (
             <div key={`${n.src}|${n.date}`} className="skp-rs" data-rank={r}>
               <PointCoin r={r} size={40} />
               <div className="skp-rs-t">
-                <b>{m ? m.label : T.xpTitle}</b>
-                <small>{m ? m.text : T.xpText}</small>
-                {!m && <div className="msk-xp-bar skp-bar" title={T.xpNext(st.xp, xpNeed(st))}><i style={{ width: `${Math.min(100, (st.xp / xpNeed(st)) * 100)}%` }} /></div>}
+                <b>{m ? m.label : season ? T.seasonTitle : T.xpTitle}</b>
+                <small>{m ? m.text : season ? T.seasonText : T.xpText}</small>
+                {!m && !season && <div className="msk-xp-bar skp-bar" title={T.xpNext(st.xp, xpNeed(st))}><i style={{ width: `${Math.min(100, (st.xp / xpNeed(st)) * 100)}%` }} /></div>}
               </div>
               <Gain n={n.n} r={r} />
             </div>
@@ -89,23 +95,27 @@ function Reasons({ st, news }: { st: MgrSkillState; news: MgrPointNews[] }) {
   );
 }
 
-function SkillTile({ st, k, onSpend }: { st: MgrSkillState; k: MgrSkill; onSpend: (k: MgrSkill) => void }) {
+function SkillTile({ g, st, k, onSpend }: { g: Game; st: MgrSkillState; k: MgrSkill; onSpend: (k: MgrSkill) => void }) {
   const lv = st.lv[k];
   const lock = lockReason(st, k);
+  const ref = isRefresh(st, k);
   return (
     <div className="skp-tile" data-skill={k}>
       <div className="skp-th"><span className="skp-rank">{AREA_DE[AREA_OF[k]]}</span>
         <div className="skp-cost">
-          {lv < MGR_MAX ? <><span>{T.costs(lv + 1)}</span><CostCoins to={lv + 1} size={24} /></> : <span>{T.top}</span>}
+          {lv < MGR_MAX ? <><span>{ref ? T.refreshCosts(lv + 1) : T.costs(lv + 1)}</span><CostCoins to={lv + 1} size={24} refresh={ref} /></> : <span>{T.top}</span>}
         </div>
       </div>
       <div className="skp-tt"><b>{MGR_LABEL[k]}</b><span className="skp-big">{lv}<small>/{MGR_MAX}</small></span></div>
       <LevelBoxes level={lv} of={10} size="m" className="sb-wide" label={`${MGR_LABEL[k]}: Stufe ${lv} von 10`} />
       <small className="skp-now">{effectLine(k, lv)}</small>
       <small className="skp-nx">{lv < MGR_MAX ? T.after(effectLine(k, lv + 1)) : ''}</small>
-      <button type="button" className="b3 msk-plus skp-tbtn" disabled={!!lock} onClick={() => onSpend(k)} aria-label={`Punkt auf ${MGR_LABEL[k]} setzen`} title={stepCostText(lv + 1)}>
-        {lv >= MGR_MAX ? T.topBtn : lock ?? T.raise(lv + 1)}
-      </button>
+      <div className="skp-foot">
+        <small className="skp-dc">{decayNote(g, st, k)}</small>
+        <button type="button" className="b3 msk-plus skp-tbtn" disabled={!!lock} onClick={() => onSpend(k)} aria-label={`Punkt auf ${MGR_LABEL[k]} setzen`} title={stepCostText(lv + 1, ref)}>
+          {lv >= MGR_MAX ? T.topBtn : lock ?? (ref ? T.refreshBtn(lv + 1) : T.raise(lv + 1))}
+        </button>
+      </div>
     </div>
   );
 }
@@ -138,7 +148,7 @@ export function SkillPointModal({ g, news, onClose }: { g: Game; news: MgrPointN
             </div>
           </div>
           <div className="skp-tiles">
-            {MGR_SKILLS.map((k) => <SkillTile key={k} st={st} k={k} onSpend={spend} />)}
+            {MGR_SKILLS.map((k) => <SkillTile key={k} g={g} st={st} k={k} onSpend={spend} />)}
           </div>
           <section className="skp-uses">
             <h5>{T.uses} <small>{T.usesNote}</small></h5>
