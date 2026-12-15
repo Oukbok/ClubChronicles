@@ -176,6 +176,8 @@ export interface SimEvent {
   fail?: 'intercept' | 'tackle' | 'aerial' | 'claim' | 'cross_blocked' | 'race' | 'recycle' | 'longball';
   /** Entscheidendes Attribut des Duells davor (engine/match/traits.ts, nur Kommentar; nur mit live/trace). */
   why?: Why;
+  /** Abwehraktion im Duell davor (P4, für 3D; nur mit live/trace). */
+  defAct?: DefAction;
   /** Entscheidendes Attribut beim Abschluss (Nervenstärke, Schusskraft, Reflexe …; nur Kommentar). */
   fin?: Why;
   severity?: InjurySeverity;

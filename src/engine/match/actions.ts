@@ -21,11 +21,11 @@ import { attRole, counter, keeperOf, pickC, pulse } from './attack';
 import { aggrFoulF, kickF, leadPressF, REF, reboundF, whyFinish, type Why } from './traits';
 import { corner, freeKick } from './setpieces';
 import { blockSkill, boxSkill, duelP, finishSkill, keeperValue, weighted, type KeeperSituation, type ShotKind } from './skills';
-import type { BuildKind, ChanceKind, MPlayer, ShotOutcome } from './types';
+import type { BuildKind, ChanceKind, DefAction, MPlayer, ShotOutcome } from './types';
 import { cardF, gkLongF } from './instr';
 
 /** Gesamtskala der Torgefahr (Kalibrierung über `node scripts/matchbench.mjs`). */
-const GOAL_SCALE = 0.834;
+const GOAL_SCALE = 0.846;
 /**
  * Wie stark Schütze und Torwart durchschlagen (Exponenten auf das Verhältnis zu 62). 12/2026 von 1,3/1,15
  * auf 0,7/0,6 (Wunsch Pascal): Schütze und Torwart multiplizieren sich – ein Spitzenteam traf sonst weit
@@ -79,6 +79,8 @@ export interface ShotSpec {
   low?: boolean;
   /** Entscheidendes Attribut des Duells davor (Kommentar). */
   why?: Why;
+  /** Abwehraktion im Duell davor (P4, für 3D). */
+  defAct?: DefAction;
 }
 
 export function shot(sim: MatchSim, T: TeamState, O: TeamState, s: ShotSpec): void {
@@ -180,7 +182,7 @@ export function shot(sim: MatchSim, T: TeamState, O: TeamState, s: ShotSpec): vo
   const fin2 = sim.live || sim.trace ? whyFinish(shooter, keeper, SIT[type] === 'oneOnOne' ? 'oneOnOne' : SIT[type] === 'long' ? 'long' : SIT[type] === 'air' ? 'air' : 'shot', outcome === 'goal' && !ownGoal && !disallowed, outcome === 'saved', xg) : undefined;
   sim.emit('chance', {
     side: T.side, player: scorer.id, assist: ownGoal ? undefined : assister?.id, keeper: keeper?.id, build,
-    other: s.culprit ?? (outcome === 'blocked' ? blocker?.id : s.other), why: s.why, fin: fin2,
+    other: s.culprit ?? (outcome === 'blocked' ? blocker?.id : s.other), why: s.why, fin: fin2, defAct: s.defAct,
     chance: {
       type, xg: Math.round(xg * 100) / 100, outcome, big, ownGoal: ownGoal || undefined, disallowed: disallowed || undefined,
       rebound: rebound || undefined, sp: s.sp, low: s.low || undefined,
