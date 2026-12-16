@@ -22,31 +22,44 @@ export interface CrowdAtlas { tex: Texture; cell: Map<string, [number, number]>;
 let atlas: CrowdAtlas | null = null;
 export const crowdAtlas = () => atlas;
 
-/** Alle geladenen Modelle einmal von vorn (Blick +z) in den Atlas zeichnen; reine Texturfarben, ohne Licht. */
-export function bakeCrowdAtlas(renderer: WebGLRenderer, models: Map<string, { geo: BufferGeometry; map: Texture | null }>): CrowdAtlas | null {
+/** Alle geladenen Modelle einmal von vorn (Blick +z) in den Atlas zeichnen; reine Texturfarben, ohne Licht.
+ *  `budget` (ms): höchstens so lange je Aufruf zeichnen – die Stadionansicht backt den Atlas schon nach dem Öffnen in
+ *  kleinen Schritten vor (sonst 0,45 s Hänger beim Einschalten des Spieltags); ohne Angabe wird alles fertig gezeichnet.
+ *  Gibt den Atlas zurück, sobald er fertig ist, sonst null. */
+let baking: { rt: WebGLRenderTarget; scene: Scene; cam: OrthographicCamera; names: string[]; k: number; W: number; H: number; cell: Map<string, [number, number]> } | null = null;
+export function bakeCrowdAtlas(renderer: WebGLRenderer, models: Map<string, { geo: BufferGeometry; map: Texture | null }>, budget = Infinity): CrowdAtlas | null {
   if (atlas || !models.size) return atlas;
-  const names = [...models.keys()], rows = Math.ceil(names.length / COLS);
-  const W = CW * COLS, H = CH * rows;
-  const rt = new WebGLRenderTarget(W, H, { generateMipmaps: true, depthBuffer: true });
-  const scene = new Scene(), cam = new OrthographicCamera(-W_M / 2, W_M / 2, H_M, 0, 0.1, 10);
-  cam.position.set(0, 0, 5); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
+  if (!baking) {
+    const names = [...models.keys()], rows = Math.ceil(names.length / COLS);
+    const W = CW * COLS, H = CH * rows;
+    const rt = new WebGLRenderTarget(W, H, { generateMipmaps: true, depthBuffer: true });
+    const cam = new OrthographicCamera(-W_M / 2, W_M / 2, H_M, 0, 0.1, 10);
+    cam.position.set(0, 0, 5); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
+    baking = { rt, scene: new Scene(), cam, names, k: 0, W, H, cell: new Map() };
+  }
+  const b = baking, t0 = performance.now();
   const prevTarget = renderer.getRenderTarget(), prevColor = new Color(), prevAlpha = renderer.getClearAlpha(), prevAuto = renderer.autoClear;
   renderer.getClearColor(prevColor);
-  renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.autoClear = false; renderer.clear();
-  const cell = new Map<string, [number, number]>();
-  names.forEach((n, k) => {
-    const m = models.get(n)!, col = k % COLS, row = Math.floor(k / COLS);
+  renderer.setRenderTarget(b.rt); renderer.setClearColor(0x000000, 0); renderer.autoClear = false;
+  if (b.k === 0) { b.rt.scissorTest = false; b.rt.viewport.set(0, 0, b.W, b.H); renderer.setRenderTarget(b.rt); renderer.clear(); }
+  // Modelle, die erst nach Beginn geladen wurden, kommen nicht mehr in den Atlas (Liste steht fest)
+  let did = 0;
+  while (b.k < b.names.length && (did++ === 0 || performance.now() - t0 < budget)) {
+    const n = b.names[b.k], m = models.get(n)!, col = b.k % COLS, row = Math.floor(b.k / COLS);
     const mesh = new Mesh(m.geo, new MeshBasicMaterial({ map: m.map, color: m.map ? 0xffffff : 0x8899aa }));
-    scene.add(mesh);
-    rt.viewport.set(col * CW, row * CH, CW, CH); rt.scissor.set(col * CW, row * CH, CW, CH); rt.scissorTest = true;
-    renderer.setRenderTarget(rt);
-    renderer.render(scene, cam);
-    scene.remove(mesh); (mesh.material as MeshBasicMaterial).dispose();
-    cell.set(n, [(col * CW) / W, (row * CH) / H]);
-  });
-  rt.scissorTest = false;
+    b.scene.add(mesh);
+    b.rt.viewport.set(col * CW, row * CH, CW, CH); b.rt.scissor.set(col * CW, row * CH, CW, CH); b.rt.scissorTest = true;
+    renderer.setRenderTarget(b.rt);
+    renderer.render(b.scene, b.cam);
+    b.scene.remove(mesh); (mesh.material as MeshBasicMaterial).dispose();
+    b.cell.set(n, [(col * CW) / b.W, (row * CH) / b.H]);
+    b.k++;
+  }
+  b.rt.scissorTest = false; b.rt.viewport.set(0, 0, b.W, b.H);
   renderer.setRenderTarget(prevTarget); renderer.setClearColor(prevColor, prevAlpha); renderer.autoClear = prevAuto;
-  atlas = { tex: rt.texture, cell, du: CW / W, dv: CH / H };
+  if (b.k < b.names.length) return null;
+  atlas = { tex: b.rt.texture, cell: b.cell, du: CW / b.W, dv: CH / b.H };
+  baking = null;
   return atlas;
 }
 

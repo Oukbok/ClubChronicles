@@ -61,6 +61,8 @@ export function registerCrowdModel(name: string, scene: Group) {
 export const crowdModelsReady = () => loaded.size >= 2;
 /** Bildatlas für die Figuren in der Ferne einmal zeichnen (braucht den Renderer, viewer.ts ruft das vor dem Bau). */
 export function bakeCrowdCards(renderer: WebGLRenderer) { if (crowdModelsReady()) bakeCrowdAtlas(renderer, loaded); }
+/** Atlas in kleinen Schritten vorbacken (Stadionansicht im Leerlauf); true = fertig oder nichts zu tun. */
+export function bakeCrowdCardsStep(renderer: WebGLRenderer, budget: number) { return !crowdModelsReady() || !!bakeCrowdAtlas(renderer, loaded, budget); }
 
 /** Signalrot in der Textur gegen die Farbe der Instanz tauschen; Helligkeit der Textur bleibt als Faltenwurf. */
 const SWAP_TO = (target: string) => /* glsl */ `

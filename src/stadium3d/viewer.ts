@@ -27,7 +27,7 @@ import { plotAt } from './neighbourhood';
 import { Actors } from './actors';
 import { buildProps, loadModels, modelsSettled } from './props';
 import { grassDetail, turfMaterial } from './turf';
-import { bakeCrowdCards } from './crowdModels';
+import { bakeCrowdCards, bakeCrowdCardsStep } from './crowdModels';
 import { CeremonyView, type CeremonyInput, type CeremonyPhase } from './ceremony';
 import { loadCeremonyModels } from './ceremonyModels';
 import { BoxGeometry, Group } from 'three';
@@ -316,40 +316,67 @@ export class StadiumViewer {
     this.place();
     const w0 = performance.now(), gen = ++this.warmGen;
     // nur der letzte Aufruf gibt das Zeichnen frei (Aufbau und gleich danach neues Licht übersetzen parallel)
-    const done = () => { if (gen !== this.warmGen) return; this.warming = false; const T = (window as unknown as { __s3dSet?: Record<string, number>[] }).__s3dSet; if (T?.length) T[T.length - 1].compile = Math.round(performance.now() - w0); this.canvas.dataset.warmPrograms = String(this.renderer.info.programs?.length ?? 0); (window as unknown as { __warmKeys?: string[] }).__warmKeys = (this.renderer.info.programs ?? []).map((p) => (p as unknown as { cacheKey: string }).cacheKey); if (!this.gone) this.render(); };
+    const done = () => { if (gen !== this.warmGen) return; this.warming = false; const T = (window as unknown as { __s3dSet?: Record<string, number>[] }).__s3dSet; if (T?.length) T[T.length - 1].compile = Math.round(performance.now() - w0); this.canvas.dataset.warmPrograms = String(this.renderer.info.programs?.length ?? 0); (window as unknown as { __warmKeys?: string[] }).__warmKeys = (this.renderer.info.programs ?? []).map((p) => (p as unknown as { cacheKey: string }).cacheKey); if (!this.gone) { this.render(); this.prebake(); } };
     // ohne Grafikkarte (Tests mit Software-Grafik) gleich zeichnen
     if (!this.high) { done(); return; }
     // Rückfall nach 15 s; bis dahin bleibt das letzte Bild stehen (Spieltag mit Zuschauern braucht auf Windows mehrere Sekunden)
     const t = window.setTimeout(done, 15000);
     // Mit Nachbearbeitung zeichnet die Szene in ein Zwischenbild (linearer Farbraum): sonst übersetzt compileAsync die
     // falsche Fassung jedes Shaders und das erste Bild übersetzt alle noch einmal – mitten im Öffnen
-    const prev = this.renderer.getRenderTarget();
-    if (this.composer) this.renderer.setRenderTarget(this.composer.readBuffer);
-    const job = this.renderer.compileAsync(this.scene, this.camera);
+    // Die Übersetzungsaufträge laufen je einer pro Bild: compileAsync legt alle Programme sofort an und das kostet auf
+    // Windows (ANGLE) auch ohne Warten 0,1–0,5 s je Auftrag – zusammen hätte das einen Hänger von ~1 s ergeben
+    const stages: (() => Promise<unknown>)[] = [() => this.renderer.compileAsync(this.scene, this.camera)];
     // Abgedimmte Blöcke und Plätze (Planer, Tribüne gewählt) sind durchsichtig und brauchen eigene Shader: gleich mit
     // übersetzen, sonst hängt der erste Klick auf eine Tribüne (Hinweis Pascal 15.12.2026). compileAsync legt die
     // Programme sofort an, deshalb reicht der Tausch der Materialien für die Dauer des Aufrufs.
-    const swaps: [Mesh, Mesh['material']][] = [];
-    if (this.model) for (const g of this.model.group.children) {
-      if (!g.userData.blockId && !g.userData.venueKey) continue;
-      for (const c of g.children) { const mesh = c as Mesh; if (mesh.userData.mat) { swaps.push([mesh, mesh.material]); mesh.material = this.variant('dim', mesh.userData.mat); } }
-    }
-    const dimJob = swaps.length ? this.renderer.compileAsync(this.scene, this.camera) : Promise.resolve();
-    for (const [mesh, m] of swaps) mesh.material = m;
-    const extra = this.warmPasses();
-    this.renderer.setRenderTarget(prev);
-    // danach die Bilder vorab hochladen, verteilt auf mehrere Bilder – sonst hängt das erste Bild beim Erscheinen 1–2 s
-    Promise.all([job, dimJob, ...extra]).catch(() => undefined).then(() => this.uploadTextures(() => { clearTimeout(t); if (this.warming) done(); }));
+    stages.push(() => {
+      const swaps: [Mesh, Mesh['material']][] = [];
+      if (this.model) for (const g of this.model.group.children) {
+        if (!g.userData.blockId && !g.userData.venueKey) continue;
+        for (const c of g.children) { const mesh = c as Mesh; if (mesh.userData.mat) { swaps.push([mesh, mesh.material]); mesh.material = this.variant('dim', mesh.userData.mat); } }
+      }
+      const dimJob = swaps.length ? this.renderer.compileAsync(this.scene, this.camera) : Promise.resolve();
+      for (const [mesh, m] of swaps) mesh.material = m;
+      return dimJob;
+    });
+    this.warmPasses(stages);
+    const jobs: Promise<unknown>[] = [];
+    let k = 0, longest = 0;
+    const run = () => {
+      if (this.gone || gen !== this.warmGen) return;
+      const t0 = performance.now(), prev = this.renderer.getRenderTarget();
+      // Mit Nachbearbeitung zeichnet die Szene in ein Zwischenbild (linearer Farbraum): sonst übersetzt compileAsync die
+      // falsche Fassung jedes Shaders und das erste Bild übersetzt alle noch einmal – mitten im Öffnen
+      if (this.composer) this.renderer.setRenderTarget(this.composer.readBuffer);
+      jobs.push(stages[k++]().catch(() => undefined));
+      this.renderer.setRenderTarget(prev);
+      longest = Math.max(longest, performance.now() - t0);
+      if (k < stages.length) { requestAnimationFrame(run); return; }
+      const T = (window as unknown as { __s3dSet?: Record<string, number>[] }).__s3dSet; if (T?.length) T[T.length - 1].stage = Math.round(longest);
+      // danach die Bilder vorab hochladen, verteilt auf mehrere Bilder – sonst hängt das erste Bild beim Erscheinen 1–2 s
+      Promise.all(jobs).then(() => this.uploadTextures(() => { clearTimeout(t); if (this.warming && gen === this.warmGen) done(); }));
+    };
+    run();
+  }
+  /** Zuschauer-Atlas schon nach dem Öffnen im Leerlauf vorbacken (≈ 3 ms je Bild), damit „Spieltag“ ihn fertig vorfindet
+   *  (vorher 0,45 s Hänger beim Einschalten). Erst wenn alle Modelle geladen sind: die Liste des Atlas steht danach fest. */
+  private baked = false;
+  private prebake() {
+    if (this.baked || !this.high || !modelsSettled()) return;
+    this.baked = true;
+    const step = () => { if (this.gone) return; if (this.warming || !bakeCrowdCardsStep(this.renderer, 3)) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
   }
   /** Schattenkarte und Umgebungsverdeckung zeichnen jedes Teil mit eigenen Materialien (Tiefe bzw. Normalen), deren Shader
    *  compileAsync nicht kennt: beim ersten Bild nach dem Aufbau entstanden so 16 (Öffnen) bis 41 (Spieltag mit Zuschauern)
    *  Programme auf einmal, 0,9 bzw. 3,5 s Hänger auf Pascals PC. Hier dieselben Materialien wie three sie wählt kurz
    *  einsetzen und parallel übersetzen (gleiche Parameter = gleicher Programmschlüssel). */
   private warmMats: Material[] = []; private passScene: Scene | null = null; private warmGen = 0;
-  private warmPasses(): Promise<unknown>[] {
-    const jobs: Promise<unknown>[] = [], meshes: Mesh[] = [];
+  private warmPasses(stages: (() => Promise<unknown>)[]) {
+    const meshes: Mesh[] = [];
     this.scene.traverse((o) => { if ((o as Mesh).isMesh && (o as Mesh).material) meshes.push(o as Mesh); });
-    const swapCompile = (pick: (m: Mesh, mat: Material) => Material | null, cam: Camera, noFog = false) => {
+    const swapCompile = (pick: (m: Mesh, mat: Material) => Material | null, cam: Camera, noFog = false, after?: () => void) => stages.push(() => {
+      let job: Promise<unknown> = Promise.resolve();
       const back: [Mesh, Mesh['material']][] = [];
       for (const m of meshes) {
         const mat = Array.isArray(m.material) ? m.material[0] : m.material; if (!mat) continue;
@@ -357,10 +384,12 @@ export class StadiumViewer {
       }
       // die Schattenkarte zeichnet ohne Nebel (three: leere Szene), der Nebel steht im Programmschlüssel
       const fog = this.scene.fog; if (noFog) this.scene.fog = null;
-      if (back.length) jobs.push(this.renderer.compileAsync(this.scene, cam));
+      if (back.length) job = this.renderer.compileAsync(this.scene, cam);
       this.scene.fog = fog;
       for (const [m, mat] of back) m.material = mat;
-    };
+      after?.();
+      return job;
+    });
     // Umgebungsverdeckung: Normalen-Bild der ganzen Szene über scene.overrideMaterial
     const nm = (this.ao as unknown as { normalMaterial?: Material } | null)?.normalMaterial;
     if (nm) swapCompile((_, mat) => (mat.allowOverride !== false ? nm : null), this.camera);
@@ -378,11 +407,11 @@ export class StadiumViewer {
       }
       this.passScene = sc;
     }
-    if (this.passScene) jobs.push(this.renderer.compileAsync(this.passScene, new OrthographicCamera(-1, 1, 1, -1, 0, 1)));
+    const ps = this.passScene;
+    if (ps) stages.push(() => this.renderer.compileAsync(ps, new OrthographicCamera(-1, 1, 1, -1, 0, 1)));
     // Schattenkarte: wie WebGLShadowMap.getDepthMaterial (eigenes Tiefenmaterial oder MeshDepthMaterial mit Bild/alphaTest)
     if (this.renderer.shadowMap.enabled) {
       // Vorderseiten werfen Schatten mit der Rückseite (three: shadowSide); die Seite gehört zum Programmschlüssel
-      for (const x of this.warmMats) x.dispose();
       const flip = (m: Material) => (m.shadowSide ?? (m.side === FrontSide ? BackSide : m.side === BackSide ? FrontSide : DoubleSide));
       const cache = new Map<Material, Material>();
       swapCompile((m, mat) => {
@@ -398,11 +427,9 @@ export class StadiumViewer {
           cache.set(mat, d = x);
         }
         return d;
-      }, this.sun.shadow.camera, true);
-      // erst beim nächsten Aufbau freigeben: sonst löscht three die eben übersetzten Programme gleich wieder
-      this.warmMats = [...cache.values()];
+      // alte erst beim nächsten Aufbau freigeben: sonst löscht three die eben übersetzten Programme gleich wieder
+      }, this.sun.shadow.camera, true, () => { for (const x of this.warmMats) x.dispose(); this.warmMats = [...cache.values()]; });
     }
-    return jobs;
   }
   /** Bilder (Fassaden, Häuser, Bäume, Zuschauer-Atlas) lädt three erst beim ersten Sichtbarwerden auf die Grafikkarte:
    *  beim ersten Zoomen oder Verschieben hing deshalb jedes neue Bild die Seite an (Hinweis Pascal 15.12.2026). Nach dem
