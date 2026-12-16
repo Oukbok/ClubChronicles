@@ -68,23 +68,24 @@ export function CostCoins({ to, size = 20, refresh = false }: { to: number; size
   );
 }
 
-/** Warum die nächste Stufe nicht geht, in Worten (null = geht). Nennt zuerst die fehlende Münzsorte. */
+/** Warum die nächste Stufe nicht geht, in Worten (null = geht). Nennt zuerst die fehlende Münzsorte.
+ *  Kurz, weil es im Knopf der Kachel steht (Wunsch Pascal 16.12.2026: muss in die Box passen). */
 export function lockReason(st: MgrSkillState, k: MgrSkill): string | null {
   const lv = st.lv[k];
   if (lv >= MGR_MAX) return 'Höchste Stufe erreicht';
   if (fittingPoints(st, k) > 0) return null;
   const to = lv + 1;
   const cost = nextCost(st, k);
-  if (isRefresh(st, k)) return 'Dir fehlt noch 1 Punkt';
+  if (isRefresh(st, k)) return '1 Punkt fehlt';
   const key = keyRankFor(to);
   if (key) {
     const order: CoinRank[] = ['bronze', 'silver', 'gold'];
     const fits = st.bank.filter((p) => p.rank === 'start' || order.indexOf(coinOf(p.rank) as CoinRank) >= order.indexOf(key)).length;
     // Stufe 10: alle Punkte vom Rang (zwei Goldpunkte), sonst ein Schlüsselpunkt.
     const needKey = to >= FULL_KEY_LEVEL ? cost - fits : fits ? 0 : 1;
-    if (needKey > 1) return `Dir fehlen noch ${needKey} ${COIN_PLURAL[key]}`;
-    if (needKey === 1) return `Dir fehlt ein ${COIN_LABEL[key]}`;
+    if (needKey > 1) return `${needKey} ${COIN_PLURAL[key]} fehlen`;
+    if (needKey === 1) return `1 ${COIN_LABEL[key]} fehlt`;
   }
   const miss = Math.max(1, cost - st.bank.length);
-  return miss === 1 ? 'Dir fehlt noch 1 Punkt' : `Dir fehlen noch ${miss} Punkte`;
+  return miss === 1 ? '1 Punkt fehlt' : `${miss} Punkte fehlen`;
 }

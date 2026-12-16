@@ -118,6 +118,8 @@
 .pc-coin[data-r="silver"] { --pc-c: var(--coin-silver); --pc-l: var(--coin-silver-line); }
 .pc-coin[data-r="gold"] { --pc-c: var(--coin-gold); --pc-l: var(--coin-gold-line); }
 .pc-coin[data-r="platinum"] { --pc-c: var(--coin-platinum); --pc-l: var(--coin-platinum-line); }
+/* Ziehbild: eine Münze außerhalb des Bildes (SkillUses.tsx coinDragImage) */
+.pc-coin.pc-drag { position: fixed; left: -500px; top: -500px; pointer-events: none; }
 .pc-coin[data-r="any"] { background: transparent; border: 2px dashed var(--text-3); box-shadow: none; }
 .pc-cost { display: inline-flex; align-items: center; gap: 4px; }
 .pc-cost-i { display: inline-flex; align-items: center; gap: 4px; }
