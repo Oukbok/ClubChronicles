@@ -84,8 +84,8 @@ varying float vAlong; varying vec3 vN; varying vec3 vView;
 void main() {
   vAlong = uv.y; // 1 = Spitze am Strahler
   vec4 w = modelMatrix * vec4(position, 1.0);
-  vN = normalize(mat3(modelMatrix) * normal);
-  vView = normalize(cameraPosition - w.xyz);
+  vN = mat3(modelMatrix) * normal;
+  vView = cameraPosition - w.xyz;
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 const CONE_FRAG = /* glsl */ `
@@ -93,8 +93,11 @@ uniform vec3 uColor; uniform float uAlpha;
 varying float vAlong; varying vec3 vN; varying vec3 vView;
 void main() {
   // Mitte des Kegels (Blick quer) heller als der Rand, zum Feld hin verblassend
-  float core = pow(abs(dot(normalize(vN), normalize(vView))), 2.0);
-  float a = uAlpha * core * pow(vAlong, 1.6);
+  // Schutz vor NaN (Hinweis 16.12.2026): an der Spitze ist die Normale ~0 und pow() mit negativer Basis ist undefiniert –
+  // unter Windows (ANGLE/D3D11) wurde das NaN und die Nachbearbeitung verteilte es übers ganze Bild (Leinwand durchsichtig)
+  float lv = max(length(vView), 1e-6), ln = max(length(vN), 1e-6);
+  float core = pow(clamp(abs(dot(vN / ln, vView / lv)), 0.0, 1.0), 2.0);
+  float a = uAlpha * core * pow(clamp(vAlong, 0.0, 1.0), 1.6);
   gl_FragColor = vec4(uColor * a, 1.0);
 }`;
 

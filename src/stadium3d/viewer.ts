@@ -10,7 +10,7 @@ import { applyFloraTextures } from './flora/textures';
 import { floraWeather } from './flora/instances';
 import {
   AmbientLight, CanvasTexture, Color, Fog, NeutralToneMapping, DirectionalLight, DoubleSide, HemisphereLight, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, SpotLight,
-  HalfFloatType, WebGLRenderTarget, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, Path, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
+  HalfFloatType, WebGLRenderTarget, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, Path, Texture, Material, OrthographicCamera, BufferGeometry, Float32BufferAttribute, FrontSide, BackSide, MeshDepthMaterial, Camera, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
@@ -24,12 +24,12 @@ import { Surfaces, applyFacades, skyEnvironment } from './look';
 import { HifiSurfaces } from './hifi/surfaces';
 import { seatLod } from './seats';
 import type { BlockId } from '../types';
-import type { Object3D } from 'three';
+import type { Object3D, Light } from 'three';
 import { plotAt } from './neighbourhood';
 import { Actors } from './actors';
 import { buildProps, loadModels, modelsSettled } from './props';
 import { grassDetail, turfMaterial } from './turf';
-import { bakeCrowdCards } from './crowdModels';
+import { bakeCrowdCards, bakeCrowdCardsStep } from './crowdModels';
 import { CeremonyView, type CeremonyInput, type CeremonyPhase } from './ceremony';
 import { loadCeremonyModels } from './ceremonyModels';
 import { BoxGeometry, Group } from 'three';
@@ -138,9 +138,6 @@ export class StadiumViewer {
   private bloom: UnrealBloomPass | null = null;
   private ao: GTAOPass | null = null;
   readonly high: boolean;
-  /** Die Nachbearbeitung ist beim Drehen zu langsam (schwache Grafikkarte): dann erst im Stand. */
-  private slow = false;
-  private last = 0; private lag = 0;
   /** Flutlicht der Abendansicht: vier Strahler aus den Ecken auf das Feld. */
   private floods: SpotLight[] = [];
   private model: StadiumModel | null = null;
@@ -252,8 +249,11 @@ export class StadiumViewer {
     if (this.high && !this.modelsAsked) { this.modelsAsked = true; if (!modelsSettled()) void loadModels().then((got) => { if (got && this.input && !this.gone) { this.set(this.input); this.render(); } }); }
     const trackChanged = !this.field || this.model?.dim.track !== !!input.track;
     // Bildatlas der Zuschauer nur, wenn Zuschauer zu sehen sind (kostet beim ersten Mal über eine Sekunde)
+    const T = (window as unknown as { __s3dSet?: Record<string, number>[] }).__s3dSet, t0 = performance.now();
     if (this.high && input.crowd) bakeCrowdCards(this.renderer);
+    const t1 = performance.now();
     this.model = buildStadium({ ...input, year: input.year ?? this.opts.year, detail: this.high ? 'high' : 'low' });
+    this.lastBuild = performance.now() - t1;
     this.surfaces.apply(this.model.mats);
     this.hifi?.apply(this.model.mats);
     { const an = this.renderer.capabilities.getMaxAnisotropy(), re = () => { if (!this.gone) this.render(); }; grassDetail(this.model.mats.bank, an, re); grassDetail(this.model.mats.lawn, an, re, false); grassDetail(this.model.mats.pitchA, an, re, false); grassDetail(this.model.mats.pitchB, an, re, false); grassDetail(this.model.mats.parkLawn, an, re, false, 4); }
@@ -311,35 +311,191 @@ export class StadiumViewer {
     sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 1; sc.far = r * 4;
     sc.updateProjectionMatrix();
     this.trash.push(() => { oldModel?.dispose(); oldActors?.dispose(); for (const m of oldVariants) m.dispose(); });
+    if (T) T.push({ at: Math.round(t0), atlas: Math.round(t1 - t0), build: Math.round(this.lastBuild), set: Math.round(performance.now() - t0) });
     this.warm();
   }
+  private lastBuild = 0;
   /** Nach jedem Aufbau: neue Shader parallel übersetzen (KHR_parallel_shader_compile), statt beim ersten Zeichnen die Seite
    *  anzuhalten. Bis dahin bleibt das letzte Bild stehen (beim ersten Öffnen: leeres Canvas mit Ladehinweis). */
   private warm() {
     this.warming = true;
     this.place();
-    const done = () => { this.warming = false; this.canvas.dataset.warmPrograms = String(this.renderer.info.programs?.length ?? 0); (window as unknown as { __warmKeys?: string[] }).__warmKeys = (this.renderer.info.programs ?? []).map((p) => (p as unknown as { cacheKey: string }).cacheKey); if (!this.gone) this.render(); };
+    const w0 = performance.now(), gen = ++this.warmGen;
+    // nur der letzte Aufruf gibt das Zeichnen frei (Aufbau und gleich danach neues Licht übersetzen parallel)
+    const done = () => { if (gen !== this.warmGen) return; this.warming = false; const T = (window as unknown as { __s3dSet?: Record<string, number>[] }).__s3dSet; if (T?.length) T[T.length - 1].compile = Math.round(performance.now() - w0); this.canvas.dataset.warmPrograms = String(this.renderer.info.programs?.length ?? 0); (window as unknown as { __warmKeys?: string[] }).__warmKeys = (this.renderer.info.programs ?? []).map((p) => (p as unknown as { cacheKey: string }).cacheKey); if (!this.gone) { this.render(); this.prebake(); } };
     // ohne Grafikkarte (Tests mit Software-Grafik) gleich zeichnen
     if (!this.high) { done(); return; }
     // Rückfall nach 15 s; bis dahin bleibt das letzte Bild stehen (Spieltag mit Zuschauern braucht auf Windows mehrere Sekunden)
     const t = window.setTimeout(done, 15000);
     // Mit Nachbearbeitung zeichnet die Szene in ein Zwischenbild (linearer Farbraum): sonst übersetzt compileAsync die
     // falsche Fassung jedes Shaders und das erste Bild übersetzt alle noch einmal – mitten im Öffnen
-    const prev = this.renderer.getRenderTarget();
-    if (this.composer) this.renderer.setRenderTarget(this.composer.readBuffer);
-    const job = this.renderer.compileAsync(this.scene, this.camera);
+    // Die Übersetzungsaufträge laufen je einer pro Bild: compileAsync legt alle Programme sofort an und das kostet auf
+    // Windows (ANGLE) auch ohne Warten 0,1–0,5 s je Auftrag – zusammen hätte das einen Hänger von ~1 s ergeben
+    const stages: (() => Promise<unknown>)[] = [() => this.renderer.compileAsync(this.scene, this.camera)];
     // Abgedimmte Blöcke und Plätze (Planer, Tribüne gewählt) sind durchsichtig und brauchen eigene Shader: gleich mit
     // übersetzen, sonst hängt der erste Klick auf eine Tribüne (Hinweis Pascal 15.12.2026). compileAsync legt die
     // Programme sofort an, deshalb reicht der Tausch der Materialien für die Dauer des Aufrufs.
-    const swaps: [Mesh, Mesh['material']][] = [];
-    if (this.model) for (const g of this.model.group.children) {
-      if (!g.userData.blockId && !g.userData.venueKey) continue;
-      for (const c of g.children) { const mesh = c as Mesh; if (mesh.userData.mat) { swaps.push([mesh, mesh.material]); mesh.material = this.variant('dim', mesh.userData.mat); } }
+    stages.push(() => {
+      const swaps: [Mesh, Mesh['material']][] = [];
+      if (this.model) for (const g of this.model.group.children) {
+        if (!g.userData.blockId && !g.userData.venueKey) continue;
+        for (const c of g.children) { const mesh = c as Mesh; if (mesh.userData.mat) { swaps.push([mesh, mesh.material]); mesh.material = this.variant('dim', mesh.userData.mat); } }
+      }
+      const dimJob = swaps.length ? this.renderer.compileAsync(this.scene, this.camera) : Promise.resolve();
+      for (const [mesh, m] of swaps) mesh.material = m;
+      return dimJob;
+    });
+    this.warmPasses(stages);
+    const jobs: Promise<unknown>[] = [];
+    let k = 0, longest = 0;
+    const run = () => {
+      if (this.gone || gen !== this.warmGen) return;
+      const t0 = performance.now(), prev = this.renderer.getRenderTarget();
+      // Mit Nachbearbeitung zeichnet die Szene in ein Zwischenbild (linearer Farbraum): sonst übersetzt compileAsync die
+      // falsche Fassung jedes Shaders und das erste Bild übersetzt alle noch einmal – mitten im Öffnen
+      if (this.composer) this.renderer.setRenderTarget(this.composer.readBuffer);
+      jobs.push(stages[k++]().catch(() => undefined));
+      this.renderer.setRenderTarget(prev);
+      longest = Math.max(longest, performance.now() - t0);
+      if (k < stages.length) { requestAnimationFrame(run); return; }
+      const T = (window as unknown as { __s3dSet?: Record<string, number>[] }).__s3dSet; if (T?.length) T[T.length - 1].stage = Math.round(longest);
+      // danach die Bilder vorab hochladen, verteilt auf mehrere Bilder – sonst hängt das erste Bild beim Erscheinen 1–2 s
+      Promise.all(jobs).then(() => this.uploadTextures(() => { clearTimeout(t); if (this.warming && gen === this.warmGen) done(); }));
+    };
+    run();
+  }
+  /** Zuschauer-Atlas schon nach dem Öffnen im Leerlauf vorbacken (≈ 3 ms je Bild), damit „Spieltag“ ihn fertig vorfindet
+   *  (vorher 0,45 s Hänger beim Einschalten). Erst wenn alle Modelle geladen sind: die Liste des Atlas steht danach fest. */
+  private baked = false;
+  private prebake() {
+    if (this.baked || !this.high || !modelsSettled()) return;
+    this.baked = true;
+    const step = () => { if (this.gone) return; if (this.warming || !bakeCrowdCardsStep(this.renderer, 3)) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  /** Schattenkarte und Umgebungsverdeckung zeichnen jedes Teil mit eigenen Materialien (Tiefe bzw. Normalen), deren Shader
+   *  compileAsync nicht kennt: beim ersten Bild nach dem Aufbau entstanden so 16 (Öffnen) bis 41 (Spieltag mit Zuschauern)
+   *  Programme auf einmal, 0,9 bzw. 3,5 s Hänger auf Pascals PC. Hier dieselben Materialien wie three sie wählt kurz
+   *  einsetzen und parallel übersetzen (gleiche Parameter = gleicher Programmschlüssel). */
+  private warmMats: Material[] = []; private passScene: Scene | null = null; private warmGen = 0;
+  private warmPasses(stages: (() => Promise<unknown>)[]) {
+    const meshes: Mesh[] = [];
+    this.scene.traverse((o) => { if ((o as Mesh).isMesh && (o as Mesh).material) meshes.push(o as Mesh); });
+    const swapCompile = (pick: (m: Mesh, mat: Material) => Material | null, cam: Camera, noFog = false, after?: () => void) => stages.push(() => {
+      let job: Promise<unknown> = Promise.resolve();
+      const back: [Mesh, Mesh['material']][] = [];
+      for (const m of meshes) {
+        const mat = Array.isArray(m.material) ? m.material[0] : m.material; if (!mat) continue;
+        const r = pick(m, mat); if (r) { back.push([m, m.material]); m.material = r; }
+      }
+      // die Schattenkarte zeichnet ohne Nebel (three: leere Szene), der Nebel steht im Programmschlüssel
+      const fog = this.scene.fog; if (noFog) this.scene.fog = null;
+      if (back.length) job = this.renderer.compileAsync(this.scene, cam);
+      this.scene.fog = fog;
+      for (const [m, mat] of back) m.material = mat;
+      after?.();
+      return job;
+    });
+    // Umgebungsverdeckung: Normalen-Bild der ganzen Szene über scene.overrideMaterial
+    const nm = (this.ao as unknown as { normalMaterial?: Material } | null)?.normalMaterial;
+    if (nm) swapCompile((_, mat) => (mat.allowOverride !== false ? nm : null), this.camera);
+    // Nachbearbeitung (GTAO, Leuchten am Abend): Vollbild-Materialien der Durchgänge in einer leeren Szene übersetzen –
+    // das Leuchten ist erst mit Flutlicht an und hätte beim Einschalten des Spieltags sechs Shader auf einmal gebraucht.
+    // OutputPass setzt seine Defines erst beim Zeichnen und bleibt außen vor (ein Programm, beim Öffnen).
+    if (this.composer && !this.passScene) {
+      // Geometrie wie three's FullScreenQuad (nur Lage + uv, ohne Normalen – die gehören zum Programmschlüssel)
+      const sc = new Scene(), quad = new BufferGeometry(), seen = new Set<Material>();
+      quad.setAttribute('position', new Float32BufferAttribute([-1, 3, 0, -1, -1, 0, 3, -1, 0], 3)); quad.setAttribute('uv', new Float32BufferAttribute([0, 2, 0, 0, 2, 0], 2));
+      const add = (v: unknown) => { const m = v as Material; if (m && m.isMaterial && !seen.has(m) && m !== nm) { seen.add(m); sc.add(new Mesh(quad, m)); } };
+      for (const pass of this.composer.passes) {
+        if (pass instanceof OutputPass) continue;
+        for (const v of Object.values(pass)) { if (Array.isArray(v)) v.forEach(add); else add(v); }
+      }
+      this.passScene = sc;
     }
-    const dimJob = swaps.length ? this.renderer.compileAsync(this.scene, this.camera) : Promise.resolve();
-    for (const [mesh, m] of swaps) mesh.material = m;
-    this.renderer.setRenderTarget(prev);
-    Promise.all([job, dimJob]).catch(() => undefined).then(() => { clearTimeout(t); if (this.warming) done(); });
+    const ps = this.passScene;
+    if (ps) stages.push(() => this.renderer.compileAsync(ps, new OrthographicCamera(-1, 1, 1, -1, 0, 1)));
+    // Schattenkarte: wie WebGLShadowMap.getDepthMaterial (eigenes Tiefenmaterial oder MeshDepthMaterial mit Bild/alphaTest)
+    if (this.renderer.shadowMap.enabled) {
+      // Vorderseiten werfen Schatten mit der Rückseite (three: shadowSide); die Seite gehört zum Programmschlüssel
+      const flip = (m: Material) => (m.shadowSide ?? (m.side === FrontSide ? BackSide : m.side === BackSide ? FrontSide : DoubleSide));
+      const cache = new Map<Material, Material>();
+      swapCompile((m, mat) => {
+        if (!m.castShadow || !mat.visible) return null;
+        if (m.customDepthMaterial) return m.customDepthMaterial;
+        const sm = mat as MeshStandardMaterial;
+        // three setzt Bild/alphaTest/Verschiebung des Materials auch auf das gemeinsame Tiefenmaterial: je Material ein eigenes
+        let d = cache.get(mat);
+        if (!d) {
+          const x = new MeshDepthMaterial();
+          x.map = sm.map ?? null; x.alphaMap = sm.alphaMap ?? null; x.alphaTest = mat.alphaToCoverage ? 0.5 : mat.alphaTest;
+          x.displacementMap = sm.displacementMap ?? null; x.displacementScale = sm.displacementScale ?? 1; x.side = flip(mat) as typeof x.side; x.wireframe = sm.wireframe ?? false;
+          cache.set(mat, d = x);
+        }
+        return d;
+      // alte erst beim nächsten Aufbau freigeben: sonst löscht three die eben übersetzten Programme gleich wieder
+      }, this.sun.shadow.camera, true, () => { for (const x of this.warmMats) x.dispose(); this.warmMats = [...cache.values()]; });
+    }
+  }
+  /** Bilder (Fassaden, Häuser, Bäume, Zuschauer-Atlas) lädt three erst beim ersten Sichtbarwerden auf die Grafikkarte:
+   *  beim ersten Zoomen oder Verschieben hing deshalb jedes neue Bild die Seite an (Hinweis Pascal 15.12.2026). Nach dem
+   *  Übersetzen der Shader werden alle noch fehlenden Bilder vorab hochgeladen, wenige je Bild, damit nichts ruckelt. */
+  private uploadTextures(then: () => void) {
+    const props = (this.renderer as unknown as { properties: { get(o: object): { __webglInit?: boolean } } }).properties;
+    const seen = new Set<Texture>(); const todo: Texture[] = [];
+    this.scene.traverse((o) => {
+      const m = (o as Mesh).material; if (!m) return;
+      for (const mat of Array.isArray(m) ? m : [m]) for (const v of Object.values(mat)) {
+        const t = v as Texture;
+        if (t && t.isTexture && !seen.has(t)) { seen.add(t); if (t.image && !props.get(t).__webglInit) todo.push(t); }
+      }
+      // eigene Shader (Wind, Schnee, Zuschauerkarten) tragen ihre Bilder in den Uniforms
+      for (const mat of Array.isArray(m) ? m : [m]) for (const u of Object.values((mat as { uniforms?: Record<string, { value: unknown }> }).uniforms ?? {})) {
+        const t = u?.value as Texture;
+        if (t && t.isTexture && !seen.has(t)) { seen.add(t); if (t.image && !props.get(t).__webglInit) todo.push(t); }
+      }
+    });
+    const T0 = performance.now();
+    const step = () => {
+      if (this.gone) return;
+      const t0 = performance.now();
+      while (todo.length && performance.now() - t0 < 6) { const t = todo.pop()!; if (!props.get(t).__webglInit) this.renderer.initTexture(t); }
+      if (todo.length) { requestAnimationFrame(step); return; }
+      (window as unknown as { __s3dTex?: number[] }).__s3dTex = [seen.size, Math.round(performance.now() - T0)];
+      this.uploadGeometry(then);
+    };
+    step();
+  }
+  /** Geometrien (5 Mio. Dreiecke) lädt three ebenfalls erst beim ersten Zeichnen hoch – beim Öffnen und beim Einschalten
+   *  des Spieltags ~0,7 s in einem Bild. Deshalb vorab in Häppchen zeichnen: je Schritt ein Teil der Teile auf eine eigene
+   *  Ebene (31), die Kamera sieht nur diese Ebene, Ziel ist das Zwischenbild des Composers (gleiche Shader). */
+  private uploadGeometry(then: () => void) {
+    const meshes: Mesh[] = [], lights: Object3D[] = [];
+    this.scene.traverse((o) => { if ((o as Mesh).isMesh && o.visible) meshes.push(o as Mesh); else if ((o as Light).isLight) lights.push(o); });
+    if (!this.composer || !meshes.length) { then(); return; }
+    const cam = this.camera, mask = cam.layers.mask, prev = this.renderer.getRenderTarget(), G0 = performance.now();
+    let i = 0;
+    const step = () => {
+      if (this.gone) return;
+      const t0 = performance.now();
+      this.renderer.setRenderTarget(this.composer!.readBuffer);
+      // Lichter auf derselben Ebene, sonst zählt three sie nicht und braucht andere Shader
+      const lit = lights.filter((l) => l.layers.test(cam.layers)); for (const l of lit) l.layers.enable(31);
+      while (i < meshes.length && performance.now() - t0 < 8) {
+        const part = meshes.slice(i, i + 120); i += part.length;
+        for (const m of part) m.layers.enable(31);
+        cam.layers.set(31);
+        this.renderer.render(this.scene, cam);
+        cam.layers.mask = mask;
+        for (const m of part) m.layers.disable(31);
+      }
+      for (const l of lit) l.layers.disable(31);
+      this.renderer.setRenderTarget(prev);
+      if (i < meshes.length) { requestAnimationFrame(step); return; }
+      (window as unknown as { __s3dGeo?: number[] }).__s3dGeo = [meshes.length, Math.round(performance.now() - G0)];
+      then();
+    };
+    step();
   }
   /** Nach einem Neuaufbau freizugebende alte Teile; `draw` leert die Liste nach dem ersten Bild des neuen Modells. */
   private trash: (() => void)[] = [];
@@ -354,7 +510,11 @@ export class StadiumViewer {
     const next = c ?? CLEAR_DAY;
     if (JSON.stringify(next) === JSON.stringify(this.cond)) return;
     this.cond = next; this.canvas.dataset.weather = `${next.weather}:${next.phase}`;
-    this.applyLight(); this.loop(); this.render();
+    // Flutlicht an/aus ändert die Zahl der Lichter und damit den Shader jedes Materials: neu übersetzen, solange das
+    // letzte Bild stehen bleibt (sonst 4 s Hänger beim Einschalten des Spieltags auf Pascals PC, 41 Programme)
+    const before = this.floods.length + (this.bloom?.enabled ? 100 : 0);
+    this.applyLight(); this.loop();
+    if (this.model && before !== this.floods.length + (this.bloom?.enabled ? 100 : 0)) this.warm(); else this.render();
   }
   /** Sonne (am Abend Mond) nach Richtung; für Schatten nie ganz flach. */
   private placeSun() {
@@ -561,14 +721,17 @@ export class StadiumViewer {
   }
   private draw(fast = false) {
     if (this.warming) return;
+    // Messung: was das erste Bild nach einem Aufbau noch anlegt (Shader, Geometrien, Bilder) und wie lange es dauert
+    const T = (window as unknown as { __s3dSet?: Record<string, number>[] }).__s3dSet, first = T?.length && T[T.length - 1].first === undefined ? T[T.length - 1] : null;
+    const inf = this.renderer.info, c0 = first ? [inf.programs?.length ?? 0, inf.memory.geometries, inf.memory.textures, performance.now()] : null;
     this.place();
     clearTimeout(this.idle);
-    // Beim Drehen messen, ob die Nachbearbeitung mitkommt: fünf Bilder in Folge über 55 ms = ab jetzt erst im Stand
     const now = performance.now();
-    if (fast && this.composer && !this.slow) { this.lag = now - this.last < 200 && now - this.last > 55 ? this.lag + 1 : 0; if (this.lag >= 5) this.slow = true; }
-    this.last = now;
-    const quick = fast && this.slow;
+    // Beim Drehen, Zoomen und Verschieben immer ohne Umgebungsverdeckung (GTAO zeichnet die ganze Szene ein zweites Mal):
+    // 30–45 → ~60 Bilder je Sekunde; 140 ms nach der letzten Bewegung kommt das volle Bild
+    const quick = fast && !!this.ao;
     floraWeather(now / 1000, this.cond.wind, this.cond.snowCover);
+    const sh = this.shadowDirty ? 1 : 0;
     this.renderer.shadowMap.needsUpdate = this.shadowDirty; this.shadowDirty = false;
     // Messung (tests/stadium-page-perf.mjs): window.__s3dProf = [] sammelt Zeiten je Bild, mit Warten auf die Grafikkarte
     const prof = (window as unknown as { __s3dProf?: number[][] }).__s3dProf, p0 = prof ? performance.now() : 0;
@@ -578,6 +741,7 @@ export class StadiumViewer {
     else if (quick && this.ao) { this.ao.enabled = false; this.composer.render(); this.ao.enabled = true; }
     else this.composer.render();
     const p1 = prof ? (this.renderer.getContext().finish(), performance.now()) : 0;
+    if (first && c0) { this.renderer.getContext().finish(); (window as unknown as { __s3dNewKeys?: string[] }).__s3dNewKeys = (inf.programs ?? []).slice(c0[0]).map((p) => `${p.name}|${(p as unknown as { cacheKey: string }).cacheKey}`); Object.assign(first, { first: Math.round(performance.now() - c0[3]), newProgs: (inf.programs?.length ?? 0) - c0[0], newGeo: inf.memory.geometries - c0[1], newTex: inf.memory.textures - c0[2], geo: inf.memory.geometries, shadow: sh }); }
     if (this.trash.length) this.emptyTrash();
     // nach dem Drehen oder Zoomen einmal in voller Güte nachzeichnen
     if (quick && this.composer) this.idle = window.setTimeout(() => this.render(false, true), 140); this.frames++; this.canvas.dataset.frames = String(this.frames);
@@ -724,6 +888,7 @@ export class StadiumViewer {
   still(type = 'image/jpeg', quality = 0.9): string { this.warming = false; this.shadowDirty = true; this.draw(); return this.canvas.toDataURL(type, quality); }
 
   dispose() {
+    for (const x of this.warmMats) x.dispose();
     this.gone = true;
     cancelAnimationFrame(this.raf); cancelAnimationFrame(this.anim); cancelAnimationFrame(this.hoverRaf); clearTimeout(this.idle);
     this.emptyTrash();
