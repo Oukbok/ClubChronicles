@@ -17,7 +17,7 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { StadiumInput, StadiumModel, buildStadium } from './build';
+import { StadiumInput, StadiumModel, buildStadium, detailLod } from './build';
 import { Dim, PITCH_X, PITCH_Y } from './layout';
 import { GROUND, LIGHT, Mat, SKY } from './palette';
 import { Surfaces, applyFacades, skyEnvironment } from './look';
@@ -556,6 +556,7 @@ export class StadiumViewer {
     this.camera.updateMatrixWorld();
     this.model?.crowdLod?.update(this.camera.position);
     if (this.model?.seatChunks.length) seatLod(this.model.seatChunks, this.camera.position);
+    if (this.model?.detailLods.length) detailLod(this.model.detailLods, this.camera.position);
     this.rig.update(performance.now() / 1000, this.camera, (this.canvas.height || 900) / 2);
   }
   private draw(fast = false) {

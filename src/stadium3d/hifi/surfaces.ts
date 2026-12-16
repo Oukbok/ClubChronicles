@@ -46,12 +46,15 @@ export class HifiSurfaces {
       const mat = mats[m]; if (!mat) continue;
       const src = k === 'con' ? con : gal;
       mat.roughnessMap = src.rough; mat.normalMap = src.normal; mat.normalScale = new Vector2(0.45, 0.45);
-      if (k === 'con') mat.roughness = 1;
+      // Blech: Karte ≈ 0,42 → leicht matt (sonst spiegelt die Sonne als weißer Fleck)
+      mat.roughness = k === 'con' ? 1 : 1.35;
     }
     for (const m of METAL) {
       const mat = mats[m]; if (!mat) continue;
       mat.map = gal.color; mat.roughnessMap = gal.rough; mat.normalMap = gal.normal; mat.normalScale = new Vector2(0.3, 0.3);
       mat.roughness = 1; mat.metalness = Math.max(0.5, mat.metalness);
+      // verzinkt hell wie in der Probe (statt Anthrazit)
+      if (m === 'steel') mat.color.set('#b7bdc3');
     }
     // Sitzschalen sind gerundet: glatte Normalen statt Facetten, Kunststoff mit leichten Rauheitswolken
     for (const m of SEATS) {
