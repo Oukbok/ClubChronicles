@@ -122,3 +122,36 @@
 .ng-cc-opt { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
 .ng-cc-opt > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ng-cc-opt .cflag { flex: none; border-radius: 2px; box-shadow: 0 0 0 1px var(--border-soft); }
+
+/* ---- Textmodus, Halbzeit, Kabine: Stadionbild wie „Nächstes Spiel“ -------------
+   Wahl Pascal 16.12.2026 (Mockup unify-screens-mockups/6-textmode 301–303): Hintergrund = Stadionfoto
+   der Spielvorschau, leicht abgedunkelt; Boxen glatt weiß mit Schatten; Halbzeit-Kopf Navy. */
+.ms-root, .tm-cs {
+  --tm-backdrop: url('assets/prematch/backdrop.webp');
+  background: linear-gradient(rgba(var(--deep-rgb), 0.38), rgba(var(--deep-rgb), 0.38)), var(--tm-backdrop) center / cover no-repeat, var(--desk-base);
+}
+.ms-root :is(.ms-panel, .tm-stage), .tm-cs :is(.dbox, .ms-panel) {
+  background: var(--paper-card); border: 1px solid var(--border); box-shadow: var(--desk-shadow); backdrop-filter: none;
+}
+.ms-root :is(.ms-top, .tm-top) {
+  color: var(--desk-ink); text-shadow: var(--desk-label-shadow);
+  --text: var(--desk-ink); --text-2: var(--desk-ink-2); --text-3: var(--desk-ink-2);
+}
+.tm-cs-top, .tm-cs .ht-bar {
+  background: var(--navy); color: var(--navy-ink);
+  --text: var(--navy-ink); --text-2: var(--navy-ink-2); --text-3: var(--navy-ink-2); --ink-rgb: var(--navy-ink-rgb);
+}
+.tm-cs .tm-cs-score { background: var(--paper-card); color: var(--navy-fg); --text: var(--navy-fg); --text-2: var(--text-3); }
+.tm-cs .tm-cs-score * { color: var(--navy-fg); }
+.tm-cs-foot { color: var(--desk-ink); text-shadow: var(--desk-label-shadow); }
+.tm-cs-foot :is(.b3, button):not(.b3-primary) { background: var(--paper-card); color: var(--navy-fg); text-shadow: none; }
+/* Zurufe und Tempo ohne Blau/Rot: wählbar = Navy-Linie, aktiv = Navy voll */
+.ms-root .sl-st.blue { background: transparent; border: 1.5px solid var(--navy); color: var(--navy-fg); }
+.ms-root .sl-st.green { background: var(--navy); color: var(--navy-ink); }
+.ms-root .sl-st.red { background: transparent; border: 1px solid var(--border); color: var(--text-3); }
+.ms-root .sl-st.pink { background: var(--panel-2); color: var(--text-2); }
+.ms-root .tm-spd button.on { background: var(--navy); border-color: var(--navy); color: var(--navy-ink); }
+/* Schritte der Halbzeit auf dem Navy-Kopf: offen = Linie, aktiv = weiße Kachel */
+.tm-cs .ht-steps > * { background: transparent; border-color: var(--navy-line-2); color: var(--navy-ink-2); }
+.tm-cs .ht-steps .done { color: var(--navy-ink); }
+.tm-cs .ht-steps .on { background: var(--paper-card); border-color: var(--paper-card); color: var(--navy-fg); }
