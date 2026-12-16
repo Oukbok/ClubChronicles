@@ -22,16 +22,20 @@ const RELIEF: Partial<Record<Mat, 'con' | 'gal'>> = { facade: 'con', fascia: 'co
 const METAL: Mat[] = ['steel', 'scaffold', 'crane'];
 const SEATS: Mat[] = ['seat', 'seatComfort', 'seatBusiness'];
 
+/** Karten einmal je Sitzung rechnen und über alle Ansichten wiederverwenden (Messung 16.12.2026: 1024er Beton kostete 360 ms in set()). */
+let cache: { con: Maps; gal: Maps; pla: Maps } | null = null;
 export class HifiSurfaces {
   private con?: Maps; private gal?: Maps; private pla?: Maps;
   constructor(private aniso: number) {}
   private maps() {
+    if (!this.con && cache) ({ con: this.con, gal: this.gal, pla: this.pla } = cache);
     if (!this.con) {
       // Ton 1,12: Mittel der Karte ≈ 0,96, damit die Palettenfarbe kaum dunkler wird
-      this.con = concrete(1024, 11, 1.12); setRepeat(this.con, 4);
+      this.con = concrete(512, 11, 1.12); setRepeat(this.con, 4);
       this.gal = galvanized(512, 31); setRepeat(this.gal, 2);
       this.pla = plastic(256, 43); setRepeat(this.pla, 0.5);
       for (const m of [this.con, this.gal, this.pla]) for (const t of [m.color, m.rough, m.normal]) t.anisotropy = this.aniso;
+      cache = { con: this.con, gal: this.gal, pla: this.pla };
     }
     return { con: this.con, gal: this.gal!, pla: this.pla! };
   }
@@ -63,5 +67,6 @@ export class HifiSurfaces {
       mat.roughness = 1.1;
     }
   }
-  dispose() { for (const m of [this.con, this.gal, this.pla]) if (m) for (const t of [m.color, m.rough, m.normal]) t.dispose(); this.con = this.gal = this.pla = undefined; }
+  /** Die Karten bleiben im Zwischenspeicher (nächstes Öffnen ohne Rechnen); three lädt sie bei Bedarf neu hoch. */
+  dispose() { this.con = this.gal = this.pla = undefined; }
 }
