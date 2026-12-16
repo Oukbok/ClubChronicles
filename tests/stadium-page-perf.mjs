@@ -93,7 +93,7 @@ await phase('Öffnen', async () => {
   await page.waitForTimeout(6000); // Nachladen (Modelle, Bilder) abwarten
 });
 const box = await page.locator('.s3d-canvas').boundingBox();
-console.log('  Bilder vorab hochgeladen [Anzahl, ms]:', JSON.stringify(await page.evaluate(() => window.__s3dTex ?? null)));
+console.log('  Bilder/Geometrien vorab hochgeladen [Anzahl, ms]:', JSON.stringify(await page.evaluate(() => [window.__s3dTex ?? null, window.__s3dGeo ?? null])));
 // Erstes Herauszoomen und Verschieben: neue Teile (Häuser, Park, Umland) werden erst jetzt sichtbar (Hinweis Pascal 15.12.2026)
 const view0 = await page.evaluate(() => { const v = document.querySelector('.s3d-canvas').stadium; return { zoom: v.zoom, px: v.px, pz: v.pz, az: v.az, el: v.el }; });
 await phase('Erstes Zoom/Verschieben', async () => {

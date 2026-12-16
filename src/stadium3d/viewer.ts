@@ -22,7 +22,7 @@ import { Dim, PITCH_X, PITCH_Y } from './layout';
 import { GROUND, LIGHT, Mat, SKY } from './palette';
 import { Surfaces, applyFacades, skyEnvironment } from './look';
 import type { BlockId } from '../types';
-import type { Object3D } from 'three';
+import type { Object3D, Light } from 'three';
 import { plotAt } from './neighbourhood';
 import { Actors } from './actors';
 import { buildProps, loadModels, modelsSettled } from './props';
@@ -384,24 +384,23 @@ export class StadiumViewer {
       // Vorderseiten werfen Schatten mit der Rückseite (three: shadowSide); die Seite gehört zum Programmschlüssel
       for (const x of this.warmMats) x.dispose();
       const flip = (m: Material) => (m.shadowSide ?? (m.side === FrontSide ? BackSide : m.side === BackSide ? FrontSide : DoubleSide));
-      const plain = new Map<number, MeshDepthMaterial>(), cache = new Map<Material, Material>();
+      const cache = new Map<Material, Material>();
       swapCompile((m, mat) => {
         if (!m.castShadow || !mat.visible) return null;
         if (m.customDepthMaterial) return m.customDepthMaterial;
         const sm = mat as MeshStandardMaterial;
-        const special = (sm.displacementMap && sm.displacementScale !== 0) || (sm.alphaMap && mat.alphaTest > 0) || (sm.map && mat.alphaTest > 0) || mat.alphaToCoverage;
-        if (!special) { const sd = flip(mat); let p0 = plain.get(sd); if (!p0) { p0 = new MeshDepthMaterial(); p0.side = sd as typeof p0.side; plain.set(sd, p0); } return p0; }
+        // three setzt Bild/alphaTest/Verschiebung des Materials auch auf das gemeinsame Tiefenmaterial: je Material ein eigenes
         let d = cache.get(mat);
         if (!d) {
           const x = new MeshDepthMaterial();
           x.map = sm.map ?? null; x.alphaMap = sm.alphaMap ?? null; x.alphaTest = mat.alphaToCoverage ? 0.5 : mat.alphaTest;
-          x.displacementMap = sm.displacementMap ?? null; x.displacementScale = sm.displacementScale ?? 1; x.side = flip(mat) as typeof x.side;
+          x.displacementMap = sm.displacementMap ?? null; x.displacementScale = sm.displacementScale ?? 1; x.side = flip(mat) as typeof x.side; x.wireframe = sm.wireframe ?? false;
           cache.set(mat, d = x);
         }
         return d;
       }, this.sun.shadow.camera, true);
       // erst beim nächsten Aufbau freigeben: sonst löscht three die eben übersetzten Programme gleich wieder
-      this.warmMats = [...plain.values(), ...cache.values()];
+      this.warmMats = [...cache.values()];
     }
     return jobs;
   }
@@ -430,6 +429,37 @@ export class StadiumViewer {
       while (todo.length && performance.now() - t0 < 6) { const t = todo.pop()!; if (!props.get(t).__webglInit) this.renderer.initTexture(t); }
       if (todo.length) { requestAnimationFrame(step); return; }
       (window as unknown as { __s3dTex?: number[] }).__s3dTex = [seen.size, Math.round(performance.now() - T0)];
+      this.uploadGeometry(then);
+    };
+    step();
+  }
+  /** Geometrien (5 Mio. Dreiecke) lädt three ebenfalls erst beim ersten Zeichnen hoch – beim Öffnen und beim Einschalten
+   *  des Spieltags ~0,7 s in einem Bild. Deshalb vorab in Häppchen zeichnen: je Schritt ein Teil der Teile auf eine eigene
+   *  Ebene (31), die Kamera sieht nur diese Ebene, Ziel ist das Zwischenbild des Composers (gleiche Shader). */
+  private uploadGeometry(then: () => void) {
+    const meshes: Mesh[] = [], lights: Object3D[] = [];
+    this.scene.traverse((o) => { if ((o as Mesh).isMesh && o.visible) meshes.push(o as Mesh); else if ((o as Light).isLight) lights.push(o); });
+    if (!this.composer || !meshes.length) { then(); return; }
+    const cam = this.camera, mask = cam.layers.mask, prev = this.renderer.getRenderTarget(), G0 = performance.now();
+    let i = 0;
+    const step = () => {
+      if (this.gone) return;
+      const t0 = performance.now();
+      this.renderer.setRenderTarget(this.composer!.readBuffer);
+      // Lichter auf derselben Ebene, sonst zählt three sie nicht und braucht andere Shader
+      const lit = lights.filter((l) => l.layers.test(cam.layers)); for (const l of lit) l.layers.enable(31);
+      while (i < meshes.length && performance.now() - t0 < 8) {
+        const part = meshes.slice(i, i + 120); i += part.length;
+        for (const m of part) m.layers.enable(31);
+        cam.layers.set(31);
+        this.renderer.render(this.scene, cam);
+        cam.layers.mask = mask;
+        for (const m of part) m.layers.disable(31);
+      }
+      for (const l of lit) l.layers.disable(31);
+      this.renderer.setRenderTarget(prev);
+      if (i < meshes.length) { requestAnimationFrame(step); return; }
+      (window as unknown as { __s3dGeo?: number[] }).__s3dGeo = [meshes.length, Math.round(performance.now() - G0)];
       then();
     };
     step();
