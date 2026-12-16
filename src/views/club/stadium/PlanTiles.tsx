@@ -76,7 +76,8 @@ export function NumberField({ label, value, max, onSet, disabled, hint }: { labe
  *  `images/stadium-planner/style-<Linie>-<Bauzeit>.webp`, Bauzeit = Startjahr der Epoche (1975/1988/2003/2022/2030,
  *  `EPOCH_NAME` bis 1987 … 2030er), z. B. `style-E-2003`. Nur hier eingetragene Dateien
  *  werden geladen (sonst je Vorschaubild ein 404); ohne Eintrag bleibt die Linienzeichnung. */
-export const STYLE_PHOTOS = new Set<string>([]);
+// Gerenderte Tribünen der 25 Stadiontypen in Fotoqualität (hifi/epoch*.ts, `SET=cards node tests/stadium-hifi-shots.mjs`)
+export const STYLE_PHOTOS = new Set<string>(['style-A-1975', 'style-B-1975', 'style-C-1975', 'style-D-1975', 'style-E-1975', 'style-A-1988', 'style-B-1988', 'style-C-1988', 'style-D-1988', 'style-E-1988', 'style-A-2003', 'style-B-2003', 'style-C-2003', 'style-D-2003', 'style-E-2003', 'style-A-2022', 'style-B-2022', 'style-C-2022', 'style-D-2022', 'style-E-2022', 'style-A-2030', 'style-B-2030', 'style-C-2030', 'style-D-2030', 'style-E-2030']);
 const EPOCH_FILE_YEAR = [1975, 1988, 2003, 2022, 2030];
 
 /** Stil-Bild: Foto für Linie + Bauzeit, wenn vorhanden, sonst die Linienzeichnung. */

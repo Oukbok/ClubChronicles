@@ -43,6 +43,8 @@ export class Acc {
   /** Fotoqualität: Stahl als Profil (build.ts setzt es je Aufbau nach der Grafikstufe). */
   static hifi = false;
   parts = new Map<Mat, number[]>();
+  /** Feine Teile (Rippen), die nur aus der Nähe gezeigt werden (hifi/kit.ts); build.ts fasst sie als eigene Gruppe. */
+  detail?: Acc;
   /** Textur-Koordinaten in Metern (zwei je Ecke); die Texturen wiederholen sich über `repeat` (look.ts). */
   uvs = new Map<Mat, number[]>();
   tris = 0;

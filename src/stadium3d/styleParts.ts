@@ -13,7 +13,8 @@ import type { Mat } from './palette';
 
 type Roof = 'flat' | 'gable' | 'truss' | 'pylon' | 'mast' | 'ring' | 'wave' | 'fold' | 'barrel' | 'cantilever' | 'tent' | 'vault' | 'goalpost' | 'arch' | 'grid';
 type Facade = 'plain' | 'brick' | 'brickarch' | 'fins' | 'vcol' | 'clad' | 'glass' | 'lamella' | 'media' | 'diagrid' | 'bank' | 'shell' | 'arcade' | 'timber' | 'postmodern' | 'towers';
-export interface StyleSpec { roof: Roof; facade: Facade; roofMat?: Mat; /** Material des Dachtragwerks (sonst je Dachart). */ frame?: Mat; /** Höhe der Welle (m). */ amp?: number; /** Material von Rippen, Verkleidung, Lamellen. */ skin?: Mat; spokes?: boolean }
+export interface StyleSpec { roof: Roof; facade: Facade; roofMat?: Mat; /** Material des Dachtragwerks (sonst je Dachart). */ frame?: Mat; /** Höhe der Welle (m). */ amp?: number; /** Material von Rippen, Verkleidung, Lamellen. */ skin?: Mat; spokes?: boolean;
+  /** Kurzform „C0“, aus der der Stil stammt (hifi/types.ts baut danach den neuen Typ). */ key?: string }
 
 const S = (roof: Roof, facade: Facade, o: Partial<StyleSpec> = {}): StyleSpec => ({ roof, facade, ...o });
 export const STYLE_SPECS: Record<string, StyleSpec[]> = {
@@ -58,7 +59,8 @@ export const PROPOSALS_30: StyleSpec[] = [
   S('wave', 'timber', { roofMat: 'solar', amp: 5 }), S('fold', 'media', { roofMat: 'membrane' }), S('ring', 'timber', { roofMat: 'roofGreen', spokes: true }), S('vault', 'diagrid', { roofMat: 'membrane' }), S('fold', 'glass', { roofMat: 'solar' }),
 ];
 /** Stil aus der Kurzform „C3“; unbekannt = neutraler Sichtbeton. */
-export const specOf = (key?: string): StyleSpec => (key?.[0] === 'X' ? PROPOSALS_70[Number(key[1])] : key?.[0] === 'Y' ? PROPOSALS_88[Number(key[1])] : key?.[0] === 'Z' ? PROPOSALS_03[Number(key[1])] : key?.[0] === 'W' ? PROPOSALS_22[Number(key[1])] : key?.[0] === 'V' ? PROPOSALS_30[Number(key[1])] : undefined) ?? STYLE_SPECS[key?.[0] ?? 'B']?.[Number(key?.[1] ?? 0)] ?? STYLE_SPECS.B[0];
+const specRaw = (key?: string): StyleSpec => (key?.[0] === 'X' ? PROPOSALS_70[Number(key[1])] : key?.[0] === 'Y' ? PROPOSALS_88[Number(key[1])] : key?.[0] === 'Z' ? PROPOSALS_03[Number(key[1])] : key?.[0] === 'W' ? PROPOSALS_22[Number(key[1])] : key?.[0] === 'V' ? PROPOSALS_30[Number(key[1])] : undefined) ?? STYLE_SPECS[key?.[0] ?? 'B']?.[Number(key?.[1] ?? 0)] ?? STYLE_SPECS.B[0];
+export const specOf = (key?: string): StyleSpec => ({ ...specRaw(key), key });
 
 /** Rahmen eines Blocks zwischen t0 und t1: gerade Blöcke zwei, Ecken in Bogenstücken. */
 export function framesOf(dim: Dim, id: BlockId, t0 = 0, t1 = 1): Frame[] {

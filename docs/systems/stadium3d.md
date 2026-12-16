@@ -504,3 +504,10 @@ Noch **nicht im Spiel**, nur Probe zum Vergleichen; Entscheidung über den Ausba
   Publikum als Textur, Logenband, Glasfassade mit leuchtendem Farbband, Rautengitter aus Rohren (nach oben ausgestellt),
   Druckring als Dreiecksfachwerk, Kissendach zwischen Rippen, Strahlerband, Promenade auf Stelzen mit Treppen. Rund 80.000
   Dreiecke, 34 Zeichenaufrufe mit Stadt. Bilder `node tests/arena-probe-shots.mjs` (Dämmerung, Flutlicht, Leuchtschein).
+
+## Fotoqualität im Spiel – 25 Stadiontypen (Wunsch Pascal 16.12.2026)
+- Je Epoche fünf Typen, einer je Linie A–E (Texte `STYLE_TEXT` in `engine/stadiumStyles.ts`). Fassade und Dach baut `hifi/types.ts` `buildTyped` aus `hifi/epoch0.ts` … `epoch34.ts`; Stile ohne neuen Typ (F–H) baut weiter `styleParts.ts`. `specOf` trägt die Kurzform (`key`).
+- Baukasten `hifi/kit.ts` (Querschnitt d/z, t entlang des Blocks): Fachwerke, Rohre (`cyl`), Bogenreihen (`arcade`), Glasfassaden mit Pfosten, Plattenfugen, Geländer, Rinnen, Trapezblech-Rippen (`ribs`/`wallRibs`).
+- Rippen und feine Teile landen in `Acc.detail` und werden je Block als eigene Gruppe nur bis 70 m vom Rand der Hüllkugel gezeigt (`detailLod`, sonst Moiré). Stahl wird in der hohen Stufe als Doppel-T bzw. Rohr gezeichnet (`Acc.hifi`).
+- Oberflächen der hohen Stufe `hifi/surfaces.ts` (Beton, Stahl verzinkt hell, Blech matt, Kunststoff), Sitzschalen mit Entfernungsstufe in 10-m-Abschnitten (`seats.ts`, `SEAT_NEAR`).
+- Prüfbilder: `SET=e0 … e4 node tests/stadium-hifi-shots.mjs [ordner] [filter]`. Vorschaubilder für die Stil-Kachel im Planer: `SET=cards VIEW=720x720 node tests/stadium-hifi-shots.mjs test-output/cards`, dann je Bild auf 360×360 webp nach `images/stadium-planner/style-<Linie>-<Jahr>.webp` (Testseite `showCard`: Block `opp_m` freigestellt, Navy-Sitze, von hinten seitlich) und in `STYLE_PHOTOS` (`views/club/stadium/PlanTiles.tsx`).

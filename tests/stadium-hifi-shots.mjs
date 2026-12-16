@@ -9,7 +9,13 @@ import { chromium } from 'playwright';
 const outDir = process.argv[2] || 'test-output/stadium-hifi';
 const only = process.argv[3];
 const [W, H] = (process.env.VIEW || '1600x900').split('x').map(Number);
-const SHOTS = [
+// Satz „e0“ … „e4“: je Epoche alle fünf Typen von schräg oben und von außen näher
+const SET = process.env.SET;
+const YEARS = [1975, 1988, 2003, 2022, 2030];
+const SHOTS = SET === 'cards' ? [0, 1, 2, 3, 4].flatMap((e) => 'ABCDE'.split('').map((l) => [`style-${l}-${YEARS[e]}`, 'showCard', [l + e]])) : SET?.startsWith('e') ? 'ABCDE'.split('').flatMap((l, i) => [
+  [`${SET}-${i + 1}${l.toLowerCase()}-oben`, 'showStyle', [l + SET[1], 3.95, 0.42, 1.55]],
+  [`${SET}-${i + 1}${l.toLowerCase()}-aussen`, 'showStyle', [l + SET[1], 2.6, 0.2, Number(SET[1]) >= 3 ? 1.4 : 0.95]],
+]) : [
   ['01-a0-ueberblick', 'showStyle', ['A0', 3.95, 0.42, 1.6]],
   ['02-c2-ueberblick', 'showStyle', ['C2', 3.95, 0.42, 1.6]],
   ['03-c2-tribuene', 'showStyle', ['C2', 0.5, 0.2, 0.55]],
@@ -37,7 +43,7 @@ page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
 await page.waitForFunction(() => window.ready, null, { timeout: 30000 }).catch(() => errors.push('Testseite startet nicht'));
 for (const [name, fn, a] of SHOTS) {
-  if (only && !name.startsWith(only)) continue;
+  if (only && !name.includes(only)) continue;
   const t0 = Date.now();
   await page.evaluate(([f, x]) => window[f](...x), [fn, a]).catch((e) => errors.push(`${name}: ${e.message}`));
   await page.waitForTimeout(800); await page.evaluate(() => window.stillAgain?.());
