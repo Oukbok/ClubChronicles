@@ -13,6 +13,7 @@ import type { Game } from '../../game/state';
 import { coinOf as rankCoin, MGR_USES, spendUse, sponsorBase, USE_COST, USE_TEXT, useBlock, useFactor, useFx, type MgrUse } from '../../game/managerSkills/uses';
 import { ensureMgrSkills, type MgrSkillState } from '../../game/managerSkills/state';
 import { fmtPrice } from '../../ui/format';
+import { uiScale } from '../../ui/floating';
 import { COIN_FROM, COIN_LABEL, COIN_PLURAL, COINS, PointCoin, type CoinRank } from './PointCoin';
 
 const DRAG_TYPE = 'text/plain';
@@ -52,6 +53,20 @@ const readDrag = (e: DragEvent): CoinRank | null => {
   return d.startsWith(DRAG_PREFIX) ? (d.slice(DRAG_PREFIX.length) as CoinRank) : null;
 };
 
+/** Ziehbild = eine einzelne Münze mittig am Mauszeiger statt der ganzen Kontozeile (Wunsch Pascal 16.12.2026).
+ *  Die Münze hängt kurz außerhalb des Bildes an <body> (Größe wie eine gelegte Münze, mit der UI skaliert). */
+function coinDragImage(e: DragEvent, c: CoinRank) {
+  if (typeof e.dataTransfer.setDragImage !== 'function') return;
+  const size = Math.round(34 * uiScale());
+  const el = document.createElement('i');
+  el.className = 'pc-coin pc-drag';
+  el.dataset.r = c;
+  el.style.width = el.style.height = `${size}px`;
+  document.body.appendChild(el);
+  e.dataTransfer.setDragImage(el, size / 2, size / 2);
+  setTimeout(() => el.remove(), 0);
+}
+
 /** Konto „Verfügbare Punkte“: alle Sorten, auch mit 0 (Wunsch Pascal). Münzen lassen sich ziehen oder anklicken. */
 export function CoinBank({ st, cs, compact }: { st: MgrSkillState; cs: CoinStageState; compact?: boolean }) {
   const counts = coinCounts(st, cs.stage);
@@ -62,7 +77,7 @@ export function CoinBank({ st, cs, compact }: { st: MgrSkillState; cs: CoinStage
         return (
           <button key={c} type="button" className={`pcb-row${n ? '' : ' empty'}${cs.picked === c ? ' on' : ''}`} data-coin={c}
             draggable={n > 0} disabled={!n}
-            onDragStart={n ? (e) => { e.dataTransfer.setData(DRAG_TYPE, DRAG_PREFIX + c); e.dataTransfer.effectAllowed = 'move'; cs.setPicked(c); } : undefined}
+            onDragStart={n ? (e) => { e.dataTransfer.setData(DRAG_TYPE, DRAG_PREFIX + c); e.dataTransfer.effectAllowed = 'move'; coinDragImage(e, c); cs.setPicked(c); } : undefined}
             onDragEnd={() => cs.setPicked(null)}
             onClick={() => cs.setPicked(cs.picked === c ? null : c)} title={COIN_FROM[c]}>
             <PointCoin r={c} size={compact ? 20 : 24} />
