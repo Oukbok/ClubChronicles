@@ -16,7 +16,7 @@ const GROUND = <path d="M6 58 H114" />;
 
 /** KI-Bild der Wahl (Wahl Pascal 15.12.2026, Mockup 02 „große Fotokarten“): `images/stadium-planner/<datei>.webp`,
  *  isometrisch auf hellgrauem Grund. Fehlt die Datei, bleibt die Linienzeichnung. */
-function Photo({ file, children }: { file: string; children: ReactNode }) {
+export function Photo({ file, children }: { file: string; children: ReactNode }) {
   const [bad, setBad] = useState(false);
   if (bad) return <>{children}</>;
   return <img className="pt-photo" src={`assets/stadium-planner/${file}.webp`} alt="" draggable={false} onError={() => setBad(true)} />;

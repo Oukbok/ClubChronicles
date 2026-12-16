@@ -13,7 +13,7 @@ import type { Game } from '../../../game/state';
 import type { Club } from '../../../types';
 import type { SponsorDeal, SponsorDealOffer, SponsorIndustry, SponsorSlotId } from '../../../types/sponsor';
 
-export type SpTab = 'haupt' | 'namen' | 'pyramide' | 'banden';
+export type SpTab = 'haupt' | 'partner' | 'namen' | 'pyramide' | 'banden';
 
 /** Flächen je Reiter bzw. Ebene der Pyramide. */
 export const SHIRT_SLOTS: SponsorSlotId[] = ['brust', 'ausruester', 'aermel'];

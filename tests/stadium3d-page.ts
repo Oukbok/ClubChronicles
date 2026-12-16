@@ -1,4 +1,5 @@
 // Testseite für tests/stadium3d-shots.mjs: zeigt Beispielstadien in der 3D-Ansicht (ohne Spiel).
+import { Box3, Color, Vector3 } from 'three';
 import type { BlockId, RoofType, SeatType, StadiumBlock } from '../src/types';
 import { loadModels } from '../src/stadium3d/props';
 import { setFacadeBase } from '../src/stadium3d/look';
@@ -591,3 +592,29 @@ w.fps = (mode = 'base', frames = 90) => new Promise((done) => {
   };
   requestAnimationFrame(step);
 });
+// Vorschaubild je Stadiontyp für den Planer (Wunsch Pascal 16.12.2026): ein Tribünenblock freigestellt auf hellgrauem Grund,
+// Navy-Sitze, von schräg vorn oben – gleiches Format wie die übrigen Planer-Fotos (images/stadium-planner/).
+w.showCard = (key: string) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 2025, quality: 'high', animate: false });
+  viewer.resize();
+  const ep = Number(key[1]);
+  const rows = [[16, 12], [18, 14], [20, 16], [22, 18], [22, 18]][ep];
+  const block: StadiumBlock = { id: 'opp_m', tiers: rows.map((r) => ({ seat: 'schale' as SeatType, rows: r })), roof: 'full', vip: ep >= 2, lounges: ep >= 2 ? 1 : 0 } as StadiumBlock;
+  viewer.set({ blocks: [block], primary: '#24407a', styles: { opp_m: key }, equipment: { ads: 'druck', floodlight: 0 } });
+  const v = viewer as unknown as { scene: import('three').Scene; camera: import('three').PerspectiveCamera; place: () => void; fog: import('three').Fog; model: { group: import('three').Group } };
+  // nur der Block: Spielfeld, Park, Umgebung und Himmel weg
+  v.scene.traverse((o) => { if (o === v.scene) return; if (o.parent === v.scene && o !== v.model.group && !(o as import('three').Light).isLight) o.visible = false; });
+  for (const c of v.model.group.children) c.visible = c.userData.blockId === 'opp_m';
+  v.scene.background = new Color('#e9eaec'); v.fog.near = 1e5; v.fog.far = 2e5;
+  const box = new Box3(), only = v.model.group.children.filter((c) => c.visible);
+  for (const c of only) box.expandByObject(c);
+  const ctr = box.getCenter(new Vector3()), size = box.getSize(new Vector3()).length(), zf = ep >= 3 ? 1.3 : 1.15;
+  // Blick von hinten seitlich oben: Fassade, Dach und Ränge zugleich
+  const toPitch = new Vector3(-ctr.x, 0, -ctr.z).normalize(), side = new Vector3(toPitch.z, 0, -toPitch.x);
+  const camPos = ctr.clone().addScaledVector(toPitch, -size * 0.85 * zf).addScaledVector(side, size * 1.05 * zf).add(new Vector3(0, size * 0.55 * zf, 0));
+  v.place = () => { v.camera.position.copy(camPos); v.camera.lookAt(ctr.x, ctr.y - size * 0.04, ctr.z); v.camera.near = 0.5; v.camera.far = 3000; v.camera.fov = 30; v.camera.updateProjectionMatrix(); v.camera.updateMatrixWorld(); };
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};

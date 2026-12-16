@@ -9,7 +9,7 @@
 import { setFloraContext } from './flora/instances';
 import { climateOf, seasonOf } from './flora/species';
 import { promenade } from './paths';
-import { DoubleSide, Group, Mesh, MeshStandardMaterial, type Object3D } from 'three';
+import { Box3, DoubleSide, Group, Mesh, MeshStandardMaterial, Sphere, Vector3, type Object3D } from 'three';
 import { Acc, Actor, Edge, P, Prop, V } from './acc';
 import { hash } from './plants';
 import { VenueInput, buildVenues } from './venues';
@@ -35,7 +35,8 @@ import { loungeBand } from '../engine/stadiumRules';
 import { Dim, Frame, MAX_DEPTH, PITCH_X, Profile, SLAB, TREAD, TierProfile, dimOf, frameOf, lengthOf, pointAt, profileOf, sectionsOf } from './layout';
 import { Mat, Palette, paletteOf } from './palette';
 import { HullKind, buildHull } from './hull';
-import { buildSeats } from './seats';
+import { buildSeats, type SeatChunk } from './seats';
+import { buildTyped } from './hifi/types';
 
 const SEAT_MAT: Record<string, Mat | null> = { steh: null, bank: 'bench', schale: 'seat', komfort: 'seatComfort', business: 'seatBusiness' };
 
@@ -95,10 +96,17 @@ function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: Styl
   if (hull) return;
   // Ring aus einem Guss: Fassade und Dach auf der Höhe der höchsten Tribüne (Stehränge sind flacher als Sitzränge)
   const outer = top > prof.height ? { ...prof, height: top } : prof;
+  if (buildTyped(acc, dim, b, outer, st, run)) return;
   buildFacade(acc, dim, b, outer, st);
   if (b.roof !== 'none') buildRoof(acc, dim, b, outer, st, run);
 }
 
+
+/** Gruppe feiner Teile mit Hüllkugel (three-Koordinaten). */
+export interface DetailLod { g: Group; c: Vector3; r: number; on: boolean }
+/** Bis zu diesem Abstand vom Rand der Hüllkugel sind die feinen Teile zu sehen (m). */
+export const DETAIL_NEAR = 70;
+export function detailLod(list: DetailLod[], cam: Vector3) { for (const d of list) { const on = cam.distanceTo(d.c) - d.r < DETAIL_NEAR; if (on !== d.on) { d.on = on; d.g.visible = on; } } }
 
 export interface StadiumInput { blocks: StadiumBlock[]; track?: boolean; primary?: string; venues?: VenueInput[]; equipment?: EquipmentInput;
   /** Zugekaufte Nachbargrundstücke (Anzahl); `undefined` = ohne Grundstücksgrenze (Standbilder, Vorschauen). */
@@ -151,6 +159,10 @@ export interface StadiumModel {
   fans?: FansModel;
   /** Zuschauer nahe der Kamera als fertige Modelle (crowdModels.ts, nur hohe Stufe mit geladenen Modellen); `update(kamera)` je Bild. */
   crowdLod?: CrowdLod;
+  /** Sitzabschnitte mit Entfernungsstufen (hohe Grafikstufe, seats.ts). */
+  seatChunks: SeatChunk[];
+  /** Feine Teile je Block (Rippen), nur nah sichtbar. */
+  detailLods: DetailLod[];
   /** Querschnitte je Block (für Flutlicht und Tests). */
   profiles: Record<string, Profile>;
   dispose: () => void;
@@ -168,6 +180,7 @@ export function materialsOf(pal: Palette): Record<Mat, MeshStandardMaterial> {
 export function buildStadium(input: StadiumInput): StadiumModel {
   const dim = dimOf(!!input.track);
   const high = input.detail === 'high';
+  Acc.hifi = high;
   setFloraContext({ climate: climateOf(input.geo?.[0], input.geo?.[1]), season: seasonOf(input.date, input.geo?.[0]), year: input.year ?? 2000, hi: high, seed: (input.geo?.[0] ?? 0) * 3.7 + (input.geo?.[1] ?? 0) * 1.3 });
   const pal = paletteOf(input.primary);
   const mats = materialsOf(pal);
@@ -177,6 +190,8 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   const reach: Record<string, number> = {};
   const band = new Map<BlockSide, boolean>();
   const anchors: Record<string, V> = {};
+  const seatChunks: SeatChunk[] = [];
+  const detailLods: DetailLod[] = [];
   const profiles: Record<string, Profile> = {};
   // Ring aus einem Guss (rundum dieselben Ränge, z. B. Neubau): hat eine Tribüne ein Logenband, läuft es als Umgang
   // rundum – sonst stünden Geraden und Kurven verschieden hoch und die Dächer passten nicht zusammen.
@@ -202,6 +217,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     const prof = profileOf(shown, withBand);
     profiles[b.id] = prof;
     const acc = new Acc();
+    if (high) acc.detail = new Acc();
     if (bare) {
       const goal = profileOf(site!.target, withBand);
       buildGround(acc, dim, b.id, goal.depth);
@@ -225,7 +241,13 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     }
     const g = acc.group(mats);
     g.userData.blockId = b.id;
-    if (high) { const s = buildSeats(dim, shown, prof, mats); for (const m of s.meshes) g.add(m); triangles += s.triangles; }
+    // Rippen und feine Teile: eigene Gruppe, nur aus der Nähe (sonst Moiré und unnötige Dreiecke)
+    if (acc.detail?.tris) {
+      const dg = acc.detail.group(mats), box = new Box3().setFromObject(dg), sph = box.getBoundingSphere(new Sphere());
+      for (const c of dg.children) { c.userData.noPick = true; (c as Mesh).castShadow = false; }
+      g.add(dg); detailLods.push({ g: dg, c: sph.center, r: sph.radius, on: true }); triangles += acc.detail.tris;
+    }
+    if (high) { const s = buildSeats(dim, shown, prof, mats); for (const m of s.meshes) g.add(m); seatChunks.push(...s.chunks); triangles += s.triangles; }
     group.add(g);
     anchors[b.id] = pointAt(frameOf(dim, b.id, 0.5), Math.max(4, prof.depth * 0.5), prof.height + (b.roof !== 'none' ? 9 : 3));
     { const key = side === 'curve' ? b.id : side; reach[key] = Math.max(reach[key] ?? 0, prof.depth, site ? profileOf(site.target, withBand).depth : 0); }
@@ -310,7 +332,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     }
   }
   return {
-    group, dim, height, depth, triangles, plaza, apron, anchors, mats, pal, crowd, fans, crowdLod: lod, profiles, plots: plotRects, actors, props,
+    group, dim, height, depth, triangles, plaza, apron, anchors, mats, pal, crowd, fans, crowdLod: lod, seatChunks, detailLods, profiles, plots: plotRects, actors, props,
     // fester Bezug für die Kamera: Feld plus mittlere Tribünen – unabhängig vom Ausbau
     radius: Math.hypot(dim.fx + 45, dim.fy + 45),
     dispose: () => {

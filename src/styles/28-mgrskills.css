@@ -96,11 +96,14 @@
 .skp-big small { font-size: 16px; color: var(--text-3); }
 .skp-tile .stepbox { --sb-size: 15px; }
 .skp-now { flex: none; font-size: 14px; color: var(--text); line-height: 1.3; max-height: 2.6em; overflow: hidden; }
+.skp-foot { flex: none; margin-top: auto; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.skp-dc { flex: 1 1 0; min-width: 0; font-size: 13px; color: var(--text-3); line-height: 1.25; max-height: 2.5em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .skp-nx { flex: none; max-height: 2.5em; font-size: 13px; color: var(--text-3); line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .skp-tbtn { margin-top: auto; }
 .skp-th { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
 .skp-cost { flex: none; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
 .skp-tbtn { flex: none; width: 100%; justify-content: center; }
+.skp-foot .skp-tbtn { width: 58%; margin-top: 0; }
 .skp-tile .b3.skp-tbtn:not(:disabled) { background: var(--navy); border-color: var(--navy); color: var(--navy-ink); }
 .skp-tile .b3.skp-tbtn:not(:disabled):hover { background: var(--navy-hover); border-color: var(--navy-hover); }
 .skp-tbtn:disabled { font-weight: 500; }
@@ -166,3 +169,6 @@
 .msk-coin-figs .pk-fig { flex: 1 1 0; min-width: 0; padding: 0 14px; }
 .msk-coin-figs .pk-fig:first-child { padding-left: 0; }
 .msk-coin-figs .pk-fig-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.4px; }
+/* i-Hilfe „Wissen veraltet“ auf der Fotobühne (heller Strich auf dunklem Foto). */
+.msk-page .pk-sub .itip { color: var(--pk-ink-2); border-color: var(--pk-ink-2); vertical-align: middle; }
+.msk-page .pk-sub .itip:hover, .msk-page .pk-sub .itip.open { color: var(--pk-ink); border-color: var(--pk-ink); }

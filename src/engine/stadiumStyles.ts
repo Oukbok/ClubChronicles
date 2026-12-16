@@ -31,11 +31,11 @@ export const STYLE_EPOCHS = [0, 1988, 2003, 2022, 2030];
 export const EPOCH_NAME = ['bis 1987', 'ab 1988', 'ab 2003', 'ab 2022', '2030er'];
 /** Ausprägung je Linie und Epoche. */
 export const STYLE_TEXT: Record<StyleLine, string[]> = {
-  A: ['Giebeldach auf Stützen, Ziegelwände', 'Weißes Raumfachwerk, Ziegelsockel mit Bögen', 'Ziegelsockel mit Bögen, Glasband', 'Geschlossener Ring, dunkles Dach', 'Holzring mit Gründach'],
-  B: ['Betonschüssel mit auskragendem Dach', 'Schräge Betonrippen', 'Wellendach über Lamellen', 'Weiße Lamellenhülle', 'V-Stützen, Betonband, Gründach'],
-  C: ['Stahlfachwerk über dem Dach, Blechwände in Vereinsfarbe', 'Pylonen mit Abspannung, Blechwände in Vereinsfarbe', 'Hohe Masten tragen das Dach', 'Seilnetzdach, Glasfassade', 'Gefaltetes Stahldach, Rautengitter'],
-  D: ['Erdwall, Tribüne mit Ziegeldach', 'Dach am Stahlbogen, Putzfassade mit Stufengiebeln', 'Runde weiße Hülle', 'Hülle mit Membranring', 'Geschwungene Dachkante'],
-  E: ['Tonnendächer aus Blech, Wände in Vereinsfarbe', 'Treppentürme aus Beton, Trägerrost über dem Dach', 'Stahlbögen über Glasfassade', 'Lamellenfassade', 'Medienfassade mit Leuchtbändern'],
+  A: ['Giebeldach auf Stahlbindern, Ziegelwand mit Pfeilern', 'Weißes Raumfachwerk, Ziegelbögen, Glasband', 'Ziegelbögen, Glasband, dunkles Dach auf Rohrfachwerk', 'Terrakotta-Stäbe, dunkles Ringdach', 'Holzrahmen, Gründach mit Glaskante'],
+  B: ['Betonrahmen, Kragdach mit Rippen', 'Schräge Betonklingen, Dach an Zugstäben', 'Wellendach über Aluminium-Lamellen', 'Gedrehte weiße Lamellen, Membrandach', 'V-Stützen, Gründach als Welle'],
+  C: ['Stahlfachwerk über dem Dach, Blechwände in Vereinsfarbe', 'Pylonen mit Seilen, Blechwände in Vereinsfarbe', 'Hohe Masten mit Seilfächern, Glasfassade', 'Rautengitter mit Lichtband, Kissendach', 'Faltdach über Stahl-Rautengitter'],
+  D: ['Erdwall mit Treppen, Ziegeldach auf Holz', 'Stahlbogen über Putzfassade mit Stufengiebeln', 'Runde weiße Hülle, Membranring', 'Weiße Bänder um Glas, Membranring mit Speichen', 'Geschwungene Hülle und Dachkante'],
+  E: ['Tonnendach aus Blech, Sandwichwände in Vereinsfarbe', 'Runde Treppentürme, Trägerrost über dem Dach', 'Weiße Stahlbögen über Glasfassade', 'Waagerechte Aluminium-Lamellen', 'Medienfassade mit Leuchtbändern, Solarring'],
   F: ['Giebeldach auf Stützen, Ziegelwände', 'Weißes Raumfachwerk, Ziegelsockel mit Bögen', 'Ziegelsockel mit Bögen, Glasband', 'Holzlamellen und Gründach', 'Holzlamellen, gewelltes Solardach'],
   G: ['Stahlfachwerk über dem Dach, Blechwände in Vereinsfarbe', 'Pylonen mit Abspannung, Blechwände in Vereinsfarbe', 'Hohe Masten tragen das Dach', 'Faltdach über Rautengitter', 'Kristalldach über Leuchtbändern'],
   H: ['Tonnendächer aus Blech, Wände in Vereinsfarbe', 'Treppentürme aus Beton, Trägerrost über dem Dach', 'Stahlbögen über Glasfassade', 'Weißes Raumfachwerk über Glas', 'Gefaltetes Solardach über Glas'],

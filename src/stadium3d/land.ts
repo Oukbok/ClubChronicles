@@ -8,6 +8,8 @@ import { Acc } from './acc';
 import { available } from './props';
 import type { Dim, Frame } from './layout';
 import { entryGate } from './entryGate';
+import { outerPark } from './park';
+import { RING } from './surroundings';
 
 /** Höchstzahl gezeigter Grundstücke (so viele Lagen gibt es). */
 export const LAND_SLOTS = 12;
@@ -35,9 +37,11 @@ export function buildLand(acc: Acc, dim: Dim, o: number, plots: number, year?: n
     entryGate(acc, f, year);
   }
   const n = Math.max(0, Math.min(LAND_SLOTS, Math.floor(plots)));
+  const taken: [number, number, number, number, number][] = [];
   for (let i = 0; i < n; i++) {
     const [s, t] = SLOTS[i], [f, half] = sides[s];
     const w = Math.min(34, half * 0.3), c = t * (half - w - 4), v0 = 6, v1 = 42;
+    taken.push([s, c, w, 0, v1]);
     acc.box('pad', f, c - w, c + w, v0, v1, 0, 0.12);
     fence(acc, f, c - w, c + w, v0); fence(acc, f, c - w, c + w, v1);
     for (const u of [c - w, c + w]) {
@@ -53,4 +57,6 @@ export function buildLand(acc: Acc, dim: Dim, o: number, plots: number, year?: n
       acc.props.push({ model: 'car', x: f.x + f.nx * v - f.ny * u, y: f.y + f.ny * v + f.nx * u, rot: f.ny ? 0 : Math.PI / 2 });
     }
   }
+  // Grün bis zur Ringstraße (park.ts), zugekaufte Grundstücke bleiben frei
+  outerPark(acc, dim, o, RING, taken, year);
 }

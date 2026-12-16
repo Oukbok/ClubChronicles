@@ -3,6 +3,7 @@
 //   node scripts/run-ts.mjs tests/skill-popup-prep.ts <ein.txt> <aus.txt>
 import { readFileSync, writeFileSync } from 'node:fs';
 import { compressToUTF16, decompressFromUTF16 } from 'lz-string';
+import '../src/game/day'; // Ladereihenfolge wie im Spiel (sonst fehlen Entscheidungs-Handler beim Bündeln)
 import { prepareLoadedGame } from '../src/game/loadMigrations';
 import { ensureMgrSkills } from '../src/game/managerSkills/state';
 
@@ -13,7 +14,14 @@ const g = data.game;
 prepareLoadedGame(g);
 const st = ensureMgrSkills(g);
 const d = g.calendar.currentDate;
-if (process.env.HIGH) {
+if (process.env.DECAY) {
+  // Verfall (15.12.2026): Taktik und Athletik veraltet (auffrischbar), Saisonbilanz im Fenster.
+  Object.assign(st.lv, { angriff: 7, abwehr: 6, athletik: 7, taktik: 7, fuehrung: 8, jugend: 5, verhandlung: 6, marketing: 4 });
+  st.peak = { taktik: 8, athletik: 8 };
+  st.wear = { fuehrung: 0.7, angriff: 0.5, jugend: 0.2 };
+  st.bank = [{ rank: 'bronze', src: 'season-b', date: d }, { rank: 'bronze', src: 'season-b', date: d }, { rank: 'silver', src: 'season-s', date: d }, { rank: 'gold', src: 'season-g', date: d }];
+  st.news = [{ src: 'season-b', n: 2, date: d }, { src: 'season-s', n: 1, date: d }, { src: 'season-g', n: 1, date: d }];
+} else if (process.env.HIGH) {
   // Späte Karriere wie Pascals Stand 14.12.2026: hohe Stufen, ein Bronzepunkt, Grund „Das Triple“ schon verbraucht.
   Object.assign(st.lv, { angriff: 9, abwehr: 9, athletik: 9, taktik: 8, fuehrung: 9, jugend: 8, verhandlung: 10, marketing: 10 });
   st.bank = [{ rank: 'xp', src: 'xp', date: d }];

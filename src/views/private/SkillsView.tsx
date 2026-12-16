@@ -19,7 +19,9 @@ import { MILESTONES } from '../../game/managerSkills/milestones';
 import {
   AREA_OF, effectLine, MGR_AREAS, MGR_SKILLS, MGR_LABEL, MGR_MAX, MGR_TEXT, RANK_CAP, RANK_LABEL, type MgrArea, type MgrSkill, type PointRank,
 } from '../../game/managerSkills/skills';
-import { ensureMgrSkills, fittingPoints, nextCost, reachLevel, spendPoint, type MgrSkillState } from '../../game/managerSkills/state';
+import { ensureMgrSkills, fittingPoints, isRefresh, peakOf, reachLevel, spendPoint, type MgrSkillState } from '../../game/managerSkills/state';
+import { dropsNextSeason, seasonsToDrop } from '../../game/managerSkills/decay';
+import { InfoTip } from '../../ui/InfoTip';
 import { coinCounts, SkillUses } from './SkillUses';
 import { COIN_PLURAL, COINS, CostCoins, lockReason, PointCoin, stepCostText } from './PointCoin';
 
@@ -34,7 +36,7 @@ function reach(st: MgrSkillState, k: MgrSkill): number {
 export function plusTitle(st: MgrSkillState, k: MgrSkill): string {
   const lv = st.lv[k];
   if (lv >= MGR_MAX) return 'Höchste Stufe erreicht';
-  if (fittingPoints(st, k) > 0) return `Stufe ${lv + 1} auf ${MGR_LABEL[k]}: ${stepCostText(lv + 1)}`;
+  if (fittingPoints(st, k) > 0) return `Stufe ${lv + 1} auf ${MGR_LABEL[k]}: ${stepCostText(lv + 1, isRefresh(st, k))}`;
   return lockReason(st, k) ?? '';
 }
 
@@ -64,16 +66,25 @@ const SKILL_PHOTO: Record<MgrSkill, { press?: PressMotif[]; news?: NewsKind[] }>
   verhandlung: { press: ['vertrag'] }, marketing: { news: ['marketing'] },
 };
 
-function SkillCard({ st, k, year, onSpend }: { st: MgrSkillState; k: MgrSkill; year: number; onSpend: (k: MgrSkill) => void }) {
+/** Stand des Verfalls einer Fähigkeit in Worten (Karte, Fenster; decay.ts). */
+export function decayNote(g: Game, st: MgrSkillState, k: MgrSkill): string {
+  if (isRefresh(st, k)) return `veraltet, auffrischen bis Stufe ${peakOf(st, k)}`;
+  const n = seasonsToDrop(g, st, k);
+  if (n == null) return 'veraltet nicht';
+  return dropsNextSeason(g, st, k) ? 'veraltet zum Saisonende' : `veraltet in ${n} Spielzeiten`;
+}
+
+function SkillCard({ g, st, k, year, onSpend }: { g: Game; st: MgrSkillState; k: MgrSkill; year: number; onSpend: (k: MgrSkill) => void }) {
   const lv = st.lv[k];
   const can = fittingPoints(st, k) > 0;
+  const ref = isRefresh(st, k);
   return (
-    <PhotoCard src={photoFor(year, SKILL_PHOTO[k], `skill|${k}`)} className="msk-card" tag={AREA_DE[AREA_OF[k]]}
+    <PhotoCard src={photoFor(year, SKILL_PHOTO[k], `skill|${k}`)} className="msk-card" tag={`${AREA_DE[AREA_OF[k]]} · ${decayNote(g, st, k)}`}
       big={<>{lv}<small className="msk-of"> / {MGR_MAX}</small></>} title={MGR_LABEL[k]}
-      lines={[effectLine(k, lv), lv < MGR_MAX ? `nächste Stufe: ${effectLine(k, lv + 1)}` : 'höchste Stufe erreicht']}>
+      lines={[effectLine(k, lv), lv < MGR_MAX ? `${ref ? 'aufgefrischt' : 'nächste Stufe'}: ${effectLine(k, lv + 1)}` : 'höchste Stufe erreicht']}>
       <span className="msk-card-ctl" title={MGR_TEXT[k]}>
         <LevelBoxes level={lv} of={10} size="m" className="sb-wide" pending={reach(st, k)} label={`${MGR_LABEL[k]}: Stufe ${lv} von 10`} />
-        {lv < MGR_MAX && <CostCoins to={lv + 1} size={18} />}
+        {lv < MGR_MAX && <CostCoins to={lv + 1} size={18} refresh={ref} />}
         <button type="button" className="msk-card-plus" disabled={!can} onClick={() => onSpend(k)} aria-label={`Punkt auf ${MGR_LABEL[k]} setzen`}
           title={plusTitle(st, k)}>
           <Icon name="plus" size={16} />
@@ -99,13 +110,13 @@ export function SkillsView({ g, onChange }: { g: Game; onChange: () => void }) {
     <DashPage className="msk-page">
       <DashBox title="Fähigkeiten" bare span={2} className="pk-box">
         <div className="pk-cards msk-cards">
-          {MGR_SKILLS.map((k) => <SkillCard key={k} st={st} k={k} year={year} onSpend={spend} />)}
+          {MGR_SKILLS.map((k) => <SkillCard key={k} g={g} st={st} k={k} year={year} onSpend={spend} />)}
         </div>
       </DashBox>
       <DashBox title="Punkte & Erfahrung" bare className="pk-box">
         <PhotoStage src={photoFor(year, { press: ['trainer'] }, 'skill|points')} cap="Punkte & Erfahrung"
           title={free ? `${free} ${free === 1 ? 'Punkt' : 'Punkte'} frei` : 'Kein Punkt frei'}
-          sub="Vergebene Punkte bleiben. Stufe 10 kostet zwei Goldpunkte.">
+          sub={<>Wissen über Stufe 4 veraltet mit jeder Saison, Auffrischen kostet einen beliebigen Punkt. <InfoTip k="mgrDecay" /></>}>
           <div className="pk-figs msk-coin-figs">
             {COINS.map((c) => <PhotoFigure key={c} label={<span className="msk-fig-coin"><PointCoin r={c} size={18} />{COIN_PLURAL[c]}</span>} value={counts[c]} sub={`bis Stufe ${RANK_CAP[c]}`} />)}
           </div>

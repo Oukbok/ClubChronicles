@@ -37,6 +37,11 @@ export interface HumanBundle extends Partial<PersonFields> {
    */
   sponsorStart?: { clubId: string; until: string };
   /**
+   * Sponsor-Ereignisse (game/sponsorEvents.ts): offene/erledigte Ereignisse des eigenen Vereins, Ruf bei Sponsoren,
+   * Einmal-je-Saison-Merker. Fehlt = noch keine (alte Stände).
+   */
+  sponsorEvents?: import('./sponsorEvents').SponsorEventState;
+  /**
    * Voll bekannte Spieler (game/potentialKnowledge.ts): Spieler-ID → Verein, bei dem der Mensch ihn voll kennt.
    * Kader beim Spielstart (als kenne man den Verein schon länger) und jeder Neuzugang (vorher gescoutet).
    * Gilt nur, solange der Spieler bei diesem Verein ist. Fehlt = noch nicht nachgetragen (alte Stände).

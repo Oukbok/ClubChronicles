@@ -131,7 +131,7 @@ export function Planner({ g, blocks, p, onClose, onBuilt, onChange }: {
               <CycleTile<'partial' | 'full'> label="Dach" value={p.spec.roof} options={['partial', 'full']} name={(v) => (v === 'full' ? 'Volles Dach' : 'Teildach')} art={(v) => <RoofArt roof={v} />}
                 sub={(v) => (v === 'full' ? 'alle Plätze trocken' : 'vordere Reihen im Regen')} onPick={(v) => p.setSpec({ roof: v })} />
             </div>
-            <StyleTile lines={styleLinesFor(epochOf(year), line)} value={line} name={(v) => STYLE_LINES.find((l) => l.id === v)!.name} sub={STYLE_TEXT[line][epochOf(year)]} onPick={(v) => p.setSpec({ style: v })} />
+            <StyleTile lines={styleLinesFor(epochOf(year), line)} value={line} name={(v) => STYLE_LINES.find((l) => l.id === v)!.name} sub={STYLE_TEXT[line][epochOf(year)]} epoch={epochOf(year)} onPick={(v) => p.setSpec({ style: v })} />
             <div className="bc-note">Im nächsten Schritt passt du jede Tribüne einzeln an: Größe, Plätze, Dach, VIP-Bereich und Logen. Eine neue Vorgabe hier setzt diese Anpassungen zurück.</div>
           </section>}
           {!isNew && <div className="bc-note">So geht es weiter: erst die Tribünen, dann Anzeigetafel, Banden und Fankurve, dann der Bauablauf. Bezahlt und gebaut wird erst im letzten Schritt.</div>}

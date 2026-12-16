@@ -35,6 +35,7 @@ import { ensureMgr, mgrSeasonEnd } from './managerLog';
 import { Game, homeCountryOf } from './state';
 import { isHumanClub } from './humanData';
 import { personOf } from './person';
+import { mgrSkillsSeasonEnd } from './managerSkills/decay';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r5k = (v: number) => Math.round(v / 5000) * 5000;
@@ -364,7 +365,7 @@ export function careerSeasonReview(g: Game): CareerState | null {
   d += titles.reduce((a, t) => a + (t === 'Meisterschaft' ? 7 : t === 'Europapokal' ? 8 : t === 'Pokalsieg' ? 3 : 3), 0);
   if (d > 0) d *= clamp((100 - c.rep) / 45, 0.25, 1.2);
   c.rep = Math.round(clamp(c.rep + d, 5, 99) * 10) / 10;
-  st.seasons.push({ season: g.season, tier, pos: o.pos, size: o.size, goal: own.boardExpectation, ok: o.pos <= o.exp, dRep: Math.round(d * 10) / 10, titles: titles.length ? titles : undefined });
+  st.seasons.push({ season: g.season, tier, pos: o.pos, size: o.size, goal: own.boardExpectation, ok: o.pos <= o.exp, exp: o.exp, dRep: Math.round(d * 10) / 10, titles: titles.length ? titles : undefined });
   if (st.seasons.length > 60) st.seasons.shift();
   if (titles.length) careerLog(g, `${g.season}: ${titles.join(', ')} mit ${own.name}`);
   c.declined = {};
@@ -379,6 +380,8 @@ export function careerSeasonStart(g: Game): ReturnType<typeof careerSeasonSwitch
   careerSeasonReview(g);
   headCoachSeasonEnd(g);
   mgrSeasonEnd(g);
+  // Manager-Fähigkeiten: Saisonbilanz-Punkte und Verfall (game/managerSkills/decay.ts, Wunsch Pascal 15.12.2026).
+  mgrSkillsSeasonEnd(g);
   // Einziger Vereinswechsel: nach dem Abstieg aus der untersten Liga (game/relegationGame.ts).
   return personOf(g).career?.releg?.season === g.season ? careerSeasonSwitchStart(g) : null;
 }

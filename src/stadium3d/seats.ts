@@ -5,7 +5,9 @@
 // Reihe (build.ts). Abstand 0,5 m wie bei den Zuschauern (crowd.ts), damit die
 // Figuren auf den Sitzen sitzen. Bänke bleiben durchgehende Bohlen.
 // =============================================================================
-import { BoxGeometry, BufferGeometry, Float32BufferAttribute, InstancedMesh, MeshStandardMaterial, Object3D } from 'three';
+import { BufferGeometry, InstancedMesh, MeshStandardMaterial, Object3D } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { SEAT_TRIS, seatLeg, seatShell } from './hifi/seatShell';
 import type { StadiumBlock } from '../types';
 import { Dim, Profile, TREAD, frameOf, inTunnelMouth, lengthOf, pointAt, sectionsOf } from './layout';
 import type { Mat } from './palette';
@@ -15,33 +17,36 @@ const KIND: Record<string, { m: Mat; back: number; w: number } | undefined> = {
   schale: { m: 'seat', back: 0.4, w: 0.45 }, komfort: { m: 'seatComfort', back: 0.48, w: 0.46 }, business: { m: 'seatBusiness', back: 0.56, w: 0.47 },
 };
 
-/** Sitzfläche (aufgeklappt) und Lehne als ein Netz; Ursprung auf der Stufe, Blick nach +z. */
-function seatGeometry(back: number, w: number): BufferGeometry {
-  const parts = [
-    new BoxGeometry(w, 0.06, 0.4).translate(0, 0.42, 0.02),
-    new BoxGeometry(w, back, 0.05).translate(0, 0.42 + back / 2, -0.2),
-    new BoxGeometry(0.06, 0.4, 0.06).translate(0, 0.2, -0.16),
-  ].map((g) => g.toNonIndexed());
-  const pos: number[] = [], nor: number[] = [], uv: number[] = [];
-  for (const g of parts) {
-    pos.push(...(g.getAttribute('position').array as Float32Array)); nor.push(...(g.getAttribute('normal').array as Float32Array));
-    // ohne Muster: alle Punkte auf dieselbe Stelle der Kachel
-    for (let i = 0; i < g.getAttribute('position').count; i++) uv.push(0.5, 0.5);
-    g.dispose();
+/** Sitze eines Abschnitts in zwei Stufen: Schale mit Fuß (nah) und schlichte Schale (weiter weg). */
+export interface SeatChunk { cx: number; cy: number; cz: number; near: InstancedMesh; mid: InstancedMesh; on: boolean }
+/** Bis zu dieser Entfernung (m) zeigt ein Abschnitt die ausgeformte Schale (Hinweis Leistung 15.12.2026: Schalen nur nah). */
+export const SEAT_NEAR = 34;
+const CELL = 10;
+const shapeCache = new Map<string, BufferGeometry>();
+/** Schale nach Sitzart: Komfort/Business etwas breiter, mit höherer Lehne. */
+function shellOf(level: 0 | 1, back: number, w: number): BufferGeometry {
+  const id = `${level}:${back}:${w}`;
+  let g = shapeCache.get(id);
+  if (!g) {
+    const s = seatShell(level).clone().scale(w / 0.45, 1, 1);
+    // Lehne strecken: Punkte oberhalb der Sitzfläche (y > 0,5) nach oben ziehen
+    const p = s.getAttribute('position');
+    const k = back / 0.4;
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y > 0.5) p.setY(i, 0.5 + (y - 0.5) * k); }
+    s.computeBoundingSphere();
+    if (level === 0) {
+      const leg = seatLeg();
+      g = mergeGeometries([s, leg], true)!;
+    } else g = s;
+    shapeCache.set(id, g);
   }
-  const out = new BufferGeometry();
-  out.setAttribute('position', new Float32BufferAttribute(pos, 3));
-  out.setAttribute('normal', new Float32BufferAttribute(nor, 3));
-  out.setAttribute('uv', new Float32BufferAttribute(uv, 2));
-  return out;
+  return g;
 }
 
-export function buildSeats(dim: Dim, b: StadiumBlock, prof: Profile, mats: Record<Mat, MeshStandardMaterial>): { meshes: InstancedMesh[]; triangles: number } {
+export function buildSeats(dim: Dim, b: StadiumBlock, prof: Profile, mats: Record<Mat, MeshStandardMaterial>): { meshes: InstancedMesh[]; chunks: SeatChunk[]; triangles: number } {
   const by = new Map<string, { x: number; y: number; z: number; rot: number }[]>();
   for (const t of prof.tiers) {
     if (!KIND[t.seat]) continue;
-    const list = by.get(t.seat) ?? [];
-    by.set(t.seat, list);
     for (let r = 0; r < t.rows; r++) {
       const d = t.d0 + r * TREAD + 0.44, z = t.z0 + r * t.rise + 0.02;
       const len = lengthOf(dim, b.id, d);
@@ -52,27 +57,52 @@ export function buildSeats(dim: Dim, b: StadiumBlock, prof: Profile, mats: Recor
           if (inTunnelMouth(dim, b.id, prof, d, tt)) continue;
           const f = frameOf(dim, b.id, tt);
           const p = pointAt(f, d, z);
+          // Abschnitte von 10 × 10 m Grundfläche: jeder wechselt für sich die Stufe
+          const key = `${t.seat}|${Math.floor(p[0] / CELL)}|${Math.floor(p[1] / CELL)}`;
+          const list = by.get(key) ?? [];
+          by.set(key, list);
           list.push({ x: p[0], y: p[1], z: p[2], rot: Math.atan2(-f.nx, -f.ny) });
         }
       }
     }
   }
-  const meshes: InstancedMesh[] = [];
+  const meshes: InstancedMesh[] = [], chunks: SeatChunk[] = [];
   let triangles = 0;
   const o = new Object3D();
-  for (const [seat, list] of by) {
-    if (!list.length) continue;
-    const k = KIND[seat]!;
-    const mesh = new InstancedMesh(seatGeometry(k.back, k.w), mats[k.m], list.length);
+  const make = (g: BufferGeometry, mat: MeshStandardMaterial | MeshStandardMaterial[], list: { x: number; y: number; z: number; rot: number }[], m: Mat) => {
+    const mesh = new InstancedMesh(g, mat, list.length);
     list.forEach((s, i) => { o.position.set(s.x, s.z, s.y); o.rotation.set(0, s.rot, 0); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); });
     mesh.instanceMatrix.needsUpdate = true;
-    mesh.userData.mat = k.m;
+    mesh.userData.mat = m;
     mesh.userData.seats = true;
+    mesh.userData.noPick = true;
     mesh.receiveShadow = true;
-    mesh.frustumCulled = false;
+    mesh.computeBoundingSphere();
     mesh.raycast = () => { /* Klicks treffen die Stufen dahinter */ };
-    meshes.push(mesh);
-    triangles += list.length * 36;
+    return mesh;
+  };
+  for (const [key, list] of by) {
+    if (!list.length) continue;
+    const k = KIND[key.split('|')[0]]!;
+    const near = make(shellOf(0, k.back, k.w), [mats[k.m], mats.steel], list, k.m);
+    const mid = make(shellOf(1, k.back, k.w), mats[k.m], list, k.m);
+    near.visible = false;
+    let cx = 0, cy = 0, cz = 0;
+    for (const s of list) { cx += s.x; cy += s.z; cz += s.y; }
+    chunks.push({ cx: cx / list.length, cy: cy / list.length, cz: cz / list.length, near, mid, on: false });
+    meshes.push(near, mid);
+    triangles += list.length * SEAT_TRIS.mid;
   }
-  return { meshes, triangles };
+  return { meshes, chunks, triangles };
+}
+
+/** Schaltet die Abschnitte nach der Entfernung zur Kamera (three-Koordinaten); true = etwas hat sich geändert. */
+export function seatLod(chunks: SeatChunk[], cam: { x: number; y: number; z: number }): boolean {
+  let changed = false;
+  for (const c of chunks) {
+    // Abschnitt reicht bis ~7 m um seine Mitte: Entfernung zum nächsten Sitz grob abschätzen
+    const on = Math.hypot(c.cx - cam.x, c.cy - cam.y, c.cz - cam.z) - 7 < SEAT_NEAR;
+    if (on !== c.on) { c.on = on; c.near.visible = on; c.mid.visible = !on; changed = true; }
+  }
+  return changed;
 }

@@ -63,7 +63,7 @@ export function PlannerStands({ design, current, stadium, year, isNew, sel, pick
     const epochs = allEpochsUntil(year, syCur?.epoch);
     return {
       style: <StyleTile lines={styleLinesFor(sy.epoch, sy.line)} value={sy.line} name={(v) => STYLE_LINES.find((l) => l.id === v)!.name}
-        sub={STYLE_TEXT[sy.line][sy.epoch]} onPick={(v) => setDesign(setStandStyle(design, k, v))} />,
+        sub={STYLE_TEXT[sy.line][sy.epoch]} epoch={sy.epoch} onPick={(v) => setDesign(setStandStyle(design, k, v))} />,
       epoch: epochs.length > 1 ? <CycleTile<number> label="Bauzeit des Stils" wide value={sy.epoch} options={epochs} name={(v) => EPOCH_NAME[v]} chip={(v) => <EpochChip name={EPOCH_NAME[v]} />}
         sub={(v) => (v === epochOf(year) ? 'aktuelle Bauweise' : syCur && v === syCur.epoch ? 'wie heute gebaut' : 'Bauweise dieser Zeit')}
         onPick={(v) => setDesign(setStandStyle(design, k, sy.line, syCur && v === syCur.epoch ? cur!.look : epochYear(v, stadium, year)))} /> : null,
@@ -143,7 +143,7 @@ export function PlannerStands({ design, current, stadium, year, isNew, sel, pick
           <NumberField label="Logen" value={lounges} max={loungeOff ? lounges : maxL} disabled={loungeOff} onSet={setLounges}
             hint={!loungesAvailable(year) ? 'Logen gibt es ab 1985.' : loungeOff ? 'Logen brauchen einen zweiten Rang oder ein volles Dach.' : multi ? `Zahl eintippen oder mit Minus/Plus ändern; „Max.“ setzt den Höchstwert. Höchstens ${maxL} auf den gewählten Tribünen.` : `Zahl eintippen oder mit Minus/Plus ändern; „Max.“ setzt den Höchstwert. Höchstens ${maxL} auf dieser Tribüne.`} />
           {multi ? <StyleTile lines={styleLinesFor(epochOf(year), line)} value={line ?? STYLE_LINES[0].id} name={(v) => (line == null ? 'unterschiedlich' : STYLE_LINES.find((l) => l.id === v)!.name)}
-            sub={line == null ? 'Eine Wahl gibt allen gewählten Tribünen denselben Stil' : STYLE_TEXT[line][epochOf(year)]} onPick={(v) => each((b, sd) => setStandStyle(b, sd, v))} /> : sf.style}
+            sub={line == null ? 'Eine Wahl gibt allen gewählten Tribünen denselben Stil' : STYLE_TEXT[line][epochOf(year)]} epoch={epochOf(year)} onPick={(v) => each((b, sd) => setStandStyle(b, sd, v))} /> : sf.style}
         </>}
         {!multi && changed(sides[0]) && <button className="bc-mini pln-reset" onClick={() => reset(sides[0])}>Diese Tribüne zurücksetzen</button>}
         {multi && sides.some(changed) && <button className="bc-mini pln-reset" onClick={() => setDesign(sides.reduce((b, sd) => resetStand(b, current, sd), design))}>Gewählte Tribünen zurücksetzen</button>}

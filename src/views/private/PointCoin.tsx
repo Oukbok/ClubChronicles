@@ -5,7 +5,7 @@
 // CSS styles/28-mgrskills.css (.pc-*), Farben --coin-* in 00-base.css.
 // =============================================================================
 import { FULL_KEY_LEVEL, levelCost, MGR_MAX, RANK_CAP, type MgrSkill, type PointRank } from '../../game/managerSkills/skills';
-import { fittingPoints, nextCost, type MgrSkillState } from '../../game/managerSkills/state';
+import { fittingPoints, isRefresh, nextCost, type MgrSkillState } from '../../game/managerSkills/state';
 
 /** Münzsorten (Wunsch Pascal 14.12.2026: keine eigene Erfahrungsmünze; Erfahrung und Startpunkte zählen als Bronze). */
 // Seit 14.12.2026 abends auch ohne Platin (Pascal: „Platin-Punkte sollen weg“, alte Platinpunkte = Gold).
@@ -37,9 +37,10 @@ export function keyRankFor(to: number): CoinRank | null {
   return 'gold';
 }
 
-/** Kosten einer Stufe als Münzen: Schlüsselpunkt (ab Stufe 7) + beliebige Punkte. */
-export function stepCost(to: number): (CoinRank | 'any')[] {
+/** Kosten einer Stufe als Münzen: Schlüsselpunkt (ab Stufe 7) + beliebige Punkte; Auffrischen = ein beliebiger. */
+export function stepCost(to: number, refresh = false): (CoinRank | 'any')[] {
   if (to > MGR_MAX) return [];
+  if (refresh) return ['any'];
   const key = keyRankFor(to);
   const n = levelCost(to);
   if (key && to >= FULL_KEY_LEVEL) return Array.from({ length: n }, () => key);
@@ -47,7 +48,8 @@ export function stepCost(to: number): (CoinRank | 'any')[] {
 }
 
 /** Kosten in Worten: „1 Gold-Punkt oder besser + 1 beliebiger“. */
-export function stepCostText(to: number): string {
+export function stepCostText(to: number, refresh = false): string {
+  if (refresh) return 'Auffrischen: 1 beliebiger Punkt';
   const key = keyRankFor(to);
   const n = levelCost(to);
   if (!key) return n === 1 ? '1 beliebiger Punkt' : `${n} beliebige Punkte`;
@@ -57,10 +59,10 @@ export function stepCostText(to: number): string {
 }
 
 /** Münzreihe der Kosten einer Stufe (mit „+“ dazwischen). */
-export function CostCoins({ to, size = 20 }: { to: number; size?: number }) {
-  const c = stepCost(to);
+export function CostCoins({ to, size = 20, refresh = false }: { to: number; size?: number; refresh?: boolean }) {
+  const c = stepCost(to, refresh);
   return (
-    <span className="pc-cost" title={stepCostText(to)}>
+    <span className="pc-cost" title={stepCostText(to, refresh)}>
       {c.map((r, i) => <span key={i} className="pc-cost-i">{i > 0 && <span className="pc-plus">+</span>}<PointCoin r={r} size={size} /></span>)}
     </span>
   );
@@ -73,6 +75,7 @@ export function lockReason(st: MgrSkillState, k: MgrSkill): string | null {
   if (fittingPoints(st, k) > 0) return null;
   const to = lv + 1;
   const cost = nextCost(st, k);
+  if (isRefresh(st, k)) return 'Dir fehlt noch 1 Punkt';
   const key = keyRankFor(to);
   if (key) {
     const order: CoinRank[] = ['bronze', 'silver', 'gold'];

@@ -4,6 +4,7 @@
 //   Spielbericht/Textmodus/Bewertung/Briefing/Budget → Auslosung → Trainingslager
 //   → Hallenturnier → Transferbilanz → Erstes Training → Kristallstern
 //   → Die Besten der Saison → Kalender-Ergebnis (Teambuilding, Fanclubs) → Trikotvorstellung → Neuer Fähigkeitspunkt
+//   → Sponsor-Ereignis (Abwerbeangebot/Schieflage)
 //   → Vorschau „Nächstes Spiel“.
 // Solange eines offen ist, steht die Zeit. Gezeichnet in shell/PopupLayer.tsx.
 // =============================================================================
@@ -22,6 +23,7 @@ import { briefingLog, briefingOfRecord, clearPendingBriefing } from '../game/sea
 import { isNationalOnly } from '../game/national/nationalOnly';
 import { pendingSeasonPromises } from '../game/seasonPromisesGame';
 import { clearSkillNews, pendingSkillNews } from '../game/managerSkills/state';
+import { pendingSponsorPopup } from '../game/sponsorEvents';
 import type { Game } from '../game/state';
 import type { PlayerDevReveal } from '../types';
 import type { DrawComp } from '../types/draw';
@@ -108,6 +110,10 @@ export function usePopupQueue(g: Game, settings: AppSettings, rerender: () => vo
     markShownRead(g, '', 'neue Fähigkeitspunkte');
     clearSkillNews(g); rerender();
   }, [g, rerender]);
+  // Sponsor-Ereignis als Fenster (game/sponsorEvents.ts): nur Abwerbeangebot und Schieflage; unter Playwright nur mit window.__FM_SPONSORPOP__.
+  const sponsorDue = !isNationalOnly(g) && (!navigator.webdriver || !!(window as { __FM_SPONSORPOP__?: boolean }).__FM_SPONSORPOP__) ? pendingSponsorPopup(g) : undefined;
+  useEffect(() => { if (sponsorDue) setRunning(false); }, [sponsorDue]);
+  const closeSponsor = useCallback(() => { markShownRead(g, '', 'ablösen'); markShownRead(g, '', 'Schieflage'); rerender(); }, [g, rerender]);
   // Hallenturnier deines Vereins als Show (game/indoorGame.ts → screens/indoor/); Einstellung aus = Hintergrund.
   const indoorDue = pendingIndoorShow(g);
   const indoorOn = settings.indoorShow !== 'aus';
@@ -153,7 +159,7 @@ export function usePopupQueue(g: Game, settings: AppSettings, rerender: () => vo
     drawQueue, setDrawQueue, replayDraw, campQueue, setCampQueue, twKey, setTwKey,
     prematchClosed, setPrematchClosed, ratingCeremony, setRatingCeremony,
     pendingBriefing, closeBriefing, budgetDue, popupHold, awardsDue, closeAwards, galaDue, closeGala, showAwards,
-    indoorDue, indoorOn, promisesDue, dayUi, planDue, closePlan, kitDue, closeKits, skillNews, closeSkills,
+    indoorDue, indoorOn, promisesDue, dayUi, planDue, closePlan, kitDue, closeKits, skillNews, closeSkills, sponsorDue, closeSponsor,
   };
 }
 export type PopupQueue = ReturnType<typeof usePopupQueue>;
@@ -174,8 +180,9 @@ export function chainFlags(q: PopupQueue, due: OwnMatchInfo | null, prematchOn: 
   const planOn = !!q.planDue && chainBase && !draws && !camps && !indoorBusy && !q.twKey && !q.promisesDue && !galaOn && !awardsOn;
   const kitOn = !!q.kitDue && chainBase && !draws && !camps && !indoorBusy && !q.twKey && !q.promisesDue && !galaOn && !awardsOn && !planOn;
   const skillsOn = !!q.skillNews && chainBase && !draws && !camps && !indoorBusy && !q.twKey && !q.promisesDue && !galaOn && !awardsOn && !planOn && !kitOn;
+  const sponsorOn = !!q.sponsorDue && chainBase && !draws && !camps && !indoorBusy && !q.twKey && !q.promisesDue && !galaOn && !awardsOn && !planOn && !kitOn && !skillsOn;
   const showPrematch = !!due && prematchOn && q.prematchClosed !== due.matchId && chainBase
-    && !draws && !camps && !indoorBusy && !q.twKey && !promisesOn && !galaOn && !awardsOn && !planOn && !kitOn && !skillsOn;
-  return { chainBase, drawOn, campOn, indoorShowOn, twOn, promisesOn, galaOn, awardsOn, planOn, kitOn, skillsOn, showPrematch };
+    && !draws && !camps && !indoorBusy && !q.twKey && !promisesOn && !galaOn && !awardsOn && !planOn && !kitOn && !skillsOn && !sponsorOn;
+  return { chainBase, drawOn, campOn, indoorShowOn, twOn, promisesOn, galaOn, awardsOn, planOn, kitOn, skillsOn, sponsorOn, showPrematch };
 }
 export type ChainFlags = ReturnType<typeof chainFlags>;

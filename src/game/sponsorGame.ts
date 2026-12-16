@@ -29,6 +29,7 @@ import { dateWords, freeInStartPhase, openStartPhase, reopenOffer, startPhaseEnd
 import { isHumanClub } from './humanData';
 import { clubMgmt } from './clubMgmt';
 import { personOf } from './person';
+import { sponsorEventsMonthly } from './sponsorEvents';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const sim = (g: Game) => !!(g as any).simAutoManage;
@@ -49,13 +50,13 @@ function com(c: Club) {
   return c.commerce ?? (c.commerce = { cateringMode: 'verpachtung' });
 }
 
-function log(c: Club, date: string, text: string, amount?: number): void {
+export function log(c: Club, date: string, text: string, amount?: number): void {
   const l = (com(c).sponsorLog ??= []);
   l.unshift({ date, text, amount });
   if (l.length > 30) l.length = 30;
 }
 
-function msg(g: Game, date: string, subject: string, body: string, actionRequired = false): void {
+export function msg(g: Game, date: string, subject: string, body: string, actionRequired = false): void {
   pushMessage(personOf(g).messages, makeMessage({ date, category: 'board', from: 'Marketingabteilung', subject, shortText: body.split('\n')[0].slice(0, 110), bodyText: body, actionRequired }));
 }
 
@@ -143,6 +144,11 @@ function sign(g: Game, c: Club, o: SponsorDealOffer, today: string, silent = fal
     log(c, today, `Vertrag: ${d.partner} (${SLOT_BY_ID[d.slot].name}), ${d.yearsTotal} J.`, Math.round(d.annualValue * economyScale(year)));
   }
   return null;
+}
+
+/** Angebot direkt unterschreiben (Sponsor-Ereignisse, game/sponsorEvents.ts): Verlängerung oder neuer Vertrag. */
+export function signDirect(g: Game, c: Club, o: SponsorDealOffer, today: string): string | null {
+  return sign(g, c, o, today);
 }
 
 // -----------------------------------------------------------------------------
@@ -299,6 +305,8 @@ export function monthlySponsoring(g: Game, today: string): void {
   imageMood(g, mine, year);
   checkObligations(g, mine, today);
   if (month === 1) friendlies(g, mine, today);
+  // Stimmung der Partner und Sponsor-Ereignisse (vorzeitig verlängern, Abwerben, Schieflage …).
+  sponsorEventsMonthly(g, mine, today);
 }
 
 function addDays(iso: string, n: number): string {
