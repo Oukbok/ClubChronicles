@@ -519,7 +519,7 @@ await page.screenshot({ path: `${outDir}/check.png` });
 const [dl] = await Promise.all([page.waitForEvent('download'), page.click('.ed-tools >> text=Exportieren')]);
 const file = await dl.path();
 const json = JSON.parse(await readFile(file, 'utf8'));
-if (dl.suggestedFilename() !== 'testsatz.pitchside') fail(`Dateiname: ${dl.suggestedFilename()}`);
+if (dl.suggestedFilename() !== 'testsatz.chronicle') fail(`Dateiname: ${dl.suggestedFilename()}`);
 if (json.clubs.tier1[0].name !== 'Testhausen 75') fail('Export enthält die Umbenennung nicht');
 const kit = json.kits?.[json.clubs.tier1[0].id];
 if (!kit?.home || !kit?.away || kit.home.pattern !== 'hoops') fail('Export enthält das Trikot nicht vollständig');

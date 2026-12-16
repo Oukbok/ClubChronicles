@@ -203,7 +203,7 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings, multi = f
     <div className="ng-root">
       <header className="ng-head">
         <div className="ng-brand">
-          <span className="ng-brand-y">Pitchside Legacy</span>
+          <span className="ng-brand-y">Club Chronicles</span>
           <span className="ng-brand-t">{multi ? 'Multiplayer' : 'Neue Karriere'}</span>
           {step > 0 && fullName(d) ? <span className="ng-brand-n">{fullName(d)}</span> : null}
         </div>

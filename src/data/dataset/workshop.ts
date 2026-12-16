@@ -2,7 +2,7 @@
 // STEAM-WORKSHOP FÜR DATENSÄTZE (nur Desktop-Fassung mit Steam)
 // -----------------------------------------------------------------------------
 // Veröffentlichen: Editor › Datensätze › „Im Workshop veröffentlichen“ schickt
-// die Datei (gleiches Format wie „Exportieren“, englisch, .pitchside) mit
+// die Datei (gleiches Format wie „Exportieren“, englisch, .chronicle) mit
 // Vorschaubild an Steam (engine/steamBridge.ts → desktop/steam.cjs). Die Nummer
 // des Workshop-Gegenstands merkt sich das Spiel je Datensatz (localStorage
 // `fm1975_workshop_items`), damit ein zweites Veröffentlichen aktualisiert.

@@ -2,13 +2,14 @@
 // Spielstände als Dateien (Desktop-Fassung, Grundlage für Steam-Cloud)
 // -----------------------------------------------------------------------------
 // Ordner: <userData>/saves/
-//   <slot>.pitchsidesave     gzip-komprimiertes JSON { meta, game }
-//   <slot>.pitchsidesave.bak vorherige Fassung (Sicherung, wird beim Lesen als Rückfall genutzt)
+//   <slot>.chroniclesave     gzip-komprimiertes JSON { meta, game }
+//   <slot>.chroniclesave.bak vorherige Fassung (Sicherung, wird beim Lesen als Rückfall genutzt)
 //   <slot>.meta.json         Metadaten für die schnelle Liste (lässt sich aus dem Stand neu erzeugen)
 // Schreiben ist atomar: erst <datei>.tmp vollständig schreiben + fsync, alte Datei nach .bak,
 // dann umbenennen. gzip/gunzip laufen asynchron im Thread-Pool von Node – weder Hauptprozess
 // noch Oberfläche warten darauf. Schreibvorgänge je Slot laufen nacheinander.
-// Bis 12/2026 hießen die Dateien <slot>.fm1975save: beim ersten Zugriff werden sie umbenannt
+// Bis 16.12.2026 hießen die Dateien <slot>.pitchsidesave, bis 6.12.2026 <slot>.fm1975save: beim ersten
+// Zugriff werden sie umbenannt
 // (gibt es schon eine neue Datei desselben Slots, bleibt die alte liegen).
 // =============================================================================
 const fs = require('node:fs/promises');
@@ -19,18 +20,22 @@ const { promisify } = require('node:util');
 const gzip = promisify(zlib.gzip);
 const gunzip = promisify(zlib.gunzip);
 
-const EXT = '.pitchsidesave';
-const OLD_EXT = '.fm1975save';
+const EXT = '.chroniclesave';
+/** Frühere Endungen, neueste zuerst (Club Chronicles seit 16.12.2026, davor Pitchside Legacy, davor fm1975). */
+const OLD_EXTS = ['.pitchsidesave', '.fm1975save'];
 
-/** Alte Dateien <slot>.fm1975save(.bak) auf die neue Endung umbenennen. */
+/** Alte Dateien <slot>.pitchsidesave/.fm1975save(.bak) auf die neue Endung umbenennen. */
 async function migrateOldNames(dir) {
   let names;
   try { names = await fs.readdir(dir); } catch { return; }
   const have = new Set(names);
   for (const name of names) {
     let to = null;
-    if (name.endsWith(OLD_EXT)) to = name.slice(0, -OLD_EXT.length) + EXT;
-    else if (name.endsWith(`${OLD_EXT}.bak`)) to = name.slice(0, -`${OLD_EXT}.bak`.length) + `${EXT}.bak`;
+    for (const old of OLD_EXTS) {
+      if (name.endsWith(old)) to = name.slice(0, -old.length) + EXT;
+      else if (name.endsWith(`${old}.bak`)) to = name.slice(0, -`${old}.bak`.length) + `${EXT}.bak`;
+      if (to) break;
+    }
     if (!to || have.has(to)) continue;
     try { await fs.rename(path.join(dir, name), path.join(dir, to)); have.add(to); } catch { /* bleibt liegen */ }
   }
@@ -109,4 +114,4 @@ function createSaveFiles(dir) {
   return { dir, list, read, write, remove };
 }
 
-module.exports = { createSaveFiles, EXT, OLD_EXT };
+module.exports = { createSaveFiles, EXT, OLD_EXTS };

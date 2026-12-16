@@ -1,10 +1,10 @@
 // =============================================================================
-// Pitchside Legacy · Benutzerordner (Spielstände saves/, localStorage, IndexedDB)
+// Club Chronicles · Benutzerordner (Spielstände saves/, localStorage, IndexedDB)
 // -----------------------------------------------------------------------------
-// Der Ordner heißt wie das Spiel: seit 6.12.2026 „Pitchside Legacy“ (vorher kurz „Pitchside“, davor „Legacy FC“,
+// Der Ordner heißt wie das Spiel: seit 16.12.2026 „Club Chronicles“ (vorher „Pitchside Legacy“, kurz „Pitchside“, davor „Legacy FC“,
 // davor „1975 A Football Manager“).
 // Beim ersten Start mit neuem Namen wird der jüngste vorhandene alte Ordner vollständig KOPIERT (nie
-// verschoben/gelöscht): erst in „Pitchside Legacy.umzug“, dann in einem Schritt umbenannt – bricht die Kopie ab, bleibt kein halber
+// verschoben/gelöscht): erst in „Club Chronicles.umzug“, dann in einem Schritt umbenannt – bricht die Kopie ab, bleibt kein halber
 // neuer Ordner liegen und der nächste Start versucht es erneut. Der alte Ordner bleibt als Sicherung.
 // Muss vor app.ready laufen (Chromium hält danach Dateien im Benutzerordner offen).
 // Test ohne Electron: node tests/desktop-userdir-test.mjs
@@ -12,9 +12,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const USER_DIR = 'Pitchside Legacy';
-// Neuester zuerst: wer schon „Pitchside“ oder „Legacy FC“ hat, zieht von dort um, nicht vom noch älteren Ordner.
-const OLD_USER_DIRS = ['Pitchside', 'Legacy FC', '1975 A Football Manager'];
+const USER_DIR = 'Club Chronicles';
+// Neuester zuerst: wer schon „Pitchside Legacy“, „Pitchside“ oder „Legacy FC“ hat, zieht von dort um, nicht vom noch älteren Ordner.
+const OLD_USER_DIRS = ['Pitchside Legacy', 'Pitchside', 'Legacy FC', '1975 A Football Manager'];
 const MARKER = 'umgezogen-von.txt';
 // Reine Zwischenspeicher von Chromium – werden neu angelegt, müssen nicht mit umziehen.
 const SKIP = new Set(['Cache', 'Code Cache', 'GPUCache', 'DawnCache', 'DawnGraphiteCache', 'DawnWebGPUCache', 'ShaderCache', 'GrShaderCache', 'Crashpad']);

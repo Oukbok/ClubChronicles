@@ -1,5 +1,5 @@
 // =============================================================================
-// Pitchside Legacy — REGIONEN DER STAFFELN (Geografie für Ligareformen)
+// Club Chronicles — REGIONEN DER STAFFELN (Geografie für Ligareformen)
 // =============================================================================
 // Staffeln werden nie über feste IDs gefunden, sondern über ihre Kennung `group`
 // (Nord, Nordost, West, Südwest, Süd, Bayern). Jeder Verein bekommt eine feine

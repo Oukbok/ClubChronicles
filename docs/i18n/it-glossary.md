@@ -1,4 +1,4 @@
-# Pitchside Legacy – Glossar Deutsch → Italiano
+# Club Chronicles – Glossar Deutsch → Italiano
 
 Zielsprache: Italienisch aus Italien (it-IT), Sprache der italienischen Sportpresse und Fernsehkommentare.
 Ton: natürlich, idiomatisch, nicht wörtlich. Anrede des Spielers (Manager) in der Oberfläche, durch Mitarbeiter,

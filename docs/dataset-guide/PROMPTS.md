@@ -26,7 +26,7 @@ Attach `AGENT_GUIDE.md`, `REFERENCE.md` and your exported dataset file, then use
 > invented names that fit the country and birth year, to `legendsV2`. Give each a realistic career with
 > club IDs from the dataset (add missing clubs to `worldData`), contract ends and fees in euros. Use
 > `stars` sparingly: most between 3 and 4, at most two above 4.5. Return the complete file, or only a
-> star player file (`"format": "pitchside-stars"`) if I ask for that.
+> star player file (`"format": "club-chronicles-stars"`) if I ask for that.
 
 ## Rename clubs into the local language
 

@@ -6,12 +6,12 @@
 // alle Aufrufe tun nichts und das Spiel läuft wie bisher.
 //
 // App-ID (erste gefundene gilt):
-//   1. Umgebungsvariable PITCHSIDE_STEAM_APPID (Tests, eigene Builds)
+//   1. Umgebungsvariable CLUB_CHRONICLES_STEAM_APPID (Tests, eigene Builds)
 //   2. SteamAppId (setzt der Steam-Client beim Start über Steam)
 //   3. steam.json neben main.cjs, Feld "appId" (0 = noch keine App-ID)
 //   4. steam_appid.txt im Arbeitsordner bzw. neben der .exe (nur zum Testen außerhalb von Steam)
 //
-// Testbetrieb ohne Steam: PITCHSIDE_STEAM_FAKE=<ordner> ersetzt Steam durch
+// Testbetrieb ohne Steam: CLUB_CHRONICLES_STEAM_FAKE=<ordner> ersetzt Steam durch
 // Dateien (Erfolge in achievements.json, Workshop-Gegenstände in workshop/<id>/).
 // Test: npm run test:steam (tests/steam-test.mjs). Anleitung: docs/steam.md.
 // =============================================================================
@@ -19,7 +19,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 /** Dateiendungen, die als Datensatz aus einem Workshop-Gegenstand gelesen werden. */
-const DATASET_EXTS = ['.pitchside', '.fm1975', '.json'];
+const DATASET_EXTS = ['.chronicle', '.pitchside', '.fm1975', '.json'];
 /** Obergrenze je Datensatz-Datei (wie DATASET_MAX_BYTES im Spiel). */
 const MAX_BYTES = 400 * 1024 * 1024;
 /** Steam-Schlüssel der Erfolge: Großbuchstaben, Ziffern, Unterstrich. */
@@ -27,7 +27,7 @@ const API_NAME = /^[A-Z0-9_]{1,64}$/;
 
 function readAppId(baseDir, exeDir, cwd) {
   const num = (v) => { const n = Number(String(v ?? '').trim()); return Number.isInteger(n) && n > 0 ? n : 0; };
-  const env = num(process.env.PITCHSIDE_STEAM_APPID) || num(process.env.SteamAppId);
+  const env = num(process.env.CLUB_CHRONICLES_STEAM_APPID) || num(process.env.SteamAppId);
   if (env) return env;
   try {
     const cfg = JSON.parse(fs.readFileSync(path.join(baseDir, 'steam.json'), 'utf8'));
@@ -84,7 +84,7 @@ function fakeClient(dir) {
  */
 function createSteam(o) {
   const log = o.log ?? (() => {});
-  const fakeDir = process.env.PITCHSIDE_STEAM_FAKE;
+  const fakeDir = process.env.CLUB_CHRONICLES_STEAM_FAKE;
   let client = null;
   let appId = 0;
   let reason = '';
@@ -133,8 +133,8 @@ function createSteam(o) {
     if (!client) throw new Error('Steam ist nicht verfügbar.');
     if (!p || typeof p.content !== 'string' || !p.content.length) throw new Error('Kein Inhalt.');
     if (Buffer.byteLength(p.content) > MAX_BYTES) throw new Error('Datensatz zu groß.');
-    const fileName = String(p.fileName || 'dataset.pitchside').replace(/[^\w.-]+/g, '-').slice(0, 80);
-    if (!DATASET_EXTS.some((x) => fileName.endsWith(x))) throw new Error('Dateiname muss auf .pitchside enden.');
+    const fileName = String(p.fileName || 'dataset.chronicle').replace(/[^\w.-]+/g, '-').slice(0, 80);
+    if (!DATASET_EXTS.some((x) => fileName.endsWith(x))) throw new Error('Dateiname muss auf .chronicle enden.');
     const work = fs.mkdtempSync(path.join(tmpRoot, 'upload-'));
     try {
       const content = path.join(work, 'content');

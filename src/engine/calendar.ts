@@ -1,5 +1,5 @@
 // =============================================================================
-// Pitchside Legacy — Kalender-Engine
+// Club Chronicles — Kalender-Engine
 // Erzeugt den Saisonkalender und steuert das Auto-Advance (1 Tag/Sek).
 // =============================================================================
 

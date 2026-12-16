@@ -50,7 +50,7 @@ export function snapshotCurrent(id: string, name: string, withoutLegends = false
     format: DATASET_FORMAT,
     version: DATASET_VERSION,
     meta: {
-      id, name, author: 'Pitchside Legacy', created: new Date().toISOString().slice(0, 10),
+      id, name, author: 'Club Chronicles', created: new Date().toISOString().slice(0, 10),
       description: 'Der eingebaute Datensatz: erfundene Vereinsnamen in Landessprache, Ligen aller Länder, Starspieler und Geschichte ab 1975.',
     },
     clubs: {

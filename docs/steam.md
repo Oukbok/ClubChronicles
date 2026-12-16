@@ -16,7 +16,7 @@ im Spiel gezählt und beim ersten Start mit Steam dort nachgetragen.
 
 ## App-ID eintragen (wenn es sie gibt)
 Reihenfolge, die erste gefundene gilt:
-1. Umgebungsvariable `PITCHSIDE_STEAM_APPID` (Tests, eigene Builds)
+1. Umgebungsvariable `CLUB_CHRONICLES_STEAM_APPID` (Tests, eigene Builds)
 2. `SteamAppId` – setzt der Steam-Client selbst beim Start über Steam
 3. `desktop/steam.json`, Feld `appId` (heute `0` = keine) – **hier die echte App-ID eintragen**
 4. `steam_appid.txt` im Arbeitsordner bzw. neben der .exe (nur zum Testen außerhalb von Steam)
@@ -73,7 +73,7 @@ Im Release-Build startet `restartAppIfNecessary` das Spiel über Steam neu, wenn
 ## Workshop für Datensätze
 - Editor › Datensätze: Leiste „Steam-Workshop“ (nur Desktop-Fassung; ohne Steam gesperrt mit Grund):
   „Im Workshop veröffentlichen …“ (Titel, Beschreibung, Hinweis zur Fassung, Sichtbarkeit) lädt die Datei wie
-  „Exportieren“ hoch (englisch, `.pitchside`, mit Bildern) samt Vorschaubild 512 × 512
+  „Exportieren“ hoch (englisch, `.chronicle`, mit Bildern) samt Vorschaubild 512 × 512
   (`editor/sections/home/workshopPreview.ts`). Ungespeicherte Arbeitskopie wird vorher gespeichert. Ein zweites
   Veröffentlichen aktualisiert denselben Gegenstand (Nummer je Datensatz in localStorage
   `fm1975_workshop_items`). „Abonnierte holen“ liest abonnierte Gegenstände in die Bibliothek.
@@ -87,10 +87,10 @@ Im Release-Build startet `restartAppIfNecessary` das Spiel über Steam neu, wenn
 
 ## Testen
 - `npm run test:steam` – `desktop/steam.cjs` ohne Electron: ohne App-ID aus, App-ID-Quellen, Testbetrieb mit
-  Ersatz (`PITCHSIDE_STEAM_FAKE=<ordner>`: Erfolge in `achievements.json`, Workshop in `workshop/<nr>/`).
+  Ersatz (`CLUB_CHRONICLES_STEAM_FAKE=<ordner>`: Erfolge in `achievements.json`, Workshop in `workshop/<nr>/`).
 - `npm run test:achievements` – Liste, neues Spiel, Vorlage nach 25 Jahren, Ablage.
 - `npm run build && node tests/achievements-shots.mjs [ordner]` – Screenshots Erfolge (Start, Spiel mit Hinweis),
   Editor mit Steam-Ersatz (Veröffentlichen), ohne App-ID (gesperrt), Browser (keine Leiste).
-- Echte Desktop-Fassung im Testbetrieb: `PITCHSIDE_STEAM_FAKE=/tmp/steam npm start` (im Ordner `desktop/`).
+- Echte Desktop-Fassung im Testbetrieb: `CLUB_CHRONICLES_STEAM_FAKE=/tmp/steam npm start` (im Ordner `desktop/`).
 - Mit echtem Steam (sobald es die App-ID gibt): `steam_appid.txt` mit der App-ID neben die .exe, Steam-Client
   starten, Spiel starten – Overlay mit Umschalt+Tab, Erfolge im Steam-Profil.

@@ -1,5 +1,5 @@
 // =============================================================================
-// Pitchside Legacy — Liga-Engine
+// Club Chronicles — Liga-Engine
 // Spielplan-Generierung (34 Spieltage) & Tabellenberechnung.
 // =============================================================================
 

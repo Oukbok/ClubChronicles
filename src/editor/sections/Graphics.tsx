@@ -74,7 +74,7 @@ function clubsCsv(list: ClubRef[]): string {
   return '﻿' + ['id;name;name_deutsch;kuerzel;stadt;land;liga', ...list.map((c) => [c.id, c.name, c.nameDe ?? c.name, c.short, c.city, c.country, c.league].map(csvCell).join(';'))].join('\r\n');
 }
 
-const README = `Pitchside Legacy – Grafikpaket
+const README = `Club Chronicles – Grafikpaket
 ==============================
 
 Wappen benennen
@@ -167,10 +167,10 @@ export function GraphicsSection({ ds, onChange }: { ds: Dataset; onChange: () =>
   const st = useSort();
   const nCrests = Object.keys(ds.crests ?? {}).length + Object.values(ds.crestEras ?? {}).reduce((a, l) => a + l.length, 0);
 
-  const exportCsv = () => download('pitchside-vereine.csv', clubsCsv(clubs), 'text/csv;charset=utf-8');
+  const exportCsv = () => download('club-chronicles-vereine.csv', clubsCsv(clubs), 'text/csv;charset=utf-8');
   const exportTemplate = () => {
     const zip = zipSync({ 'LIESMICH.txt': strToU8(README), 'vereine.csv': strToU8(clubsCsv(clubs)), 'zuordnung.csv': strToU8('datei;id\r\n'), 'crests/': new Uint8Array(0) });
-    download('pitchside-grafikpaket-vorlage.zip', zip, 'application/zip');
+    download('club-chronicles-grafikpaket-vorlage.zip', zip, 'application/zip');
   };
   const exportPack = () => {
     const files: Record<string, Uint8Array> = { 'LIESMICH.txt': strToU8(README), 'vereine.csv': strToU8(clubsCsv(clubs)) };

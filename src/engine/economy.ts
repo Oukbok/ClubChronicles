@@ -1,7 +1,7 @@
 import { CURRENCIES, type CurrencyEra } from '../data/currencies';
 import { homeCurrencyKey } from '../data/currencySuccessors';
 // =============================================================================
-// Pitchside Legacy — Wirtschafts-/Epochen-Engine (Makro-Finanzkurve)
+// Club Chronicles — Wirtschafts-/Epochen-Engine (Makro-Finanzkurve)
 // =============================================================================
 // Bildet die über die Jahrzehnte STEIGENDE Finanzbasis des Profifußballs ab.
 // Kernidee: eine jährlich wachsende „Erlös-Basis" (Makro-Index) interpoliert

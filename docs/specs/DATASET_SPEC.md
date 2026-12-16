@@ -1,13 +1,13 @@
-# Datensatz-Format `pitchside-dataset` (bis 12/2026 `fm1975-dataset`, wird weiter gelesen) (Datei Version 2 = englisch, innere Form Version 1)
+# Datensatz-Format `club-chronicles-dataset` (bis 16.12.2026 `pitchside-dataset`, davor `fm1975-dataset`, beide werden weiter gelesen) (Datei Version 2 = englisch, innere Form Version 1)
 
-Ein Datensatz ist **eine JSON-Datei** (`<id>.pitchside`, bis 12/2026 `<id>.fm1975`, davor `<id>.fm1975.json`). Er legt fest, womit ein neues Spiel startet. Erstellt wird er im **Datensatz-Editor** (`/editor/`, Quelltext `src/editor/`), importiert und gewählt im Editor auf der Startseite **Datensätze** bzw. im Spiel unter **Datensätze** und **Neues Spiel**.
+Ein Datensatz ist **eine JSON-Datei** (`<id>.chronicle`, bis 16.12.2026 `<id>.pitchside`, davor `<id>.fm1975`, davor `<id>.fm1975.json`). Er legt fest, womit ein neues Spiel startet. Erstellt wird er im **Datensatz-Editor** (`/editor/`, Quelltext `src/editor/`), importiert und gewählt im Editor auf der Startseite **Datensätze** bzw. im Spiel unter **Datensätze** und **Neues Spiel**.
 
 Verbindliche Typen: `src/data/dataset/schema.ts`. Anwenden: `src/data/dataset/apply.ts` (ersetzt die Tabellen im Speicher in place). Speicher (= **Bibliothek**, von Spiel und Editor gemeinsam genutzt, auch in Electron): IndexedDB `fm1975-datasets`, Store `datasets`, Schlüssel = `meta.id` (`src/data/dataset/storage.ts`).
 
 ## Datei, Bibliothek, aktiver Datensatz
 
 - **Export** (`downloadDataset`/`datasetBlob`): kompaktes JSON in einem Stück, alle hochgeladenen Bilder (Wappen, Spielerfotos, Spielerbilder) als Data-URL darin – eine Datei genügt zum Sichern/Weitergeben. Bewusst kein ZIP: Bilder sind schon WebP/JPEG und lassen sich kaum weiter packen; JSON bleibt ohne Zusatzbibliothek les- und prüfbar.
-- **Import** (`readDatasetFile`): `.pitchside`, `.fm1975`, `.json` und gzip-gepackte Dateien (`DecompressionStream`), höchstens 400 MB. Verständliche Fehler: leer, zu groß, kein JSON (mit Grund), ZIP/Grafikpaket, Spielstand statt Datensatz, dann `validateDataset`. Gleiche ID schon in der Bibliothek → Ersetzen oder **Als Kopie** (neue ID `freeDatasetId`); ID `builtin` (exportierter Standard) wird immer als Kopie importiert.
+- **Import** (`readDatasetFile`): `.chronicle`, `.pitchside`, `.fm1975`, `.json` und gzip-gepackte Dateien (`DecompressionStream`), höchstens 400 MB. Verständliche Fehler: leer, zu groß, kein JSON (mit Grund), ZIP/Grafikpaket, Spielstand statt Datensatz, dann `validateDataset`. Gleiche ID schon in der Bibliothek → Ersetzen oder **Als Kopie** (neue ID `freeDatasetId`); ID `builtin` (exportierter Standard) wird immer als Kopie importiert.
 - **Speichern** setzt `meta.updated` (Datum) und `meta.savedAt` (ISO mit Uhrzeit). Neue IDs aus dem Namen über `slugId`.
 - **Aktiver Datensatz** („Im Spiel verwenden“): `localStorage` `fm1975_active_dataset` (`activeDatasetChoice`/`setActiveDatasetChoice`, fehlt = Standard; im Spiel `activeDatasetIdCached` – nicht installiert = Standard). Er ist bei **Neues Spiel** vorausgewählt. Spielstände behalten ihre `datasetId`. Löschen des aktiven Datensatzes setzt wieder den Standard. Änderungen werden anderen Fenstern derselben Herkunft per `BroadcastChannel` `fm1975-datasets` gemeldet (Spiel liest die Bibliothek neu).
 
@@ -26,11 +26,11 @@ Dateien sind **immer englisch** (Modderfreundlichkeit), nur die Oberfläche ist 
 | `staff[].group` `trainer` | `coaching` |
 | Trikotmuster `mittelstreifen` | `centre_stripe` |
 | Länder in `europe` (Namen, `trends`-Schlüssel, `exclusions`, `splits`, `clubs[].country`) und `super:<Land>` | Ländercode (`eng`, `sco` …) |
-| Starspieler-Datei `fm1975-starspieler` Version 1 | `pitchside-stars` Version 2 (bis 12/2026 `fm1975-stars`, wird weiter gelesen) |
+| Starspieler-Datei `fm1975-starspieler` Version 1 | `club-chronicles-stars` Version 2 (bis 16.12.2026 `pitchside-stars`, davor `fm1975-stars`, werden weiter gelesen) |
 
 ## Grundregeln
 
-- `format` = `"pitchside-dataset"` (alte Kennung `"fm1975-dataset"` setzt `validateDataset` beim Lesen um), `version` ≤ `DATASET_VERSION` (aktuell 1). Steigt nur bei inkompatiblen Änderungen.
+- `format` = `"club-chronicles-dataset"` (alte Kennungen `"pitchside-dataset"`/`"fm1975-dataset"` setzt `validateDataset` beim Lesen um), `version` ≤ `DATASET_VERSION` (aktuell 1). Steigt nur bei inkompatiblen Änderungen.
 - `meta.id`: nur `a–z`, `0–9`, `_`, `-`; `builtin` ist reserviert. Gleiche ID überschreibt beim Speichern.
 - **Fallback:** Fehlt ein Teil oder ist eine Liste **leer**, nimmt das Spiel den eingebauten Standard (Ausnahme: `names.blocked` – leer bleibt leer; `history` und `europe.firstSeasonGerman` als Ganzes).
 - Ein Spielstand speichert `datasetId` und wendet den Datensatz beim Laden erneut an. Vereine/Kader liegen im Spielstand; Tabellen (Chronik, Reformen, Mitarbeiter, Marketing, Namen, Wirtschaft …) kommen aus dem Datensatz.

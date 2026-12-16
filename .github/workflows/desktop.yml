@@ -1,7 +1,7 @@
 # Desktop-Builds (Electron): Windows (NSIS-Installer, portable .exe, ZIP) und Linux (AppImage, für Steam Deck).
 # Start: bei jedem Push auf main (nicht bei reinen Doku-Änderungen), von Hand (Actions → Desktop-Build →
 # Run workflow) oder durch ein Tag v* (z. B. v0.1.0 = Release-Build, prüft Tag = Versionsnummer).
-# Ergebnis: Artefakte „PitchsideLegacy-Windows-…“ / „PitchsideLegacy-Linux-…“ unten auf der Seite des Laufs.
+# Ergebnis: Artefakte „ClubChronicles-Windows-…“ / „ClubChronicles-Linux-…“ unten auf der Seite des Laufs.
 # Ablauf, Spielstände, Steam: docs/desktop.md
 name: Desktop-Build
 
@@ -78,7 +78,7 @@ jobs:
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
-          name: PitchsideLegacy-Windows-Installer-${{ env.REF_SAFE }}-${{ github.run_number }}
+          name: ClubChronicles-Windows-Installer-${{ env.REF_SAFE }}-${{ github.run_number }}
           if-no-files-found: error
           retention-days: ${{ startsWith(github.ref, 'refs/tags/') && 90 || 14 }}
           compression-level: 0
@@ -87,7 +87,7 @@ jobs:
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
-          name: PitchsideLegacy-Windows-Portable-${{ env.REF_SAFE }}-${{ github.run_number }}
+          name: ClubChronicles-Windows-Portable-${{ env.REF_SAFE }}-${{ github.run_number }}
           if-no-files-found: error
           retention-days: ${{ startsWith(github.ref, 'refs/tags/') && 90 || 14 }}
           compression-level: 0
@@ -98,7 +98,7 @@ jobs:
         if: runner.os == 'Linux'
         uses: actions/upload-artifact@v4
         with:
-          name: PitchsideLegacy-Linux-${{ env.REF_SAFE }}-${{ github.run_number }}
+          name: ClubChronicles-Linux-${{ env.REF_SAFE }}-${{ github.run_number }}
           if-no-files-found: error
           retention-days: ${{ startsWith(github.ref, 'refs/tags/') && 90 || 14 }}
           compression-level: 0

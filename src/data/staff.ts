@@ -1,5 +1,5 @@
 // =============================================================================
-// Pitchside Legacy — Mitarbeiter / Personal (Staff)
+// Club Chronicles — Mitarbeiter / Personal (Staff)
 // =============================================================================
 // Anstellbare Rollen abseits des Spielerkaders. Jede Rolle ist einer EPOCHE
 // zugeordnet (unlockYear) und wird erst ab dem jeweiligen Jahr anstellbar –

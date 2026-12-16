@@ -1,4 +1,4 @@
-// Pitchside: echte Kader 2022–2026 aller ersten Ligen Europas von Transfermarkt (Wunsch Pascal 12.12.2026).
+// Club Chronicles: echte Kader 2022–2026 aller ersten Ligen Europas von Transfermarkt (Wunsch Pascal 12.12.2026).
 // Liest jobs.json ([[tmClubId, saisonId], ...] in Reihenfolge), schreibt club-<tmId>.json + progress.json in diesen Ordner.
 // Langsam (5–8 s je Seite), bei Drosselung 60–75 s Pause; setzt nach Abbruch fort.
 const path = require('path');

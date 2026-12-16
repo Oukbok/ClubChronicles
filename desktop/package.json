@@ -1,9 +1,9 @@
 {
   "name": "fm1975-desktop",
-  "productName": "Pitchside Legacy",
+  "productName": "Club Chronicles",
   "version": "0.1.0",
   "private": true,
-  "description": "Desktop-Version von Pitchside Legacy",
+  "description": "Desktop-Version von Club Chronicles",
   "author": "Pascal Franke",
   "main": "main.cjs",
   "scripts": {
@@ -21,9 +21,9 @@
   },
   "build": {
     "appId": "de.fm1975.game",
-    "productName": "Pitchside Legacy",
+    "productName": "Club Chronicles",
     "copyright": "Copyright © 2026 Pascal Franke",
-    "artifactName": "PitchsideLegacy-${version}-${os}-${arch}.${ext}",
+    "artifactName": "ClubChronicles-${version}-${os}-${arch}.${ext}",
     "directories": {
       "output": "release"
     },
@@ -57,20 +57,20 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "shortcutName": "Pitchside Legacy",
-      "uninstallDisplayName": "Pitchside Legacy",
-      "artifactName": "PitchsideLegacy-${version}-Setup.${ext}",
+      "shortcutName": "Club Chronicles",
+      "uninstallDisplayName": "Club Chronicles",
+      "artifactName": "ClubChronicles-${version}-Setup.${ext}",
       "deleteAppDataOnUninstall": false
     },
     "portable": {
-      "artifactName": "PitchsideLegacy-${version}-portable.${ext}"
+      "artifactName": "ClubChronicles-${version}-portable.${ext}"
     },
     "linux": {
       "target": [
         "AppImage"
       ],
       "category": "Game",
-      "executableName": "pitchside-legacy",
+      "executableName": "club-chronicles",
       "synopsis": "Fußballmanager über Jahrzehnte"
     },
     "asarUnpack": [

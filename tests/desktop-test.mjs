@@ -31,14 +31,14 @@ const tmp = mkdtempSync(join(tmpdir(), 'fm1975-desktop-'));
   const big = JSON.stringify({ meta: { slot: 'a', name: 'Eins' }, game: { x: 'ä'.repeat(200000) } });
   await s.write('a', { slot: 'a', name: 'Eins' }, big);
   check((await s.read('a')) === big, 'Dateien: schreiben → lesen identisch (Umlaute)');
-  const raw = readFileSync(join(dir, 'a.pitchsidesave'));
+  const raw = readFileSync(join(dir, 'a.chroniclesave'));
   check(raw[0] === 0x1f && raw[1] === 0x8b && raw.length < big.length / 10, `Dateien: gzip (${big.length} → ${raw.length} Bytes)`);
   const two = JSON.stringify({ meta: { slot: 'a', name: 'Zwei' }, game: { x: 2 } });
   await Promise.all([s.write('a', { slot: 'a', name: 'Zwischen' }, big), s.write('a', { slot: 'a', name: 'Zwei' }, two)]);
   check((await s.read('a')) === two, 'Dateien: gleichzeitige Schreibvorgänge laufen nacheinander (letzter gewinnt)');
-  check(existsSync(join(dir, 'a.pitchsidesave.bak')) && gunzipSync(readFileSync(join(dir, 'a.pitchsidesave.bak'))).toString() === big, 'Dateien: Sicherung der vorherigen Fassung (.bak)');
+  check(existsSync(join(dir, 'a.chroniclesave.bak')) && gunzipSync(readFileSync(join(dir, 'a.chroniclesave.bak'))).toString() === big, 'Dateien: Sicherung der vorherigen Fassung (.bak)');
   check(!readdirSync(dir).some((f) => f.endsWith('.tmp')), 'Dateien: keine .tmp-Reste');
-  writeFileSync(join(dir, 'a.pitchsidesave'), 'kaputt');
+  writeFileSync(join(dir, 'a.chroniclesave'), 'kaputt');
   check((await s.read('a')) === big, 'Dateien: beschädigter Stand → Sicherung wird geladen');
   await s.write('b', { slot: 'b', name: 'B' }, two);
   rmSync(join(dir, 'b.meta.json'));
@@ -48,7 +48,7 @@ const tmp = mkdtempSync(join(tmpdir(), 'fm1975-desktop-'));
   for (const bad of ['../x', 'a/b', '', '..', 'x'.repeat(90), 'a\\b']) { try { await s.read(bad); } catch { threw++; } }
   check(threw === 6, 'Dateien: ungültige Slot-Namen werden abgelehnt');
   await s.remove('a');
-  check((await s.read('a')) === null && (await s.list()).length === 1 && !existsSync(join(dir, 'a.pitchsidesave.bak')), 'Dateien: löschen (inkl. Sicherung)');
+  check((await s.read('a')) === null && (await s.list()).length === 1 && !existsSync(join(dir, 'a.chroniclesave.bak')), 'Dateien: löschen (inkl. Sicherung)');
   {
     // Alte Endung .fm1975save (bis 12/2026) wird beim ersten Zugriff umbenannt.
     const od = join(tmp, 'old-ext');
@@ -59,8 +59,18 @@ const tmp = mkdtempSync(join(tmpdir(), 'fm1975-desktop-'));
     const so = createSaveFiles(od);
     const ol = await so.list();
     check(ol.length === 1 && ol[0].name === 'Alt' && (await so.read('alt')) === oldJson
-      && existsSync(join(od, 'alt.pitchsidesave')) && existsSync(join(od, 'alt.pitchsidesave.bak')) && !existsSync(join(od, 'alt.fm1975save')),
+      && existsSync(join(od, 'alt.chroniclesave')) && existsSync(join(od, 'alt.chroniclesave.bak')) && !existsSync(join(od, 'alt.fm1975save')),
       'Dateien: alte Endung .fm1975save wird übernommen und umbenannt');
+  }
+  {
+    // Endung .pitchsidesave (bis 16.12.2026) wird ebenso umbenannt.
+    const pd = join(tmp, 'old-ext-ps');
+    mkdirSync(pd, { recursive: true });
+    const psJson = JSON.stringify({ meta: { slot: 'ps', name: 'Ps' }, game: { x: 2 } });
+    writeFileSync(join(pd, 'ps.pitchsidesave'), gzipSync(Buffer.from(psJson)));
+    const sp = createSaveFiles(pd);
+    check((await sp.read('ps')) === psJson && existsSync(join(pd, 'ps.chroniclesave')) && !existsSync(join(pd, 'ps.pitchsidesave')),
+      'Dateien: alte Endung .pitchsidesave wird übernommen und umbenannt');
   }
   check(spawnSync(process.execPath, ['desktop/sync-version.cjs', '--check']).status === 0, `Version: desktop/package.json = package.json (${version})`);
 }
@@ -70,7 +80,7 @@ const tmp = mkdtempSync(join(tmpdir(), 'fm1975-desktop-'));
 // ---------------------------------------------------------------------------------------------
 function findApp() {
   if (process.env.APP) return { exe: resolve(process.env.APP), args: [], kind: 'APP' };
-  const packed = { linux: 'desktop/release/linux-unpacked/pitchside-legacy', win32: 'desktop/release/win-unpacked/Pitchside Legacy.exe' }[process.platform];
+  const packed = { linux: 'desktop/release/linux-unpacked/club-chronicles', win32: 'desktop/release/win-unpacked/Club Chronicles.exe' }[process.platform];
   if (packed && existsSync(packed)) return { exe: resolve(packed), args: [], kind: 'Build' };
   try {
     const exe = createRequire(resolve('desktop/package.json'))('electron');
@@ -147,8 +157,8 @@ async function runTime(page, seconds) {
   await closePopups(page);
 }
 const gameDate = async (page) => (await page.locator('body').innerText()).match(dateRe)?.[0];
-const readSave = (slot) => JSON.parse(gunzipSync(readFileSync(join(savesDir, `${slot}.pitchsidesave`))).toString('utf8'));
-const saveFiles = () => (existsSync(savesDir) ? readdirSync(savesDir).filter((f) => f.endsWith('.pitchsidesave')).map((f) => f.replace('.pitchsidesave', '')) : []);
+const readSave = (slot) => JSON.parse(gunzipSync(readFileSync(join(savesDir, `${slot}.chroniclesave`))).toString('utf8'));
+const saveFiles = () => (existsSync(savesDir) ? readdirSync(savesDir).filter((f) => f.endsWith('.chroniclesave')).map((f) => f.replace('.chroniclesave', '')) : []);
 
 console.log(`App-Test: ${target.kind} ${target.exe}`);
 // --- Lauf 1: Start, Fenster, neues Spiel, speichern ---------------------------------------------
@@ -219,12 +229,12 @@ async function saveViaMenu() {
 }
 await saveViaMenu();
 const slots1 = saveFiles();
-check(slots1.length >= 1, `Gespeichert als Datei: ${slots1.map((s) => `${s}.pitchsidesave`).join(', ')}`);
+check(slots1.length >= 1, `Gespeichert als Datei: ${slots1.map((s) => `${s}.chroniclesave`).join(', ')}`);
 const slot = slots1[0];
 await saveViaMenu();
 const saved = slot ? readSave(slot) : null;
 check(!!saved?.meta?.gameDate && !!saved?.game && saved.meta.slot === slot, `Datei lesbar (gzip → JSON): ${saved?.meta?.name}, Stand ${saved?.meta?.gameDate}`);
-check(existsSync(join(savesDir, `${slot}.pitchsidesave.bak`)) && existsSync(join(savesDir, `${slot}.meta.json`)), 'Sicherung (.bak) und Meta-Datei vorhanden');
+check(existsSync(join(savesDir, `${slot}.chroniclesave.bak`)) && existsSync(join(savesDir, `${slot}.meta.json`)), 'Sicherung (.bak) und Meta-Datei vorhanden');
 const dSaved = await gameDate(page);
 // Alte Stände für den Umzug hinterlegen: einer in localStorage, einer in IndexedDB.
 const tpl = readFileSync('public/saves/test-1990.txt', 'utf8');

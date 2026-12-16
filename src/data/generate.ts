@@ -3,7 +3,7 @@ import { squadSizeFor } from '../engine/squadSize';
 import { liberoTrainOut, setFormationYear } from './formations';
 import { datasetCrest, datasetKits } from './dataset/apply';
 // =============================================================================
-// Pitchside Legacy — Daten-Generator
+// Club Chronicles — Daten-Generator
 // Erzeugt die 18 Erstliga-Vereine der Saison 1975/76 samt Kader.
 // Alle Vereine tragen rechtssichere Städtenamen statt geschützter Klubnamen.
 // =============================================================================

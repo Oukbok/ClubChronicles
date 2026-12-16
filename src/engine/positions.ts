@@ -1,5 +1,5 @@
 // =============================================================================
-// Pitchside Legacy — Positions-Eignung & Attribut-Gewichtungen
+// Club Chronicles — Positions-Eignung & Attribut-Gewichtungen
 // =============================================================================
 // Zentrale Quelle für die *positionsspezifische Stärke* eines Spielers.
 //

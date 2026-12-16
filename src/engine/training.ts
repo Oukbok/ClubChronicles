@@ -1,5 +1,5 @@
 // =============================================================================
-// Pitchside Legacy — Trainings-Engine (vereinfacht)
+// Club Chronicles — Trainings-Engine (vereinfacht)
 // Erhöht Attribute je nach Fokus; hohe Intensität -> Müdigkeit/Verletzungsrisiko.
 // =============================================================================
 

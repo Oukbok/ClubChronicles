@@ -31,7 +31,7 @@ export function StarFileBar({ ds, onChange }: P) {
   return (
     <div className="ed-table-bar ed-starfile" data-act="star-file">
       <b>Starspieler-Datenbank</b>
-      <button className="ed-btn" data-act="star-export" onClick={doExport} title="Ganze Liste als Datei (Format pitchside-stars)">Exportieren</button>
+      <button className="ed-btn" data-act="star-export" onClick={doExport} title="Ganze Liste als Datei (Format club-chronicles-stars)">Exportieren</button>
       <label className="ed-check"><input type="checkbox" checked={photos} onChange={(e) => setPhotos(e.target.checked)} /> mit Spielerbildern</label>
       <button className="ed-btn" data-act="star-import" onClick={() => open('merge')} title="Gleiche ID wird ersetzt, neue Einträge angehängt">Importieren (ergänzen)</button>
       <button className="ed-btn" data-act="star-replace" onClick={() => open('replace')} title="Die ganze Liste durch die Datei ersetzen">Importieren (ersetzen)</button>

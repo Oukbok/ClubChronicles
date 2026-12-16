@@ -1,4 +1,4 @@
-# Pitchside Legacy – Glossar Deutsch → Português (Brasil)
+# Club Chronicles – Glossar Deutsch → Português (Brasil)
 
 Zielsprache: brasilianisches Portugiesisch, Fußballsprache wie in Brasilien (Narração/Imprensa esportiva).
 Ton: natürlich, idiomatisch, nicht wörtlich. Anrede des Spielers: "você" (nie "tu", nie "o senhor" außer in

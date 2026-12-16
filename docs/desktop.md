@@ -1,16 +1,16 @@
 # Desktop-Fassung (Windows, Linux/Steam Deck – Ziel Steam)
 
 Das Spiel läuft komplett ohne Server und ohne Netz. Die Hülle in `desktop/` verpackt den Build aus `dist/` mit
-Electron. Name im Fenster, Startmenü, „Programme“ und Programmdatei: **Pitchside Legacy** (`productName`, seit 6.12.2026;
-vorher kurz „Pitchside“, „Legacy FC“, bis 12/2026 „1975 A Football Manager“). Der **Benutzerordner** (Spielstände, localStorage,
-IndexedDB) heißt ebenfalls `Pitchside Legacy`. Beim ersten Start ohne diesen Ordner kopiert `desktop/userdir.cjs` (aus
-`main.cjs` vor `app.ready`) den jüngsten alten Ordner (`Pitchside`, `Legacy FC`, sonst `1975 A Football Manager`) vollständig in `Pitchside Legacy.umzug` und benennt ihn dann in
+Electron. Name im Fenster, Startmenü, „Programme“ und Programmdatei: **Club Chronicles** (`productName`, seit 16.12.2026;
+vorher „Pitchside Legacy“, kurz „Pitchside“, „Legacy FC“, bis 12/2026 „1975 A Football Manager“). Der **Benutzerordner** (Spielstände, localStorage,
+IndexedDB) heißt ebenfalls `Club Chronicles`. Beim ersten Start ohne diesen Ordner kopiert `desktop/userdir.cjs` (aus
+`main.cjs` vor `app.ready`) den jüngsten alten Ordner (`Pitchside Legacy`, `Pitchside`, `Legacy FC`, sonst `1975 A Football Manager`) vollständig in `Club Chronicles.umzug` und benennt ihn dann in
 einem Schritt um (ohne Chromium-Caches und Sperrdateien, mit Hinweisdatei `umgezogen-von.txt`). Der alte Ordner
 bleibt unverändert als Sicherung; scheitert die Kopie, läuft das Spiel mit dem alten Ordner weiter und versucht es
 beim nächsten Start erneut. Test ohne Electron: `npm run test:userdir`. Unverändert bleiben
 `appId` `de.fm1975.game` (Windows-Installer-Kennung/AppUserModelID – ein Wechsel würde neben der alten Fassung
 installieren statt sie zu aktualisieren) und Protokoll `app://fm1975/` (Ursprung von localStorage/IndexedDB).
-Spielstände heißen seit 6.12.2026 `<slot>.pitchsidesave`; alte `<slot>.fm1975save` (+ `.bak`) benennt
+Spielstände heißen seit 16.12.2026 `<slot>.chroniclesave`; alte `<slot>.pitchsidesave` bzw. `<slot>.fm1975save` (+ `.bak`) benennt
 `desktop/saves.cjs` beim ersten Zugriff um (Test in `npm run test:desktop`).
 
 | Datei | Aufgabe |
@@ -18,9 +18,9 @@ Spielstände heißen seit 6.12.2026 `<slot>.pitchsidesave`; alte `<slot>.fm1975s
 | `desktop/main.cjs` | Hauptprozess: Fenster, Protokoll `app://fm1975/`, Tasten, IPC, Inhaltsrichtlinie (CSP), sperrt alle Netz-Anfragen |
 | `desktop/preload.cjs` | Brücke zum Spiel (`window.fm1975Desktop`, Gegenstück `src/engine/saveStore.ts` `DesktopApi`) |
 | `desktop/saves.cjs` | Spielstände als Dateien (gzip, atomar, Sicherung) |
-| `desktop/userdir.cjs` | Benutzerordner `Pitchside Legacy`, einmaliger Umzug aus `Pitchside`, `Legacy FC` bzw. `1975 A Football Manager` |
+| `desktop/userdir.cjs` | Benutzerordner `Club Chronicles`, einmaliger Umzug aus `Pitchside Legacy`, `Pitchside`, `Legacy FC` bzw. `1975 A Football Manager` |
 | `desktop/sync-version.cjs` | übernimmt die Versionsnummer aus `package.json` |
-| `desktop/build/icon.png`, `icon.ico` | Programmsymbol = Taktiktafel aus dem Logo „Pitchside“ (Pascal 6.12.2026), PNG 512 × 512, ICO 16–256 px; dieselbe Tafel als Favicon `images/start/favicon-64.png`/`favicon-256.png` |
+| `desktop/build/icon.png`, `icon.ico` | Programmsymbol = Ballmotiv (Ball im Lorbeerkranz, ohne Schrift) aus dem Logo „Club Chronicles“ (Pascal 16.12.2026), PNG 512 × 512, ICO 16–256 px; dasselbe Motiv als Favicon `images/start/favicon-64.png`/`favicon-256.png` |
 | `fonts/` | Schriften des Spiels (woff2 + `fonts.css` + Lizenzen) – gelten für Browser **und** Desktop |
 | `.github/workflows/desktop.yml` | baut Windows + Linux auf GitHub |
 
@@ -47,7 +47,7 @@ npm run dist:dir       # nur release/linux-unpacked (schnell, für den Test)
 npm run dist:win:zip   # Windows-ZIP – geht auch unter Linux ohne Wine
 ```
 - Der NSIS-Installer und die portable .exe brauchen Windows (oder funktionierendes Wine). Unter Linux ohne Wine
-  entsteht nur das ZIP (entpacken, `Pitchside Legacy.exe` starten).
+  entsteht nur das ZIP (entpacken, `Club Chronicles.exe` starten).
 - Steht `GH_TOKEN`/`GITHUB_TOKEN` in der Umgebung, hält electron-builder das für einen Veröffentlichungs-Lauf und
   bricht ohne Git-Repository mit „reading 'channel'“ ab → `env -u GH_TOKEN -u GITHUB_TOKEN npm run dist:linux`.
 - `npm run game` (in allen `dist:*` enthalten) baut das Spiel im Hauptordner neu – danach
@@ -58,17 +58,17 @@ npm run dist:win:zip   # Windows-ZIP – geht auch unter Linux ohne Wine
 `.github/workflows/desktop.yml` läuft bei jedem Push auf `main` (außer reinen Doku-Änderungen), bei einem Tag
 `v*` und von Hand (Actions → Desktop-Build → Run workflow). Je Plattform: `npm ci`, Typprüfung, Bauen,
 Desktop-Test (Windows nur als Hinweis), Artefakte:
-- `PitchsideLegacy-Windows-Installer-…` = `PitchsideLegacy-<version>-Setup.exe` (Installer, legt Startmenü-/Desktop-Verknüpfung an)
-- `PitchsideLegacy-Windows-Portable-…` = `PitchsideLegacy-<version>-portable.exe` (ohne Installation) + ZIP
-- `PitchsideLegacy-Linux-…` = AppImage
+- `ClubChronicles-Windows-Installer-…` = `ClubChronicles-<version>-Setup.exe` (Installer, legt Startmenü-/Desktop-Verknüpfung an)
+- `ClubChronicles-Windows-Portable-…` = `ClubChronicles-<version>-portable.exe` (ohne Installation) + ZIP
+- `ClubChronicles-Linux-…` = AppImage
 
 Artefakte bleiben 14 Tage (Tags 90 Tage). Ein neuer Push bricht den laufenden Build ab.
 
 **Herunterladen (ohne Vorkenntnisse):** github.com/Oukbok/FM1975 öffnen (angemeldet) → oben „Actions“ →
 links „Desktop-Build“ → obersten Lauf mit grünem Haken anklicken → ganz unten „Artifacts“ →
-„PitchsideLegacy-Windows-Installer-…“ anklicken (lädt eine ZIP) → ZIP entpacken → `PitchsideLegacy-…-Setup.exe` doppelklicken.
+„ClubChronicles-Windows-Installer-…“ anklicken (lädt eine ZIP) → ZIP entpacken → `ClubChronicles-…-Setup.exe` doppelklicken.
 Windows zeigt „Der Computer wurde durch Windows geschützt“ (Programm nicht signiert): „Weitere Informationen“ →
-„Trotzdem ausführen“. Installer durchklicken, Spiel über Startmenü/Desktop „Pitchside Legacy“ starten.
+„Trotzdem ausführen“. Installer durchklicken, Spiel über Startmenü/Desktop „Club Chronicles“ starten.
 
 ## Testen
 `npm run test:desktop` (im Hauptordner):
@@ -83,13 +83,13 @@ Windows zeigt „Der Computer wurde durch Windows geschützt“ (Programm nicht 
 
 ## Wo liegen die Spielstände?
 Benutzerordner der App → Unterordner `saves` (im Hauptmenü unten links „Spielstand-Ordner öffnen“; bis 12/2026 hieß der Ordner `1975 A Football Manager`, er wird beim ersten Start kopiert):
-- Windows `%APPDATA%\Pitchside Legacy\saves`
-- Linux/Steam Deck `~/.config/Pitchside Legacy/saves`
+- Windows `%APPDATA%\Club Chronicles\saves`
+- Linux/Steam Deck `~/.config/Club Chronicles/saves`
 
 | Datei | Inhalt |
 |---|---|
-| `<slot>.pitchsidesave` | Spielstand, gzip-komprimiertes JSON `{ meta, game }` (≈ 1/5 der JSON-Größe) |
-| `<slot>.pitchsidesave.bak` | vorherige Fassung; wird automatisch geladen, wenn die Hauptdatei beschädigt ist |
+| `<slot>.chroniclesave` | Spielstand, gzip-komprimiertes JSON `{ meta, game }` (≈ 1/5 der JSON-Größe) |
+| `<slot>.chroniclesave.bak` | vorherige Fassung; wird automatisch geladen, wenn die Hauptdatei beschädigt ist |
 | `<slot>.meta.json` | Metadaten für die Liste; fehlt sie, wird sie aus dem Stand neu erzeugt |
 
 Geschrieben wird im Hauptprozess: erst `.tmp` vollständig (fsync), alte Datei nach `.bak`, dann umbenennen – ein
@@ -98,7 +98,7 @@ wartet nicht darauf (nur `JSON.stringify` läuft noch im Fenster). Einstellungen
 eigene Wappen (IndexedDB) liegen weiter im selben Benutzerordner. Stände, die eine frühere Desktop-Fassung in
 IndexedDB/localStorage abgelegt hat, zieht `initSaveStore` beim ersten Start in Dateien um (Quelle wird erst nach
 erfolgreichem Schreiben gelöscht). Die Browser-Fassung bleibt bei IndexedDB.
-Zum Weitergeben reicht die `.pitchsidesave`-Datei (ältere `.fm1975save` werden beim Start übernommen): in den Ordner eines anderen Rechners legen, Spiel neu starten.
+Zum Weitergeben reicht die `.chroniclesave`-Datei (ältere `.pitchsidesave`/`.fm1975save` werden beim Start übernommen): in den Ordner eines anderen Rechners legen, Spiel neu starten.
 
 ## Fenster und Sicherheit
 - Start 1920 × 1080; passt das nicht in den Arbeitsbereich (Steam Deck 1280 × 800, Laptop, Taskleiste), maximiert.
@@ -131,10 +131,10 @@ Spielstände liegen außerhalb des Programmordners und bleiben bei Updates und N
 - **Depots**: je eines für Windows (`desktop/release/win-unpacked`) und Linux (`desktop/release/linux-unpacked`);
   hochladen mit `steamcmd` + `app_build.vdf`/`depot_build_*.vdf` (z. B. Ordner `desktop/steam/`, Zugangsdaten
   nur als GitHub-Secret), am besten als weiterer Job im Workflow bei Tags. Für Steam die entpackten Ordner
-  nehmen, nicht Installer/AppImage. Startoption Windows `Pitchside Legacy.exe`, Linux `pitchside-legacy`.
-- **Steam Cloud** (Auto-Cloud, ohne Code): Pfad `saves/` im Benutzerordner, Muster `*.pitchsidesave` (optional
+  nehmen, nicht Installer/AppImage. Startoption Windows `Club Chronicles.exe`, Linux `club-chronicles`.
+- **Steam Cloud** (Auto-Cloud, ohne Code): Pfad `saves/` im Benutzerordner, Muster `*.chroniclesave` (optional
   `*.meta.json`; `.bak`/`.tmp` nicht) – Windows-Wurzel `WinAppDataRoaming`, Linux `LinuxXdgConfigHome`,
-  Unterordner `Pitchside Legacy/saves`. Ein Stand nach 60 Jahren ≈ 5 MB komprimiert → Kontingent z. B.
+  Unterordner `Club Chronicles/saves`. Ein Stand nach 60 Jahren ≈ 5 MB komprimiert → Kontingent z. B.
   1 GB / 200 Dateien.
 - **Steam Deck**: läuft mit dem Linux-Build bei 1280 × 800 (Test). Offen: Bedienung per Controller/Trackpad,
   Bildschirmtastatur für Namensfelder, „Deck Verified“-Prüfliste.

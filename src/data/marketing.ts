@@ -1,5 +1,5 @@
 // =============================================================================
-// Pitchside Legacy — Marketing / Werbung
+// Club Chronicles — Marketing / Werbung
 // =============================================================================
 // Werbebudgets je Bereich, per Schieberegler einstellbar. Die KOSTEN steigen
 // LINEAR mit dem Regler, der NUTZEN aber mit ABNEHMENDEM Grenzertrag (exponentiell

@@ -1,6 +1,6 @@
 """Example: add a new club to a dataset and put it into a league season.
 
-Usage: python3 add_club_example.py my-dataset.pitchside out.pitchside
+Usage: python3 add_club_example.py my-dataset.chronicle out.chronicle
 Loads the whole file, changes only worldData.ita, writes everything back.
 """
 import json
