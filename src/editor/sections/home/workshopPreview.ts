@@ -1,6 +1,6 @@
 // Vorschaubild für den Steam-Workshop (512 × 512 PNG): Navy-Fläche mit Logo und Name des Datensatzes.
 // Farben aus den Tokens des Editors (keine festen Werte); ohne Canvas kein Bild (Steam nimmt dann seines).
-const LOGO = 'assets/start/pitchside-logo.webp';
+const LOGO = 'assets/start/club-chronicles-logo.webp';
 
 function token(name: string, fallbackVar: string): string {
   const css = getComputedStyle(document.documentElement);
@@ -34,8 +34,8 @@ export async function workshopPreview(title: string, author?: string): Promise<U
     ctx.fillRect(0, 0, 512, 512);
     const logo = await loadImage(LOGO);
     if (logo) {
-      const w = 380, h = (logo.height / logo.width) * w;
-      ctx.drawImage(logo, (512 - w) / 2, 46, w, h);
+      const w = 260, h = (logo.height / logo.width) * w;
+      ctx.drawImage(logo, (512 - w) / 2, 40, w, h);
     }
     const ink = token('--navy-ink', '--bg');
     ctx.fillStyle = ink;

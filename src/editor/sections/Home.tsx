@@ -234,7 +234,7 @@ export function HomeSection(p: HomeProps) {
         <button className="ed-btn" data-act="home-import" onClick={() => fileRef.current?.click()}>Importieren …</button>
         <button className="ed-btn" data-act="home-import-areas" title="Aus einer Datei nur gewählte Bereiche in den geöffneten Datensatz übernehmen" onClick={() => areaRef.current?.click()}>Bereiche importieren …</button>
         <input ref={areaRef} type="file" accept={DATASET_ACCEPT} style={{ display: 'none' }} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void importAreas(f); }} />
-        <span className="ed-hint">oder Datei (.pitchside, ältere .fm1975 / .json) hierher ziehen</span>
+        <span className="ed-hint">oder Datei (.chronicle, ältere .fm1975 / .json) hierher ziehen</span>
         <input ref={fileRef} type="file" accept={DATASET_ACCEPT} style={{ display: 'none' }} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void importFile(f); }} />
       </div>
       {importErr && (

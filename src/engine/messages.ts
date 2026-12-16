@@ -1,5 +1,5 @@
 // =============================================================================
-// Pitchside Legacy — Nachrichten-/E-Mail-System
+// Club Chronicles — Nachrichten-/E-Mail-System
 // =============================================================================
 // Erzeugt und verwaltet Inbox-Nachrichten ("Nachrichten"-Bereich).
 // Jede Nachricht ist eine kleine E-Mail (Absender, Betreff, Datum, Fließtext)

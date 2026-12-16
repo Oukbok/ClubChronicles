@@ -123,7 +123,7 @@ await step('Speichern', async () => {
 let file = null;
 await step('Export', async () => {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.ed-lib tr[data-lib="bildtest"] [data-act="lib-export"]').click()]);
-  if (dl.suggestedFilename() !== 'bildtest.pitchside') fail(`Dateiname: ${dl.suggestedFilename()}`);
+  if (dl.suggestedFilename() !== 'bildtest.chronicle') fail(`Dateiname: ${dl.suggestedFilename()}`);
   file = await dl.path();
   const json = JSON.parse(await readFile(file, 'utf8'));
   const ports = (json.playerPhotos ?? []).filter((x) => x.portrait);

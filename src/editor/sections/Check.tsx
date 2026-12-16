@@ -84,7 +84,7 @@ export function CheckSection({ ds, issues, onCheck, onExport, onStore, onJump }:
               })}
             </div>
           )}
-          <p className="ed-hint mt8">Fehler verhindern das Speichern, Hinweise nicht. <b>Exportieren</b> lädt <code>{ds.meta.id}.pitchside</code> herunter (alle Daten und Bilder). Spielstände mit derselben Datensatz-ID übernehmen Regel- und Tabellenänderungen beim nächsten Laden – für Experimente „Speichern unter …“ mit neuer ID.</p>
+          <p className="ed-hint mt8">Fehler verhindern das Speichern, Hinweise nicht. <b>Exportieren</b> lädt <code>{ds.meta.id}.chronicle</code> herunter (alle Daten und Bilder). Spielstände mit derselben Datensatz-ID übernehmen Regel- und Tabellenänderungen beim nächsten Laden – für Experimente „Speichern unter …“ mit neuer ID.</p>
         </div>
       </div>
     </div>

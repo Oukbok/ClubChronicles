@@ -288,15 +288,16 @@
   pointer-events: none;
   background: linear-gradient(180deg, rgba(var(--st-shade-rgb), 0.55) 0%, rgba(var(--st-shade-rgb), 0) 28%, rgba(var(--st-shade-rgb), 0) 72%, rgba(var(--st-shade-rgb), 0.8) 100%);
 }
-/* Spiellogo „Pitchside Legacy“ oben links (neues Logo Pascal 6.12.2026): ein freigestelltes Bild mit
-   Taktiktafel, Schriftzug „Pitchside“ und „LEGACY“. Linke Kante der Tafel fluchtet mit dem Menü (96 px). */
+/* Spiellogo „Club Chronicles“ oben links (Logo Nr. 10 „Lorbeer-Lesezeichen“, Pascal 16.12.2026): rundes,
+   freigestelltes Bild mit Schriftring. Linke Kante fluchtet mit dem Menü (96 px). */
 .st-brand {
   position: absolute;
   z-index: 3;
-  left: 92px;
+  left: 96px;
   top: 64px;
-  width: 840px;
-  height: auto;
+  width: 480px;
+  height: 480px;
+  filter: drop-shadow(0 6px 18px rgba(var(--st-shade-rgb), 0.45));
   user-select: none;
   -webkit-user-drag: none;
 }

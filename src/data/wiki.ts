@@ -1,5 +1,5 @@
 // =============================================================================
-// Pitchside Legacy — Entwickler-Wiki (Single Source of Truth im Code)
+// Club Chronicles — Entwickler-Wiki (Single Source of Truth im Code)
 // =============================================================================
 // Dokumentiert ALLE Spielmechaniken. Wird 1:1 im In-App-Wiki (durchsuchbar,
 // nach Kategorien) angezeigt. Eine menschenlesbare Master-Kopie liegt in
@@ -122,7 +122,7 @@ In der ersten Saison meldet sich dein **Co-Trainer** mit kurzen Hinweisen unten 
     category: 'core',
     title: 'Spielüberblick',
     keywords: ['1975', 'startjahr', 'saison', 'punkte', 'weiter', 'epoche', 'chronik', 'menü', 'reiter', 'drittes menü'],
-    body: `## Pitchside Legacy
+    body: `## Club Chronicles
 Ein Fußballmanager über Jahrzehnte: Du bist Trainer und Sportlicher Leiter in einer Person und führst deinen Verein Saison für Saison durch eine Welt, deren Regeln sich mit der Zeit ändern. Du beginnst in einem Startjahr zwischen **1975** und **2027**, immer am **1. Juli** (UTC), in einem Land deiner Wahl – 1975 etwa im Libero-Zeitalter mit 18 Vereinen und 34 Spieltagen in der 1. Liga, 2025 mit den echten Kadern der Gegenwart. Alle Länder und alle Vereine der Welt spielen mit.
 
 ## Zeitfortschritt
@@ -162,13 +162,13 @@ Betroffen: \`engine/calendar.ts\`, \`engine/league.ts\` und jede neue datumsbezo
     title: 'Datensätze & Datensatz-Editor (Modding)',
     keywords: ['datensatz', 'editor', 'modding', 'wettbewerbe', 'perioden', 'trophäe', 'startplätze', 'mod', 'wappen', 'trikot', 'vereine', 'import', 'export', 'json', 'grafikpaket', 'logo', 'zip', 'vereins-id', 'amateur-pool', 'csv', 'rückgängig', 'suche', 'änderungen', 'spielerfotos', 'foto', 'pose', 'spielerbild', 'porträt', 'bibliothek', 'fm1975', 'aktiv', 'speichern'],
     body: `## Was ist ein Datensatz?
-Ein Datensatz ist eine einzelne Datei (\`<id>.pitchside\`, JSON mit allen hochgeladenen Bildern), die festlegt, womit ein **neues Spiel** startet: Vereine aller Ligen, Wappen und Trikots, Europa (Länder, Starter der ersten Saison), Chronik-Ereignisse, Ligareformen, Einrichtungen, Mitarbeiter-Rollen, Marketing-Kanäle, Namen und Herkünfte, Wirtschaftskurven und besondere Zeitabschnitte. Der eingebaute Datensatz **Standard (1975)** entspricht den Werten im Code.
+Ein Datensatz ist eine einzelne Datei (\`<id>.chronicle\`, JSON mit allen hochgeladenen Bildern), die festlegt, womit ein **neues Spiel** startet: Vereine aller Ligen, Wappen und Trikots, Europa (Länder, Starter der ersten Saison), Chronik-Ereignisse, Ligareformen, Einrichtungen, Mitarbeiter-Rollen, Marketing-Kanäle, Namen und Herkünfte, Wirtschaftskurven und besondere Zeitabschnitte. Der eingebaute Datensatz **Standard (1975)** entspricht den Werten im Code.
 
 ## Der Editor
 Den Datensatz-Editor öffnest du im Hauptmenü mit **Datensatz-Editor**: Er erscheint direkt im Spiel, **Zurück zum Spiel** oben links führt wieder ins Hauptmenü (deine Arbeitskopie bleibt gesichert). Im Browser ist er auch als eigene Seite unter **/editor/** erreichbar.
 - Die Startseite **Datensätze** ist die Verwaltung: oben die **geöffnete Arbeitskopie** (Speichern, Speichern unter …, Exportieren, Im Spiel verwenden) und welcher Datensatz **im Spiel aktiv** ist, darunter die **Bibliothek** aller gespeicherten Datensätze mit Stand (Datum und Uhrzeit), Größe, Zahl der Änderungen gegenüber dem Standard und Zahl der Bilder. Je Datensatz: **Laden**, **Im Spiel verwenden**, **Umbenennen** (die ID bleibt, Spielstände finden ihn weiter), **Duplizieren**, **Exportieren**, **Löschen**. **Neu (vom Standard)** legt eine Kopie des Standards an und speichert sie gleich.
 - **Mit KI erstellen:** Unter **Datensätze** stehen Anleitungen (englisch) für KI-Agenten zum Herunterladen: Regeln, alle Felder mit Beispielen, alle erlaubten Codes und fertige Aufträge. Gib sie dem Agenten zusammen mit einer exportierten Datei; das Ergebnis importierst du und prüfst es mit **Prüfen**.
-- **Importieren:** Datei wählen oder auf die Seite ziehen (\`.pitchside\`, ältere \`.fm1975\` und \`.json\`, auch gzip-gepackt). Der Editor prüft die Datei und sagt verständlich, was nicht stimmt (leer, kein Datensatz, Spielstand, Grafikpaket, Pflichtteile fehlen). Gibt es die ID schon, wählst du **Ersetzen** oder **Als Kopie importieren**.
+- **Importieren:** Datei wählen oder auf die Seite ziehen (\`.chronicle\`, ältere \`.fm1975\` und \`.json\`, auch gzip-gepackt). Der Editor prüft die Datei und sagt verständlich, was nicht stimmt (leer, kein Datensatz, Spielstand, Grafikpaket, Pflichtteile fehlen). Gibt es die ID schon, wählst du **Ersetzen** oder **Als Kopie importieren**.
 - **Bereiche importieren und kombinieren:** **Bereiche importieren …** holt aus einer Datei nur die angekreuzten Bereiche (zum Beispiel Starspieler, Wappen und Trikots oder Chronik) in den geöffneten Datensatz; alles andere bleibt, wie es ist. Dasselbe geht mit **Bereiche übernehmen …** bei jedem Datensatz der Bibliothek, beim Standard setzt es Bereiche zurück. Vorausgewählt sind die Bereiche, die sich unterscheiden. Mehrere Importe nacheinander kombinieren so Bereiche aus verschiedenen Datensätzen. Beim Spielstart stellt **Kombinieren …** im Schritt Land dasselbe ohne Editor zusammen: Grundlage wählen, weitere Datensätze hinzufügen und je Datensatz die Bereiche ankreuzen, die überschreiben sollen. Das Ergebnis liegt als eigener Datensatz in der Bibliothek.
 - **Sprache der Inhalte:** In der Seitenleiste wählst du, in welcher Sprache die Texte des Datensatzes (Chronik, Ligen, Einrichtungen, Pressefragen und mehr) gezeigt und bearbeitet werden. Neben den Sprachen des Spiels geht jedes Sprachkürzel, etwa fr oder ja. Der Datensatz trägt die Fassungen selbst mit; im Spiel gewinnen sie gegen die eingebaute Übersetzung, ein leeres Feld zeigt den Text des Spiels.
 - Die **Arbeitskopie** sichert sich automatisch im Browser – auch nach dem Schließen geht nichts verloren. Weicht sie vom gespeicherten Stand ab, steht in der Seitenleiste **Ungespeicherte Änderungen**; **Speichern** (Strg+S) legt sie in die Bibliothek. Lädst du mit ungespeicherten Änderungen einen anderen Datensatz, fragt der Editor nach (erst speichern oder verwerfen).

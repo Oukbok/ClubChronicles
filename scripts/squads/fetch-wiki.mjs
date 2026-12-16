@@ -12,7 +12,7 @@ import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const OUT = process.argv[2] ?? 'squads-raw/players.json';
-const UA = { 'User-Agent': 'PitchsideSquadResearch/1.0 (game dataset research; low rate)' };
+const UA = { 'User-Agent': 'ClubChroniclesSquadResearch/1.0 (game dataset research; low rate)' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function get(url, ms = 60000) {

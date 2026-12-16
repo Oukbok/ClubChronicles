@@ -325,7 +325,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
       {/* Persistenter Footer auf allen Seiten außer Szenen-Seiten. */}
       {!isScene && (
         <footer className="dashx-foot">
-          <span className="dashx-foot-l">Pitchside Legacy</span>
+          <span className="dashx-foot-l">Club Chronicles</span>
           <span className="dashx-foot-c">SAISON {g.season}</span>
           <span className="dashx-foot-r"><button type="button" className="dashx-foot-link" onClick={() => setChronicleOpen(true)}>Fußball-Chronik</button></span>
         </footer>

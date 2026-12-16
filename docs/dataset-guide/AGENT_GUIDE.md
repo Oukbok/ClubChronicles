@@ -1,7 +1,7 @@
-# Guide for AI agents: writing Pitchside Legacy datasets
+# Guide for AI agents: writing Club Chronicles datasets
 
-You are helping a player build a **dataset** for the football management game *Pitchside Legacy*.
-A dataset is one JSON file (extension `.pitchside`, plain JSON, UTF-8; older files may end in `.fm1975`). All keys and fixed values are English
+You are helping a player build a **dataset** for the football management game *Club Chronicles*.
+A dataset is one JSON file (extension `.chronicle`, plain JSON, UTF-8; older files may end in `.pitchside` or `.fm1975`). All keys and fixed values are English
 (`version: 2`); the game's interface is German, so labels in `REFERENCE.md` are German, codes are not. Older files with
 German keys (`version: 1`) are still read and converted automatically – always write the English form. Read this guide completely
 before you change anything. Codes and IDs you may use are listed in `REFERENCE.md`.
@@ -43,7 +43,7 @@ before you change anything. Codes and IDs you may use are listed in `REFERENCE.m
 
 ```
 {
-  "format": "pitchside-dataset", "version": 2,
+  "format": "club-chronicles-dataset", "version": 2,
   "meta": { "id", "name", "author?", "description?", "created", "updated?" },
   "clubs": { "tier1", "secondNorth", "secondSouth", "gdrTier1", "gdrTier2" },   // start clubs 1975/76 (Germany, GDR)
   "worldData": { "<cc>": { "clubs": [...], "seasons": { "<year>": {...} } } }, // clubs + leagues of every country, 1975–2025
@@ -184,7 +184,7 @@ On a game's start date the player stands at the club of the last station before 
 become his transfer history; later moves do not happen – from the start on he moves freely.
 
 A star player list can also travel as its own file (`examples/star-file.json`):
-`{ "format": "pitchside-stars", "version": 2, "legends": [ … ], "photos": [ … ] }` – the editor imports it
+`{ "format": "club-chronicles-stars", "version": 2, "legends": [ … ], "photos": [ … ] }` – the editor imports it
 under Spieler › Starspieler › Regeln & Datei.
 
 ## 8. Other parts you may be asked to change
@@ -206,7 +206,7 @@ under Spieler › Starspieler › Regeln & Datei.
 
 ## 9. Self-check before you hand the file back
 
-- [ ] `format` is `pitchside-dataset` (older files: `fm1975-dataset`, still accepted), `version` is 1, `meta.id` is new and valid.
+- [ ] `format` is `club-chronicles-dataset` (older files: `pitchside-dataset` or `fm1975-dataset`, still accepted), `version` is 1, `meta.id` is new and valid.
 - [ ] No real names anywhere you wrote text.
 - [ ] No existing ID changed; every new ID unique and in `a-z0-9_-`.
 - [ ] Every ID in seasons, careers, crests and kits exists.

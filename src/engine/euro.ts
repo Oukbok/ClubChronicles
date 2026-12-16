@@ -1,5 +1,5 @@
 // =============================================================================
-// Pitchside Legacy — Europapokal-Engine (Vorbild Saison 1975/76)
+// Club Chronicles — Europapokal-Engine (Vorbild Saison 1975/76)
 // =============================================================================
 // Drei parallele K.-o.-Wettbewerbe wie 1975:
 //   • ec   — Europapokal der Landesmeister   (16 Teams, 1 dt. Meister)

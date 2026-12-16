@@ -1,5 +1,5 @@
 // =============================================================================
-// Pitchside Legacy — Vereinsgelände / Infrastruktur-Engine
+// Club Chronicles — Vereinsgelände / Infrastruktur-Engine
 // =============================================================================
 // Ausbaubare Einrichtungen mit je 5 Stufen. Jede Stufe kostet Geld vom
 // Vereinskonto (DM, Ära-gerecht 1980/81) und hat einen KONKRETEN, real in den

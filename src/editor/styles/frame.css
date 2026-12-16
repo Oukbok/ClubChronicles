@@ -13,9 +13,13 @@
   --focus-ring: rgba(var(--navy-ink-rgb), 0.85);
 }
 .ed-brand { position: relative; height: 100px; flex: none; border-bottom: 1px solid var(--navy-line); overflow: hidden; }
-.ed-brand-img { position: absolute; left: 18px; top: 12px; width: 236px; height: auto; user-select: none; pointer-events: none; }
+.ed-brand-img { position: absolute; left: 16px; top: 12px; width: 76px; height: 76px; user-select: none; pointer-events: none; }
+.ed-brand-name {
+  position: absolute; left: 104px; top: 30px; font-family: var(--font-display); font-weight: 600; font-size: 18px;
+  letter-spacing: 1px; text-transform: uppercase; color: var(--navy-ink); white-space: nowrap;
+}
 .ed-brand-tool {
-  position: absolute; left: 22px; bottom: 9px; font-family: var(--font-display); font-weight: 600; font-size: 12px;
+  position: absolute; left: 104px; top: 56px; font-family: var(--font-display); font-weight: 600; font-size: 12px;
   letter-spacing: 2.4px; text-transform: uppercase; color: var(--navy-ink-2);
 }
 
@@ -128,7 +132,9 @@
 }
 @media (max-width: 1280px) {
   .ed-sidebar { width: 236px; }
-  .ed-brand-img { left: 16px; width: 204px; }
+  .ed-brand-img { left: 14px; width: 68px; height: 68px; top: 16px; }
+  .ed-brand-name, .ed-brand-tool { left: 94px; }
+  .ed-brand-name { font-size: 16px; }
   .ed-search-g, .ed-quick .ed-search-g { width: 240px; }
 }
 

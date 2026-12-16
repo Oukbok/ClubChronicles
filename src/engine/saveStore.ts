@@ -5,7 +5,7 @@
 // lesen, löschen – der Stand ist immer der JSON-Text { meta, game }.
 //  • Browser: IndexedDB „fm1975-saves“ – Store `meta` (Slot → SaveMeta, für die
 //    schnelle Liste) und Store `data` (Slot → JSON-Text, unkomprimiert).
-//  • Desktop (Electron, desktop/): Dateien <userData>/saves/<slot>.pitchsidesave (früher .fm1975save),
+//  • Desktop (Electron, desktop/): Dateien <userData>/saves/<slot>.chroniclesave (früher .fm1975save),
 //    gzip-komprimiert und atomar geschrieben im Hauptprozess (desktop/saves.cjs),
 //    erreichbar über `window.fm1975Desktop` (desktop/preload.cjs). Steam-Cloud
 //    schließt später an diesen Ordner an.

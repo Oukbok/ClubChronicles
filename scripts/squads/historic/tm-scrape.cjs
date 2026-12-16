@@ -1,4 +1,4 @@
-// Pitchside: echte Kader der Top-100-Vereine 1975–2021 von Transfermarkt lesen (Wunsch Pascal 8.12.2026).
+// Club Chronicles: echte Kader der Top-100-Vereine 1975–2021 von Transfermarkt lesen (Wunsch Pascal 8.12.2026).
 // Langsam (5–8 s je Seite), bei Drosselung 60–75 s Pause. Ergebnis je Verein: tm-data/club-<tmId>.json, Fortschritt in progress.json.
 // Aufruf: node tm-scrape.cjs   (braucht Playwright aus C:\Legacy FC\node_modules)
 const path = require('path');

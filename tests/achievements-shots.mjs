@@ -67,7 +67,7 @@ const FAKE = () => {
     status: async () => ({ available: true, appId: 480, fake: true, user: 'Testspieler' }),
     unlock: async (ids) => ids,
     publish: async (p) => { calls.published.push({ ...p, content: p.content.length, preview: p.preview?.byteLength ?? 0 }); return { itemId: p.itemId || '31337', needsAgreement: false }; },
-    subscribed: async () => [{ itemId: '4242', timestamp: 100, files: [{ name: 'fremd.pitchside', data: new TextEncoder().encode(window.__foreign || '') }] }],
+    subscribed: async () => [{ itemId: '4242', timestamp: 100, files: [{ name: 'fremd.chronicle', data: new TextEncoder().encode(window.__foreign || '') }] }],
     openItem: async () => {},
   } };
 };
@@ -87,7 +87,7 @@ const FAKE = () => {
   await pg.click('[data-act="ws-go"]');
   await pg.waitForFunction(() => window.__steam.published.length === 1, null, { timeout: 30000 });
   const pub = await pg.evaluate(() => window.__steam.published[0]);
-  ok(pub.content > 1000 && pub.fileName.endsWith('.pitchside') && pub.preview > 1000, `veröffentlicht: ${pub.fileName}, ${pub.content} Zeichen, Vorschau ${pub.preview} Byte`);
+  ok(pub.content > 1000 && pub.fileName.endsWith('.chronicle') && pub.preview > 1000, `veröffentlicht: ${pub.fileName}, ${pub.content} Zeichen, Vorschau ${pub.preview} Byte`);
   await pg.waitForTimeout(400);
   ok((await pg.locator('[data-act="ws-publish"]').innerText()).includes('aktualisieren'), 'danach: Knopf „Im Workshop aktualisieren“');
   await pg.screenshot({ path: `${out}/7-editor-veroeffentlicht.png` });

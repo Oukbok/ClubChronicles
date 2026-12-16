@@ -1,6 +1,6 @@
 // Checks a dataset file exactly like the editor's "Prüfen" button (plus the import check).
 // For people and AI agents who build datasets outside the editor (docs/dataset-guide/).
-//   node scripts/run-ts.mjs scripts/check-dataset.ts <file.pitchside|file.fm1975|file.json|file.gz>
+//   node scripts/run-ts.mjs scripts/check-dataset.ts <file.chronicle|file.fm1975|file.json|file.gz>
 // Exit code 1 when there are errors; warnings alone pass.
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';

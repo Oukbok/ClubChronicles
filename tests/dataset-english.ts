@@ -48,15 +48,20 @@ const old = await readDatasetFile(new File([JSON.stringify(ds)], 'alt.fm1975'));
 check('Alte deutsche Datei lesbar', !old.errors.length && norm(old.data) === norm(ds), old.errors);
 
 // Datei mit alter Kennung „fm1975-dataset“ (bis 12/2026) bleibt lesbar und bekommt die neue
-const oldFmt = await readDatasetFile(new File([text.replace('"pitchside-dataset"', '"fm1975-dataset"')], 'alt-kennung.fm1975'));
-check('Alte Kennung fm1975-dataset lesbar', !oldFmt.errors.length && oldFmt.data?.format === 'pitchside-dataset' && text.includes('"pitchside-dataset"'), oldFmt.errors);
+const oldFmt = await readDatasetFile(new File([text.replace('"club-chronicles-dataset"', '"fm1975-dataset"')], 'alt-kennung.fm1975'));
+check('Alte Kennung fm1975-dataset lesbar', !oldFmt.errors.length && oldFmt.data?.format === 'club-chronicles-dataset' && text.includes('"club-chronicles-dataset"'), oldFmt.errors);
+const psFmt = await readDatasetFile(new File([text.replace('"club-chronicles-dataset"', '"pitchside-dataset"')], 'alt-kennung.pitchside'));
+check('Alte Kennung pitchside-dataset lesbar', !psFmt.errors.length && psFmt.data?.format === 'club-chronicles-dataset', psFmt.errors);
 
 // Starspieler-Datei
 const sf = exportStars(ds, false, '2026-12-06');
-check('Starspieler-Datei englisch', sf.format === 'pitchside-stars' && sf.version === 2 && !sf.legends.some((l) => (l.pos as string) === 'TW'));
+check('Starspieler-Datei englisch', sf.format === 'club-chronicles-stars' && sf.version === 2 && !sf.legends.some((l) => (l.pos as string) === 'TW'));
 const ds2 = builtinDataset(); ds2.legendsV2 = [];
 const r = importStars(ds2, JSON.stringify(sf), true);
 check('Starspieler-Datei zurück', r.ok && norm(ds2.legendsV2) === norm(ds.legendsV2), r);
+const ds2b = builtinDataset(); ds2b.legendsV2 = [];
+const rOld = importStars(ds2b, JSON.stringify({ ...sf, format: 'pitchside-stars' }), true);
+check('Alte Starspieler-Kennung pitchside-stars lesbar', rOld.ok && norm(ds2b.legendsV2) === norm(ds.legendsV2), rOld);
 const ds3 = builtinDataset(); ds3.legendsV2 = [];
 const r3 = importStars(ds3, JSON.stringify({ format: 'fm1975-starspieler', version: 1, legends: ds.legendsV2!.slice(0, 5) }), true);
 check('Alte Starspieler-Datei', r3.added === 5 && ds3.legendsV2![0].pos === ds.legendsV2![0].pos, r3);

@@ -1,5 +1,5 @@
 // =============================================================================
-// Seitenleiste des Editors (Umbau 12/2026, Mockup 2 „Seitenleiste“): Logo „Pitchside Legacy“
+// Seitenleiste des Editors (Umbau 12/2026, Mockup 2 „Seitenleiste“): Logo „Club Chronicles“
 // (ein Bild), Datensatz mit Zustand, sieben Hauptmenüs (das des aktiven Bereichs ist
 // aufgeklappt) und unten Speichern/Prüfen/Exportieren.
 // Für Tests: Menükopf `.ed-nav-grp[data-secs~=<bereich>]`, Eintrag `.ed-nav-item[data-sec]`,
@@ -33,7 +33,8 @@ export function Sidebar({ sec, onPick, dsName, dsId, dirty, saved, nErr, nWarn, 
     <aside className="ed-sidebar">
       {EMBEDDED && <button type="button" className="ed-back" data-act="editor-close" title="Editor schließen – die Arbeitskopie bleibt gesichert" onClick={closeEditor}><Icon name="navPrev" size={15} /> Zurück zum Spiel</button>}
       <div className="ed-brand">
-        <img className="ed-brand-img" src="assets/start/pitchside-logo.webp" alt="Pitchside Legacy" draggable={false} />
+        <img className="ed-brand-img" src="assets/start/club-chronicles-logo.webp" alt="Club Chronicles" draggable={false} />
+        <span className="ed-brand-name" translate="no">Club Chronicles</span>
         <span className="ed-brand-tool">Datensatz-Editor</span>
       </div>
       <button type="button" className="ed-dsbox" data-act="datasets" title="Datensätze: laden, speichern, exportieren" onClick={() => onPick('home')}>
