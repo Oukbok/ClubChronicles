@@ -9,6 +9,7 @@ import { SaveLoadModal, SettingsModal } from '../views/modals/SaveLoadModal';
 import { CalendarOverlay } from './CalendarOverlay';
 import { PlanResultModal } from '../views/office/calendar/PlanResultModal';
 import { KitLaunchModal } from '../views/club/kits/KitLaunchModal';
+import { SponsorEventModal } from '../views/finance/sponsor/SponsorEventModal';
 import { SkillPointModal } from '../views/private/SkillPointModal';
 import { LazyWin } from './LazyFallback';
 import * as P from './lazyParts';
@@ -126,6 +127,7 @@ export function PopupLayer({ g, settings, onSettings, rerender, q, f, due, calLi
       {f.planOn && q.planDue && <PlanResultModal key={q.planDue.id} g={g} r={q.planDue} onClose={q.closePlan} />}
       {f.kitOn && q.kitDue && <KitLaunchModal key={q.kitDue.season} g={g} rec={q.kitDue} onClose={q.closeKits} />}
       {f.skillsOn && q.skillNews && <SkillPointModal g={g} news={q.skillNews} onClose={q.closeSkills} />}
+      {f.sponsorOn && q.sponsorDue && <SponsorEventModal key={q.sponsorDue.id} g={g} id={q.sponsorDue.id} onClose={q.closeSponsor} onChange={rerender} />}
 
       {q.liveMatchId && <LazyWin><P.MatchModal g={g} matchId={q.liveMatchId} onClose={() => { q.setLiveMatchId(null); rerender(); }}
         onContinue={canContinue ? () => setRunning(true) : undefined} /></LazyWin>}

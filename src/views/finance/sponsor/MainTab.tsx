@@ -21,7 +21,10 @@ import { DashBox, DashPage, Empty, KV, Meter } from '../../../ui/DashPage';
 import { fmtDM } from '../../../ui/format';
 import Seg from '../../../ui/Seg';
 import { OfferTable } from './OfferTable';
-import { ClauseList, partnerMeta, yearly } from './parts';
+import { MarketBox, type MarketView } from './MarketBox';
+import { MoodMeter } from './eventParts';
+import { moodOf } from '../../../game/sponsorMood';
+import { partnerMeta, yearly } from './parts';
 import { SponsorJersey } from './SponsorJersey';
 import { SponsorLogo } from './SponsorLogo';
 import { SHIRT_SLOTS, incomeRows, untilSeason, type SpCtx, type SpTab } from './model';
@@ -30,7 +33,7 @@ import { tr } from '../../../i18n';
 
 type Filter = 'alle' | SponsorSlotId;
 
-export function MainTab({ ctx, ui, onTab, onGoto }: { ctx: SpCtx; ui: SponsorUi; onTab: (t: SpTab) => void; onGoto: (s: Screen) => void }) {
+export function MainTab({ ctx, ui, onTab, onGoto, onOpenEvent }: { ctx: SpCtx; ui: SponsorUi; onTab: (t: SpTab) => void; onGoto: (s: Screen) => void; onOpenEvent: (id: string) => void }) {
   const { g, club, year, deals, offers } = ctx;
   const [filter, setFilter] = useState<Filter>('alle');
   const [hover, setHover] = useState<SponsorDealOffer | null>(null);
@@ -56,7 +59,8 @@ export function MainTab({ ctx, ui, onTab, onGoto }: { ctx: SpCtx; ui: SponsorUi;
   const obligations = (club.commerce?.campObligations ?? []).filter((o) => o.season === g.season);
   const log = (club.commerce?.sponsorLog ?? []).slice(0, 3);
   const tv = tvPresence(club, year);
-  const showOffers = (s: SponsorSlotId) => { setFilter(s); setPinned(null); };
+  const [mview, setMview] = useState<MarketView | null>(null);
+  const showOffers = (s: SponsorSlotId) => { setFilter(s); setPinned(null); setMview('offers'); };
 
   return (
     <DashPage className="sp3-dpage sp3-hp">
@@ -106,22 +110,19 @@ export function MainTab({ ctx, ui, onTab, onGoto }: { ctx: SpCtx; ui: SponsorUi;
         {obligations.some((o) => o.status === 'open') && <button className="dchip mt8" onClick={() => onGoto('trainingslager')}>Zum Trainingslager</button>}
       </DashBox>
 
-      <DashBox title="Offene Angebote für das Trikot" icon="negotiations" info="sponsorVerhandlung" span={2} flush
-        right={<span className="sp3-hint">Zeiger auf ein Angebot: Vorschau auf dem Trikot</span>}>
-        <div className="sp3-hp-offers">
-          <div className="sp3-hp-bar">
-            <Seg<Filter> size="s" value={filter} onChange={(f) => { setFilter(f); setPinned(null); }} aria-label="Fläche"
-              options={[{ v: 'alle', label: `Alle (${shirtOffers.length})` }, { v: 'brust', label: `Brust (${count('brust')})` },
-                { v: 'ausruester', label: `Ausrüster (${count('ausruester')})` }, ...(aermelOpen ? [{ v: 'aermel' as Filter, label: `Ärmel (${count('aermel')})` }] : [])]} />
-            {ui.note ? <span className="sp-warn">{ui.note}</span> : <span className="dnote">{reopenUntil ? `Startphase bis ${reopenUntil}: Jeder Vertrag ist neu verhandelbar, Auflösen kostet keine Ablöse.` : 'Unterschreiben zu diesen Bedingungen oder am Verhandlungstisch nachverhandeln.'}</span>}
-          </div>
-          <div className="sp3-hp-scroll">
-            {shown.length ? <OfferTable ctx={ctx} ui={ui} offers={shown} preview={pinned} showSlot={filter === 'alle'}
-              onPreview={(o, pin) => { if (pin && o) setPinned(o.id); else setHover(o); }} />
-              : <Empty icon="sponsoring">{filter === 'alle' ? 'Keine offenen Angebote für das Trikot.' : `Kein Angebot für „${SLOT_BY_ID[filter].name}“.`} Interessenten melden sich zum Saisonwechsel, im Lauf der Saison für freie Flächen und im Januar für auslaufende Verträge.</Empty>}
-          </div>
+      <MarketBox ctx={ctx} offerCount={shirtOffers.length} onOpen={onOpenEvent} view={mview} onView={setMview} offers={<>
+        <div className="sp3-hp-bar">
+          <Seg<Filter> value={filter} onChange={(f) => { setFilter(f); setPinned(null); }} aria-label="Fläche"
+            options={[{ v: 'alle', label: `Alle (${shirtOffers.length})` }, { v: 'brust', label: `Brust (${count('brust')})` },
+              { v: 'ausruester', label: `Ausrüster (${count('ausruester')})` }, ...(aermelOpen ? [{ v: 'aermel' as Filter, label: `Ärmel (${count('aermel')})` }] : [])]} />
+          {ui.note ? <span className="sp-warn">{ui.note}</span> : <span className="dnote">{reopenUntil ? `Startphase bis ${reopenUntil}: Jeder Vertrag ist neu verhandelbar, Auflösen kostet keine Ablöse.` : 'Unterschreiben zu diesen Bedingungen oder am Verhandlungstisch nachverhandeln.'}</span>}
         </div>
-      </DashBox>
+        <div className="sp3-hp-scroll">
+          {shown.length ? <OfferTable ctx={ctx} ui={ui} offers={shown} preview={pinned} showSlot={filter === 'alle'}
+            onPreview={(o, pin) => { if (pin && o) setPinned(o.id); else setHover(o); }} />
+            : <Empty icon="sponsoring">{filter === 'alle' ? 'Keine offenen Angebote für das Trikot.' : `Kein Angebot für „${SLOT_BY_ID[filter].name}“.`} Interessenten melden sich zum Saisonwechsel, im Lauf der Saison für freie Flächen und im Januar für auslaufende Verträge.</Empty>}
+        </div>
+      </>} />
     </DashPage>
   );
 }
@@ -149,7 +150,7 @@ function SlotCard({ ctx, ui, slot, d, n, onOffers, big, sel }: {
         <span className="dnote">Marktwert ≈ {fmtDM(market)} pro Jahr</span>
         <span className="sp3-scard-desc">{def.desc}</span>
         {best && <span className="sp3-scard-best"><span>Bestes Angebot</span><b>{best.partner} · {fmtDM(yearly(best.annualValue, year))}</b></span>}
-        <button type="button" className="b3 b3-s mt8" disabled={!n} onClick={(e) => { e.stopPropagation(); onOffers(slot); }}>
+        <button type="button" className="b3 b3-l mt8" disabled={!n} onClick={(e) => { e.stopPropagation(); onOffers(slot); }}>
           {n ? `${n} Angebot${n === 1 ? '' : 'e'} vergleichen` : 'kein Angebot'}
         </button>
       </div>
@@ -168,8 +169,8 @@ function SlotCard({ ctx, ui, slot, d, n, onOffers, big, sel }: {
       <span className="sp3-scard-kv"><span>Bis</span><b className={d.yearsLeft <= 1 ? 'warn' : ''}>{untilSeason(g.season, d.yearsLeft)}</b></span>
       {big && <span className="sp3-scard-kv"><span>Prämien</span><b>{[b.title && `${tr('Meister')} ${fmtDM(b.title * s)}`, b.cup && `${tr('Pokal')} ${fmtDM(b.cup * s)}`, b.euro && `${tr('Europa')} ${fmtDM(b.euro * s)}`].filter(Boolean).join(' · ') || '–'}</b></span>}
       {d.next && <span className="sp3-scard-kv"><span>Ab nächster Saison</span><b>{fmtDM(yearly(d.next.annualValue, year))}</b></span>}
-      <span className="sp3-scard-cl"><ClauseList clauses={d.clauses} compact /></span>
-      {renew && <button type="button" className="b3 b3-s mt8" onClick={(e) => { e.stopPropagation(); onOffers(slot); }}>{renew.reopen ? 'Neu verhandeln' : 'Verlängerungsangebot'}</button>}
+      <span className="sp3-scard-mood"><span>Stimmung</span><MoodMeter value={moodOf(g, club, d).mood} /></span>
+      {renew && <button type="button" className="b3 b3-l mt8" onClick={(e) => { e.stopPropagation(); onOffers(slot); }}>{renew.reopen ? 'Neu verhandeln' : 'Verlängerungsangebot'}</button>}
     </div>
   );
 }

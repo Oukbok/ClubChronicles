@@ -92,6 +92,7 @@ import { groundsDaily } from './groundsGame';
 import { merchDaily } from './merchGame';
 import { cupDrawsDaily } from './cupDraw';
 import { monthlySponsoring } from './sponsorGame';
+import { sponsorEventsDaily } from './sponsorEvents';
 import { monthlyPositions, ownPositionTraining } from './positionsGame';
 import { monthlyCharacter } from './mentorGame';
 import { applyScheduledTemplate } from './trainingSeason';
@@ -180,6 +181,7 @@ function processDayInner(g: Game, ui: DayUi): boolean {
   setEraYear(yearOf(today));
   // Terminwart: Platzbegehung für morgen, Wochenend-Verlegungen (game/fixtureWatch.ts).
   fixtureWatchDaily(g, today);
+  sponsorEventsDaily(g, today); // Sponsor-Ereignisse: Fristen (game/sponsorEvents.ts)
   youthCallDaily(g, today); // Jugendspieler bei den Profis: Ablauf vor dem nächsten Spiel (game/youthCall.ts)
   proTrainingDaily(g, today); // Mittraining ohne Spielberechtigung: Ende/Aufräumen (game/youthProTraining.ts)
   if (ui.onOwnMatchDue) {

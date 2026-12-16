@@ -20,7 +20,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 
 ## Wo liegt was (nur die betroffene Datei lesen, nicht breit suchen)
 - Architektur & Shell: App, Modul-Zustand/IDs, Shell, Navigation/Bereichskopf, Suche → `docs/systems/architecture.md`
-- Ordner src/game (Spielablauf): Saisonwechsel, Wettbewerbe, Finanzen, Mitarbeiter, Stadion/Gelände, Sponsoring, Kabine, Briefing, Auslosung, Halle (Wahl beim Spielstart: historisch / halb historisch / durchgängig, `game/indoorMode.ts`), Trainingslager … → `docs/systems/game.md`
+- Ordner src/game (Spielablauf): Saisonwechsel, Wettbewerbe, Finanzen, Mitarbeiter, Stadion/Gelände, Sponsoring (Stimmung, Abwerbeangebote, vorzeitige Verlängerung, Bieterrunde: `game/sponsorEvents.ts`), Kabine, Briefing, Auslosung, Halle (Wahl beim Spielstart: historisch / halb historisch / durchgängig, `game/indoorMode.ts`), Trainingslager … → `docs/systems/game.md`
 - Kader, Meldung & Rollen: Erstes Training/Versprechen, Rückennummern, Spielermeldung/Ausländerregeln/Arbeitserlaubnis, Rollen & Jugend-/Profivertrag, Kadergröße je Epoche und Verein (`engine/squadSize.ts`) → `docs/systems/squad.md`
 - Transfermarkt, Scouting & Leihen: Spielertabelle/Spielerinfo-Box/Beobachtung, Transferbilanz, Spielerpool/Weltspieler, Scouting 2.0, Leihen → `docs/systems/transfers.md`
 - Jugend & zweite Mannschaft: Weltjugend, Jugendspieler bei den Profis/Mittraining, zweite Mannschaft & Amateurligen, Spielerfamilien (Söhne von Vereinslegenden) → `docs/systems/youth.md`

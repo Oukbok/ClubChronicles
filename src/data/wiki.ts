@@ -2963,6 +2963,33 @@ Die **Teuerung** insgesamt folgt dem Umsatz der deutschen 1. Liga (2010 1,8 Mrd.
 - Jeder KI-Kader hält **zwei Torhüter**: Beendet einer seine Karriere oder wird verkauft, holt der Verein vor allen anderen Wechseln Ersatz (Ersatztorwart eines Liga-Rivalen oder aus dem Ausland, bei leerer Kasse ablösefrei).`,
   },
   {
+    id: 'sponsor-events',
+    category: 'finance',
+    title: 'Sponsoren: Stimmung, vorzeitige Verlängerung und Ereignisse',
+    keywords: ['sponsor', 'stimmung', 'verlängern', 'vorzeitig', 'abwerben', 'abwerbeangebot', 'herausforderer', 'schieflage', 'krise', 'aufstockung', 'skandal', 'sonderprämie', 'ereignis', 'partner', 'bieterrunde', 'überbieten'],
+    body: `## Stimmung der Partner
+Jeder Sponsor des eigenen Vereins hat eine **Stimmung**: verärgert, enttäuscht, abwartend, zufrieden oder begeistert (fünf lila Segmente, nie als Zahl). Sie ändert sich jeden Monat ein Stück und folgt dem Abschneiden gegen die Erwartung, der Stimmung im Umfeld, der Fernsehpräsenz, erfüllten oder verpassten Pflichtreisen, Fan-Kritik an umstrittenen Partnern, verfehlten Mindestplatzierungen und deinem **Ruf bei Sponsoren**. Was sie gerade bewegt, steht unter Finanzen › Sponsoring › Partner & Ereignisse.
+
+## Vorzeitig verlängern
+Begeisterte Partner bieten von sich aus an, schon vor dem letzten Vertragsjahr zu verlängern – mit mehr Geld ab der nächsten Saison. Du darfst auch selbst fragen: einmal je Saison und Partner („Vorzeitig verlängern anfragen“). Zufriedene Partner machen ein Angebot, alle anderen wollen abwarten. Im letzten Vertragsjahr kommt wie bisher im Januar das normale Verlängerungsangebot.
+
+## Abwerbeangebot
+Ist der Verein mehr wert geworden, als ein Vertrag zahlt, wirkt ein Partner unzufrieden oder steckt er in der Krise, meldet sich ein **Herausforderer**: Er bietet einen Aufschlag (je nach Epoche bis etwa 60 %) und übernimmt die Ablöse an den bisherigen Partner. Das Fenster zeigt beide nebeneinander.
+- **Annehmen** ist sicher: Der neue Vertrag gilt sofort, der alte Partner geht verärgert.
+- **Verhandeln** setzt beide an einen Tisch. Du stellst beiden dieselbe Forderung (pro Jahr, Laufzeit, Prämie Meister, Pflichtreise), sie können sich überbieten. Höchstens drei Runden; zu hohe Forderungen kosten Geduld, bei leerer Geduld steigt eine Firma aus. Danach nimmst du ein Gebot an oder brichst ab.
+- **Ablehnen**: Du hältst zum bisherigen Partner. Er ist dankbar, dein Ruf bei Sponsoren steigt.
+- **Später entscheiden**: Das Fenster schließt, die Entscheidung wartet bis zur Frist.
+
+## Weitere Ereignisse
+- **Schieflage**: In Wirtschaftskrisen (Ölkrise, Anfang der 1980er, 1993, Internetblase, Finanzkrise, Pandemie, Energiekrise) bitten Partner der betroffenen Branchen um eine Kürzung. Wer hilft, gewinnt einen treuen Partner; wer auflöst, wirkt hart.
+- **Will weniger zahlen**: Verärgerte Partner wollen kürzen, sonst steigen sie zum Saisonende aus.
+- **Aufstockung**: Begeisterte Partner zahlen mehr für ein zusätzliches Freundschaftsspiel je Saison.
+- **Skandal**: Festhalten, Entschädigung fordern oder ohne Ablöse beenden.
+- Meldungen ohne Entscheidung: Sonderprämie, Trikotverkauf über Plan (Ausrüster), Fan-Protest gegen umstrittene Partner, Übernahme des Partners.
+
+Abwerbeangebote und Schieflagen kommen als Fenster, alles andere unter Hauptsponsor › Bewegung am Sponsorenmarkt, in Partner & Ereignisse und als Nachricht. Läuft eine Frist ab, entscheidet der Partner selbst (bei der Schieflage kürzt er, ein Abwerbeangebot wird zurückgezogen). In den 1970ern bewegt sich wenig, ab den 1990ern mehr, ab 2008 am meisten.`,
+  },
+  {
     id: 'finance-contracts',
     category: 'finance',
     title: 'Sponsoring & Werbung: Partner-Pyramide, Klauseln, Verhandlung',

@@ -55,6 +55,7 @@ import './28-briefing2.css'; // Zentrale › Briefing (Archiv im Zeitungslayout)
 import './28-briefing-article.css'; // Zentrale › Briefing: Artikel im Popup
 import './28-briefing-window.css'; // Saison-Briefing-Fenster „Seitenreiter“
 import './28-sponsor.css';
+import './28-sponsor-events.css'; // Sponsor-Ereignisse: Stimmung, Partner & Ereignisse, Fenster 04–07 (Wahl Pascal 15.12.2026)
 import './28-positions.css';
 import './28-leagues.css';
 import './28-worldcups.css'; // Wettbewerbe › International › Welt
