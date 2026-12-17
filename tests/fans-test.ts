@@ -99,7 +99,8 @@ const mk = (): Game => createNewGame({
 
   // Identifikationsfigur wechselt zum Rivalen
   const me = g.clubs.fra;
-  const p = g.players[me.playerIds[0]];
+  // Kein Kapitän: der Kapitän ist schon deshalb Liebling (favReasons)
+  const p = g.players[me.playerIds.find((id) => id !== me.tactics?.captainId)!];
   personaOf(p).loyalitaet = 90;
   p.history = { ...(p.history ?? {}), stations: Array.from({ length: 9 }, (_, i) => ({ season: `${1940 + i}/${41 + i}`, clubId: 'fra', clubName: me.name, appearances: 30, goals: 3, assists: 2, averageRating: 5.2 })) };
   ok(favKindOf(p, g) === null, `${p.fullName}: 9 Jahre, 270 Spiele, aber Durchschnitt → kein Liebling (${favReasons(p, g).join(", ")})`);

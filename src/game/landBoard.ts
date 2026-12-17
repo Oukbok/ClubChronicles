@@ -49,6 +49,9 @@ function msg(g: Game, date: string, from: string, subject: string, body: string)
 
 /** Täglich für den eigenen Verein. */
 export function landBoardDaily(g: Game, club: Club, gr: ClubGrounds, today: string): void {
+  // Erst wenn das Gelände auf die Grundstückskarte umgestellt ist (beim ersten Öffnen von Stadion & Gelände);
+  // der tägliche Lauf stellt alte Spielstände nicht nebenbei um.
+  if (!gr.land?.granted) return;
   const st = ensureLand(club, gr, today);
   if (!st.cityDay) { st.cityDay = today; st.boardNext ??= addDays(today, 90); return; } // kein Nachholen beim ersten Mal
   if (st.cityDay < today) {
