@@ -57,3 +57,10 @@
   .ed-cs-table .c-y { width: 72px; } .ed-cs-table .c-t { width: 150px; } .ed-cs-table .c-p { width: 48px; }
   .ed-cs-sum { gap: 4px 16px; }
 }
+
+/* Stadion: Sitzfarben und Schriftzüge (ClubCard LookSec, Wunsch Pascal 17.12.2026) */
+.ed-look-opt { display: inline-flex; align-items: center; gap: 8px; }
+.ed-look-opt i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--border); }
+.ed-look-text { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.ed-look .ed-field.ed-wide { grid-column: 1 / -1; }
+.ed-look .ed-look-text { max-width: 640px; }

@@ -1,6 +1,7 @@
 // Farben des 3D-Stadions im neutralen Stil (Modelloptik). Die Stillinien (Backstein, Sichtbeton, Stahl …)
 // ersetzen diese Tabelle später je Block; die Sitzfarben kommen vom Verein.
 /** Fassadenbilder der Häuser (facadeHouses.ts): Dateiname in `images/stadium3d/facades/`, je Bild ein Material `fx_<name>`. */
+import type { BlockSide } from '../types';
 export const FX = ['block60', 'house70', 'old1900', 'brick60', 'yellow50', 'cream50', 'wood70', 'wood75', 'town1890', 'town1910', 'town1905', 'townBrick', 'townBand', 'block50', 'block55', 'panel70', 'panel75'] as const;
 export type FxName = (typeof FX)[number];
 export type FxMat = `fx_${FxName}`;
@@ -27,6 +28,8 @@ export type Mat = 'concrete' | 'terrace' | 'facade' | 'fascia' | 'soffit' | 'gla
   // Autolacke (cars.ts), je Epoche andere Mischung
   // Park ums Stadion (park.ts): gemähter Parkrasen, Kieswege, Teich
   | 'parkLawn' | 'gravel' | 'water'
+  // Sitzfarben je Tribüne und Schriftzug in den Sitzen (seatLook.ts), VIP-Sitze, Logen (lounges.ts): Glas, beleuchtete Rückwand, Innenwände
+  | 'seatMain' | 'seatOpp' | 'seatNorth' | 'seatSouth' | 'seatCurve' | 'seatTextMain' | 'seatTextOpp' | 'seatVip' | 'loungeGlass' | 'loungeLit' | 'loungeWall'
   | 'carRed' | 'carBlue' | 'carGreen' | 'carBeige' | 'carWhite' | 'carBlack' | 'carOrange' | 'carBrown' | 'carNavy' | 'tyre';
 
 export interface Palette { color: Record<Mat, string>; rough: Partial<Record<Mat, number>>; metal: Partial<Record<Mat, number>>; /** Eigenleuchten (0–1) in der eigenen Farbe. */ glow: Partial<Record<Mat, number>> }
@@ -34,8 +37,17 @@ export interface Palette { color: Record<Mat, string>; rough: Partial<Record<Mat
 const dark = (hex: string, f: number) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
 const valid = (hex: string | undefined, fb: string) => (hex && /^#[0-9a-f]{6}$/i.test(hex) ? hex : fb);
 
-export function paletteOf(primary?: string): Palette {
+/** Sitzfarben je Tribüne und Schriftzüge (Farben fertig aufgelöst, engine/stadiumLook.ts). */
+export interface SeatLook {
+  sides?: Partial<Record<BlockSide, string>>;
+  text?: Partial<Record<'main' | 'opposite', { text: string; color: string }>>;
+}
+/** Material der Sitze einer Tribüne. */
+export const SIDE_SEAT: Record<BlockSide, Mat> = { main: 'seatMain', opposite: 'seatOpp', north: 'seatNorth', south: 'seatSouth', curve: 'seatCurve' };
+
+export function paletteOf(primary?: string, look?: SeatLook): Palette {
   const seat = valid(primary, '#b8352c');
+  const sideCol = (s: BlockSide) => valid(look?.sides?.[s], seat);
   return {
     color: {
       concrete: '#aeaba3', terrace: '#a3a098', facade: '#cbc6ba', fascia: '#e8e5de', soffit: '#807e79', glass: '#31495a',
@@ -48,11 +60,14 @@ export function paletteOf(primary?: string): Palette {
       hullGlass: '#a9c8da', hullGreen: '#5c8c47', hullLedA: seat, hullLedB: '#f3f2ee', hullLedC: dark(seat, 0.55),
       ...(Object.fromEntries(FX.map((n) => [`fx_${n}`, '#ffffff'])) as Record<FxMat, string>),
       flowerRed: '#c8473f', flowerYellow: '#e6c84a', flowerWhite: '#f2f0e8', flowerPink: '#dc8fae', flowerViolet: '#8a6cb8', paved: '#c6c1b6', sand: '#dccb9a',
+      seatMain: sideCol('main'), seatOpp: sideCol('opposite'), seatNorth: sideCol('north'), seatSouth: sideCol('south'), seatCurve: sideCol('curve'),
+      seatTextMain: valid(look?.text?.main?.color, '#f2f1ec'), seatTextOpp: valid(look?.text?.opposite?.color, '#f2f1ec'),
+      seatVip: '#202327', loungeGlass: '#b9d0dc', loungeLit: '#d9b88c', loungeWall: '#e8e2d6',
       earth: '#8c7660', parkLawn: '#5e8a4c', gravel: '#cbbd9f', water: '#3d5c66', scaffold: '#8b9198', siteNet: '#7fa79a', siteFence: '#d67c3c', crane: '#e3b53c',
     },
-    rough: { water: 0.06, hullGlass: 0.08, hullLedA: 0.35, hullLedB: 0.35, hullLedC: 0.35, glass: 0.12, glassClear: 0.1, roof: 0.6, steel: 0.45, clad: 0.55, cladClub: 0.55, roofDark: 0.6, solar: 0.25, seat: 0.6, seatComfort: 0.6, seatBusiness: 0.55, car: 0.3, carRed: 0.3, carBlue: 0.3, carGreen: 0.35, carBeige: 0.4, carWhite: 0.3, carBlack: 0.25, carOrange: 0.35, carBrown: 0.4, carNavy: 0.3, tyre: 0.9, slate: 0.7, goal: 0.5 },
-    metal: { water: 0.3, hullGlass: 0.55, glass: 0.5, glassClear: 0.4, steel: 0.6, clad: 0.5, cladClub: 0.35, solar: 0.6, car: 0.45, carRed: 0.3, carBlue: 0.35, carGreen: 0.2, carBlack: 0.3, carNavy: 0.35, carWhite: 0.1 },
-    glow: { hullLedA: 0.3, hullLedB: 0.22, hullLedC: 0.3, adLed: 0.55, adLedB: 0.5, adLedC: 0.55, boardLit: 0.6, screen: 0.45, screenLed: 0.7, lamp: 0.9 },
+    rough: { water: 0.06, hullGlass: 0.08, hullLedA: 0.35, hullLedB: 0.35, hullLedC: 0.35, glass: 0.12, glassClear: 0.1, roof: 0.6, steel: 0.45, clad: 0.55, cladClub: 0.55, roofDark: 0.6, solar: 0.25, seat: 0.6, seatComfort: 0.6, seatBusiness: 0.55, seatMain: 0.6, seatOpp: 0.6, seatNorth: 0.6, seatSouth: 0.6, seatCurve: 0.6, seatTextMain: 0.6, seatTextOpp: 0.6, seatVip: 0.5, loungeGlass: 0.05, car: 0.3, carRed: 0.3, carBlue: 0.3, carGreen: 0.35, carBeige: 0.4, carWhite: 0.3, carBlack: 0.25, carOrange: 0.35, carBrown: 0.4, carNavy: 0.3, tyre: 0.9, slate: 0.7, goal: 0.5 },
+    metal: { loungeGlass: 0.2, water: 0.3, hullGlass: 0.55, glass: 0.5, glassClear: 0.4, steel: 0.6, clad: 0.5, cladClub: 0.35, solar: 0.6, car: 0.45, carRed: 0.3, carBlue: 0.35, carGreen: 0.2, carBlack: 0.3, carNavy: 0.35, carWhite: 0.1 },
+    glow: { loungeLit: 0.42, loungeWall: 0.12, hullLedA: 0.3, hullLedB: 0.22, hullLedC: 0.3, adLed: 0.55, adLedB: 0.5, adLedC: 0.55, boardLit: 0.6, screen: 0.45, screenLed: 0.7, lamp: 0.9 },
   };
 }
 export const GROUND = { night: '#0f1826', sky: '#cfdbe4', land: '#869f6e', plaza: '#b4b1a8', apronOld: '#8e8f8c', apron: '#5d8f4e', grassA: '#3d6a34', grassB: '#4a7b3e', line: '#f3f6ef', track: '#b5523d', trackOld: '#8b6f5a' };

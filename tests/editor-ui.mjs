@@ -66,6 +66,13 @@ const card = page.locator('.ed-clubcard');
 const fieldIn = (label) => card.locator(`.ed-field:has(> .ed-label:text-is("${label}")) input`).last();
 await clubRows().first().click();
 await card.locator('.ed-ctab[data-tab="club"]').click();
+// Stadiongestaltung (Wunsch Pascal 17.12.2026): Schriftzug eintippen, Bereich da
+if (!(await card.locator('[data-act="club-look"]').count())) fail('Vereine: Stadiongestaltung (Sitzfarben/Schriftzüge) fehlt');
+await card.locator('[data-act="club-look-text-main"]').fill('Testhausen');
+await page.waitForTimeout(150);
+await card.locator('[data-act="club-look"]').scrollIntoViewIfNeeded();
+await page.screenshot({ path: `${outDir}/clubs-look.png` });
+if (!(await card.locator('.ed-hint', { hasText: 'im Spiel: TESTHAUSEN' }).count())) fail('Vereine: Schriftzug-Vorschau „im Spiel“ fehlt');
 await fieldIn('Name').fill('Testhausen 75');
 await page.waitForTimeout(200);
 if ((await card.locator('.ed-chead-n').innerText()) !== 'Testhausen 75') fail('Vereine: Umbenennen nicht im Kopf der Karteikarte');

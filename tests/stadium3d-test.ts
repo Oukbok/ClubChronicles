@@ -11,6 +11,9 @@ import { STYLE_LINES, STYLE_TEXT, styleLinesFor } from '../src/engine/stadiumSty
 import { STYLE_SPECS } from '../src/stadium3d/styleParts';
 import { plotViews } from '../src/views/club/stadium/plotViews';
 import { MAX_DEPTH, dimOf, frameOf, profileOf } from '../src/stadium3d/layout';
+import { loungeSlots } from '../src/stadium3d/lounges';
+import { textMask } from '../src/stadium3d/seatLook';
+import { cleanText } from '../src/engine/seatFont';
 
 let failed = 0;
 const ok = (cond: boolean, text: string) => { if (!cond) { failed++; console.log('FEHLER: ' + text); } };
@@ -180,6 +183,25 @@ for (const track of [false, true]) {
   const roofed = buildStadium({ blocks: all([26], { roof: 'partial' }) });
   ok(roofed.triangles > mid.triangles && bounds(roofed).hi > bounds(mid).hi, 'Dach fehlt im Körper');
   for (const m of [small, mid, big, roofed]) m.dispose();
+}
+
+// Logen, VIP-Bereich, Sitzfarben und Schriftzüge (Wunsch Pascal 17.12.2026)
+{
+  const dim = dimOf(false);
+  const blk = (id: BlockId, seat: 'schale' | 'steh', tiers: number, lounges = 0, vip = false): StadiumBlock => ({ id, tiers: [26, 16].slice(0, tiers).map((rows) => ({ seat, rows })), roof: 'full', lounges, vip });
+  const one = profileOf(blk('main_m', 'schale', 1, 4), true);
+  ok(!!one.box && one.depth > profileOf(blk('main_m', 'schale', 1), false).depth, 'Ein Rang mit Logen: Logenreihe fehlt');
+  const two = profileOf(blk('main_m', 'schale', 2, 6, true), true);
+  const slots = loungeSlots(dim, blk('main_m', 'schale', 2, 6, true), two);
+  ok(slots.filter((x) => !x.vip).length === 6 && slots.filter((x) => x.vip).length === 1, `Logen: ${slots.length} Abschnitte statt 6 Logen + Business-Club`);
+  ok(slots.every((x) => x.t0 >= 0 && x.t1 <= 1 && x.t1 > x.t0), 'Logen liegen außerhalb des Blocks');
+  const side = (seat: 'schale' | 'steh') => (['main_n', 'main_m', 'main_s'] as BlockId[]).map((id) => blk(id, seat, 2));
+  ok(!!textMask(dim, side('schale'), {}, 'main', 'Frankfurt Rot'), 'Schriftzug auf Sitzplätzen fehlt');
+  ok(!textMask(dim, side('steh'), {}, 'main', 'Frankfurt Rot'), 'Schriftzug auf Stehplätzen darf es nicht geben');
+  ok(cleanText('Fußball-Club Ünterhaching 1904 é') === 'FUSSBALL-CLUB ÜNTE', `Text bereinigen: ${cleanText('Fußball-Club Ünterhaching 1904 é')}`);
+  const look = buildStadium({ blocks: side('schale'), seatLook: { sides: { main: '#1d3d7a' }, text: { main: { text: 'ABC', color: '#ffffff' } } } });
+  ok(look.mats.seatMain.color.getHexString() === '1d3d7a' && look.mats.seatTextMain.color.getHexString() === 'ffffff', 'Sitzfarbe/Schriftfarbe nicht im Material');
+  look.dispose();
 }
 
 console.log(failed ? `${failed} Fehler` : 'Alle 3D-Stadion-Tests bestanden');

@@ -190,3 +190,19 @@
 .pt-style:has(.pt-photo) .pt-thumbs { height: 46px; gap: 5px; }
 .pt-style .pt-thumb:has(.pt-photo) { flex: 0 1 62px; height: 46px; padding: 1px; }
 .pt-chip-txt { font: 600 12px var(--font-ui); color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* Gestaltung (Wunsch Pascal 17.12.2026, views/club/stadium/PlanLook.tsx): Farbkacheln (Farbfeld + Name) und
+   Schriftzug; feste Höhen, gewählt Navy gefüllt (Regel Pascal: Auswahl nie rot). */
+.plk-colors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.plk-color { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 8px; min-width: 0; border-radius: var(--r-l); border: 1px solid var(--border);
+  background: var(--panel); color: var(--text-2); cursor: pointer; text-align: left; }
+.plk-color:hover { border-color: var(--text-3); }
+.plk-color.on { border-color: var(--navy-on, var(--navy)); background: var(--navy-on, var(--navy)); color: var(--navy-ink, var(--panel)); }
+.plk-color.on .plk-swatch { border-color: var(--navy-ink, var(--panel)); }
+.plk-swatch { flex: none; width: 22px; height: 22px; border-radius: var(--r-m); border: 1px solid var(--border); }
+.plk-name { font-size: var(--fs-s); font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plk-text { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.plk-in { height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--r-m); background: var(--panel-2); color: var(--text);
+  font: 600 16px var(--font-display); letter-spacing: .08em; text-transform: uppercase; min-width: 0; }
+.plk-clear { height: 40px; }
+.plk-why { min-height: 2.8em; }

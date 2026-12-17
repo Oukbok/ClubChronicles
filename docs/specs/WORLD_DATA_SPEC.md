@@ -31,6 +31,10 @@ export interface RealClub {
   founded?: number;   // optional: Gründungsjahr (gilt im Heimatland des Spielers)
   stadium?: string;   // optional: Stadionname (sonst „Stadion <Stadt>“)
   capacity?: number;  // optional: Plätze (sonst aus dem Ansehen)
+  look?: {            // optional: Stadiongestaltung als Voreinstellung (engine/stadiumLook.ts)
+    seats?: { main?: string; opposite?: string; north?: string; south?: string; curve?: string };  // Sitzfarbe je Tribüne: club, club2, red, claret, orange, yellow, green, sky, blue, navy, purple, white, grey, black (oder Hex)
+    text?: { main?: { text: string; color?: string }; opposite?: { text: string; color?: string } };  // Schriftzug in den Sitzen, max. 18 Zeichen
+  };
 }
 export interface SeasonRow {
   t1: string[];          // 1. Liga in Abschlusstabellen-Reihenfolge (Platz 1 = Meister)

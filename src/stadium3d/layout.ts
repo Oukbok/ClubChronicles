@@ -73,7 +73,11 @@ export interface TierProfile {
   /** Logenband unter diesem Rang. */
   lounge: boolean;
 }
-export interface Profile { tiers: TierProfile[]; depth: number; height: number }
+/** Logenreihe auf einer Tribüne mit nur einem Rang (Wunsch Pascal 17.12.2026: Logen sichtbar): Glasfront über der obersten Reihe. */
+export interface BoxRow { d0: number; d1: number; z0: number; z1: number }
+export interface Profile { tiers: TierProfile[]; depth: number; height: number; box?: BoxRow }
+/** Logenreihe: Tiefe und lichte Höhe. */
+export const BOX_DEPTH = 5, BOX_HEIGHT = 3.4;
 
 /** Querschnitt eines Blocks. `lounge` = Logenband zwischen Unter- und Mittelrang (gilt je Tribüne). */
 export function profileOf(b: StadiumBlock, lounge: boolean): Profile {
@@ -93,7 +97,21 @@ export function profileOf(b: StadiumBlock, lounge: boolean): Profile {
     z = z0 + t.rows * rise;
     tiers.push({ seat: t.seat, rise, d0, z0, rows: t.rows, d1: d, z1: z, backD, backZ, lounge: lg });
   });
+  // Ein Rang mit Logen: Logenreihe hinter der obersten Reihe statt Band zwischen zwei Rängen
+  if (lounge && tiers.length === 1) {
+    const box = { d0: d, d1: d + BOX_DEPTH, z0: z, z1: z + BOX_HEIGHT };
+    return { tiers, depth: box.d1, height: box.z1 + 0.4, box };
+  }
   return { tiers, depth: d, height: tiers.length ? z : 0 };
+}
+
+/**
+ * VIP-Bereich (Wunsch Pascal 17.12.2026: deutlich erkennbar): im Block mit `vip` die oberen Reihen des untersten Rangs
+ * in der Mitte, direkt vor dem Business-Club im Logenband. Gilt für Sitze (seats.ts, build.ts) und Zuschauer (crowd.ts).
+ */
+export const VIP_SPAN = 0.22;
+export function inVipZone(b: StadiumBlock, ti: number, r: number, rows: number, tt: number): boolean {
+  return b.vip && ti === 0 && r >= Math.floor(rows * 0.5) && Math.abs(tt - 0.5) < VIP_SPAN;
 }
 
 /**

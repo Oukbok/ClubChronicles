@@ -26,6 +26,7 @@ import { fmtDM } from '../../../ui/format';
 import { InfoTip } from '../../../ui/InfoTip';
 import { PlanBudgetFix } from './PlanBudgetFix';
 import { PlanExtras } from './PlanExtras';
+import { PlanLook } from './PlanLook';
 import { PlanFans } from './PlanFans';
 import { PlannerStands } from './PlannerStands';
 import { CycleTile, StyleTile } from './PlanTiles';
@@ -143,6 +144,8 @@ export function Planner({ g, blocks, p, onClose, onBuilt, onChange }: {
           <PlanExtras x={p.extras ?? p.curExtras} cur={p.curExtras} year={year} blocks={p.design} fresh={isNew} onChange={(x) => p.setExtras(x)} />
           <PlanFans g={g} year={year} onChange={onChange} />
         </>}
+
+        {p.step === 'look' && <PlanLook g={g} blocks={p.design} colors={{ primary: club.colors?.primary ?? '#b8352c', secondary: club.colors?.secondary ?? '#f2f1ec' }} onChange={onChange} />}
 
         {p.step === 'build' && <section className="bc-sec">
           <div className="bc-sec-h"><span>Bauablauf<InfoTip k="stadionBauablauf" /></span></div>

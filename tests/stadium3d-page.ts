@@ -12,6 +12,7 @@ import { kitBuild } from '../src/data/kitEra';
 import type { Club } from '../src/types';
 import { rebuildBlocks } from '../src/engine/stadiumStandard';
 import { StadiumViewer, stadiumStill } from '../src/stadium3d/viewer';
+import type { StadiumInput } from '../src/stadium3d/build';
 import { sceneConditions, type WeatherKind } from '../src/weather3d/conditions';
 import { buyPlot, emptyLand, grantLand, landMapOf, orderClearing } from '../src/engine/landMap';
 import { INFRA_AREA } from '../src/data/groundsCatalog';
@@ -614,6 +615,24 @@ w.showCard = (key: string) => {
   const toPitch = new Vector3(-ctr.x, 0, -ctr.z).normalize(), side = new Vector3(toPitch.z, 0, -toPitch.x);
   const camPos = ctr.clone().addScaledVector(toPitch, -size * 0.85 * zf).addScaledVector(side, size * 1.05 * zf).add(new Vector3(0, size * 0.55 * zf, 0));
   v.place = () => { v.camera.position.copy(camPos); v.camera.lookAt(ctr.x, ctr.y - size * 0.04, ctr.z); v.camera.near = 0.5; v.camera.far = 3000; v.camera.fov = 30; v.camera.updateProjectionMatrix(); v.camera.updateMatrixWorld(); };
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
+// VIP-Bereich und Logen (Wunsch Pascal 17.12.2026): Haupttribüne mit VIP-Bereich in der Mitte und Logenband, Blick vom Feld
+w.showVip = (key: string, az = Math.PI, el = 0.18, zoom = 0.55, pz = 20, extra: Partial<StadiumInput> = {}, tiers = 2, cam?: number[]) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 2025, quality: 'high', animate: false });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = 0; viewer.pz = pz;
+  viewer.resize();
+  const ep = Number(key[1]);
+  const base = SAMPLES[STYLE_BASE[ep]];
+  const blocks = base.blocks.map((b) => b.id.startsWith('main') || b.id.startsWith('opp') ? { ...b, tiers: [{ seat: 'schale' as const, rows: 26 }, { seat: 'schale' as const, rows: 16 }].slice(0, tiers), roof: 'full' as const, lounges: b.id === 'main_m' ? 6 : b.id.startsWith('main') ? 3 : b.id === 'opp_m' ? 4 : 0, vip: b.id === 'main_m' } : b);
+  viewer.set({ blocks, primary: base.primary, styles: Object.fromEntries(blocks.map((b) => [b.id, key])), equipment: { ads: 'led', floodlight: 2 }, ...extra });
+  if (cam) {
+    const v = viewer as unknown as { camera: import('three').PerspectiveCamera; place: () => void };
+    v.place = () => { v.camera.position.set(cam[0], cam[1], cam[2]); v.camera.lookAt(cam[3], cam[4], cam[5]); v.camera.near = 0.3; v.camera.far = 3000; v.camera.fov = 40; v.camera.updateProjectionMatrix(); v.camera.updateMatrixWorld(); };
+  }
   viewer.setMarks({});
   viewer.still();
   return Number(cv.dataset.frames);

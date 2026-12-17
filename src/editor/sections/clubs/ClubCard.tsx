@@ -13,6 +13,9 @@ import type { Dataset } from '../../../data/dataset/schema';
 import { realClubName } from '../../../data/world/index';
 import { COUNTRY_BY_CC, seasonLabelOf } from '../../../data/world/countries';
 import { FieldForm, type Col } from '../../TableEditor';
+import Select from '../../../ui/Select';
+import { LOOK_SIDES, SEAT_COLORS, TEXT_MAX, TEXT_SIDES, cleanText, seatHex } from '../../../engine/stadiumLook';
+import type { BlockSide, StadiumLook } from '../../../types';
 import { standardDataset } from '../../clubMirror';
 import { ClubKits } from '../ClubKits';
 import { CrestEras } from '../CrestEras';
@@ -69,8 +72,8 @@ export function writeBack(r: ClubRow, v: View, v0: View): void {
 }
 
 /** Feld mit eigenem Bedienelement (gleiche Optik wie FieldForm). */
-function Fld({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
-  return <div className="ed-field"><span className="ed-label">{label}</span>{children}{hint && <span className="ed-hint">{hint}</span>}</div>;
+function Fld({ label, hint, wide, children }: { label: string; hint?: ReactNode; wide?: boolean; children: ReactNode }) {
+  return <div className={`ed-field${wide ? ' ed-wide' : ''}`}><span className="ed-label">{label}</span>{children}{hint && <span className="ed-hint">{hint}</span>}</div>;
 }
 
 export function ClubCard({ ds, r, year, tab, setTab, onChange, onDelete, onRenamed }: {
@@ -156,6 +159,7 @@ function ClubTabBody({ ds, r, onChange, onRenamed }: { ds: Dataset; r: ClubRow; 
           <div className="ed-hint">Gilt, wenn der Verein im Land deines Vereins spielt (Startland beim neuen Spiel). Im Ausland zählen nur Name, Farben, Wappen und Trikots.</div>
         </CardSec>
       )}
+      {r.rc && <LookSec r={r} colors={{ primary: v0.primary, secondary: v0.secondary }} onChange={onChange} />}
       {r.rc && <RenameList r={r} onChange={onChange} />}
       {slots ? (
         <CardSec title="Startaufstellung 1975/76">
@@ -195,6 +199,50 @@ function IdField({ ds, r, onChange, onRenamed }: { ds: Dataset; r: ClubRow; onCh
           onChange={(e) => setDraft(e.target.value)} onBlur={apply} onKeyDown={(e) => { if (e.key === 'Enter') apply(); }} />
       </Fld>
     </div>
+  );
+}
+
+/**
+ * Stadiongestaltung als Voreinstellung (Wunsch Pascal 17.12.2026): Sitzfarbe je Tribüne und Schriftzüge in den Sitzen
+ * von Haupt- und Gegentribüne (`RealClub.look`, engine/stadiumLook.ts). Gilt im Spiel, bis der Spieler im Planer selbst gestaltet.
+ */
+function LookSec({ r, colors, onChange }: { r: ClubRow; colors: { primary: string; secondary: string }; onChange: () => void }) {
+  const rc = r.rc!;
+  const look: StadiumLook = rc.look ?? {};
+  const save = (next: StadiumLook) => {
+    const clean: StadiumLook = {};
+    if (next.seats && Object.keys(next.seats).length) clean.seats = next.seats;
+    if (next.text && Object.values(next.text).some((x) => x?.text)) clean.text = next.text;
+    if (clean.seats || clean.text) rc.look = clean; else delete rc.look;
+    onChange();
+  };
+  const opts = SEAT_COLORS.map((c) => ({ value: c.id, label: <span className="ed-look-opt"><i style={{ background: seatHex(c.id, colors) }} />{c.name}</span>, text: c.name }));
+  const setSeat = (side: BlockSide, id: string) => { const seats = { ...(look.seats ?? {}) }; if (id === 'club') delete seats[side]; else seats[side] = id; save({ ...look, seats }); };
+  const setText = (side: 'main' | 'opposite', patch: Partial<{ text: string; color: string }>) => {
+    const cur = { text: look.text?.[side]?.text ?? '', color: look.text?.[side]?.color ?? 'club2', ...patch };
+    const text = { ...(look.text ?? {}) };
+    if (cur.text) text[side] = cur; else delete text[side];
+    save({ ...look, text });
+  };
+  return (
+    <CardSec title="Stadion: Sitzfarben und Schriftzüge">
+      <div className="ed-form ed-look" data-act="club-look">
+        {LOOK_SIDES.map((s) => (
+          <Fld key={s.id} label={s.name}>
+            <Select value={look.seats?.[s.id] ?? 'club'} options={opts} width="100%" onChange={(v) => setSeat(s.id, v)} aria-label={`Sitzfarbe ${s.name}`} />
+          </Fld>
+        ))}
+        {TEXT_SIDES.map((s) => (
+          <Fld key={s.id} wide label={`Schriftzug ${s.name}`} hint={look.text?.[s.id]?.text ? `im Spiel: ${cleanText(look.text[s.id]!.text) || '–'}` : `höchstens ${TEXT_MAX} Zeichen`}>
+            <span className="ed-look-text">
+              <input className="ed-in" value={look.text?.[s.id]?.text ?? ''} maxLength={TEXT_MAX} translate="no" data-act={`club-look-text-${s.id}`} onChange={(e) => setText(s.id, { text: e.target.value })} />
+              <Select value={look.text?.[s.id]?.color ?? 'club2'} options={opts} width={200} disabled={!look.text?.[s.id]?.text} onChange={(v) => setText(s.id, { color: v })} aria-label={`Farbe Schriftzug ${s.name}`} />
+            </span>
+          </Fld>
+        ))}
+      </div>
+      <div className="ed-hint">Voreinstellung im Spiel, solange der Spieler sein Stadion nicht selbst gestaltet (Stadion › Stadion planen › Gestaltung). Schriftzüge erscheinen nur auf Tribünen mit durchgehenden Sitzplätzen.</div>
+    </CardSec>
   );
 }
 

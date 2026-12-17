@@ -159,7 +159,7 @@ export class Acc {
       geo.setAttribute('position', new Float32BufferAttribute(pos, 3));
       geo.setAttribute('uv', new Float32BufferAttribute(this.uvs.get(m)!, 2));
       // Sitzfarben tragen glatte Schalen (hifi/surfaces.ts schaltet die Facetten ab): Flächennormalen mitgeben
-      if (m === 'seat' || m === 'seatComfort' || m === 'seatBusiness') geo.computeVertexNormals();
+      if (m.startsWith('seat')) geo.computeVertexNormals();
       const mesh = new Mesh(geo, mats[m]);
       mesh.castShadow = m !== 'glass' && m !== 'pad' && m !== 'asphalt' && m !== 'parkLawn' && m !== 'gravel' && m !== 'water';
       mesh.userData.mat = m;
