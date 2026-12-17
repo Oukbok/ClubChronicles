@@ -37,6 +37,11 @@ console.log('vorher', a, '\nnachher', b);
 if (a !== b) errors.push('Stadion hat sich beim Anklicken verändert (Blocklage anders)');
 // Ohne eigene Änderung muss der Planer das heutige Stadion zeigen: „Noch ist nichts geplant.“
 if (!(await page.locator('.spl.pln:has-text("Noch ist nichts geplant")').count())) errors.push('Planer zeigt nach dem Klick einen Entwurf statt des heutigen Stadions');
+// … und beginnt mit Schritt 1 „Vorhaben“, Umbau gewählt (Wunsch Pascal 17.12.2026)
+if (!(await page.locator('.spl.pln button[data-kind="remodel"].on').count())) errors.push('Planer steht nach dem Klick nicht auf Schritt 1 „Vorhaben“ (Umbau)');
+// zweiter Klick bei offenem Planer wählt die Tribüne wie bisher
+await clickStadium(page, { block: 'opp_m' });
+if (!(await page.locator('.spl.pln .pln-sel').count())) errors.push('Klick bei offenem Planer wählt keine Tribüne mehr');
 console.log(errors.length ? errors.join('\n') : 'OK');
 await browser.close(); server.close();
 process.exit(errors.length ? 1 : 0);
