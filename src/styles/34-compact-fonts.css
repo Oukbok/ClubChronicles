@@ -3865,3 +3865,32 @@
 [data-fs] .tm-cs-tabs > button { font-size: 17.6px; }
 [data-fs] .pp2-tabs.many .tab { font-size: 17.6px; }
 [data-fs] .seg3-s > button { font-size: var(--btn-font); }
+
+/* 36-newscenter.css */
+[data-fs] .dz-news .dz-ntable td { font-size: 17.6px; }
+[data-fs] .dz-news .dz-ntable td.dz-ncol-cat { font-size: 17.6px; }
+[data-fs] .dz-news .dz-ntable td.dz-ncol-date { font-size: 17.6px; }
+[data-fs] .dz-ncount { font-size: 17.6px; }
+[data-fs] .dz-news .dz-ntable tr.dz-ngrp td { font-size: 17.6px; }
+[data-fs] .dz-wait-n { font-size: 17.6px; }
+[data-fs] .dz-nl1 { font-size: 17.6px; }
+[data-fs] .dz-nl2 { font-size: 17.6px; }
+[data-fs] .dz-rsname > b { font-size: 17.6px; }
+[data-fs] .dz-rsname > span { font-size: 17.6px; }
+[data-fs] .dz-rsdate { font-size: 17.6px; }
+[data-fs] .dz-rsdate > b { font-size: 18px; }
+[data-fs] .dz-news .dz-rsubj { font-size: 25px; }
+[data-fs] .dz-rsubj-n { font-size: 17.6px; }
+[data-fs] .dz-news .dz-rlead { font-size: 17.6px; }
+[data-fs] .dz-news .dz-rbody { font-size: 17.6px; }
+[data-fs] .dz-news .dz-rface-name { font-size: 17.6px; }
+[data-fs] .dz-news .dz-rface-sub,
+[data-fs] .dz-news .dz-rface-mor { font-size: 17.6px; }
+[data-fs] .dz-news .dz-rface-w { font-size: 17.6px; }
+[data-fs] .ev-due { font-size: 17.6px; }
+[data-fs] .dz-news .ev-choices.ev-row .ev-choice-l { font-size: 18px; }
+[data-fs] .dz-news .ev-choices.ev-row .ev-choice-h { font-size: 17.6px; }
+[data-fs] .dz-news .b3.dz-rbtn { font-size: 17.6px; }
+[data-fs] .dz-rtl-d { font-size: 17.6px; }
+[data-fs] .dz-rtl-t > b { font-size: 17.6px; }
+[data-fs] .dz-rtl-t > span { font-size: 17.6px; }

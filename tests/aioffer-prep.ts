@@ -8,6 +8,7 @@ import { compressToUTF16, decompressFromUTF16 } from 'lz-string';
 import { HEADLESS_UI, processDay } from '../src/game/day';
 import { migratePositions2 } from '../src/game/positions2Migration';
 import { rollAiOffers } from '../src/game/aiOffers';
+import { personOf } from '../src/game/person';
 
 const [inp, out] = process.argv.slice(2);
 const raw = readFileSync(inp, 'utf8');
@@ -20,7 +21,7 @@ let guard = 0;
 do processDay(g, HEADLESS_UI);
 while (!OFFER.includes(g.calendar.currentDate.slice(5)) && guard++ < 400);
 delete g.simAutoManage;
-const has = () => g.messages.some((m: any) => m.eventRef?.type === 'ai_offer' && !m.eventRef.resolved);
+const has = () => (personOf(g).messages ?? []).some((m: any) => m.eventRef?.type === 'ai_offer' && !m.eventRef.resolved);
 const rnd = Math.random;
 for (let i = 0; i < 40 && !has(); i++) {
   let k = 0;
@@ -31,5 +32,5 @@ Math.random = rnd;
 if (!has()) { console.error('Kein KI-Angebot'); process.exit(1); }
 data.meta.gameDate = g.calendar.currentDate; data.meta.season = g.season;
 writeFileSync(out, 'LZ1:' + compressToUTF16(JSON.stringify(data)));
-const m = g.messages.find((x: any) => x.eventRef?.type === 'ai_offer' && !x.eventRef.resolved);
+const m = (personOf(g).messages ?? []).find((x: any) => x.eventRef?.type === 'ai_offer' && !x.eventRef.resolved);
 console.log(g.calendar.currentDate, m.subject, '→', out);
