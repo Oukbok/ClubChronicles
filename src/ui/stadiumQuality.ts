@@ -65,3 +65,14 @@ export function softwareGpu(): boolean {
   } catch { soft = true; }
   return soft;
 }
+
+/** Lichtkegel des Flutlichts (Einstellungen › Anzeige › 3D-Grafik): aus, dezent (nur bei Nebel, Regen, Schnee), kräftig (immer). */
+export type ConeSetting = 'aus' | 'dezent' | 'kraeftig';
+/** Lichtkegel und kleine Animationen übernehmen (App.tsx); nie gewählt = Schalter in localStorage bleiben (Tests). */
+export function setStadiumExtras(cones: ConeSetting | undefined, anim: boolean | undefined) {
+  const before = `${get('fm_stadium_cones')}|${get('fm_stadium_anim')}`;
+  if (cones !== undefined) put('fm_stadium_cones', cones === 'dezent' ? null : cones);
+  if (anim !== undefined) put('fm_stadium_anim', anim ? null : '0');
+  // ein vorgehaltenes Stadion wird beim nächsten Öffnen neu aufgebaut (wie bei der Grafikstufe)
+  if (`${get('fm_stadium_cones')}|${get('fm_stadium_anim')}` !== before) window.dispatchEvent(new Event('fm-stadium-quality'));
+}
