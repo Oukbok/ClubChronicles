@@ -144,7 +144,7 @@
 .tm-cs .tm-cs-score { background: var(--paper-card); color: var(--navy-fg); --text: var(--navy-fg); --text-2: var(--text-3); }
 .tm-cs .tm-cs-score * { color: var(--navy-fg); }
 .tm-cs-foot { color: var(--desk-ink); text-shadow: var(--desk-label-shadow); }
-.tm-cs-foot :is(.b3, button):not(.b3-primary) { background: var(--paper-card); color: var(--navy-fg); text-shadow: none; }
+.tm-cs-foot :is(.b3, button):not(.b3-primary):not(.b3-go):not(.b3-warn) { background: var(--paper-card); color: var(--navy-fg); text-shadow: none; }
 /* Zurufe und Tempo ohne Blau/Rot: wählbar = Navy-Linie, aktiv = Navy voll */
 .ms-root .sl-st.blue { background: transparent; border: 1.5px solid var(--navy); color: var(--navy-fg); }
 .ms-root .sl-st.green { background: var(--navy); color: var(--navy-ink); }

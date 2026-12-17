@@ -16,6 +16,8 @@ import { buildNeighbourhood, PlotKind, PlotRect, PlotView, quarter } from './nei
 
 /** Abstand der Ringstraße von der Grundstücksgrenze (dahinter liegen die Grundstücke bis 42 m). */
 export const RING = 50;
+/** Ende des Torwegs aus dem Park = Innenkante des Eingangstors (land.ts: Tor bei RING − 4,5, 1,9 m tief); dort beginnt die Zufahrt. */
+export const GATE_PATH_END = RING - 6.4;
 const ROAD = 8;
 const WALLS: Mat[] = ['plaster', 'house', 'brick', 'plaster', 'house'];
 const ROOFS: Mat[] = ['tile', 'slate', 'tile'];
@@ -77,9 +79,9 @@ export function buildSurroundings(acc: Acc, dim: Dim, o: number, plots?: PlotVie
   const urban = share(['wohnblock', 'gewerbe']), green = share(['wald', 'brache', 'garten']);
   sides.forEach(([f, half], s) => {
     const ext = half + RING + ROAD;
-    // Zufahrt vom Vorplatz durch das Tor zur Ringstraße
-    acc.box('road', f, -3.5, 3.5, -24, RING, 0.02, 0.07);
-    for (let v = -21; v < RING - 3; v += 7) acc.box('mark', f, -0.08, 0.08, v, v + 3, 0.07, 0.09);
+    // Zufahrt nur vom Tor zur Ringstraße; innen beginnt am Tor der Parkweg (park.ts outerPark, Wunsch Pascal 17.12.2026:
+    // Straße endet sauber, wo der Weg beginnt)
+    acc.box('road', f, -3.5, 3.5, GATE_PATH_END, RING, 0.02, 0.07);
     // Ringstraße mit Gehwegen und Mittelstrichen
     acc.box('road', f, -ext, ext, RING, RING + ROAD, 0.02, 0.07);
     acc.box('curb', f, -ext - 1.8, ext + 1.8, RING + ROAD, RING + ROAD + 1.8, 0.02, 0.16);

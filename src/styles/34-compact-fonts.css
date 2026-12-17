@@ -1440,7 +1440,7 @@
 [data-fs] .spe-delta small { font-size: var(--fs-m); }
 [data-fs] .spe-reply { font-size: var(--fs-l); }
 [data-fs] .spe-step span { font-size: var(--fs-l); }
-[data-fs] .spe-step .b3 { font-size: 26px; }
+[data-fs] .spe-step .b3 { font-size: 24px; }
 [data-fs] .spe-step b { font-size: 26px; }
 [data-fs] .spe-hist { font-size: var(--fs-l); }
 [data-fs] .spe-hist th { font-size: 17.6px; }
@@ -1454,6 +1454,8 @@
 [data-fs] .spe-tl .lane .bx { font-size: var(--fs-l); }
 [data-fs] .spe-tl .lane .lbl { font-size: var(--fs-m); }
 [data-fs] .spe-tl .today span { font-size: var(--fs-s); }
+[data-fs] .spe-modal .b3.b3-xl { font-size: calc(19px / 1.3); }
+[data-fs] .spe-modal .spe-step .b3 { font-size: 20px; }
 
 /* 28-positions.css */
 [data-fs] .psk-hint { font-size: var(--fs-xs); }
@@ -2757,7 +2759,6 @@
 [data-fs] .tm-cs-auto { font-size: var(--fs-l); }
 [data-fs] .tm-cs-msg { font-size: var(--fs-l); }
 [data-fs] .tm-cs-foot .tm-dim { font-size: var(--fs-l); }
-[data-fs] .tm-cs-ok { font-size: 19px; }
 [data-fs] .tm-sys-name { font-size: 17.6px; }
 [data-fs] .tm-sys-ps { font-size: var(--fs-s); }
 [data-fs] .tm-sys-empty { font-size: var(--fs-m); }

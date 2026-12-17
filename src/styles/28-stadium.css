@@ -35,7 +35,7 @@
 .sv-pop-body { display: flex; flex-direction: column; gap: 8px; }
 .sv-pop-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; font-size: var(--fs-xl); }
 .sv-pop-head b { font-family: var(--font-display); font-weight: 600; letter-spacing: 0.02em; }
-.sv-x { position: static !important; }
+.sv-x { position: relative !important; } /* relative, nicht static: die zwei Striche des × (29-look.css) hängen sonst am ganzen Fenster */
 .sv-sec { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--border-soft); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-3); }
 .sv-tier { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: var(--r-l); background: rgba(var(--ink-rgb), 0.025); border: 1px solid var(--border-soft); }
 .sv-tier-h { display: flex; justify-content: space-between; font-size: var(--fs-m); font-weight: 600; color: var(--text-2); }

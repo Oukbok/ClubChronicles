@@ -65,6 +65,11 @@ gewählt = lila (auch im Modell, `TINT.sel`). Klick = nur diese, Strg = einzeln 
 (`stadium/standSelect.ts`). Knopf „Ganzes Stadion auswählen“, ein Kasten `.pln-sel` für alle Gewählten. Kennzahlenleiste im
 Planer immer „heute › Entwurf“ + farbige Änderung (`.sv-kpi-two`). Querschnitt `StandSection.tsx` zeichnet Ränge als Stufen.
 Tests `tests/stadium-planner.mjs`, `tests/planner-overlap.mjs`; Mockups `stadium-stand-select/`.
+**Klick aufs Stadion verwandelt nichts** (Pascal 17.12.2026): Klick auf eine Tribüne bei geschlossenem Planer zeigt immer den
+Umbau des heutigen Stadions, ein gemerkter Neubau-Entwurf bleibt gespeichert, ist aber erst über „Stadion planen“ › Vorhaben
+wieder zu sehen (`openStand(…, fromView)`). Der gemerkte Entwurf (localStorage `fm_stadium_plan`) gilt nur für denselben Verein,
+Manager, Startjahr, Baujahr und dieselbe Platzzahl – sonst tauchte in den Test-Vorlagen (gleicher Verein/Manager) ein fremder
+Entwurf auf. Test `node tests/stadium-click-stable.mjs` (`PLAN=new` legt vorher einen Neubau-Entwurf an).
 
 ## Stile (Etappe 5)
 `engine/stadiumStyles.ts`: fünf Linien (A Backstein & Giebel, B Sichtbeton, C Stahl, D Geschwungene Schale, E Glaskasten)
@@ -466,7 +471,10 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
   ab 1990 Steg), Rondell oder Spielwiese mit Solitärbaum. Wege bis 1989 `gravel`/`asphalt`, danach `pad`. `buildPark` gibt ein
   erweitertes `free` zurück, damit Allee/Gruppen/Haine (grounds.ts) Wege und Anlagen meiden. Buden/Läden (SPOTS) unverändert.
   Zwischen Grenze und Ringstraße (`outerPark`, aufgerufen aus land.ts): Parkrasen, Spazierweg mit Bänken/Laternen, Baumgruppen;
-  zugekaufte Grundstücke und Torzufahrten bleiben frei. Leistung: 5,3 Mio. Dreiecke (vorher 4,2). Prüfbilder `test-output/veg-shots.mjs` (era75, era2025, cornerA–D, pond).
+  zugekaufte Grundstücke und Torzufahrten bleiben frei. Seit 17.12.2026 (Pascal): kein Grenzzaun und keine Hecke mehr (land.ts nur Tore),
+  Zaun und Tore an der Ringstraße (`FENCE_OUT` in land.ts); der Torweg geht von der Promenade bis zur Innenkante des Tors, erst dort beginnt die kurze Zufahrt zur Ringstraße (`GATE_PATH_END` in surroundings.ts, Wunsch Pascal: Straße endet sauber, wo der Weg beginnt),
+  Gebäude (SPOTS `at`, `FAR_OUT` 64) über den ganzen Raum verteilt mit Zuweg zur Promenade, Besucher gehen bis zum Eingang (`front:`-Anker),
+  zugekaufte Grundstücke rücken an die nächste freie Stelle neben den Gebäuden (`Block`); äußerer Weg als geschlossene Runde (weicht Grundstücken zur Straße hin aus), Eckwege innerer Parkweg → Eckanlage → Runde, dichtere Gruppen. Leistung: 5,3 Mio. Dreiecke (vorher 4,2). Prüfbilder `test-output/veg-shots.mjs` (era75, era2025, cornerA–D, pond).
 
 ## Anzeigen kombinieren, Videoring, Videoring am Dach (15.12.2026)
 - Wunsch Pascal: verschiedene Anzeigen nebeneinander, gleicher Typ tauscht. Drei Typen (`boardGroup`): `tafel` (hand, elektro),

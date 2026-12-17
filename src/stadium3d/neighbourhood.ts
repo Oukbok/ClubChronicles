@@ -14,6 +14,7 @@ import { blob, hash, tree } from './plants';
 import { carAt, house, shed, tower } from './houses';
 import { allotment, blockGreen } from './gardens';
 import { buildCampus, CampusSite } from './campus';
+import { buildTrade } from './trade';
 
 export type PlotKind = 'wald' | 'brache' | 'garten' | 'haeuser' | 'gewerbe' | 'wohnblock';
 export type PlotState = 'foreign' | 'clearing' | 'wood' | 'ready' | 'built';
@@ -176,34 +177,7 @@ function homes(acc: Acc, l: Lot, year?: number) {
   for (const c of cross) street(acc, f, false, -(l.front ?? 0), d + (l.back ?? 0), c, inner);
 }
 
-function trade(acc: Acc, l: Lot) {
-  const { f, w, d, k } = l;
-  acc.box('asphalt', f, -w, w, 0, d, 0, 0.06);
-  // Halle mit flachem Satteldach und Toren, daneben Büro
-  const hw = Math.min(w * (0.5 + hash(k) * 0.15), 26 + hash(k) * 8), hv0 = d * 0.42, hv1 = d - 4, hu = -w + 5, h = 7 + hash(k + 1) * 3;
-  acc.box(hash(k + 2) < 0.5 ? 'clad' : 'brick', f, hu, hu + hw * 2 - 10, hv0, hv1, 0, h);
-  const p = (u: number, v: number, z: number): V => { const [x, y] = world(f, u, v); return [x, y, z]; };
-  const um = hu + hw - 5, u1 = hu + hw * 2 - 10;
-  acc.quad('roofDark', p(hu - 0.4, hv0 - 0.4, h), p(hu - 0.4, hv1 + 0.4, h), p(um, hv1 + 0.4, h + 2.2), p(um, hv0 - 0.4, h + 2.2));
-  acc.quad('roofDark', p(u1 + 0.4, hv0 - 0.4, h), p(u1 + 0.4, hv1 + 0.4, h), p(um, hv1 + 0.4, h + 2.2), p(um, hv0 - 0.4, h + 2.2));
-  for (const v of [hv0, hv1]) acc.tri('clad', p(hu, v, h), p(u1, v, h), p(um, v, h + 2.2));
-  for (let u = hu + 4; u < u1 - 6; u += 9) { acc.box('dark', f, u, u + 5, hv0 - 0.08, hv0, 0, 4.4); acc.box('glass', f, u, u + 5, hv0 - 0.06, hv0 + 0.02, 5.2, 6.2); }
-  const o1 = Math.min(w - 4, u1 + 20);
-  acc.box('plaster', f, u1 + 2, o1, hv0 + 4, hv1 - 3, 0, 6.2);
-  acc.box('roofDark', f, u1 + 1.7, o1 + 0.3, hv0 + 3.7, hv1 - 2.7, 6.2, 6.45);
-  for (const z of [1, 3.9]) for (let u = u1 + 3.2; u < o1 - 1.6; u += 2.6) { acc.box('curb', f, u - 0.1, u + 1.7, hv0 + 3.93, hv0 + 4, z - 0.1, z + 1.4); acc.box('glass', f, u, u + 1.6, hv0 + 3.9, hv0 + 3.96, z, z + 1.3); }
-  acc.box('dark', f, u1 + 2.4, u1 + 3.4, hv0 + 3.92, hv0 + 4, 0, 2.2);
-  // zweite, niedrige Halle oder Lagerplatz mit Aufliegern am freien Ende
-  if (w - o1 > 26) {
-    if (hash(k + 5) < 0.55) { acc.box('brick', f, o1 + 6, w - 5, hv0 + 6, hv1, 0, 5); acc.box('roofDark', f, o1 + 5.6, w - 4.6, hv0 + 5.6, hv1 + 0.4, 5, 5.3); for (let u = o1 + 9; u < w - 10; u += 7) acc.box('dark', f, u, u + 4, hv0 + 5.92, hv0 + 6, 0, 3.6); }
-    else for (let u = o1 + 7, i = 0; u < w - 8; u += 4.2, i++) if (hash(k + 30 + i) < 0.7) { acc.box(i % 2 ? 'plaster' : 'clad', f, u, u + 2.6, hv0 + 8, hv0 + 20, 1.2, 4); acc.box('dark', f, u + 0.2, u + 2.4, hv0 + 14, hv0 + 19.5, 0, 1.2); }
-  }
-  // Schornstein, Lagergut, Fahrzeuge, Zaun mit Tor
-  acc.box('brick', f, hu + 2, hu + 3.6, hv1 - 3, hv1 - 1.4, 0, h + 9 + hash(k + 3) * 5);
-  for (let i = 0; i < 5; i++) { const u = -w + 6 + i * 5.2, s = hash(k + 10 + i); acc.box(i % 2 ? 'trunk' : 'steel', f, u, u + 4, 7, 9.4, 0.06, 0.9 + s * 1.6); }
-  for (let i = 0; i < 4; i++) if (hash(k + 20 + i) < 0.75) carAt(acc, f, w - 8 - i * 3.4, 12, k + i, i === 0);
-  fenceRing(acc, l, 'steel', 1.9, 5);
-}
+function trade(acc: Acc, l: Lot, year?: number) { buildTrade(acc, l, year); }
 
 function blocks(acc: Acc, l: Lot, year?: number) {
   const { f, w, d, k } = l;
