@@ -65,7 +65,7 @@ function addXp(g: Game, st: MgrSkillState, xp: number, date: string, quiet = fal
   if (!quiet) pushMessage(personOf(g).messages, makeMessage({
     date, category: 'milestone', from: 'Deine Laufbahn',
     subject: got > 1 ? `${got} neue Fähigkeitspunkte` : 'Neuer Fähigkeitspunkt',
-    shortText: 'Deine Erfahrung bringt dir einen Punkt für deine Fähigkeiten.',
+    shortText: got > 1 ? `Deine Erfahrung bringt dir ${got} Punkte für deine Fähigkeiten.` : 'Deine Erfahrung bringt dir einen Punkt für deine Fähigkeiten.',
     bodyText: `Aus der Erfahrung der letzten Spiele hast du ${got > 1 ? `${got} Bronzepunkte` : 'einen Bronzepunkt'} verdient. Bronzepunkte setzt du frei auf jede Fähigkeit bis Stufe ${RANK_CAP.xp}.\n\nVerteilen kannst du sie unter Privat › Fähigkeiten.`,
   }));
 }

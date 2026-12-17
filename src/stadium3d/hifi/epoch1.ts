@@ -31,9 +31,10 @@ export function spaceFrame(k: Kit, m: Mat, d0: number, d1: number, zTop: (d: num
 
 // ----------------------------------------------------------------------------- A: Raumfachwerk, Ziegelbögen
 function facadeA(c: Ctx) {
-  const { k, prof } = c, db = prof.depth, zb = prof.height, h1 = Math.max(3.2, zb * 0.55);
+  const { k, prof } = c, db = prof.depth, zb = prof.height, h1 = Math.max(4, zb * 0.78);
   k.sweep('concrete', rect(db - 0.05, 0, db + 0.75, 0.35));
-  k.arcade('brick', db + 0.65, 0.65, Math.max(1.6, h1 - 2.4), h1, 5, 3.2);
+  // Entwurf: hohe Rundbögen aus Backstein über fast die ganze Höhe
+  k.arcade('brick', db + 0.65, 0.65, Math.max(2.4, h1 - 2.6), h1, 6, 4);
   k.sweep('shell', rect(db - 0.1, h1, db + 0.85, h1 + 0.45));
   if (zb + 1.1 > h1 + 1) k.glazing(db + 0.2, h1 + 0.45, zb + 1.1, 1.5, 2.2, 0, 1, 'shell');
   k.sweep('shell', rect(db - 0.1, zb + 1.05, db + 0.5, zb + 1.35));
@@ -44,19 +45,22 @@ function roofSpace(c: Ctx) {
   k.sweep(m, [[dF, zF], [dB, zB], [dB, zB + 0.3], [dF, zF + 0.25]]);
   k.ribs(m, [[dF, zF + 0.25], [dB, zB + 0.3]], 0.3);
   k.sweep('shell', rect(dF - 0.15, zF - 0.4, dF + 0.05, zF + 0.4));
-  spaceFrame(k, 'shell', dF + 0.3, dB - 0.2, (d) => zAt(d) - 0.05, 1.7, 3);
+  // Entwurf: weißes Raumfachwerk sichtbar AUF dem Dach
+  spaceFrame(k, 'shell', dF + 0.3, dB - 0.2, (d) => zAt(d) + 1.95, 1.7, 3);
   // Stützen: hinten Rundstützen, bei halbem Dach vorn in der Tribüne
   k.bays(full ? 9 : 9, dB, (t) => {
-    k.cyl('shell', k.at(t, prof.depth - 0.4, prof.height), k.at(t, prof.depth - 0.4, zAt(prof.depth - 0.4) - 1.7), 0.28, 12);
-    if (!full) k.cyl('shell', k.at(t, dF + 1.5, standZ(dF + 1.5)), k.at(t, dF + 1.5, zAt(dF + 1.5) - 1.7), 0.22, 12);
+    k.cyl('shell', k.at(t, prof.depth - 0.4, prof.height), k.at(t, prof.depth - 0.4, zAt(prof.depth - 0.4)), 0.28, 12);
+    if (!full) k.cyl('shell', k.at(t, dF + 1.5, standZ(dF + 1.5)), k.at(t, dF + 1.5, zAt(dF + 1.5)), 0.22, 12);
   });
 }
 
 // ----------------------------------------------------------------------------- B: schräge Betonrippen
 function facadeB(c: Ctx) {
   const { k, prof } = c, db = prof.depth, zb = prof.height, L = k.len(db);
-  k.sweep('dark', rect(db, 0, db + 0.4, zb + 1.1));
-  if (k.hi) for (let z = 3.2; z < zb; z += 3.2) k.sweep('glass', rect(db + 0.38, z - 2.2, db + 0.42, z - 0.4));
+  k.sweep('concrete', rect(db, 0, db + 0.4, zb + 1.1));
+  // Entwurf: waagerechte Fensterbänder in der Sichtbetonfassade, runde Rampentürme an den Blockenden
+  for (let z = 2.2; z < zb; z += 3.2) k.sweep('glass', rect(db + 0.38, z, db + 0.44, z + 1.1));
+  if (BLOCK_SIDE[c.b.id] === 'curve') { const p = pointAt(k.f(0.5), db + 4, 0), r = 3.6; k.cyl('concrete', p, [p[0], p[1], zb + 1.4], r, 24); for (let z = 1.6; z < zb + 1; z += 1.6) k.cyl('shell', [p[0], p[1], z], [p[0], p[1], z + 0.35], r + 0.5, 24); }
   k.sweep('concrete', rect(db - 0.2, zb + 0.5, db + 0.9, zb + 1.3));
   // Rippen als Klingen: breiter Fuß außen, schmale Krone an der Wand
   k.bays(3.2, db, (t) => {
@@ -70,9 +74,10 @@ function roofRibs(c: Ctx) {
   k.sweep('concrete', [[dF, zF], [dB + 0.6, zB - 0.5], [dB + 0.6, zB + 0.45], [dF, zF + 0.25]]);
   k.sweep('concrete', rect(dF - 0.12, zF - 0.15, dF + 0.06, zF + 0.45));
   // jede zweite Rippe steigt über das Dach und hält es an einem Zugstab; darunter Unterzüge
-  k.bays(6.4, dB, (t) => {
-    const w = 0.22 / L, t0 = Math.max(0, t - w), t1 = Math.min(1, t + w), top: P = [dB + 0.4, zB + 4.5];
-    k.sweep('concrete', [[prof.depth + 0.35, prof.height + 1.3], [prof.depth + 1.4, prof.height + 1.3], [top[0] + 0.5, top[1]], [top[0] - 0.4, top[1]]], t0, t1);
+  k.bays(9, dB, (t) => {
+    const w = 0.3 / L, t0 = Math.max(0, t - w), t1 = Math.min(1, t + w), top: P = [dB + 4.5, zB + 11];
+    // Entwurf: hohe, nach außen geneigte Betonklingen hinter der Tribüne, Fuß am Boden
+    k.sweep('concrete', [[prof.depth + 1.2, 0], [prof.depth + 4.2, 0], [top[0] + 0.6, top[1]], [top[0] - 0.6, top[1]]], t0, t1);
     k.sweep('concrete', [[dF + 0.6, zU(dF + 0.6) - 0.2], [dB + 0.6, zB - 1.4], [dB + 0.6, zB - 0.4], [dF + 0.6, zU(dF + 0.6) + 0.05]], t0, t1);
     k.sec('steel', t, top, [dF + 2, zU(dF + 2) + 0.3], 0.14);
     k.sec('steel', t, top, [(dF + dB) / 2, zU((dF + dB) / 2) + 0.4], 0.14);
@@ -103,14 +108,18 @@ function roofPylon(c: Ctx) {
     k.sec('steel', t, [prof.depth - 0.3, prof.height], [prof.depth - 0.3, zB - 0.4], 0.4);
     if (!full) k.sec('steel', t, [dF + 1, standZ(dF + 1)], [dF + 1, zAt(dF + 1) - 0.4], 0.32);
   });
-  k.bays(20, dB, (t) => {
-    const d = dB + 1.8, top = k.at(t, d, h);
-    k.cyl('steel', k.at(t, d, 0), top, 0.42, 14);
-    k.cyl('steel', top, k.at(t, d, h + 0.6), 0.28, 10);
+  // Entwurf: A-Böcke (zwei Beine längs der Tribüne) in Vereinsfarbe über dem Dach, Seile zur Dachkante und nach hinten
+  const L = k.len(dB), spread = 4 / L, legM: Mat = c.skin ?? 'cladClub';
+  if (BLOCK_SIDE[c.b.id] === 'curve') return;
+  for (const t of [0.5]) {
+    const d = dB + 1.2, top = k.at(t, d, h);
+    for (const o of [-spread, spread]) k.cyl(legM, k.at(Math.min(1, Math.max(0, t + o)), d, 0), top, 0.38, 12);
+    k.cyl(legM, k.at(t - spread * 0.55, d, h * 0.55), k.at(t + spread * 0.55, d, h * 0.55), 0.22, 8);
+    k.cyl(legM, top, k.at(t, d, h + 1.2), 0.25, 10);
+    for (const u of [0.35, 0.7, 0.98]) { const dd = dB + (dF - dB) * u; for (const o of [-1.5, 1.5]) k.cyl('steel', k.at(t, d, h - 0.4), k.at(t + o / L, dd, zAt(dd) + 0.3), 0.045, 6, false); }
+    k.cyl('steel', k.at(t, d, h - 0.4), k.at(t, d + 10, 0.6), 0.06, 6, false);
     k.acc.box('concrete', { ...k.f(t), x: k.at(t, d + 10, 0)[0], y: k.at(t, d + 10, 0)[1] }, -0.8, 0.8, -0.8, 0.8, 0, 0.6);
-    for (const u of [0.35, 0.7, 0.95]) { const dd = dB + (dF - dB) * u; k.cyl('steel', k.at(t, d, h - 0.6), k.at(t, dd, zAt(dd) + 0.3), 0.045, 6, false); }
-    k.cyl('steel', k.at(t, d, h - 0.6), k.at(t, d + 10, 0.6), 0.06, 6, false);
-  });
+  }
 }
 
 // ----------------------------------------------------------------------------- D: Stahlbogen, Putz mit Stufengiebeln
@@ -151,8 +160,8 @@ function roofArch(c: Ctx) {
   const chord = (s: number, o: number): V => { const p = at(s, dm + o, zA(s)); return o ? p : [p[0], p[1], p[2] + 1.6]; };
   for (let i = 0; i < n; i++) {
     const s0 = i / n, s1 = (i + 1) / n;
-    for (const o of [-0.9, 0.9, 0]) k.cyl('steel', chord(s0, o), chord(s1, o), 0.22, 10, false);
-    if (k.hi) for (const [o1, o2] of [[-0.9, 0.9], [-0.9, 0], [0.9, 0]]) k.cyl('steel', chord(s0, o1), chord(s1, o2), 0.07, 6, false);
+    for (const o of [-0.9, 0.9, 0]) k.cyl('shell', chord(s0, o), chord(s1, o), 0.3, 10, false);
+    if (k.hi) for (const [o1, o2] of [[-0.9, 0.9], [-0.9, 0], [0.9, 0]]) k.cyl('shell', chord(s0, o1), chord(s1, o2), 0.09, 6, false);
     // Hänger zur Dachkante vorn und zur Mitte
     if (i > 0 && i % 2 === 0) for (const d of [dF + 1.5, dB - 1]) k.cyl('steel', chord(s0, 0), at(s0, d, zAt(d) + 0.3), 0.04, 5, false);
   }

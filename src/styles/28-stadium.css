@@ -308,6 +308,10 @@
 .spx-tile.on em { color: var(--text-2); }
 .spx-check { position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; border-radius: var(--r-l); display: grid; place-items: center; background: var(--navy, var(--text)); color: var(--navy-ink, var(--panel)); }
 .spx-art { width: 54px; height: 38px; flex: none; margin-bottom: 2px; }
+/* Bilder aus dem 3D-Modell (Wunsch Pascal 17.12.2026): Kachel fest etwas höher, Bild 4:3 */
+.spx-tile:has(.spx-pic) { height: 172px; padding-top: 6px; }
+.spx-pic { display: grid; place-items: center; width: 100%; height: 82px; flex: none; margin-bottom: 3px; overflow: hidden; border-radius: var(--r-s); }
+.spx-pic > .pt-photo { width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-s); }
 .spx-art .ln { fill: none; stroke: var(--text-2); stroke-width: 1.6; stroke-linejoin: round; }
 .spx-art .ln.dash { stroke-dasharray: 3 2.5; stroke: var(--text-3); }
 .spx-art .fl { fill: rgba(var(--ink-rgb), 0.28); }

@@ -189,8 +189,6 @@
 .spc-tbl td:first-child { white-space: normal; }
 .spc-tbl td b { color: var(--text); }
 .spc-tbl tr:hover td { background: var(--panel-hover); }
-.spc-tbl tr.on td { background: var(--opt-sel-bg); color: var(--opt-sel-ink); }
-.spc-tbl tr.on td * { color: var(--opt-sel-ink); }
 .spc-tbl tr.spc-free td { background: color-mix(in srgb, var(--neg) 6%, transparent); }
 .spc-tbl tr.spc-locked td { color: var(--text-4); }
 .spc-freelbl { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: var(--neg); }
@@ -270,3 +268,66 @@
 .spo-v .spe-mood i { gap: 3px; }
 .spo-v .spe-tag { min-width: 0; overflow: hidden; text-overflow: ellipsis; display: inline-block; line-height: 22px; }
 .spo-none { grid-column: 1 / -1; white-space: nowrap; }
+
+/* Box „gewählter Partner“ unter der Vertragstabelle (Wunsch Pascal 17.12.2026: Platz nutzen) */
+.spd-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; height: 100%; min-height: 0; overflow: auto; padding-top: 6px; box-sizing: border-box; }
+.spd-who { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px 16px; align-content: start; }
+.spd-logo { width: 84px; height: 84px; }
+.spd-blank { width: 84px; height: 84px; border: 1px dashed var(--border); border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.spd-name { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; }
+.spd-name b { font-family: var(--font-display); font-size: 30px; font-weight: 600; color: var(--text); line-height: 1.1; }
+.spd-name span { font-size: var(--fs-m); color: var(--text-2); line-height: 1.4; }
+.spd-mood { grid-column: 1 / -1; margin-top: 6px; }
+.spd-why { grid-column: 1 / -1; display: flex; flex-direction: column; }
+.spd-why > div { display: flex; justify-content: space-between; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-l); color: var(--text-2); }
+.spd-why em { font-style: normal; font-weight: 600; color: var(--text); }
+.spd-why .p em { color: var(--pos); }
+.spd-why .n em { color: var(--neg); }
+.spd-kvs { display: flex; flex-direction: column; min-width: 0; }
+.spd-kvs > div:not(.spd-acts) { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 2px; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-l); color: var(--text-2); }
+.spd-kvs > div > b { color: var(--text); text-align: right; }
+.spd-kvs > div.cl { align-items: flex-start; }
+.spd-acts { display: flex; gap: 12px; margin-top: 16px; }
+.spd-acts .b3 { flex: 1 1 0; }
+.spd-note { margin-top: 10px; }
+
+/* Übersicht: Kategorien füllen die Höhe, Karten größer */
+.spo-wall { display: grid; grid-template-rows: repeat(5, minmax(min-content, 1fr)); }
+.spo-cat { align-items: center; }
+.spo-card { height: 118px; padding: 12px 14px; grid-template-columns: 52px minmax(0, 1fr); }
+.spo-card .spc-logo { width: 52px; height: 52px; }
+.spo-n b { font-size: var(--fs-l); }
+.spo-v { font-size: var(--fs-l); }
+.spo-cat-h span { font-size: 22px; }
+.spo-cat-h b { font-size: var(--fs-l); }
+.spo-cat { grid-template-columns: 200px minmax(0, 1fr); }
+.spo-cards { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+
+/* Einheitliche Kategorie-Tabellen (Wunsch Pascal 17.12.2026): feste Spalten, nichts springt beim
+   Reiterwechsel; Lage immer dasselbe Etikett (gleiche Größe, Navy-Rahmen), klickbar = Ereignis. */
+.spc-tbl { table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.spc-tbl col.c-p { width: 27%; }
+.spc-tbl col.c-f { width: 11%; }
+.spc-tbl col.c-m { width: 19%; }
+.spc-tbl col.c-t { width: 12%; }
+.spc-tbl col.c-v { width: 13%; }
+.spc-tbl col.c-l { width: 18%; }
+.spc-tbl td { overflow: hidden; text-overflow: ellipsis; height: 46px; box-sizing: border-box; }
+.spc-lage {
+  display: inline-flex; align-items: center; justify-content: center; width: 100%; max-width: 190px; height: 32px; box-sizing: border-box;
+  padding: 0 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--panel);
+  font-family: var(--font-ui); font-size: var(--fs-s); font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase;
+  color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+button.spc-lage { cursor: pointer; }
+button.spc-lage:hover { border-color: var(--opt-sel-bg); color: var(--text); }
+.spc-lage.off { color: var(--text-4); border-style: dashed; }
+.spc-tbl tr.on .spc-lage { background: transparent; border-color: var(--pick-on-ink-3); color: var(--pick-on-ink); }
+button.spc-lage { border-color: var(--border); }
+.spc-tbl td, .spc-tbl th { border-left: 0; border-right: 0; }
+.spc-tbl tr.on .spe-mood i u { background: color-mix(in srgb, var(--pick-on-ink) 28%, transparent); }
+.spc-tbl tr.on .spe-mood i u.f { background: var(--pick-on-ink); }
+/* Skalierte Anzeige lässt zwischen gefärbten Zellen feine helle Fugen: Farbe liegt daher auf der ganzen Zeile, nicht je Zelle. */
+.spc-page .spc-tbl tbody tr.on > td { background: var(--pick-hl-bg) !important; box-shadow: 2px 0 0 var(--pick-hl-bg) !important; }
+.spc-page .spc-tbl thead th { box-shadow: 2px 0 0 var(--thead-bg); }
+.spc-page .spc-tbl thead tr > th:last-child, .spc-page .spc-tbl tbody tr.on > td:last-child { box-shadow: none !important; }
