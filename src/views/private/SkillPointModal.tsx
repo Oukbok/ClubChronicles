@@ -13,13 +13,14 @@ import type { Game } from '../../game/state';
 import { xpNeed } from '../../game/managerSkills/apply';
 import { MS_BY_ID } from '../../game/managerSkills/milestones';
 import { AREA_OF, effectLine, MGR_LABEL, MGR_MAX, MGR_SKILLS, type MgrSkill } from '../../game/managerSkills/skills';
-import { ensureMgrSkills, isRefresh, newsRank, spendPoint, type MgrPointNews, type MgrSkillState } from '../../game/managerSkills/state';
+import { ensureMgrSkills, isRefresh, newsRank, type MgrPointNews, type MgrSkillState } from '../../game/managerSkills/state';
 import { isSeasonSrc } from '../../game/managerSkills/decay';
 import { LevelBoxes } from '../../ui/StepBoxes';
 import { modalHost } from '../../ui/modalHost';
 import { AREA_DE, decayNote } from './SkillsView';
 import { coinOf, COIN_LABEL, COIN_PLURAL, CostCoins, lockReason, PointCoin, stepCostText, type CoinRank } from './PointCoin';
-import { CoinBank, SkillUses, useCoinStage } from './SkillUses';
+import { CoinBank, SkillUses, useCoinStage, type CoinStageState } from './SkillUses';
+import { SkillCoinSlots, useSkillSlots } from './SkillCoinSlots';
 
 /** Texte des Fensters (an einer Stelle, für die Übersetzung). */
 export const SKILL_POP_TEXT = {
@@ -34,9 +35,10 @@ export const SKILL_POP_TEXT = {
   more: (n: number) => (n === 1 ? 'und 1 weiterer Erfolg' : `und ${n} weitere Erfolge`),
   xpNext: (x: number, need: number) => `${x} / ${need} bis zum nächsten Punkt`,
   after: (s: string) => `Danach: ${s}`,
-  raise: (lv: number) => `+ Stufe ${lv}`,
+  raise: (lv: number) => `Level ${lv}`,
+  dragHint: 'Münzen aus dem Konto in die Felder oben ziehen',
   top: 'Höchste Stufe erreicht',
-  topBtn: 'Stufe 10 erreicht',
+  topBtn: 'Level 10 erreicht',
   costs: (lv: number) => `Stufe ${lv} kostet`,
   refreshCosts: (lv: number) => `Stufe ${lv} auffrischen`,
   refreshBtn: (lv: number) => `Auffrischen auf ${lv}`,
@@ -95,15 +97,17 @@ function Reasons({ st, news }: { st: MgrSkillState; news: MgrPointNews[] }) {
   );
 }
 
-function SkillTile({ g, st, k, onSpend }: { g: Game; st: MgrSkillState; k: MgrSkill; onSpend: (k: MgrSkill) => void }) {
+function SkillTile({ g, st, k, cs, onSpend }: { g: Game; st: MgrSkillState; k: MgrSkill; cs: CoinStageState; onSpend: () => void }) {
   const lv = st.lv[k];
   const lock = lockReason(st, k);
   const ref = isRefresh(st, k);
+  const s = useSkillSlots(g, st, k, cs, onSpend);
+  const open = lv < MGR_MAX && !s.full;
   return (
-    <div className="skp-tile" data-skill={k}>
+    <div className={`skp-tile${cs.over === s.key ? ' over' : ''}`} data-skill={k} data-drop={open ? s.key : undefined}>
       <div className="skp-th"><span className="skp-rank">{AREA_DE[AREA_OF[k]]}</span>
         <div className="skp-cost">
-          {lv < MGR_MAX ? <><span>{ref ? T.refreshCosts(lv + 1) : T.costs(lv + 1)}</span><CostCoins to={lv + 1} size={24} refresh={ref} /></> : <span>{T.top}</span>}
+          {lv < MGR_MAX ? <><span>{ref ? T.refreshCosts(lv + 1) : T.costs(lv + 1)}</span><SkillCoinSlots s={s} cs={cs} size={24} /></> : <span>{T.top}</span>}
         </div>
       </div>
       <div className="skp-tt"><b>{MGR_LABEL[k]}</b><span className="skp-big">{lv}<small>/{MGR_MAX}</small></span></div>
@@ -112,8 +116,8 @@ function SkillTile({ g, st, k, onSpend }: { g: Game; st: MgrSkillState; k: MgrSk
       <small className="skp-nx">{lv < MGR_MAX ? T.after(effectLine(k, lv + 1)) : ''}</small>
       <div className="skp-foot">
         <small className="skp-dc">{decayNote(g, st, k)}</small>
-        <button type="button" className="b3 msk-plus skp-tbtn" disabled={!!lock} onClick={() => onSpend(k)} aria-label={`Punkt auf ${MGR_LABEL[k]} setzen`} title={stepCostText(lv + 1, ref)}>
-          {lv >= MGR_MAX ? T.topBtn : lock ?? (ref ? T.refreshBtn(lv + 1) : T.raise(lv + 1))}
+        <button type="button" className="b3 msk-plus skp-tbtn" disabled={!s.full} onClick={s.fire} aria-label={`${MGR_LABEL[k]}: ${T.raise(lv + 1)}`} title={s.full ? stepCostText(lv + 1, ref) : T.dragHint}>
+          {lv >= MGR_MAX ? T.topBtn : s.full ? T.raise(lv + 1) : lock ?? T.raise(lv + 1)}
         </button>
       </div>
     </div>
@@ -123,7 +127,7 @@ function SkillTile({ g, st, k, onSpend }: { g: Game; st: MgrSkillState; k: MgrSk
 export function SkillPointModal({ g, news, onClose }: { g: Game; news: MgrPointNews[]; onClose: () => void }) {
   const st = ensureMgrSkills(g);
   const [, bump] = useState(0);
-  const spend = (k: MgrSkill) => { if (spendPoint(g, k)) bump((x) => x + 1); };
+  const spend = () => bump((x) => x + 1);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter') { e.stopPropagation(); onClose(); } };
     window.addEventListener('keydown', onKey, true);
@@ -148,7 +152,7 @@ export function SkillPointModal({ g, news, onClose }: { g: Game; news: MgrPointN
             </div>
           </div>
           <div className="skp-tiles">
-            {MGR_SKILLS.map((k) => <SkillTile key={k} g={g} st={st} k={k} onSpend={spend} />)}
+            {MGR_SKILLS.map((k) => <SkillTile key={k} g={g} st={st} k={k} cs={cs} onSpend={spend} />)}
           </div>
           <section className="skp-uses">
             <h5>{T.uses} <small>{T.usesNote}</small></h5>

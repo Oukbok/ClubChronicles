@@ -19,7 +19,7 @@ const ok = (m) => console.log(`OK   ${m}`);
 const fail = (m) => { fails.push(m); console.error(`FEHLER ${m}`); };
 const check = (cond, m) => (cond ? ok(m) : fail(m));
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
-const tmp = mkdtempSync(join(tmpdir(), 'fm1975-desktop-'));
+const tmp = mkdtempSync(join(tmpdir(), 'club-chronicles-desktop-'));
 
 // ---------------------------------------------------------------------------------------------
 // Teil 1: Dateiablage
@@ -118,7 +118,7 @@ async function launch(label) {
   const app = await _electron.launch({
     executablePath: target.exe,
     args: [...target.args, '--no-sandbox'],
-    env: { ...process.env, FM1975_USER_DATA: userData, FM1975_TEST: '1' },
+    env: { ...process.env, CLUB_CHRONICLES_USER_DATA: userData, CLUB_CHRONICLES_TEST: '1' },
   });
   const page = await app.firstWindow();
   page.on('pageerror', (e) => errors.push(`${label} JS: ${e.message}`));
@@ -164,7 +164,7 @@ console.log(`App-Test: ${target.kind} ${target.exe}`);
 // --- Lauf 1: Start, Fenster, neues Spiel, speichern ---------------------------------------------
 let { app, page } = await launch('Lauf 1');
 check(page.url().startsWith('app://fm1975/'), `Start über ${page.url()}`);
-const info = await page.evaluate(() => window.fm1975Desktop.info());
+const info = await page.evaluate(() => window.clubChroniclesDesktop.info());
 check(info.version === version && resolve(info.savesDir) === resolve(savesDir), `Hülle meldet Version ${info.version}, Spielstände in <userData>/saves`);
 check((await win(app, (w) => w.getTitle())).includes(`v${version}`), 'Fenstertitel mit Versionsnummer');
 check((await page.locator('.st-version').innerText()).includes(`v${version}`), `Hauptmenü zeigt „${(await page.locator('.st-version span').innerText()).trim()}“`);

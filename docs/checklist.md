@@ -1,4 +1,4 @@
-# Prüfliste für alle Seiten (FM1975)
+# Prüfliste für alle Seiten (Club Chronicles)
 
 Stand: 20.11.2026. Jede Seite in mehreren Spielständen (1975, DDR 1980, England 1995, 2010+, 2025) und Auflösungen (1920×1080, 1366×768, 2560×1440, Steam Deck 1280×800) prüfen. **A** = automatisch in `npm run test:audit`, **S** = Sichtprüfung anhand der Screenshots.
 

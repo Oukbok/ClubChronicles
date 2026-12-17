@@ -11,7 +11,7 @@ Club list: `src/data/legends/squads/realClubs.ts`. In-game: `src/game/realSquads
 
 ```
 WORK=../tm-work node scripts/run-ts.mjs scripts/squads/historic/export.ts
-WORK=../tm-work node scripts/run-ts.mjs scripts/squads/historic/process.ts "C:/Legacy FC/tm-data"
+WORK=../tm-work node scripts/run-ts.mjs scripts/squads/historic/process.ts "C:/Club Chronicles/tm-data"
 ```
 
 Name rule (Wish Pascal 12.12.2026): the real name must never occur in full in the invented one (`scripts/names/realInFake.ts`).

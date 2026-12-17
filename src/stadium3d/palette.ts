@@ -18,6 +18,7 @@ export type Mat = 'concrete' | 'terrace' | 'facade' | 'fascia' | 'soffit' | 'gla
   // Stufen unter Sitzen (dunkler, damit die Sitzfarbe aus der Ferne nicht ausbleicht); Umgebung und Pflanzen: weitere Grüntöne, Hecke, Straße, Bordstein, Rasen der Gärten, Hauswand, Schieferdach
   // Außenhülle (hull.ts): helles Glas, Pflanzwand, Lichtkissen in Vereinsfarbe, Weiß und dunkler Vereinsfarbe
   | 'hullGlass' | 'hullGreen' | 'hullLedA' | 'hullLedB' | 'hullLedC'
+  | `rgb${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23}`
   // Häuser mit Fassadenbild (facadeHouses.ts): je Bild ein Material, die Farbe kommt aus dem Bild
   | FxMat
   // Gärten (gardens.ts): Blüten, Plattenweg, Sand
@@ -45,6 +46,19 @@ export interface SeatLook {
 /** Material der Sitze einer Tribüne. */
 export const SIDE_SEAT: Record<BlockSide, Mat> = { main: 'seatMain', opposite: 'seatOpp', north: 'seatNorth', south: 'seatSouth', curve: 'seatCurve' };
 
+/**
+ * Regenbogen-Lichtband der Arena (Typ C ab 2022, Wunsch Pascal 17.12.2026 „die modernen Stadien mit Regenbogenfarben“):
+ * 24 Farbtöne rund um das Stadion, `rgb0` … `rgb23` nach dem Winkel um die Spielfeldmitte (epoch34.ts `rainbowAt`).
+ */
+export const RAINBOW_N = 24;
+type RainbowMat = `rgb${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23}`;
+const RAINBOW = Object.fromEntries(Array.from({ length: RAINBOW_N }, (_, i) => {
+  const h = (i / RAINBOW_N) * 360, f = (n: number) => { const k = (n + h / 30) % 12, a = 0.9 * Math.min(0.56, 1 - 0.56); return 0.56 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+  const hex = (v: number) => Math.round(v * 255).toString(16).padStart(2, '0');
+  return [`rgb${i}`, `#${hex(f(0))}${hex(f(8))}${hex(f(4))}`];
+})) as Record<RainbowMat, string>;
+const RAINBOW_GLOW = Object.fromEntries(Array.from({ length: RAINBOW_N }, (_, i) => [`rgb${i}`, 0.85])) as Record<RainbowMat, number>;
+
 export function paletteOf(primary?: string, look?: SeatLook): Palette {
   const seat = valid(primary, '#b8352c');
   const sideCol = (s: BlockSide) => valid(look?.sides?.[s], seat);
@@ -57,7 +71,7 @@ export function paletteOf(primary?: string, look?: SeatLook): Palette {
       boardCase: '#23272c', boardLit: '#f0a63a', screen: '#4f86b8', screenLed: '#6fb2e8', lamp: '#fff4d6', glassClear: '#9fc4d6',
       brick: '#8d4f3d', dark: '#2d3136', clad: '#b4bac0', cladClub: seat, cladDark: '#474e56', bank: '#739b5c', shell: '#f1f0eb', roofDark: '#454a50', roofGreen: '#78a062', solar: '#2a3a52', membrane: '#f6f5f0',
       deck: '#84827c', treeDark: '#3b6b43', treeLight: '#6c9c52', hedge: '#4a7847', road: '#63676b', curb: '#cfccc3', lawn: '#68905a', house: '#d9cdb6', slate: '#565b63', pitchA: '#568d46', pitchB: '#487c3b',
-      hullGlass: '#a9c8da', hullGreen: '#5c8c47', hullLedA: seat, hullLedB: '#f3f2ee', hullLedC: dark(seat, 0.55),
+      hullGlass: '#a9c8da', hullGreen: '#5c8c47', ...RAINBOW, hullLedA: seat, hullLedB: '#f3f2ee', hullLedC: dark(seat, 0.55),
       ...(Object.fromEntries(FX.map((n) => [`fx_${n}`, '#ffffff'])) as Record<FxMat, string>),
       flowerRed: '#c8473f', flowerYellow: '#e6c84a', flowerWhite: '#f2f0e8', flowerPink: '#dc8fae', flowerViolet: '#8a6cb8', paved: '#c6c1b6', sand: '#dccb9a',
       seatMain: sideCol('main'), seatOpp: sideCol('opposite'), seatNorth: sideCol('north'), seatSouth: sideCol('south'), seatCurve: sideCol('curve'),
@@ -67,7 +81,7 @@ export function paletteOf(primary?: string, look?: SeatLook): Palette {
     },
     rough: { water: 0.06, hullGlass: 0.08, hullLedA: 0.35, hullLedB: 0.35, hullLedC: 0.35, glass: 0.12, glassClear: 0.1, roof: 0.6, steel: 0.45, clad: 0.55, cladClub: 0.55, cladDark: 0.5, roofDark: 0.6, solar: 0.25, seat: 0.6, seatComfort: 0.6, seatBusiness: 0.55, seatMain: 0.6, seatOpp: 0.6, seatNorth: 0.6, seatSouth: 0.6, seatCurve: 0.6, seatTextMain: 0.6, seatTextOpp: 0.6, seatVip: 0.5, loungeGlass: 0.05, car: 0.3, carRed: 0.3, carBlue: 0.3, carGreen: 0.35, carBeige: 0.4, carWhite: 0.3, carBlack: 0.25, carOrange: 0.35, carBrown: 0.4, carNavy: 0.3, tyre: 0.9, slate: 0.7, goal: 0.5 },
     metal: { loungeGlass: 0.2, water: 0.3, hullGlass: 0.55, glass: 0.5, glassClear: 0.4, steel: 0.6, clad: 0.5, cladClub: 0.35, cladDark: 0.45, solar: 0.6, car: 0.45, carRed: 0.3, carBlue: 0.35, carGreen: 0.2, carBlack: 0.3, carNavy: 0.35, carWhite: 0.1 },
-    glow: { loungeLit: 0.42, loungeWall: 0.12, hullLedA: 0.3, hullLedB: 0.22, hullLedC: 0.3, adLed: 0.55, adLedB: 0.5, adLedC: 0.55, boardLit: 0.6, screen: 0.45, screenLed: 0.7, lamp: 0.9 },
+    glow: { ...RAINBOW_GLOW, loungeLit: 0.42, loungeWall: 0.12, hullLedA: 0.3, hullLedB: 0.22, hullLedC: 0.3, adLed: 0.55, adLedB: 0.5, adLedC: 0.55, boardLit: 0.6, screen: 0.45, screenLed: 0.7, lamp: 0.9 },
   };
 }
 export const GROUND = { night: '#0f1826', sky: '#cfdbe4', land: '#869f6e', plaza: '#b4b1a8', apronOld: '#8e8f8c', apron: '#5d8f4e', grassA: '#3d6a34', grassB: '#4a7b3e', line: '#f3f6ef', track: '#b5523d', trackOld: '#8b6f5a' };

@@ -406,7 +406,7 @@
  "· {0} Datensätze": "· {0} bases de données",
  "Neu (vom Standard)": "Nouvelle (à partir de la base standard)",
  "Importieren …": "Importer …",
- "oder Datei (.chronicle, ältere .fm1975 / .json) hierher ziehen": "ou faites glisser un fichier (.chronicle, anciens .fm1975 / .json) ici",
+ "oder Datei (.chronicle oder .json) hierher ziehen": "ou faites glisser un fichier (.chronicle ou .json) ici",
  "Import nicht möglich": "Import impossible",
  "Werte im Code, nicht änderbar": "Valeurs dans le code, non modifiables",
  "Neu daraus": "Nouvelle à partir de celle-ci",

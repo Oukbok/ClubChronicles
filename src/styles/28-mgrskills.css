@@ -48,7 +48,7 @@
 .msk-card-plus:disabled { opacity: 0.35; cursor: default; }
 .msk-card-plus:not(:disabled):hover { background: var(--pk-ink); color: var(--navy); }
 .msk-xp-photo { display: flex; flex-direction: column; gap: 6px; max-width: 640px; }
-.msk-ms-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.msk-ms-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; }
 /* Punkte einsetzen (Wunsch Pascal 13.12.2026): feste Zeilen, der Knopf hat feste Breite (nichts verschiebt sich). */
 .msu-intro { margin: 0 0 10px; font-size: 14px; color: var(--text-3); line-height: 1.35; }
 .msu-list { display: flex; flex-direction: column; gap: 10px; }
@@ -59,12 +59,15 @@
 .msu-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .msu-strip .msu-row { flex-direction: column; align-items: stretch; gap: 8px; min-height: 0; }
 .msu-strip .msu-txt small { min-height: 2.6em; }
-.msu-strip .msk-ms-tile { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-s); }
+/* Meilenstein-Kacheln (Privat › Fähigkeiten): Rang, Titel, Text, Datum je eigene Zeile (vorher nur unter .msu-strip gesetzt → Texte liefen ineinander, Pascal 17.12.2026). */
+.msk-ms-tile { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--panel); }
+.msk-ms-tile small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.msk-ms-tile .msk-ms-date { margin-top: auto; font-size: 12.5px; color: var(--text-3); }
 .msk-ms-tile:not(.on) { opacity: 0.55; }
 .msk-ms-tile .msk-ms-rank { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
 .msk-fig-coin { display: inline-flex; align-items: center; gap: 6px; }
-.msk-card-ctl .pc-cost { flex: none; }
-.msk-ms-tile b { margin-top: 4px; font: 600 18px var(--font-display); text-transform: uppercase; letter-spacing: 0.3px; color: var(--text); }
+.msk-card-ctl .pc-cost, .msk-card-ctl .scs { flex: none; }
+.msk-ms-tile b { display: block; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 600 18px var(--font-display); text-transform: uppercase; letter-spacing: 0.3px; color: var(--text); }
 .msk-ms-tile small { font-size: 13.5px; color: var(--text-2); line-height: 1.3; }
 
 /* Fenster „Neue Fähigkeitspunkte“ (Mockup 02 „Kacheln 4 × 2“, Wahl Pascal 14.12.2026): ohne Bildlauf, feste Kacheln. */
@@ -180,3 +183,15 @@
 /* i-Hilfe „Wissen veraltet“ auf der Fotobühne (heller Strich auf dunklem Foto). */
 .msk-page .pk-sub .itip { color: var(--pk-ink-2); border-color: var(--pk-ink-2); vertical-align: middle; }
 .msk-page .pk-sub .itip:hover, .msk-page .pk-sub .itip.open { color: var(--pk-ink); border-color: var(--pk-ink); }
+/* Kostenfelder einer Stufe (SkillCoinSlots.tsx, Wunsch Pascal 17.12.2026): graue Vorschau der verlangten Münze,
+   Münzen selbst hineinziehen; Felder fest groß, nur der Inhalt wechselt */
+.scs { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.scs-i { display: inline-flex; align-items: center; gap: 4px; }
+.scs-slot { box-sizing: border-box; width: var(--scs-size); height: var(--scs-size); padding: 0; display: grid; place-items: center; border-radius: 50%; border: 0; background: transparent; cursor: default; }
+.scs-slot.on { cursor: pointer; }
+.scs-slot.armed { cursor: pointer; background: var(--hl-soft); }
+.scs-slot.glow, .scs-slot.armed { box-shadow: 0 0 0 2px var(--hl); }
+.scs-ghost { display: grid; place-items: center; filter: grayscale(1); opacity: 0.55; }
+.scs-ghost .pc-coin[data-r="any"] { opacity: 1; }
+.skp-tile.over { border-color: var(--hl); background: var(--hl-soft); }
+.msk-card.over::before { content: ''; position: absolute; inset: 0; z-index: 2; border: 3px solid var(--hl); border-radius: var(--r-l, 6px); pointer-events: none; }

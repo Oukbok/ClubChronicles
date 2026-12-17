@@ -28,8 +28,9 @@ const T = {
   fx: 'Wirkung',
 };
 
-/** Gelegte Münzen je Aktion (nur Anzeige, das Konto ändert sich erst beim Einsetzen). */
-export type CoinStage = Partial<Record<MgrUse, CoinRank[]>>;
+/** Gelegte Münzen je Ziel (Aktion oder `sk:<Fähigkeit>`, nur Anzeige; das Konto ändert sich erst beim Einsetzen).
+ *  Bei Fähigkeiten zählt die Lage im Feld, freie Felder sind null. */
+export type CoinStage = Partial<Record<string, (CoinRank | null)[]>>;
 
 /** Gelegte Münzen + gewählte Münze (Klick-Ersatz), geteilt zwischen Konto und Aktionen. */
 export function useCoinStage() {
@@ -37,10 +38,10 @@ export function useCoinStage() {
   const [picked, setPicked] = useState<CoinRank | null>(null);
   /** Gerade gezogene Münze (zählt im Konto schon als weg) und Aktion unter dem Zeiger. */
   const [dragging, setDragging] = useState<CoinRank | null>(null);
-  const [over, setOver] = useState<MgrUse | null>(null);
-  /** Ablegen, gesetzt von der Aktionsliste. */
-  const drop = useRef<((u: MgrUse, c: CoinRank) => void) | null>(null);
-  return { stage, setStage, picked, setPicked, dragging, setDragging, over, setOver, drop };
+  const [over, setOver] = useState<string | null>(null);
+  /** Ablegen je Ziel (Aktion bzw. `sk:<Fähigkeit>`), gesetzt von Aktionsliste und Fähigkeitskacheln. */
+  const drops = useRef<Record<string, (c: CoinRank) => void>>({});
+  return { stage, setStage, picked, setPicked, dragging, setDragging, over, setOver, drops };
 }
 export type CoinStageState = ReturnType<typeof useCoinStage>;
 
@@ -48,14 +49,14 @@ export type CoinStageState = ReturnType<typeof useCoinStage>;
 export function coinCounts(st: MgrSkillState, stage?: CoinStage): Record<CoinRank, number> {
   const c: Record<CoinRank, number> = { gold: 0, silver: 0, bronze: 0 };
   for (const p of st.bank) c[rankCoin(p.rank) as CoinRank]++;
-  for (const list of Object.values(stage ?? {})) for (const r of list ?? []) c[r]--;
+  for (const list of Object.values(stage ?? {})) for (const r of list ?? []) if (r) c[r]--;
   return c;
 }
 
-/** Aktion unter dem Zeiger (nur freie, erlaubte Zeilen tragen data-drop). */
-const dropAt = (x: number, y: number): MgrUse | null => {
+/** Ziel unter dem Zeiger (nur freie, erlaubte Ziele tragen data-drop). */
+const dropAt = (x: number, y: number): string | null => {
   const el = document.elementFromPoint(x, y)?.closest('[data-drop]') as HTMLElement | null;
-  return (el?.dataset.drop as MgrUse | undefined) ?? null;
+  return el?.dataset.drop ?? null;
 };
 
 /** Eigenes Ziehen einer Münze: ab 4 px Bewegung hängt eine deckende Münze (Größe wie im Feld, mit der UI
@@ -94,7 +95,7 @@ function startCoinDrag(e: RPointerEvent<HTMLButtonElement>, c: CoinRank, cs: Coi
     cs.setDragging(null);
     cs.setOver(null);
     cs.setPicked(null);
-    if (u) cs.drop.current?.(u, c);
+    if (u) cs.drops.current[u]?.(c);
   };
   const up = (ev: PointerEvent) => end(ev, true);
   const cancel = (ev: PointerEvent) => end(ev, false);
@@ -135,8 +136,10 @@ function fxText(g: Game, u: MgrUse, coins: CoinRank[]): string {
   return `+${useFx(u, coins)}`;
 }
 
-export function SkillUses({ g, onUse, strip, cs: csIn }: {
+export function SkillUses({ g, onUse, strip, cs: csIn, bank }: {
   g: Game; onUse: () => void; strip?: boolean;
+  /** Konto auch bei geteiltem Zustand zeigen (Privat › Fähigkeiten). */
+  bank?: boolean;
   /** Geteilter Zustand mit dem Konto im Fenster; ohne zeigt die Liste ihr eigenes Konto. */
   cs?: CoinStageState;
 }) {
@@ -156,18 +159,18 @@ export function SkillUses({ g, onUse, strip, cs: csIn }: {
     cur.splice(i, 1);
     cs.setStage({ ...cs.stage, [u]: cur });
   };
-  cs.drop.current = put;
+  for (const u of MGR_USES) cs.drops.current[u] = (c) => put(u, c);
   const fire = (u: MgrUse) => {
-    const coins = cs.stage[u] ?? [];
+    const coins = (cs.stage[u] ?? []).filter((c): c is CoinRank => !!c);
     if (coins.length !== USE_COST) return;
     if (spendUse(g, u, coins)) { const next = { ...cs.stage }; delete next[u]; cs.setStage(next); onUse(); }
   };
   return (
     <div className={strip ? 'msu-wrap msu-wrap-strip' : 'msu-wrap'}>
-      {!csIn && <CoinBank st={st} cs={own} compact />}
+      {(!csIn || bank) && <CoinBank st={st} cs={cs} compact />}
       <div className={strip ? 'msu-list msu-strip' : 'msu-list'}>
         {MGR_USES.map((u) => {
-          const coins = cs.stage[u] ?? [];
+          const coins = (cs.stage[u] ?? []).filter((c): c is CoinRank => !!c);
           const block = useBlock(g, st, u);
           const ok = !block;
           const full = coins.length >= USE_COST;

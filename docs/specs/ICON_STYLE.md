@@ -1,7 +1,7 @@
 # Icon-Stil „Set C" (Duotone / Flat modern)
 
 Dieses Dokument beschreibt den verbindlichen Stil für **alle Menü- und
-UI-Icons** in *1975 – A Football Manager* sowie die Schritte, um ein neues Icon
+UI-Icons** in *Club Chronicles* sowie die Schritte, um ein neues Icon
 hinzuzufügen. Es gilt für Icons, **nicht** für Vereinswappen (die eigene Logik
 haben).
 

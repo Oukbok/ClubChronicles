@@ -1,4 +1,4 @@
-# FM1975 – Trikot-Studio (Godot)
+# Club Chronicles – Trikot-Studio (Godot)
 
 > **Kopie im Spiel-Repo** (`tools/trikotstudio/`, ohne `.import`/`.uid`): In Godot öffnen = diesen Ordner als `trikots` in ein Godot-Projekt kopieren (`res://trikots`, siehe „Starten“). Das Spiel nutzt dieselben Daten: Shader übertragen nach `src/components/kit/kitShader.ts` (Änderungen am Shader dort nachziehen), Muster/Vorlagen/Maße in `src/data/kitStudio.ts`, Vorlagen-Bilder als WebP in `images/kits/` (erzeugt mit Python/Pillow: `shade` verlustbehaftet q 90 als Graustufen, `mask`/`mask2` verlustfrei – Befehl im Kopf von `src/data/kitStudio.ts`).
 

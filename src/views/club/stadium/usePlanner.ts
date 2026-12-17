@@ -105,11 +105,12 @@ export function usePlanner(g: Game, blocks: StadiumBlock[], editable: boolean) {
   /** „Ganzes Stadion auswählen“ / „Auswahl aufheben“. */
   const selectAll = () => { setSel([...STAND_KEYS]); setAnchor(null); };
   const clearSel = () => { setSel([]); setAnchor(null); };
-  /** Tribüne im Modell angeklickt: Schritt „Tribünen“ mit dieser Wahl. `fromView` = Planer war zu: dann immer der Umbau des
+  /** Tribüne im Modell angeklickt: Schritt „Tribünen“ mit dieser Wahl. `fromView` = Planer war zu: dann Schritt „Vorhaben“ im Umbau des
    *  heutigen Stadions, nie ein gemerkter Neubau-Entwurf (Pascal 17.12.2026: Stadion darf sich beim Anklicken nicht verwandeln). */
   const openStand = (k: StandKey | null, how: PickHow = 'only', pos?: number, fromView = false) => {
     if (!k) { clearSel(); return; }
-    if (fromView && kind === 'new') setKindRaw('remodel');
+    // Planer war zu (Wunsch Pascal 17.12.2026): immer erst Schritt 1 „Vorhaben“ mit dem heutigen Stadion, nichts gewählt
+    if (fromView) { setKindRaw('remodel'); clearSel(); setStep('start'); return; }
     pickStand(k, how, pos ?? ringPos(k));
     setStep('stands');
   };

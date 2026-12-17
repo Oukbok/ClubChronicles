@@ -3,7 +3,7 @@
 // Langsam (5–8 s je Seite), bei Drosselung 60–75 s Pause; setzt nach Abbruch fort.
 const path = require('path');
 const fs = require('fs');
-const { chromium } = require(path.join('C:\\Legacy FC', 'FM1975', 'node_modules', 'playwright'));
+const { chromium } = require(path.join('C:\\Club Chronicles', 'FM1975', 'node_modules', 'playwright'));
 const OUT = __dirname;
 const CODES = 'GB1 ES1 IT1 L1 FR1 PO1 TR1 NL1 BE1 RU1 GR1 UKR1 TS1 DK1 SC1 A1 PL1 NO1 C1 SE1 SER1 RO1 KR1 BU1 ISR1 ZYP1 UNG1 AZ1 SLO1 KAS1 WER1 SL1 LET1 ARM1 BOS1 MT1N ALB1 LI1 FI1 GE1N KO1 IR1 MAZ1 AND1 EST1 IS1 MNE1 MO1N LUX1 NIR1 WAL1 FARO GI1 SMR1'.split(' ');
 const LEAGUE_PARSE = () => {

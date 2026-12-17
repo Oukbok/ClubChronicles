@@ -13,8 +13,8 @@ const p = await b.newPage();
 await p.goto('http://localhost:8765/rt/page.html'); await p.waitForFunction(() => window.ready && window.retarget);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 for (const [out, src] of Object.entries(MODELS)) {
-  const file = `/mnt/user-data/uploads/Legacy FC/FM1975-3d/public/match3d/${src}/player.glb`;
-  const data = await p.evaluate(([u, l]) => window.retarget(u, l), [`/up/Legacy FC/FM1975-3d/public/match3d/${src}/player.glb`, Object.entries(CLIPS).map(([n, f]) => [n, D + f])]);
+  const file = `/mnt/user-data/uploads/Club Chronicles/FM1975-3d/public/match3d/${src}/player.glb`;
+  const data = await p.evaluate(([u, l]) => window.retarget(u, l), [`/up/Club Chronicles/FM1975-3d/public/match3d/${src}/player.glb`, Object.entries(CLIPS).map(([n, f]) => [n, D + f])]);
   const doc = await io.read(file); const root = doc.getRoot(); const buf = root.listBuffers()[0];
   for (const a of root.listAnimations()) { for (const s of a.listSamplers()) { s.getInput()?.dispose(); s.getOutput()?.dispose(); s.dispose(); } for (const c of a.listChannels()) c.dispose(); a.dispose(); }
   const nodes = new Map(root.listNodes().map((n) => [n.getName().replace(/[\[\]\.:\/]/g, '').replace(/\s/g, '_'), n]));

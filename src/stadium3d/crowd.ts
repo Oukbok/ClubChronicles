@@ -8,6 +8,7 @@
 // =============================================================================
 import { BoxGeometry, Color, CylinderGeometry, Group, IcosahedronGeometry, InstancedMesh, MeshStandardMaterial, Object3D } from 'three';
 import type { BlockId, StadiumBlock } from '../types';
+import { balconySeats } from './lounges';
 import { Dim, Profile, TREAD, frameOf, inTunnelMouth, inVipZone, lengthOf, pointAt, sectionsOf } from './layout';
 import { FanUniforms, fanMaterial, setFanSide } from './fanShader';
 
@@ -65,12 +66,20 @@ export function buildCrowd(dim: Dim, blocks: StadiumBlock[], profiles: Record<st
             const u = hash(k, bi, r * 3 + ti);
             const col = away ? (u < 0.8 ? c.away ?? '#2f6fb5' : EVERYDAY[Math.floor(u * 50) % EVERYDAY.length])
               : u < (fan ? 0.62 : 0.3) ? c.home : u < (fan ? 0.85 : 0.42) ? alt : EVERYDAY[Math.floor(u * 97) % EVERYDAY.length];
-            figs.push({ x: p[0], y: p[1], z: p[2], rot: Math.atan2(-f.nx, -f.ny), stand, col, skin: SKIN[Math.floor(hash(r, k, bi) * SKIN.length)], hgt: stand ? 1.35 : 0.62, side: away ? 2 : fan ? 1 : 0, block: b.id, t: tt, rf: (rowBase + r + 0.5) / rowsAll, nx: f.nx, ny: f.ny, vip: vipTier || inVipZone(b, ti, r, t.rows, tt) || undefined });
+            figs.push({ x: p[0], y: p[1], z: p[2], rot: Math.atan2(-f.nx, -f.ny), stand, col, skin: SKIN[Math.floor(hash(r, k, bi) * SKIN.length)], hgt: stand ? 1.35 : 0.62, side: away ? 2 : fan ? 1 : 0, block: b.id, t: tt, rf: (rowBase + r + 0.5) / rowsAll, nx: f.nx, ny: f.ny, vip: vipTier || inVipZone(b, ti, r, t.rows, tt, prof) || undefined });
           }
         }
       }
       rowBase += t.rows;
     });
+    // Logenbalkon (lounges.ts): Gäste in Anzug, etwas lockerer besetzt
+    for (const s of balconySeats(dim, b, prof)) {
+      const k = Math.round(s.tt * 1e4);
+      if (hash(bi * 13 + 5, s.r, k) > rate * 0.85) continue;
+      const u = hash(k, bi, s.r + 9);
+      const p = pointAt(s.f, s.d, s.z + 0.48);
+      figs.push({ x: p[0], y: p[1], z: p[2], rot: Math.atan2(-s.f.nx, -s.f.ny), stand: false, col: u < 0.25 ? c.home : EVERYDAY[Math.floor(u * 97) % EVERYDAY.length], skin: SKIN[Math.floor(hash(s.r, k, bi) * SKIN.length)], hgt: 0.62, side: 0, block: b.id, t: s.tt, rf: 1, nx: s.f.nx, ny: s.f.ny, vip: true });
+    }
   });
   // Ausdünnen: gleichmäßig jede n-te Figur weglassen
   const max = high ? MAX_FIGURES_HIGH : MAX_FIGURES;

@@ -40,6 +40,23 @@ for (const view of (process.env.VIEW || '1920x1080,1366x768').split(',')) {
   if (await sub.count()) await sub.click();
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${outDir}/3-seite-${view}.png` });
+  // Stufe per Münzen (Wunsch Pascal 17.12.2026): Münze wählen, ins Kartenfeld, dann Level-Knopf.
+  const card = page.locator('.msk-card:has(.scs-slot)').first();
+  const before = await card.locator('.pk-big').innerText();
+  for (let k = 0; k < 3; k++) {
+    for (const c of ['gold', 'silver', 'bronze']) {
+      const row = page.locator(`.pcb-row[data-coin=${c}]:not([disabled])`).first();
+      if (!(await row.count())) continue;
+      await row.click();
+      if (await card.locator('.scs-slot.armed').count()) { await card.locator('.scs-slot.armed').first().click(); break; }
+      await row.click();
+    }
+  }
+  if (await card.locator('.msk-card-plus:not([disabled])').count()) await card.locator('.msk-card-plus').click();
+  await page.waitForTimeout(300);
+  const after = await card.locator('.pk-big').innerText();
+  if (before === after) errors.push(`${view}: Karte stieg nicht (${before})`);
+  await page.screenshot({ path: `${outDir}/4-seite-level-${view}.png` });
   await page.close();
 }
 await browser.close();

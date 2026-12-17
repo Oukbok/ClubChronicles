@@ -7,7 +7,7 @@
 - **Hobbys:** Joggen, Golf, Segeln, Klettern – regelmäßig ausüben, sonst kein Nutzen. Golf schafft Kontakte (Sponsorengeld, Verhältnis zum Vorstand).
 - **Kritik der Spieler:** kaum Wirkung aufs Spiel („Sahnehäubchen“, „utter fluff“), Geld ausgeben ohne Sinn; gewünscht: Privatgeld in den Verein (Partys für die Moral, Lehrgänge, Geschenke), Vereinsanteile, Lebenshaltungskosten, Partner-Typen, negative Ereignisse, Ein-/Ausschalter.
 
-## Folgerungen für FM1975
+## Folgerungen für Club Chronicles
 - Privatleben **mit spürbarer, aber kleiner Wirkung**: Energie und Trainingslehre aufs Training, Menschenführung/Laune auf Spielergespräche, Kontakte auf Vorstand/Sponsoren/Presse, Zuschuss an den Verein.
 - **Zeit statt Klickerei:** ein Wochenplan mit Prioritäten statt einzelner Termine; Spielbelastung (englische Wochen) begrenzt die Freizeit, Sommer- und Winterpause geben Luft.
 - **Generationen** als eigenes Ziel: Kinder mit verdeckten Anlagen, Weichen mit 6 und 16, Söhne in der eigenen Jugend, Nachfolge ab 18 mit Personenwechsel.

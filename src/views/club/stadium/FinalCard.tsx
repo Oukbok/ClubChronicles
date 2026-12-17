@@ -27,7 +27,7 @@ export function FinalCard({ final, myId, on, onToggle, phase, onPlay, weather, o
   const done = !!final?.winner;
   const line = final
     ? t('{0} gegen {1} · {2}', tr(final.comp), final.oppName, fmtD(final.date))
-    : 'Kein Endspiel in Sicht. Der Finaltag lässt sich als Vorschau ansehen.';
+    : 'Kein Endspiel in Sicht. Finaltag als Vorschau ansehen.';
   const result = done ? (final!.winner === myId ? 'Gewonnen – dein Verein reckt den Pokal.' : t('Verloren – {0} reckt den Pokal.', final!.oppName)) : final ? 'Siegerehrung als Vorschau mit deinem Verein.' : '';
   return (
     <div className="sv-final" onClick={(e) => e.stopPropagation()}>

@@ -7,7 +7,7 @@
 //    schnelle Liste) und Store `data` (Slot → JSON-Text, unkomprimiert).
 //  • Desktop (Electron, desktop/): Dateien <userData>/saves/<slot>.chroniclesave (früher .fm1975save),
 //    gzip-komprimiert und atomar geschrieben im Hauptprozess (desktop/saves.cjs),
-//    erreichbar über `window.fm1975Desktop` (desktop/preload.cjs). Steam-Cloud
+//    erreichbar über `window.clubChroniclesDesktop` (desktop/preload.cjs). Steam-Cloud
 //    schließt später an diesen Ordner an.
 // engine/save.ts wählt den Speicherort mit `pickSaveBackend`, hält die Metadaten
 // zusätzlich im Speicher und zieht ältere Stände (localStorage, in der Desktop-
@@ -41,7 +41,7 @@ export interface DesktopApi {
 /** Die Desktop-Hülle, falls das Spiel in Electron läuft (sonst null). */
 export function desktopApi(): DesktopApi | null {
   try {
-    const d = (globalThis as { fm1975Desktop?: DesktopApi }).fm1975Desktop;
+    const d = (globalThis as { clubChroniclesDesktop?: DesktopApi }).clubChroniclesDesktop;
     return d && typeof d.saves?.write === 'function' ? d : null;
   } catch { return null; }
 }
