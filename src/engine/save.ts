@@ -513,7 +513,7 @@ export interface BuiltinSave {
 /** Slot-Präfix der Vorlagen-Kopien – keine eigenen Spielstände des Spielers. */
 export const BUILTIN_SLOT_PREFIX = 'vorlage-';
 export const isBuiltinSlot = (slot: string) => slot.startsWith(BUILTIN_SLOT_PREFIX);
-const builtinSlotOf = (b: BuiltinSave) => `${BUILTIN_SLOT_PREFIX}${b.file.replace(/\.[a-z]+$/i, '')}`;
+export const builtinSlotOf = (b: BuiltinSave) => `${BUILTIN_SLOT_PREFIX}${b.file.replace(/\.[a-z]+$/i, '')}`;
 const generatedOf = (b: BuiltinSave) => b.generated ?? /\d{4}-\d{2}-\d{2}/.exec(b.note ?? '')?.[0];
 
 /** Vorlagen-Liste; `null`, wenn sie nicht abrufbar war (offline oder 404) – dann nichts aufräumen, eigene
