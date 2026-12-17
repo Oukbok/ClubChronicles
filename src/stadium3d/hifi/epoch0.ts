@@ -97,6 +97,11 @@ function roofCantilever(c: Ctx) {
     if (!full) k.sec('concrete', t, [dF + 1, standZ(dF + 1)], [dF + 1, zu(dF + 1)], 0.45);
   });
   k.rail(dB + 0.95, zB + 0.5, 0, 1, 0.5);
+  // Entwurf: tiefe, sich nach vorn verjüngende Betonrippen ÜBER der Platte (Sägezahn-Silhouette), alle 7,5 m
+  k.bays(7.5, dB, (t) => {
+    const w = 0.45 / L, zTop = (d: number) => zB + 0.5 + ((zF + 0.22 - zB - 0.5) * (dB + 1 - d)) / (dB + 1 - dF);
+    k.sweep('concrete', [[dF + 0.6, zTop(dF + 0.6)], [dB + 1, zB + 0.5], [dB + 1, zB + 3.4], [dB - 1.5, zB + 3.4], [dF + 0.6, zTop(dF + 0.6) + 0.35]], Math.max(0, t - w), Math.min(1, t + w));
+  });
 }
 
 // ----------------------------------------------------------------------------- C: Stahlfachwerk über dem Dach
@@ -108,11 +113,17 @@ function facadeC(c: Ctx) {
   k.wallRibs(skin, db + 0.55, zp + 0.1, zb + 1.0);
   k.sweep('steel', rect(db - 0.05, zb + 1.0, db + 0.68, zb + 1.25));
   k.sweep('steel', rect(db + 0.4, zp - 0.05, db + 0.62, zp + 0.1));
-  k.bays(6, db, (t) => k.sec('steel', t, [db + 0.8, 0], [db + 0.8, zb + 1.1], 0.3));
+  k.bays(6, db, (t) => k.sec('shell', t, [db + 0.8, 0], [db + 0.8, zb + 1.1], 0.3));
+  // Entwurf: weiße Kreuzverbände vor dem blauen Blech
+  let prev = -1;
+  k.bays(6, db, (t) => {
+    if (prev >= 0) { const a = k.at(prev, db + 0.75, zp), b = k.at(t, db + 0.75, zb + 0.9), c2 = k.at(t, db + 0.75, zp), d2 = k.at(prev, db + 0.75, zb + 0.9); k.beam('shell', a, b, 0.14); k.beam('shell', c2, d2, 0.14); }
+    prev = t;
+  });
 }
 function roofTruss(c: Ctx) {
   const { k, prof } = c, { full, dB, zB, dF, standZ } = roofBase(c), m = c.roofMat ?? 'roof';
-  const zF = zB + (dB - dF) * 0.06, hk = Math.min(7, 3 + (dB - dF) * 0.11);
+  const zF = zB + (dB - dF) * 0.06, hk = Math.min(9, 4.2 + (dB - dF) * 0.14);
   k.sweep(m, [[dF, zF], [dB, zB], [dB, zB + 0.3], [dF, zF + 0.22]]);
   k.ribs(m, [[dF, zF + 0.22], [dB, zB + 0.3]], 0.3);
   k.sweep('steel', rect(dF - 0.1, zF - 0.35, dF + 0.05, zF + 0.35));
@@ -120,17 +131,17 @@ function roofTruss(c: Ctx) {
   let prev = -1;
   k.bays(7.5, dB, (t) => {
     // Stütze hinten durchgehend bis über das Dach, Kragfachwerk darüber, Rückverankerung
-    k.sec('steel', t, [dB + 0.4, 0], [dB + 0.4, zB + hk], 0.5);
+    k.sec('shell', t, [dB + 0.4, 0], [dB + 0.4, zB + hk], 0.55);
     if (full) {
-      k.truss('steel', t, [[dB + 0.4, zB + hk], [dF + 0.8, zF + 0.9]], [[dB + 0.4, zB + 0.45], [dF + 0.8, zF + 0.4]], Math.max(4, Math.round((dB - dF) / 3)), 0.34, 0.16);
+      k.truss('shell', t, [[dB + 0.4, zB + hk], [dF + 0.8, zF + 0.9]], [[dB + 0.4, zB + 0.45], [dF + 0.8, zF + 0.4]], Math.max(4, Math.round((dB - dF) / 3)), 0.34, 0.16);
       k.sec('steel', t, [dB + 0.4, zB + hk], [dB + 7, 0.3], 0.12);
     } else {
-      k.truss('steel', t, [[dB + 0.4, zB + hk * 0.7], [dF + 0.8, zF + 0.7]], [[dB + 0.4, zB + 0.45], [dF + 0.8, zF + 0.4]], 4, 0.3, 0.14);
+      k.truss('shell', t, [[dB + 0.4, zB + hk * 0.7], [dF + 0.8, zF + 0.7]], [[dB + 0.4, zB + 0.45], [dF + 0.8, zF + 0.4]], 4, 0.3, 0.14);
       k.sec('steel', t, [dF + 1, standZ(dF + 1)], [dF + 1, zF], 0.35);
     }
     if (prev >= 0) {
       // Längsverband: Obergurt verbunden, Kreuz im Dachfeld
-      k.beam('steel', k.at(prev, dB + 0.4, zB + (full ? hk : hk * 0.7)), k.at(t, dB + 0.4, zB + (full ? hk : hk * 0.7)), 0.24);
+      k.beam('shell', k.at(prev, dB + 0.4, zB + (full ? hk : hk * 0.7)), k.at(t, dB + 0.4, zB + (full ? hk : hk * 0.7)), 0.3);
       if (k.hi) { k.beam('steel', k.at(prev, dB, zB + 0.45), k.at(t, (dB + dF) / 2, zB + 0.45 + (zF - zB) / 2), 0.06); k.beam('steel', k.at(t, dB, zB + 0.45), k.at(prev, (dB + dF) / 2, zB + 0.45 + (zF - zB) / 2), 0.06); }
     }
     prev = t;
@@ -142,7 +153,7 @@ function roofTruss(c: Ctx) {
 function facadeD(c: Ctx) {
   const { k, prof } = c, db = prof.depth, zb = prof.height, hb = Math.min(zb, 11), foot = db + hb * 1.7 + 1, L = k.len(db);
   k.sweep('bank', [[db, 0], [foot, 0], [db + 0.8, hb], [db, hb]]);
-  k.sweep('concrete', rect(db - 0.2, hb - 0.4, db + 0.9, zb + 1.1));
+  k.sweep('plaster', rect(db - 0.2, hb - 0.4, db + 0.9, zb + 1.1));
   k.rail(db + 0.85, zb + 1.1, 0, 1, 1);
   // Treppen den Wall hinauf alle ~22 m: Stufen mit Wangen
   if (k.hi) k.bays(22, db, (t, i, n) => {
@@ -163,22 +174,26 @@ function facadeE(c: Ctx) {
   k.sweep(skin, rect(db, 0.9, db + 0.5, zb + 1.1));
   // Sandwichplatten: waagerechte Fugen alle 1 m, Stöße alle 6 m; Fensterband auf halber Höhe
   k.joints(db + 0.5, 0.9, zb + 1.1, 6, 1, 0, 1, 'dark');
+  // Entwurf: breite weiße Bänder im Wechsel mit der Vereinsfarbe
+  for (let z = 0.9 + 1.4; z < zb + 0.4; z += 2.8) k.sweep('shell', rect(db + 0.48, z, db + 0.53, Math.min(zb + 1.1, z + 1.4)));
   const zW = Math.max(2, zb * 0.5);
   if (zb > 5) k.glazing(db + 0.5, zW, zW + 1.2, 1.5, 9, 0.02, 0.98);
   k.sweep('steel', rect(db - 0.05, zb + 1.05, db + 0.62, zb + 1.3));
   k.bays(6, db, (t) => k.sec('steel', t, [db + 0.7, 0.9], [db + 0.7, zb + 1.2], 0.26));
 }
-function roofBarrel(c: Ctx) {
-  const { k, prof } = c, { top, full, dB, zB, dF, standZ } = roofBase(c), m = c.roofMat ?? 'roof';
-  const f0 = full ? Math.max(1.5, top.d0 * 0.25) : dF, rise = Math.min(4.5, (dB - f0) * 0.2), n = k.hi ? 16 : 8;
+function roofBarrel(c: Ctx, mat?: Mat, frame: Mat = 'steel', riseK = 0.26, glassEnds = false) {
+  const { k, prof } = c, { top, full, dB, zB, dF, standZ } = roofBase(c), m = mat ?? c.roofMat ?? 'roof';
+  const f0 = full ? Math.max(1.5, top.d0 * 0.25) : dF, rise = Math.min(6.5, (dB - f0) * riseK), n = k.hi ? 16 : 8;
   const arc = (o: number): P[] => Array.from({ length: n + 1 }, (_, i) => [f0 - 0.6 + ((dB - f0 + 1.2) * i) / n, zB - 0.2 + o + rise * Math.sin((Math.PI * i) / n)] as P);
   k.sweep(m, [...arc(0), ...arc(0.12).reverse()]);
-  k.ribs(m, arc(0.12), 0.3);
+  if (m !== 'tile') k.ribs(m, arc(0.12), 0.3);
+  // Entwurf: verglaste Giebel an den Enden der Tonne
+  if (glassEnds) for (const [a, b] of [[0, 0.004], [0.996, 1]]) k.sweep('glass', [...arc(-0.05), [dB + 0.6, zB - 0.2], [f0 - 0.6, zB - 0.2]], a, b);
   if (k.hi) { k.gutter(f0 - 0.6, zB - 0.12, -1); k.gutter(dB + 0.6, zB - 0.12, 1); }
   // gebogene Binder (Doppel-T als Bogen) alle 6 m mit Zugband, Stützen vorn und hinten
   const ribArc = arc(-0.3);
   k.bays(6, (f0 + dB) / 2, (t) => {
-    for (let i = 0; i + 1 < ribArc.length; i++) k.sec('steel', t, ribArc[i], ribArc[i + 1], 0.32);
+    for (let i = 0; i + 1 < ribArc.length; i++) k.sec(frame, t, ribArc[i], ribArc[i + 1], 0.32);
     if (k.hi) k.sec('steel', t, [f0 - 0.2, zB - 0.5], [dB + 0.2, zB - 0.5], 0.05);
     k.sec('steel', t, [f0 + 0.4, standZ(f0 + 0.4)], [f0 + 0.4, zB - 0.45], 0.3);
     k.sec('steel', t, [prof.depth - 0.3, prof.height], [prof.depth - 0.3, zB - 0.45], 0.32);
@@ -187,9 +202,12 @@ function roofBarrel(c: Ctx) {
 
 /** Fassade und Dach je Linie der ersten Epoche. */
 export const EPOCH0: Record<string, { facade: (c: Ctx) => void; roof: (c: Ctx) => void }> = {
-  A: { facade: facadeA, roof: (c) => roofGable(c, c.roofMat ?? 'roofDark') },
+  // Gemini-Entwurf 17.12.2026: helles Wellblech auf sichtbaren Stahlbindern über Backstein
+  A: { facade: facadeA, roof: (c) => roofGable(c, 'roof') },
   B: { facade: facadeB, roof: roofCantilever },
   C: { facade: facadeC, roof: roofTruss },
-  D: { facade: facadeD, roof: (c) => roofGable(c, 'tile', true) },
-  E: { facade: facadeE, roof: roofBarrel },
+  // Entwurf: geschwungene Ziegelschale auf Holzbögen
+  D: { facade: facadeD, roof: (c) => roofBarrel(c, 'tile', 'bench', 0.32) },
+  // Entwurf: hohe Tonne aus Aluminium mit verglasten Giebeln, Wände in rot-weißen Bändern
+  E: { facade: facadeE, roof: (c) => roofBarrel(c, 'roof', 'steel', 0.3, true) },
 };
