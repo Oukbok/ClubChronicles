@@ -4501,7 +4501,7 @@ Strafen gibt es keine: Ein Gebäude am anderen Ort funktioniert genauso, es beko
 Der **Megastore am Stadion** (ab Stufe 2) und das **Fanprojekt mit Fanhaus** brauchen Platz. Passen sie nicht mehr auf den Vorplatz oder baust du sie über *Hier bauen* auf einem eigenen Grundstück, stehen sie dort als eigene Häuser: der Megastore als Halle mit Glasfront, Kundenparkplatz und Lieferhof, ab dem Erlebnis-Megastore mit Glaswürfel und Videowand; das Fanhaus als Klinkerhaus mit bemalter Front, überdachtem Treffpunkt, Tischtennisplatte und Fahrradständern.
 
 ## Abreißen
-Ein Gebäude lässt sich Stufe für Stufe abreißen. Du bekommst dabei einen Teil des Geldes zurück: ein Viertel der heutigen Baukosten der obersten Stufe, weniger, wenn das Gebäude heruntergekommen ist (bis auf knapp ein Drittel davon). Der Betrag steht auf dem Knopf *Abreißen* und in der Bilanz. Die frei gewordenen Parzellen kannst du sofort neu bebauen.
+Ein Gebäude lässt sich Stufe für Stufe abreißen. Du bekommst dabei einen Teil des Geldes zurück: ein Viertel der heutigen Baukosten der obersten Stufe, weniger, wenn das Gebäude heruntergekommen ist (bis auf knapp ein Drittel davon), und nie mehr als die Hälfte dessen, was die Stufe beim Bau gekostet hat. Der Betrag steht auf dem Knopf *Abreißen* und in der Bilanz. Die frei gewordenen Parzellen kannst du sofort neu bebauen.
 
 ## Vorschläge des Vorstands
 Liegt ein eigenes Grundstück frei und reicht das Geld locker für das Doppelte der Baukosten, schlägt der Vorstand ein passendes Gebäude des Vereinsviertels vor, zuerst die zuletzt neu erfundenen. Gebaut wird nur, was du selbst auslöst.
