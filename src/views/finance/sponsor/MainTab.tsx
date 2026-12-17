@@ -150,7 +150,7 @@ function SlotCard({ ctx, ui, slot, d, n, onOffers, big, sel }: {
         <span className="dnote">Marktwert ≈ {fmtDM(market)} pro Jahr</span>
         <span className="sp3-scard-desc">{def.desc}</span>
         {best && <span className="sp3-scard-best"><span>Bestes Angebot</span><b>{best.partner} · {fmtDM(yearly(best.annualValue, year))}</b></span>}
-        <button type="button" className="b3 b3-l mt8" disabled={!n} onClick={(e) => { e.stopPropagation(); onOffers(slot); }}>
+        <button type="button" className="b3 b3-xl mt8" disabled={!n} onClick={(e) => { e.stopPropagation(); onOffers(slot); }}>
           {n ? `${n} Angebot${n === 1 ? '' : 'e'} vergleichen` : 'kein Angebot'}
         </button>
       </div>
@@ -170,7 +170,7 @@ function SlotCard({ ctx, ui, slot, d, n, onOffers, big, sel }: {
       {big && <span className="sp3-scard-kv"><span>Prämien</span><b>{[b.title && `${tr('Meister')} ${fmtDM(b.title * s)}`, b.cup && `${tr('Pokal')} ${fmtDM(b.cup * s)}`, b.euro && `${tr('Europa')} ${fmtDM(b.euro * s)}`].filter(Boolean).join(' · ') || '–'}</b></span>}
       {d.next && <span className="sp3-scard-kv"><span>Ab nächster Saison</span><b>{fmtDM(yearly(d.next.annualValue, year))}</b></span>}
       <span className="sp3-scard-mood"><span>Stimmung</span><MoodMeter value={moodOf(g, club, d).mood} /></span>
-      {renew && <button type="button" className="b3 b3-l mt8" onClick={(e) => { e.stopPropagation(); onOffers(slot); }}>{renew.reopen ? 'Neu verhandeln' : 'Verlängerungsangebot'}</button>}
+      {renew && <button type="button" className="b3 b3-xl mt8" onClick={(e) => { e.stopPropagation(); onOffers(slot); }}>{renew.reopen ? 'Neu verhandeln' : 'Verlängerungsangebot'}</button>}
     </div>
   );
 }
