@@ -22,7 +22,7 @@ function fence(acc: Acc, f: Frame, u0: number, u1: number, v: number, h = 1.6) {
   for (let u = u0; u <= u1 + 0.01; u += Math.max(3, (u1 - u0) / Math.max(1, Math.round((u1 - u0) / 3)))) acc.box('steel', f, u - 0.06, u + 0.06, v - 0.06, v + 0.06, 0, h + 0.1);
 }
 
-/** Zaun an der Grundstücksgrenze und die zugekauften Grundstücke. `o` = Abstand der Grenze vom Spielfeldrand. */
+/** Eingangstore an der Grundstücksgrenze und die zugekauften Grundstücke. `o` = Abstand der Grenze vom Spielfeldrand. */
 export function buildLand(acc: Acc, dim: Dim, o: number, plots: number, year?: number) {
   const hx = dim.fx + o, hy = dim.fy + o;
   // Frames der vier Seiten: Ursprung in der Seitenmitte auf der Grenze, Normale nach außen
@@ -30,9 +30,8 @@ export function buildLand(acc: Acc, dim: Dim, o: number, plots: number, year?: n
     [{ x: 0, y: hy, nx: 0, ny: 1 }, hx], [{ x: 0, y: -hy, nx: 0, ny: -1 }, hx],
     [{ x: -hx, y: 0, nx: -1, ny: 0 }, hy], [{ x: hx, y: 0, nx: 1, ny: 0 }, hy],
   ];
-  // Grenze: Zaun mit einem Tor in der Mitte jeder Seite
-  for (const [f, half] of sides) {
-    fence(acc, f, -half, -9.9, 0); fence(acc, f, 9.9, half, 0);
+  // Grenze: kein Zaun mehr (Wunsch Pascal 17.12.2026: Park geht ohne Trennung bis zur Ringstraße), nur die Tore
+  for (const [f] of sides) {
     // Eingangstor je Epoche (entryGate.ts): Kassenhäuschen, Drehkreuze, freie Zufahrt in der Mitte
     entryGate(acc, f, year);
   }
