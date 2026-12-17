@@ -158,5 +158,6 @@ import './33-hotseat.css'; // Hot Seat: Übergabe-Bildschirm + „Am Zug“ (she
 import './33-tables.css'; // Tabellen einpassen: enge Zellen, Kurzköpfe, Spalten nach data-pri (ui/stableTables.ts)
 import './33-tabbars.css'; // Reiterleisten als Segmentleiste (Wahl Pascal 15.12.2026, Mockup 01)
 import './35-dark.css'; // Dark Mode „Nachtholz“, nur mit data-theme="dark" an <html> (ui/theme.ts)
+import './37-obsidian.css'; // Dark Mode „Obsidian-Glas“ über Nachtholz (Wahl Pascal 17.12.2026, Mockup 01e)
 import './36-form-marks.css'; // Form-Marken S/U/N einheitlich (Wahl Pascal 13.12.2026, Mockup 04)
 import './34-compact-fonts.css'; // zuletzt, erzeugt: node scripts/compact-fonts.mjs (läuft im Build)
