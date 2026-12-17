@@ -343,7 +343,7 @@ export function* buildStadiumSteps(input: StadiumInput, part: PartialBuild = {})
   const actors: Actor[] = [];
   if (input.land != null) {
     const la = new Acc();
-    buildLand(la, dim, MAX_DEPTH + 64, input.land, input.year, env.blocks);
+    buildLand(la, dim, MAX_DEPTH + 64, input.land, input.year, env.blocks, !!input.plots && ((input.venues ?? []).find((v) => v.key === 'transit')?.level ?? 0) >= 1);
     yield; resume();
     anchors['gate:0'] = [0, dim.fy + MAX_DEPTH + 64 + FENCE_OUT, 4];
     plotRects = buildSurroundings(la, dim, MAX_DEPTH + 64, input.plots, (input.venues ?? []).find((v) => v.key === 'transit')?.level ?? 0, input.crowd ? { busy: true, shirt: input.crowd.home } : {}, input.year);

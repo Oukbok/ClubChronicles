@@ -2,8 +2,19 @@
 
 Plan „Ein Gelände für alles“ (Wunsch Pascal 13.12.2026): Stadion und Vereinsgelände werden eine Welt, alle Gebäude stehen auf einem Gelände, Bauplätze kauft der Verein aus der Nachbarschaft, auf einer Seite liegt ein Wald, der gekauft und gerodet wird. Der Umbau läuft in sechs Etappen.
 
+## Haltestelle am Haupttor (17.12.2026)
+Wunsch Pascal („die öffentlichen Verkehrsmittel scheinen nicht mehr integriert zu sein“): Seit der Karte mit zwei Grundstücksreihen
+lag die Hauptstraße mit Bus und Straßenbahn über 170 m hinter dem Stadion. Jetzt biegt die Linie (`stadium3d/transit.ts`) an beiden
+Enden der Südseite über einen **Zubringer** von der Hauptstraße auf die **Ringstraße** und hält direkt vor dem Haupttor:
+Haltestellenplatz `STOP_PLAZA` (Zaun dort eingerückt, `land.ts` `buildLand(…, stop)`; Park und alte Grundstücke halten ihn frei),
+erhöhter Bahnsteig mit Wartehallen, Bänken, Bäumchen und Fahrradständer. Stufe 1 Busse, ab Stufe 2 Straßenbahn mit Gleisen in der
+Fahrbahn und Oberleitung (auf der Hauptstraße weiter im Gleisbett), ab Stufe 3 Bahnsteig gegenüber mit Zebrastreifen und
+U-Bahn-Abgang am Platz. Fahrgäste gehen durchs Tor auf den Torweg. Fahrzeuge fahren über Zwischenpunkte (`Actor.via` mit `oneWay`,
+`actors.ts` `routeOf`), Kurven gerundet. Klickziel „ÖPNV“ ist mit Gelände die Haltestellen-Stele (`venues.ts`) statt des alten
+Bahnsteigs am Stadion. Bilder: `node tests/stadium3d-shots.mjs test-output/stadium3d leute` (`leute_bus/tram/ubahn/schleife`).
+
 ## U-Bahn (14.12.2026)
-Ab Verkehrsstufe 3 (Kombiticket) steht an der Hauptstraße im Süden ein **U-Bahn-Abgang** (`stadium3d/transit.ts`): Treppe mit
+Ab Verkehrsstufe 3 (Kombiticket) steht am Haltestellenplatz vor dem Haupttor (früher an der Hauptstraße) ein **U-Bahn-Abgang** (`stadium3d/transit.ts`): Treppe mit
 Brüstung, Glasdach und blauer Säule ohne Schrift. Im Takt einer gedachten Bahn kommt ein Schwung Leute herauf und verteilt sich
 über den Gehweg (`alight` mit einem Wagen ohne Modell), am Spieltag dreimal so viele. Der Katalog der Verkehrsanbindung
 (`data/groundsCatalog.ts`, vier Stufen) bleibt unverändert – eine eigene Ausbaustufe „U-Bahn“ wäre eine Regeländerung mit
