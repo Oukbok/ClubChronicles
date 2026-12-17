@@ -1168,6 +1168,8 @@ export type FinanceCategory =
   | 'operations'
   /** Miete für Fremdveranstaltungen im Stadion (engine/stadiumEvents.ts). */
   | 'stadium_events'
+  /** Mieteinnahmen aus eigenen Immobilien rund um das Stadion (engine/landRent.ts). */
+  | 'property_rent'
   /** Zinsen (Kredite, Überziehung, Fan-Anleihe). */
   | 'interest'
   /** Ertragsteuern auf den Gewinn der Vorsaison (engine/clubTax.ts). */
@@ -1211,6 +1213,8 @@ export interface ClubFinances {
     membership: number;
     /** Miete für Fremdveranstaltungen im Stadion (Konzerte, Länderspiele …), engine/stadiumEvents.ts. */
     events?: number;
+    /** Mieteinnahmen aus Immobilien rund um das Stadion (engine/landRent.ts). */
+    rent?: number;
     /** Programmhefte & sonstige Spieltagserloese (pro Heimspiel). */
     matchday: number;
     other: number;

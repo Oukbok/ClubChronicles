@@ -47,13 +47,12 @@ import { BudgetModal } from '../finance/budget/BudgetModal';
 import { budgetRoom } from '../../game/budgetPlan';
 import { eventsState } from '../../game/stadiumEvents';
 import { t } from '../../i18n';
-import { landMapOf } from '../../engine/landMap';
 import { plotViews } from './stadium/plotViews';
 import { PlotPanel } from './stadium/PlotPanel';
 import { GroundsOverview } from './stadium/GroundsOverview';
 import { takeGroundsRequest } from '../../ui/groundsRequest';
 import type { GroundKey } from './grounds/GroundsScene';
-import { ensureLand } from '../../game/landGame';
+import { ensureLand, landMapFor } from '../../game/landGame';
 import { VENUE_GROUPS, Venue, VenueGroup, venuesOf } from './stadium/venues';
 import { chooseLot } from '../../engine/landSites';
 import { InfoTip } from '../../ui/InfoTip';
@@ -142,7 +141,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   const gr = ensureClubGrounds(club, today);
   // Nachbarschaft aus der Gelände-Karte (engine/landMap.ts); Besitz folgt mit dem Kauf im Modell
   const land = ensureLand(club, gr, today);
-  const hood = plotViews(landMapOf(club.id, gr.location), land, today, { ...(club.infrastructure as unknown as Record<string, number>), ...Object.fromEntries(Object.entries(gr.modules).map(([k, m]) => [k, m?.level ?? 0])) });
+  const hood = plotViews(landMapFor(club, gr, today), land, today, { ...(club.infrastructure as unknown as Record<string, number>), ...Object.fromEntries(Object.entries(gr.modules).map(([k, m]) => [k, m?.level ?? 0])) });
   const venues = venuesOf(club, year);
   // Werte der Kacheln unten (StadiumBar.tsx)
   const ownedPlots = hood.filter((p) => !!land.plots[p.id]).length;

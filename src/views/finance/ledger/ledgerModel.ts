@@ -15,6 +15,7 @@ export const INCOME_CATS: (LedgerCat & { of: (i: Inc, f?: { in: number; out: num
   { key: 'tv', label: 'TV- & Mediengelder', color: 'var(--bil-in-2)', of: (i) => i.tvMoney },
   { key: 'sponsor', label: 'Sponsoring, Werbung, Vermarktung', color: 'var(--bil-in-4)', of: (i) => i.sponsorship + (i.advertising ?? 0) + (i.commercial ?? 0) },
   { key: 'events', label: 'Veranstaltungen im Stadion', color: 'var(--bil-in-9)', of: (i) => i.events ?? 0 },
+  { key: 'miete', label: 'Mieteinnahmen (Immobilien)', color: 'var(--bil-in-10)', of: (i) => i.rent ?? 0 },
   { key: 'merch', label: 'Fanartikel', color: 'var(--bil-in-5)', of: (i) => i.merchandise },
   { key: 'mitglieder', label: 'Mitgliedsbeiträge', color: 'var(--bil-in-3)', of: (i) => i.membership ?? 0 },
   { key: 'praemien', label: 'Prämien', color: 'var(--bil-in-6)', of: (i) => i.prizeMoney },
@@ -58,7 +59,7 @@ export interface LedgerSeason {
 
 function wageRatioOf(inc: Inc, exp: Exp): number {
   const rev = inc.ticketSales + inc.tvMoney + inc.sponsorship + inc.merchandise + inc.prizeMoney + (inc.catering ?? 0)
-    + (inc.advertising ?? 0) + (inc.commercial ?? 0) + (inc.membership ?? 0) + (inc.matchday ?? 0) + (inc.events ?? 0) + inc.other;
+    + (inc.advertising ?? 0) + (inc.commercial ?? 0) + (inc.membership ?? 0) + (inc.matchday ?? 0) + (inc.events ?? 0) + (inc.rent ?? 0) + inc.other;
   return rev > 0 ? (exp.wages + exp.staffWages) / rev : 0;
 }
 

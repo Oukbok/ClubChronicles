@@ -13,7 +13,9 @@ import type { GroundsModuleKey } from '../../../types/grounds';
 import { siteParcels } from '../../../engine/landMap';
 import { LAND_KINDS, PREMIUM, SIDE_NAME, clearProgress, statusOf } from '../../../engine/landMap';
 import { ensureClubGrounds } from '../../../game/groundsGame';
-import { buyLandPlot, clearLandWood, landMapFor, landOf, plotOffer, sellLandPlot } from '../../../game/landGame';
+import { buildRentalPlot, buyLandPlot, buyRentalPlot, clearLandWood, clearRentalPlot, landMapFor, landOf, plotOffer, sellLandPlot } from '../../../game/landGame';
+import { cityDates } from '../../../engine/landCity';
+import { buildProgress } from '../../../engine/landRent';
 import type { Game } from '../../../game/state';
 import type { FacilityKey } from '../../../types';
 import { FACILITY_BY_KEY } from '../../../engine/infrastructure';
@@ -21,7 +23,9 @@ import { fmtDM } from '../../../ui/format';
 import { InfoTip } from '../../../ui/InfoTip';
 
 const CAMPUS_KEYS = new Set(['trainingCenter', 'youthAcademy', 'nlz', 'performanceCenter', 'medical', 'rehaCenter']);
-const STATE_TEXT = { foreign: 'Gehört nicht dem Verein', clearing: 'Räumung läuft', wood: 'Eigener Wald, noch nicht gerodet', ready: 'Bauland, frei', built: 'Bebaut' } as const;
+const STATE_TEXT = { foreign: 'Gehört nicht dem Verein', clearing: 'Räumung läuft', wood: 'Eigener Wald, noch nicht gerodet', ready: 'Bauland, frei', built: 'Bebaut', building: 'Mietobjekt im Bau', rental: 'Vermietet' } as const;
+const CITY_NEW: Record<string, string> = { brache: 'Brachland (der Betrieb schließt)', haeuser: 'ein Wohngebiet', gewerbe: 'ein Gewerbehof', wohnblock: 'ein Wohnblock', garten: 'Kleingärten', wald: 'Wald' };
+const years = (n: number) => `${n} ${n === 1 ? 'Jahr' : 'Jahren'}`;
 const dayDE = (iso: string) => `${Number(iso.slice(8, 10))}.${Number(iso.slice(5, 7))}.${iso.slice(0, 4)}`;
 
 /** Was sich auf dem Grundstück bauen oder ausbauen lässt. */
@@ -39,7 +43,8 @@ export function PlotPanel({ g, id, onClose, onChange, onFacility, onBuild }: { g
   const st = landOf(gr), state = statusOf(st, id, today), kind = LAND_KINDS[o.plot.kind];
   const act = (r: { ok: boolean; text: string }) => { setNote(r); if (r.ok) onChange(); };
   const hold = st.plots[id];
-  const prog = state === 'clearing' ? Math.round(clearProgress(landMapFor(club, gr), st, id, today) * 100) : 0;
+  const prog = state === 'clearing' ? Math.round(clearProgress(landMapFor(club, gr, today), st, id, today) * 100) : state === 'building' && hold ? Math.round(buildProgress(hold, o.plot.kind, today) * 100) : 0;
+  const plan = o.plot.plan ?? o.plot.works, planDone = plan ? cityDates(plan.year).done : '';
   const sum = landSummary(club, gr), year = yearOf(today);
   const here = Object.entries(st.sites).filter(([, s]) => s[id] > 0).map(([key, s]) => ({ key, module: GROUNDS_MODULES.some((m) => m.key === key), parcels: s[id], total: Object.values(s).reduce((a, n) => a + n, 0) }));
   const used = here.reduce((a, s) => a + s.parcels, 0);
@@ -80,7 +85,7 @@ export function PlotPanel({ g, id, onClose, onChange, onFacility, onBuild }: { g
   return (
     <div className="bc">
       <header className="bc-head">
-        <div className="bc-title"><b>{lotName(gr, id, kind.name, state)}</b><span>{state !== 'foreign' ? `früher ${kind.name} · ` : ''}Seite {SIDE_NAME[o.plot.side]} · {o.plot.row === 1 ? 'an der Ringstraße' : 'zweite Reihe'} · {o.plot.size} Parzellen</span></div>
+        <div className="bc-title"><b>{lotName(gr, id, kind.name, state)}</b><span>{state !== 'foreign' && state !== 'rental' && state !== 'building' ? `früher ${kind.name} · ` : ''}Seite {SIDE_NAME[o.plot.side]} · {o.plot.row === 1 ? 'an der Ringstraße' : 'zweite Reihe'} · {o.plot.size} Parzellen</span></div>
         <button className="bc-x" onClick={onClose} aria-label="Schließen">×</button>
       </header>
       <div className="bc-scroll">
@@ -89,12 +94,37 @@ export function PlotPanel({ g, id, onClose, onChange, onFacility, onBuild }: { g
           <div className="bc-opt sv-ev sv-ev-col">
             <span>
               <b>{STATE_TEXT[state]}</b>
-              <small>{state === 'foreign' ? kind.desc : state === 'clearing' ? `${o.plot.kind === 'wald' ? 'Die Bäume werden gefällt und abgefahren.' : kind.clear} Fertig am ${dayDE(hold!.clearEnd!)} (${prog} %).`
+              <small>{state === 'foreign' ? kind.desc : state === 'building' ? `Der Verein baut hier ${kind.name === 'Wohnblock' ? 'ein Mietshaus' : kind.name === 'Gewerbe' ? 'einen Gewerbehof' : 'Wohnhäuser'} zum Vermieten. Fertig am ${dayDE(hold!.buildEnd!)} (${prog} %).`
+                : state === 'rental' ? 'Das Gebäude gehört dem Verein und ist vermietet. Die Miete kommt jeden Monat und steigt mit den Preisen.'
+                : state === 'clearing' ? `${o.plot.kind === 'wald' ? 'Die Bäume werden gefällt und abgefahren.' : kind.clear} Fertig am ${dayDE(hold!.clearEnd!)} (${prog} %).`
                 : state === 'wood' ? 'Der Wald gehört dem Verein und bleibt stehen. Als Bauland zählt die Fläche erst nach der Rodung.'
                 : state === 'ready' ? 'Geräumt und eingeebnet. Unter „Hier bauen“ wählst du, was hier entstehen soll.' : 'Hier stehen Gebäude des Vereins. Sie wachsen mit jeder Ausbaustufe und brauchen dann mehr Parzellen, hier oder auf einem angrenzenden eigenen Grundstück.'}</small>
             </span>
           </div>
         </section>
+        {state === 'foreign' && plan && <section className="bc-sec">
+          <div className="bc-sec-h"><span>Stadtplanung</span></div>
+          <div className="bc-opt sv-ev sv-ev-col">
+            <span>
+              <b>{o.plot.works ? 'Die Stadt baut hier' : 'Angekündigt'}</b>
+              <small>{o.plot.works ? `Hier entsteht ${CITY_NEW[plan.to]}, fertig am ${dayDE(planDone)} (${Math.round((o.plot.works.progress) * 100)} %). Bis dahin ist das Grundstück nicht zu haben.`
+                : `Ab ${dayDE(cityDates(plan.year).start)} entsteht hier ${CITY_NEW[plan.to]}, fertig am ${dayDE(planDone)}. Wer vorher kauft, behält das Grundstück, wie es ist.`}</small>
+            </span>
+          </div>
+        </section>}
+        {state === 'rental' && o.rental && <section className="bc-sec">
+          <div className="bc-sec-h"><span>Miete<InfoTip k="gelaendeMiete" /></span><span>seit {years(o.rental.years)}</span></div>
+          <div className="bc-opt sv-ev sv-ev-col">
+            <span>
+              <b>{fmtDM(o.rental.annual)} im Jahr</b>
+              <small>Bisher eingenommen {fmtDM(o.rental.earned)} von {fmtDM(o.rental.cost)} Einsatz. {o.rental.payback === 0 ? 'Die Immobilie hat sich bezahlt gemacht; jede Miete ist jetzt Gewinn.' : `Noch etwa ${years(o.rental.payback)}, bis die Miete den Einsatz eingespielt hat.`}</small>
+            </span>
+          </div>
+          <div className="bc-opt sv-ev sv-ev-col">
+            <span><b>Räumen: {fmtDM(o.rental.clearCost)}</b><small>Die Mieter bekommen eine Entschädigung, das Gebäude wird abgerissen. Nach {kind.days} Tagen ist das Grundstück Bauland für den Verein, die Miete fällt weg.</small></span>
+            <button className="b3" onClick={() => act(clearRentalPlot(g, id))}>Räumen lassen</button>
+          </div>
+        </section>}
         {here.length > 0 && <section className="bc-sec">
           <div className="bc-sec-h"><span>Auf diesem Grundstück</span><span>{used} von {o.plot.size} Parzellen belegt</span></div>
           {here.map((s) => (
@@ -116,8 +146,24 @@ export function PlotPanel({ g, id, onClose, onChange, onFacility, onBuild }: { g
                 {o.plot.kind === 'wald' ? ` Die Rodung kostet später ${fmtDM(o.clearCost)} und dauert ${kind.days} Tage.` : ` Räumung ${kind.days} Tage, im Preis enthalten.`}</small>
               {!o.ok && <small className="sv-ev-num">{o.reason}</small>}
             </span>
-            <button className="b3 b3-primary" disabled={!o.ok} onClick={() => act(buyLandPlot(g, id))}>Grundstück kaufen</button>
+            <button className="b3 b3-primary" disabled={!o.ok} onClick={() => act(buyLandPlot(g, id))}>{o.rent ? 'Kaufen und räumen' : 'Grundstück kaufen'}</button>
           </div>
+          {o.rent && <div className="bc-opt sv-ev sv-ev-col">
+            <span>
+              <b>{fmtDM(o.rent.price)}</b>
+              <small>Kaufen und vermieten: Das Gebäude bleibt stehen, die Mieter bleiben. Miete im ersten Jahr etwa {fmtDM(o.rent.annual)}, danach steigend mit den Preisen. Nach etwa {years(o.rent.payback)} hat sie den Kauf eingespielt. Räumen lässt es sich später immer noch.</small>
+            </span>
+            <button className="b3" disabled={!o.ok} onClick={() => act(buyRentalPlot(g, id))}>Kaufen und vermieten</button>
+          </div>}
+        </section>}
+        {o.builds.length > 0 && <section className="bc-sec">
+          <div className="bc-sec-h"><span>Mietobjekt bauen<InfoTip k="gelaendeMietbau" /></span><span>ganzes Grundstück</span></div>
+          {o.builds.map((b) => (
+            <div key={b.kind} className={`bc-opt sv-ev ${b.ok ? '' : 'sv-ev-off'}`}>
+              <span><b>{b.name}</b><small>{fmtDM(b.cost)} · {b.days} Tage Bauzeit · Miete etwa {fmtDM(b.annual)} im Jahr · eingespielt nach etwa {years(b.payback)}{b.ok ? '' : ' · Grundstück zu klein'}</small></span>
+              <button className="b3" disabled={!b.ok} onClick={() => act(buildRentalPlot(g, id, b.kind))}>Bauen</button>
+            </div>
+          ))}
         </section>}
         {(state === 'ready' || state === 'built') && room > 0 && <section className="bc-sec">
           <div className="bc-sec-h"><span>Hier bauen<InfoTip k="gelaendeBauen" /></span><span>{room} {room === 1 ? 'Parzelle' : 'Parzellen'} frei</span></div>
@@ -147,10 +193,10 @@ export function PlotPanel({ g, id, onClose, onChange, onFacility, onBuild }: { g
             <button className="b3 b3-primary" onClick={() => act(clearLandWood(g, id))}>Rodung beauftragen</button>
           </div>
         </section>}
-        {(state === 'ready' || state === 'wood') && <section className="bc-sec">
+        {(state === 'ready' || state === 'wood' || state === 'rental') && <section className="bc-sec">
           <div className="bc-sec-h"><span>Verkaufen</span></div>
           <div className="bc-opt sv-ev sv-ev-col">
-            <span><b>{fmtDM(o.sellPrice)}</b><small>{o.sellable ? 'Ein leeres Grundstück nimmt die Stadt zu 70 % des heutigen Preises zurück.' : 'Nicht verkäuflich: Die Fläche wird gebraucht oder ein Grundstück dahinter wäre nicht mehr erreichbar.'}</small></span>
+            <span><b>{fmtDM(o.sellPrice)}</b><small>{o.sellable ? (state === 'rental' ? 'Ein Käufer übernimmt das Gebäude mit den Mietern, abzüglich Makler und Steuern bleiben 90 % des heutigen Werts.' : 'Ein leeres Grundstück nimmt die Stadt zu 70 % des heutigen Preises zurück.') : 'Nicht verkäuflich: Die Fläche wird gebraucht oder ein Grundstück dahinter wäre nicht mehr erreichbar.'}</small></span>
             <button className="b3" disabled={!o.sellable} onClick={() => act(sellLandPlot(g, id))}>Verkaufen</button>
           </div>
         </section>}

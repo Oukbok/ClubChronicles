@@ -17,7 +17,7 @@ import { buildCampus, CampusSite } from './campus';
 import { buildTrade } from './trade';
 
 export type PlotKind = 'wald' | 'brache' | 'garten' | 'haeuser' | 'gewerbe' | 'wohnblock';
-export type PlotState = 'foreign' | 'clearing' | 'wood' | 'ready' | 'built';
+export type PlotState = 'foreign' | 'clearing' | 'wood' | 'ready' | 'built' | 'building' | 'rental';
 export interface PlotView {
   id: string;
   /** Seite: 0 Süd, 1 Nord, 2 West, 3 Ost (wie land.ts). */
@@ -26,15 +26,19 @@ export interface PlotView {
   u0: number; u1: number; v0: number; v1: number;
   kind: PlotKind;
   state: PlotState;
-  /** Fortschritt der Räumung 0–1 (nur `clearing`). */
+  /** Fortschritt der Räumung bzw. des Baus 0–1 (`clearing`, `building`, Baustelle der Stadt). */
   progress?: number;
+  /** Die Stadt baut hier gerade (engine/landCity.ts): Baustelle statt der heutigen Bebauung, Ziel der Bauarbeiten. */
+  works?: PlotKind;
+  /** Baujahr eines Neubaus (Stadt oder eigenes Mietobjekt): Häuser, Block, Halle in der Bauart dieses Jahres. */
+  built?: number;
   /** Einrichtungen auf dem Grundstück (nur `built`) und seine Größe in Parzellen. */
   sites?: CampusSite[]; size?: number;
 }
 
 const world = (f: Frame, u: number, v: number): [number, number] => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u];
 /** Rahmen eines Grundstücks: Ursprung vorn in der Mitte, u ∈ [−w, w], v ∈ [0, d]. */
-interface Lot { f: Frame; w: number; d: number; k: number; /** Abstand bis zur Fahrbahn der Hauptstraße vorn/hinten */ front?: number; back?: number }
+interface Lot { f: Frame; w: number; d: number; k: number; /** Abstand bis zur Fahrbahn der Hauptstraße vorn/hinten */ front?: number; back?: number; /** Baujahr eines Neubaus */ built?: number }
 /** Lage eines Grundstücks im Modell (für Anklicken und Markierung): Rahmen vorn in der Mitte, halbe Breite, Tiefe. */
 export interface PlotRect { id: string; f: Frame; w: number; d: number }
 /** Grundstück unter einem Punkt (Spiel-Koordinaten). */
@@ -160,7 +164,7 @@ function homes(acc: Acc, l: Lot, year?: number) {
           if (lw > 24) lw = Math.min(lw, 20);
           if (hash(s + i * 3.7) < 0.07) { // Lücke: Wiese mit zwei Bäumen
             for (const q of [0.3, 0.7]) { const [x, y] = world(f, u + lw * q, v + dir * G * (0.3 + q * 0.4)); tree(acc, x, y, 0.7 + hash(s + i + q) * 0.3); }
-          } else house(acc, f, u, lw, v, dir, G - 0.6, s + i * 23, year);
+          } else house(acc, f, u, lw, v, dir, G - 0.6, s + i * 23, year, l.built);
           u += lw; i++;
         }
       }
@@ -185,7 +189,7 @@ function blocks(acc: Acc, l: Lot, year?: number) {
   const n = w > 40 ? 3 : 2, bw = (2 * w - 10) / n, doors: number[] = [];
   for (let i = 0; i < n; i++) {
     const u0 = -w + 5 + i * bw + 3, fl = 4 + Math.floor(hash(k + i * 3) * 4);
-    tower(acc, f, u0, u0 + bw - 8, d * 0.38, d * 0.38 + 12.5, fl, k + i * 17, year);
+    tower(acc, f, u0, u0 + bw - 8, d * 0.38, d * 0.38 + 12.5, fl, k + i * 17, year, l.built);
     doors.push(u0 + (bw - 8) / 2);
   }
   // Stellplätze hinten, Bäume und Wäschestangen auf der Wiese
@@ -221,6 +225,62 @@ function clearing(acc: Acc, l: Lot, kind: PlotKind, t: number) {
 }
 const world3 = (f: Frame, u: number, v: number, z: number): V => { const [x, y] = world(f, u, v); return [x, y, z]; };
 
+/**
+ * Neubau (Stadt oder eigenes Mietobjekt): Baugrube, Rohbau, der mit dem Fortschritt `t` Geschoss für Geschoss
+ * wächst, Gerüst mit Netz, Turmdrehkran, Bauzaun. Wohnblock: zwei bis drei Blöcke, Wohnhäuser: eine Hauszeile,
+ * Gewerbe: Stahlskelett einer Halle, deren Dach sich schließt.
+ */
+function rising(acc: Acc, l: Lot, kind: PlotKind, t: number) {
+  const { f, w, d, k } = l;
+  acc.box('earth', f, -w, w, 0, d, 0, 0.05);
+  const shell = (u0: number, u1: number, v0: number, v1: number, floors: number, fh: number) => {
+    acc.box('concrete', f, u0 - 1, u1 + 1, v0 - 1, v1 + 1, 0.05, 0.35); // Bodenplatte
+    const n = Math.max(0, Math.floor(floors * Math.min(1, t * 1.25)));
+    for (let i = 1; i <= n; i++) {
+      const z = i * fh;
+      acc.box('concrete', f, u0, u1, v0, v1, z - 0.25, z); // Decke
+      for (let u = u0; u <= u1 + 0.01; u += (u1 - u0) / Math.max(2, Math.round((u1 - u0) / 5))) for (const v of [v0, v1]) acc.box('concrete', f, u - 0.2, u + 0.2, v - 0.2, v + 0.2, z - fh, z - 0.25);
+    }
+    if (n > 0 && t < 0.92) { // Gerüst mit Netz an der Straßenseite
+      const top = n * fh + 1;
+      acc.box('siteNet', f, u0 - 1.2, u1 + 1.2, v0 - 1.3, v0 - 1.2, 0.3, top);
+      for (let u = u0 - 1.2; u <= u1 + 1.3; u += 3) acc.box('scaffold', f, u - 0.05, u + 0.05, v0 - 1.35, v0 - 1.25, 0, top);
+    }
+    if (t >= 0.85) { acc.box('plaster', f, u0, u1, v0, v1, 0.35, floors * fh); acc.box('concrete', f, u0 - 0.2, u1 + 0.2, v0 - 0.2, v1 + 0.2, floors * fh, floors * fh + 0.5); }
+  };
+  let cu = 0, cv = d * 0.6, ch = 24;
+  if (kind === 'wohnblock') {
+    const n = w > 40 ? 3 : 2, bw = (2 * w - 10) / n;
+    for (let i = 0; i < n; i++) { const u0 = -w + 5 + i * bw + 3; shell(u0, u0 + bw - 8, d * 0.38, d * 0.38 + 12.5, 5, 2.9); }
+    cu = -w + 5 + bw - 2; cv = d * 0.38 + 20; ch = 24;
+  } else if (kind === 'haeuser') {
+    for (let u = -w + 6, i = 0; u < w - 12; u += 13, i++) if (hash(k + i * 3.3) < 0.85) shell(u, u + 9, 10, 19, 2, 2.9);
+    for (let u = -w + 6, i = 0; u < w - 12; u += 13, i++) if (hash(k + i * 5.1) < 0.7 && d > 70) shell(u, u + 9, d - 30, d - 21, 2, 2.9);
+    cu = 0; cv = d * 0.5; ch = 16;
+  } else { // Halle: Stützen und Binder, das Dach schließt sich von vorn nach hinten
+    const u0 = -w + 8, u1 = w - 24, v0 = Math.min(31, d * 0.28), v1 = d - Math.max(15, d * 0.14), hh = 8.5;
+    acc.box('concrete', f, u0 - 1, u1 + 1, v0 - 1, v1 + 1, 0.05, 0.35);
+    const rows = Math.round((v1 - v0) / 7);
+    for (let i = 0; i <= rows; i++) {
+      const v = v0 + (i / rows) * (v1 - v0);
+      if (i / rows > t * 1.4) break;
+      for (let u = u0; u <= u1 + 0.01; u += (u1 - u0) / 4) acc.box('steel', f, u - 0.25, u + 0.25, v - 0.25, v + 0.25, 0, hh);
+      acc.box('steel', f, u0, u1, v - 0.2, v + 0.2, hh - 0.6, hh);
+      if (i / rows < t * 1.1 - 0.25 && i < rows) acc.box('clad', f, u0, u1, v, v + (v1 - v0) / rows, hh, hh + 0.15);
+    }
+    cu = u1 + 8; cv = (v0 + v1) / 2; ch = 22;
+  }
+  // Turmdrehkran: Mast, Ausleger, Gegengewicht
+  if (t < 0.9) {
+    acc.box('crane', f, cu - 0.8, cu + 0.8, cv - 0.8, cv + 0.8, 0, ch);
+    acc.box('crane', f, cu - 6, cu + 26, cv - 0.5, cv + 0.5, ch, ch + 1.2);
+    acc.box('concrete', f, cu - 6, cu - 2.5, cv - 1, cv + 1, ch - 1.2, ch);
+    acc.box('glass', f, cu + 0.8, cu + 2.4, cv - 0.8, cv + 0.8, ch - 2, ch);
+  }
+  acc.actors.push({ kind: 'truck', a: world(f, -w + 10, 8), b: world(f, -w + 10, -5), speed: 3.2, phase: hash(k + 79), tint: 'car', pause: 0.3 });
+  fenceRing(acc, l, 'siteFence', 2);
+}
+
 /** Bauland: eingeebnet, eingezäunt, Schild des Vereins an der Straße. */
 function ready(acc: Acc, l: Lot, built: boolean) {
   const { f, w, d } = l;
@@ -232,8 +292,15 @@ function ready(acc: Acc, l: Lot, built: boolean) {
 }
 
 /** Ein Stück Stadt oder Landschaft, das nicht zu kaufen ist (surroundings.ts): gezeichnet wie ein fremdes Grundstück seiner Art. */
-export function quarter(acc: Acc, f: Frame, w: number, d: number, k: number, kind: PlotKind, year?: number, front = 2, back = 0) {
-  ({ wald: wood, brache: waste, garten: allotments, haeuser: homes, gewerbe: trade, wohnblock: blocks })[kind](acc, { f, w, d, k, front, back }, year);
+export function quarter(acc: Acc, f: Frame, w: number, d: number, k: number, kind: PlotKind, year?: number, front = 2, back = 0, built?: number) {
+  ({ wald: wood, brache: waste, garten: allotments, haeuser: homes, gewerbe: trade, wohnblock: blocks })[kind](acc, { f, w, d, k, front, back, built }, year);
+}
+
+/** Schild des Vereins an der Straße vor einem eigenen Mietobjekt: zwei Pfosten, Tafel in Vereinsfarbe. */
+function rentSign(acc: Acc, l: Lot) {
+  const { f, w } = l, u = w - 9;
+  acc.box('steel', f, u, u + 0.12, 0.6, 0.72, 0, 2.6); acc.box('steel', f, u + 3.4, u + 3.52, 0.6, 0.72, 0, 2.6);
+  acc.box('awning', f, u - 0.2, u + 3.72, 0.55, 0.65, 1.4, 2.7);
 }
 
 /** Alle Grundstücke zeichnen. `sides` = Rahmen der vier Seiten (Ursprung Seitenmitte auf der Grundstücksgrenze) mit halber Länge, `ring` = Abstand der Außenkante der Ringstraße. */
@@ -245,13 +312,16 @@ export function buildNeighbourhood(acc: Acc, sides: [Frame, number][], ring: num
     const [ox, oy] = world(sf, (ua + ub) / 2, va);
     const l: Lot = { f: { x: ox, y: oy, nx: sf.nx, ny: sf.ny }, w: (ub - ua) / 2, d: vb - va, k: p.side * 1000 + Math.round((p.u0 + 1) * 50) * 13 + p.v0 * 3.1 };
     rects.push({ id: p.id, f: l.f, w: l.w, d: l.d });
-    if (p.state === 'clearing') clearing(acc, l, p.kind, p.progress ?? 0);
+    if (p.works && p.works !== 'brache') rising(acc, l, p.works, p.progress ?? 0);
+    else if (p.state === 'clearing' || p.works) clearing(acc, l, p.kind, p.progress ?? 0);
+    else if (p.state === 'building') rising(acc, l, p.kind, p.progress ?? 0);
     else if (p.state === 'built' && p.sites?.length) { buildCampus(acc, l.f, l.w, l.d, p.size ?? 4, p.sites, year); fenceRing(acc, l, 'steel', 1.6); }
     else if (p.state === 'ready' || p.state === 'built') ready(acc, l, p.state === 'built');
     else {
       // Abstand zu den Fahrbahnen (surroundings.ts): vorn Ringstraße bzw. Straße zwischen den Reihen, hinten
       // diese Straße, die Außenstraße oder im Süden die Hauptstraße am Bahndamm
-      quarter(acc, l.f, l.w, l.d, l.k, p.kind, year, p.v0 > 50 ? 1 : 5.8, p.v0 > 50 ? (p.side === 0 ? 8 : 4) : 1);
+      quarter(acc, l.f, l.w, l.d, l.k, p.kind, year, p.v0 > 50 ? 1 : 5.8, p.v0 > 50 ? (p.side === 0 ? 8 : 4) : 1, p.built);
+      if (p.state === 'rental') rentSign(acc, l);
       if (p.state === 'wood') { // eigener Wald: Grenzpfähle in Vereinsfarbe
         for (let u = -l.w; u <= l.w + 0.01; u += l.w / 2) for (const v of [0, l.d]) { acc.box('trunk', l.f, u - 0.1, u + 0.1, v - 0.1, v + 0.1, 0, 1.6); acc.box('awning', l.f, u - 0.14, u + 0.14, v - 0.14, v + 0.14, 1.3, 1.6); }
       }
