@@ -19,10 +19,11 @@ import { MILESTONES } from '../../game/managerSkills/milestones';
 import {
   AREA_OF, effectLine, MGR_AREAS, MGR_SKILLS, MGR_LABEL, MGR_MAX, MGR_TEXT, RANK_CAP, RANK_LABEL, type MgrArea, type MgrSkill, type PointRank,
 } from '../../game/managerSkills/skills';
-import { ensureMgrSkills, fittingPoints, isRefresh, peakOf, reachLevel, spendPoint, type MgrSkillState } from '../../game/managerSkills/state';
+import { ensureMgrSkills, fittingPoints, isRefresh, peakOf, reachLevel, type MgrSkillState } from '../../game/managerSkills/state';
 import { dropsNextSeason, seasonsToDrop } from '../../game/managerSkills/decay';
 import { InfoTip } from '../../ui/InfoTip';
-import { coinCounts, SkillUses } from './SkillUses';
+import { coinCounts, SkillUses, useCoinStage, type CoinStageState } from './SkillUses';
+import { SkillCoinSlots, useSkillSlots } from './SkillCoinSlots';
 import { COIN_PLURAL, COINS, CostCoins, lockReason, PointCoin, stepCostText } from './PointCoin';
 
 export const AREA_DE: Record<MgrArea, string> = { training: 'Training', team: 'Mannschaft', business: 'Geschäft' };
@@ -74,19 +75,20 @@ export function decayNote(g: Game, st: MgrSkillState, k: MgrSkill): string {
   return dropsNextSeason(g, st, k) ? 'veraltet zum Saisonende' : `veraltet in ${n} Spielzeiten`;
 }
 
-function SkillCard({ g, st, k, year, onSpend }: { g: Game; st: MgrSkillState; k: MgrSkill; year: number; onSpend: (k: MgrSkill) => void }) {
+function SkillCard({ g, st, k, year, cs, onSpend }: { g: Game; st: MgrSkillState; k: MgrSkill; year: number; cs: CoinStageState; onSpend: () => void }) {
   const lv = st.lv[k];
-  const can = fittingPoints(st, k) > 0;
   const ref = isRefresh(st, k);
+  const s = useSkillSlots(g, st, k, cs, onSpend);
+  const open = lv < MGR_MAX && !s.full;
   return (
-    <PhotoCard src={photoFor(year, SKILL_PHOTO[k], `skill|${k}`)} className="msk-card" tag={`${AREA_DE[AREA_OF[k]]} · ${decayNote(g, st, k)}`}
+    <PhotoCard src={photoFor(year, SKILL_PHOTO[k], `skill|${k}`)} className={`msk-card${cs.over === s.key ? ' over' : ''}`} drop={open ? s.key : undefined} tag={`${AREA_DE[AREA_OF[k]]} · ${decayNote(g, st, k)}`}
       big={<>{lv}<small className="msk-of"> / {MGR_MAX}</small></>} title={MGR_LABEL[k]}
       lines={[effectLine(k, lv), lv < MGR_MAX ? `${ref ? 'aufgefrischt' : 'nächste Stufe'}: ${effectLine(k, lv + 1)}` : 'höchste Stufe erreicht']}>
       <span className="msk-card-ctl" title={MGR_TEXT[k]}>
         <LevelBoxes level={lv} of={10} size="m" className="sb-wide" pending={reach(st, k)} label={`${MGR_LABEL[k]}: Stufe ${lv} von 10`} />
-        {lv < MGR_MAX && <CostCoins to={lv + 1} size={18} refresh={ref} />}
-        <button type="button" className="msk-card-plus" disabled={!can} onClick={() => onSpend(k)} aria-label={`Punkt auf ${MGR_LABEL[k]} setzen`}
-          title={plusTitle(st, k)}>
+        {lv < MGR_MAX && <SkillCoinSlots s={s} cs={cs} size={18} />}
+        <button type="button" className="msk-card-plus" disabled={!s.full} onClick={s.fire} aria-label={`${MGR_LABEL[k]}: Level ${lv + 1}`}
+          title={s.full ? plusTitle(st, k) : lockReason(st, k) ?? 'Münzen aus dem Konto in die Felder ziehen'}>
           <Icon name="plus" size={16} />
         </button>
       </span>
@@ -97,7 +99,8 @@ function SkillCard({ g, st, k, year, onSpend }: { g: Game; st: MgrSkillState; k:
 export function SkillsView({ g, onChange }: { g: Game; onChange: () => void }) {
   const st = ensureMgrSkills(g);
   const [, bump] = useState(0);
-  const spend = (k: MgrSkill) => { if (spendPoint(g, k)) { bump((n) => n + 1); onChange(); } };
+  const cs = useCoinStage();
+  const spend = () => { bump((n) => n + 1); onChange(); };
   const need = xpNeed(st);
   const year = Number(g.calendar.currentDate.slice(0, 4));
   // Konto je Münzsorte, auch mit 0 (Wunsch Pascal 14.12.2026; Erfahrung/Start = Bronze).
@@ -110,7 +113,7 @@ export function SkillsView({ g, onChange }: { g: Game; onChange: () => void }) {
     <DashPage className="msk-page">
       <DashBox title="Fähigkeiten" bare span={2} className="pk-box">
         <div className="pk-cards msk-cards">
-          {MGR_SKILLS.map((k) => <SkillCard key={k} g={g} st={st} k={k} year={year} onSpend={spend} />)}
+          {MGR_SKILLS.map((k) => <SkillCard key={k} g={g} st={st} k={k} year={year} cs={cs} onSpend={spend} />)}
         </div>
       </DashBox>
       <DashBox title="Punkte & Erfahrung" bare className="pk-box">
@@ -128,7 +131,7 @@ export function SkillsView({ g, onChange }: { g: Game; onChange: () => void }) {
       </DashBox>
       <DashBox title="Punkte einsetzen" info="mgrUses" className="msu-box">
         <p className="msu-intro">Zwei Münzen in die Felder einer Aktion ziehen: einmaliger Vorteil, je stärker die Münzen, desto größer die Wirkung. Jede Aktion einmal je Saison.</p>
-        <SkillUses g={g} onUse={() => { bump((n) => n + 1); onChange(); }} />
+        <SkillUses g={g} cs={cs} bank onUse={() => { bump((n) => n + 1); onChange(); }} />
       </DashBox>
       <DashBox title="Meilensteine" span={2} info="mgrMilestones" right={`${done.length} von ${MILESTONES.length} erreicht`}>
         <div className="msk-ms-grid">

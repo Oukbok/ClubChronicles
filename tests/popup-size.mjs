@@ -133,8 +133,9 @@ for (const view of VIEWS) {
       await openSkillPop(page);
       await page.waitForSelector('.skp-modal', { timeout: 5000 });
     }, { steps: [
-      ['Punkt setzen', () => soft('.skp-modal .msk-plus:not([disabled])')],
-      ['Punkt setzen 2', () => soft('.skp-modal .msk-plus:not([disabled]) >> nth=3')],
+      ['Münze für Stufe wählen', () => soft('.skp-modal .pcb-row:not([disabled])')],
+      ['Münze ins Stufenfeld', () => soft('.skp-modal .scs-slot.armed')],
+      ['Level setzen', () => soft('.skp-modal .msk-plus:not([disabled])')],
       ['Münze wählen', () => soft('.skp-modal .pcb-row:not([disabled])')],
       ['Münze einsetzen', () => soft('.skp-modal .msu-row.armed')],
     ] }],

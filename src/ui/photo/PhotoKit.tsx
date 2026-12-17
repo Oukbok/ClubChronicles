@@ -56,13 +56,15 @@ export function PhotoStage({ src, cap, title, sub, children, align = 'end', shad
   );
 }
 
-export function PhotoCard({ src, title, lines = [], big, tag, on, dim, onClick, className = '', children }: {
+export function PhotoCard({ src, title, lines = [], big, tag, on, dim, onClick, className = '', drop, children }: {
   src?: string | null; title: ReactNode; lines?: ReactNode[]; big?: ReactNode; tag?: ReactNode;
-  on?: boolean; dim?: boolean; onClick?: () => void; className?: string; children?: ReactNode;
+  on?: boolean; dim?: boolean; onClick?: () => void; className?: string;
+  /** Ablageziel beim Münzenziehen (`data-drop`, views/private/SkillUses.tsx). */
+  drop?: string; children?: ReactNode;
 }) {
   const Tag = onClick ? 'button' : 'div';
   return (
-    <Tag className={`pk-card ${on ? 'on' : ''} ${dim ? 'dim' : ''} ${src ? '' : 'pk-none'} ${onClick ? 'click' : ''} ${className}`} style={bg(src)} onClick={onClick}>
+    <Tag className={`pk-card ${on ? 'on' : ''} ${dim ? 'dim' : ''} ${src ? '' : 'pk-none'} ${onClick ? 'click' : ''} ${className}`} style={bg(src)} onClick={onClick} data-drop={drop}>
       {tag != null && tag !== '' && <span className="pk-tag">{tag}</span>}
       <span className="pk-card-t">
         {big != null && <span className="pk-big">{big}</span>}
