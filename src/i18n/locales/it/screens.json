@@ -1618,5 +1618,11 @@
  "{0} / Wo.": "{0} / sett.",
  "Landesüblich": "Uso locale",
  "Landesüblich: je Sprache wie üblich (Deutsch und Spanisch pro Jahr, Englisch pro Woche, Französisch und Portugiesisch pro Monat). Gilt auch für Eingaben in Verhandlungen.": "Uso locale: come d'abitudine in ogni lingua (tedesco, spagnolo e italiano all'anno, inglese alla settimana, francese e portoghese al mese). Vale anche per gli inserimenti nelle trattative.",
- "{0} ist verletzt und steht noch auf dem Platz.": "{0} è infortunato ed è ancora in campo."
+ "{0} ist verletzt und steht noch auf dem Platz.": "{0} è infortunato ed è ancora in campo.",
+ "Lichtkegel des Flutlichts": "Fasci dei riflettori",
+ "Sichtbare Lichtstrahlen der Flutlichtmasten am Spieltag. Dezent: nur bei Nebel, Regen und Schnee. Kräftig: immer, wenn das Flutlicht brennt.": "Fasci di luce visibili dalle torri faro nel giorno della partita. Tenue: solo con nebbia, pioggia e neve. Intenso: sempre quando i riflettori sono accesi.",
+ "Dezent": "Tenue",
+ "Kräftig": "Intenso",
+ "Kleine Animationen": "Piccole animazioni",
+ "Training, Leute auf dem Gelände, Fahrzeuge, Kräne und Fans in der Kurve.": "Allenamento, persone sui terreni, veicoli, gru e tifosi in curva."
 }

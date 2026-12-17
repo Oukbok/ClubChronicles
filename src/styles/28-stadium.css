@@ -426,8 +426,10 @@
 .spl-check .spl-fix-note.bad { color: var(--neg); }
 
 /* Finaltag (views/club/stadium/FinalCard.tsx): feste Karte oben rechts in der Spieltagsansicht */
-.sv-final { position: absolute; top: 12px; right: 12px; width: 380px; height: 272px; display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 12px;
+.sv-final { position: absolute; top: 12px; right: 12px; width: 380px; height: 300px; display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 12px;
   border-radius: var(--r-l); background: var(--sv-glass); border: 1px solid var(--border); }
+/* feste Höhen: nichts darf schrumpfen, sonst schnitt die zweite Zeile unter „Finaltag“ ab (Hinweis 17.12.2026) */
+.sv-final > * { flex-shrink: 0; }
 .sv-final-head { display: flex; align-items: center; justify-content: space-between; height: 28px; }
 .sv-final-head b { font-family: var(--font-display); font-size: 19px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; }
 .sv-final-line { font-size: var(--fs-s); color: var(--text); font-weight: 600; height: 2.7em; overflow: hidden; line-height: 1.35; }

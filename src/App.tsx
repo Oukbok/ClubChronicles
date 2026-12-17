@@ -22,7 +22,7 @@ import { installStableTables } from './ui/stableTables';
 import { preloadUiTextures } from './ui/imagePreload';
 import { applyDesk } from './ui/desk';
 import { applyTheme } from './ui/theme';
-import { setQualitySetting } from './ui/stadiumQuality';
+import { setQualitySetting, setStadiumExtras } from './ui/stadiumQuality';
 import { setCompetitionDate } from './data/competitions/overrides';
 import { isChunkLoadError, reloadAfterChunkError, takePendingLoad } from './ui/chunkReload';
 import { pressFreqOf, setPressFreq } from './game/pressConf/freq';
@@ -165,6 +165,7 @@ export default function App() {
   useEffect(() => { applyDesk(settings.desk); }, [settings.desk]); // Tischplatte (styles/31-desk.css)
   useEffect(() => { applyTheme(settings.colorMode); }, [settings.colorMode]); // Hell/Dunkel (styles/35-dark.css)
   useEffect(() => { setQualitySetting(settings.graphics3d); }, [settings.graphics3d]); // 3D-Grafikstufe (ui/stadiumQuality.ts)
+  useEffect(() => { setStadiumExtras(settings.cones3d, settings.anim3d); }, [settings.cones3d, settings.anim3d]); // Lichtkegel, kleine Animationen
   setWagePeriod(settings.wagePeriod); // Gehaltsanzeige landesüblich/Jahr/Monat/Woche (vor dem Rendern der Seiten)
   const content = !storeReady ? <div className="menu-bg" /> : (!inGame || !gameRef.current) ? (
     <MainMenu

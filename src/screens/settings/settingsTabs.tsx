@@ -172,6 +172,12 @@ function DisplayTab({ s, set }: P) {
         <SetRow title="Qualität" note="Gilt für das Stadion in 3D. Automatisch misst einmal, wie schnell der Rechner zeichnet, und wählt die passende Stufe. Mittel lässt die weichen Schatten in Ecken und Fugen weg, Niedrig zeigt einfache Formen.">
           <Seg value={s.graphics3d ?? 'auto'} options={[['auto', 'Automatisch'], ['high', 'Hoch'], ['medium', 'Mittel'], ['low', 'Niedrig']]} onChange={(v) => set({ graphics3d: v })} />
         </SetRow>
+        <SetRow title="Lichtkegel des Flutlichts" note="Sichtbare Lichtstrahlen der Flutlichtmasten am Spieltag. Dezent: nur bei Nebel, Regen und Schnee. Kräftig: immer, wenn das Flutlicht brennt.">
+          <Seg value={s.cones3d ?? 'dezent'} options={[['aus', 'Aus'], ['dezent', 'Dezent'], ['kraeftig', 'Kräftig']]} onChange={(v) => set({ cones3d: v })} />
+        </SetRow>
+        <SetRow title="Kleine Animationen" note="Training, Leute auf dem Gelände, Fahrzeuge, Kräne und Fans in der Kurve.">
+          <Switch on={s.anim3d !== false} onChange={(v) => set({ anim3d: v })} />
+        </SetRow>
       </SetGroup>
       <SetGroup title="Tischplatte">
         <div className="stw-desk">

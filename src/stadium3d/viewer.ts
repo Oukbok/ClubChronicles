@@ -90,6 +90,8 @@ export interface Marks {
   venuesActive?: string[] | null;
   /** Gewähltes Grundstück der Nachbarschaft (Rahmen in Vereinsfarbe) und ob Grundstücke anklickbar sind. */
   plot?: string | null; plotsActive?: boolean;
+  /** Grundstücke, die man gerade kaufen kann (gelber Streifen am Rand, solange Grundstücke anklickbar sind). */
+  plotsBuyable?: string[];
   /** Blöcke, die beim Überfahren gemeinsam aufleuchten (Planer: die ganze Tribüne statt eines Blocks). */
   link?: BlockId[][];
 }
@@ -120,6 +122,9 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 /** Drehbare 3D-Ansicht in einem Canvas. `set` tauscht das Stadion, `still` liefert ein Standbild. */
 /** Kleinster Zoom: rund 12 m Abstand zum Blickpunkt, also mitten im Stadion. */
 const ZOOM_IN = 0.07;
+/** Lichtkegel des Flutlichts (Einstellungen › Anzeige › 3D-Grafik): 0 aus, 1 dezent (nur bei Dunst), 2 kräftig (immer). */
+function coneLevel(): number { try { const v = localStorage.getItem('fm_stadium_cones'); return v === 'aus' ? 0 : v === 'kraeftig' ? 2 : 1; } catch { return 1; } }
+
 export class StadiumViewer {
   private renderer: WebGLRenderer;
   private scene = new Scene();
@@ -167,6 +172,9 @@ export class StadiumViewer {
 
   constructor(private canvas: HTMLCanvasElement, private opts: ViewerOptions = {}) {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+    // Shader-Fehlerprüfung aus: three fragt sonst beim ersten Gebrauch jedes Programms das Protokoll ab, und das wartet unter
+    // Windows (ANGLE) auf die fertige Übersetzung – 0,1 s und mehr am Stück, obwohl parallel übersetzt wird
+    this.renderer.debug.checkShaderErrors = (() => { try { return localStorage.getItem('fm_debug_shaders') === '1'; } catch { return false; } })();
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = PCFShadowMap;
@@ -672,10 +680,10 @@ export class StadiumViewer {
       s.target.position.set(-sx * d.fx * 0.25, 0, -sz * d.fy * 0.25);
       this.scene.add(s, s.target); this.floods.push(s);
     }
-    // in Nebel, Regen und Schnee werden die Lichtkegel sichtbar
-    const haze = Math.max(c.fog, c.rain * 0.8, c.snow * 0.7);
-    if (this.high && haze > 0.1) {
-      this.cones = lightCones(this.floods.map((f) => f.position.clone()), this.floods.map((f) => f.target.position.clone().lerp(f.position, 0.25)), haze * (n ? 1 : 0.65));
+    // in Nebel, Regen und Schnee werden die Lichtkegel sichtbar; „kräftig“ zeigt sie immer, „aus“ nie (Wunsch Pascal 17.12.2026)
+    const lv = coneLevel(), haze = Math.max(c.fog, c.rain * 0.8, c.snow * 0.7, lv === 2 ? 0.35 : 0);
+    if (this.high && lv > 0 && haze > 0.1) {
+      this.cones = lightCones(this.floods.map((f) => f.position.clone()), this.floods.map((f) => f.target.position.clone().lerp(f.position, 0.25)), Math.min(1, haze * (n ? 1 : 0.65) * lv));
       this.scene.add(this.cones);
     }
   }
@@ -939,21 +947,24 @@ if (ao) {
     }
     return v;
   }
-  /** Rahmen um das gewählte bzw. überfahrene Grundstück. */
+  /** Rahmen um das gewählte bzw. überfahrene Grundstück; kaufbare Grundstücke: gelber Streifen am Rand, damit man sieht, wo man wachsen kann. */
   private plotFrame() {
     if (this.frame) { this.scene.remove(this.frame); this.frame.traverse((o) => (o as Mesh).geometry?.dispose()); this.frame = null; }
     const ids = [this.marks.plot, this.hover?.plot].filter((x, i, a): x is string => !!x && a.indexOf(x) === i);
-    if (!this.model || !ids.length) return;
+    const buy = this.marks.plotsActive ? (this.marks.plotsBuyable ?? []).filter((id) => !ids.includes(id)) : [];
+    if (!this.model || (!ids.length && !buy.length)) return;
     const g = new Group();
-    for (const id of ids) {
+    for (const id of [...ids, ...buy]) {
       const r = this.model.plots.find((x) => x.id === id);
       if (!r) continue;
-      const t = id === this.marks.plot ? 1.4 : 0.7, h = id === this.marks.plot ? 0.9 : 0.5;
+      const light = !ids.includes(id), mat = light ? this.model.mats.adYellow : this.model.mats.awning;
+      // kaufbar: breiter flacher Streifen wie eine Markierung auf dem Boden, auch weit herausgezoomt zu sehen
+      const t = id === this.marks.plot ? 1.4 : light ? 2.4 : 0.7, h = id === this.marks.plot ? 0.9 : light ? 0.1 : 0.5;
       const at = (u: number, v: number): [number, number] => [r.f.x + r.f.nx * v - r.f.ny * u, r.f.y + r.f.ny * v + r.f.nx * u];
       // su/sv = Maße entlang der Seite und in die Tiefe; die Seiten liegen achsparallel
       const bar = (u: number, v: number, su: number, sv: number) => {
-        const m = new Mesh(Math.abs(r.f.ny) > 0.5 ? new BoxGeometry(su, h, sv) : new BoxGeometry(sv, h, su), this.model!.mats.awning);
-        const [x, y] = at(u, v); m.position.set(x, h / 2 + 0.2, y); g.add(m);
+        const m = new Mesh(Math.abs(r.f.ny) > 0.5 ? new BoxGeometry(su, h, sv) : new BoxGeometry(sv, h, su), mat);
+        const [x, y] = at(u, v); m.position.set(x, h / 2 + (light ? 0.06 : 0.2), y); g.add(m);
       };
       bar(0, 0, r.w * 2 + t, t); bar(0, r.d, r.w * 2 + t, t); bar(-r.w, r.d / 2, t, r.d); bar(r.w, r.d / 2, t, r.d);
     }

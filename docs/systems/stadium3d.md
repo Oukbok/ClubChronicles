@@ -560,3 +560,10 @@ Noch **nicht im Spiel**, nur Probe zum Vergleichen; Entscheidung über den Ausba
 - **Sitzmaterial je Sitz** (`stadium3d/seatLook.ts` `seatMatAt`): VIP/Logenplatz → Business → Schriftzug → Farbe der Tribüne (`seatMain` … `seatCurve`, `SIDE_SEAT` in palette.ts). Gilt für einzelne Sitze (seats.ts) und die Farbbänder der einfachen Stufe (build.ts, Läufe gleicher Farbe).
 - **Gestaltung** (`Stadium.look`, engine/stadiumLook.ts): Sitzfarbe je Tribüne (Kennungen `club`, `club2`, `red` …) und Schriftzug je Gerade (≤ 18 Zeichen, Pixelschrift 5 × 7 `engine/seatFont.ts`, oberster gemeinsamer Rang, nur ohne Stehplätze, `textBlocked`). Planer-Schritt „Gestaltung“ (`views/club/stadium/PlanLook.tsx`), wirkt sofort, kostenlos. Voreinstellung aus dem Datensatz `RealClub.look` (Editor › Vereine › Karteikarte), solange `Stadium.look` fehlt (`stadiumLookOf`).
 - Prüfbilder: `SET=vip node tests/stadium-hifi-shots.mjs test-output/vip` (Testseite `showVip`: Logen/VIP je Epoche, Nahaufnahmen, ein Rang, Schriftzüge).
+
+## Nachträge zu Runde 3 (17.12.2026)
+- **Spielerfiguren** (`ceremonyModels.ts`): Hautmodelle bekommen ihre Hüllkugel aus der Ruhe-Geometrie. Sonst rechnet three sie beim ersten Bild über alle Knochen aus (0,4 s am Stück mit 22 Trainingsspielern) – das war der Rest-Hänger beim Spieltag nach dem Vorladen. Shader-Fehlerprüfung aus (`checkShaderErrors`, an mit `localStorage fm_debug_shaders=1`): das Protokoll abzufragen wartet unter ANGLE auf die fertige Übersetzung.
+- **Kaufbare Grundstücke** (fremd, an eigenes Land grenzend) tragen im Modus Gelände/Alles einen gelben Streifen am Rand (`Marks.plotsBuyable`, `plotFrame`; die weißen Ränder in `venues.ts` sind leere Bauplätze der Vorplatz-Gebäude).
+- **Einstellungen › Anzeige › 3D-Grafik:** zusätzlich Lichtkegel des Flutlichts Aus/Dezent/Kräftig (`AppSettings.cones3d` → `fm_stadium_cones`, Kräftig zeigt sie auch bei klarer Luft) und Kleine Animationen (`anim3d` → `fm_stadium_anim`); `setStadiumExtras` in `ui/stadiumQuality.ts`, eine Änderung baut das vorgehaltene Stadion beim nächsten Öffnen neu auf.
+- Finaltag-Karte 300 px hoch, Zeilen schrumpfen nicht mehr (Text wurde abgeschnitten).
+
