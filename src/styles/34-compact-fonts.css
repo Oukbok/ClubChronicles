@@ -1488,6 +1488,10 @@
 [data-fs] .spo-cat-h span { font-size: 22px; }
 [data-fs] .spo-cat-h b { font-size: var(--fs-l); }
 [data-fs] .spc-lage { font-size: var(--fs-s); }
+[data-fs] .spc-stadium .spc-kv { font-size: var(--fs-xl, var(--fs-l)); }
+[data-fs] .spc-stadium .spc-kv b { font-size: 1.5em; }
+[data-fs] .spc-stadium .spc-stand b { font-size: var(--fs-xl, var(--fs-l)); }
+[data-fs] .spc-stadium .spc-stand small { font-size: var(--fs-m); }
 
 /* 28-positions.css */
 [data-fs] .psk-hint { font-size: var(--fs-xs); }

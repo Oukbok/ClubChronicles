@@ -14,7 +14,7 @@ import type { Club } from '../../../types';
 import type { SponsorDeal, SponsorDealOffer, SponsorIndustry, SponsorSlotId } from '../../../types/sponsor';
 
 /** Reiter nach Kategorien (Wahl Pascal 17.12.2026, Mockups runde2): Übersicht + je Kategorie ein Reiter. */
-export type SpTab = 'uebersicht' | 'trikot' | 'premium' | 'neben' | 'lokal' | 'stadion';
+export type SpTab = 'uebersicht' | 'trikot' | 'premium' | 'neben' | 'lokal' | 'banden' | 'stadion';
 export type SpCat = Exclude<SpTab, 'uebersicht'>;
 
 /** Flächen je Reiter bzw. Ebene der Pyramide. */
@@ -26,13 +26,14 @@ export const PYRAMID: { id: 'premium' | 'neben' | 'lokal'; name: string; short: 
   { id: 'lokal', name: 'Lokale Sponsoren', short: 'Lokal', slots: ['regional', 'jugend'] },
 ];
 
-/** Kategorien: Name und Flächen (Stadion = Banden/Wetten + Stadionname + Tribünennamen). */
+/** Kategorien: Name und Flächen (Banden = Banden/Wetten; Stadion = Stadionname + Tribünennamen, keine Flächen). */
 export const CATS: { id: SpCat; name: string; slots: SponsorSlotId[] }[] = [
   { id: 'trikot', name: 'Trikot', slots: SHIRT_SLOTS },
   { id: 'premium', name: 'Premium', slots: PYRAMID[0].slots },
   { id: 'neben', name: 'Nebensponsoren', slots: PYRAMID[1].slots },
   { id: 'lokal', name: 'Lokal', slots: PYRAMID[2].slots },
-  { id: 'stadion', name: 'Stadion', slots: BOARD_SLOTS },
+  { id: 'banden', name: 'Banden', slots: BOARD_SLOTS },
+  { id: 'stadion', name: 'Stadion', slots: [] },
 ];
 export const catOf = (slot: SponsorSlotId): SpCat => CATS.find((c) => c.slots.includes(slot))?.id ?? 'premium';
 
