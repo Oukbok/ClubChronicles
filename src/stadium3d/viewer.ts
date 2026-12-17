@@ -319,10 +319,13 @@ export class StadiumViewer {
     const kept = this.models.get(key);
     if (kept) { if (T) T.push({ at: Math.round(t0), atlas: 0, build: 0, set: 0, kept: 1 }); this.show(kept, key, input, false); return; }
     // Bildatlas der Zuschauer nur, wenn Zuschauer zu sehen sind (wird nach dem Öffnen im Leerlauf vorgebacken)
-    if (this.high && input.crowd) bakeCrowdCards(this.renderer);
+    const stepped = !(now || !this.high || !this.opts.steps);
+    // am Stück nur ohne Schritte; in Schritten backt tick den Atlas in kleinen Stücken vor dem ersten Bauschritt (0,5 s, Desktop 17.12.2026)
+    if (this.high && input.crowd && !stepped) bakeCrowdCards(this.renderer);
+    let atlasDone = !(this.high && input.crowd && stepped);
     const t1 = performance.now();
     const part: PartialBuild = {}, steps = buildStadiumSteps(full, part);
-    if (now || !this.high || !this.opts.steps) {
+    if (!stepped) {
       let r = steps.next(); while (!r.done) r = steps.next();
       this.lastBuild = performance.now() - t1;
       if (T) T.push({ at: Math.round(t0), atlas: Math.round(t1 - t0), build: Math.round(this.lastBuild), set: 0 });
@@ -334,6 +337,7 @@ export class StadiumViewer {
     let dead = false, longest = 0, work = 0;
     const tick = () => {
       if (dead || this.gone) return;
+      if (!atlasDone) { atlasDone = bakeCrowdCardsStep(this.renderer, 4); if (!atlasDone) { this.job!.raf = requestAnimationFrame(tick); return; } }
       const s0 = performance.now();
       let r = steps.next();
       while (!r.done && performance.now() - s0 < 8) r = steps.next();
@@ -388,7 +392,9 @@ export class StadiumViewer {
       if (dead || this.gone) return;
       // erst wenn das gezeigte Stadion fertig ist
       if (this.job || this.warming || !this.model) { raf = requestAnimationFrame(tick); return; }
-      if (!steps) { if (full.crowd) bakeCrowdCards(this.renderer); steps = buildStadiumSteps(full, part); }
+      // Zuschauer-Atlas vorher in kleinen Schritten backen (am Stück 0,5 s, Desktop 17.12.2026)
+      if (!steps && full.crowd && !bakeCrowdCardsStep(this.renderer, 4)) { raf = requestAnimationFrame(tick); return; }
+      if (!steps) steps = buildStadiumSteps(full, part);
       const s0 = performance.now();
       let r = steps.next();
       while (!r.done && performance.now() - s0 < 6) r = steps.next();
@@ -501,7 +507,17 @@ export class StadiumViewer {
     // falsche Fassung jedes Shaders und das erste Bild übersetzt alle noch einmal – mitten im Öffnen
     // Die Übersetzungsaufträge laufen je einer pro Bild: compileAsync legt alle Programme sofort an und das kostet auf
     // Windows (ANGLE) auch ohne Warten 0,1–0,5 s je Auftrag – zusammen hätte das einen Hänger von ~1 s ergeben
-    const stages: (() => Promise<unknown>)[] = [() => this.renderer.compileAsync(this.scene, this.camera)];
+    // Die Szene in Teilen übersetzen (je Teil ein Bild): in der Desktop-Fassung legte ein Auftrag für alles 0,33 s lang
+    // Programme an (17.12.2026). Teile mit der Szene als Ziel, damit Licht und Nebel im Programmschlüssel stimmen.
+    const parts: Object3D[] = [];
+    for (const c of this.scene.children) { if (this.model && c === this.model.group) parts.push(...c.children); else parts.push(c); }
+    const per = Math.max(1, Math.ceil(parts.length / 8));
+    const stages: (() => Promise<unknown>)[] = [];
+    for (let i = 0; i < parts.length; i += per) {
+      const batch = parts.slice(i, i + per);
+      stages.push(() => Promise.all(batch.map((o) => this.renderer.compileAsync(o, this.camera, this.scene))));
+    }
+    stages.push(() => this.renderer.compileAsync(this.scene, this.camera));
     // Abgedimmte Blöcke und Plätze (Planer, Tribüne gewählt) sind durchsichtig und brauchen eigene Shader: gleich mit
     // übersetzen, sonst hängt der erste Klick auf eine Tribüne (Hinweis Pascal 15.12.2026). compileAsync legt die
     // Programme sofort an, deshalb reicht der Tausch der Materialien für die Dauer des Aufrufs.
@@ -770,6 +786,23 @@ export class StadiumViewer {
     this.paused = was;
     times.sort((a, b) => a - b);
     return times[times.length >> 1];
+  }
+  /** Wie bench, aber ein Bild je Animationsschritt: am Stück hielt die Messung die Seite 0,4 s an (Desktop 17.12.2026). */
+  benchAsync(n = 9): Promise<number> {
+    const gl = this.renderer.getContext(), times: number[] = [];
+    return new Promise((res) => {
+      const one = () => {
+        if (this.gone) { res(Infinity); return; }
+        // nur ein fertig übersetztes Stadion messen: während eines Aufbaus oder Übersetzens warten
+        if (this.warming || this.job || !this.model) { requestAnimationFrame(one); return; }
+        const was = this.paused; this.paused = false;
+        this.shadowDirty = true; const t0 = performance.now(); this.draw(false); gl.finish(); times.push(performance.now() - t0);
+        this.paused = was;
+        if (times.length < n) { requestAnimationFrame(one); return; }
+        times.sort((a, b) => a - b); res(times[times.length >> 1]);
+      };
+      requestAnimationFrame(one);
+    });
   }
   private initPost(ao = true) {
     try {
