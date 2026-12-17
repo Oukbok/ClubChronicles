@@ -6,18 +6,17 @@
 // je Münze. Mit zwei Münzen wird „Einsetzen“ frei. Ersatz ohne Maus: Münze anklicken, dann Feld.
 // Eine gelegte Münze geht per Klick zurück ins Konto. Logik game/managerSkills/uses.ts; gezeigt im
 // Fenster „Neue Fähigkeitspunkte“ (Konto = CoinBank im Kopf) und unter Privat › Fähigkeiten.
+// Ziehen (Wahl Pascal 17.12.2026, Mockup 03): eigenes Ziehen per Pointer-Events statt Browser-Drag & Drop –
+// eine einzelne, deckende Münze mit Schatten hängt am Mauszeiger, alle freien Felder leuchten.
 // Feste Größen: Felder und Karten ändern nur ihren Inhalt, nichts verschiebt sich.
 // =============================================================================
-import { useState, type DragEvent } from 'react';
+import { useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import type { Game } from '../../game/state';
 import { coinOf as rankCoin, MGR_USES, spendUse, sponsorBase, USE_COST, USE_TEXT, useBlock, useFactor, useFx, type MgrUse } from '../../game/managerSkills/uses';
 import { ensureMgrSkills, type MgrSkillState } from '../../game/managerSkills/state';
 import { fmtPrice } from '../../ui/format';
 import { uiScale } from '../../ui/floating';
 import { COIN_FROM, COIN_LABEL, COIN_PLURAL, COINS, PointCoin, type CoinRank } from './PointCoin';
-
-const DRAG_TYPE = 'text/plain';
-const DRAG_PREFIX = 'pitchside-coin:';
 
 const T = {
   season: 'Diese Saison erledigt',
@@ -36,7 +35,12 @@ export type CoinStage = Partial<Record<MgrUse, CoinRank[]>>;
 export function useCoinStage() {
   const [stage, setStage] = useState<CoinStage>({});
   const [picked, setPicked] = useState<CoinRank | null>(null);
-  return { stage, setStage, picked, setPicked };
+  /** Gerade gezogene Münze (zählt im Konto schon als weg) und Aktion unter dem Zeiger. */
+  const [dragging, setDragging] = useState<CoinRank | null>(null);
+  const [over, setOver] = useState<MgrUse | null>(null);
+  /** Ablegen, gesetzt von der Aktionsliste. */
+  const drop = useRef<((u: MgrUse, c: CoinRank) => void) | null>(null);
+  return { stage, setStage, picked, setPicked, dragging, setDragging, over, setOver, drop };
 }
 export type CoinStageState = ReturnType<typeof useCoinStage>;
 
@@ -48,41 +52,75 @@ export function coinCounts(st: MgrSkillState, stage?: CoinStage): Record<CoinRan
   return c;
 }
 
-const readDrag = (e: DragEvent): CoinRank | null => {
-  const d = e.dataTransfer.getData(DRAG_TYPE);
-  return d.startsWith(DRAG_PREFIX) ? (d.slice(DRAG_PREFIX.length) as CoinRank) : null;
+/** Aktion unter dem Zeiger (nur freie, erlaubte Zeilen tragen data-drop). */
+const dropAt = (x: number, y: number): MgrUse | null => {
+  const el = document.elementFromPoint(x, y)?.closest('[data-drop]') as HTMLElement | null;
+  return (el?.dataset.drop as MgrUse | undefined) ?? null;
 };
 
-/** Ziehbild = eine einzelne Münze mittig am Mauszeiger statt der ganzen Kontozeile (Wunsch Pascal 16.12.2026).
- *  Die Münze hängt kurz außerhalb des Bildes an <body> (Größe wie eine gelegte Münze, mit der UI skaliert). */
-function coinDragImage(e: DragEvent, c: CoinRank) {
-  if (typeof e.dataTransfer.setDragImage !== 'function') return;
-  const size = Math.round(34 * uiScale());
-  const el = document.createElement('i');
-  el.className = 'pc-coin pc-drag';
-  el.dataset.r = c;
-  el.style.width = el.style.height = `${size}px`;
-  document.body.appendChild(el);
-  e.dataTransfer.setDragImage(el, size / 2, size / 2);
-  setTimeout(() => el.remove(), 0);
+/** Eigenes Ziehen einer Münze: ab 4 px Bewegung hängt eine deckende Münze (Größe wie im Feld, mit der UI
+ *  skaliert) mittig am Zeiger; Loslassen über einer freien Aktion legt sie ab. Ein Klick ohne Bewegung
+ *  bleibt der Klick-Ersatz (Münze wählen). */
+function startCoinDrag(e: RPointerEvent<HTMLButtonElement>, c: CoinRank, cs: CoinStageState, done: () => void) {
+  if (e.button !== 0) return;
+  const btn = e.currentTarget;
+  const x0 = e.clientX, y0 = e.clientY;
+  let ghost: HTMLElement | null = null;
+  try { btn.setPointerCapture(e.pointerId); } catch { /* ohne Capture geht es auch */ }
+  const place = (x: number, y: number) => { if (ghost) ghost.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(-8deg)`; };
+  const move = (ev: PointerEvent) => {
+    if (!ghost) {
+      if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 4) return;
+      const size = Math.round(46 * uiScale());
+      ghost = document.createElement('i');
+      ghost.className = 'pc-coin pc-drag';
+      ghost.dataset.r = c;
+      ghost.style.width = ghost.style.height = `${size}px`;
+      document.body.appendChild(ghost);
+      cs.setDragging(c);
+      cs.setPicked(c);
+    }
+    place(ev.clientX, ev.clientY);
+    cs.setOver(dropAt(ev.clientX, ev.clientY));
+  };
+  const end = (ev: PointerEvent, ok: boolean) => {
+    btn.removeEventListener('pointermove', move);
+    btn.removeEventListener('pointerup', up);
+    btn.removeEventListener('pointercancel', cancel);
+    if (!ghost) return;
+    ghost.remove();
+    done();
+    const u = ok ? dropAt(ev.clientX, ev.clientY) : null;
+    cs.setDragging(null);
+    cs.setOver(null);
+    cs.setPicked(null);
+    if (u) cs.drop.current?.(u, c);
+  };
+  const up = (ev: PointerEvent) => end(ev, true);
+  const cancel = (ev: PointerEvent) => end(ev, false);
+  btn.addEventListener('pointermove', move);
+  btn.addEventListener('pointerup', up);
+  btn.addEventListener('pointercancel', cancel);
 }
 
 /** Konto „Verfügbare Punkte“: alle Sorten, auch mit 0 (Wunsch Pascal). Münzen lassen sich ziehen oder anklicken. */
 export function CoinBank({ st, cs, compact }: { st: MgrSkillState; cs: CoinStageState; compact?: boolean }) {
   const counts = coinCounts(st, cs.stage);
+  // Nach einem Ziehen den folgenden Klick schlucken (sonst wäre die Münze danach gewählt).
+  const dragged = useRef(false);
   return (
     <div className={compact ? 'pcb pcb-compact' : 'pcb'}>
       {COINS.map((c) => {
         const n = counts[c];
+        const shown = n - (cs.dragging === c ? 1 : 0);
         return (
           <button key={c} type="button" className={`pcb-row${n ? '' : ' empty'}${cs.picked === c ? ' on' : ''}`} data-coin={c}
-            draggable={n > 0} disabled={!n}
-            onDragStart={n ? (e) => { e.dataTransfer.setData(DRAG_TYPE, DRAG_PREFIX + c); e.dataTransfer.effectAllowed = 'move'; coinDragImage(e, c); cs.setPicked(c); } : undefined}
-            onDragEnd={() => cs.setPicked(null)}
-            onClick={() => cs.setPicked(cs.picked === c ? null : c)} title={COIN_FROM[c]}>
+            disabled={!n}
+            onPointerDown={n ? (e) => startCoinDrag(e, c, cs, () => { dragged.current = true; }) : undefined}
+            onClick={() => { if (dragged.current) { dragged.current = false; return; } cs.setPicked(cs.picked === c ? null : c); }} title={COIN_FROM[c]}>
             <PointCoin r={c} size={compact ? 20 : 24} />
             <span>{COIN_PLURAL[c]}:</span>
-            <b>{n}</b>
+            <b>{shown}</b>
           </button>
         );
       })}
@@ -105,11 +143,9 @@ export function SkillUses({ g, onUse, strip, cs: csIn }: {
   const st = ensureMgrSkills(g);
   const own = useCoinStage();
   const cs = csIn ?? own;
-  const [over, setOver] = useState<string | null>(null);
   const avail = coinCounts(st, cs.stage);
   const put = (u: MgrUse, c: CoinRank | null) => {
-    setOver(null);
-    if (!c || avail[c] <= 0) return;
+    if (!c || avail[c] <= 0 || useBlock(g, st, u)) return;
     const cur = cs.stage[u] ?? [];
     if (cur.length >= USE_COST) return;
     cs.setStage({ ...cs.stage, [u]: [...cur, c] });
@@ -120,6 +156,7 @@ export function SkillUses({ g, onUse, strip, cs: csIn }: {
     cur.splice(i, 1);
     cs.setStage({ ...cs.stage, [u]: cur });
   };
+  cs.drop.current = put;
   const fire = (u: MgrUse) => {
     const coins = cs.stage[u] ?? [];
     if (coins.length !== USE_COST) return;
@@ -135,10 +172,7 @@ export function SkillUses({ g, onUse, strip, cs: csIn }: {
           const ok = !block;
           const full = coins.length >= USE_COST;
           return (
-            <div key={u} className={`msu-row${ok ? '' : ' msu-off'}${over === u ? ' over' : ''}`} data-use={u} title={USE_TEXT[u].text}
-              onDragOver={ok && !full ? (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; if (over !== u) setOver(u); } : undefined}
-              onDragLeave={() => setOver((o) => (o === u ? null : o))}
-              onDrop={ok && !full ? (e) => { e.preventDefault(); put(u, readDrag(e)); } : undefined}>
+            <div key={u} className={`msu-row${ok ? '' : ' msu-off'}${cs.over === u ? ' over' : ''}`} data-use={u} data-drop={ok && !full ? u : undefined} title={USE_TEXT[u].text}>
               <div className="msu-txt">
                 <b>{USE_TEXT[u].label}</b>
                 <small>{block ? T[block] : USE_TEXT[u].fx}</small>
@@ -151,7 +185,7 @@ export function SkillUses({ g, onUse, strip, cs: csIn }: {
                       <PointCoin r={c} size={28} />
                     </button>
                   ) : (
-                    <button key={i} type="button" className={`msu-slot${ok && cs.picked ? ' armed' : ''}`} disabled={!ok}
+                    <button key={i} type="button" className={`msu-slot${ok && cs.picked ? ' armed' : ''}${ok && cs.dragging ? ' glow' : ''}`} disabled={!ok}
                       onClick={() => put(u, cs.picked)} title={T.slot} aria-label={T.slot} />
                   );
                 })}
