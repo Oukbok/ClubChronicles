@@ -180,7 +180,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds, prepare }: { g:
     setVenue(null); setRebuild(false); setEvents(false); setPlot(null); setOver(null); place(e);
     if (!id) return;
     if (!editable) { setOldSel(id); return; }
-    setNotice(null); setMode('alles'); setPlanOn(true); pd.openStand(standOf(id), howOf(e), ringPos(standOf(id), id));
+    setNotice(null); setMode('alles'); pd.openStand(standOf(id), howOf(e), ringPos(standOf(id), id), !planOn); setPlanOn(true);
   };
   const selectVenue = (v: Venue, e: { clientX: number; clientY: number }) => {
     if (v.kind === 'tickets') { close(); onGoto?.('kartenverkauf'); return; }

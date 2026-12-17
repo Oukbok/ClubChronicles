@@ -7,6 +7,8 @@ import { setSurfaceBase } from '../src/stadium3d/turf';
 setFacadeBase('facades/');
 setSurfaceBase('surfaces/');
 import { loadCeremonyModels } from '../src/stadium3d/ceremonyModels';
+import { addTrainingMoves } from '../src/stadium3d/trainingMoves';
+import { sampleFig } from '../src/stadium3d/drillPlay';
 import { setCeremonyPropBase } from '../src/stadium3d/ceremonyProps';
 import { kitBuild } from '../src/data/kitEra';
 import type { Club } from '../src/types';
@@ -387,7 +389,10 @@ w.pick = (x: number, y: number) => viewer?.pick(x, y) ?? null;
 w.still = (name: string) => stadiumStill(SAMPLES[name], 640, 360).length;
 // fertige Modelle (props.ts) vor dem ersten Bild laden; die Testseite liefert sie unter /models/
 w.models = await loadModels('models/').catch(() => false);
-w.ceremonyModels = !!(await loadCeremonyModels('models/ceremony/'));
+const cerModels = await loadCeremonyModels('models/ceremony/');
+// Fußball-Bewegungen fürs Training (trainingMoves.ts) gleich mit laden, damit der Betrachter sie vorfindet
+if (cerModels) await addTrainingMoves(cerModels, 'models/training/');
+w.ceremonyModels = !!cerModels;
 setCeremonyPropBase('models/ceremony/');
 w.ready = true;
 // Kamera frei setzen (Nahaufnahmen der fertigen Modelle)
@@ -617,4 +622,9 @@ w.showCard = (key: string) => {
   viewer.setMarks({});
   viewer.still();
   return Number(cv.dataset.frames);
+};
+// Training (drills.ts): Lage aller Figuren mit Drehbuch zur Zeit t (für Nahaufnahmen der Übungen)
+w.drillSpots = (t = 6) => {
+  const m = (viewer as unknown as { model?: { actors: import('../src/stadium3d/acc').Actor[] } }).model;
+  return (m?.actors ?? []).filter((a) => a.play).map((a) => { const f = sampleFig(a.play!, t, a.scale ?? 1); return [Math.round(f.x * 10) / 10, Math.round(f.z * 10) / 10, f.clip]; });
 };

@@ -1,4 +1,5 @@
 // Sammelt Dreiecke je Material und macht daraus Netze (gemeinsam für Tribünen, Umfeld und Bäume).
+import type { BallTrack, FigTrack } from './drillPlay';
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, ShapeUtils, Vector2 } from 'three';
 import type { MeshStandardMaterial } from 'three';
 import { Frame, pointAt } from './layout';
@@ -33,7 +34,11 @@ export interface Actor { kind: 'person' | 'truck' | 'digger' | 'tram' | 'train' 
   /** Spieler im Training (trainingSquad.ts): 0 = Vereinstrikot, 1 = Leibchen. Mit geladenen Spielermodellen ersetzt die fertige Figur die einfache. */
   player?: 0 | 1;
   /** Torwart im Training (Torwartfigur, Hemd aus `shirt`); `rest` = Haltung beim Halt an den Enden (Sprung). */
-  keeper?: boolean; rest?: 'jump' | 'clap'; /** schaut immer zu diesem Punkt (Torwart zum Schützen) */ face?: P }
+  keeper?: boolean; rest?: 'jump' | 'clap'; /** schaut immer zu diesem Punkt (Torwart zum Schützen) */ face?: P;
+  /** Drehbuch der Trainingsübung (drillPlay.ts): ersetzt das Pendeln zwischen a und b. */
+  play?: FigTrack;
+  /** Ball im Drehbuch; `holders` = Figuren, deren Hände oder Füße ihn führen (BallSeg.fig). */
+  ball?: { track: BallTrack; holders: Actor[] } }
 
 /** Sammelt Dreiecke je Material. Spiel-Koordinaten (z oben) → three.js (y oben). */
 /** Stahl-Materialien, die in der hohen Grafikstufe als Profil gezeichnet werden. */

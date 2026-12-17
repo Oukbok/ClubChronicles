@@ -160,16 +160,23 @@ export class CeremonyModels {
       const scale = (height / MODEL_H) * (c.role === 'kid' ? 1 : c.scale);
       model.scale.setScalar(scale);
       this.group.add(root);
+      // Bewegungen werden erst beim ersten Gebrauch angelegt (das Training bringt rund 45 weitere je Figur mit)
       const mixer = new AnimationMixer(model), actions = new Map<string, AnimationAction>();
-      for (const [k, clip] of asset.clips) { const a = mixer.clipAction(clip); a.play(); a.setEffectiveWeight(0); actions.set(k, a); }
       this.figs.push({ root, mixer, actions, asset, hands: l && r ? [l, r] : null, scale, ph: hash(i * 1.7) * 10 });
     });
+  }
+
+  /** Aktion zu einer Aufnahme (beim ersten Gebrauch angelegt); null, wenn die Figur sie nicht hat. */
+  private act(f: Fig, key: string): AnimationAction | null {
+    let a = f.actions.get(key);
+    if (!a) { const clip = f.asset.clips.get(key); if (!clip) return null; a = f.mixer.clipAction(clip); a.play(); a.setEffectiveWeight(0); f.actions.set(key, a); }
+    return a;
   }
 
   /** Aktion einer Haltung auf ihre Zeit setzen und gewichten. */
   private set(f: Fig, pose: string, a: ActorState, time: number, w: number) {
     const key = pose === 'hold' ? 'clap' : pose === 'lift' ? 'victory' : pose;
-    const act = f.actions.get(key); if (!act || w <= 0) return;
+    const act = w > 0 ? this.act(f, key) : null; if (!act) return;
     const d = act.getClip().duration;
     let t: number;
     if (pose === 'hold') t = f.asset.hold;
@@ -188,6 +195,15 @@ export class CeremonyModels {
       f.root.position.set(a.x, a.z, a.y);
       f.root.rotation.y = a.heading;
       for (const act of f.actions.values()) act.setEffectiveWeight(0);
+      if (a.clips) {
+        // Training: Aufnahmen und Gewichte stehen fest (Zeit läuft als Schleife über die Länge der Aufnahme)
+        for (const [name, t, w] of a.clips) {
+          const act = w > 0 ? this.act(f, name) ?? this.act(f, 'idle') : null; if (!act) continue;
+          const d = act.getClip().duration; act.time = Math.min(d - 1e-3, ((t % d) + d) % d); act.setEffectiveWeight(act.getEffectiveWeight() + w);
+        }
+        f.mixer.update(0);
+        return;
+      }
       const now = clipFor(a.pose, a.moving), before = clipFor(a.prev, a.moving);
       const k = now === before ? 1 : a.blend;
       this.set(f, now, a, time, k);

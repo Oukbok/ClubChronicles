@@ -113,13 +113,18 @@
 .skp-foot { align-items: center; }
 .skp-foot .b3-xl { min-width: 190px; }
 /* Münzen je Rang (views/private/PointCoin.tsx) */
-.pc-coin { display: inline-block; flex: none; box-sizing: border-box; border-radius: 50%; background: var(--pc-c); border: 2px solid var(--pc-l); box-shadow: inset 0 0 0 2px var(--coin-ring); }
+.pc-coin { position: relative; display: inline-block; flex: none; box-sizing: border-box; border-radius: 50%; background: var(--pc-c); border: 2px solid var(--pc-l); box-shadow: inset 0 0 0 2px var(--coin-ring); }
 .pc-coin[data-r="bronze"] { --pc-c: var(--coin-bronze); --pc-l: var(--coin-bronze-line); }
 .pc-coin[data-r="silver"] { --pc-c: var(--coin-silver); --pc-l: var(--coin-silver-line); }
 .pc-coin[data-r="gold"] { --pc-c: var(--coin-gold); --pc-l: var(--coin-gold-line); }
 .pc-coin[data-r="platinum"] { --pc-c: var(--coin-platinum); --pc-l: var(--coin-platinum-line); }
-/* Ziehbild: eine Münze außerhalb des Bildes (SkillUses.tsx coinDragImage) */
-.pc-coin.pc-drag { position: fixed; left: -500px; top: -500px; pointer-events: none; }
+/* Zeichen je Sorte (Wahl Pascal 17.12.2026, Mockup 03): Bronze Kreis, Silber Raute, Gold Stern – Linie in der Randfarbe */
+.pc-coin:not([data-r="any"])::after { content: ''; position: absolute; inset: 16%; background: var(--pc-m); -webkit-mask: var(--pc-sym) center / contain no-repeat; mask: var(--pc-sym) center / contain no-repeat; }
+.pc-coin[data-r="bronze"] { --pc-m: var(--coin-bronze-mark); --pc-sym: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='5.5' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3C/svg%3E"); }
+.pc-coin[data-r="silver"] { --pc-m: var(--coin-silver-mark); --pc-sym: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4l7 8-7 8-7-8z' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.pc-coin[data-r="gold"], .pc-coin[data-r="platinum"] { --pc-m: var(--coin-gold-mark); --pc-sym: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.5l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.9 6.7 19.8l1.1-5.9L3.4 9.8l6-.8z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+/* Gezogene Münze am Zeiger (SkillUses.tsx startCoinDrag): deckend, leicht gedreht, mit Schatten */
+.pc-coin.pc-drag { position: fixed; left: 0; top: 0; z-index: 100000; pointer-events: none; filter: drop-shadow(0 8px 10px var(--coin-drag-shadow)); }
 .pc-coin[data-r="any"] { background: transparent; border: 2px dashed var(--text-3); box-shadow: none; }
 .pc-cost { display: inline-flex; align-items: center; gap: 4px; }
 .pc-cost-i { display: inline-flex; align-items: center; gap: 4px; }
@@ -127,7 +132,7 @@
 
 /* Konto „Verfügbare Punkte“ (SkillUses.tsx CoinBank): alle Sorten, auch 0; Münzen ziehen oder anklicken */
 .pcb { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--panel-2); align-content: center; }
-.pcb-row { display: flex; align-items: center; gap: 8px; padding: 3px 8px; border: 1px solid transparent; border-radius: var(--r-s); background: transparent; color: var(--text-2); font: 500 15px var(--font-ui); text-align: left; cursor: grab; }
+.pcb-row { touch-action: none; display: flex; align-items: center; gap: 8px; padding: 3px 8px; border: 1px solid transparent; border-radius: var(--r-s); background: transparent; color: var(--text-2); font: 500 15px var(--font-ui); text-align: left; cursor: grab; }
 .pcb-row b { margin-left: auto; font: 700 20px/1 var(--font-display); color: var(--text); }
 .pcb-row:not(:disabled):hover { border-color: var(--border); background: var(--panel); }
 .pcb-row.on { border-color: var(--hl); background: var(--hl-soft); }
@@ -147,6 +152,7 @@
 .msu-slots { display: flex; gap: 6px; flex: none; }
 .msu-slot { box-sizing: border-box; width: 34px; height: 34px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 2px dashed var(--text-4); background: transparent; cursor: default; }
 .msu-slot.armed { border-color: var(--hl); background: var(--hl-soft); cursor: pointer; }
+.msu-slot.glow { box-shadow: 0 0 0 3px var(--hl-soft); }
 .msu-slot.on { border: 0; cursor: pointer; }
 .msu-slot:disabled { opacity: 0.5; }
 .msu-fx { flex: none; width: 96px; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }

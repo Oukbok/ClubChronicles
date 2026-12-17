@@ -7,7 +7,7 @@ das Spiel läuft also auch ohne Bild. Ein Bild wird erst angezeigt, wenn es im j
 
 ## Stand und nächste Bilder (Stand 9. November 2026, Look „Akte 1975“)
 **Vorhanden:** Papiertextur, Aktenmappe (Newscenter), Newscenter-Rahmen je Jahrzehnt ab 1980 (Quellbilder 1536×1024 mit Magenta-Bildschirm x 108–1428/y 72–912 im Projektordner `newscenter-desk/rahmen-einbaufertig/`, aufbereitet mit `scripts/newscenter-frames.py` nach `dossier/frames/<jahr>.webp`, ganz und unverzerrt), Zeitungs-Doppelseite (Presse), Ringbuch-Kalender, Einzelblatt, Pressefotos 1975 (Torjubel, Verletzung, Fans, Abpfiff, Kopfball, Stadion, Training, Auslosung, Vertrag, Vorstand, Zweikampf, Torschuss, Torwart),
-170 Spielergesichter Epoche 1970 (9 Gruppen, ohne Altersstufen und ohne Trikotmasken), Rasen für den Kartenverkauf, Startbildschirm-Tribüne, Spiellogo `start/club-chronicles-logo.webp` (Startbildschirm, Logo Nr. 10 „Lorbeer-Lesezeichen“) und Ballmotiv ohne Schrift als Favicon/Programmsymbol. Offen: neues Startbild (Prompts A–D in den Projektdateien `startscreen-glanz/hintergrund-prompts.md`), gleicher Dateiname `start-grandstand.webp`.
+170 Spielergesichter Epoche 1970 (9 Gruppen, ohne Altersstufen und ohne Trikotmasken), Rasen für den Kartenverkauf, Startbildschirm-Tribüne, Spiellogo `start/club-chronicles-logo.webp` (Startbildschirm, Logo Navy + Gold, Pascal 17.12.2026) und runder Knopf mit mittigem Ball als Favicon/Programmsymbol. Offen: neues Startbild (Prompts A–D in den Projektdateien `startscreen-glanz/hintergrund-prompts.md`), gleicher Dateiname `start-grandstand.webp`.
 
 **Als Nächstes (in dieser Reihenfolge):**
 1. **Pressefotos 1975** – alle 13 Motive vorhanden (Torjubel erscheint nur nach Siegen). Nächste Epoche: 1985, später 2000 und 2015.

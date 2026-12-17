@@ -59,7 +59,7 @@ function EventCard({ ctx, e, onOpen }: { ctx: SpCtx; e: SponsorEvent; onOpen: (i
       {d && e.status === 'open' && <div className="spe-why"><div><span>Vertrag bis</span><em>{untilSeason(g.season, d.yearsLeft)}</em></div><div><span>Stimmung</span><em>{<MoodMeter value={moodOf(g, club, d).mood} />}</em></div></div>}
       <div className="foot">
         <small>{e.status === 'open' ? `Antwort bis ${dayText(e.until)}` : dayText(e.date)}</small>
-        <button className={`b3 b3-l ${e.status === 'open' && (e.kind === 'poach' || e.kind === 'crisis') ? 'b3-primary' : ''}`} onClick={(ev) => { ev.stopPropagation(); onOpen(e.id); }}>
+        <button className={`b3 b3-xl ${e.status === 'open' && (e.kind === 'poach' || e.kind === 'crisis') ? 'b3-primary' : ''}`} onClick={(ev) => { ev.stopPropagation(); onOpen(e.id); }}>
           {e.status !== 'open' ? 'Ansehen' : e.kind === 'poach' ? 'Vergleichen' : e.kind === 'extend' ? 'Ansehen' : 'Entscheiden'}
         </button>
       </div>

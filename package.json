@@ -50,6 +50,7 @@
     "test:youthcall": "node scripts/run-ts.mjs tests/youthcall-test.ts",
     "test:stadium": "node scripts/run-ts.mjs tests/stadium-test.ts",
     "test:stadium3d": "node scripts/run-ts.mjs tests/stadium3d-test.ts",
+    "test:drillplay": "node scripts/run-ts.mjs tests/drill-play-test.ts",
     "test:ai": "node scripts/run-ts.mjs tests/ai-test.ts",
     "test:career": "node scripts/run-ts.mjs tests/career-test.ts",
     "test:relegation": "node scripts/run-ts.mjs tests/relegation-test.ts",
