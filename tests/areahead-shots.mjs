@@ -47,7 +47,7 @@ for (const [W, H] of VIEWS) {
   for (const [main, sub, tab] of PAGES) {
     await page.locator(`.hd-nav-item:has-text("${main}")`).first().click();
     await page.waitForTimeout(250);
-    if (sub && sub !== main) await page.locator('.tn-sub-item', { hasText: sub }).first().click();
+    if (sub && sub !== main) await page.locator('.tn-sub-item:not([data-popup])', { hasText: sub }).first().click();
     if (tab) await page.locator('.sub3-tabs .tab', { hasText: tab }).first().click();
     await page.waitForTimeout(700);
     const name = `${W}-${main}-${sub || main}${tab ? '-' + tab : ''}`.toLowerCase().replace(/[^a-z0-9äöü-]+/g, '_');

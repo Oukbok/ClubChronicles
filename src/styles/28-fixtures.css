@@ -3,7 +3,7 @@
    Leiste „Nächstes Pflichtspiel“ mit Fanbild über dem Spielplan (2 Spalten) und
    rechts Saisonbilanz + Spieltag. Spalten/Ränder wie jede .dpage.
    ============================================================================= */
-.dpage.fxp-page { grid-template-rows: 96px auto minmax(0, 1fr); row-gap: 24px; padding-top: 28px; }
+.dpage.fxp-page { grid-template-rows: 96px auto minmax(0, 1fr); row-gap: 24px; }
 .fxp-page > .fxp-plan { grid-column: 1 / span 2 !important; grid-row: 2 / 4 !important; }
 .fxp-page > .fxp-bil { grid-column: 3 !important; grid-row: 2 !important; }
 .fxp-page > .fxp-md-box { grid-column: 3 !important; grid-row: 3 !important; }

@@ -25,7 +25,7 @@ const check = async (name) => {
 };
 await page.locator('.hd-nav-item:has-text("Transfermarkt")').first().click();
 await page.waitForTimeout(400);
-const names = await page.locator('.tn-sub-item').allTextContents();
+const names = await page.locator('.tn-sub-item:not([data-popup])').allTextContents();
 for (const sub of names) {
   await closeAll(page);
   await page.locator(`.tn-sub-item:has-text("${sub}")`).first().click();

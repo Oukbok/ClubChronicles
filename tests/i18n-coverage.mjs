@@ -76,9 +76,9 @@ const mains = await page.locator('.hd-nav-item').count();
 for (let m = 0; m < mains; m++) {
   await page.locator('.hd-nav-item').nth(m).click();
   await page.waitForTimeout(300);
-  const subs = await page.locator('.tn-sub-item').count();
+  const subs = await page.locator('.tn-sub-item:not([data-popup])').count();
   for (let s = 0; s < subs; s++) {
-    const item = page.locator('.tn-sub-item').nth(s);
+    const item = page.locator('.tn-sub-item:not([data-popup])').nth(s);
     const label = (await item.innerText()).trim().replace(/[^A-Za-z0-9]+/g, '_');
     await item.click();
     await page.waitForTimeout(400);

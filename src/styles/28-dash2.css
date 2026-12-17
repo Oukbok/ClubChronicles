@@ -8,7 +8,7 @@
 .dz {
   flex: 1 1 auto; min-height: 0;
   display: grid; grid-template-columns: 450px minmax(0, 1fr) 430px; column-gap: 2.5%;
-  padding: 64px 2.5%; font-family: var(--font-ui);
+  padding: var(--page-top) var(--page-side) var(--page-bottom); font-family: var(--font-ui);
 }
 .dz-col { min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 /* Spalten scrollen nicht (Wunsch Pascal 12/2026). Rechts verteilt sich der freie Platz gleichmäßig auf die

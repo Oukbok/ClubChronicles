@@ -152,7 +152,7 @@
 .tpp-col-h { flex: none; padding-bottom: 7px; border-bottom: 3px solid var(--tac-player); font-family: var(--font-ui); font-size: var(--fs-l); font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--text); }
 
 /* Kopf in drei Karten über den Spalten (Wahl Pascal 7.12.2026): gleiche Spalten wie darunter, kein Text auf dem Holz */
-.tax-r4 .tax-head-cards { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 26fr) minmax(0, 50fr) minmax(0, 22fr); column-gap: 18px; height: 78px; margin: 8px 0 14px; }
+.tax-r4 .tax-head-cards { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 26fr) minmax(0, 50fr) minmax(0, 22fr); column-gap: 18px; height: 78px; margin: 0 0 14px; } /* erste Reihe des Seitenrasters (--page-top) */
 .tax-r4 .tax-head-cards > .tax-hc { margin: 0; height: 100%; box-sizing: border-box; align-self: stretch; }
 .tax-hc { margin: 0; display: flex; align-items: center; gap: 24px; padding: 10px 16px; min-width: 0; }
 .tax-hkv { display: inline-flex; flex-direction: column; gap: 3px; min-width: 0; }

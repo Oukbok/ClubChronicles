@@ -1,6 +1,6 @@
 // Seitenwahl des laufenden Spiels mit Verlauf „Zurück“/„Vorwärts“ (je bis zu 20 Seiten,
 // geleert, sobald ein neuer Tag beginnt) und Tastatur Alt+← / Alt+→ (nicht in Eingabefeldern).
-// 'chronicle' ist kein Menüpunkt, sondern öffnet das große Chronik-Fenster; 'supercup' springt
+// 'chronicle' (Menü Wettbewerbe › Fußball-Chronik) ist keine Seite, sondern öffnet das große Chronik-Fenster; 'supercup' springt
 // nach Wettbewerbe › Nationale Pokale › Gipfelpokal. Entfernte Seiten (Kategorie-Übersichten
 // Kader/Jugend/Transfers/Finanzen/Statistiken, Seite Privat – Wunsch Pascal) führen auf ihren Nachfolger.
 import { useCallback, useEffect, useRef, useState } from 'react';

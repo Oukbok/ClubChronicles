@@ -99,9 +99,9 @@ const mains = await page.locator('.hd-nav-item').count();
 for (let m = 0; m < mains; m++) {
   await page.locator('.hd-nav-item').nth(m).click();
   await page.waitForTimeout(250);
-  const subs = await page.locator('.tn-sub-item').count();
+  const subs = await page.locator('.tn-sub-item:not([data-popup])').count();
   for (let s = 0; s < subs; s++) {
-    const item = page.locator('.tn-sub-item').nth(s);
+    const item = page.locator('.tn-sub-item:not([data-popup])').nth(s);
     const label = `${m}${String(s).padStart(2, '0')}_${(await item.innerText()).trim().replace(/[^A-Za-z0-9]+/g, '_')}`;
     await item.click();
     await record(label);

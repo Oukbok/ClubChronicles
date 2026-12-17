@@ -7,7 +7,8 @@
 //          Karte öffnet die Kategorie, Rechtsklick die Aktionen.
 // =============================================================================
 import { SLOT_BY_ID } from '../../../data/sponsorCatalog';
-import { namingAnnualNominal } from '../../../engine/clubBusiness';
+import { NAMING_RIGHTS_YEAR, namingAnnualNominal } from '../../../engine/clubBusiness';
+import { STAND_SPONSOR_YEAR } from '../../../game/standNames';
 import { currentNamingOffers } from '../../../game/clubBusiness';
 import { openSponsorEvents } from '../../../game/sponsorEvents';
 import { moodOf } from '../../../game/sponsorMood';
@@ -85,7 +86,7 @@ export function OverviewTab({ ctx, ui, onTab }: { ctx: SpCtx; ui: SponsorUi; onT
                     </div>
                   );
                 })}
-                {!r.tiles.length && !(r.id === 'stadion' && (nr || namingFree(ctx))) && <span className="dnote spo-none">In deiner Liga noch keine Flächen dieser Art.</span>}
+                {!r.tiles.length && !(r.id === 'stadion' && (nr || namingFree(ctx))) && <span className="dnote spo-none">{emptyText(ctx, r.id)}</span>}
               </div>
             </div>
           ))}
@@ -97,4 +98,11 @@ export function OverviewTab({ ctx, ui, onTab }: { ctx: SpCtx; ui: SponsorUi; onT
 
 function Kpi({ label, value, sub }: { label: string; value: string; sub: string }) {
   return <div className="spo-kpi"><span>{label}</span><b>{value}</b><em>{sub}</em></div>;
+}
+
+/** Leere Kategorie: wann die erste Fläche kommt (statt nur „keine Flächen“). */
+function emptyText(ctx: SpCtx, cat: SpCat): string {
+  if (cat === 'stadion') return ctx.year < NAMING_RIGHTS_YEAR ? `Stadionnamen ab ${NAMING_RIGHTS_YEAR}, Tribünennamen ab ${STAND_SPONSOR_YEAR}.` : 'Noch kein Namenspartner.';
+  const l = tilesFor(ctx, CATS.find((c) => c.id === cat)!.slots, true).find((t) => t.kind === 'locked');
+  return l?.kind === 'locked' ? `Noch keine Flächen dieser Art – ${SLOT_BY_ID[l.slot].short} ${l.why}.` : 'In deiner Liga noch keine Flächen dieser Art.';
 }

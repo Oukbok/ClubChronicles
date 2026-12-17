@@ -97,7 +97,7 @@ for (const main of mains.map((s) => s.trim()).filter(Boolean)) {
   if (ONLY && !ONLY.test(main)) continue;
   await page.locator(`.hd-nav-item:has-text("${main}")`).first().click().catch(() => {});
   await page.waitForTimeout(400);
-  const subs = (await page.locator('.tn-sub-item').allTextContents()).map((s) => s.trim()).filter(Boolean);
+  const subs = (await page.locator('.tn-sub-item:not([data-popup])').allTextContents()).map((s) => s.trim()).filter(Boolean);
   for (const sub of subs.length ? subs : ['']) {
     if (sub) { await page.locator(`.tn-sub-item:has-text("${sub}")`).first().click().catch(() => {}); await page.waitForTimeout(500); }
     for (let i = 0; i < 2; i++) { if (await page.locator('.modal').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(120); } }

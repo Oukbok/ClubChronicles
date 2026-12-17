@@ -1098,7 +1098,7 @@ export const INFO_TEXTS = {
   },
   gelaendeBauen: {
     title: 'Auf diesem Grundstück bauen',
-    text: 'Jedes Gebäude steht ganz an einem Ort: auf dem Vorplatz des Stadions oder auf eigenen Grundstücken. Hier wählst du, was auf diesem Grundstück entstehen soll. Ein Gebäude, das schon auf dem Vorplatz steht, zieht mit dem nächsten Ausbau hierher und macht dort Platz. Wächst ein Gebäude über sein Grundstück hinaus, nutzt es freie Parzellen auf einem angrenzenden eigenen Grundstück. Trainingszentrum, Nachwuchs, Medizin und Reha stehen immer auf Grundstücken.',
+    text: 'Jedes Gebäude steht ganz an einem Ort: auf dem Vorplatz des Stadions oder auf eigenen Grundstücken. Hier wählst du, was auf diesem Grundstück entstehen soll. Ein Gebäude, das schon auf dem Vorplatz steht, zieht mit dem nächsten Ausbau hierher und macht dort Platz. Wächst ein Gebäude über sein Grundstück hinaus, nutzt es freie Parzellen auf einem angrenzenden eigenen Grundstück. Trainingszentrum, Nachwuchs, Medizin und Reha stehen immer auf Grundstücken. Fährst du über ein Gebäude, steht es halb durchsichtig im Modell; ziehst du es mit gedrückter Maustaste auf ein anderes eigenes Grundstück, planst du es dort.',
     wiki: 'stadium-blocks',
   },
   gelaendeNachbarn: {
@@ -1158,7 +1158,7 @@ export const INFO_TEXTS = {
   },
   stadionBauweise: {
     title: 'Stil',
-    text: 'Fünf Stillinien stehen zur Wahl: Backstein & Giebel, Sichtbeton, Stahl, Geschwungene Schale und Glaskasten. Jede Linie sieht je Epoche anders aus und wird mit den Jahrzehnten aufwendiger. Du wählst die Linie frei; als Epoche gibt es die aktuelle und ältere nur, solange noch Teile aus dieser Zeit stehen. Der Stil ist nur Optik, Komfort und Plätze ändern sich nicht. Ein Wechsel des Stils kostet 25 DM je Platz (1975-Basis).',
+    text: 'Fünf Stillinien stehen zur Wahl: Backstein & Giebel, Sichtbeton, Stahl, Geschwungene Schale und Glaskasten. Ab 2022 kommen drei weitere dazu: Holzbau, Faltwerk sowie Raumfachwerk & Glas. Jede Linie sieht je Epoche anders aus und wird mit den Jahrzehnten aufwendiger. Du wählst die Linie frei; als Epoche gibt es die aktuelle und ältere nur, solange noch Teile aus dieser Zeit stehen. Der Stil ist nur Optik, Komfort und Plätze ändern sich nicht. Ein Wechsel des Stils kostet 25 DM je Platz (1975-Basis).',
     wiki: 'stadium-blocks',
   },
   stadionPlatzangebot: {

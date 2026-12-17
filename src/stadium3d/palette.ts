@@ -17,7 +17,7 @@ export type Mat = 'concrete' | 'terrace' | 'facade' | 'fascia' | 'soffit' | 'gla
   | 'earth' | 'scaffold' | 'siteNet' | 'siteFence' | 'crane'
   // Stufen unter Sitzen (dunkler, damit die Sitzfarbe aus der Ferne nicht ausbleicht); Umgebung und Pflanzen: weitere Grüntöne, Hecke, Straße, Bordstein, Rasen der Gärten, Hauswand, Schieferdach
   // Außenhülle (hull.ts): helles Glas, Pflanzwand, Lichtkissen in Vereinsfarbe, Weiß und dunkler Vereinsfarbe
-  | 'hullGlass' | 'hullGreen' | 'hullLedA' | 'hullLedB' | 'hullLedC' | 'ledRed'
+  | 'hullGlass' | 'hullGreen' | 'hullLedA' | 'hullLedB' | 'hullLedC' | 'ledRed' | 'larch'
   | `rgb${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23}`
   // Häuser mit Fassadenbild (facadeHouses.ts): je Bild ein Material, die Farbe kommt aus dem Bild
   | FxMat
@@ -69,9 +69,9 @@ export function paletteOf(primary?: string, look?: SeatLook): Palette {
       pad: '#c9c7bf', asphalt: '#6f7377', plaster: '#e9e4d8', tile: '#a5553f', awning: seat, car: '#b9bec4', carRed: '#a8322b', carBlue: '#3f6f9e', carGreen: '#4f6b46', carBeige: '#d2c3a0', carWhite: '#eceae5', carBlack: '#1f2226', carOrange: '#c9702c', carBrown: '#6e4a32', carNavy: '#25344f', tyre: '#1c1d1f', tree: '#4c8448', trunk: '#6b5a48', mark: '#f1f1ec',
       adWhite: '#f2f1ec', adClub: seat, adYellow: '#e8cf6a', adBlue: '#3f6fa8', adRed: '#c2473d', adLed: seat, adLedB: '#e9eef5', adLedC: '#3f8fd0',
       boardCase: '#23272c', boardLit: '#f0a63a', screen: '#4f86b8', screenLed: '#6fb2e8', lamp: '#fff4d6', glassClear: '#9fc4d6',
-      brick: '#8d4f3d', dark: '#2d3136', clad: '#b4bac0', cladClub: seat, cladDark: '#474e56', bank: '#739b5c', shell: '#f1f0eb', roofDark: '#454a50', roofGreen: '#78a062', solar: '#2a3a52', membrane: '#f6f5f0',
+      brick: '#8d4f3d', dark: '#2d3136', clad: '#b4bac0', cladClub: seat, cladDark: '#474e56', bank: '#739b5c', shell: '#f1f0eb', roofDark: '#454a50', roofGreen: '#6e8f4a', solar: '#2a3a52', membrane: '#f6f5f0',
       deck: '#84827c', treeDark: '#3b6b43', treeLight: '#6c9c52', hedge: '#4a7847', road: '#63676b', curb: '#cfccc3', lawn: '#68905a', house: '#d9cdb6', slate: '#565b63', pitchA: '#568d46', pitchB: '#487c3b',
-      hullGlass: '#a9c8da', hullGreen: '#5c8c47', ...RAINBOW, hullLedA: seat, hullLedB: '#f3f2ee', hullLedC: dark(seat, 0.55), ledRed: '#d0362f',
+      hullGlass: '#a9c8da', hullGreen: '#5c8c47', ...RAINBOW, hullLedA: seat, hullLedB: '#f3f2ee', hullLedC: dark(seat, 0.55), ledRed: '#d0362f', larch: '#a8754a',
       ...(Object.fromEntries(FX.map((n) => [`fx_${n}`, '#ffffff'])) as Record<FxMat, string>),
       flowerRed: '#c8473f', flowerYellow: '#e6c84a', flowerWhite: '#f2f0e8', flowerPink: '#dc8fae', flowerViolet: '#8a6cb8', paved: '#c6c1b6', sand: '#dccb9a',
       seatMain: sideCol('main'), seatOpp: sideCol('opposite'), seatNorth: sideCol('north'), seatSouth: sideCol('south'), seatCurve: sideCol('curve'),
@@ -79,7 +79,7 @@ export function paletteOf(primary?: string, look?: SeatLook): Palette {
       seatVip: '#202327', loungeGlass: '#b9d0dc', loungeLit: '#d9b88c', loungeWall: '#e8e2d6',
       earth: '#8c7660', parkLawn: '#5e8a4c', gravel: '#cbbd9f', water: '#3d5c66', scaffold: '#8b9198', siteNet: '#7fa79a', siteFence: '#d67c3c', crane: '#e3b53c',
     },
-    rough: { water: 0.06, hullGlass: 0.08, hullLedA: 0.35, hullLedB: 0.35, hullLedC: 0.35, ledRed: 0.35, glass: 0.12, glassClear: 0.1, roof: 0.6, steel: 0.45, clad: 0.55, cladClub: 0.55, cladDark: 0.5, roofDark: 0.6, solar: 0.25, seat: 0.6, seatComfort: 0.6, seatBusiness: 0.55, seatMain: 0.6, seatOpp: 0.6, seatNorth: 0.6, seatSouth: 0.6, seatCurve: 0.6, seatTextMain: 0.6, seatTextOpp: 0.6, seatVip: 0.5, loungeGlass: 0.05, car: 0.3, carRed: 0.3, carBlue: 0.3, carGreen: 0.35, carBeige: 0.4, carWhite: 0.3, carBlack: 0.25, carOrange: 0.35, carBrown: 0.4, carNavy: 0.3, tyre: 0.9, slate: 0.7, goal: 0.5 },
+    rough: { water: 0.06, hullGlass: 0.08, hullLedA: 0.35, hullLedB: 0.35, hullLedC: 0.35, ledRed: 0.35, larch: 0.75, glass: 0.12, glassClear: 0.1, roof: 0.6, steel: 0.45, clad: 0.55, cladClub: 0.55, cladDark: 0.5, roofDark: 0.6, solar: 0.25, seat: 0.6, seatComfort: 0.6, seatBusiness: 0.55, seatMain: 0.6, seatOpp: 0.6, seatNorth: 0.6, seatSouth: 0.6, seatCurve: 0.6, seatTextMain: 0.6, seatTextOpp: 0.6, seatVip: 0.5, loungeGlass: 0.05, car: 0.3, carRed: 0.3, carBlue: 0.3, carGreen: 0.35, carBeige: 0.4, carWhite: 0.3, carBlack: 0.25, carOrange: 0.35, carBrown: 0.4, carNavy: 0.3, tyre: 0.9, slate: 0.7, goal: 0.5 },
     metal: { loungeGlass: 0.2, water: 0.3, hullGlass: 0.55, glass: 0.5, glassClear: 0.4, steel: 0.6, clad: 0.5, cladClub: 0.35, cladDark: 0.45, solar: 0.6, car: 0.45, carRed: 0.3, carBlue: 0.35, carGreen: 0.2, carBlack: 0.3, carNavy: 0.35, carWhite: 0.1 },
     glow: { ...RAINBOW_GLOW, loungeLit: 0.42, loungeWall: 0.12, hullLedA: 0.3, hullLedB: 0.22, hullLedC: 0.3, ledRed: 0.45, adLed: 0.55, adLedB: 0.5, adLedC: 0.55, boardLit: 0.6, screen: 0.45, screenLed: 0.7, lamp: 0.9 },
   };

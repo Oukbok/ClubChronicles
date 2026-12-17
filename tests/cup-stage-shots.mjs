@@ -60,9 +60,9 @@ async function stage(name) {
 }
 await page.locator('.hd-nav-item:has-text("Wettbewerbe")').first().click();
 await page.waitForTimeout(800);
-const subs = await page.locator('.tn-sub-item').allInnerTexts();
+const subs = await page.locator('.tn-sub-item:not([data-popup])').allInnerTexts();
 for (const s of subs) {
-  await page.locator('.tn-sub-item', { hasText: s }).first().click();
+  await page.locator('.tn-sub-item:not([data-popup])', { hasText: s }).first().click();
   await page.waitForTimeout(700);
   const tabs = await page.locator('.sub3-tabs .tab').allInnerTexts();
   for (const t of tabs.length ? tabs : ['']) {

@@ -7,9 +7,10 @@
    Tokens: --cal-tile*, --cal-crest-bg, --today-* (31-dossier.css).
    ============================================================================= */
 .dpage.calx {
-  grid-template-columns: minmax(0, 61%) minmax(0, 33%);
-  column-gap: 3%;
-  padding: 32px 0 40px;
+  /* zusammen 95 %: Außenkanten wie jede Seite (2,5 %), rechte Spalte = 30 % wie die übrigen Seiten */
+  grid-template-columns: minmax(0, 62.5%) minmax(0, 30%);
+  column-gap: 2.5%;
+  padding: var(--page-top) 0 var(--page-bottom);
 }
 
 /* ---- Ringblock: so groß, wie Spalte und Höhe es erlauben, Seitenverhältnis des Bildes ---- */

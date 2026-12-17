@@ -41,6 +41,12 @@ export const BONUSES: BonusDef[] = [
     text: 'Der Solarpark liefert direkt ins Nachbargebäude, das spart Netzentgelte.', monthly: 0.25 },
   { id: 'bolzYouth', a: 'bolzplatz', b: ['youthAcademy', 'nlz'], title: 'Talente aus dem Viertel',
     text: 'Die Jugendtrainer sehen die Kinder auf dem Bolzplatz spielen; das Viertel steht hinter dem Verein.', mood: 0.3 },
+  { id: 'storeParking', a: 'megastore', b: ['parking', 'busPark', 'mobility'], title: 'Einkaufen vor dem Anpfiff',
+    text: 'Wer neben dem Megastore parkt, geht vor dem Spiel noch schnell hinein.', monthly: 0.12 },
+  { id: 'fanHouseBolz', a: 'fanProject', b: ['bolzplatz'], title: 'Treffpunkt für die Jugend',
+    text: 'Das Fanhaus neben dem Bolzplatz holt junge Fans von der Straße; die Szene wird ruhiger.', mood: 0.4 },
+  { id: 'fanHouseBus', a: 'fanProject', b: ['busPark'], title: 'Fanbetreuung am Busparkplatz',
+    text: 'Die Sozialarbeiter empfangen die Gästefans gleich am Bus; das entspannt den Spieltag.', mood: 0.3 },
   { id: 'mobilityPark', a: 'mobility', b: ['parking', 'busPark'], title: 'Umsteigen am Parkplatz',
     text: 'Wer mit dem Auto kommt, steigt am Parkplatz aufs Leihrad um; die Anreise wird leichter.', att: 0.004 },
 ];
@@ -100,5 +106,5 @@ export function monthlyBonus(gr: ClubGrounds, key: string): { def: BonusDef; pct
 export const BONUS_NAMES: Record<string, string> = {
   trainingCenter: 'Trainingszentrum', performanceCenter: 'Leistungszentrum', youthAcademy: 'Jugendakademie', nlz: 'Nachwuchsleistungszentrum',
   parking: 'Parkplatz', busPark: 'Busparkplatz', mobility: 'Mobilitätsstation', hotel: 'Vereinshotel', office: 'Geschäftshaus',
-  eventHall: 'Veranstaltungshalle', solar: 'Solarpark', bolzplatz: 'Bolzplatz',
+  eventHall: 'Veranstaltungshalle', solar: 'Solarpark', bolzplatz: 'Bolzplatz', megastore: 'Megastore', fanProject: 'Fanhaus',
 };

@@ -36,7 +36,7 @@ export const STYLE_TEXT: Record<StyleLine, string[]> = {
   C: ['Stahlfachwerk über dem Dach, Blechwände in Vereinsfarbe', 'Pylonen mit Seilen, Blechwände in Vereinsfarbe', 'Hohe Masten mit Seilfächern, Glasfassade', 'Rautengitter mit Lichtband, Kissendach', 'Faltdach über Stahl-Rautengitter'],
   D: ['Erdwall mit Treppen, Ziegeldach auf Holz', 'Stahlbogen über Putzfassade mit Stufengiebeln', 'Runde weiße Hülle, Membranring', 'Weiße Bänder um Glas, Membranring mit Speichen', 'Geschwungene Hülle und Dachkante'],
   E: ['Tonnendach aus Blech, Sandwichwände in Vereinsfarbe', 'Runde Treppentürme, Trägerrost über dem Dach', 'Weiße Stahlbögen über Glasfassade', 'Waagerechte Aluminium-Lamellen', 'Medienfassade mit Leuchtbändern, Solarring'],
-  F: ['Giebeldach auf Stützen, Ziegelwände', 'Weißes Raumfachwerk, Ziegelsockel mit Bögen', 'Ziegelsockel mit Bögen, Glasband', 'Holzlamellen und Gründach', 'Holzlamellen, gewelltes Solardach'],
+  F: ['Giebeldach auf Stützen, Ziegelwände', 'Weißes Raumfachwerk, Ziegelsockel mit Bögen', 'Ziegelsockel mit Bögen, Glasband', 'Holzlamellen, dunkles Blechdach auf Holzrippen', 'Holzlamellen, gewelltes Solardach'],
   G: ['Stahlfachwerk über dem Dach, Blechwände in Vereinsfarbe', 'Pylonen mit Abspannung, Blechwände in Vereinsfarbe', 'Hohe Masten tragen das Dach', 'Faltdach über Rautengitter', 'Kristalldach über Leuchtbändern'],
   H: ['Tonnendächer aus Blech, Wände in Vereinsfarbe', 'Treppentürme aus Beton, Trägerrost über dem Dach', 'Stahlbögen über Glasfassade', 'Weißes Raumfachwerk über Glas', 'Gefaltetes Solardach über Glas'],
 };

@@ -14,6 +14,7 @@ import { hash, tree } from './plants';
 import { parkedCar } from './cars';
 import { Era, body, door, eraOf, flatRoof, lampPost, signBand, walls, win } from './clubBuildings';
 import { goalFrame } from './campus';
+import { gable } from './houses';
 
 const W = (f: Frame, u: number, v: number): [number, number] => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u];
 const P = (f: Frame, u: number, v: number, z: number): V => { const [x, y] = W(f, u, v); return [x, y, z]; };
@@ -23,16 +24,22 @@ const T = (acc: Acc, f: Frame, u: number, v: number, s: number, id?: 'fruit') =>
 function green(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, k: number) {
   if (v1 - v0 < 10 || u1 - u0 < 8) return;
   acc.box('hedge', f, u0 + 0.5, u1 - 0.5, v1 - 1.6, v1 - 0.6, 0, 1.3);
-  const um = (u0 + u1) / 2, amp = (u1 - u0) * 0.22, n = Math.max(4, Math.round((v1 - v0 - 4) / 2.4));
-  for (let i = 0; i < n; i++) { const v = v0 + 2 + i * ((v1 - v0 - 5) / n), u = um + Math.sin(i * 0.45 + k) * amp; acc.box('paved', f, u - 1, u + 1, v, v + 2.1, 0.05, 0.1); if (i % 6 === 3) acc.box('bench', f, u + 1.5, u + 2.1, v - 0.8, v + 0.8, 0.42, 0.48); }
-  const trees = Math.round(((u1 - u0) * (v1 - v0)) / 140);
+  // Wiese mit Baumgruppen, ohne Weg ins Leere (Pascal: Wege müssen irgendwo hinführen).
+  const trees = Math.round(((u1 - u0) * (v1 - v0)) / 170);
   for (let i = 0; i < trees; i++) {
-    const v = v0 + 3 + hash(k + i * 1.7) * (v1 - v0 - 6), path = um + Math.sin(((v - v0 - 2) / ((v1 - v0 - 5) / n)) * 0.45 + k) * amp;
-    let u = u0 + 2.5 + hash(k + i * 2.9) * (u1 - u0 - 5);
-    if (Math.abs(u - path) < 3.5) u = path + (u < path ? -3.5 : 3.5);
-    if (u < u0 + 2 || u > u1 - 2) continue;
+    const g = Math.floor(i / 3), cu = u0 + 4 + hash(k + g * 5.3) * (u1 - u0 - 8), cv = v0 + 5 + hash(k + g * 7.1) * (v1 - v0 - 9);
+    const u = cu + (hash(k + i * 2.9) - 0.5) * 7, v = cv + (hash(k + i * 1.7) - 0.5) * 7;
+    if (u < u0 + 2 || u > u1 - 2 || v < v0 + 2.5 || v > v1 - 2.5) continue;
     T(acc, f, u, v, 0.55 + hash(k + i * 4.1) * 0.35);
   }
+}
+
+/** Zufahrt neben dem Haus (rechts von `uEdge`) von der Straße bis `vEnd`; false, wenn kein Platz ist. */
+function driveway(acc: Acc, f: Frame, uEdge: number, u1: number, vEnd: number): boolean {
+  const a = uEdge + 1.5, b = Math.min(u1 - 1.5, a + 5.5);
+  if (b - a < 4) return false;
+  acc.box('asphalt', f, a, b, 0, vEnd, 0.05, 0.1);
+  return true;
 }
 
 /** Reisebus von vorn (−v) nach hinten, Länge 12 m. */
@@ -171,9 +178,11 @@ function hotel(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number
   for (let u = um + 3; u < um + hw - 2; u += 5) { acc.box('steel', f, u - 0.04, u + 0.04, vb + 3 - 0.04, vb + 3 + 0.04, 0.25, 2.5); acc.box('adWhite', f, u - 1.3, u + 1.3, vb + 1.7, vb + 4.3, 2.4, 2.5); }
   // Gästeparkplatz und Garten hinten
   const vp = vb + 26;
-  if (vp + 14 < d) { acc.box('asphalt', f, u0 + 3, u1 - 3, vp, vp + 13, 0.05, 0.1); carRow(acc, f, u0 + 3, u1 - 3, vp + 3, k, e, 0.6); carRow(acc, f, u0 + 3, u1 - 3, vp + 10, k + 5, e, 0.5); }
+  // Zufahrt seitlich am Haus vorbei von der Straße zum Parkplatz
+  const lot = vp + 14 < d, drive = lot && driveway(acc, f, um + hw, u1, vp);
+  if (lot) { acc.box('asphalt', f, u0 + 3, u1 - 3, vp, vp + 13, 0.05, 0.1); carRow(acc, f, u0 + 3, u1 - 3, vp + 3, k, e, 0.6); carRow(acc, f, u0 + 3, u1 - 3, vp + 10, k + 5, e, 0.5); }
   green(acc, f, u0 + 1, u1 - 1, Math.min(d - 2, vp + 16), d - 1, k);
-  for (let v = 4; v < vb + 20; v += 9) for (const u of [u0 + 3, u1 - 3]) T(acc, f, u, v, 0.65);
+  for (let v = 4; v < vb + 20; v += 9) for (const u of drive ? [u0 + 3] : [u0 + 3, u1 - 3]) T(acc, f, u, v, 0.65);
 }
 
 // ---------------------------------------------------------------- Geschäftshaus
@@ -209,7 +218,7 @@ function office(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: numbe
   acc.box('dark', f, um + hw - 7, um + hw - 2, v0 + dep, v0 + dep + 8, -0.6, 0.1);
   acc.box('concrete', f, um + hw - 7.3, um + hw - 1.7, v0 + dep, v0 + dep + 8, 0.1, 1.0);
   const vp = v0 + dep + 12;
-  if (vp + 14 < d) { acc.box('asphalt', f, u0 + 3, u1 - 3, vp, vp + 13, 0.05, 0.1); carRow(acc, f, u0 + 3, u1 - 3, vp + 3, k + 9, e, 0.7); carRow(acc, f, u0 + 3, u1 - 3, vp + 10, k + 13, e, 0.6); }
+  if (vp + 14 < d) { driveway(acc, f, um + hw, u1, vp); acc.box('asphalt', f, u0 + 3, u1 - 3, vp, vp + 13, 0.05, 0.1); carRow(acc, f, u0 + 3, u1 - 3, vp + 3, k + 9, e, 0.7); carRow(acc, f, u0 + 3, u1 - 3, vp + 10, k + 13, e, 0.6); }
   green(acc, f, u0 + 1, u1 - 1, Math.min(d - 2, vp + 16), d - 1, k);
 }
 
@@ -250,6 +259,7 @@ function eventHall(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: nu
   for (const v of [vm - 6, vm + 2]) acc.box('dark', f, um + hw - 0.1, um + hw, v, v + 4, 1, 5);
   // Parkplatz hinter der Halle
   const vp = v0 + dep + 6;
+  driveway(acc, f, um + hw - 1.5, u1, vp + 13 < d ? vp : v0 + dep - 6); // über den Lieferhof
   for (let v = vp; v + 13 < d; v += 15) { acc.box('asphalt', f, u0 + 3, u1 - 3, v, v + 13, 0.05, 0.1); carRow(acc, f, u0 + 3, u1 - 3, v + 3, k + v, e, 0.45); carRow(acc, f, u0 + 3, u1 - 3, v + 10, k + v + 3, e, 0.4); }
   for (let v = v0; v < v0 + dep; v += 10) T(acc, f, u0 + 3, v, 0.7);
   void vm;
@@ -301,6 +311,70 @@ function mobility(acc: Acc, f: Frame, u0: number, u1: number, d: number, e: Era,
   green(acc, f, u0 + 1, u1 - 1, 32, d - 1, k);
 }
 
+// ---------------------------------------------------------------- Megastore (großes eigenes Haus draußen, ab 1995)
+function megastore(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number, e: Era, k: number) {
+  const um = (u0 + u1) / 2, hw = Math.min(lv >= 3 ? 30 : 24, (u1 - u0) / 2 - 5), v0 = 34, dep = lv >= 3 ? 34 : 28, h = lv >= 3 ? 11 : 8.5;
+  // Kundenparkplatz vor dem Haus, Weg mit Bäumen zum Eingang
+  acc.box('asphalt', f, u0 + 3, u1 - 3, 3, v0 - 6, 0.05, 0.1);
+  carRow(acc, f, u0 + 3, um - 5, 8, k + 3, e, 0.6); carRow(acc, f, um + 5, u1 - 3, 8, k + 5, e, 0.6);
+  carRow(acc, f, u0 + 3, um - 5, 20, k + 7, e, 0.5); carRow(acc, f, um + 5, u1 - 3, 20, k + 11, e, 0.5);
+  acc.box('paved', f, um - 4, um + 4, 3, v0, 0.06, 0.12);
+  for (let v = 6; v < v0 - 4; v += 7) { T(acc, f, um - 5.5, v, 0.55); T(acc, f, um + 5.5, v, 0.55); }
+  acc.box('paved', f, um - hw - 2, um + hw + 2, v0 - 6, v0, 0.06, 0.12);
+  // Halle: Sockel, Wand in Vereinsfarbe, Glasfront mit Vordach, Schriftzug
+  body(acc, f, um - hw, um + hw, v0, v0 + dep, h, e >= 2 ? 'cladDark' : 'clad');
+  const [front, len] = walls(f, um - hw, um + hw, v0, v0 + dep)[0];
+  acc.box('cladClub', front, 0, len, -0.12, 0, h - 2.6, h - 0.4);
+  acc.box('glass', front, len / 2 - 12, len / 2 + 12, -0.06, 0, 0.45, h - 3);
+  for (let u = len / 2 - 12; u <= len / 2 + 12.01; u += 3) acc.box('steel', front, u - 0.06, u + 0.06, -0.1, 0, 0.45, h - 3);
+  door(acc, front, len / 2 - 2, 3.2, 2.8, 'steel'); door(acc, front, len / 2 + 2, 3.2, 2.8, 'steel');
+  acc.box('fascia', front, len / 2 - 14, len / 2 + 14, -3.2, 0, h - 3, h - 2.7);
+  for (const u of [len / 2 - 13.5, len / 2 + 13.5]) acc.box('steel', front, u - 0.1, u + 0.1, -3.1, -2.9, 0, h - 3);
+  const sc = lv >= 3 ? len * 0.27 : len / 2; // neben dem Glaswürfel, sonst mittig
+  signBand(acc, front, sc - 9, sc + 9, h + 0.1, h + 2.4, 0.3, true, 'FANSHOP');
+  // Schaufenster mit Trikots (Farbflächen) zu beiden Seiten
+  for (const a of [3, len - 13]) { acc.box('glass', front, a, a + 10, -0.06, 0, 0.9, 3.4); for (let i = 0; i < 4; i++) acc.box(i % 2 ? 'cladClub' : 'adWhite', front, a + 1 + i * 2.4, a + 2.6 + i * 2.4, -0.03, -0.01, 1.4, 2.9); }
+  flatRoof(acc, f, um - hw, um + hw, v0, v0 + dep, h, 'fascia', 5, k);
+  if (lv >= 3) {
+    // Erlebnis-Megastore: gläserner Würfel am Eingang mit Lichtband, Videowand an der Seite
+    acc.box('glassClear', f, um - 7, um + 7, v0 - 5, v0 + 2, 0.12, h + 3);
+    acc.box('roof', f, um - 7.3, um + 7.3, v0 - 5.3, v0 + 2.3, h + 3, h + 3.3);
+    acc.box('adLed', f, um - 7.05, um + 7.05, v0 - 5.06, v0 - 5, h + 2.2, h + 2.7);
+    const [side, sl] = walls(f, um - hw, um + hw, v0, v0 + dep)[1];
+    acc.box('dark', side, sl / 2 - 6, sl / 2 + 6, -0.3, 0, 3, 9); acc.box('adLed', side, sl / 2 - 5.6, sl / 2 + 5.6, -0.33, -0.3, 3.4, 8.6);
+  }
+  // Lieferhof hinten
+  acc.box('asphalt', f, um + hw - 16, um + hw, v0 + dep, v0 + dep + 12, 0.05, 0.1);
+  acc.box('concrete', f, um + hw - 14, um + hw - 4, v0 + dep, v0 + dep + 2.2, 0, 1.2);
+  green(acc, f, u0 + 1, u1 - 1, Math.min(d - 2, v0 + dep + 16), d - 1, k);
+}
+
+// ---------------------------------------------------------------- Fanprojekt-Treff (Fanhaus)
+function fanHouse(acc: Acc, f: Frame, u0: number, u1: number, d: number, e: Era, k: number) {
+  const um = (u0 + u1) / 2, v0 = 16, hw = 9, dep = 11, h = 3.4;
+  acc.box('paved', f, u0 + 3, u1 - 3, 2, v0, 0.05, 0.1);
+  // Haus mit Satteldach, Wände bemalt in Vereinsfarbe und bunten Flächen
+  body(acc, f, um - hw, um + hw, v0, v0 + dep, h, e === 0 ? 'brick' : 'plaster');
+  gable(acc, 'tile', e === 0 ? 'brick' : 'plaster', f, um - hw, um + hw, v0, v0 + dep, h, 3.2);
+  const ws = walls(f, um - hw, um + hw, v0, v0 + dep);
+  const [front, len] = ws[0];
+  const paint: Mat[] = ['cladClub', 'adBlue', 'adYellow', 'awning', 'adRed'];
+  for (let i = 0; i < 5; i++) acc.box(paint[(i + Math.floor(hash(k) * 5)) % 5], front, 0.4 + i * (len - 0.8) / 5, 0.4 + (i + 1) * (len - 0.8) / 5 - 0.1, -0.05, -0.01, 0.6, 2.9);
+  door(acc, front, len / 2, 1.6, 2.4, 'dark');
+  for (const u of [3, len - 3]) win(acc, front, u, 1.2, 1.8, 1.3);
+  for (const [w, l] of [ws[1], ws[3]]) { win(acc, w, l / 2, 1.2, 1.6, 1.3); acc.box('cladClub', w, 0.5, l - 0.5, -0.05, -0.01, 0.6, 1.0); }
+  signBand(acc, front, len / 2 - 4, len / 2 + 4, h - 0.2, h + 0.9, 0.2, false, 'FANHAUS');
+  // Überdachter Treffpunkt mit Bänken, Tischtennisplatte, Fahrradständer
+  acc.box('steel', f, um + hw + 3, um + hw + 3.15, v0 + 1, v0 + 1.15, 0, 2.8); acc.box('steel', f, um + hw + 11, um + hw + 11.15, v0 + 1, v0 + 1.15, 0, 2.8);
+  acc.box('steel', f, um + hw + 3, um + hw + 3.15, v0 + 8, v0 + 8.15, 0, 2.8); acc.box('steel', f, um + hw + 11, um + hw + 11.15, v0 + 8, v0 + 8.15, 0, 2.8);
+  acc.box('roof', f, um + hw + 2.6, um + hw + 11.6, v0 + 0.6, v0 + 8.6, 2.8, 3.0);
+  for (const v of [v0 + 2.5, v0 + 6]) { acc.box('bench', f, um + hw + 4, um + hw + 10, v, v + 1.2, 0.72, 0.78); acc.box('bench', f, um + hw + 4, um + hw + 10, v - 0.8, v - 0.4, 0.42, 0.46); }
+  acc.box('adBlue', f, um - hw - 7, um - hw - 4.3, v0 + 3, v0 + 4.5, 0.74, 0.78); acc.box('steel', f, um - hw - 5.7, um - hw - 5.6, v0 + 3, v0 + 4.5, 0.78, 0.93);
+  for (let i = 0; i < 6; i++) { const u = um - hw - 1 - i * 0.9; acc.box('steel', f, u - 0.03, u + 0.03, v0 + 9, v0 + 10.6, 0.3, 0.75); if (hash(k + i) < 0.6) acc.box('cladClub', f, u - 0.04, u + 0.04, v0 + 9.1, v0 + 10.5, 0.45, 0.9); }
+  // Wiese mit Bäumen, Weg
+  green(acc, f, u0 + 1, u1 - 1, v0 + dep + 6, d - 1, k);
+}
+
 /** Bau des Vereinsviertels im Streifen [u0, u1] × [0, d] eines Grundstücks; false = kein Bau dieses Schlüssels. */
 export function quarterBuilding(acc: Acc, f: Frame, key: string, lv: number, u0: number, u1: number, d: number, year?: number): boolean {
   const e = eraOf(year), k = Math.round(u0 * 13 + d * 7 + f.x * 0.1);
@@ -312,6 +386,9 @@ export function quarterBuilding(acc: Acc, f: Frame, key: string, lv: number, u0:
     case 'eventHall': eventHall(acc, f, u0, u1, d, lv, e, k); return true;
     case 'solar': solar(acc, f, u0, u1, d, lv, e, k); return true;
     case 'mobility': mobility(acc, f, u0, u1, d, e, k); return true;
+    // Megastore und Fanhaus stehen auch auf dem Vorplatz (venues.ts); auf einem Grundstück als eigenes großes Haus
+    case 'megastore': if (lv < 2) return false; megastore(acc, f, u0, u1, d, lv, e, k); return true;
+    case 'fanProject': if (lv < 2) return false; fanHouse(acc, f, u0, u1, d, e, k); return true;
     default: return false;
   }
 }

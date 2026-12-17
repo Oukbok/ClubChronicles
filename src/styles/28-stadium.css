@@ -314,8 +314,8 @@
 .spx-art { width: 54px; height: 38px; flex: none; margin-bottom: 2px; }
 /* Bilder aus dem 3D-Modell (Wunsch Pascal 17.12.2026): Kachel fest etwas höher, Bild 4:3 */
 .spx-tile:has(.spx-pic) { height: 172px; padding-top: 6px; }
-.spx-pic { display: grid; place-items: center; width: 100%; height: 82px; flex: none; margin-bottom: 3px; overflow: hidden; border-radius: var(--r-s); }
-.spx-pic > .pt-photo { width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-s); }
+.spx-pic { display: block; width: 100%; height: 82px; flex: none; margin-bottom: 3px; overflow: hidden; border-radius: var(--r-s); }
+.spx-pic > .pt-photo { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-s); }
 .spx-art .ln { fill: none; stroke: var(--text-2); stroke-width: 1.6; stroke-linejoin: round; }
 .spx-art .ln.dash { stroke-dasharray: 3 2.5; stroke: var(--text-3); }
 .spx-art .fl { fill: rgba(var(--ink-rgb), 0.28); }
@@ -524,3 +524,4 @@ button.sv-tile:hover:not(:disabled) { background: var(--btn-bg-hover); }
 .bc-opt.sv-star b { display: inline-flex; align-items: center; gap: 6px; }
 .bc-opt.sv-star b svg { color: var(--navy-fg); flex: none; }
 .bc-opt .sv-bonus { color: var(--pos); }
+.bc-opt[draggable="true"] { cursor: grab; }
