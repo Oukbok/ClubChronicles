@@ -87,6 +87,20 @@ w.showStyle = (key: string, az = 0.6, el = 0.5, zoom = 2.3) => {
   viewer.still();
   return Number(cv.dataset.frames);
 };
+// Arena mit Regenbogen-Lichtband (Typ C3, 17.12.2026): ganzes Stadion in einem Typ, optional am Abend mit Flutlicht
+w.showArena = (key = 'C3', az = 0.6, el = 0.42, zoom = 1.9, night = false) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 2025, quality: 'high', animate: false });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = 0; viewer.pz = 0;
+  viewer.resize();
+  const base = SAMPLES[STYLE_BASE[3]];
+  const blocks = base.blocks.map((b) => ({ ...b, tiers: [{ seat: 'schale' as const, rows: 26 }, { seat: 'schale' as const, rows: 26 }], roof: 'full' as const }));
+  viewer.set({ blocks, primary: base.primary, styles: Object.fromEntries(blocks.map((b) => [b.id, key])), equipment: { ads: 'led', floodlight: 3 } });
+  viewer.setMarks({});
+  if (night) viewer.setNight(true);
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
 // Anzeigen in jedem Stil (Prüfung Pascal 15.12.2026): geschlossenes Stadion mit vollem Dach, darin Videoring, Dachring und Würfel
 w.showStyleBoards = (key: string, az = 1.3, el = 0.16, zoom = 0.6, boards = [{ kind: 'ring', spots: [] }, { kind: 'halo', spots: [] }, { kind: 'modcube', spots: ['center'] }]) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
