@@ -6,7 +6,7 @@
 // die `update(t)` bewegt. Ohne Bewegung (Zeit 0) stehen alle an ihrem Platz –
 // Standbilder und schwache Rechner zeigen dasselbe Bild in Ruhe.
 // =============================================================================
-import { BoxGeometry, CylinderGeometry, Group, Mesh, SphereGeometry } from 'three';
+import { BoxGeometry, CanvasTexture, CylinderGeometry, Group, Mesh, MeshStandardMaterial as StdMat, Quaternion, SRGBColorSpace, SphereGeometry, Vector3 } from 'three';
 import type { MeshStandardMaterial } from 'three';
 import type { Actor } from './acc';
 import type { Mat } from './palette';
@@ -14,6 +14,27 @@ import { cloneModel } from './props';
 import { People } from './people';
 import { ceremonyAssets } from './ceremonyModels';
 import { TrainingSquad } from './trainingSquad';
+import { BALL_R, sampleBall, sampleFig, type V3 } from './drillPlay';
+import { trainingMovesReady } from './trainingMoves';
+
+/** Trainingsball: weiß mit dunklen Fünfecken (klassisches Muster), einmal je Sitzung gezeichnet. */
+let BALL_MAT: StdMat | null = null;
+function ballMaterial(): StdMat {
+  if (BALL_MAT) return BALL_MAT;
+  const c = typeof document !== 'undefined' ? document.createElement('canvas') : null;
+  BALL_MAT = new StdMat({ color: '#f4f4f0', roughness: 0.55 });
+  if (c) {
+    c.width = 256; c.height = 128; const g = c.getContext('2d')!;
+    g.fillStyle = '#f4f4f0'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#23262c';
+    // Fünfecke auf einer Kugelkarte: zwei Reihen versetzt, Pole dunkel
+    const pent = (x: number, y: number, r: number, sx: number) => { g.beginPath(); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k * 2 * Math.PI) / 5; g.lineTo(x + Math.cos(a) * r * sx, y + Math.sin(a) * r); } g.closePath(); g.fill(); };
+    for (let i = 0; i < 5; i++) { pent(i * 51.2 + 12, 44, 11, 1.1); pent(i * 51.2 + 38, 84, 11, 1.1); }
+    g.fillRect(0, 0, 256, 8); g.fillRect(0, 120, 256, 8);
+    const tex = new CanvasTexture(c); tex.colorSpace = SRGBColorSpace; BALL_MAT.map = tex;
+  }
+  return BALL_MAT;
+}
+const UPV = new Vector3(0, 1, 0);
 
 /** Fertige Modelle der Fahrzeuge (props.ts): Datei, Länge eines Wagens und Zahl der Wagen. */
 const RIG_MODEL: Partial<Record<Actor['kind'], [string, number, number]>> = { train: ['train', 17.5, 3], tram: ['tram', 12.5, 2], bus: ['bus', 9.6, 1] };
@@ -43,17 +64,19 @@ export class Actors {
   private squad: TrainingSquad | null = null;
   /** Spieler im Training warten noch auf ihre fertigen Figuren (viewer.ts lädt sie nach und baut die Darsteller neu). */
   wantsPlayers = false;
-  private balls: { mesh: Mesh; a: Actor }[] = [];
+  private balls: { mesh: Mesh; a: Actor; last?: Vector3 }[] = [];
+  private v = new Vector3(); private q = new Quaternion(); private ax = new Vector3();
   private rigs: { a: Actor; g: Group; arm?: Group; shared?: boolean }[] = [];
 
   constructor(specs: Actor[], mats: Record<Mat, MeshStandardMaterial>) {
     this.count = specs.length;
     const squad = specs.filter((a) => a.kind === 'person' && a.player != null);
-    this.wantsPlayers = squad.length > 0 && !ceremonyAssets();
+    this.wantsPlayers = squad.length > 0 && (!ceremonyAssets() || (squad.some((a) => a.play) && !trainingMovesReady(ceremonyAssets()!.get('player'))));
     if (squad.length && !this.wantsPlayers) { this.squad = new TrainingSquad(squad, mats); this.group.add(this.squad.group); }
     const folk = specs.filter((a) => a.kind === 'person' && (a.player == null || this.wantsPlayers));
     if (folk.length) { this.people = new People(folk, mats); this.group.add(this.people.group); }
-    for (const a of specs) if (a.kind === 'ball') { const mesh = new Mesh(new SphereGeometry(0.16, 8, 6), mats.goal); mesh.raycast = () => {}; this.balls.push({ mesh, a }); this.group.add(mesh); }
+    const ballGeo = new SphereGeometry(BALL_R, 16, 12);
+    for (const a of specs) if (a.kind === 'ball') { const mesh = new Mesh(ballGeo, ballMaterial()); mesh.castShadow = true; mesh.raycast = () => {}; this.balls.push({ mesh, a }); this.group.add(mesh); }
     const wheel = new CylinderGeometry(0.48, 0.48, 0.3, 10).rotateZ(Math.PI / 2);
     const wheels = (g: Group, wd: number, zs: number[]) => { for (const z of zs) for (const x of [-wd / 2, wd / 2]) { const w = new Mesh(wheel, mats.dark); w.position.set(x, 0.48, z); w.raycast = () => {}; g.add(w); } };
     const box = (g: Group, m: Mat, w: number, h: number, d: number, x: number, y: number, z: number) => { const b = new Mesh(new BoxGeometry(w, h, d), mats[m]); b.position.set(x, y, z); b.castShadow = true; b.raycast = () => {}; g.add(b); return b; };
@@ -107,7 +130,18 @@ export class Actors {
   update(t: number) {
     this.people?.update(t);
     this.squad?.update(t);
-    for (const { mesh, a } of this.balls) {
+    for (const b of this.balls) {
+      const { mesh, a } = b;
+      if (a.ball) {
+        const hs = a.ball.holders, sq = this.squad;
+        const p = sampleBall(a.ball.track, t, (i) => { const h = hs[i]; return h?.play ? sampleFig(h.play, t, h.scale ?? 1) : null; },
+          (i) => { const h = hs[i], k = h && sq ? sq.indexOf(h) : -1; if (k < 0 || !sq) return null; const v = sq.hands(k, this.v); return v ? [v.x, v.y, v.z] as V3 : null; });
+        mesh.position.set(p[0], p[1], p[2]);
+        // rollen: Drehung aus dem Weg seit dem letzten Bild (Achse quer zur Bewegung)
+        if (b.last) { this.v.subVectors(mesh.position, b.last); this.v.y = 0; const d = this.v.length(); if (d > 1e-4 && d < 3) { this.ax.crossVectors(UPV, this.v).normalize(); this.q.setFromAxisAngle(this.ax, d / BALL_R); mesh.quaternion.premultiply(this.q); } }
+        (b.last ??= new Vector3()).copy(mesh.position);
+        continue;
+      }
       const dx = a.b[0] - a.a[0], dy = a.b[1] - a.a[1], len = Math.hypot(dx, dy) || 1;
       const [u] = sway((t * a.speed) / (2 * len) + a.phase, a.pause ?? 0.2);
       mesh.position.set(a.a[0] + dx * u, 0.27 + Math.sin(u * Math.PI) * (a.lift ?? 0), a.a[1] + dy * u);

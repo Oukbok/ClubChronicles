@@ -18,7 +18,7 @@ const CONCRETE: Partial<Record<Mat, { m: number; n: number }>> = {
   concrete: { m: 4, n: 0.8 }, terrace: { m: 4, n: 0.7 }, deck: { m: 4, n: 0.6 }, soffit: { m: 4, n: 0.6 }, wall: { m: 5, n: 0.6 },
 };
 /** Flächen, die ihr Kachelbild (Fugen, Ziegel, Rippen) behalten und nur Rauheit und Relief dazubekommen. */
-const RELIEF: Partial<Record<Mat, 'con' | 'gal'>> = { facade: 'con', fascia: 'con', plaster: 'con', brick: 'con', shell: 'con', clad: 'gal', cladClub: 'gal', roof: 'gal', roofDark: 'gal' };
+const RELIEF: Partial<Record<Mat, 'con' | 'gal'>> = { facade: 'con', fascia: 'con', plaster: 'con', brick: 'con', shell: 'con', clad: 'gal', cladClub: 'gal', cladDark: 'gal', roof: 'gal', roofDark: 'gal' };
 const METAL: Mat[] = ['steel', 'scaffold', 'crane'];
 const SEATS: Mat[] = ['seat', 'seatComfort', 'seatBusiness', 'seatMain', 'seatOpp', 'seatNorth', 'seatSouth', 'seatCurve', 'seatTextMain', 'seatTextOpp', 'seatVip'];
 

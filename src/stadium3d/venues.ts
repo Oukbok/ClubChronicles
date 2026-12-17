@@ -18,22 +18,32 @@ import { clubBuilding, footprint } from './clubBuildings';
 
 export interface VenueInput { key: string; level: number; max: number }
 
-/** Lage: Seite (oder Ecke), Stelle entlang der Seite (−1 … 1), Abstand hinter der größtmöglichen Tribüne. */
-type Spot = { side: 'main' | 'opposite' | 'north' | 'south' | 'nw' | 'ne' | 'sw' | 'se'; t: number; out: number };
+/**
+ * Lage: Seite (oder Ecke), Stelle entlang der Seite, Abstand hinter der größtmöglichen Tribüne. `t` = Anteil der geraden
+ * Tribünenseite (nah am Stadion); `at` = Anteil der halben Grundstücksseite (Wunsch Pascal 17.12.2026: Gebäude über den
+ * ganzen Raum bis zur Straße verteilt, zwischen Parkweg und Ringstraße).
+ */
+type Spot = { side: 'main' | 'opposite' | 'north' | 'south' | 'nw' | 'ne' | 'sw' | 'se'; t?: number; at?: number; out: number };
+/** Abstand der weit verteilten Gebäude hinter `MAX_DEPTH` (hinter dem Parkweg, 10 m vor der alten Grenze). */
+export const FAR_OUT = 64;
 const SPOTS: Record<string, Spot> = {
-  tickets: { side: 'main', t: 0.05, out: 7 }, merchandising: { side: 'main', t: 0.5, out: 9 }, parking: { side: 'main', t: -0.5, out: 20 },
-  hospitality: { side: 'nw', t: 0, out: 10 }, megastore: { side: 'sw', t: 0, out: 12 }, transit: { side: 'south', t: 0.1, out: 20 },
-  catering: { side: 'north', t: 0, out: 8 }, vereinsheim: { side: 'ne', t: 0, out: 12 }, fanZone: { side: 'opposite', t: 0, out: 14 }, museum: { side: 'se', t: 0, out: 12 },
+  tickets: { side: 'main', t: 0.05, out: 7 }, transit: { side: 'south', t: 0.1, out: 20 },
+  merchandising: { side: 'main', at: 0.55, out: FAR_OUT }, megastore: { side: 'main', at: -0.55, out: FAR_OUT },
+  fanZone: { side: 'opposite', at: 0.55, out: FAR_OUT }, museum: { side: 'opposite', at: -0.55, out: FAR_OUT },
+  parking: { side: 'north', at: 0.6, out: FAR_OUT }, hospitality: { side: 'north', at: -0.6, out: FAR_OUT },
+  vereinsheim: { side: 'south', at: 0.6, out: FAR_OUT }, catering: { side: 'south', at: -0.6, out: FAR_OUT },
 };
 
 /** Rahmen eines Platzes: Ursprung auf dem Vorplatz, v zeigt vom Stadion weg. */
 function spotFrame(dim: Dim, depth: number, s: Spot): Frame {
   const o = depth + s.out, sx = dim.fx - dim.r, sy = dim.fy - dim.r;
+  // Stelle entlang der Seite: nah am Stadion über die Gerade, weit draußen über die halbe Grundstücksseite (Grenze bei depth + 64)
+  const ux = s.at != null ? s.at * (dim.fx + depth + 64) : (s.t ?? 0) * sx, uy = s.at != null ? s.at * (dim.fy + depth + 64) : (s.t ?? 0) * sy;
   switch (s.side) {
-    case 'main': return { x: s.t * sx, y: dim.fy + o, nx: 0, ny: 1 };
-    case 'opposite': return { x: s.t * sx, y: -dim.fy - o, nx: 0, ny: -1 };
-    case 'north': return { x: -dim.fx - o, y: s.t * sy, nx: -1, ny: 0 };
-    case 'south': return { x: dim.fx + o, y: s.t * sy, nx: 1, ny: 0 };
+    case 'main': return { x: ux, y: dim.fy + o, nx: 0, ny: 1 };
+    case 'opposite': return { x: ux, y: -dim.fy - o, nx: 0, ny: -1 };
+    case 'north': return { x: -dim.fx - o, y: uy, nx: -1, ny: 0 };
+    case 'south': return { x: dim.fx + o, y: uy, nx: 1, ny: 0 };
     default: {
       const ex = s.side === 'nw' || s.side === 'ne' ? -1 : 1, ey = s.side === 'nw' || s.side === 'sw' ? 1 : -1, q = Math.SQRT1_2;
       return { x: ex * sx + (dim.r + o) * q * ex, y: ey * sy + (dim.r + o) * q * ey, nx: q * ex, ny: q * ey };
@@ -129,7 +139,7 @@ export function venue(acc: Acc, key: string, lv: number, f: Frame, year?: number
 }
 
 /** Baut die Plätze und die Bäume. `depth` = Tiefe der größtmöglichen Tribüne (dahinter beginnt das Umfeld). */
-export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats: Record<Mat, MeshStandardMaterial>, year?: number, fence: number | null = null, apron: ApronOffsets = { side: [depth, depth, depth, depth], corner: [depth, depth, depth, depth] }): { groups: Group[]; anchors: Record<string, V>; triangles: number; props: Prop[] } {
+export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats: Record<Mat, MeshStandardMaterial>, year?: number, fence: number | null = null, apron: ApronOffsets = { side: [depth, depth, depth, depth], corner: [depth, depth, depth, depth] }): { groups: Group[]; anchors: Record<string, V>; triangles: number; props: Prop[]; blocks: { x: number; y: number; ax: number; ay: number }[] } {
   const groups: Group[] = [], anchors: Record<string, V> = {};
   let triangles = 0;
   // belegte Rechtecke der Plätze (Frame, halbe Breite, Tiefe): Beete und Bäume halten Abstand zur ganzen Grundfläche
@@ -146,6 +156,8 @@ export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats:
     g.userData.venueKey = v.key;
     groups.push(g);
     anchors[`venue:${v.key}`] = [f.x + f.nx * 4, f.y + f.ny * 4, top + 2];
+    // Eingang vor dem Gebäude (Ziel der Besucher, build.ts)
+    anchors[`front:${v.key}`] = [f.x - f.nx * 5, f.y - f.ny * 5, 0];
     const [hw, fd] = footprint(v.key, v.level);
     taken.push([f, hw, fd]);
     placed.push([f, hw, fd, spot.out, v.key]);
@@ -156,11 +168,18 @@ export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats:
   const gx = dim.fx + depth + 20, gy = dim.fy + depth + 20;
   const free = (x: number, y: number, m: number) => {
     if ((Math.abs(x) < 7 + m && Math.abs(y) > gy) || (Math.abs(y) < 7 + m && Math.abs(x) > gx)) return false;
-    return !taken.some(([f, hw, fd]) => {
+    return !placed.some(([f, hw, fd, out]) => {
       const dx = x - f.x, dy = y - f.y, v = dx * f.nx + dy * f.ny, u = -dx * f.ny + dy * f.nx;
-      return Math.abs(u) < hw + m && v > -3 - m && v < fd + m;
+      // Gebäude mit Vorplatz, dazu der Weg vom Eingang zur Promenade
+      return (Math.abs(u) < hw + 3 + m && v > -6 - m && v < fd + 3 + m) || (Math.abs(u) < 3 + m && v < 0 && v > PROMENADE[1] - out - m);
     });
   };
+  // Gebäude als achsparallele Rechtecke (für Grundstücke und den äußeren Weg, land.ts)
+  const blocks = placed.map(([f, hw, fd]) => {
+    const pts = [[-hw - 3, -6], [hw + 3, -6], [hw + 3, fd + 3], [-hw - 3, fd + 3]].map(([u, v]) => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u]);
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2, ax: (Math.max(...xs) - Math.min(...xs)) / 2, ay: (Math.max(...ys) - Math.min(...ys)) / 2 };
+  });
   // Park ums Stadion (park.ts): Rasen, Wege, Vorplätze, Teich, Rondell, Baumgürtel; dann das Grün aus flora/grounds.ts:
   // Allee außen an der Promenade, Baumgruppen und Haine bis zur Grenze, Hecke am Zaun, Beete am Rand der Promenade je Epoche
   const trees = new Acc();
@@ -173,5 +192,5 @@ export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats:
   for (let u = -by + 22; u <= by - 22; u += 27) { bed({ x: -bx, y: 0, nx: -1, ny: 0 }, u); bed({ x: bx, y: 0, nx: 1, ny: 0 }, u); }
   groups.push(trees.group(mats));
   triangles += trees.tris;
-  return { groups, anchors, triangles, props };
+  return { groups, anchors, triangles, props, blocks };
 }

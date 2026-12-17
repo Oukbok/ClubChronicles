@@ -84,6 +84,8 @@ export interface ActorState {
   /** Zeit seit Beginn der Haltung (für Klatschen, Winken, Springen). */
   since: number;
   visible: boolean;
+  /** Aufgenommene Bewegungen direkt (Training, drillPlay.ts): Name, Zeit in der Aufnahme, Gewicht – statt pose/prev. */
+  clips?: [string, number, number][];
 }
 export interface TrophyState { x: number; y: number; z: number; heading: number; /** Träger (Index im Cast) oder −1 = steht. */ carrier: number }
 export interface CeremonyFrame { actors: ActorState[]; trophy: TrophyState; /** Sekunden seit dem ersten Recken (< 0 = noch nicht). */ burst: number }

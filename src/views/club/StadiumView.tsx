@@ -168,7 +168,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
     setVenue(null); setRebuild(false); setEvents(false); setPlot(null); setOver(null); place(e);
     if (!id) return;
     if (!editable) { setOldSel(id); return; }
-    setNotice(null); setMode('alles'); setPlanOn(true); pd.openStand(standOf(id), howOf(e), ringPos(standOf(id), id));
+    setNotice(null); setMode('alles'); pd.openStand(standOf(id), howOf(e), ringPos(standOf(id), id), !planOn); setPlanOn(true);
   };
   const selectVenue = (v: Venue, e: { clientX: number; clientY: number }) => {
     if (v.kind === 'tickets') { close(); onGoto?.('kartenverkauf'); return; }
@@ -205,18 +205,17 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
       att0: now.visitors, att: to.visitors, rev0: now.rev, rev: to.rev, comfort: dc ? dc.score.inside : null };
   })();
 
-  // Popover-Lage: Tribünen-Popover an den Rand gegenüber dem Block (die Vorschau bleibt sichtbar),
-  // Umfeld-Popover direkt neben dem Gebäude; eine Führungslinie zeigt aufs Objekt.
+  // Popover-Lage: Tribünen-Popover an den Rand gegenüber dem Block (die Vorschau bleibt sichtbar).
+  // Gebäude-, Gelände- und übrige Fenster immer rechts in der Leiste zwischen Kennzahlen- und Knopfleiste
+  // (Wunsch Pascal 17.12.2026); eine Führungslinie zeigt aufs angeklickte Gebäude.
   const W = wrap.current?.clientWidth ?? 1600, H = wrap.current?.clientHeight ?? 800;
-  // Planungsmodus: Entwurfs-Box links, Block-Popover immer rechts.
-  const popLeft = rebuild || events || plot ? W - POP_W - 16 : anchor ? (oldSel ? (anchor.x < W / 2 ? W - POP_W - 16 : 16)
-    : (anchor.x + 28 + POP_W < W - 12 ? anchor.x + 28 : Math.max(12, anchor.x - 28 - POP_W))) : W - POP_W - 16;
-  // Fenster zwischen Kennzahlenleiste und Knopfleiste (useFreeArea): nichts überlappt
-  const popTop = oldSel || rebuild || events || plot ? free.top : Math.max(free.top, Math.min((anchor?.y ?? free.top) - 140, H - 520));
+  const popLeft = oldSel && anchor && anchor.x >= W / 2 ? 16 : W - POP_W - 16;
+  // Fenster zwischen Kennzahlenleiste und Knopfleiste (useFreeArea): nichts überlappt.
   // Feste Größe (Wunsch Pascal): Planen/Umschalten im Popover darf es nicht wachsen lassen – Inhalt scrollt intern.
-  const popH = oldSel || rebuild || events || plot || over ? H - popTop - free.bottom : Math.min(H - popTop - free.bottom, 620);
-  const popStyle = { left: popLeft, top: popTop, width: POP_W, height: popH, maxHeight: H - popTop - free.bottom };
-  const lead = anchor && (oldSel || venue) ? (() => {
+  const popTop = free.top;
+  const popH = H - popTop - free.bottom;
+  const popStyle = { left: popLeft, top: popTop, width: POP_W, height: popH, maxHeight: popH };
+  const lead = anchor && (oldSel || venue) && (anchor.x < popLeft - 12 || anchor.x > popLeft + POP_W + 12) ? (() => {
     const edgeX = popLeft > anchor.x ? popLeft : popLeft + POP_W;
     const y = Math.max(popTop + 24, Math.min(anchor.y, popTop + 260));
     return { x1: anchor.x, y1: anchor.y, x2: edgeX, y2: y };

@@ -65,6 +65,11 @@ gewählt = lila (auch im Modell, `TINT.sel`). Klick = nur diese, Strg = einzeln 
 (`stadium/standSelect.ts`). Knopf „Ganzes Stadion auswählen“, ein Kasten `.pln-sel` für alle Gewählten. Kennzahlenleiste im
 Planer immer „heute › Entwurf“ + farbige Änderung (`.sv-kpi-two`). Querschnitt `StandSection.tsx` zeichnet Ränge als Stufen.
 Tests `tests/stadium-planner.mjs`, `tests/planner-overlap.mjs`; Mockups `stadium-stand-select/`.
+**Klick aufs Stadion verwandelt nichts** (Pascal 17.12.2026): Klick auf eine Tribüne bei geschlossenem Planer zeigt immer den
+Umbau des heutigen Stadions, ein gemerkter Neubau-Entwurf bleibt gespeichert, ist aber erst über „Stadion planen“ › Vorhaben
+wieder zu sehen (`openStand(…, fromView)`). Der gemerkte Entwurf (localStorage `fm_stadium_plan`) gilt nur für denselben Verein,
+Manager, Startjahr, Baujahr und dieselbe Platzzahl – sonst tauchte in den Test-Vorlagen (gleicher Verein/Manager) ein fremder
+Entwurf auf. Test `node tests/stadium-click-stable.mjs` (`PLAN=new` legt vorher einen Neubau-Entwurf an).
 
 ## Stile (Etappe 5)
 `engine/stadiumStyles.ts`: fünf Linien (A Backstein & Giebel, B Sichtbeton, C Stahl, D Geschwungene Schale, E Glaskasten)
@@ -413,6 +418,23 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
   die Darsteller neu. Ohne Modelle bleiben die einfachen Figuren aus `people.ts`. Tempo der Läufer 1,25 bis 2,15 m/s,
   weil die Aufnahme ein Gehen ist.
 
+## Training mit echten Fußball-Bewegungen (17.12.2026, Pascal: „die Bälle warpen nur herum“, „Animationen krass basic“)
+- Bewegungen: 26 Feldspieler- und 19 Torwart-Aufnahmen der Torszene (Pass, Annahme, Schuss, Kopfball, Paraden, Fangen,
+  Abwurf, Laufen) als Skelett-GLB `images/stadium3d/models/training/moves.glb`/`moves-gk.glb` (ohne Mesh, Hüftweg
+  herausgerechnet). Erzeugen: `scripts/stadium3d/training/` (`build-moves.mjs` → `measure-moves.mjs` → `gen-data.mjs`,
+  Quelle = Torszene `public/match3d/tripo*/player.glb`, `_v2`-Fassungen aus Cascadeur werden bevorzugt). Gemessene Daten
+  (Dauer, Weg, Drehung, Kontaktpunkt/-zeit, Abwurfpunkt, Laufgeschwindigkeit) stehen in `trainingMoves.data.ts`.
+- `trainingMoves.ts` rechnet die Aufnahmen im Browser auf die Finaltag-Figuren um (`addTrainingMoves`, im Betrachter nach
+  `loadCeremonyModels`).
+- `drillPlay.ts` = Drehbuch: Figuren (`Fig`: hold/go/play/touch/close) und Ball (`Ball`: rest/roll/fly/hand/foot) als
+  Schleifen. `touch` stellt die Figur so hin, dass der gemessene Kontaktpunkt der Aufnahme genau zur Kontaktzeit am Ball
+  ist; der Ball bewegt sich nur nach Fuß-/Handkontakt (Rollen gebremst, Flug als Parabel). Was über das Schleifenende
+  hinausgeht, läuft am Anfang weiter.
+- Übungen in `drills.ts`: gemischt (Passpaare, Dribbling durch Stangen, Laufgruppe), Spielform mit Torabschluss,
+  Torschuss nach Zuspiel, Torwarttraining (Schüsse auf vier Höhen, Abwurf), Sprint, Rondo.
+- Test `npm run test:drillplay`: keine Sprünge von Spielern (> 9 m/s) oder Ball (> 32 m/s), jeder Stoß mit Fuß/Hand am Ball.
+  Bilder: `node tests/drill-shots.mjs`, Testseite `window.drillSpots(t)` nennt die Lage der Figuren.
+
 ## Stadien der Epoche ab 2003 (14.12.2026)
 - Zehn Vorschläge `PROPOSALS_03` (Kurzform „Z0“ … „Z9“, Testseite `showProposal('Z', …)`, Bilder `node tests/stadium3d-shots.mjs <ordner> nuller`).
   Pascal wählte 01, 03, 04, 06, 08: Linie A Ziegelbögen mit Glasband, C hohe Masten, D runde weiße Hülle (alle drei wie bisher),
@@ -449,7 +471,10 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
   ab 1990 Steg), Rondell oder Spielwiese mit Solitärbaum. Wege bis 1989 `gravel`/`asphalt`, danach `pad`. `buildPark` gibt ein
   erweitertes `free` zurück, damit Allee/Gruppen/Haine (grounds.ts) Wege und Anlagen meiden. Buden/Läden (SPOTS) unverändert.
   Zwischen Grenze und Ringstraße (`outerPark`, aufgerufen aus land.ts): Parkrasen, Spazierweg mit Bänken/Laternen, Baumgruppen;
-  zugekaufte Grundstücke und Torzufahrten bleiben frei. Leistung: 5,3 Mio. Dreiecke (vorher 4,2). Prüfbilder `test-output/veg-shots.mjs` (era75, era2025, cornerA–D, pond).
+  zugekaufte Grundstücke und Torzufahrten bleiben frei. Seit 17.12.2026 (Pascal): kein Grenzzaun und keine Hecke mehr (land.ts nur Tore),
+  Zaun und Tore an der Ringstraße (`FENCE_OUT` in land.ts); der Torweg geht von der Promenade bis zur Innenkante des Tors, erst dort beginnt die kurze Zufahrt zur Ringstraße (`GATE_PATH_END` in surroundings.ts, Wunsch Pascal: Straße endet sauber, wo der Weg beginnt),
+  Gebäude (SPOTS `at`, `FAR_OUT` 64) über den ganzen Raum verteilt mit Zuweg zur Promenade, Besucher gehen bis zum Eingang (`front:`-Anker),
+  zugekaufte Grundstücke rücken an die nächste freie Stelle neben den Gebäuden (`Block`); äußerer Weg als geschlossene Runde (weicht Grundstücken zur Straße hin aus), Eckwege innerer Parkweg → Eckanlage → Runde, dichtere Gruppen. Leistung: 5,3 Mio. Dreiecke (vorher 4,2). Prüfbilder `test-output/veg-shots.mjs` (era75, era2025, cornerA–D, pond).
 
 ## Anzeigen kombinieren, Videoring, Videoring am Dach (15.12.2026)
 - Wunsch Pascal: verschiedene Anzeigen nebeneinander, gleicher Typ tauscht. Drei Typen (`boardGroup`): `tafel` (hand, elektro),

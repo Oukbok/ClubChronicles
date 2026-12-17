@@ -146,7 +146,7 @@ const TILES: Record<string, Tile> = {
 /** Welche Kachel ein Material trägt (alles andere bleibt einfarbig: Stahl, Lampen, Bildflächen, Markierungen). */
 const TILE_OF: Partial<Record<Mat, keyof typeof TILES>> = {
   concrete: 'concrete', deck: 'concrete', terrace: 'concrete', soffit: 'concrete', wall: 'concrete', pad: 'paving', facade: 'panel', fascia: 'plaster', plaster: 'plaster', shell: 'plaster',
-  brick: 'brick', clad: 'ribbed', cladClub: 'ribbed', roof: 'seam', roofDark: 'seam', roofGreen: 'meadow', membrane: 'seam', tile: 'rooftile',
+  brick: 'brick', clad: 'ribbed', cladClub: 'ribbed', cladDark: 'ribbed', roof: 'seam', roofDark: 'seam', roofGreen: 'meadow', membrane: 'seam', tile: 'rooftile',
   seat: 'seat', seatComfort: 'seat', seatBusiness: 'seat', seatMain: 'seat', seatOpp: 'seat', seatNorth: 'seat', seatSouth: 'seat', seatCurve: 'seat', seatTextMain: 'seat', seatTextOpp: 'seat', seatVip: 'seat', bench: 'bench', glass: 'glazing', glassClear: 'glazing', dark: 'plaster', hullGreen: 'leaves',
   asphalt: 'asphalt', bank: 'meadow', tree: 'leaves', treeDark: 'leaves', treeLight: 'leaves', hedge: 'leaves', trunk: 'rough', earth: 'rough', road: 'asphalt', lawn: 'turf', pitchA: 'pitchTurf', pitchB: 'pitchTurf', paved: 'slabs', sand: 'rough', parkLawn: 'meadow', gravel: 'gravel',
 };

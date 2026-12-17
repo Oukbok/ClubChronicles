@@ -7,6 +7,8 @@ import { setSurfaceBase } from '../src/stadium3d/turf';
 setFacadeBase('facades/');
 setSurfaceBase('surfaces/');
 import { loadCeremonyModels } from '../src/stadium3d/ceremonyModels';
+import { addTrainingMoves } from '../src/stadium3d/trainingMoves';
+import { sampleFig } from '../src/stadium3d/drillPlay';
 import { setCeremonyPropBase } from '../src/stadium3d/ceremonyProps';
 import { kitBuild } from '../src/data/kitEra';
 import type { Club } from '../src/types';
@@ -388,7 +390,10 @@ w.pick = (x: number, y: number) => viewer?.pick(x, y) ?? null;
 w.still = (name: string) => stadiumStill(SAMPLES[name], 640, 360).length;
 // fertige Modelle (props.ts) vor dem ersten Bild laden; die Testseite liefert sie unter /models/
 w.models = await loadModels('models/').catch(() => false);
-w.ceremonyModels = !!(await loadCeremonyModels('models/ceremony/'));
+const cerModels = await loadCeremonyModels('models/ceremony/');
+// Fußball-Bewegungen fürs Training (trainingMoves.ts) gleich mit laden, damit der Betrachter sie vorfindet
+if (cerModels) await addTrainingMoves(cerModels, 'models/training/');
+w.ceremonyModels = !!cerModels;
 setCeremonyPropBase('models/ceremony/');
 w.ready = true;
 // Kamera frei setzen (Nahaufnahmen der fertigen Modelle)
@@ -437,12 +442,12 @@ w.peek = (x: number, y: number, z: number, tx: number, ty: number, tz: number) =
   v.renderer.render(v.scene, v.camera);
 };
 // Vereinsbauten rund ums Stadion (venues.ts) in einem Jahr und einer Stufe; mit `key` blickt die Kamera auf diesen Bau
-w.showVenues = (year: number, lv: number, key?: string, az = 0.6, el = 0.35, zoom = 0.35) => {
+w.showVenues = (year: number, lv: number, key?: string, az = 0.6, el = 0.35, zoom = 0.35, land = 0) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
   viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
   viewer.resize();
   const base = SAMPLES.boxes;
-  viewer.set({ blocks: base.blocks, primary: base.primary, land: 0, year, venues: VENUES.map((k) => ({ key: k, level: k === 'tickets' ? 1 : lv, max: 5 })), plots: plotViews(landMapOf('probe', 'stadtteil'), emptyLand(), '1990-07-01') });
+  viewer.set({ blocks: base.blocks, primary: base.primary, land, year, venues: VENUES.map((k) => ({ key: k, level: k === 'tickets' ? 1 : lv, max: 5 })), plots: plotViews(landMapOf('probe', 'stadtteil'), emptyLand(), '1990-07-01') });
   const at = key ? (viewer as unknown as { model: { anchors: Record<string, [number, number, number]> } }).model.anchors[key === 'gate' ? 'gate:0' : `venue:${key}`] : null;
   // mit `key`: `az` ist der Versatz zur Blickrichtung vom Stadion auf die Front des Baus
   viewer.az = at ? Math.atan2(-at[0], -at[1]) + az : az; viewer.el = el; viewer.zoom = zoom; viewer.px = at ? at[0] : 0; viewer.pz = at ? at[1] : 0;
@@ -636,4 +641,9 @@ w.showVip = (key: string, az = Math.PI, el = 0.18, zoom = 0.55, pz = 20, extra: 
   viewer.setMarks({});
   viewer.still();
   return Number(cv.dataset.frames);
+};
+// Training (drills.ts): Lage aller Figuren mit Drehbuch zur Zeit t (für Nahaufnahmen der Übungen)
+w.drillSpots = (t = 6) => {
+  const m = (viewer as unknown as { model?: { actors: import('../src/stadium3d/acc').Actor[] } }).model;
+  return (m?.actors ?? []).filter((a) => a.play).map((a) => { const f = sampleFig(a.play!, t, a.scale ?? 1); return [Math.round(f.x * 10) / 10, Math.round(f.z * 10) / 10, f.clip]; });
 };

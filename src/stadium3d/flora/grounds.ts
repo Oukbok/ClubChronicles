@@ -107,17 +107,6 @@ export function plantGrounds(acc: Acc, dim: Dim, plaza: number, fence: number | 
         if (i % 3 === 0 && year >= 1978) shrubRing(acc, x, y, 3, 4.5, kk + 5, climate, year);
       }
     }
-    // 4) Hecke innen am Zaun (ab 1985), Lücken an den Toren
-    if (year >= 1985) {
-      const sides: [Frame, number][] = [[{ x: 0, y: ey, nx: 0, ny: 1 }, ex], [{ x: 0, y: -ey, nx: 0, ny: -1 }, ex], [{ x: -ex, y: 0, nx: -1, ny: 0 }, ey], [{ x: ex, y: 0, nx: 1, ny: 0 }, ey]];
-      for (const [f, half] of sides) for (const [u0, u1] of [[-half + 1, -12], [12, half - 1]]) {
-        // nicht durch Plätze (Parkplatz, Haltestelle) hindurch: in Stücken prüfen
-        for (let u = u0; u < u1; u += 2.5) {
-          const e = Math.min(u1, u + 2.5), um = (u + e) / 2, x = f.x - f.ny * um + f.nx * -1.6, y = f.y + f.nx * um + f.ny * -1.6;
-          if (free(x, y, 1.5)) acc.box('hedge', f, u, e, -2.2, -1, 0, 1.3 + (year >= 2000 ? 0.3 : 0));
-        }
-      }
-    }
   }
 }
 
