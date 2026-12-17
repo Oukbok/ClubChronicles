@@ -3,15 +3,17 @@
    „So kommt es an“ auf derselben Seite. Wahl Pascal 8.12.2026: Mockup 8, Auswahl
    als Knöpfe zum Drücken. Nur Tokens.
    ============================================================================= */
-.ht-bar { align-items: center; gap: 28px; padding: 12px 36px; }
-.ht-steps { display: flex; gap: 6px; }
-.ht-steps > * { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border: 1px solid var(--border); border-radius: 4px; background: var(--panel);
+/* Schrittleiste gleichmäßig verteilt (Wunsch Pascal 17.12.2026 „verteile das noch besser“): drei gleich breite
+   Schritte, danach der Hinweis mit Abstand; .tm-cs-tabs.ht-bar schlägt die Reiterleiste aus 28-textmode2.css. */
+.tm-cs-tabs.ht-bar { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto; align-items: center; gap: 36px; padding: 14px 36px; }
+.ht-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ht-steps > * { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 16px; white-space: nowrap; border: 1px solid var(--border); border-radius: 4px; background: var(--panel);
   color: var(--text-3); font: 600 16px var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
 .ht-steps button { cursor: pointer; }
 .ht-steps button:disabled { cursor: default; }
 .ht-steps .on { color: var(--navy-ink); background: var(--navy-on); border-color: var(--navy-fg); }
 .ht-steps .done { color: var(--text-2); }
-.ht-lead { font-size: 16px; color: var(--text-2); }
+.ht-lead { font-size: 17px; line-height: 1.35; color: var(--text-2); }
 .ht-bar .tm-stop { margin-left: auto; }
 
 .ht-grid { height: 100%; min-height: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px; }
