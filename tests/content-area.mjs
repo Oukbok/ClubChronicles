@@ -4,6 +4,7 @@
 // Misst je Seite/Reiter die Außenkanten aller obersten Boxen relativ zu .app-main (Maße im 4K-Raster).
 //   npm run build && node tests/content-area.mjs            (Stand test-1980, 3840×2160)
 //   SAVE=public/saves/test-2000.txt ONLY=Kader node tests/content-area.mjs
+//   VIEW=1366x768 (andere Fenstergröße; Maße bleiben im 4K-Raster), DARK=1 (Dunkler Look)
 // Exit 1, wenn eine Seite vom Raster abweicht (Toleranz 2 px). Liste in test-output/content-area.json.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -16,7 +17,9 @@ const TOL = 2;
 
 const { server, url } = serveDist();
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 3840, height: 2160 } });
+const [VW, VH] = (process.env.VIEW || '3840x2160').split('x').map(Number);
+const page = await browser.newPage({ viewport: { width: VW, height: VH } });
+if (process.env.DARK) await page.addInitScript(() => { try { const k = 'fm1980_settings'; const s = JSON.parse(localStorage.getItem(k) || '{}'); s.colorMode = 'dunkel'; localStorage.setItem(k, JSON.stringify(s)); } catch { /* egal */ } });
 await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
 await loadSave(page, url(), SAVE);
 await page.waitForSelector('.app-main', { timeout: 30000 });
