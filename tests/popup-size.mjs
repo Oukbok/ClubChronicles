@@ -122,7 +122,7 @@ for (const view of VIEWS) {
     ['transferbilanz', '.tw-panel', async () => { await nav('Transfermarkt', 'Transfermarkt'); await click('.dchip:has-text("Transferbilanz")'); }],
     ['budget', '.bud-modal', async () => { await nav('Finanzen', 'Budget'); await click('button:has-text("Budget anpassen")'); }],
     ['briefing', '.bfw', async () => { await nav('Zentrale', 'Briefing'); await click('.bf2-link:has-text("Ganzes Briefing")'); }],
-    ['chronik', '.chm-modal', async () => { await closeAll(page); await click('.dashx-foot-link'); }],
+    ['chronik', '.chm-modal', async () => { await nav('Wettbewerbe', 'Liga'); await click('.tn-sub-item:has-text("Fußball-Chronik")'); }],
     ['gala', '.gb-root', async () => { await nav('Wettbewerbe', 'Auszeichnungen'); await page.locator('.app-main button.rl-row[title*="Gala"] .rl-rank').first().click(); }, { max: 0 }],
     ['auslosung', '.dr-root', async () => { await nav('Wettbewerbe', 'Pokal'); await click('.app-main .cmp-chips button:has-text("Runden")').catch(() => {}); await page.waitForTimeout(300); await click('.app-main .dchip:has-text("Auslosung")'); await page.waitForTimeout(600); }],
     ['trainingslager', '.cp-modal', async () => { await nav('Training', 'Trainingslager'); await click('.cp-plan-btn'); }],

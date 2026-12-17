@@ -34,10 +34,13 @@ if (process.env.SAVE) {
   await startNewGame(page);
 }
 const shot = async (n) => { await page.waitForTimeout(300); await page.screenshot({ path: `${outDir}/${prefix}_${n}.png` }); };
-await page.locator('.dashx-foot-link').hover();
-await shot('footer');
-if (await page.locator('.tn-sub-item:has-text("Chronik")').count()) errors.push('Chronik steht noch im Menü');
-await page.locator('.dashx-foot-link').click();
+// Chronik nur noch über das Menü (Wettbewerbe › Fußball-Chronik), nicht mehr in der Fußleiste.
+if (await page.locator('.dashx-foot :text("Chronik")').count()) errors.push('Chronik steht noch in der Fußleiste');
+await page.locator('.hd-nav-item:has-text("Wettbewerbe")').first().click();
+await page.waitForTimeout(300);
+await page.locator('.tn-sub-item:has-text("Fußball-Chronik")').hover();
+await shot('menu');
+await page.locator('.tn-sub-item:has-text("Fußball-Chronik")').click();
 await page.waitForSelector('.chm-modal');
 await shot('popup');
 await page.fill('.chm-search', 'Bosman');
@@ -48,12 +51,8 @@ await shot('sprung');
 await page.keyboard.press('Escape');
 await page.waitForTimeout(200);
 if (await page.locator('.chm-modal').count()) errors.push('Escape schließt das Popup nicht');
-// Kategorie-Übersicht Statistiken: Box „Chronik“ öffnet das Popup
-await page.locator('.hd-nav-item:has-text("Wettbewerbe")').first().click();
-await page.waitForTimeout(300);
-await page.locator('.dbox:has-text("Chronik")').last().click().catch(() => {});
-await page.waitForTimeout(300);
-if (!await page.locator('.chm-modal').count()) errors.push('Box „Chronik“ öffnet das Popup nicht');
+// Fußleiste ohne Spielnamen (nur Saison in der Mitte)
+if (await page.locator('.dashx-foot:has-text("Club Chronicles")').count()) errors.push('Spielname steht noch in der Fußleiste');
 await browser.close(); server.close();
 console.log(errors.length ? errors.join('\n') : 'OK – keine Fehler');
 process.exit(errors.length ? 1 : 0);

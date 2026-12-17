@@ -159,7 +159,7 @@ await go('Halle'); await flip('Halle');
 await go('Auszeichnungen'); await flip('Auszeichnungen');
 // Jugend › Jugendwettbewerbe
 await page.locator('.hd-nav-item:has-text("Jugend")').first().click();
-await page.locator('.tn-sub-item', { hasText: /Wettbewerb/ }).first().click().catch(() => {});
+await page.locator('.tn-sub-item:not([data-popup])', { hasText: /Wettbewerb/ }).first().click().catch(() => {});
 await page.waitForTimeout(400);
 await flip('Jugendwettbewerbe');
 

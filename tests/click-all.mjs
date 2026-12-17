@@ -373,7 +373,7 @@ async function gotoLoc(page, p) {
   await closeEverything(page);
   await page.locator('.hd-nav-item').nth(p.m).click({ timeout: 3000, noWaitAfter: true });
   await settle(page, 150);
-  if (p.s >= 0) { await page.locator('.tn-sub-item').nth(p.s).click({ timeout: 3000, noWaitAfter: true }); await settle(page, 150); }
+  if (p.s >= 0) { await page.locator('.tn-sub-item:not([data-popup])').nth(p.s).click({ timeout: 3000, noWaitAfter: true }); await settle(page, 150); }
   await closeEverything(page);
   if (p.t > 0) { await page.locator('.app-main .sub3-tabs .tab').nth(p.t).click({ timeout: 3000, noWaitAfter: true }); await settle(page, 150); }
 }
@@ -392,10 +392,10 @@ async function runGame(save) {
     const ml = (await page.locator('.hd-nav-item').nth(m).innerText()).trim();
     await page.locator('.hd-nav-item').nth(m).click(); await settle(page, 150);
     await closeEverything(page);
-    const subs = await page.locator('.tn-sub-item').count();
+    const subs = await page.locator('.tn-sub-item:not([data-popup])').count();
     for (let sI = 0; sI < Math.max(subs, 1); sI++) {
-      const sl = subs ? (await page.locator('.tn-sub-item').nth(sI).innerText()).trim() : '';
-      if (subs) { await page.locator('.tn-sub-item').nth(sI).click(); await settle(page, 150); await closeEverything(page); }
+      const sl = subs ? (await page.locator('.tn-sub-item:not([data-popup])').nth(sI).innerText()).trim() : '';
+      if (subs) { await page.locator('.tn-sub-item:not([data-popup])').nth(sI).click(); await settle(page, 150); await closeEverything(page); }
       const tabs = await page.locator('.app-main .sub3-tabs .tab').count();
       for (let t = 0; t < Math.max(tabs, 1); t++) {
         const tl = tabs ? (await page.locator('.app-main .sub3-tabs .tab').nth(t).innerText().catch(() => '?')).trim().split('\n')[0] : '';

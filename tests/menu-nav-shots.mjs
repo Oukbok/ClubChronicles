@@ -29,7 +29,7 @@ const rows = [];
 for (let m = 0; m < mains; m++) {
   await page.locator('.hd-nav-item').nth(m).click();
   await page.waitForTimeout(300);
-  const boxes = await page.locator('.tn-sub-item').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.width)]; }));
+  const boxes = await page.locator('.tn-sub-item:not([data-popup])').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.width)]; }));
   rows.push(boxes);
   const nav = await page.locator('.tn-sub').boundingBox();
   await page.screenshot({ path: `${outDir}/nav_${m}.png`, clip: { x: 0, y: 0, width: 1920, height: Math.ceil(nav.y + nav.height + 20) } });
