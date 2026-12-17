@@ -1,0 +1,105 @@
+/* =============================================================================
+   Newscenter „Stapel“ (Wahl Pascal 17.12.2026, Mockup 04) – views/office/dash/Newscenter.tsx,
+   NewsReader.tsx, newsRows.ts. Gilt in der Akte (1975–79) und in allen Geräten ab 1980.
+   Liste: Überschriften Heute/Gestern/…, oben „Wartet auf dich“ (offene Entscheidungen,
+   zweizeilig), gleichartige Meldungen als eine Zeile mit Anzahl; ungelesen = lila Punkt.
+   Lesebereich: Absenderkopf mit Liniensymbol, Betreff ohne Großbuchstaben, Spieler als Karten,
+   Entscheidung mit Restzeit, große Knöpfe fester Breite. Farben nur über Tokens.
+   ============================================================================= */
+
+/* ---- Liste ------------------------------------------------------------------- */
+.dz-news .dz-ntable { table-layout: fixed; }
+.dz-news .dz-ntable col.dz-ncol-cat { width: 92px; }
+.dz-news .dz-ntable col.dz-ncol-date { width: 90px; }
+.dz-news .dz-ntable td { height: 34px; line-height: 20px; font-size: 15px; border-top: none; }
+.dz-news .dz-ntable td.dz-ncol-cat { font-size: 13.5px; color: var(--text-3); text-align: right; padding-right: 4px; }
+.dz-news .dz-ntable td.dz-ncol-date { font-size: 13.5px; color: var(--text-3); text-align: right; padding-right: 10px; white-space: nowrap; text-overflow: clip; }
+.dz-news .dz-ntable td.dz-nsubj { position: relative; padding-left: 24px; }
+.dz-news .dz-nsubj > span { vertical-align: middle; }
+.dz-news .dz-msg .dz-nsubj > span { font-weight: 500; }
+.dz-news .dz-msg.unread .dz-nsubj > span { font-weight: 700; }
+/* Ungelesen: lila Punkt (Lila = Hervorhebung), gelesen ohne Punkt */
+.dz-ndot { position: absolute; left: 9px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--hl); display: none; }
+.dz-msg.unread .dz-ndot { display: block; }
+.dz-ntable tbody tr.me .dz-ndot { background: var(--pick-on-ink); }
+/* Anzahl gleichartiger Meldungen */
+.dz-ncount { display: inline-block; vertical-align: middle; margin-left: 8px; min-width: 22px; height: 19px; line-height: 19px; padding: 0 6px; border-radius: 10px;
+  font-size: 12px; font-weight: 700; text-align: center; color: var(--text-2); background: rgba(var(--ink-rgb), 0.1); }
+.dz-ntable tbody tr.me .dz-ncount { color: var(--pick-on-ink); background: color-mix(in srgb, var(--pick-on-ink) 25%, transparent); }
+/* Überschriften Heute / Gestern / Diese Woche / Älter. Alle Zeilenhöhen sind Vielfache von 34 px
+   (Überschrift 1×, „Wartet“-Zeile 2×, feste Zeilenhöhe 20 px, damit der Inhalt die Höhe nie aufdrückt): so zeigt die eingerastete Liste immer nur ganze Zeilen. */
+.dz-news .dz-ntable tr.dz-ngrp { cursor: default; }
+.dz-news .dz-ntable tr.dz-ngrp td { height: 34px; line-height: 20px; padding: 0 0 4px 10px; vertical-align: bottom; border-bottom: 1px solid transparent;
+  font-family: var(--font-display); font-size: 13.5px; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-3); background: transparent; }
+/* Block „Wartet auf dich“: leicht getönt, Zeilen zweizeilig mit Frist */
+.dz-news .dz-ntable tr.dz-wait-h td { color: var(--text-2); background: rgba(var(--ink-rgb), 0.04); border-radius: 6px 6px 0 0; padding-bottom: 4px; }
+.dz-wait-n { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 9px; background: var(--hl); color: var(--hl-ink);
+  font-family: var(--font-ui); font-size: 12px; line-height: 18px; letter-spacing: 0; vertical-align: 1px; }
+.dz-news .dz-ntable tr.dz-wait td { height: 68px; background: rgba(var(--ink-rgb), 0.04); border-bottom: 1px solid transparent; padding-top: 4px; padding-bottom: 6px; }
+.dz-news .dz-ntable tr.dz-wait:has(+ tr:not(.dz-wait)) td, .dz-news .dz-ntable tr.dz-wait:last-child td { border-radius: 0 0 6px 6px; }
+.dz-nl1, .dz-nl2 { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dz-nl1 { font-size: 15px; }
+.dz-nl2 { display: flex; gap: 10px; font-size: 13px; color: var(--text-3); margin-top: 2px; }
+.dz-nl2 > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dz-nl2 > b { flex: 0 0 auto; color: var(--text-2); font-weight: 600; }
+
+/* ---- Lesebereich ------------------------------------------------------------- */
+.dz-news .dz-read { padding-top: 14px; }
+.dz-rsender { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--border-soft); }
+.dz-rsico { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--navy-fg); color: var(--navy-fg); display: grid; place-items: center; }
+.dz-rsname { display: flex; flex-direction: column; min-width: 0; }
+.dz-rsname > b { font-size: 15px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dz-rsname > span { font-size: 13px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dz-rsdate { display: flex; flex-direction: column; align-items: flex-end; font-size: 13px; color: var(--text-3); }
+.dz-rsdate > b { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--text); }
+.dz-news .dz-rsubj { font-family: var(--font-display); font-size: 25px; font-weight: 700; line-height: 1.12; text-transform: none; color: var(--text-hi, var(--text)); margin: 12px 0 2px; }
+.dz-rsubj-n { font-family: var(--font-ui); font-size: 14px; font-weight: 500; color: var(--text-3); margin-left: 10px; }
+.dz-news .dz-rtext { padding-top: 8px; }
+.dz-news .dz-rlead { font-size: 15.5px; font-weight: 600; color: var(--text); margin: 0 0 10px; line-height: 1.45; }
+.dz-news .dz-rbody { font-size: 15px; line-height: 1.6; color: var(--text-2); }
+
+/* Spieler als Karten im Lesefluss, links bündig */
+.dz-news .dz-rfaces { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: stretch; gap: 10px; margin-top: 14px; padding-top: 0; border-top: none; }
+.dz-news .dz-rface { flex-direction: row; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; min-width: 270px; max-width: 100%;
+  border: 1px solid var(--border-soft); border-radius: 6px; background: var(--panel); text-align: left; }
+.dz-news .dz-rface:hover { border-color: var(--border); background: var(--panel); }
+.dz-news .dz-rface > .pa-photo { flex: 0 0 auto; }
+.dz-rface-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.dz-news .dz-rface-name { font-size: 15px; font-weight: 700; max-width: 220px; }
+.dz-news .dz-rface-sub, .dz-news .dz-rface-mor { font-size: 13px; }
+.dz-news .dz-rface-w { font-size: 12.5px; text-align: left; max-width: 220px; }
+
+/* Entscheidung: Kopf mit Restzeit (lila), große Knöpfe fester Breite */
+.dz-news .dz-rdecide { padding-top: 10px; }
+.ev-choices.ev-row .ev-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.ev-due { font-family: var(--font-ui); text-transform: none; letter-spacing: 0; font-size: 13.5px; font-weight: 600; color: var(--hl-fg); white-space: nowrap; }
+.dz-news .ev-choices.ev-row .ev-list { gap: 10px; }
+.dz-news .ev-choices.ev-row .ev-choice { flex: 0 0 236px; width: 236px; min-width: 0; min-height: 56px; padding: 8px 14px; align-items: center; justify-content: center; text-align: center;
+  border: 1px solid var(--navy-fg); background: var(--panel); color: var(--navy-fg); border-radius: 6px; }
+.dz-news .ev-choices.ev-row .ev-choice:hover { background: var(--panel-hover); }
+.dz-news .ev-choices.ev-row .ev-choice-l { font-family: var(--font-display); font-size: 18px; font-weight: 600; }
+.dz-news .ev-choices.ev-row .ev-choice-h { font-size: 12.5px; text-align: center; }
+
+/* Sprungknöpfe: groß, feste Breite (Regel Pascal 15.12.2026: keine kleinen Knöpfe) */
+.dz-news .dz-rlinks { gap: 10px; }
+.dz-news .b3.dz-rbtn { width: 172px; height: 44px; padding: 0 12px; justify-content: center; font-size: 15.5px; font-weight: 600;
+  border-color: var(--navy-fg); color: var(--navy-fg); background: var(--panel); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dz-news .b3.dz-rbtn.wide { width: 240px; }
+.dz-news .b3.dz-rbtn:hover:not(:disabled) { background: var(--panel-hover); }
+
+/* Stapel als Zeitleiste; ein Klick öffnet die Meldung */
+.dz-rtl { display: flex; flex-direction: column; margin: 2px 0 8px; }
+.dz-rtl-i { position: relative; display: grid; grid-template-columns: 74px 22px minmax(0, 1fr); align-items: center; min-height: 52px; padding: 4px 6px 4px 0;
+  background: none; border: none; border-radius: 6px; text-align: left; font: inherit; color: var(--text); cursor: pointer; }
+.dz-rtl-i:hover { background: var(--rl-hover); }
+.dz-rtl-i::before { content: ''; position: absolute; left: 84px; top: 0; bottom: 0; width: 2px; background: var(--border-soft); }
+.dz-rtl-i:first-child::before { top: 50%; }
+.dz-rtl-i:last-child::before { bottom: 50%; }
+.dz-rtl-i:only-child::before { display: none; }
+.dz-rtl-d { font-size: 13.5px; color: var(--text-3); }
+.dz-rtl-p { position: relative; z-index: 1; justify-self: center; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--text-4); background: var(--nc-screen, var(--panel)); }
+.dz-rtl-i.new .dz-rtl-p, .dz-rtl-i.unread .dz-rtl-p { border-color: var(--hl); background: var(--hl); }
+.dz-rtl-t { display: flex; flex-direction: column; min-width: 0; padding-left: 8px; }
+.dz-rtl-t > b { font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dz-rtl-t > span { font-size: 13px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dz-rtl-i.unread .dz-rtl-t > b { font-weight: 600; }

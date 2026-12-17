@@ -58,8 +58,11 @@ export function messagePlayers(g: Game, m: InboxMessage, max = 4): Player[] {
     const lastCount = new Map<string, number>();
     for (const p of squad) lastCount.set(p.lastName, (lastCount.get(p.lastName) ?? 0) + 1);
     const hits: [number, Player][] = [];
+    const pros = new Set(club.playerIds);
     for (const p of squad) {
       let at = p.fullName ? text.indexOf(p.fullName) : -1;
+      // Bloßer Nachname nur bei Profis: Jugendspieler mit Wort-Nachnamen („Mio Streit“) erschienen sonst in fremden Meldungen.
+      if (at < 0 && !pros.has(p.id)) continue;
       // Nachname kommt im Text gar nicht vor → keine Prüfung nötig (gleiches Ergebnis, ohne Regex).
       if (at < 0 && p.lastName.length >= 4 && lastCount.get(p.lastName) === 1 && text.includes(p.lastName) && !otherBearer(text, p)) {
         const mm = namePatterns(p.lastName).word.exec(text);
