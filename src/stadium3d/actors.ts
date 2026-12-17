@@ -6,6 +6,7 @@
 // die `update(t)` bewegt. Ohne Bewegung (Zeit 0) stehen alle an ihrem Platz –
 // Standbilder und schwache Rechner zeigen dasselbe Bild in Ruhe.
 // =============================================================================
+import { tramRig } from './tramModel';
 import { BoxGeometry, CanvasTexture, CylinderGeometry, Group, Mesh, MeshStandardMaterial as StdMat, Quaternion, SRGBColorSpace, SphereGeometry, Vector3 } from 'three';
 import type { MeshStandardMaterial } from 'three';
 import type { Actor } from './acc';
@@ -40,7 +41,8 @@ function ballMaterial(): StdMat {
 const UPV = new Vector3(0, 1, 0);
 
 /** Fertige Modelle der Fahrzeuge (props.ts): Datei, Länge eines Wagens und Zahl der Wagen. */
-const RIG_MODEL: Partial<Record<Actor['kind'], [string, number, number]>> = { train: ['train', 17.5, 3], tram: ['tram', 12.5, 2], bus: ['bus', 9.6, 1] };
+const RIG_MODEL: Partial<Record<Actor['kind'], [string, number, number]>> = { train: ['train', 17.5, 3], bus: ['bus', 9.6, 1] };
+// Straßenbahn: gerechnet (tramModel.ts), das fertige Modell hatte eine verschmierte Textur (Pascal 17.12.2026)
 
 /** Hin und zurück mit kurzem Halt an beiden Enden: 0 → 1 → 0, dazu die Laufrichtung (+1 hin, −1 zurück, 0 Halt). */
 function sway(x: number, pause: number): [number, number] {
@@ -108,11 +110,12 @@ export class Actors {
         this.rigs.push({ a, g, shared: true }); this.group.add(g);
         continue;
       }
+      if (a.kind === 'tram') { g.add(tramRig(mats, a.tint)); this.rigs.push({ a, g }); this.group.add(g); continue; }
       if (a.kind === 'truck') { // Kipper, Front in +z
         box(g, 'dark', 2.3, 0.8, 7.4, 0, 0.5, 0); box(g, 'car', 2.5, 2.1, 2.4, 0, 1.95, 2.4); box(g, 'glass', 2.3, 0.8, 0.1, 0, 2.3, 3.62); box(g, 'scaffold', 2.5, 1.4, 4.6, 0, 1.6, -1.3);
         wheels(g, 2.3, [2.4, -1.2, -2.6]); for (const x of [-0.85, 0.85]) box(g, 'lamp', 0.4, 0.25, 0.06, x, 1.15, 3.62);
-      } else if (a.kind === 'tram' || a.kind === 'train' || a.kind === 'bus') { // Wagen, Fahrtrichtung +z
-        const n = a.kind === 'train' ? 3 : a.kind === 'tram' ? 2 : 1, len = a.kind === 'train' ? 22 : a.kind === 'tram' ? 13 : 11, wd = a.kind === 'train' ? 2.9 : 2.4, ht = a.kind === 'train' ? 3.3 : 2.7;
+      } else if (a.kind === 'train' || a.kind === 'bus') { // Wagen, Fahrtrichtung +z
+        const n = a.kind === 'train' ? 3 : 1, len = a.kind === 'train' ? 22 : 11, wd = a.kind === 'train' ? 2.9 : 2.4, ht = a.kind === 'train' ? 3.3 : 2.7;
         for (let i = 0; i < n; i++) { const z = (i - (n - 1) / 2) * (len + 0.8); box(g, 'dark', wd - 0.3, 0.6, len - 1, 0, 0.5, z); box(g, a.tint, wd, ht, len, 0, 0.8 + ht / 2, z); box(g, 'glass', wd + 0.06, ht * 0.32, len - 2.4, 0, 0.8 + ht * 0.62, z); box(g, 'roofDark', wd - 0.4, 0.25, len - 1, 0, 0.9 + ht, z);
           // Türen, Zierstreifen, Räder oder Drehgestelle, Faltenbalg zum nächsten Wagen
           for (const dz of [-len * 0.28, len * 0.28]) box(g, 'dark', wd + 0.08, ht * 0.78, 1.3, 0, 0.9 + ht * 0.41, z + dz);
