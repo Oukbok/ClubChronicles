@@ -251,7 +251,7 @@ Fassade stehen auf der Höhe der höchsten Tribüne (`ringTop`; Stehränge sind 
 
 ## Fertige Modelle (13.12.2026, Wunsch Pascal: realistische Strukturen)
 Sieben Modelle liegen als kleine GLB-Dateien in `images/stadium3d/models/` (im Spiel `assets/stadium3d/models/`, zusammen ≈ 3,6 MB):
-`train`, `tram`, `bus` (ersetzen die gerechneten Fahrzeuge in `actors.ts`, `RIG_MODEL`), (der Flutlichtmast ist seit 14.12.2026 wieder gerechnet, siehe unten),
+`train`, `bus` (ersetzen die gerechneten Fahrzeuge in `actors.ts`, `RIG_MODEL`; `tram.glb` seit 17.12.2026 nicht mehr benutzt – Pascal: „sieht ganz schlecht aus“, verschmierte Textur – die Straßenbahn ist jetzt gerechnet: `stadium3d/tramModel.ts`, Niederflurbahn aus drei Teilen mit Gelenken, Fensterband mit Säulen, Doppeltüren und Schürze in Linienfarbe, Führerstand mit Schrägscheibe, Zielanzeige und Scheinwerfern an beiden Enden, Stromabnehmer), (der Flutlichtmast ist seit 14.12.2026 wieder gerechnet, siehe unten),
 `gate` (nicht mehr benutzt, Tor jetzt `entryGate.ts`), `car` (Stellflächen, `land.ts`), `dugout` (Trainerbänke, `details.ts`).
 - **Ablauf:** `props.ts` lädt sie einmal (`loadModels`, nur hohe Grafikstufe; `viewer.ts` baut danach neu auf). Bauteile fragen
   `available.has(name)` und melden dann ein `Prop` (`acc.props`, Ort, Drehung, Maßstab) statt ihrer gerechneten Fassung; fehlt eine

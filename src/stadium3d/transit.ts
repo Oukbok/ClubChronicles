@@ -145,7 +145,7 @@ export function buildTransit(acc: Acc, f: Frame, ext: number, v0: number, level:
   const r1 = routeOf({ a: w1[0], b: w1[w1.length - 1], via: w1.slice(1, -1) }), r2 = routeOf({ a: w2[0], b: w2[w2.length - 1], via: w2.slice(1, -1) });
   const s1 = shareAt(r1, W(STOP_U, RN)), s2 = shareAt(r2, W(STOP_U, RF));
   const vehicle = (kind: 'bus' | 'tram', w: P[], speed: number, phase: number, tint: Mat, stop?: number, pause = 0.1) =>
-    acc.actors.push({ kind, a: w[0], b: w[w.length - 1], via: w.slice(1, -1), speed, phase, tint, pause, oneWay: true, stop, lift: kind === 'tram' ? 0.2 : 0 });
+    acc.actors.push({ kind, a: w[0], b: w[w.length - 1], via: w.slice(1, -1), speed, phase, tint, pause, oneWay: true, stop, lift: kind === 'tram' ? 0.1 : 0 });
   if (tram) {
     // Gleise: auf der Hauptstraße im Gleisbett in der Mitte (außerhalb der Zubringer), auf Zubringern und Ringstraße in der Fahrbahn
     for (const [a, b] of [[-L, -c + 2.6], [c - 2.6, L]]) {
