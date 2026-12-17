@@ -46,6 +46,13 @@ function sway(x: number, pause: number): [number, number] {
   return [u, u <= 0 || u >= 1 ? 0 : s < 0.5 ? 1 : -1];
 }
 
+/** Weg über a → via… → b mit der Länge bis zu jedem Punkt. */
+export function routeOf(a: { a: [number, number]; b: [number, number]; via?: [number, number][] }) {
+  const pts = [a.a, ...(a.via ?? []), a.b], at = [0];
+  for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  return { pts, at, len: at[at.length - 1] || 1 };
+}
+
 /** Einbahn-Fahrt: 0 → 1, dann von vorn; mit `stop` bremst der Wagen dorthin, hält und fährt wieder an. */
 export function oneWay(x: number, stop: number | undefined, pause: number): number {
   const s = x - Math.floor(x);
@@ -67,6 +74,7 @@ export class Actors {
   private balls: { mesh: Mesh; a: Actor; last?: Vector3 }[] = [];
   private v = new Vector3(); private q = new Quaternion(); private ax = new Vector3();
   private rigs: { a: Actor; g: Group; arm?: Group; shared?: boolean }[] = [];
+  private routes?: Map<Actor, ReturnType<typeof routeOf>>;
 
   constructor(specs: Actor[], mats: Record<Mat, MeshStandardMaterial>) {
     this.count = specs.length;
@@ -151,6 +159,15 @@ export class Actors {
       if (a.kind === 'digger') {
         g.position.set(a.a[0], 0, a.a[1]); g.rotation.y = yaw;
         if (arm) arm.rotation.y = Math.sin(t * 0.45 + a.phase * 6) * 1.1;
+        continue;
+      }
+      if (a.oneWay && a.via?.length) { // Fahrt über Zwischenpunkte (transit.ts: Linie biegt zum Stadion ab), Richtung je Abschnitt
+        const r = (this.routes ??= new Map()).get(a) ?? routeOf(a); this.routes.set(a, r);
+        const d = oneWay((t * a.speed) / r.len + a.phase, a.stop, a.pause ?? 0.1) * r.len;
+        let i = 1; while (i < r.at.length - 1 && r.at[i] < d) i++;
+        const p0 = r.pts[i - 1], p1 = r.pts[i], seg = r.at[i] - r.at[i - 1] || 1, k = Math.min(1, Math.max(0, (d - r.at[i - 1]) / seg));
+        g.position.set(p0[0] + (p1[0] - p0[0]) * k, a.lift ?? 0, p0[1] + (p1[1] - p0[1]) * k);
+        g.rotation.y = Math.atan2(p1[0] - p0[0], p1[1] - p0[1]);
         continue;
       }
       if (a.oneWay) {

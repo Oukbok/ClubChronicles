@@ -15,6 +15,8 @@ import type { Dim, Frame } from './layout';
 import type { Mat } from './palette';
 import type { Prop } from './acc';
 import { clubBuilding, footprint } from './clubBuildings';
+import { RING } from './surroundings';
+import { STOP_SIGN_U } from './transit';
 
 export interface VenueInput { key: string; level: number; max: number }
 
@@ -149,6 +151,17 @@ export function buildVenues(dim: Dim, depth: number, venues: VenueInput[], mats:
   for (const v of venues) {
     const spot = SPOTS[v.key];
     if (!spot) continue;
+    if (v.key === 'transit' && fence != null) {
+      // Mit Gelände hält die Linie an der Ringstraße vor dem Haupttor (transit.ts): dort steht die Haltestellen-Stele als Klickziel
+      const f: Frame = { x: -STOP_SIGN_U, y: dim.fy + fence + RING - 1.4, nx: 0, ny: 1 }, acc = new Acc();
+      acc.box('steel', f, -0.07, 0.07, -0.07, 0.07, 0, 3.4);
+      acc.box('adYellow', f, -0.42, 0.42, -0.06, 0.06, 2.5, 3.4); acc.box('adWhite', f, -0.3, 0.3, -0.08, 0.08, 2.62, 3.28);
+      acc.box('dark', f, -0.28, 0.28, -0.1, 0.1, 0.6, 1.8); // Fahrplanvitrine
+      const g = acc.group(mats); g.userData.venueKey = v.key; groups.push(g);
+      anchors['venue:transit'] = [f.x, f.y, 5.4]; anchors['front:transit'] = [f.x, f.y - 2, 0];
+      triangles += acc.tris;
+      continue;
+    }
     const f = spotFrame(dim, depth, spot);
     const acc = new Acc();
     const top = venue(acc, v.key, v.level, f, year);
