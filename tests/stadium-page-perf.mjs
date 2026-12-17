@@ -27,7 +27,7 @@ if (process.env.DESKTOP === '1') {
   const json = raw.startsWith('LZ1:') ? lz.decompressFromUTF16(raw.slice(4)) : raw;
   const { createSaveFiles } = createRequire(import.meta.url)('../desktop/saves.cjs');
   await createSaveFiles(`${userData}/saves`).write('sim', { ...JSON.parse(json).meta, slot: 'sim' }, json);
-  electronApp = await _electron.launch({ executablePath: exe, args: process.env.APP ? [] : [resolve('desktop')], env: { ...process.env, FM1975_USER_DATA: userData, FM1975_TEST: '1' } });
+  electronApp = await _electron.launch({ executablePath: exe, args: process.env.APP ? [] : [resolve('desktop')], env: { ...process.env, CLUB_CHRONICLES_USER_DATA: userData, CLUB_CHRONICLES_TEST: '1' } });
   page = await electronApp.firstWindow();
   await electronApp.evaluate(({ BrowserWindow }, [w, h]) => { const b = BrowserWindow.getAllWindows()[0]; b.setFullScreen(false); b.setContentSize(w, h); }, [VW, VH]);
   browser = { close: () => electronApp.close() };

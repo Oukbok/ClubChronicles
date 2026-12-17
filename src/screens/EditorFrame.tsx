@@ -13,7 +13,7 @@ export function EditorFrame({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const on = (e: MessageEvent) => {
       if (e.origin !== window.location.origin) return;
-      if ((e.data as { type?: string } | null)?.type === 'fm1975-editor-close') onClose();
+      if ((e.data as { type?: string } | null)?.type === 'club-chronicles-editor-close') onClose();
     };
     window.addEventListener('message', on);
     return () => window.removeEventListener('message', on);

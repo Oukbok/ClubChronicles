@@ -1,10 +1,10 @@
 // Club Chronicles: echte Kader der Top-100-Vereine 1975–2021 von Transfermarkt lesen (Wunsch Pascal 8.12.2026).
 // Langsam (5–8 s je Seite), bei Drosselung 60–75 s Pause. Ergebnis je Verein: tm-data/club-<tmId>.json, Fortschritt in progress.json.
-// Aufruf: node tm-scrape.cjs   (braucht Playwright aus C:\Legacy FC\node_modules)
+// Aufruf: node tm-scrape.cjs   (braucht Playwright aus C:\Club Chronicles\node_modules)
 const path = require('path');
 const fs = require('fs');
 const { chromium } = require(process.env.PW ?? 'playwright');
-const OUT = 'C:\\Legacy FC\\tm-data';
+const OUT = 'C:\\Club Chronicles\\tm-data';
 const ORDER = [418,131,27,31,985,506,5,46,610,294,720,631,11,281,583,16,13,189,209,244,371,124,383,234,58,336,12,6195,18,41,148,1049,368,1041,141,36,159,338,301,614,585,221,1023,861,866,1234,86,3,15,79,33,2,398,430,1038,130,621,681,897,162,40,618,995,703,405,29,399,762,2282,683,265,114,232,2410,964,660,669,419,279,197,255,208,210,199,6600,609,288,24,3057,800,150,26,504,14,496,801,190,129,222,187];
 const FROM = 1975, TO = 2021;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

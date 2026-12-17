@@ -5,7 +5,7 @@ calendar-year leagues 2022–2026). Same way as the historic squads (`../histori
 own ratings, names only resembling the real ones. Raw data with real names never goes into the repo.
 
 1. `eu-scrape.cjs` – reads the club lists of all 54 leagues (`leagues.json`), builds `jobs.json` and then the squad and
-   performance pages of every club season (`club-<tmId>.json`). Run only on Pascal's PC (`C:\Legacy FC\squads-eu`, kept alive by a
+   performance pages of every club season (`club-<tmId>.json`). Run only on Pascal's PC (`C:\Club Chronicles\squads-eu`, kept alive by a
    supervisor and the Windows task "Pitchside-Europa").
 2. Club mapping TM club → game club: `tm2game-eu.json` in the work folder (built from `docs/research/legend-careers.md`, the club
    names of the earlier squads and the cities; clubs whose town is not in the game get `?`).

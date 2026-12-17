@@ -42,11 +42,11 @@ export interface SteamApi {
   openItem(itemId: string): Promise<void>;
 }
 
-type Host = { fm1975Desktop?: { steam?: SteamApi } };
+type Host = { clubChroniclesDesktop?: { steam?: SteamApi } };
 
 function fromWindow(w: unknown): SteamApi | null {
   try {
-    const s = (w as Host | null)?.fm1975Desktop?.steam;
+    const s = (w as Host | null)?.clubChroniclesDesktop?.steam;
     return s && typeof s.status === 'function' ? s : null;
   } catch { return null; } // fremder Ursprung
 }

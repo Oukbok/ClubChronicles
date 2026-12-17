@@ -8,7 +8,7 @@ im Spiel gezählt und beim ersten Start mit Steam dort nachgetragen.
 - `desktop/steam.cjs` (Hauptprozess): App-ID suchen, `steamworks.js` laden, Steam starten (vor `app.whenReady`,
   wegen des Overlays), Erfolge freischalten, Workshop veröffentlichen/aktualisieren, abonnierte Gegenstände lesen.
   `desktop/main.cjs` meldet die Kanäle `fm:steam:*` an, `desktop/preload.cjs` reicht sie als
-  `window.fm1975Desktop.steam` durch.
+  `window.clubChroniclesDesktop.steam` durch.
 - `src/engine/steamBridge.ts` (Spiel): `steamApi()`, `steamStatus()`, `steamUnlock()`; findet die Brücke auch aus
   dem Editor-Rahmen (`parent`/`opener`). Im Browser immer „aus“.
 - Paket: `steamworks.js` 0.4.0 als optionale Abhängigkeit in `desktop/package.json` (fertige Binärdateien für
