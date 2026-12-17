@@ -98,6 +98,8 @@ await audit('umbau_3_ausstattung');
 await page.locator(`${P} .spl-scroll`).evaluate((e) => { e.scrollTop = e.scrollHeight; });
 await audit('umbau_3_ausstattung_unten');
 await next();
+await audit('umbau_4_gestaltung');
+await next();
 await audit('umbau_4_bauablauf');
 await page.locator(`${P} .spl-modes button:has-text("Ausweichstadion")`).click();
 await page.waitForSelector(`${P} .spl-venues img`, { timeout: 15000 }).catch(() => errors.push('Ausweichstadion: kein Bild'));
@@ -165,7 +167,7 @@ if (await newBtn.isEnabled()) {
   // jeder Rang einzeln, Stehplätze auch oben (Wunsch Pascal 14.12.2026)
   if (await s.locator('.pt-tile[data-label="Oberrang"]').count()) await chip(s, 'Oberrang', 'Stehplätze').catch(() => errors.push('Oberrang: Stehplätze lassen sich nicht wählen'));
   await audit('neubau_2_sued');
-  if ((await page.locator(`${P} .pln-steps button`).count()) !== 4) errors.push('Neubau: es sollten vier Schritte sein (Vorhaben, Tribünen, Ausstattung, Prüfen)');
+  if ((await page.locator(`${P} .pln-steps button`).count()) !== 5) errors.push('Neubau: es sollten fünf Schritte sein (Vorhaben, Tribünen, Ausstattung, Gestaltung, Prüfen)');
   await next();
   await audit('neubau_3_pruefen');
   await page.locator(`${P} .spl-scroll`).evaluate((e) => { e.scrollTop = e.scrollHeight; });
@@ -173,7 +175,7 @@ if (await newBtn.isEnabled()) {
   // Stadion 4: sehr großer Neubau
   await step(0);
   await page.locator(`${P} input[type=range]`).fill('85000');
-  await next(); await next();
+  await next(); await next(); await next();
   await audit('neubau_gross_pruefen');
   if (!((await cap()) > 70000)) errors.push(`Großer Neubau: nur ${await cap()} Plätze`);
   // wirklich bauen, wenn die Bank mitmacht

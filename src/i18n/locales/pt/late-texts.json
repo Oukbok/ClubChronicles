@@ -260,7 +260,6 @@
  "Finaltag": "Dia da final",
  "Einlaufen": "Entrada em campo",
  "Siegerehrung": "Entrega da taça",
- "Kein Endspiel in Sicht. Der Finaltag lässt sich als Vorschau ansehen.": "Nenhuma final à vista. Você pode ver o dia da final como prévia.",
  "Siegerehrung als Vorschau mit deinem Verein.": "Entrega da taça como prévia com o seu clube.",
  "Gewonnen – dein Verein reckt den Pokal.": "Vitória – o seu clube levanta a taça.",
  "Verloren – {0} reckt den Pokal.": "Derrota – {0} levanta a taça.",
@@ -308,5 +307,10 @@
  "Runde Treppentürme, Trägerrost über dem Dach": "Torres de escada redondas, grelha de vigas sobre a cobertura",
  "Weiße Stahlbögen über Glasfassade": "Arcos brancos de aço sobre fachada de vidro",
  "Waagerechte Aluminium-Lamellen": "Brises horizontais de alumínio",
- "Medienfassade mit Leuchtbändern, Solarring": "Fachada de mídia com faixas de luz, anel solar"
+ "Medienfassade mit Leuchtbändern, Solarring": "Fachada de mídia com faixas de luz, anel solar",
+ "Kein Endspiel in Sicht. Finaltag als Vorschau ansehen.": "Nenhuma final à vista. Você pode ver o dia da final como prévia.",
+ "3D-Grafik": "Gráficos 3D",
+ "Qualität": "Qualidade",
+ "Gilt für das Stadion in 3D. Automatisch misst einmal, wie schnell der Rechner zeichnet, und wählt die passende Stufe. Mittel lässt die weichen Schatten in Ecken und Fugen weg, Niedrig zeigt einfache Formen.": "Vale para o estádio em 3D. Automático mede uma vez a velocidade de desenho do seu computador e escolhe o nível adequado. Médio omite as sombras suaves em cantos e juntas, Baixo mostra formas simples.",
+ "**Flüssig von Anfang an:** Während du an anderen Seiten arbeitest und keine Zeit läuft, baut das Spiel dein Stadion unbemerkt im Hintergrund auf. Öffnest du danach *Stadion & Gelände*, steht es sofort da, und auch der Schalter *Spieltag* schaltet ohne Wartezeit um. Mit **Escape** schließt du offene Fenster auf der Seite. Freie Bauplätze sind weiß umrandet und an den Ecken mit Pfosten markiert. Wie aufwendig das Stadion gezeichnet wird, stellst du unter **Einstellungen › Anzeige › 3D-Grafik** ein: Automatisch (misst einmal, was dein Rechner schafft), Hoch, Mittel (ohne weiche Schatten in Ecken und Fugen) oder Niedrig (einfache Formen, kein Vorladen).": "**Fluido desde o início:** Enquanto você trabalha em outras páginas e o tempo não corre, o jogo monta seu estádio discretamente em segundo plano. Quando você abre depois *Estádio e terrenos*, ele aparece na hora, e a chave *Dia de jogo* também muda sem espera. **Esc** fecha as janelas abertas na página. Terrenos livres têm contorno branco e postes nos cantos. O nível de detalhe do estádio é definido em **Configurações › Exibição › Gráficos 3D**: Automático (mede uma vez o que seu computador aguenta), Alto, Médio (sem sombras suaves em cantos e juntas) ou Baixo (formas simples, sem pré-carregamento)."
 }

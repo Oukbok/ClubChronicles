@@ -188,14 +188,29 @@ export function materialsOf(pal: Palette): Record<Mat, MeshStandardMaterial> {
   return out;
 }
 
+/** Stadion auf einmal bauen (Tests, Standbilder). */
 export function buildStadium(input: StadiumInput): StadiumModel {
+  const it = buildStadiumSteps(input);
+  for (;;) { const r = it.next(); if (r.done) return r.value; }
+}
+
+/** Teilaufbau, der beim Abbruch freigegeben werden kann (viewer.ts verwirft ihn, wenn schon die nächste Fassung kommt). */
+export interface PartialBuild { group?: Group; mats?: Record<Mat, MeshStandardMaterial> }
+
+/** Stadion in Schritten bauen: nach jeder Tribüne und jedem großen Teil hält der Aufbau an (`yield`), damit die Ansicht
+ *  ihn über mehrere Bilder verteilen kann – sonst stand die Seite beim Öffnen und bei „Spieltag an“ 0,4 s still
+ *  (Leistung Runde 3, Wunsch Pascal 17.12.2026). Gemeinsame Zustände (Acc.hifi, Pflanzen-Kontext) werden nach jedem
+ *  Halt neu gesetzt, falls dazwischen etwas anderes gebaut wurde. */
+export function* buildStadiumSteps(input: StadiumInput, part: PartialBuild = {}): Generator<void, StadiumModel, void> {
   const dim = dimOf(!!input.track);
   const high = input.detail === 'high';
-  Acc.hifi = high;
-  setFloraContext({ climate: climateOf(input.geo?.[0], input.geo?.[1]), season: seasonOf(input.date, input.geo?.[0]), year: input.year ?? 2000, hi: high, seed: (input.geo?.[0] ?? 0) * 3.7 + (input.geo?.[1] ?? 0) * 1.3 });
+  const flora = { climate: climateOf(input.geo?.[0], input.geo?.[1]), season: seasonOf(input.date, input.geo?.[0]), year: input.year ?? 2000, hi: high, seed: (input.geo?.[0] ?? 0) * 3.7 + (input.geo?.[1] ?? 0) * 1.3 };
+  const resume = () => { Acc.hifi = high; setFloraContext(flora); };
+  resume();
   const pal = paletteOf(input.primary, input.seatLook);
   const mats = materialsOf(pal);
   const group = new Group();
+  part.group = group; part.mats = mats;
   let depth = 0, height = 0, triangles = 0;
   // Tiefe je Seite inklusive Baustellen (Gerüst bis zur Zieltiefe): bis hierhin reicht der befestigte Umlauf, dahinter beginnt der Park
   const reach: Record<string, number> = {};
@@ -268,6 +283,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     { const key = side === 'curve' ? b.id : side; reach[key] = Math.max(reach[key] ?? 0, prof.depth, site ? profileOf(site.target, withBand).depth : 0); }
     depth = Math.max(depth, prof.depth); height = Math.max(height, prof.height + (shown.roof !== 'none' ? 12 : 0));
     triangles += acc.tris;
+    yield; resume();
   }
   const extra = new Acc();
   if (hull) height = buildHull(extra, dim, hull, depth, top);
@@ -285,6 +301,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   group.add(eq.group(mats), tri(buildScreens(eq.screens, input.primary ?? '#c8102e')));
   if (input.equipment?.ads) group.add(tri(buildAdBoards(input.equipment.ads, dim.track, input.primary ?? '#c8102e')));
   triangles += eq.tris;
+  yield; resume();
   const props: Prop[] = [...extra.props, ...eq.props];
   let crowd = 0;
   let fans: FansModel | undefined;
@@ -294,10 +311,12 @@ export function buildStadium(input: StadiumInput): StadiumModel {
     const cr = buildCrowd(dim, input.blocks, profiles, c, (id) => !!input.sites?.[id], high, u);
     cr.group.userData.noPick = true;
     group.add(cr.group); triangles += cr.triangles; crowd = cr.count;
+    yield; resume();
     if (input.fans) {
       fans = buildFans(dim, input.blocks.filter((b) => !input.sites?.[b.id]), profiles, cr.figs, { ...input.fans, home: c.home, alt: c.alt, away: c.away, fanBlocks: c.fanBlocks ?? [], awayBlocks: c.awayBlocks }, high, u);
       fans.group.userData.noPick = true;
       group.add(fans.group); triangles += fans.triangles; props.push(...fans.props);
+      yield; resume();
     }
     if (high && crowdModelsReady()) {
       const f = fans;
@@ -307,6 +326,7 @@ export function buildStadium(input: StadiumInput): StadiumModel {
       if (lod?.far) { lod.far.userData.noPick = true; group.add(lod.far); cr.group.visible = false; f?.simpleArms(false); triangles += cr.count * 2 - cr.triangles; }
     }
   }
+  yield; resume();
   const plaza = MAX_DEPTH + 42;
   // Umlauf: 10 m hinter der tiefsten Tribüne (park.ts legt den Park dahinter an)
   const ap = (k: string) => Math.min(MAX_DEPTH + 20, Math.max(reach[k] ?? 0, hull ? depth + 4 : 0) + 10);
@@ -318,15 +338,18 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   Object.assign(anchors, env.anchors);
   props.push(...env.props);
   triangles += env.triangles;
+  yield; resume();
   let plotRects: PlotRect[] = [];
   const actors: Actor[] = [];
   if (input.land != null) {
     const la = new Acc();
     buildLand(la, dim, MAX_DEPTH + 64, input.land, input.year, env.blocks);
+    yield; resume();
     anchors['gate:0'] = [0, dim.fy + MAX_DEPTH + 64 + FENCE_OUT, 4];
     plotRects = buildSurroundings(la, dim, MAX_DEPTH + 64, input.plots, (input.venues ?? []).find((v) => v.key === 'transit')?.level ?? 0, input.crowd ? { busy: true, shirt: input.crowd.home } : {}, input.year);
     // Nachbarschaft (Häuser, Pflanzen, Straßen): kein Klickziel – Grundstücke trifft der Strahl am Boden (viewer.ts pick)
-    const lg = la.group(mats); lg.userData.noPick = true;
+    yield; resume();
+    const lg = la.group(mats, 200); lg.userData.noPick = true;
     group.add(lg); triangles += la.tris;
     actors.push(...la.actors); props.push(...la.props);
     // Leute zwischen den Toren und den Läden, Buden und dem Museum auf dem Vorplatz
