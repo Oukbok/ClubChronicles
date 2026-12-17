@@ -145,7 +145,7 @@ function glasshouse(acc: Acc, f: Frame, u: number, v: number, s: number) {
 export function allotment(acc: Acc, f: Frame, u0: number, pw: number, gate: number, far: number, s: number, last = false) {
   const dir = far > gate ? 1 : -1, len = Math.abs(far - gate), at = (dv: number) => gate + dir * dv;
   const span = (a: number, b: number): [number, number] => [Math.min(at(a), at(b)), Math.max(at(a), at(b))];
-  const gu = u0 + pw * (0.3 + hash(s + 7) * 0.4);
+  const hd = len * (0.5 + hash(s + 10) * 0.12), hu = hash(s + 11) < 0.5 ? u0 + 3.2 : u0 + pw - 3.2, gu = hu;
   // Grenze am Weg mit Törchen
   const [g0, g1] = span(0, 0.4);
   if (hash(s + 8) < 0.6) { acc.box('hedge', f, u0 + 0.3, gu - 0.6, g0, g1, 0, 0.95); acc.box('hedge', f, gu + 0.6, u0 + pw - 0.3, g0, g1, 0, 0.95); }
@@ -153,18 +153,21 @@ export function allotment(acc: Acc, f: Frame, u0: number, pw: number, gate: numb
   for (const du of [-0.6, 0.6]) acc.box('trunk', f, gu + du - 0.06, gu + du + 0.06, g0, g1, 0, 1.15);
   if (hash(s + 9) < 0.25) { const [r0, r1] = span(0.9, 1.2); for (const du of [-0.7, 0.6]) acc.box('trunk', f, gu + du, gu + du + 0.1, r0, r1, 0, 2.2); acc.box('trunk', f, gu - 0.7, gu + 0.7, r0, r1, 2.2, 2.3); for (let i = 0; i < 4; i++) { const [x, y] = world(f, gu - 0.6 + i * 0.4, at(1.05)); blob(acc, i % 2 ? 'flowerPink' : 'flowerRed', [x, y, 2.2], 0.35, 0.25, s + i); } }
   // Grenze zum Nachbarn: Hecke oder Maschendraht auf Pfosten
+  // Grenze zum Nachbarn: Holzzaun, Staketen oder Jägerzaun
   const side = (u: number, k: number) => {
-    const [a, b] = span(0.4, len - 0.2);
-    if (hash(k) < 0.5) acc.box(hash(k + 1) < 0.6 ? 'hedge' : 'treeDark', f, u - 0.25, u + 0.25, a, b, 0, 1.1 + hash(k + 2) * 0.5);
-    else { for (let v = a; v <= b + 0.01; v += (b - a) / Math.max(1, Math.round((b - a) / 2.5))) acc.box('steel', f, u - 0.04, u + 0.04, v - 0.04, v + 0.04, 0, 1.25); for (const z of [0.05, 0.45, 0.85, 1.2]) acc.box('steel', f, u - 0.015, u + 0.015, a, b, z, z + 0.025); }
+    const [a, b] = span(0.4, len - 0.2), n = Math.max(1, Math.round((b - a) / 2.4)), wood: Mat = hash(k + 3) < 0.5 ? 'bench' : 'trunk';
+    for (let i = 0; i <= n; i++) { const v = a + (i * (b - a)) / n; acc.box(wood, f, u - 0.06, u + 0.06, v - 0.06, v + 0.06, 0, 1.15); }
+    for (const z of [0.3, 0.85]) acc.box(wood, f, u - 0.03, u + 0.03, a, b, z, z + 0.08);
+    if (hash(k) < 0.55) for (let v = a + 0.15; v < b - 0.05; v += 0.32) acc.box(hash(k + 4) < 0.5 ? 'plaster' : wood, f, u - 0.025, u + 0.025, v, v + 0.09, 0.08, 1.05);
+    else for (let v = a; v < b - 0.6; v += 1.2) { const m = (z0: number, z1: number, dv0: number, dv1: number) => acc.quad(wood, P3(f, u, v + dv0, z0), P3(f, u, v + dv0 + 0.08, z0), P3(f, u, v + dv1 + 0.08, z1), P3(f, u, v + dv1, z1)); m(0.15, 1.0, 0, 1.2); m(0.15, 1.0, 1.2, 0); }
   };
   side(u0 + 0.15, s + 20);
   if (last) side(u0 + pw - 0.15, s + 25);
   // Laube etwa in der Mitte, seitlich versetzt; Plattenweg vom Tor
-  const hd = len * (0.5 + hash(s + 10) * 0.12), hu = hash(s + 11) < 0.5 ? u0 + 3.2 : u0 + pw - 3.2;
   laube(acc, f, hu, at(hd), -dir, s);
-  const steps = Math.max(3, Math.round((hd - 3.2) / 0.65));
-  for (let i = 0; i < steps; i++) { const t = (i + 0.5) / steps, pu = gu + (hu - gu) * t, [p0, p1] = span(0.6 + t * (hd - 3.4) - 0.3, 0.6 + t * (hd - 3.4) + 0.3); acc.box('paved', f, pu - 0.35, pu + 0.35, p0, p1, 0.05, 0.09); }
+  // gerader Plattenweg vom Törchen zur Veranda
+  const pathEnd = hd - 3.2;
+  for (let d = 0.5; d < pathEnd - 0.2; d += 0.62) { const [p0, p1] = span(d, Math.min(d + 0.52, pathEnd)); acc.box('paved', f, gu - 0.4, gu + 0.4, p0, p1, 0.05, 0.09); }
   // Vorn: Beete auf der Seite ohne Laube, Rasen mit Liege daneben
   const bedL = hu > u0 + pw / 2 ? u0 + 0.8 : gu + 1.1, bedR = hu > u0 + pw / 2 ? gu - 1.1 : u0 + pw - 0.8;
   const nb = Math.max(1, Math.min(4, Math.floor((hd - 4) / 2.3)));
