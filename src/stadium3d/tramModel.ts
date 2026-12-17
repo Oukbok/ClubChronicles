@@ -72,7 +72,7 @@ export function tramRig(mats: Record<Mat, MeshStandardMaterial>, tint: Mat): Gro
       box('dark', W - 0.8, 0.28, 0.05, 0, WIN1 + 0.42, zf - sg * 0.38).rotation.x = -sg * 0.5;
       box('lamp', W - 1.4, 0.12, 0.05, 0, WIN1 + 0.42, zf - sg * 0.35).rotation.x = -sg * 0.5;
       box(tint, W - 0.1, 0.62, 0.05, 0, FLOOR + 0.5, zf + sg * 0.2);
-      for (const x of [-0.82, 0.82]) box('lamp', 0.34, 0.15, 0.05, x, FLOOR + 0.62, zf + sg * 0.23);
+      for (const x of [-0.82, 0.82]) box(sg > 0 ? 'lamp' : 'ledRed', 0.34, 0.15, 0.05, x, FLOOR + 0.62, zf + sg * 0.23);
       box('dark', 0.5, 0.18, 0.2, 0, FLOOR + 0.12, zf + sg * 0.12); // Kupplungsklappe
     }
     // Dach: Klimageräte, am Mittelteil der Stromabnehmer
