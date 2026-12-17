@@ -69,6 +69,8 @@ interface Props {
   hidden?: boolean;
   /** Zweite Fassung im Leerlauf vorbauen (mit bzw. ohne Zuschauer), damit „Spieltag“ sofort umschaltet. */
   also?: Partial<Props> & Pick<Props, 'blocks' | 'primary' | 'year'>;
+  /** Shader übersetzt und Bilder/Formen hochgeladen (nach jedem Aufbau bzw. Wechsel der Fassung). */
+  onWarmed?: () => void;
 }
 
 export function Stadium3D(p: Props) {
@@ -103,6 +105,7 @@ export function Stadium3D(p: Props) {
       // Grafikstufe automatisch (ui/stadiumQuality.ts): einmal je Grafikkarte beim unsichtbaren Vorladen messen; zu langsam
       // = eine Stufe herunter und den Betrachter neu anlegen, bevor der Spieler die Seite sieht
       onWarm: () => {
+        props.current.onWarmed?.();
         const v = viewer.current;
         if (!v || !props.current.hidden || !v.high || !needsBench(v.gpu)) return;
         const next = rateBench(v.gpu, v.tier, v.bench());
