@@ -142,7 +142,7 @@ export class Fig {
     return this;
   }
   /** Zu Punkt `to` laufen und dort zur Zeit `arrive` ankommen; Gangart nach Tempo, bei viel Zeit erst warten. */
-  go(to: V2, arrive: number, o: { face?: number; pace?: 'walk' | 'jog' | 'run'; back?: boolean } = {}) {
+  go(to: V2, arrive: number, o: { face?: number; pace?: 'walk' | 'jog' | 'run'; back?: boolean; /** eigene Gangart, z. B. Torwart mit Ball in den Händen */ gait?: string } = {}) {
     const d = dist(this.pos, to);
     if (d < 0.08) {
       // kleiner Ausgleichsschritt statt Sprung (sonst rutscht die Figur um ein paar Zentimeter)
@@ -150,12 +150,12 @@ export class Fig {
       if (d > 0.004 && T > 0.05) { this.hold(arrive - T); this.push({ t0: this.t, t1: arrive, clip: this.idle, c0: wrap(this.t * 0.37 + this.x, clipLen(this.idle)), rate: 1, x: this.x, z: this.z, h: this.h, to }); }
       this.x = to[0]; this.z = to[1]; return this.hold(arrive, o.face);
     }
-    const want = o.pace === 'walk' ? WALK.speed : o.pace === 'run' ? RUN.speed * 0.95 : o.pace === 'jog' ? JOG.speed : null;
+    const want = o.gait ? (MOVES[o.gait]?.speed ?? WALK.speed) : o.pace === 'walk' ? WALK.speed : o.pace === 'run' ? RUN.speed * 0.95 : o.pace === 'jog' ? JOG.speed : null;
     let T = arrive - this.t;
     if (want && d / want < T - 0.05) { this.hold(arrive - d / want, heading(this.pos, to)); T = d / want; }
     else if (!want && T > d / 0.9) { const slow = d < 4 ? WALK.speed : JOG.speed; this.hold(arrive - d / slow, heading(this.pos, to)); T = d / slow; }
     T = Math.max(0.15, T);
-    const v = d / T, g = o.back ? { clip: 'jog_backward', speed: -(MOVES.jog_backward?.speed ?? -2.25) } : v < 1.9 ? WALK : v < 3.6 ? JOG : RUN;
+    const v = d / T, g = o.gait ? { clip: o.gait, speed: MOVES[o.gait]?.speed ?? WALK.speed } : o.back ? { clip: 'jog_backward', speed: -(MOVES.jog_backward?.speed ?? -2.25) } : v < 1.9 ? WALK : v < 3.6 ? JOG : RUN;
     const h = o.back ? heading(to, this.pos) : heading(this.pos, to);
     this.push({ t0: this.t, t1: this.t + T, clip: g.clip, c0: wrap(this.t + this.z, clipLen(g.clip)), rate: Math.max(0.55, Math.min(1.5, v / (g.speed * this.scale))), x: this.x, z: this.z, h, to });
     this.x = to[0]; this.z = to[1]; this.h = h;

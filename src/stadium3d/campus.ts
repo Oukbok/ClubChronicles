@@ -25,6 +25,8 @@ const P = (f: Frame, u: number, v: number, z: number): V => { const [x, y] = wor
  * Tor auf dem Trainingsplatz mit Tiefe (Fehler Pascal 14.12.2026: bloße Rahmen „standen komisch“): Pfosten, Latte,
  * Bodenrahmen und schräge Streben nach hinten. `u` = Torlinie, `dir` = Richtung nach hinten, `half` = halbe Breite.
  */
+/** Ballfang hinter den Toren: Tor 1,8 m tief, Zaun mit Luft dahinter (Pascal 17.12.2026: Tor verschwand in der Wand). */
+const GOAL_BACK = 2.6;
 export function goalFrame(acc: Acc, f: Frame, u: number, dir: number, vm: number, half: number, h: number, depth: number, w: number, z = 0.11) {
   const ub = u + dir * depth;
   for (const v of [vm - half, vm + half]) {
@@ -89,7 +91,7 @@ const turned = (f: Frame, uc: number, v0: number): Frame => { const [x, y] = wor
 /** Platz in Stadionmaß (105 × 68 m, layout.ts), lange Seite in die Tiefe; `pitches()` verteilt so viele, wie in die Breite passen. */
 const LANE = PITCH_Y + 4;
 function fullPitch(acc: Acc, f: Frame, uc: number, d: number, good: boolean, art: boolean): Frame {
-  const t = turned(f, uc, Math.max(7, d - PITCH_X - 2));
+  const t = turned(f, uc, Math.max(7, d - PITCH_X - GOAL_BACK - 0.4));
   pitch(acc, t, 0, PITCH_X, -PITCH_Y / 2, PITCH_Y / 2, good, art);
   return t;
 }
@@ -108,7 +110,7 @@ function training(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: num
     // Wunsch Pascal 15.12.2026: auf jedem Platz ein anderes Training, jeder zweite mit wenigen Spielern (drills.ts)
     session(acc, t, 0, PITCH_X, -hx, hx, i, 12 + lv * 2, u0 * 1.7 + f.x * 0.01 + f.y * 0.013);
     if (lv >= 3) {
-      for (const u of [-1.6, PITCH_X + 1.6]) ballFence(acc, turned(t, u, 0), -hx + 6, hx - 6, 0, 5); // hinter beiden Toren
+      for (const u of [-GOAL_BACK, PITCH_X + GOAL_BACK]) ballFence(acc, turned(t, u, 0), -hx + 6, hx - 6, 0, 5); // hinter beiden Toren
       for (const u of [PITCH_X * 0.2, PITCH_X * 0.8]) for (const v of [-hx - 1.6, hx + 1.6]) mast(acc, t, u, v, 14 + lv);
     }
     if (lv >= 4 && i === 0 && side) { // kleine Tribüne an der Längsseite zum Funktionsgebäude
@@ -155,7 +157,7 @@ function youth(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number
   for (let i = 0; i < n; i++) {
     const t = fullPitch(acc, f, u1 - S - LANE / 2 - i * LANE, d, lv >= 2, modern && i === 0);
     session(acc, t, 0, PITCH_X, -hx, hx, i + 1, 9 + lv, seed, sc);
-    if (lv >= 3) for (const u of [-1.6, PITCH_X + 1.6]) ballFence(acc, turned(t, u, 0), -hx + 8, hx - 8, 0, 4);
+    if (lv >= 3) for (const u of [-GOAL_BACK, PITCH_X + GOAL_BACK]) ballFence(acc, turned(t, u, 0), -hx + 8, hx - 8, 0, 4);
     if (lv >= 4 || modern) for (const u of [PITCH_X * 0.25, PITCH_X * 0.75]) mast(acc, t, u, hx + 1.6, 12);
   }
   if (side) {

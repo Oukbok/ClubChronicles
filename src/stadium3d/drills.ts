@@ -18,6 +18,8 @@ import { goalFrame } from './campus';
 import { BALL_R, Ball, Fig, footBall, heading, sampleFig, hitTime, local, passTime, sampleBall, settle, type BallTrack, type V2, type V3 } from './drillPlay';
 import { MOVES } from './trainingMoves.data';
 
+/** Torwart geht mit dem Ball in beiden Händen (eigene Aufnahme statt Gehen mit schwingenden Armen). */
+const CARRY = 'md_goalkeeper_ballwalkf';
 type Kind = 'mixed' | 'game' | 'shoot' | 'keeper' | 'sprint' | 'rondo';
 const BIG: Kind[] = ['mixed', 'game', 'shoot'], SMALL: Kind[] = ['keeper', 'sprint', 'rondo'];
 /** Torwarttrikots und Trainer im Trainingsanzug. */
@@ -279,7 +281,7 @@ class Drill {
       K.hold(tsave - hitTime(save) - 0.1, kh); K.touch(save, tsave, g, kh, { start: true });
       // Torwart steht auf, rollt den Ball zum Trainer zurück
       const thr = 'md_goalkeeper_ballthrow', rel = MOVES[thr].release!;
-      K.hold(K.t + 0.3); const back: V2 = [(K.x + kp[0]) / 2, (K.z + kp[1]) / 2]; K.go(back, K.t + 1.2, { pace: 'walk' });
+      K.hold(K.t + 0.3); const back: V2 = [(K.x + kp[0]) / 2, (K.z + kp[1]) / 2]; K.go(back, K.t + 1.2, { gait: CARRY });
       K.hold(K.t + 0.5, heading(K.pos, spot(c)));
       const tr = K.t + rel.t, rp = local(K.x, K.z, K.h, rel.p[0] * K.scale, rel.p[2] * K.scale);
       ball.hand(this.figIndex(K), tr, [rp[0], BALL_R, rp[1]]);
@@ -329,7 +331,7 @@ class Drill {
       ball.rest(t).fly([g[0], gy, g[1]], tsave);
       K.hold(tsave - hitTime(save) - 0.1, kh); K.touch(save, tsave, g, kh, { start: true });
       const thr = 'md_goalkeeper_ballthrow', rel = MOVES[thr].release!;
-      K.hold(K.t + 0.2); K.go(kp, K.t + 1.2, { pace: 'walk' }); K.h = heading(kp, cc);
+      K.hold(K.t + 0.2); K.go(kp, K.t + 1.2, { gait: CARRY }); K.h = heading(kp, cc);
       const tr = K.t + rel.t, rp = local(K.x, K.z, K.h, rel.p[0] * K.scale, rel.p[2] * K.scale);
       ball.hand(this.figIndex(K), tr, [rp[0], BALL_R, rp[1]]);
       K.play(thr);
