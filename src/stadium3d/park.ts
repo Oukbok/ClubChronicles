@@ -148,7 +148,7 @@ export function buildPark(acc: Acc, p: ParkInput): Free {
     const e = nx ? dim.fx : dim.fy, at = (d: number): P => [nx * (e + d), ny * (e + d)], inner = apronAt(dim, apron, nx * e, ny * e);
     strip(acc, hard, [at(inner - 0.5), at(base + p0 + 0.5)], 4, Z);
     use.strips.push([...at(inner), ...at(base + p0), 4]);
-    if (fence != null) { strip(acc, hard, [at(base + p1 - 0.5), at(fence)], 5, Z); use.strips.push([...at(base + p1), ...at(fence), 5]); }
+    if (fence != null) { strip(acc, hard, [at(base + p1 - 0.5), at(fence)], 5, Z + 0.01); use.strips.push([...at(base + p1), ...at(fence), 5]); }
   }
   // 4) Vorplätze der Plätze; weit draußen stehende Gebäude bekommen dazu einen Weg vom Eingang zur Promenade
   for (const [f, hw, fd, out, key] of venues) {
@@ -379,6 +379,8 @@ export function outerPark(acc: Acc, dim: Dim, o: number, ring: number, taken: [n
     const ext = s < 2 ? half + edge : half;
     const q = (u: number, v: number): V => [...w(u, v), -0.02] as V;
     acc.quad('parkLawn', q(-ext, 0), q(ext, 0), q(ext, edge), q(-ext, edge));
+    // Torweg: setzt den Weg von der Promenade (buildPark) bis zur Innenkante des Tors fort, dort beginnt die Zufahrt (surroundings.ts)
+    strip(acc, old ? 'asphalt' : 'pad', [w(0, -0.5), w(0, ring - 6.4)], 5, 0.04); // liegt über den kreuzenden Spazierwegen
     // Baumgruppen mit kleinen Lichtungen (keine großen kahlen Flächen), Abstand zu Straße, Weg, Torzufahrt und Grundstücken;
     // in den Lichtungen einzelne Bäume oder Sträucher
     for (let u = -ext + 5; u < ext - 5; u += 9) for (let v = 2; v < edge - 4; v += 8) {
