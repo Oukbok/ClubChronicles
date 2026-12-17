@@ -17,6 +17,9 @@ import { venue } from './venues';
 import { carAt } from './houses';
 import { session } from './drills';
 import { quarterBuilding } from './quarter';
+import { crest, eraOf, walls } from './clubBuildings';
+import type { Era } from './clubBuildings';
+import { letters } from './lettering';
 
 export interface CampusSite { key: string; level: number; parcels: number }
 const world = (f: Frame, u: number, v: number): [number, number] => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u];
@@ -69,19 +72,65 @@ function ballFence(acc: Acc, f: Frame, u0: number, u1: number, v: number, h: num
   for (let u = u0; u <= u1 + 0.01; u += Math.max(4, (u1 - u0) / Math.max(1, Math.round((u1 - u0) / 6)))) acc.box('steel', f, u - 0.07, u + 0.07, v - 0.07, v + 0.07, 0, h + 0.15);
 }
 /** Haus mit Flachdach, Fensterbändern je Geschoss und Eingang zur Straße (−v). */
-function hall(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, floors: number, wall: Mat, glassy = false) {
+/** Gebäude auf dem Gelände: Sockel, Fensterbänder, Eingang mit Vordach; mit `label` eine Attika mit Wappen und Schriftzug
+ *  zur Straße (vorher schlichte Riegel ohne Namen, Pascal 17.12.2026: „veraltet“), ab 2001 auf einem Band in Vereinsfarbe. */
+function hall(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, floors: number, wall: Mat, glassy = false, label = '', e: Era = 1) {
   const h = floors * 3.2 + 0.4;
   acc.box('concrete', f, u0 - 0.1, u1 + 0.1, v0 - 0.1, v1 + 0.1, 0, 0.4);
   acc.box(wall, f, u0, u1, v0, v1, 0.4, h);
-  acc.box('roofDark', f, u0 - 0.3, u1 + 0.3, v0 - 0.3, v1 + 0.3, h, h + 0.3);
   for (let s = 0; s < floors; s++) {
     const z = 1.2 + s * 3.2, zt = z + (glassy ? 2.1 : 1.4);
     acc.box('glass', f, u0 + 0.8, u1 - 0.8, v0 - 0.05, v0, z, zt); acc.box('glass', f, u0 + 0.8, u1 - 0.8, v1, v1 + 0.05, z, zt);
     if (!glassy) for (let u = u0 + 3; u < u1 - 2; u += 3) { acc.box(wall, f, u - 0.25, u + 0.25, v0 - 0.07, v0, z - 0.1, zt + 0.1); acc.box(wall, f, u - 0.25, u + 0.25, v1, v1 + 0.07, z - 0.1, zt + 0.1); }
+    // Stirnseiten: Fensterband auch dort, sonst wirken die Riegel von der Seite wie Kisten
+    if (v1 - v0 > 6) for (const u of [u0, u1]) acc.box('glass', f, u - 0.05, u + 0.05, v0 + 1.2, v1 - 1.2, z, zt);
+    // Geschossband
+    if (s > 0) acc.box(e >= 2 ? 'dark' : 'concrete', f, u0 - 0.06, u1 + 0.06, v0 - 0.06, v1 + 0.06, z - 0.55, z - 0.35);
   }
+  // Attika mit Abdeckung, Fallrohre an den Ecken
+  const top = label ? h + 0.9 : h;
+  if (label) acc.box(wall, f, u0, u1, v0, v1, h, top);
+  acc.box(e >= 2 ? 'dark' : 'roofDark', f, u0 - 0.3, u1 + 0.3, v0 - 0.3, v1 + 0.3, top, top + 0.3);
+  for (const [u, v] of [[u0 + 0.15, v0 - 0.15], [u1 - 0.15, v0 - 0.15], [u0 + 0.15, v1 + 0.15], [u1 - 0.15, v1 + 0.15]]) acc.box('steel', f, u - 0.06, u + 0.06, v - 0.06, v + 0.06, 0.4, top);
   const um = (u0 + u1) / 2;
-  acc.box('dark', f, um - 1, um + 1, v0 - 0.09, v0, 0.4, 2.7);
-  acc.box('awning', f, um - 2.2, um + 2.2, v0 - 1.8, v0, 2.9, 3.05);
+  acc.box(glassy ? 'glass' : 'dark', f, um - 1, um + 1, v0 - 0.09, v0, 0.4, 2.7);
+  acc.box(e >= 2 ? 'dark' : 'awning', f, um - 2.2, um + 2.2, v0 - 1.8, v0, 2.9, 3.05);
+  if (e >= 2) acc.box('lamp', f, um - 2, um + 2, v0 - 1.75, v0 - 1.6, 2.86, 2.9);
+  if (!label) return;
+  const [fw, fl] = walls(f, u0, u1, v0, v1)[0], lh = 0.6, w = Math.min(fl - 4, label.length * 0.75 + 2);
+  const lu = fl / 2 + 0.6;
+  if (e >= 2) acc.box('cladClub', fw, lu - w / 2 - 1.4, lu + w / 2 + 0.3, -0.1, 0, h + 0.05, top - 0.05);
+  crest(acc, fw, lu - w / 2 - 0.7, h + 0.45, 0.38, 0.14);
+  letters(acc, fw, label, lu, h + 0.15, lh, 0.12, e >= 2 ? 'adWhite' : 'awning', w);
+}
+
+/** Trainingshalle: Tonnendach über einer Wand aus Wellblech (vorher Stufen aus Planen), Lichtband unter dem Dach, Tor an der Stirn. */
+function trainingHall(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, e: Era) {
+  const wh = 6, rise = Math.min(5, (u1 - u0) * 0.18), n = 10;
+  acc.box('concrete', f, u0 - 0.1, u1 + 0.1, v0 - 0.1, v1 + 0.1, 0, 0.4);
+  acc.box('clad', f, u0, u1, v0, v1, 0.4, wh - 1.2);
+  // Lichtband rundum unter dem Dach
+  acc.box('glass', f, u0 + 0.02, u1 - 0.02, v0 + 0.02, v1 - 0.02, wh - 1.2, wh);
+  for (let v = v0; v <= v1; v += 6) for (const u of [u0, u1]) acc.box('steel', f, u - 0.1, u + 0.1, v - 0.1, v + 0.1, wh - 1.2, wh);
+  const roof: Mat = e >= 3 ? 'membrane' : 'roof';
+  const zAt = (k: number) => wh + rise * Math.sin((Math.PI * k) / n), uAt = (k: number) => u0 - 0.4 + ((u1 - u0 + 0.8) * k) / n;
+  for (let k = 0; k < n; k++) {
+    const a0 = uAt(k), a1 = uAt(k + 1), z0 = zAt(k), z1 = zAt(k + 1);
+    acc.quad(roof, P(f, a0, v0 - 0.4, z0), P(f, a1, v0 - 0.4, z1), P(f, a1, v1 + 0.4, z1), P(f, a0, v1 + 0.4, z0));
+    acc.quad(roof, P(f, a0, v1 + 0.4, z0), P(f, a1, v1 + 0.4, z1), P(f, a1, v0 - 0.4, z1), P(f, a0, v0 - 0.4, z0));
+    // Stirnwände unter dem Bogen
+    for (const v of [v0, v1]) {
+      acc.quad('clad', P(f, a0, v, wh), P(f, a1, v, wh), P(f, a1, v, z1), P(f, a0, v, z0));
+      acc.quad('clad', P(f, a0, v, z0), P(f, a1, v, z1), P(f, a1, v, wh), P(f, a0, v, wh));
+    }
+  }
+  // Rolltor und Tür an der Stirn zur Straße, Schriftzug darüber
+  const um = (u0 + u1) / 2;
+  acc.box('steel', f, um - 2.5, um + 2.5, v0 - 0.08, v0, 0.4, 4.2);
+  for (let z = 0.8; z < 4.2; z += 0.35) acc.box('dark', f, um - 2.5, um + 2.5, v0 - 0.1, v0 - 0.08, z, z + 0.04);
+  acc.box('dark', f, um + 3.5, um + 4.5, v0 - 0.08, v0, 0.4, 2.6);
+  const [fw, fl] = walls(f, u0, u1, v0, v1)[0];
+  letters(acc, fw, 'HALLE', fl / 2, wh + 0.4, Math.min(1.1, rise * 0.35), 0.1, e >= 2 ? 'adWhite' : 'awning', fl * 0.4);
 }
 
 /**
@@ -101,7 +150,7 @@ function fullPitch(acc: Acc, f: Frame, uc: number, d: number, good: boolean, art
  * Trainingszentrum: Plätze in Stadionmaß (je zwei Parzellen einer), Kabinenhaus daneben oder als flacher Bau an der
  * Straße, ab Stufe 3 Ballfangzäune und Flutlicht, ab 4 Tribüne, ab 5 Kunstrasen und Trainingshalle.
  */
-function training(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number) {
+function training(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number, e: Era) {
   const W = u1 - u0;
   let n = Math.max(1, Math.floor((W + 1) / LANE));
   if (lv >= 4 && n >= 3) n--; // Platz für Funktionsgebäude und Halle
@@ -121,18 +170,17 @@ function training(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: num
     }
   }
   if (side) { // Funktionsgebäude neben den Plätzen, Stellplätze davor, ab Stufe 5 die Trainingshalle dahinter
-    const b0 = u1 - S + (S >= 22 ? 9 : 2), e = 10 + 9 + lv * 1.5;
-    hall(acc, f, b0, u1 - 3, 10, e, lv >= 4 ? 2 : 1, lv >= 3 ? 'plaster' : 'house', lv >= 5);
+    const b0 = u1 - S + (S >= 22 ? 9 : 2), he = 10 + 9 + lv * 1.5;
+    hall(acc, f, b0, u1 - 3, 10, he, lv >= 4 ? 2 : 1, lv >= 3 ? 'plaster' : 'house', lv >= 5, 'TRAININGSZENTRUM', e);
     acc.box('asphalt', f, b0, u1 - 3, 2, 8, 0.05, 0.08);
     for (let u = b0 + 1.6, i = 0; u < u1 - 4.5 && i < 2 + lv * 2; u += 2.6, i++) carAt(acc, f, u, 5, u * 3.3, false);
     if (lv >= 5) {
-      const h0 = e + 6, h1 = Math.min(d - 4, h0 + (S >= 50 ? 62 : 24));
-      acc.box('clad', f, b0, u1 - 3, h0, h1, 0, 7);
-      for (let r = 0; r < 4; r++) acc.box('membrane', f, b0 + r * 1.4, u1 - 3 - r * 1.4, h0 - 0.2, h1 + 0.2, 7 + r * 0.9, 7.9 + r * 0.9);
+      const h0 = he + 6, h1 = Math.min(d - 4, h0 + (S >= 50 ? 62 : 24));
+      trainingHall(acc, f, b0, u1 - 3, h0, h1, e);
     }
   } else { // kein Raum neben dem Platz: flaches Kabinenhaus an der Straße
     const um = (u0 + u1) / 2, hw = Math.min(W / 2 - 6, 12 + lv * 3);
-    hall(acc, f, um - hw, um + hw, 1.2, 5.6, 1, lv >= 3 ? 'plaster' : 'house');
+    hall(acc, f, um - hw, um + hw, 1.2, 5.6, 1, lv >= 3 ? 'plaster' : 'house', false, 'TRAININGSZENTRUM', e);
     for (let i = 0; i < 2 + lv; i++) carAt(acc, f, um + hw + 2.5 + i * 2.6, 3.4, i * 3.3 + u0, false);
   }
 }
@@ -141,15 +189,16 @@ function training(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: num
  * Jugendakademie und Nachwuchsleistungszentrum: ab zwei Parzellen Plätze in Stadionmaß, auf einer einzelnen Parzelle
  * ein Kleinfeld (55 × 35 m) hinter dem Schulhaus; ab Stufe 3 Internat.
  */
-function youth(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number, modern: boolean) {
+function youth(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number, modern: boolean, e: Era) {
+  const name = modern ? 'NACHWUCHSZENTRUM' : 'JUGENDAKADEMIE';
   const W = u1 - u0, seed = u0 * 2.3 + f.x * 0.017 + f.y * 0.011 + (modern ? 50 : 0), sc = modern ? 0.9 : 0.78;
   const wall = modern ? 'clad' : 'brick', wall2 = modern ? 'plaster' : 'house';
   if (W < LANE - 1) { // eine Parzelle: Schulhaus vorn, Kleinfeld dahinter
     const um = (u0 + u1) / 2, hw = Math.min(17.5, W / 2 - 1), t = turned(f, um, d - 58);
     pitch(acc, t, 0, 55, -hw, hw, lv >= 2, modern);
     session(acc, t, 0, 55, -hw, hw, 0, 8 + lv, seed, sc);
-    hall(acc, f, u0 + 4, u1 - 4, 9, 9 + 10 + lv, lv >= 3 ? 2 : 1, wall, modern);
-    if (lv >= 3) hall(acc, f, u0 + 4, u1 - 4, 9 + 10 + lv + 5, Math.min(d - 62, 9 + 10 + lv + 5 + 11), lv >= 5 ? 3 : 2, wall2);
+    hall(acc, f, u0 + 4, u1 - 4, 9, 9 + 10 + lv, lv >= 3 ? 2 : 1, wall, modern, name, e);
+    if (lv >= 3) hall(acc, f, u0 + 4, u1 - 4, 9 + 10 + lv + 5, Math.min(d - 62, 9 + 10 + lv + 5 + 11), lv >= 5 ? 3 : 2, wall2, false, '', e);
     for (let u = u0 + 5; u < u1 - 6; u += 1.2) acc.box('steel', f, u, u + 0.08, 4.5, 6.3, 0, 1); // Fahrradständer
     return;
   }
@@ -163,27 +212,27 @@ function youth(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number
   }
   if (side) {
     const b0 = u1 - S + 3;
-    hall(acc, f, b0, u1 - 2.5, 9, 9 + 10 + lv, lv >= 3 ? 2 : 1, wall, modern);
-    if (lv >= 3) hall(acc, f, b0, u1 - 2.5, 9 + 10 + lv + 5, 9 + 10 + lv + 5 + 16, lv >= 5 ? 3 : 2, wall2);
+    hall(acc, f, b0, u1 - 2.5, 9, 9 + 10 + lv, lv >= 3 ? 2 : 1, wall, modern, name, e);
+    if (lv >= 3) hall(acc, f, b0, u1 - 2.5, 9 + 10 + lv + 5, 9 + 10 + lv + 5 + 16, lv >= 5 ? 3 : 2, wall2, false, '', e);
     for (let u = b0 + 1; u < u1 - 4; u += 1.2) acc.box('steel', f, u, u + 0.08, 4.5, 6.3, 0, 1);
   } else { // Schulhaus als flacher Bau an der Straße
     const um = (u0 + u1) / 2, hw = Math.min(W / 2 - 6, 14 + lv * 2);
-    hall(acc, f, um - hw, um + hw, 1.2, 5.6, 1, wall, modern);
+    hall(acc, f, um - hw, um + hw, 1.2, 5.6, 1, wall, modern, name, e);
     for (let u = um + hw + 2; u < um + hw + 8; u += 1.2) acc.box('steel', f, u, u + 0.08, 2.2, 4, 0, 1);
   }
 }
 
 /** Leistungszentrum: Glashaus mit Laufbahn und Sprintstrecke. */
-function performance(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number) {
-  hall(acc, f, u0 + 4, u1 - 4, 14, Math.min(d - 6, 14 + 16 + lv * 2), lv >= 4 ? 2 : 1, 'clad', true);
+function performance(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number, e: Era) {
+  hall(acc, f, u0 + 4, u1 - 4, 14, Math.min(d - 6, 14 + 16 + lv * 2), lv >= 4 ? 2 : 1, 'clad', true, 'LEISTUNGSZENTRUM', e);
   for (let i = 0; i < 3; i++) acc.box('adRed', f, u0 + 4, u1 - 4, 4 + i * 1.3, 5.2 + i * 1.3, 0.05, 0.08);
   for (let i = 0; i <= 3; i++) acc.box('mark', f, u0 + 4, u1 - 4, 3.95 + i * 1.3, 4.05 + i * 1.3, 0.08, 0.1);
 }
 
 /** Medizinische Abteilung und Reha-Zentrum: Praxisbau, Reha mit Glasanbau (Bewegungsbad), Stellplätze. */
-function clinic(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number, reha: boolean) {
+function clinic(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number, reha: boolean, e: Era) {
   const v1 = Math.min(d - 8, 16 + 12 + lv);
-  hall(acc, f, u0 + 4, u1 - 4, 16, v1, lv >= 4 ? 2 : 1, 'plaster');
+  hall(acc, f, u0 + 4, u1 - 4, 16, v1, lv >= 4 ? 2 : 1, 'plaster', false, reha ? 'REHA' : 'MEDIZIN', e);
   if (reha) { acc.box('glassClear', f, u0 + 6, u1 - 6, v1, v1 + 8, 0, 4.2); acc.box('roof', f, u0 + 5.7, u1 - 5.7, v1 - 0.2, v1 + 8.3, 4.2, 4.4); }
   acc.box('asphalt', f, u0 + 4, u1 - 4, 3, 12, 0.05, 0.08);
   for (let u = u0 + 6, i = 0; u < u1 - 6 && i < 3 + lv; u += 2.7, i++) carAt(acc, f, u, 7.5, u * 2.1 + lv, i === 0 && !reha);
@@ -202,11 +251,12 @@ export function buildCampus(acc: Acc, f: Frame, w: number, d: number, size: numb
     const u1 = u + s.parcels * per, lv = Math.max(1, Math.min(5, s.level));
     // Vorschau im Planer (viewer.ts): nur das geplante Gebäude, die übrigen behalten ihren Platz
     if (only && s.key !== only) { u = u1; continue; }
-    if (s.key === 'trainingCenter') training(acc, f, u, u1, d, lv);
-    else if (s.key === 'youthAcademy') youth(acc, f, u, u1, d, lv, false);
-    else if (s.key === 'nlz') youth(acc, f, u, u1, d, lv, true);
-    else if (s.key === 'performanceCenter') performance(acc, f, u, u1, d, lv);
-    else if (s.key === 'medical' || s.key === 'rehaCenter') clinic(acc, f, u, u1, d, lv, s.key === 'rehaCenter');
+    const e = eraOf(year);
+    if (s.key === 'trainingCenter') training(acc, f, u, u1, d, lv, e);
+    else if (s.key === 'youthAcademy') youth(acc, f, u, u1, d, lv, false, e);
+    else if (s.key === 'nlz') youth(acc, f, u, u1, d, lv, true, e);
+    else if (s.key === 'performanceCenter') performance(acc, f, u, u1, d, lv, e);
+    else if (s.key === 'medical' || s.key === 'rehaCenter') clinic(acc, f, u, u1, d, lv, s.key === 'rehaCenter', e);
     else if (quarterBuilding(acc, f, s.key, lv, u, u1, d, year)) { /* Vereinsviertel (quarter.ts) */ }
     else {
       // Anlage des Umfelds (Parkplatz, Museum, Vereinsheim …) auf einem Grundstück: derselbe Bau wie auf dem Vorplatz, Front zur Straße
