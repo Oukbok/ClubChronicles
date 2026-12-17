@@ -21,9 +21,9 @@ import type { SponsorUi } from './useSponsorUi';
 
 export type DetailSel = { kind: 'deal'; deal: SponsorDeal } | { kind: 'free'; slot: SponsorSlotId } | null;
 
-export function CategoryDetail({ ctx, ui, sel, onOpenEvent }: { ctx: SpCtx; ui: SponsorUi; sel: DetailSel; onOpenEvent: (id: string) => void }) {
+export function CategoryDetail({ ctx, ui, sel, onOpenEvent, emptyText }: { ctx: SpCtx; ui: SponsorUi; sel: DetailSel; onOpenEvent: (id: string) => void; emptyText?: string }) {
   const [note, setNote] = useState<{ id: string; text: string } | null>(null);
-  if (!sel) return <DashBox title="Partner" span={2}><Empty icon="sponsoring">In dieser Kategorie gibt es noch keine Partner.</Empty></DashBox>;
+  if (!sel) return <DashBox title="Partner" span={2}><Empty icon="sponsoring">{emptyText ?? 'In dieser Kategorie gibt es noch keine Partner.'}</Empty></DashBox>;
   const { g, club, year } = ctx;
   if (sel.kind === 'free') {
     const def = SLOT_BY_ID[sel.slot];
