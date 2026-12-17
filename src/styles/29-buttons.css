@@ -333,3 +333,11 @@ button.ng-btn.primary:hover:not(:disabled) {
   background: var(--go-hover); border-color: var(--go-hover); color: var(--go-hover-ink); filter: none;
 }
 button.dg-go:hover:not(:disabled) { background: var(--go-hover); color: var(--go-hover-ink); filter: none; }
+
+/* Grüner Weiter-Knopf (Wunsch Pascal 17.12.2026: „Weiter sollte grün sein“) und roter Warn-Knopf, wenn die
+   Aufstellung einen großen Fehler hat (verletzter Spieler auf dem Platz, kein Torwart im Tor).
+   :not(.b3-primary):not(.on) hält die Gewichtung über .b3.b3-xl (weißer Rahmenknopf). */
+.b3.b3-go:not(.b3-primary):not(.on) { background: var(--go-bg); border-color: var(--go-bg); color: var(--go-ink); font-weight: 700; filter: none; }
+.b3.b3-go:not(.b3-primary):not(.on):hover:not(:disabled) { background: var(--go-bg-hover); border-color: var(--go-bg-hover); color: var(--go-ink); filter: none; }
+.b3.b3-warn:not(.b3-primary):not(.on) { background: var(--warn-btn-bg); border-color: var(--warn-btn-bg); color: var(--warn-btn-ink); font-weight: 700; filter: none; }
+.b3.b3-warn:not(.b3-primary):not(.on):hover:not(:disabled) { background: var(--warn-btn-bg-hover); border-color: var(--warn-btn-bg-hover); color: var(--warn-btn-ink); filter: none; }

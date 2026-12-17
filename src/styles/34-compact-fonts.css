@@ -2757,7 +2757,6 @@
 [data-fs] .tm-cs-auto { font-size: var(--fs-l); }
 [data-fs] .tm-cs-msg { font-size: var(--fs-l); }
 [data-fs] .tm-cs-foot .tm-dim { font-size: var(--fs-l); }
-[data-fs] .tm-cs-ok { font-size: 19px; }
 [data-fs] .tm-sys-name { font-size: 17.6px; }
 [data-fs] .tm-sys-ps { font-size: var(--fs-s); }
 [data-fs] .tm-sys-empty { font-size: var(--fs-m); }

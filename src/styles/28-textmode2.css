@@ -299,7 +299,8 @@
 .tm-cs-right { min-height: 0; display: flex; flex-direction: column; border-radius: var(--r-m); background: var(--panel); border: 1px solid var(--border); padding: 12px 16px; }
 .tm-cs-foot { display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 12px 36px 18px; border-top: 1px solid var(--border-soft); }
 .tm-cs-foot .tm-dim { margin-right: auto; font-size: var(--fs-l); }
-.tm-cs-ok { display: inline-flex; align-items: center; gap: 10px; padding: 12px 40px; font-size: 19px; }
+.tm-cs-ok, .tm-cs-back { min-width: 260px; }
+.tm-cs-ok { gap: 10px; }
 
 /* Spielsystem */
 .tm-sys { position: relative; display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; user-select: none; touch-action: none; }

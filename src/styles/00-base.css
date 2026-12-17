@@ -178,6 +178,9 @@
   --pos: var(--green);
   /* Hover der Haupt-/Weiter-Knöpfe (Wunsch Pascal: grün statt grau) */
   --go-hover: #4fb383; --go-hover-2: #2f8a5e; --go-hover-ink: #06180f; --go-hover-hi: #a8e3c4;
+  /* Grüner Weiter-Knopf (.b3-go, Wunsch Pascal 17.12.2026) und roter Warn-Knopf bei Fehler in der Aufstellung (.b3-warn) */
+  --go-bg: #2f8a5e; --go-bg-hover: #277550; --go-ink: #ffffff;
+  --warn-btn-bg: #b3261e; --warn-btn-bg-hover: #9a1f19; --warn-btn-ink: #ffffff;
   /* Assistent „Neues Spiel“ (24-newgame.css, Wunsch Pascal: mehr Farbe, ruhig): Ersatz-Akzent Rot wie der
      Startbildschirm (Wunsch Pascal 1.12.2026, statt Bernstein) = aktueller Schritt/Weiter/Auswahl (--ng-accent für
      Schrift/Linien, --ng-primary für den Hauptknopf), Grün = an/erledigt, Töne nach Bedeutung
