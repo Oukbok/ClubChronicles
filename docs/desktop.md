@@ -20,7 +20,7 @@ Spielstände heißen seit 16.12.2026 `<slot>.chroniclesave`; alte `<slot>.pitchs
 | `desktop/saves.cjs` | Spielstände als Dateien (gzip, atomar, Sicherung) |
 | `desktop/userdir.cjs` | Benutzerordner `Club Chronicles`, einmaliger Umzug aus `Pitchside Legacy`, `Pitchside`, `Legacy FC` bzw. `1975 A Football Manager` |
 | `desktop/sync-version.cjs` | übernimmt die Versionsnummer aus `package.json` |
-| `desktop/build/icon.png`, `icon.ico` | Programmsymbol = Ballmotiv (Ball im Lorbeerkranz, ohne Schrift) aus dem Logo „Club Chronicles“ (Pascal 16.12.2026), PNG 512 × 512, ICO 16–256 px; dasselbe Motiv als Favicon `images/start/favicon-64.png`/`favicon-256.png` |
+| `desktop/build/icon.png`, `icon.ico` | Programmsymbol = runder Knopf Navy + Gold mit mittigem Ball, ohne Schrift (Pascal 17.12.2026), PNG 512 × 512, ICO 16–256 px; dasselbe Motiv als Favicon `images/start/favicon-64.png`/`favicon-256.png` |
 | `fonts/` | Schriften des Spiels (woff2 + `fonts.css` + Lizenzen) – gelten für Browser **und** Desktop |
 | `.github/workflows/desktop.yml` | baut Windows + Linux auf GitHub |
 
