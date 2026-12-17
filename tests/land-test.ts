@@ -13,7 +13,8 @@ import { CAMPUS, buildRentalPlot, buyLandPlot, buyRentalPlot, campusNeed, clearL
 import { cityChanges, cityDates, cityMapAt, cityNews, clearCityCache } from '../src/engine/landCity';
 import { RENT_KINDS, isRentKind, rentBuildOffer, rentBuyOffer, rentOf } from '../src/engine/landRent';
 import { plotViews } from '../src/views/club/stadium/plotViews';
-import { chooseLot, consumers, landSummary, lotName, roomFor, syncSites } from '../src/engine/landSites';
+import { chooseLot, consumers, isCampus, landSummary, lotName, roomFor, syncSites } from '../src/engine/landSites';
+import { GROUNDS_MODULES } from '../src/data/groundsCatalog';
 import { startGroundsBuild } from '../src/game/groundsGame';
 import { clubMgmt } from '../src/game/clubMgmt';
 const addDaysT = (d: string, n: number) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
@@ -321,6 +322,14 @@ ok(Object.keys(small.plots).length === 1 && LAND_BY_ID[Object.keys(small.plots)[
   // Alter Spielstand: Besitz ohne `kind` behält die Art der Grundkarte
   const old = { ...gr, land: { plots: { n1a: { since: '1976-01-01', counted: true } }, sites: {} } } as any;
   ok(landMapFor(me, old, '2040-01-01').find((p) => p.id === 'n1a')!.kind === landMapOf(me.id, gr.location).find((p) => p.id === 'n1a')!.kind, 'Alter Stand: eigenes Land behält die Art der Grundkarte');
+}
+
+// Vereinsviertel (17.12.2026): nur auf eigenen Grundstücken
+{
+  const q = GROUNDS_MODULES.filter((m) => m.plot);
+  ok(q.length === 7 && q.every((m) => m.category === 'viertel'), `Vereinsviertel: sieben Gebäude (${q.length})`);
+  ok(q.every((m) => isCampus(m.key)) && !isCampus('fanshop'), 'Vereinsviertel: stehen nur auf Grundstücken, Fanshop nicht');
+  ok(q.every((m) => m.levels.every((l) => l.area >= 1 && l.cost > 0)), 'Vereinsviertel: jede Stufe braucht Fläche und kostet');
 }
 
 console.log(fails ? `\n${fails} Fehler` : '\nAlle Gelände-Tests bestanden');

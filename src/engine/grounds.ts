@@ -140,7 +140,7 @@ export function accessInfo(club: Club, gr: ClubGrounds, year: number, attendance
   const spaces = Math.round(eff(gr, 'parking', 'spaces', year));
   const street = Math.round(loc.street * sizeF);
   // ÖPNV betreibt die Stadt: kein Verschleiß-Abschlag.
-  const transit = Math.round(loc.baseTransit * sizeF + (levelDef('transit', levelOf(gr, 'transit'))?.transitCap ?? 0));
+  const transit = Math.round(loc.baseTransit * sizeF + (levelDef('transit', levelOf(gr, 'transit'))?.transitCap ?? 0) + eff(gr, 'mobility', 'transitCap', year));
   const capacity = Math.round(spaces * 2.5 + street + transit);
   const demand = Math.round(attendance * (1 - loc.walk));
   return { capacity, demand, ratio: demand > 0 ? capacity / demand : 9, spaces, transit, street };
@@ -180,7 +180,7 @@ export function groundsAttendanceParts(club: Club, gr: ClubGrounds, year: number
   const parts: Contribution[] = [];
   const loc = LOCATIONS[gr.location];
   if (loc.att) parts.push({ label: `Lage (${loc.name})`, value: loc.att });
-  for (const k of ['transit', 'familyBlock', 'floodlight'] as GroundsModuleKey[]) {
+  for (const k of ['transit', 'familyBlock', 'floodlight', 'busPark', 'mobility'] as GroundsModuleKey[]) {
     let v = eff(gr, k, 'att', year);
     if (k === 'familyBlock' && year >= 1980 && year < 1993) v *= 1.5; // Familien kehren zurück
     if (v) parts.push({ label: GROUNDS_BY_KEY[k].name, value: v });
@@ -248,8 +248,8 @@ export function matchdayItems(club: Club, gr: ClubGrounds, attendance: number, y
     const parked = Math.min(cars, spaces);
     items.push({ label: 'Parkgebühren', amount: Math.round(parked * 1.5 * md), kind: 'matchday' });
   }
-  // Je-Kopf- und Pauschalposten (Ordnungsdienst, Shuttle, Kombiticket, Familienblock, Fan-Zone)
-  for (const k of ['transit', 'stewards', 'familyBlock', 'fanZone'] as GroundsModuleKey[]) {
+  // Je-Kopf- und Pauschalposten (Ordnungsdienst, Shuttle, Kombiticket, Familienblock, Fan-Zone, Busparkplatz)
+  for (const k of ['transit', 'stewards', 'familyBlock', 'fanZone', 'busPark'] as GroundsModuleKey[]) {
     const d = levelDef(k, levelOf(gr, k));
     if (!d) continue;
     const cm = k === 'fanZone' || k === 'familyBlock' ? condMult(gr.modules[k], GROUNDS_BY_KEY[k], year) : 1;

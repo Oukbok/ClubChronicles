@@ -29,7 +29,8 @@ export const CAMPUS: { key: string; prefer?: LandSide }[] = [
   { key: 'medical', prefer: 'east' }, { key: 'rehaCenter', prefer: 'east' },
 ];
 const CAMPUS_SIDE = Object.fromEntries(CAMPUS.map((c) => [c.key, c.prefer])) as Record<string, LandSide | undefined>;
-export const isCampus = (key: string) => key in CAMPUS_SIDE;
+/** Steht nur auf eigenen Grundstücken: Einrichtungen des Campus und das Vereinsviertel (`GroundsModuleDef.plot`). */
+export const isCampus = (key: string) => key in CAMPUS_SIDE || !!GROUNDS_BY_KEY[key as keyof typeof GROUNDS_BY_KEY]?.plot;
 /** „Heute“ für die Regeln der Karte: jede laufende Räumung zählt als nicht fertig (fertige trägt `landDaily` täglich aus). */
 const NOW = '';
 
