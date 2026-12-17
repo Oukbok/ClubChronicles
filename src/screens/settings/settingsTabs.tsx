@@ -168,6 +168,11 @@ function DisplayTab({ s, set }: P) {
           <Seg value={s.colorMode ?? THEME_DEFAULT} options={[['hell', 'Hell'], ['dunkel', 'Dunkel']] as [Theme, string][]} onChange={(v) => set({ colorMode: v })} />
         </SetRow>
       </SetGroup>
+      <SetGroup title="3D-Grafik">
+        <SetRow title="Qualität" note="Gilt für das Stadion in 3D. Automatisch misst einmal, wie schnell der Rechner zeichnet, und wählt die passende Stufe. Mittel lässt die weichen Schatten in Ecken und Fugen weg, Niedrig zeigt einfache Formen.">
+          <Seg value={s.graphics3d ?? 'auto'} options={[['auto', 'Automatisch'], ['high', 'Hoch'], ['medium', 'Mittel'], ['low', 'Niedrig']]} onChange={(v) => set({ graphics3d: v })} />
+        </SetRow>
+      </SetGroup>
       <SetGroup title="Tischplatte">
         <div className="stw-desk">
           {DESK_WOODS.map((w) => {

@@ -193,6 +193,11 @@ for (const track of [false, true]) {
   ok(!!one.box && one.depth > profileOf(blk('main_m', 'schale', 1), false).depth, 'Ein Rang mit Logen: Logenreihe fehlt');
   const two = profileOf(blk('main_m', 'schale', 2, 6, true), true);
   const slots = loungeSlots(dim, blk('main_m', 'schale', 2, 6, true), two);
+  // Logenebene wie in Frankfurt: Balkon mit zwei Reihen hinter dem vollen Unterrang, Mittelrang über der Logendecke
+  const B = two.balcony, plain = profileOf(blk('main_m', 'schale', 2), false);
+  ok(!!B && B.rows === 2 && B.d0 >= two.tiers[0].d1 - 0.01 && B.z0 > two.tiers[0].z1, 'Logenbalkon fehlt oder liegt im Unterrang');
+  ok(!!B && two.tiers[1].z0 > B.zc && two.height > plain.height + 3, 'Logenebene hebt den Mittelrang nicht an');
+  ok(two.tiers[0].rows === 26 && two.tiers[0].d1 === plain.tiers[0].d1, 'Unterrang mit Logen ist nicht vollständig');
   ok(slots.filter((x) => !x.vip).length === 6 && slots.filter((x) => x.vip).length === 1, `Logen: ${slots.length} Abschnitte statt 6 Logen + Business-Club`);
   ok(slots.every((x) => x.t0 >= 0 && x.t1 <= 1 && x.t1 > x.t0), 'Logen liegen außerhalb des Blocks');
   const side = (seat: 'schale' | 'steh') => (['main_n', 'main_m', 'main_s'] as BlockId[]).map((id) => blk(id, seat, 2));
