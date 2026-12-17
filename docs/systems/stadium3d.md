@@ -39,6 +39,9 @@ Grundstücke (Etappe 8).
   Tabelle `STYLE_SPECS` (Dachart: flach, Giebel, Fachwerk, Pylonen, Masten, Ring, Welle, Faltdach; Fassade: Ziegel,
   Ziegelbögen, Rippen, V-Stützen, Blech, Glas, Lamellen, Medienfassade, Rautengitter, Erdwall, Hülle). Die Ränge sind in
   allen Stilen gleich. `StadiumInput.styles` nennt je Block die Kurzform (z. B. `C3`).
+- Typ `C3` (Stahl ab 2022) = die Probe „moderne Arena“ im Spiel (Wunsch Pascal 17.12.2026): Leuchtstreifen hinter einem nach
+  oben ausgestellten Rautengitter, Farbe nach dem Winkel um die Spielfeldmitte im Regenbogen (`hifi/epoch34.ts` `rainbowAt`,
+  24 Töne `rgb0` … `rgb23` in palette.ts), Druckring oben, Kissendach. Prüfbilder `SET=arena node tests/stadium-hifi-shots.mjs`.
 - `palette.ts` – Farben des neutralen Stils (Modelloptik, bewusst kein Fotorealismus). Die fünf Stillinien (Etappe 5)
   ersetzen diese Tabelle je Block. Sitzfarbe = Vereinsfarbe.
 - `viewer.ts` – `StadiumViewer`: Szene (Rasen mit Linien als Canvas-Bild, Vorplatz, Sonne mit Schatten), Kamera (linke
