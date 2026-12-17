@@ -53,6 +53,8 @@ const list = YEARS.map((y) => {
   return { file: file(y), name: `Test ${y}`, clubName: meta.clubName, season: meta.season, gameDate: meta.gameDate, generated: today, note: `Pascal Franke seit 1975 · erzeugt ${today}` };
 });
 writeFileSync('public/saves/index.json', JSON.stringify(list, null, 2) + '\n');
+// Karten-Angaben fürs Fenster „Spiel laden“ (Platz, Form, Kontostand …; Wunsch Pascal 17.12.2026).
+execFileSync('node', ['scripts/run-ts.mjs', 'scripts/test-saves-cards.ts'], { stdio: ['ignore', 'inherit', 'inherit'] });
 mkdirSync('test-output', { recursive: true });
 writeFileSync('test-output/test-saves-career.md', report.join('\n') + '\n');
 console.log('Vorlagen geschrieben:', YEARS.map(file).join(', '));

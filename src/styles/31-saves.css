@@ -9,103 +9,159 @@
 
 .svb {
   display: flex; flex-direction: column;
-  width: min(1040px, 94vw); height: min(760px, 88vh);
+  /* Wahl Pascal 17.12.2026 (Mockup 06): breites Fenster mit Kartenreihe; Design 2560 × 1440. */
+  width: min(2320px, calc(94 * var(--vw, 1vw))); height: min(1290px, calc(90 * var(--vh, 1vh)));
   box-sizing: border-box; overflow: hidden;
-  background: var(--desk-paper);
-  background-blend-mode: normal, multiply;
-  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--paper-sheet);
+  border: 1px solid var(--border); border-radius: 10px;
   box-shadow: var(--desk-shadow);
   color: var(--text); font-family: var(--font-ui);
   text-align: left; cursor: default;
 }
 /* Startbildschirm: .st-sub gibt Unterseiten sonst 720 px Breite vor */
-.st-sub > .svb { width: min(1040px, 94vw); max-width: none; flex: none; }
+.st-sub > .svb { width: min(2320px, calc(94 * var(--vw, 1vw))); max-width: none; flex: none; }
 .svb-overlay { display: flex; align-items: center; justify-content: center; }
 
-/* ---- Kopf: Dunkelblau wie die Boxköpfe ------------------------------------- */
+/* ---- Kopf: Dunkelblau wie die Boxköpfe, Pfeile zum Blättern ------------------ */
 .svb-head {
-  flex: none; display: flex; align-items: center; gap: 14px;
-  height: 60px; padding: 0 14px 0 24px; box-sizing: border-box;
-  background: var(--akte-grain), var(--navy); color: var(--navy-ink);
+  flex: none; display: flex; align-items: center; gap: 22px;
+  height: 100px; padding: 0 28px 0 40px; box-sizing: border-box;
+  background: var(--navy); color: var(--navy-ink);
 }
 .svb-title {
-  margin: 0; font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 700;
-  letter-spacing: 1px; text-transform: uppercase; color: var(--navy-ink); line-height: 1;
+  margin: 0; font-family: var(--font-display); font-size: 45px; font-weight: 800;
+  letter-spacing: 1.6px; text-transform: uppercase; color: var(--navy-ink); line-height: 1;
 }
 .svb-count {
-  font-size: var(--fs-m); font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase;
+  font-family: var(--font-display); font-size: 24px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase;
   color: var(--navy-ink-2);
 }
-.svb-head .svb-close { margin-left: auto; min-width: 120px; }
+.svb-nav { margin-left: auto; display: flex; gap: 10px; margin-right: 18px; }
+.svb-head .b3 { height: 64px; background: transparent; color: var(--navy-ink); border: 1px solid var(--navy-line-2); box-shadow: none; }
+.svb-head .b3:hover:not(:disabled) { background: var(--navy-hover); }
+.svb-head .svb-close { min-width: 232px; font-family: var(--font-display); font-size: 26px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.svb-arr { position: relative; width: 76px; min-width: 76px; padding: 0; }
+.svb-arr::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 15px; height: 15px;
+  border: solid currentColor; border-width: 0 0 3px 3px;
+}
+.svb-arr-l::before { transform: translate(-30%, -50%) rotate(45deg); }
+.svb-arr-r::before { transform: translate(-70%, -50%) rotate(-135deg); }
+.svb-head .svb-arr:disabled { opacity: 0.35; }
 
 /* ---- Inhalt ----------------------------------------------------------------- */
-.svb-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 22px 24px 24px; }
+.svb-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 36px 0 30px 40px; }
 .svb-sec {
-  display: flex; align-items: baseline; gap: 12px; margin: 0 0 10px;
-  font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 700;
-  letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-3);
+  display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px;
+  font-family: var(--font-display); font-size: 26px; font-weight: 700;
+  letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-3);
 }
-.svb-sec-gap { margin-top: 26px; }
-.svb-sec-note {
-  font-family: var(--font-ui); font-size: var(--fs-m); font-weight: 500;
-  letter-spacing: 0; text-transform: none; color: var(--text-3);
+/* Kartenreihe: scrollt waagerecht, die eigene Leiste darunter zeigt die Stelle (keine Browser-Leiste). */
+.svb-list {
+  flex: 1 1 auto; min-height: 0; display: flex; gap: 29px; padding: 3px 40px 6px 3px;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: x proximity;
 }
-.svb-list { display: flex; flex-direction: column; gap: 8px; }
+.svb-list::-webkit-scrollbar { display: none; }
 
-/* Zeile: Name/Verein · Spieldatum/gespeichert · Knöpfe (feste Spalten, nichts springt) */
-.svb-row {
-  display: grid; grid-template-columns: minmax(0, 1fr) 240px 280px; align-items: center; gap: 20px;
-  min-height: 78px; padding: 12px 16px 12px 20px; box-sizing: border-box;
-  background: var(--paper-sheet); border: 1px solid var(--border-soft); border-radius: 6px;
-  transition: border-color 0.14s;
+/* Karte (Klasse svb-row bleibt für die Tests) */
+.svb-card {
+  flex: none; width: 520px; display: flex; flex-direction: column; scroll-snap-align: start;
+  background: var(--paper-sheet); border: 1px solid var(--border-soft); border-radius: 10px; overflow: hidden;
+  box-shadow: 0 1px 4px rgba(var(--shade-rgb), 0.1);
 }
-.svb-row:hover { border-color: var(--border); }
-.svb-row.cur, .svb-row.cur:hover { border-color: var(--accent); }
-.svb-main { min-width: 0; }
-.svb-name {
-  display: flex; align-items: center; gap: 8px; min-width: 0;
-  font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 700; color: var(--text);
-  line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
+.svb-card.sel { border-color: var(--hl); box-shadow: 0 0 0 3px var(--hl); }
+.svb-ph { position: relative; flex: 0 1 440px; min-height: 240px; background: var(--navy) center / cover no-repeat; }
+.svb-ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(var(--shade-rgb), 0.8) 100%); }
+.svb-yr { position: absolute; left: 30px; bottom: 18px; z-index: 1; font-family: var(--font-display); font-size: 96px; font-weight: 800; line-height: 1; color: var(--navy-ink); }
+.svb-tags { position: absolute; left: 18px; top: 18px; right: 18px; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; }
 .svb-tag {
-  flex: none; padding: 1px 6px; border: 1px solid var(--accent); border-radius: 3px;
-  font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.5px;
-  text-transform: uppercase; color: var(--accent-fg);
+  flex: none; padding: 3px 9px; border: 1px solid var(--navy-line-2); border-radius: 4px;
+  background: rgba(var(--shade-rgb), 0.7); color: var(--navy-ink);
+  font-family: var(--font-ui); font-size: 16px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
 }
-.svb-meta {
-  margin-top: 3px; font-size: var(--fs-l); color: var(--text-2);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+.svb-tag.hl { background: var(--hl); border-color: var(--hl); color: var(--hl-ink); }
+.svb-crest {
+  position: absolute; right: 24px; bottom: -50px; z-index: 2; width: 122px; height: 122px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; border-radius: 50%;
+  background: var(--paper-sheet); box-shadow: 0 4px 14px rgba(var(--shade-rgb), 0.3);
 }
-.svb-when { min-width: 0; text-align: right; }
-.svb-date { font-size: var(--fs-l); font-weight: 600; color: var(--text); white-space: nowrap; }
-.svb-saved { margin-top: 3px; font-size: var(--fs-m); color: var(--text-3); white-space: nowrap; }
-.svb-act { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
-.svb-act .svb-btn { min-width: 128px; }
-.svb-btn-ph { display: inline-block; }
-.svb-ask { margin-right: auto; font-size: var(--fs-m); font-weight: 600; color: var(--text-2); white-space: nowrap; }
-.svb-act .b3 { min-width: 0; }
-.svb-act .b3.svb-btn { min-width: 128px; }
+.svb-crest img { width: 92px; height: 92px; object-fit: contain; }
+.svb-bd { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 22px 30px 28px; }
+.svb-bd > * { flex-shrink: 0; }
+.svb-name {
+  margin-right: 128px; font-family: var(--font-display); font-size: 40px; font-weight: 700; color: var(--text);
+  line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.svb-meta { margin-top: 6px; font-size: 19px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.svb-kv {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; margin-top: 22px; padding: 20px 0;
+  border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft);
+}
+.svb-k { font-size: 16px; font-weight: 600; letter-spacing: 0.7px; text-transform: uppercase; color: var(--text-3); }
+.svb-v { margin-top: 4px; font-family: var(--font-display); font-size: 30px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.svb-v small { font-family: var(--font-ui); font-size: 18px; font-weight: 500; color: var(--text-2); }
+.svb-form { display: inline-flex; gap: 6px; vertical-align: middle; }
+.svb-form b {
+  width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px;
+  font-family: var(--font-ui); font-size: 17px; font-weight: 700;
+  background: var(--paper-card); border: 1px solid var(--border-soft); color: var(--text-2);
+}
+.svb-form b.svb-fr-W { color: var(--pos); }
+.svb-form b.svb-fr-L { color: var(--neg); }
+.svb-mgr { display: flex; align-items: center; gap: 16px; margin-top: 20px; min-width: 0; }
+.svb-face { flex: none; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: top; border: 1px solid var(--border); background: var(--paper-card); }
+.svb-mgr b { display: block; font-family: var(--font-display); font-size: 27px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.svb-mgr span { display: block; font-size: 19px; color: var(--text-2); min-height: 1.2em; }
+.svb-next {
+  display: flex; justify-content: space-between; gap: 14px; margin-top: 18px; padding-top: 16px;
+  border-top: 1px solid var(--border-soft); font-size: 19px; color: var(--text-3); white-space: nowrap;
+}
+.svb-next b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: var(--text); }
+.svb-saved { margin-top: 10px; font-size: 18px; color: var(--text-3); white-space: nowrap; }
+.svb-act { margin-top: auto; padding-top: 16px; display: flex; align-items: center; gap: 13px; }
+.svb-act .b3 { height: 66px; font-family: var(--font-display); font-size: 26px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.svb-act .svb-btn { flex: 1 1 0; min-width: 0; }
+/* Hauptknöpfe Navy wie im gewählten Mockup 06 (nicht die Vereinsfarbe) */
+.svb .b3-primary { background: var(--navy-on, var(--navy)); border-color: var(--navy-on, var(--navy)); color: var(--navy-ink); }
+.svb .b3-primary:hover:not(:disabled) { background: var(--navy-hover); border-color: var(--navy-hover); }
+.svb-act .svb-btn-yn { flex: 0 0 110px; min-width: 0; }
+.svb-ask { flex: 1 1 auto; font-size: 20px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+
+/* Leiste unter der Reihe: Neuester → Ältester, Daumen = sichtbarer Teil */
+.svb-track { flex: none; display: flex; align-items: center; gap: 32px; margin: 26px 40px 0 0; }
+.svb-hint { display: flex; align-items: center; gap: 14px; font-size: 18px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); white-space: nowrap; }
+.svb-hint i { position: relative; width: 94px; height: 2px; background: var(--text-4); }
+.svb-hint i::after { content: ""; position: absolute; right: 0; top: -5px; width: 10px; height: 10px; border: solid var(--text-4); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+.svb-bar { position: relative; flex: 1 1 auto; height: 11px; border-radius: 6px; background: var(--border-soft); cursor: pointer; }
+.svb-thumb { position: absolute; top: 0; bottom: 0; min-width: 40px; border-radius: 6px; background: var(--navy-on, var(--navy)); transition: left 0.12s, width 0.12s; }
+.svb-pos { min-width: 120px; text-align: right; font-size: 18px; color: var(--text-3); white-space: nowrap; }
 
 .svb-empty {
-  padding: 22px; text-align: center; font-size: var(--fs-l); color: var(--text-3);
-  border: 1px dashed var(--border); border-radius: 6px;
+  flex: 1 1 auto; display: flex; align-items: center; justify-content: center; margin-right: 40px;
+  font-size: 22px; color: var(--text-3); border: 1px dashed var(--border); border-radius: 8px;
 }
-.svb-err { margin-top: 10px; font-size: var(--fs-s); font-weight: 600; color: var(--neg); }
+.svb-err { margin-top: 10px; font-size: 18px; font-weight: 600; color: var(--neg); }
 
 /* ---- Neuer Spielstand (Speichern) ------------------------------------------ */
-.svb-new { margin-bottom: 24px; }
-.svb-new-row { display: flex; gap: 10px; }
+.svb-new { flex: none; margin: 0 40px 28px 0; }
+.svb-new-row { display: flex; gap: 14px; }
 .svb-input {
-  flex: 1 1 auto; min-width: 0; height: var(--btn-h-m); padding: 0 12px; box-sizing: border-box;
+  flex: 1 1 auto; min-width: 0; height: 66px; padding: 0 18px; box-sizing: border-box;
   background: var(--paper-sheet); color: var(--text); border: 1px solid var(--border); border-radius: var(--btn-radius);
-  font-family: var(--font-ui); font-size: var(--fs-l);
+  font-family: var(--font-ui); font-size: 22px;
 }
 .svb-input::placeholder { color: var(--text-4); }
 .svb-input:focus { outline: none; border-color: var(--navy-fg); }
-.svb-btn-wide { min-width: 170px; }
+.svb-btn-wide { min-width: 300px; height: 66px; font-family: var(--font-display); font-size: 26px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+/* Speichern: Platz für das Namensfeld – Karten etwas kürzer */
+.svb-save .svb-ph { flex: 0 0 230px; min-height: 0; }
+[data-fs] .svb.svb-save .svb-yr, .svb.svb-save .svb-yr { font-size: 76px; }
+[data-fs] .svb.svb-save .svb-act .b3, .svb.svb-save .svb-act .b3 { font-size: 22px; letter-spacing: 0.6px; }
+.svb-save .svb-act .svb-btn:first-child { flex-grow: 1.4; }
 
 /* ---- Laden läuft: Knopf bleibt gesperrt, mit Ladekreis (ui/useBusy.ts) ----------- */
 .svb-act .b3.is-loading:disabled { opacity: 1; cursor: progress; }
+.svb-act .b3 .svb-spin { margin-right: 10px; }
 .svb .b3:disabled { cursor: not-allowed; }
 .svb .b3.is-loading:disabled { cursor: progress; }
 .svb-spin, .ld-spin {

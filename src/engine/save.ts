@@ -72,6 +72,8 @@ export interface SaveMeta {
   version: number;
   /** Ironman-Stand (game/ironman.ts): wird nur vom eigenen Spiel geschrieben. */
   ironman?: boolean;
+  /** Angaben für die Karte im Fenster „Spiel laden“ (game/saveCard.ts, seit 17.12.2026); fehlt bei älteren Ständen. */
+  card?: import('../game/saveCard').SaveCard;
 }
 
 /** Ein vollständiger Speicherstand: Metadaten + serialisierter Spielzustand. */
@@ -499,6 +501,11 @@ export interface BuiltinSave {
   gz?: string;
   /** Erzeugungstag der Vorlage (YYYY-MM-DD); ältere Kopien im Speicher gelten als veraltet. */
   generated?: string;
+  /** Karte im Fenster „Spiel laden“ (scripts/test-saves-cards.ts schreibt sie aus der Vorlage). */
+  card?: import('../game/saveCard').SaveCard;
+  managerName?: string;
+  /** Zeitpunkt für die Reihenfolge (neuester links); fehlt = `generated`. */
+  savedAt?: string;
 }
 
 /** Slot-Präfix der Vorlagen-Kopien – keine eigenen Spielstände des Spielers. */
@@ -597,7 +604,7 @@ export async function importBuiltinSave(b: BuiltinSave): Promise<string> {
   const payload = safeParse<SaveSlot<unknown>>(json);
   if (!payload?.game) throw new Error('Vorlage ist beschädigt');
   const slot = builtinSlotOf(b);
-  payload.meta = { ...payload.meta, slot, name: b.name, clubName: b.clubName, season: b.season, gameDate: b.gameDate, savedAt: new Date().toISOString(), version: payload.meta?.version ?? SAVE_VERSION };
+  payload.meta = { ...payload.meta, slot, name: b.name, clubName: b.clubName, season: b.season, gameDate: b.gameDate, ...(b.card ? { card: b.card } : {}), savedAt: new Date().toISOString(), version: payload.meta?.version ?? SAVE_VERSION };
   if (backend) await backend.put(slot, payload.meta, JSON.stringify(payload));
   else {
     writeSlot(slot, payload);
