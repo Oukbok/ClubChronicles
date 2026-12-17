@@ -10,6 +10,8 @@ export function reliefCode(countryKey: string, date: string): string | null {
   return mapCountryOf(countryKey, date);
 }
 
+// „meet“ statt „slice“: die schmale Box schnitt sonst Länder seitlich ab (Deutschland im Osten, Wunsch Pascal 17.12.2026).
+// Der Rand oberhalb/unterhalb zeigt das übrige Kartenbild bzw. das Meer.
 export function CountryRelief({ code, name }: { code: string; name: string }) {
   const cal = MAP_CALIBRATION[code];
   if (!cal) return null;
@@ -17,7 +19,7 @@ export function CountryRelief({ code, name }: { code: string; name: string }) {
   const [vx, vy, vw, vh] = cal.view;
   return (
     <div className="cmp-relief">
-      <svg viewBox={`${vx} ${vy} ${vw} ${vh}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Karte: ${name}`}>
+      <svg viewBox={`${vx} ${vy} ${vw} ${vh}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`Karte: ${name}`}>
         <rect x={vx - vw} y={vy - vh} width={vw * 3} height={vh * 3} className="pm-sea" />
         {img
           ? <image href={img} width={cal.width} height={cal.height} />
