@@ -18,6 +18,7 @@ import type { StadiumBlock } from '../../../types';
 import Icon from '../../../components/Icon';
 import { fmtDM } from '../../../ui/format';
 import { InfoTip } from '../../../ui/InfoTip';
+import { Photo } from './PlanArt';
 
 const span = (from: number, until?: number) => (until ? `${from || 'bis'}${from ? '–' : ' '}${until}` : from ? `ab ${from}` : 'immer');
 
@@ -44,11 +45,14 @@ const TRACK_ART = (on: boolean) => (
   <>{on && <rect x="3" y="4" width="42" height="26" rx="11" className="fl" />}<rect x={on ? 10 : 6} y={on ? 9 : 6} width={on ? 28 : 36} height={on ? 16 : 22} className="pitch" /><line x1="24" y1={on ? 9 : 6} x2="24" y2={on ? 25 : 28} className="ln" />{on && <rect x="3" y="4" width="42" height="26" rx="11" className="ln" />}</>
 );
 
-function Tile({ on, disabled, title, art, name, sub, note, onClick }: { on: boolean; disabled?: boolean; title?: string; art: ReactNode; name: string; sub: string; note?: string; onClick: () => void }) {
+/** Bild aus dem 3D-Modell je Wahl (Wunsch Pascal 17.12.2026, `node tests/planner-previews.mjs board,ads,track`):
+ *  je Gruppe gleiches Stadion und fester Blick, nur die Ausstattung wechselt. Fehlt die Datei, bleibt die Zeichnung. */
+function Tile({ on, disabled, title, art, photo, name, sub, note, onClick }: { on: boolean; disabled?: boolean; title?: string; art: ReactNode; photo?: string; name: string; sub: string; note?: string; onClick: () => void }) {
+  const svg = <svg viewBox="0 0 48 34" className="spx-art" aria-hidden="true">{art}</svg>;
   return (
     <button className={`spx-tile ${on ? 'on' : ''}`} disabled={disabled} title={title} aria-pressed={on} onClick={onClick}>
       {on && <span className="spx-check"><Icon name="check" size={12} /></span>}
-      <svg viewBox="0 0 48 34" className="spx-art" aria-hidden="true">{art}</svg>
+      {photo ? <span className="spx-pic"><Photo file={photo}>{svg}</Photo></span> : svg}
       <b>{name}</b>
       <small>{sub}</small>
       {note && <em>{note}</em>}
@@ -133,10 +137,10 @@ export function PlanExtras({ x, cur, year, blocks, fresh, onChange }: {
           return (
             <Cat key={g} title={GROUP_NAME[g]} value={t ? boardDef(t.kind).name + (usesSpots(t.kind) ? ' · ' + t.spots.map((sp) => SPOT_NAME[sp]).join(' · ') : '') : 'Keine'}>
               <div className="spx-tiles">
-                <Tile on={!t} art={BOARD_ART.none} name="Keine" sub={g === 'tafel' ? 'ohne Tafel' : g === 'wand' ? 'ohne Videowand' : 'nichts unter dem Dach'} note={bestand(!had.some((h) => boardGroup(h.kind) === g))} onClick={() => pick(g, 'none')} />
+                <Tile on={!t} art={BOARD_ART.none} photo={g === 'mitte' ? 'board-none' : 'board-none-wall'} name="Keine" sub={g === 'tafel' ? 'ohne Tafel' : g === 'wand' ? 'ohne Videowand' : 'nichts unter dem Dach'} note={bestand(!had.some((h) => boardGroup(h.kind) === g))} onClick={() => pick(g, 'none')} />
                 {list.map((k) => {
                   const need = t?.kind === k.id ? '' : boardNeeds(k.id, blocks);
-                  return <Tile key={k.id} on={t?.kind === k.id} disabled={!!need} title={need || k.text} art={BOARD_ART[k.id]} name={k.name}
+                  return <Tile key={k.id} on={t?.kind === k.id} disabled={!!need} title={need || k.text} art={BOARD_ART[k.id]} photo={`board-${k.id}`} name={k.name}
                     sub={`${span(k.from, k.until)} · ${price(k.cost)}${usesSpots(k.id) ? ' je Ort' : ''}`}
                     note={bestand(had.some((h) => h.kind === k.id)) ?? (need ? (k.id === 'ring' ? 'Ränge rundum nötig' : k.id === 'halo' ? 'gleich hohes volles Dach nötig' : 'volles Dach nötig') : undefined)} onClick={() => pick(g, k.id)} />;
                 })}
@@ -157,7 +161,7 @@ export function PlanExtras({ x, cur, year, blocks, fresh, onChange }: {
         <Cat title="Banden" value={adsName}>
           <div className="spx-tiles">
             {ads.map((a) => (
-              <Tile key={a.id} on={x.ads === a.id} title={a.text} art={ADS_ART[a.id]} name={a.name}
+              <Tile key={a.id} on={x.ads === a.id} title={a.text} art={ADS_ART[a.id]} photo={`ads-${a.id}`} name={a.name}
                 sub={`${span(a.from, a.until)} · ${price(a.cost)}`} note={bestand(cur.ads === a.id) ?? `Werbung ×${a.value.toLocaleString('de-DE', { minimumFractionDigits: 2 })}`} onClick={() => onChange({ ...x, ads: a.id })} />
             ))}
           </div>
@@ -165,8 +169,8 @@ export function PlanExtras({ x, cur, year, blocks, fresh, onChange }: {
 
         <Cat title="Laufbahn" value={x.track ? 'mit Laufbahn' : 'ohne Laufbahn'}>
           <div className="spx-tiles two">
-            <Tile on={!x.track} art={TRACK_ART(false)} name="Ohne Laufbahn" sub={cur.track ? `Rückbau ${price(TRACK_REMOVE_COST)}` : 'Fans nah am Feld'} note={bestand(!cur.track) ?? 'Stimmung +2'} onClick={() => onChange({ ...x, track: false })} />
-            <Tile on={x.track} art={TRACK_ART(true)} name="Mit Laufbahn" sub={cur.track ? 'Zuschauer weiter weg' : `Bau ${price(TRACK_ADD_COST)}`} note={bestand(cur.track) ?? 'Komfort und Stimmung −'} onClick={() => onChange({ ...x, track: true })} />
+            <Tile on={!x.track} art={TRACK_ART(false)} photo="track-0" name="Ohne Laufbahn" sub={cur.track ? `Rückbau ${price(TRACK_REMOVE_COST)}` : 'Fans nah am Feld'} note={bestand(!cur.track) ?? 'Stimmung +2'} onClick={() => onChange({ ...x, track: false })} />
+            <Tile on={x.track} art={TRACK_ART(true)} photo="track-1" name="Mit Laufbahn" sub={cur.track ? 'Zuschauer weiter weg' : `Bau ${price(TRACK_ADD_COST)}`} note={bestand(cur.track) ?? 'Komfort und Stimmung −'} onClick={() => onChange({ ...x, track: true })} />
           </div>
         </Cat>
       </div>

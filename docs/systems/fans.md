@@ -34,3 +34,9 @@ Die Spieltagsansicht (Verein › Stadion › Spieltag) zeigt Schals, Fahnen, Cho
 - Rivalitäten nur aus Sicht des eigenen Vereins (KI-Vereine untereinander nicht).
 - Abstiegsduelle/Relegation erzeugen noch keine Rivalität.
 - Pressekonferenzen (eigener Thread) können `rivalViews`/`env.scene` für Fragen nutzen.
+
+
+## Aus CLAUDE.md übernommen (17.12.2026)
+Diese Zeilen standen bis 17.12.2026 in CLAUDE.md und gelten weiter.
+
+- Fans, Rivalitäten & Fanszene: Rivalitäten aus der Spielgeschichte, Fanszene je Epoche, Publikumslieblinge/Identifikationsfigur → `docs/systems/fans.md`

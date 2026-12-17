@@ -10,3 +10,9 @@ Aus `CLAUDE.md` ausgelagert (12/2026), Inhalt unverändert. Inhalt: Fenster, Spi
 - **Version**: einzige Quelle `package.json` → `scripts/build.mjs` setzt `__APP_VERSION__`/`__APP_BUILD__` (Git-Kurzhash · Datum) → `engine/appVersion.ts` → Hauptmenü unten links (`.st-version`), `dist/version.json`; Desktop übernimmt sie mit `npm run sync`. Änderungen je Version in `CHANGELOG.md`.
 - Befehle: `cd desktop && npm ci && npm run dist:win | dist:linux | dist:dir | dist:win:zip | start`; `npm run test:desktop` (Hauptordner; Dateiablage immer, App-Teil nur mit Build/Electron, sonst übersprungen; ≈ 1 min). CI `.github/workflows/desktop.yml` (jeder Push auf main außer Doku, Tag `v*`, von Hand; Artefakte Windows-Installer/-Portable/Linux, 14 Tage). App-Teil des Tests braucht `playwright` (`npm i --no-save playwright`).
 - **Steam** (12/2026, aus bis zur App-ID): `desktop/steam.cjs` (App-ID aus `desktop/steam.json`/Umgebung, `steamworks.js` optional, Testbetrieb `CLUB_CHRONICLES_STEAM_FAKE`), Brücke `engine/steamBridge.ts`; Erfolge `game/achievements/` + `ui/achievements.ts` (Startbildschirm/Zahnrad › Erfolge, Hinweis `shell/AchievementToast.tsx`), Workshop für Datensätze `data/dataset/workshop.ts` + Editor › Datensätze (`editor/sections/home/WorkshopBar.tsx`). Anleitung `docs/steam.md`, Tests `npm run test:steam`, `npm run test:achievements`, `tests/achievements-shots.mjs`.
+
+
+## Aus CLAUDE.md übernommen (17.12.2026)
+Diese Zeilen standen bis 17.12.2026 in CLAUDE.md und gelten weiter.
+
+- Electron-Hülle für Windows/Linux/Steam Deck; Spielstände als Dateien, Version aus `package.json`. Anleitung `docs/desktop.md`, Überblick → `docs/systems/desktop.md`.

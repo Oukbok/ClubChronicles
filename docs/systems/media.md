@@ -24,3 +24,9 @@ Aus `CLAUDE.md` ausgelagert (12/2026), Inhalt unverändert. Inhalt: Presse, eige
 - **Editor** › Regeln & Welt › Pressekonferenzen (`editor/sections/PressQuestions.tsx`, CSS `editor/styles/press.css`): Liste + Karteikarte, Abschalten über `removed` `press:<id>`, Ändern/eigene Fragen im Datensatz-Feld `pressQuestions` (gleiche id ersetzt), angewandt in `data/dataset/apply.ts`.
 - **Spielstand**: `Game.pressConf` (optional) **je Manager** (`managerKey`, Vorbereitung Mehrspieler): Verlauf, offene Wetten, vorgemerkte Runde nach dem Spiel. Keine Migration nötig.
 - **Tests**: `npm run test:pressconf [startjahr]` (Saison ohne UI: Anzahl, Platzhalter, Abwechslung, Modi), Screenshots `npm run build && node tests/pressconf-shots.mjs [ordner] [anzahl]`. Wiki `data/wikiPressConf.ts`.
+
+
+## Aus CLAUDE.md übernommen (17.12.2026)
+Diese Zeilen standen bis 17.12.2026 in CLAUDE.md und gelten weiter.
+
+- Presse, Fotos, Vorschau & Spielbericht: Presse, eigene Spielerfotos, Vorschau „Nächstes Spiel“, Spielbericht, Pressekonferenzen (Risiko-System, `game/pressConf/`), Gegnerbericht je Epoche (`game/oppReport.ts`) → `docs/systems/media.md`

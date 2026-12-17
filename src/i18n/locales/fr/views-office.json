@@ -1,4 +1,12 @@
 {
+ "{0} · {1} Meldungen": "{0} · {1} messages",
+ "{0} Meldungen seit {1}": "{0} messages depuis le {1}",
+ "Meldung öffnen": "Ouvrir le message",
+ "Alle {0} Meldungen": "Les {0} messages",
+ "{0} gleichartige Meldungen": "{0} messages similaires",
+ "Wartet auf dich": "En attente de votre décision",
+ "heute fällig": "échéance aujourd'hui",
+ "noch 1 Tag": "encore 1 jour",
  "Aufgaben & Tipps": "Missions et conseils",
  "Fußball": "Football",
  "Gesellschaft": "Société",

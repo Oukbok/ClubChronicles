@@ -117,10 +117,14 @@ await page.locator(`${P} .bc-reset`).click();
 if ((await cap()) !== cap0) errors.push('Verwerfen stellt die Plätze nicht zurück');
 await page.locator(`${P} .bc-x`).click();
 
-// ---------- Stadion 2: Klick auf eine Tribüne im Modell öffnet den Planer bei dieser Tribüne ----------
+// ---------- Stadion 2: Klick auf eine Tribüne bei geschlossenem Planer öffnet Schritt 1 „Vorhaben“ (Umbau, nichts gewählt, #732) ----------
 if (!(await clickStadium(page, { block: 'south_w' }))) errors.push('Südtribüne lässt sich im Modell nicht anklicken');
 await page.waitForTimeout(400);
-if (!(await page.locator(`${P} .pln-stand[data-stand="south"].open`).count())) errors.push('Klick auf die Südtribüne öffnet sie nicht im Planer');
+if (!(await page.locator(P).count())) errors.push('Klick auf die Südtribüne öffnet den Planer nicht');
+else if (!/Vorhaben/.test((await page.locator(`${P} .pln-steps button.on`).first().textContent().catch(() => '')) ?? '')) errors.push('Klick bei geschlossenem Planer öffnet nicht Schritt 1 „Vorhaben“');
+if (await page.locator(`${P} .pln-sel`).count()) errors.push('Klick bei geschlossenem Planer hat schon eine Tribüne gewählt');
+await audit('klick_vorhaben');
+await next();
 s = await stand('south');
 await bigger(s, 3);
 await chip(s, 'Dach', 'volles Dach').catch(() => errors.push('Südtribüne: Dach lässt sich nicht wählen'));

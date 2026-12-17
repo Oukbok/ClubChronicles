@@ -2,7 +2,7 @@
 // STADION IN 3D – FERTIGE MODELLE (12/2026, Wunsch Pascal: realistische
 // Strukturen). Fahrzeuge, Flutlichtmast, Trainerbank, Eingang usw. kommen als
 // kleine GLB-Dateien aus `images/stadium3d/models/` (im Spiel `assets/…`;
-// Herkunft und Aufbereitung: docs/systems/stadium3d.md, scripts/stadium3d/
+// Herkunft und Aufbereitung: docs/systems/stadium3d/ (look.md), scripts/stadium3d/
 // prep_model.py). Die Bauteile melden nur, wo ein Modell steht (`Prop`,
 // acc.ts); solange ein Modell nicht geladen ist (`available`), zeichnen sie
 // ihre gerechnete Fassung. Jedes Modell: Boden auf Höhe 0, Mitte im Ursprung,

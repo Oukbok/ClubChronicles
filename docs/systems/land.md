@@ -13,6 +13,19 @@ U-Bahn-Abgang am Platz. Fahrgäste gehen durchs Tor auf den Torweg. Fahrzeuge fa
 `actors.ts` `routeOf`), Kurven gerundet. Klickziel „ÖPNV“ ist mit Gelände die Haltestellen-Stele (`venues.ts`) statt des alten
 Bahnsteigs am Stadion. Bilder: `node tests/stadium3d-shots.mjs test-output/stadium3d leute` (`leute_bus/tram/ubahn/schleife`).
 
+## Autos auf der Ringstraße und Fußweg vom Bahnhof (17.12.2026)
+Pascal: „korrigiere alle Transportmittel und der Rest ist ok, wie du es vorschlägst“. **Autos** (`stadium3d/traffic.ts`
+`ringTraffic`, aus `surroundings.ts`) fahren auf beiden Spuren rund um das Gelände, Rechtsverkehr (Südseite innen in +u), drei je
+Spur, am Spieltag vier, Form und Lack je Epoche wie die geparkten (`cars.ts` `carRig`). Sie halten nie; damit sie nie durch eine
+Bahn, einen Bus oder Fußgänger auf der Fahrbahn fahren, laufen Linie und Fußgänger in einem gemeinsamen Umlauf P (Gegenrichtung der
+Linie mit angeglichener Geschwindigkeit) und die Autos in P/m; je Auto wird eine Phase gesucht, die über den ganzen Umlauf frei
+bleibt (`schedule`, `freePhase`), sonst fährt es nicht. **Fußweg ab Stufe 4:** vom Bahnhof am Gehweg der Hauptstraße zur
+**Unterführung** am westlichen Zubringer (zwei Treppenhäuser mit Glasdach), am Zubringer (stadionseitiger Gehweg) hinauf, an der
+Ringstraße entlang zum **Überweg** vor dem Haltestellenplatz und durchs Tor; blaue **Wegweiser** an jeder Abzweigung. Die Gruppe
+geht im Umlauf n · P; ihr Zeitpunkt ist so gewählt, dass auf dem Überweg keine Bahn fährt. Fußgänger mit Zeitfenster blenden auf
+höchstens 2,5 m ein und aus (`people.ts`). Zebrastreifen überdecken den Mittelstrich. Test: `npm run test:stadium3d`
+(„Ringstraße Stufe …: … Zusammenstöße“).
+
 ## U-Bahn (14.12.2026)
 Ab Verkehrsstufe 3 (Kombiticket) steht am Haltestellenplatz vor dem Haupttor (früher an der Hauptstraße) ein **U-Bahn-Abgang** (`stadium3d/transit.ts`): Treppe mit
 Brüstung, Glasdach und blauer Säule ohne Schrift. Im Takt einer gedachten Bahn kommt ein Schwung Leute herauf und verteilt sich
