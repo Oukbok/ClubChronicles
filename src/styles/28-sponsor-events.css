@@ -270,3 +270,37 @@
 .spo-v .spe-mood i { gap: 3px; }
 .spo-v .spe-tag { min-width: 0; overflow: hidden; text-overflow: ellipsis; display: inline-block; line-height: 22px; }
 .spo-none { grid-column: 1 / -1; white-space: nowrap; }
+
+/* Box „gewählter Partner“ unter der Vertragstabelle (Wunsch Pascal 17.12.2026: Platz nutzen) */
+.spd-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; height: 100%; min-height: 0; overflow: auto; padding-top: 6px; box-sizing: border-box; }
+.spd-who { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px 16px; align-content: start; }
+.spd-logo { width: 84px; height: 84px; }
+.spd-blank { width: 84px; height: 84px; border: 1px dashed var(--border); border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.spd-name { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; }
+.spd-name b { font-family: var(--font-display); font-size: 30px; font-weight: 600; color: var(--text); line-height: 1.1; }
+.spd-name span { font-size: var(--fs-m); color: var(--text-2); line-height: 1.4; }
+.spd-mood { grid-column: 1 / -1; margin-top: 6px; }
+.spd-why { grid-column: 1 / -1; display: flex; flex-direction: column; }
+.spd-why > div { display: flex; justify-content: space-between; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-l); color: var(--text-2); }
+.spd-why em { font-style: normal; font-weight: 600; color: var(--text); }
+.spd-why .p em { color: var(--pos); }
+.spd-why .n em { color: var(--neg); }
+.spd-kvs { display: flex; flex-direction: column; min-width: 0; }
+.spd-kvs > div:not(.spd-acts) { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 2px; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-l); color: var(--text-2); }
+.spd-kvs > div > b { color: var(--text); text-align: right; }
+.spd-kvs > div.cl { align-items: flex-start; }
+.spd-acts { display: flex; gap: 12px; margin-top: 16px; }
+.spd-acts .b3 { flex: 1 1 0; }
+.spd-note { margin-top: 10px; }
+
+/* Übersicht: Kategorien füllen die Höhe, Karten größer */
+.spo-wall { display: grid; grid-template-rows: repeat(5, minmax(min-content, 1fr)); }
+.spo-cat { align-items: center; }
+.spo-card { height: 118px; padding: 12px 14px; grid-template-columns: 52px minmax(0, 1fr); }
+.spo-card .spc-logo { width: 52px; height: 52px; }
+.spo-n b { font-size: var(--fs-l); }
+.spo-v { font-size: var(--fs-l); }
+.spo-cat-h span { font-size: 22px; }
+.spo-cat-h b { font-size: var(--fs-l); }
+.spo-cat { grid-template-columns: 200px minmax(0, 1fr); }
+.spo-cards { grid-template-columns: repeat(7, minmax(0, 1fr)); }

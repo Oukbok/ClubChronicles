@@ -1479,6 +1479,14 @@
 [data-fs] .spo-v .spe-mood b { font-size: 17.6px; }
 [data-fs] .spo-v .spe-tag { font-size: 15px; }
 [data-fs] .spo-card.free .spo-n small { font-size: var(--fs-m); }
+[data-fs] .spd-name b { font-size: 30px; }
+[data-fs] .spd-name span { font-size: var(--fs-m); }
+[data-fs] .spd-why > div { font-size: var(--fs-l); }
+[data-fs] .spd-kvs > div:not(.spd-acts) { font-size: var(--fs-l); }
+[data-fs] .spo-n b { font-size: var(--fs-l); }
+[data-fs] .spo-v { font-size: var(--fs-l); }
+[data-fs] .spo-cat-h span { font-size: 22px; }
+[data-fs] .spo-cat-h b { font-size: var(--fs-l); }
 
 /* 28-positions.css */
 [data-fs] .psk-hint { font-size: var(--fs-xs); }
