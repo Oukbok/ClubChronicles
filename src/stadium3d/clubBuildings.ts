@@ -269,8 +269,26 @@ function tickets(acc: Acc, f: Frame, e: Era): number {
   return 6;
 }
 
+/** Rückseite eines Vereinsbaus: Fenster je Geschoss, Lieferzone mit Vordach, Fallrohre und Schriftzug mit Wappen oben –
+ *  die Standardansicht blickt von außen auf die Bauten, also oft auf diese Seite (17.12.2026). `doorAt` 0 = ohne Tür. */
+function rear(acc: Acc, w: Frame, l: number, h: number, floors: number, fh: number, e: Era, frame: Mat, label: string, doorAt = 0.25) {
+  for (let s = 0; s < floors; s++) winRow(acc, w, doorAt ? l * doorAt + 2.2 : 1.2, l - 1.2, 1.1 + s * fh, e >= 2 ? 1.6 : 1.2, e >= 2 ? 1.6 : 1.4, e >= 2 ? 3 : 2.6, frame);
+  if (doorAt) {
+    const u = l * doorAt;
+    door(acc, w, u, 1.8, 2.5, e <= 1 ? 'steel' : 'dark', false);
+    canopy(acc, w, u - 1.6, u + 1.6, 2.9, 1.4, e <= 1 ? 'roof' : 'dark');
+    acc.box('lamp', w, u - 0.3, u + 0.3, -0.25, -0.05, 3.05, 3.15);
+  }
+  for (const x of [0.35, l - 0.35]) downpipe(acc, w, x, h);
+  const zt = h - 0.15, lh = Math.min(0.75, Math.max(0.4, (h - floors * fh) + 0.35));
+  const cr = Math.min(0.9, lh * 1.1), cu = l / 2 - Math.min(l * 0.3, 5) - cr - 0.4;
+  if (e >= 2) acc.box('cladClub', w, cu - cr - 0.3, l - cu + cr + 0.3, -0.12, 0, zt - lh - 0.25, zt + 0.15);
+  crest(acc, w, cu, zt - lh / 2 - 0.05, cr, 0.18);
+  letters(acc, w, label, l / 2 + cr / 2, zt - lh - 0.05, lh, 0.16, e >= 2 ? 'adWhite' : 'awning', Math.min(l * 0.6, 10));
+}
+
 /** Fanshop (Stufe 1–5): Laden mit Schaufenstern, Markise und Schriftband, später Glasbau mit Portal. */
-function fanshop(acc: Acc, f: Frame, lv: number, e: Era): number {
+function fanshop(acc: Acc, f: Frame, lv: number, e: Era, label = 'FANSHOP'): number {
   const hw = 5 + lv * 1.6, d = 9 + lv, floors = lv >= 4 ? 2 : 1, h = floors * 3.8 + 0.5;
   const wall: Mat = e === 0 ? 'plaster' : e === 1 ? 'facade' : e === 2 ? 'dark' : 'bench';
   body(acc, f, -hw, hw, 0, d, h, wall, e === 0 ? 'brick' : 'concrete');
@@ -284,7 +302,7 @@ function fanshop(acc: Acc, f: Frame, lv: number, e: Era): number {
     door(acc, fw, fl / 2, 1.8, 2.5, frame);
     if (e === 0) awning(acc, fw, 0.5, fl - 0.5, 3.35, 1.5, 0.6);
     else canopy(acc, fw, 0.3, fl - 0.3, 3.05, 1.6, 'roof');
-    signBand(acc, fw, 0.6, fl - 0.6, 3.45, 4.15, 0.2, true, 'FANSHOP');
+    signBand(acc, fw, 0.6, fl - 0.6, 3.45, 4.15, 0.2, true, label);
   } else {
     // Glasfront über die ganze Breite, Portal in Vereinsfarbe um den Eingang
     curtain(acc, fw, 0.6, fl - 0.6, 0.45, floors * 3.8 - 0.2, 1.8, floors > 1 ? [3.9] : [], 'dark');
@@ -296,10 +314,11 @@ function fanshop(acc: Acc, f: Frame, lv: number, e: Era): number {
     acc.box('lamp', fw, 0.8, fl - 0.8, -0.2, -0.05, 0.45, 0.5);
     // Schriftzug links vom Portal über der Glasfront (oberstes Geschoss)
     const a = 0.8, b = fl / 2 - pw / 2 - 1, zt = floors * 3.8 - 0.1;
-    letters(acc, fw, 'FANSHOP', (a + b) / 2, zt + 0.12, Math.min(0.5, h - zt - 0.3), 0.04, 'adWhite', b - a);
+    letters(acc, fw, label, (a + b) / 2, zt + 0.12, Math.min(0.5, h - zt - 0.3), 0.04, 'adWhite', b - a);
   }
   // Seiten: Fenster oben, Fallrohre
   for (const i of [1, 3]) { const [sw, sl] = ws[i]; if (floors > 1) winRow(acc, sw, 1.2, sl - 1.2, 4.6, 1.3, 1.5, 2.6, frame); downpipe(acc, sw, 0.4, h); }
+  rear(acc, ws[2][0], ws[2][1], h, floors, 3.8, e, frame, label);
   if (floors > 1 && e <= 1) winRow(acc, fw, 0.8, fl - 0.8, 4.9, 1.4, 1.5, 2.8, frame, e ? 0 : 1);
   flatRoof(acc, f, -hw, hw, 0, d, h, e >= 2 ? 'dark' : 'fascia', 1 + Math.floor(lv / 2), lv);
   // davor: Bänke, Mülleimer, Fahrräder, Fahnen
@@ -311,7 +330,7 @@ function fanshop(acc: Acc, f: Frame, lv: number, e: Era): number {
 
 /** Megastore (1 = kleiner Laden, 2 = Megastore am Stadion, 3 = Erlebnis-Megastore). */
 function megastore(acc: Acc, f: Frame, lv: number, e: Era): number {
-  if (lv <= 1) return fanshop(acc, f, 3, e);
+  if (lv <= 1) return fanshop(acc, f, 3, e, 'MEGASTORE');
   const big = lv >= 3, hw = big ? 21 : 15, d = big ? 24 : 18, h = big ? 11.5 : 8.6;
   const main: Mat = e <= 1 ? 'clad' : 'dark';
   body(acc, f, -hw, hw, 0, d, h, main);
@@ -343,6 +362,7 @@ function megastore(acc: Acc, f: Frame, lv: number, e: Era): number {
   // Seiten und Rückseite: Lieferzone, Fallrohre, schmale Fenster
   for (const i of [1, 2, 3]) { const [sw, sl] = ws[i]; for (let x = 2; x < sl - 1; x += 7) downpipe(acc, sw, x, h); if (i !== 2) winRow(acc, sw, 2, sl - 2, 5.6, 0.8, 2.2, 3.5, 'dark'); }
   const [bw, bl] = ws[2];
+  rear(acc, bw, bl, h, 0, 4.6, e, 'dark', 'MEGASTORE', 0); // nur Schriftzug: unten liegt die Lieferzone
   for (let i = 0; i < 2; i++) { const x = bl * 0.25 + i * 5; acc.box('clad', bw, x, x + 3.6, -0.06, 0, 0.45, 4.2); acc.box('concrete', bw, x - 0.4, x + 4, -2.5, 0, 0, 1.2); }
   flatRoof(acc, f, -hw, hw, 0, d, h, e <= 1 ? 'fascia' : 'dark', big ? 6 : 4, 31 + lv);
   // Vorplatz: Fahnenreihe, Pflanzkübel mit Bäumen, Bänke, Fahrräder
@@ -457,6 +477,7 @@ function hospitality(acc: Acc, f: Frame, lv: number, e: Era): number {
     }
   }
   for (const i of [1, 3]) { const [sw, sl] = ws[i]; for (let s = 0; s < floors; s++) winRow(acc, sw, 1, sl - 1, 1.2 + s * fh, 1.6, 2, 3, e <= 1 ? 'steel' : 'dark'); }
+  rear(acc, ws[2][0], ws[2][1], h, floors, fh, e, e <= 1 ? 'steel' : 'dark', 'BUSINESS CLUB', 0.2);
   // Eingang: Vordach auf Stützen, Teppich, Wappen über dem Eingang
   canopy(acc, fw, fl / 2 - 4, fl / 2 + 4, 3.6, 5, e <= 1 ? 'roof' : 'dark', true, e === 3 ? 'adClub' : 'fascia');
   door(acc, fw, fl / 2, 2.6, 2.8, 'dark');
