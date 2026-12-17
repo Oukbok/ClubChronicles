@@ -117,16 +117,43 @@ function facadeE3(c: Ctx) {
 }
 
 // ----------------------------------------------------------------------------- 2030er
+/** Pflanzen in einem Pflanztrog in Tiefe d, Höhe z: Büsche als kleine Kugeln, dazu herabhängende Ranken (Wunsch Pascal 17.12.2026: echte Pflanzen statt grüner Streifen). */
+function plants(k: Kit, d: number, z: number, gap: number, hang: number, seed = 1) {
+  const L = k.len(d), n = Math.max(2, Math.round(L / (k.hi ? gap : gap * 2.5)));
+  let s = seed * 7919;
+  const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  const mats: Mat[] = ['hedge', 'treeLight', 'treeDark'];
+  for (let i = 0; i < n; i++) {
+    const t = (i + rnd() * 0.8) / n, r = 0.45 + rnd() * 0.45, m = mats[Math.floor(rnd() * 3)], dd = d + rnd() * 0.3;
+    const c = k.at(t, dd, z + r * 0.6), f = k.f(t), j = () => 0.75 + rnd() * 0.5;
+    // unregelmäßiges Oktaeder als Busch
+    const tx = -f.ny, ty = f.nx, pts: [number, number, number][] = [
+      [c[0] + tx * r * j(), c[1] + ty * r * j(), c[2]], [c[0] - tx * r * j(), c[1] - ty * r * j(), c[2]],
+      [c[0] + f.nx * r * j(), c[1] + f.ny * r * j(), c[2]], [c[0] - f.nx * r * j(), c[1] - f.ny * r * j(), c[2]],
+      [c[0], c[1], c[2] + r * 1.1 * j()], [c[0], c[1], c[2] - r * 0.6],
+    ];
+    for (const [a, b] of [[0, 2], [2, 1], [1, 3], [3, 0]]) { k.acc.tri(m, pts[a], pts[b], pts[4]); k.acc.tri(m, pts[b], pts[a], pts[5]); }
+    // Ranke hängt über die Kante nach außen und unten
+    if (hang > 0 && rnd() < 0.45) {
+      const h = hang * (0.4 + rnd() * 0.6), w = 0.18 + rnd() * 0.15, o = d + 0.75;
+      const a = k.atu(t, -w, o, z + 0.1), b = k.atu(t, w, o, z + 0.1), cc = k.atu(t, w * 0.4, o + 0.15, z - h), dq = k.atu(t, -w * 0.6, o + 0.1, z - h * 0.8);
+      k.acc.quad(rnd() < 0.5 ? 'hedge' : 'treeLight', a, b, cc, dq);
+    }
+  }
+}
 function facadeA4(c: Ctx) {
   const { k, prof } = c, db = prof.depth, zb = prof.height;
   k.sweep('dark', rect(db, 0, db + 0.3, zb + 1.1));
   k.glazing(db + 0.3, 0.3, zb + 1.1, 1.5, 3.4, 0, 1, 'bench');
-  // Brettschichtholz-Rahmen: schräge Stützen im Wechsel, Gurt oben
-  // Entwurf: Raster aus Brettschichtholz-Stützen und -Riegeln, Pflanzbalkone je Geschoss
-  k.bays(4.5, db + 1, (t) => k.sec('bench', t, [db + 1.1, 0], [db + 1.1, zb + 1.3], 0.5));
-  for (let z = 3.4; z < zb + 0.5; z += 3.4) { k.sweep('bench', rect(db + 0.8, z - 0.3, db + 1.5, z + 0.1)); k.sweep('roofGreen', rect(db + 0.9, z + 0.1, db + 1.45, z + 0.45)); }
+  // Entwurf: Raster aus Brettschichtholz-Stützen und -Riegeln, Andreaskreuze in jedem dritten Feld, Pflanzen auf jedem Geschossbalkon
+  k.bays(4.5, db + 1, (t, i, n) => {
+    k.sec('bench', t, [db + 1.1, 0], [db + 1.1, zb + 1.3], 0.5);
+    if (i % 3 === 1 && i < n) { const t2 = (i + 1) / n; for (let z = 0; z < zb - 1; z += 3.4) { const z2 = Math.min(zb + 1.2, z + 3.4); k.beam('bench', k.at(t, db + 1.15, z), k.at(t2, db + 1.15, z2), 0.26); k.beam('bench', k.at(t2, db + 1.15, z), k.at(t, db + 1.15, z2), 0.26); } }
+  });
+  let j = 0;
+  for (let z = 3.4; z < zb + 0.5; z += 3.4) { k.sweep('bench', rect(db + 0.8, z - 0.3, db + 1.5, z + 0.1)); k.sweep('earth', rect(db + 0.95, z + 0.1, db + 1.4, z + 0.3)); plants(k, db + 1, z + 0.25, 0.9, 2.6, ++j); }
   k.sweep('bench', rect(db + 0.7, zb + 1.2, db + 1.5, zb + 1.8));
-  if (k.hi) k.sweep('roofGreen', rect(db + 0.7, zb + 1.8, db + 1.5, zb + 2.1));
+  if (k.hi) plants(k, db + 0.9, zb + 1.8, 1.6, 0, 99);
 }
 function roofTimber(c: Ctx) {
   const { k, prof } = c, { full, dB, zB, dF, standZ } = roofBase(c), zF = zB + (dB - dF) * 0.1, zAt = (d: number) => zB + ((zF - zB) * (dB - d)) / (dB - dF);
@@ -167,37 +194,69 @@ function facadeC4(c: Ctx) {
   diagrid(k, 'shell', db + 1.4, 0.4, zb + 1.6, 5, 0.32);
 }
 function roofFold(c: Ctx) {
-  const { k, prof } = c, { full, dB, zB, dF, standZ } = roofBase(c), m = c.roofMat ?? 'membrane', rise = (dB - dF) * 0.05;
-  const n = Math.max(6, Math.round(k.len(dB) / 4)) * 2, off = (i: number) => (i % 2 ? 2.4 : 0);
-  loft(k, m, n, (_f, i) => { const o = off(i); return [[dF, zB + rise + o], [dB, zB + o * 0.6], [dB, zB + o * 0.6 + 0.4], [dF, zB + rise + o + 0.3]]; });
-  loft(k, 'steel', n, (_f, i) => { const o = off(i); return rect(dF - 0.3, zB + rise + o - 0.25, dF + 0.5, zB + rise + o + 0.6); });
-  // Grate und Kehlen als Stahlträger, Stützen hinten an jeder Kehle
-  for (let i = 0; i <= n; i++) {
-    const t = i / n, o = off(i);
-    k.sec('steel', t, [dB, zB + o * 0.6 + 0.2], [dF, zB + rise + o + 0.2], i % 2 ? 0.34 : 0.5);
-    if (i % 2 === 0) { k.sec('steel', t, [prof.depth - 0.3, prof.height], [prof.depth - 0.3, zB], 0.5); if (!full) k.sec('steel', t, [dF + 1, standZ(dF + 1)], [dF + 1, zB + rise], 0.32); }
+  const { k, prof } = c, { full, dB, zB, dF, standZ } = roofBase(c), m = c.roofMat ?? 'roof', rise = (dB - dF) * 0.05;
+  // Entwurf (Pascal 17.12.2026: Dach war falsch): große dreieckige Faltplatten, Grate im Zickzack von innen nach außen,
+  // zwei Reihen Dreiecke über die Dachtiefe, Kante vorn als glatter Ring
+  const n = Math.max(6, Math.round(k.len(dB) / 11)) * 2, amp = Math.min(2.6, (dB - dF) * 0.12), dm = (dF + dB) / 2;
+  const zAt = (d: number) => zB + ((rise) * (dB - d)) / (dB - dF);
+  const up = (i: number, row: number) => ((i + row) % 2 ? amp : 0);
+  loft(k, m, n, (_f, i) => [[dF + 0.4, zAt(dF + 0.4) + up(i, 0)], [dm, zAt(dm) + up(i, 1)], [dB, zB + up(i, 0) * 0.5], [dB, zB + up(i, 0) * 0.5 + 0.3], [dm, zAt(dm) + up(i, 1) + 0.3], [dF + 0.4, zAt(dF + 0.4) + up(i, 0) + 0.3]]);
+  k.sweep('shell', rect(dF - 0.3, zAt(dF) - 0.3, dF + 0.6, zAt(dF) + amp * 0.5 + 0.4));
+  k.sweep('shell', rect(dB - 0.2, zB - 0.4, dB + 0.6, zB + amp * 0.5 + 0.5));
+  for (let i = 0; i <= n; i += 2) {
+    const t = i / n;
+    k.sec('steel', t, [prof.depth - 0.3, prof.height], [prof.depth - 0.3, zB], 0.5);
+    if (!full) k.sec('steel', t, [dF + 1, standZ(dF + 1)], [dF + 1, zAt(dF + 1) - 0.3], 0.32);
   }
 }
 function facadeD4(c: Ctx) {
-  const { k, prof, b } = c, db = prof.depth, zb = prof.height, top = zb + (b.roof !== 'none' ? 5.2 : 1.1), bulge = Math.min(7, 2 + top * 0.2);
-  const n = Math.max(8, Math.round(k.len(db) / (k.hi ? 3 : 8)));
-  const pt = (u: number): P => [db + 0.3 + bulge * Math.sin(Math.PI * Math.min(1, u * 1.1)) * (1 - u * 0.2), top * u];
-  k.sweep('dark', rect(db, 0, db + 0.3, top * 0.6));
-  loft(k, 'shell', n, (f) => { const o = wave(6, f) * 0.5; return [0.55, 0.65, 0.75, 0.88, 1].map((u) => { const p = pt(u); return [p[0], p[1] + o * u] as P; }).concat([[db, top + o], [db, top * 0.55]]); });
-  // dunkle Fugenbänder der Hülle, folgen der Welle
-  // Entwurf: dunkles Glas zwischen schräg geschwungenen weißen Rippen im unteren Teil
-  k.bays(5, db, (t, i, nn) => { if (i === nn) return; const t2 = Math.min(1, t + 1.6 / nn); for (let q = 0; q < 6; q++) { const u0 = q / 6 * 0.55, u1 = (q + 1) / 6 * 0.55, a = pt(u0), b2 = pt(u1); k.beam('shell', k.at(t + (t2 - t) * q / 6, a[0] + 0.2, a[1]), k.at(t + (t2 - t) * (q + 1) / 6, b2[0] + 0.2, b2[1]), 0.35); } });
-  if (k.hi) for (const u of [0.3, 0.6]) loft(k, 'dark', n, (f) => { const o = wave(6, f) * 0.5, p = pt(u), q = pt(u + 0.015); return [[p[0] + 0.04, p[1] + o * u], [q[0] + 0.04, q[1] + o * (u + 0.015)]]; }, false);
+  const { k, prof, b } = c, db = prof.depth, zb = prof.height, top = b.roof !== 'none' ? roofBase(c).zB - 0.4 : zb + 1.1;
+  // Entwurf (Pascal 17.12.2026: „komplett andere Form“): dunkles Glas über die ganze Höhe, davor schräg geneigte,
+  // leicht nach außen gewölbte weiße Rippen bis unter den dicken weißen Dachrand
+  k.sweep('dark', rect(db, 0, db + 0.3, top));
+  k.glazing(db + 0.3, 0.3, top, 2.2, 99);
+  const bow = (u: number) => 0.7 + 1.1 * Math.sin(Math.PI * u);
+  k.bays(5.5, db, (t, i, nn) => {
+    if (i === nn) return;
+    const t2 = Math.min(1, t + 1.3 / nn), seg = 6;
+    for (let q = 0; q < seg; q++) {
+      const u0 = q / seg, u1 = (q + 1) / seg;
+      k.beam('shell', k.at(t + (t2 - t) * u0, db + bow(u0), top * u0), k.at(t + (t2 - t) * u1, db + bow(u1), top * u1), 0.55);
+    }
+  });
+  k.sweep('shell', rect(db - 0.2, -0.05, db + 1.2, 0.35));
+}
+function roofD4(c: Ctx) {
+  const { k } = c, { dB, zB, dF } = roofBase(c);
+  roofRing(c, 'membrane', false, 0.05);
+  // dicker, gerundeter weißer Rand, der über die Fassade auskragt; heller Grauring an der Innenkante
+  k.sweep('shell', [[dB - 0.5, zB - 1.6], [dB + 1.6, zB - 1.4], [dB + 2.5, zB - 0.6], [dB + 2.6, zB + 0.2], [dB + 2, zB + 0.8], [dB - 0.5, zB + 0.9]]);
+  const zF = zB + (dB - dF) * 0.05;
+  k.sweep('roof', rect(dF - 0.4, zF - 0.5, dF + 2.4, zF + 0.45));
 }
 function facadeE4(c: Ctx) {
   const { k, prof } = c, db = prof.depth, zb = prof.height;
   k.sweep('dark', rect(db, 0, db + 0.5, zb + 1.1));
-  // Leuchtbänder in drei Farben, dazwischen Glas; Lichtpunkte als Raster (nur nah)
-  const rows = Math.max(5, Math.round(zb / 1.1)), led: Mat[] = ['hullLedA', 'hullLedA', 'hullLedB'];
-  // Entwurf: dichte Leuchtbänder in Vereinsfarbe mit weißen Linien dazwischen
-  for (let j = 0; j < rows; j++) { const z = 0.6 + ((zb + 0.4) * (j + 0.5)) / rows; k.sweep(led[j % 3], rect(db + 0.5, z - 0.22, db + 0.62, z + 0.22)); }
   k.glazing(db + 0.45, 0.3, zb + 1.1, 3, 99);
+  // Entwurf (Pascal 17.12.2026: Farben passten nicht): breite rote Leuchtbänder, dazwischen schmale weiße Lichtlinien,
+  // im untersten Geschoss Glas frei
+  const rows = Math.max(4, Math.round((zb - 2.6) / 1.5));
+  for (let j = 0; j < rows; j++) {
+    const z0 = 3 + ((zb - 1.8) * j) / rows, z1 = 3 + ((zb - 1.8) * (j + 1)) / rows;
+    k.sweep('ledRed', rect(db + 0.5, z0 + 0.12, db + 0.62, z1 - 0.12));
+    k.sweep('hullLedB', rect(db + 0.5, z1 - 0.07, db + 0.66, z1 + 0.07));
+  }
+  k.sweep('hullLedB', rect(db + 0.5, 2.85, db + 0.66, 3));
   k.sweep('steel', rect(db - 0.1, zb + 1.05, db + 0.7, zb + 1.35));
+}
+function roofE4(c: Ctx) {
+  const { k } = c, { dB, zB, dF } = roofBase(c), rise = 0.12, zF = zB + (dB - dF) * rise, zAt = (d: number) => zB + ((zF - zB) * (dB - d)) / (dB - dF);
+  roofRing(c, 'solar', true, rise);
+  // Solarmodule als Feld: weiße Stege quer alle 4,5 m und drei Längsfugen, weiß leuchtende Dachkante
+  k.bays(4.5, dB, (t) => k.sec('shell', t, [dB, zB + 0.3], [dF, zF + 0.25], 0.12));
+  for (const u of [0.25, 0.5, 0.75]) { const d = dF + (dB - dF) * u, z = zAt(d) + 0.27; k.sweep('shell', rect(d - 0.07, z - 0.02, d + 0.07, z + 0.04)); }
+  k.sweep('hullLedB', rect(dB - 0.1, zB - 0.5, dB + 0.6, zB + 0.35));
+  k.sweep('hullLedB', rect(dF - 0.6, zF - 0.35, dF + 0.1, zF + 0.3));
 }
 
 export const EPOCH3: Record<string, { facade: (c: Ctx) => void; roof: (c: Ctx) => void }> = {
@@ -211,6 +270,6 @@ export const EPOCH4: Record<string, { facade: (c: Ctx) => void; roof: (c: Ctx) =
   A: { facade: facadeA4, roof: roofTimber },
   B: { facade: facadeB4, roof: (c) => roofWave4(c, 4, 'roofGreen', 'concrete') },
   C: { facade: facadeC4, roof: roofFold },
-  D: { facade: facadeD4, roof: (c) => roofWave4(c, 6, 'membrane') },
-  E: { facade: facadeE4, roof: (c) => roofRing(c, 'solar', true) },
+  D: { facade: facadeD4, roof: roofD4 },
+  E: { facade: facadeE4, roof: roofE4 },
 };
