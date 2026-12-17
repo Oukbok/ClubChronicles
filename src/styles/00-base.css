@@ -227,6 +227,8 @@
   --coin-gold: #e2b23c; --coin-gold-line: #b5871b;
   --coin-platinum: #a9d6d8; --coin-platinum-line: #6aa6a9;
   --coin-ring: rgba(255, 255, 255, 0.55);
+  --coin-bronze-mark: #7a4826; --coin-silver-mark: #6f7783; --coin-gold-mark: #8f6608;
+  --coin-drag-shadow: rgba(0, 0, 0, 0.55);
   /* Sterne mit Spanne (components/StarRating.tsx): sicher gelb, geschätzt weiß, leer */
   /* Sterne (Mockup Transfermarkt, Wunsch Pascal 30.11.): sicher Gold, Spanne Hellgold, leer nur Umriss */
   --star-sure: #e9ac12; --star-sure-line: #d99a08;
