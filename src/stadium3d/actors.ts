@@ -10,6 +10,7 @@ import { tramRig } from './tramModel';
 import { trainRig } from './trainModel';
 import { busRig } from './busModel';
 import { carRig } from './cars';
+import { diggerRig, truckRig } from './workModels';
 import { BoxGeometry, CanvasTexture, CylinderGeometry, Group, Mesh, MeshStandardMaterial as StdMat, Quaternion, SRGBColorSpace, SphereGeometry, Vector3 } from 'three';
 import type { MeshStandardMaterial } from 'three';
 import type { Actor } from './acc';
@@ -99,17 +100,8 @@ export class Actors {
       let arm: Group | undefined;
       const rig = a.kind === 'tram' ? tramRig(mats, a.tint) : a.kind === 'train' ? trainRig(mats, a.tint) : a.kind === 'bus' ? busRig(mats, a.tint) : a.kind === 'car' ? carRig(mats, a.car?.[0] ?? a.phase, a.car?.[1] ?? 2) : null;
       if (rig) { g.add(rig); this.rigs.push({ a, g }); this.group.add(g); continue; }
-      if (a.kind === 'truck') { // Kipper, Front in +z
-        box(g, 'dark', 2.3, 0.8, 7.4, 0, 0.5, 0); box(g, 'car', 2.5, 2.1, 2.4, 0, 1.95, 2.4); box(g, 'glass', 2.3, 0.8, 0.1, 0, 2.3, 3.62); box(g, 'scaffold', 2.5, 1.4, 4.6, 0, 1.6, -1.3);
-        wheels(g, 2.3, [2.4, -1.2, -2.6]); for (const x of [-0.85, 0.85]) box(g, 'lamp', 0.4, 0.25, 0.06, x, 1.15, 3.62);
-      } else { // Bagger: Unterwagen fest, Oberwagen mit Ausleger schwenkt
-        box(g, 'dark', 3.4, 0.7, 5.2, 0, 0.35, 0);
-        arm = new Group(); g.add(arm);
-        box(arm, 'crane', 3, 2, 4.4, 0, 1.7, 0); box(arm, 'glass', 1.2, 1, 0.1, -0.8, 2.1, 2.22);
-        const b1 = box(arm, 'crane', 0.45, 0.45, 5.4, 0.8, 4, 4.2); b1.rotation.x = -0.55;
-        const b2 = box(arm, 'crane', 0.4, 0.4, 4.2, 0.8, 3.6, 7.9); b2.rotation.x = 0.95;
-        box(arm, 'dark', 1.1, 0.9, 1, 0.8, 1.6, 9.2);
-      }
+      if (a.kind === 'truck') g.add(truckRig(mats, a.tint)); // Kipper, Front in +z (workModels.ts)
+      else { const d = diggerRig(mats); g.add(d.g); arm = d.arm; } // Bagger: Unterwagen fest, Oberwagen mit Ausleger schwenkt
       this.rigs.push({ a, g, arm }); this.group.add(g);
     }
     this.update(0);

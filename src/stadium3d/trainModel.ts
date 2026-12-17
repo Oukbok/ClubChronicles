@@ -76,7 +76,7 @@ export function trainRig(mats: Record<Mat, MeshStandardMaterial>, tint: Mat): Gr
       box('dark', W - 1, 0.3, 0.05, 0, WIN1 + 0.62, zf - sg * 0.98).rotation.x = -sg * 0.45;
       box('lamp', W - 1.5, 0.14, 0.05, 0, WIN1 + 0.62, zf - sg * 0.95).rotation.x = -sg * 0.45;
       box(band, W - 0.12, 0.95, 0.05, 0, FLOOR + 0.55, zf + sg * 0.09);
-      for (const x of [-0.95, 0.95]) box('lamp', 0.38, 0.16, 0.05, x, FLOOR + 0.78, zf + sg * 0.12);
+      for (const x of [-0.95, 0.95]) box(sg > 0 ? 'lamp' : 'ledRed', 0.38, 0.16, 0.05, x, FLOOR + 0.78, zf + sg * 0.12);
       box('dark', 0.7, 0.4, 0.4, 0, FLOOR - 0.25, zf + sg * 0.05); // Kupplung
       box('dark', W - 0.3, 0.45, 0.3, 0, FLOOR - 0.35, zf - sg * 0.05); // Schneepflug
     }

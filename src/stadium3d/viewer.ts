@@ -30,6 +30,7 @@ import { plotAt } from './neighbourhood';
 import { Acc } from './acc';
 import { buildCampus, type CampusSite } from './campus';
 import { Actors } from './actors';
+import './safeNormals';
 import { buildProps, loadModels, modelsSettled } from './props';
 import { grassDetail, turfMaterial } from './turf';
 import { bakeCrowdCards, bakeCrowdCardsStep } from './crowdModels';

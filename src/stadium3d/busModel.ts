@@ -78,7 +78,7 @@ export function busRig(mats: Record<Mat, MeshStandardMaterial>, tint: Mat): Grou
   box('dark', W - 0.1, 0.32, 0.06, 0, BASE + 0.18, h + 0.04);
   // Heck: Scheibe, Rückleuchten, Stoßfänger
   box('glass', W - 0.6, 0.8, 0.04, 0, WIN1 - 0.2, -h - 0.04);
-  for (const x of [-1.0, 1.0]) box('adRed', 0.2, 0.55, 0.05, x, BASE + 0.9, -h - 0.04);
+  for (const x of [-1.0, 1.0]) box('ledRed', 0.2, 0.55, 0.05, x, BASE + 0.9, -h - 0.04);
   box('dark', W - 0.1, 0.32, 0.06, 0, BASE + 0.18, -h - 0.04);
   return g;
 }

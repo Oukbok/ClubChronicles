@@ -91,7 +91,8 @@ export function grassDetail(mat: MeshStandardMaterial, aniso: number, onLoad: ()
   vec3 tint = fine / max(dot(fine, vec3(0.2126, 0.7152, 0.0722)), 0.02) * 0.12 + 0.88;
   vec3 det = tint * pow(clamp(lf, 0.3, 2.0), 1.15) * mix(1.0, clamp(lm, 0.6, 1.45), ${rough ? '0.55' : '0.45'}) * mix(1.0, clamp(lb, 0.7, 1.3), ${rough ? '0.6' : '0.35'});
   // nur Flächen, die nach oben zeigen (Böschungen ja, Kanten von Kästen kaum)
-  float up = smoothstep(0.35, 0.8, abs(normalize(cross(dFdx(vGW), dFdy(vGW))).y));
+  vec3 cw = cross(dFdx(vGW), dFdy(vGW)); // abgesichert: 0 in streifend gesehenen Bildpunkten (safeNormals.ts)
+  float up = dot(cw, cw) > 1e-30 ? smoothstep(0.35, 0.8, abs(normalize(cw).y)) : 1.0;
   diffuseColor.rgb *= mix(vec3(1.0), det, up);
   ${stripe ? `// Mähstreifen im Park: hell/dunkel im Wechsel, weicher Übergang
   float sw = smoothstep(0.22, 0.28, abs(fract(vGW.x / ${(stripe * 2).toFixed(1)}) - 0.5));
