@@ -6,6 +6,7 @@
 // kantige Limousine in Beige/Orange/Braun, 1990er rundlicher, ab 2001 Kombi,
 // Kleinwagen und SUV in Weiß/Schwarz/Grau). Fest je Standort (hash).
 // =============================================================================
+import type { Group, MeshStandardMaterial } from 'three';
 import { Acc, V } from './acc';
 import type { Frame } from './layout';
 import type { Mat } from './palette';
@@ -130,4 +131,18 @@ export function parkedCar(acc: Acc, f: Frame, u: number, v: number, k: number, e
   if (era >= 3) face('adRed', bv, -bh * 0.55, bh * 0.55, bt - 0.08, bt - 0.05);
   acc.box(bump, g, -bh * 0.97, bh * 0.97, bv - 0.05, bv + 0.06, z + zb + 0.03, z + zb + 0.17);
   face('adWhite', bv + 0.065, -0.24, 0.24, bt - 0.34, bt - 0.24);
+}
+
+/**
+ * Fahrendes Auto (actors.ts, Verkehr auf der Ringstraße): dasselbe Auto wie geparkt, als eigene Gruppe
+ * mit der Front in +z (three.js), Mitte am Boden.
+ */
+export function carRig(mats: Record<Mat, MeshStandardMaterial>, k: number, era = 2): Group {
+  const acc = new Acc();
+  // parkedCar dreht je nach k um (flip); der Rahmen gleicht das aus, damit die Front immer vorn liegt
+  const flip = hash(k + 0.13) < 0.5 ? 1 : -1;
+  parkedCar(acc, { x: 0, y: 0, nx: 0, ny: -flip }, 0, 0, k, Math.max(0, Math.min(3, era)));
+  const g = acc.group(mats);
+  g.traverse((o) => { o.raycast = () => {}; });
+  return g;
 }

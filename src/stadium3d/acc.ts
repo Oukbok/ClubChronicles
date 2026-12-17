@@ -22,7 +22,7 @@ export interface Prop { model: string; x: number; y: number; z?: number; rot?: n
   paint?: [string, string] }
 /** Bildfläche einer Anzeigetafel (scoreboards.ts). */
 export interface Screen { kind: 'hand' | 'elektro' | 'video' | 'led'; pts: [V, V, V, V] }
-export interface Actor { kind: 'person' | 'truck' | 'digger' | 'tram' | 'train' | 'bus' | 'ball'; a: P; b: P; speed: number; phase: number; tint: Mat; scale?: number; pause?: number;
+export interface Actor { kind: 'person' | 'truck' | 'digger' | 'tram' | 'train' | 'bus' | 'car' | 'ball'; a: P; b: P; speed: number; phase: number; tint: Mat; scale?: number; pause?: number;
   /** Einbahn-Fahrt (Wunsch Pascal 13.12.2026: je Fahrbahn und Gleis nur eine Richtung): von a nach b, dann wieder bei a. `stop` = Halt bei diesem Anteil der Strecke (Dauer `pause` als Anteil des Umlaufs). */
   oneWay?: boolean; stop?: number;
   /** Fahrgast (people.ts): nur im Fenster `from`–`to` des Umlaufs `t · rate + phase` zu sehen, geht in dieser Zeit von a nach b. */
@@ -31,6 +31,8 @@ export interface Actor { kind: 'person' | 'truck' | 'digger' | 'tram' | 'train' 
   via?: P[];
   /** Hemdfarbe als Hex (Vereinsfarbe am Spieltag); fehlt = Farbe von `tint`. */
   shirt?: string; /** Höhe über dem Boden (Züge auf dem Damm). */ lift?: number;
+  /** Auto (cars.ts): Schlüssel für Form und Lack, Epoche 0–3. */
+  car?: [number, number];
   /** Spieler im Training (trainingSquad.ts): 0 = Vereinstrikot, 1 = Leibchen. Mit geladenen Spielermodellen ersetzt die fertige Figur die einfache. */
   player?: 0 | 1;
   /** Torwart im Training (Torwartfigur, Hemd aus `shirt`); `rest` = Haltung beim Halt an den Enden (Sprung). */
