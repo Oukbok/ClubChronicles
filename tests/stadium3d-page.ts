@@ -60,6 +60,7 @@ const EQUIP: Record<string, object> = {
 };
 const w = window as unknown as Record<string, unknown>;
 let viewer: StadiumViewer | null = null;
+w.viewer = () => viewer;
 w.show = (name: string, az?: number, el?: number, zoom?: number) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
   viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
