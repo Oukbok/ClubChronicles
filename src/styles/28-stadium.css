@@ -512,3 +512,7 @@ button.sv-tile:hover:not(:disabled) { background: var(--btn-bg-hover); }
 .spf-tier-row small { color: var(--text-3); text-align: right; white-space: nowrap; }
 .spf-tier-btns { gap: 4px; }
 .spf-tier-btns .b3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Planer Vereinsviertel: Vorschlag mit Stern, Nachbar-Bonus in Grün (echtes Signal: mehr Geld/Stimmung) */
+.bc-opt.sv-star b { display: inline-flex; align-items: center; gap: 6px; }
+.bc-opt.sv-star b svg { color: var(--navy-fg); flex: none; }
+.bc-opt .sv-bonus { color: var(--pos); }
