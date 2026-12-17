@@ -26,3 +26,9 @@ Wunsch Pascal 12/2026: echte Diagnosen mit echten Häufigkeiten, Ursachen, Behan
 - Kein eigener Schalter für die Häufigkeit (nur Verletzungen an/aus); `setInjuryRateScale` ist vorbereitet.
 - Krankheiten (Grippewelle) bleiben als Vereinsereignis (`game/clubEventsGame.ts`).
 - Fitspritze/Schmerzmittel der 70er/80er, Wahl des Operateurs, Kosten von Operationen: noch nicht.
+
+
+## Aus CLAUDE.md übernommen (17.12.2026)
+Diese Zeilen standen bis 17.12.2026 in CLAUDE.md und gelten weiter.
+
+- Verletzungen & Medizin: Katalog echter Diagnosen mit Quellen, Häufigkeit wie in den Studien, Behandlung je Epoche, Rückfälle, Arzt-Entscheidungen, Medizincheck vor Transfers (`game/medicalCheck.ts`) → `docs/systems/injuries.md`
