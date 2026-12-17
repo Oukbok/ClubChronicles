@@ -10,6 +10,7 @@ import { BoxGeometry, Color, CylinderGeometry, Group, IcosahedronGeometry, Insta
 import type { BlockId, StadiumBlock } from '../types';
 import { Dim, Profile, TREAD, frameOf, inTunnelMouth, inVipZone, lengthOf, pointAt, sectionsOf } from './layout';
 import { FanUniforms, fanMaterial, setFanSide } from './fanShader';
+import { seatPitch } from './seats';
 
 export interface CrowdInput {
   /** Auslastung 0–1: eine Zahl für alles oder je Block (fehlt ein Block: `rate`). */
@@ -49,7 +50,7 @@ export function buildCrowd(dim: Dim, blocks: StadiumBlock[], profiles: Record<st
       const stand = t.seat === 'steh';
       // VIP-Plätze: Business-/Komfortsitze und der VIP-Bereich eines Blocks (layout.ts inVipZone) (Kleidung der Zuschauermodelle)
       const vipTier = t.seat === 'business' || t.seat === 'komfort';
-      const pitch = stand ? 0.45 : 0.5;
+      const pitch = seatPitch(b.tiers[ti] ?? {}, stand ? 0.45 : 0.5);
       for (let r = 0; r < t.rows; r++) {
         const d = t.d0 + r * TREAD + 0.44, z = t.z0 + r * t.rise + (stand ? 0 : 0.42);
         const len = lengthOf(dim, b.id, d);

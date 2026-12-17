@@ -2,7 +2,7 @@
 // LINIENZEICHNUNGEN FÜR DIE PLANER-KACHELN (Wunsch Pascal 15.12.2026): jede Wahl
 // im Planer bekommt wie der Tribünenstil ein großes Symbol und kleine Vorschau-
 // bilder zum Anklicken. Schlicht über currentColor, viewBox 120 × 64 wie StyleArt.
-// Seit 15.12.2026 (Wahl 02) zeigen sie KI-Bilder; die Zeichnung ist nur noch Ersatz.
+// Seit 15.12.2026 (Wahl 02) zeigen sie Bilder (seit 17.12.2026 aus dem 3D-Modell); die Zeichnung ist nur noch Ersatz.
 // =============================================================================
 import { useState, type ReactNode } from 'react';
 import type { RoofType, SeatType } from '../../../types';
@@ -14,8 +14,9 @@ const svg = (body: ReactNode) => (
 );
 const GROUND = <path d="M6 58 H114" />;
 
-/** KI-Bild der Wahl (Wahl Pascal 15.12.2026, Mockup 02 „große Fotokarten“): `images/stadium-planner/<datei>.webp`,
- *  isometrisch auf hellgrauem Grund. Fehlt die Datei, bleibt die Linienzeichnung. */
+/** Bild der Wahl (Wahl Pascal 15.12.2026, Mockup 02 „große Fotokarten“): `images/stadium-planner/<datei>.webp`, 400 × 300
+ *  auf hellgrauem Grund. Seit 17.12.2026 aus dem 3D-Modell statt KI-Bilder: je Kachel dasselbe Stadion mit fester Kamera,
+ *  nur die Wahl ändert sich (`node tests/planner-previews.mjs`). Fehlt die Datei, bleibt die Linienzeichnung. */
 export function Photo({ file, children }: { file: string; children: ReactNode }) {
   const [bad, setBad] = useState(false);
   if (bad) return <>{children}</>;

@@ -11,9 +11,12 @@ import { SEAT_TRIS, seatLeg, seatShell } from './hifi/seatShell';
 import type { StadiumBlock } from '../types';
 import { Dim, Profile, TREAD, frameOf, inTunnelMouth, lengthOf, pointAt, sectionsOf } from './layout';
 import type { Mat } from './palette';
+import { SPACE_FACTOR, spaceOf } from '../engine/stadiumRules';
 import { type SeatCtx, seatMatAt } from './seatLook';
 
 export const SEAT_PITCH = 0.5;
+/** Sitzabstand je Platzangebot (Wunsch Pascal 17.12.2026: eng/großzügig sichtbar): eng = 10 % mehr Plätze, großzügig 10 % weniger. */
+export const seatPitch = (t: Parameters<typeof spaceOf>[0], base = SEAT_PITCH): number => base / SPACE_FACTOR[spaceOf(t)];
 /** Form der Schale je Sitzart; die Farbe (Material) bestimmt seatLook.ts je Sitz. VIP- und Logenplätze haben die Business-Schale. */
 const KIND: Record<string, { back: number; w: number } | undefined> = {
   schale: { back: 0.4, w: 0.45 }, komfort: { back: 0.48, w: 0.46 }, business: { back: 0.56, w: 0.47 },
@@ -49,11 +52,12 @@ export function buildSeats(dim: Dim, b: StadiumBlock, prof: Profile, mats: Recor
   const by = new Map<string, { x: number; y: number; z: number; rot: number }[]>();
   for (const [ti, t] of prof.tiers.entries()) {
     if (!KIND[t.seat]) continue;
+    const pitch = seatPitch(b.tiers[ti] ?? {});
     for (let r = 0; r < t.rows; r++) {
       const d = t.d0 + r * TREAD + 0.44, z = t.z0 + r * t.rise + 0.02;
       const len = lengthOf(dim, b.id, d);
       for (const [t0, t1] of sectionsOf(len)) {
-        const n = Math.floor(((t1 - t0) * len) / SEAT_PITCH);
+        const n = Math.floor(((t1 - t0) * len) / pitch);
         for (let k = 0; k < n; k++) {
           const tt = t0 + ((k + 0.5) / n) * (t1 - t0);
           if (inTunnelMouth(dim, b.id, prof, d, tt)) continue;
