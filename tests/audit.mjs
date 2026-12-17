@@ -109,9 +109,9 @@ async function session(saveName, view) {
     const mainLbl = (await page.locator('.hd-nav-item').nth(m).innerText()).trim();
     await page.locator('.hd-nav-item').nth(m).click();
     await settle();
-    const subs = await page.locator('.tn-sub-item').count();
+    const subs = await page.locator('.tn-sub-item:not([data-popup])').count();
     for (let s = 0; s < subs; s++) {
-      const item = page.locator('.tn-sub-item').nth(s);
+      const item = page.locator('.tn-sub-item:not([data-popup])').nth(s);
       const subLbl = (await item.innerText()).trim();
       const label = `${mainLbl} › ${subLbl}`;
       if (ONLY && !ONLY.test(label)) continue;
@@ -200,7 +200,7 @@ async function session(saveName, view) {
       }
       return false;
     }, '.vt-root', null);
-    await popup('Chronik', 'Zentrale', 'Zentrale', click('.dashx-foot-link'), '.modal', null);
+    await popup('Chronik', 'Wettbewerbe', 'Liga', click('.tn-sub-item:has-text("Fußball-Chronik")'), '.modal', null);
   }
   await ctx.close();
 }

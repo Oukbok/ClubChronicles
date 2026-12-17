@@ -3,7 +3,7 @@ import type { BallTrack, FigTrack } from './drillPlay';
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, ShapeUtils, Vector2 } from 'three';
 import type { MeshStandardMaterial } from 'three';
 import { Frame, pointAt } from './layout';
-import { buildFlora, NEAR, type PlantInst } from './flora/instances';
+import { buildFloraSteps, NEAR, type PlantInst } from './flora/instances';
 import type { Mat } from './palette';
 
 export type P = [number, number];
@@ -22,7 +22,7 @@ export interface Prop { model: string; x: number; y: number; z?: number; rot?: n
   paint?: [string, string] }
 /** Bildfläche einer Anzeigetafel (scoreboards.ts). */
 export interface Screen { kind: 'hand' | 'elektro' | 'video' | 'led'; pts: [V, V, V, V] }
-export interface Actor { kind: 'person' | 'truck' | 'digger' | 'tram' | 'train' | 'bus' | 'ball'; a: P; b: P; speed: number; phase: number; tint: Mat; scale?: number; pause?: number;
+export interface Actor { kind: 'person' | 'truck' | 'digger' | 'tram' | 'train' | 'bus' | 'car' | 'ball'; a: P; b: P; speed: number; phase: number; tint: Mat; scale?: number; pause?: number;
   /** Einbahn-Fahrt (Wunsch Pascal 13.12.2026: je Fahrbahn und Gleis nur eine Richtung): von a nach b, dann wieder bei a. `stop` = Halt bei diesem Anteil der Strecke (Dauer `pause` als Anteil des Umlaufs). */
   oneWay?: boolean; stop?: number;
   /** Fahrgast (people.ts): nur im Fenster `from`–`to` des Umlaufs `t · rate + phase` zu sehen, geht in dieser Zeit von a nach b. */
@@ -31,6 +31,8 @@ export interface Actor { kind: 'person' | 'truck' | 'digger' | 'tram' | 'train' 
   via?: P[];
   /** Hemdfarbe als Hex (Vereinsfarbe am Spieltag); fehlt = Farbe von `tint`. */
   shirt?: string; /** Höhe über dem Boden (Züge auf dem Damm). */ lift?: number;
+  /** Auto (cars.ts): Schlüssel für Form und Lack, Epoche 0–3. */
+  car?: [number, number];
   /** Spieler im Training (trainingSquad.ts): 0 = Vereinstrikot, 1 = Leibchen. Mit geladenen Spielermodellen ersetzt die fertige Figur die einfache. */
   player?: 0 | 1;
   /** Torwart im Training (Torwartfigur, Hemd aus `shirt`); `rest` = Haltung beim Halt an den Enden (Sprung). */
@@ -160,6 +162,13 @@ export class Acc {
   /** `tile` (m): große Teile in Kacheln dieser Kantenlänge aufteilen, damit die Kamera Kacheln außerhalb des Bildes
    *  gar nicht erst zeichnet (Nachbarschaft: ein Netz je Material über das ganze Gelände wäre nie aus dem Bild). */
   group(mats: Record<Mat, MeshStandardMaterial>, tile = 0): Group {
+    const it = this.groupSteps(mats, tile);
+    let r = it.next();
+    while (!r.done) r = it.next();
+    return r.value;
+  }
+  /** Wie `group`, hält aber zwischendurch an (`yield`): nach den Kacheln eines großen Materials und je Pflanzenart. */
+  *groupSteps(mats: Record<Mat, MeshStandardMaterial>, tile = 0): Generator<void, Group, void> {
     const g = new Group();
     const pieces: [Mat, number[], number[]][] = [];
     for (const [m, pos] of this.parts) {
@@ -180,6 +189,7 @@ export class Acc {
         else { for (const x of p) rest[0].push(x); for (const x of u) rest[1].push(x); }
       }
       if (rest[0].length) pieces.push([m, rest[0], rest[1]]);
+      yield;
     }
     for (const [m, pos, uv] of pieces) {
       const geo = new BufferGeometry();
@@ -192,11 +202,12 @@ export class Acc {
       mesh.userData.mat = m;
       mesh.receiveShadow = true;
       g.add(mesh);
+      if (g.children.length % 12 === 0) yield;
     }
     if (this.plants.length) {
       // Farben der Sträucher und Hecken aus der Palette (Materialname → Farbe)
       const list = this.plants.map((p) => (p.kind !== 'tree' && mats[p.color as Mat] ? { ...p, color: '#' + mats[p.color as Mat].color.getHexString() } : p));
-      g.add(buildFlora(list));
+      g.add(yield* buildFloraSteps(list));
     }
     return g;
   }

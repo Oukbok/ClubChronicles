@@ -6,6 +6,7 @@
 // kantige Limousine in Beige/Orange/Braun, 1990er rundlicher, ab 2001 Kombi,
 // Kleinwagen und SUV in Weiß/Schwarz/Grau). Fest je Standort (hash).
 // =============================================================================
+import type { Group, MeshStandardMaterial } from 'three';
 import { Acc, V } from './acc';
 import type { Frame } from './layout';
 import type { Mat } from './palette';
@@ -49,9 +50,11 @@ function zAt(sp: Spec, v: number) {
 
 /**
  * Geparktes Auto mit der Mitte bei (u, v), lang entlang v; `k` wählt Form, Farbe und ob es vorwärts eingeparkt ist,
- * `era` 0–3 wie clubBuildings.ts, `z` = Höhe des Bodens (Parkdeck).
+ * `era` 0–3 wie clubBuildings.ts, `z` = Höhe des Bodens (Parkdeck). `lit` = fahrendes Auto: Scheinwerfer und
+ * Rücklichter leuchten am Abend (Leuchtstoffe `lamp`/`ledRed`), geparkte bleiben dunkel.
  */
-export function parkedCar(acc: Acc, f: Frame, u: number, v: number, k: number, era = 2, z = 0) {
+export function parkedCar(acc: Acc, f: Frame, u: number, v: number, k: number, era = 2, z = 0, lit = false) {
+  const head: Mat = lit ? 'lamp' : 'adWhite', tail: Mat = lit ? 'ledRed' : 'adRed';
   const sp = SHAPES[era][Math.floor(hash(k + 0.31) * SHAPES[era].length)];
   const paint = PAINT[era][Math.floor(hash(k + 0.77) * PAINT[era].length)];
   const flip = hash(k + 0.13) < 0.5 ? 1 : -1;
@@ -118,16 +121,30 @@ export function parkedCar(acc: Acc, f: Frame, u: number, v: number, k: number, e
   const face = (m: Mat, vv: number, u0: number, u1: number, z0: number, z1: number) => acc.quad(m, Q(u0, vv, z0), Q(u1, vv, z0), Q(u1, vv, z1), Q(u0, vv, z1));
   face('carBlack', fv, -fh * 0.42, fh * 0.42, ft - 0.2, ft - 0.04);
   for (const sg of [-1, 1]) {
-    if (era === 0) for (const du of [0.62, 0.8]) face('lamp', fv - 0.005, sg * fh * du - 0.07, sg * fh * du + 0.07, ft - 0.18, ft - 0.05);
-    else face('lamp', fv - 0.005, sg * fh * 0.52, sg * fh * 0.86, ft - (era >= 3 ? 0.1 : 0.16), ft - 0.05);
+    if (era === 0) for (const du of [0.62, 0.8]) face(head, fv - 0.005, sg * fh * du - 0.07, sg * fh * du + 0.07, ft - 0.18, ft - 0.05);
+    else face(head, fv - 0.005, sg * fh * 0.52, sg * fh * 0.86, ft - (era >= 3 ? 0.1 : 0.16), ft - 0.05);
   }
   const bump = era >= 2 ? paint : trim;
   acc.box(bump, g, -fh * 0.97, fh * 0.97, fv - 0.06, fv + 0.05, z + zb + 0.03, z + zb + 0.17);
   face('adWhite', fv - 0.065, -0.24, 0.24, zb + 0.06, zb + 0.15);
   // Heck: Rückleuchten, Stoßfänger, Kennzeichen
   const last = sp.st[sp.st.length - 1], bv = last[0] + 0.01, bt = last[1], bh = H * last[2];
-  for (const sg of [-1, 1]) face('adRed', bv, sg * bh * 0.55, sg * bh * 0.93, bt - 0.17, bt - 0.04);
-  if (era >= 3) face('adRed', bv, -bh * 0.55, bh * 0.55, bt - 0.08, bt - 0.05);
+  for (const sg of [-1, 1]) face(tail, bv, sg * bh * 0.55, sg * bh * 0.93, bt - 0.17, bt - 0.04);
+  if (era >= 3) face(tail, bv, -bh * 0.55, bh * 0.55, bt - 0.08, bt - 0.05);
   acc.box(bump, g, -bh * 0.97, bh * 0.97, bv - 0.05, bv + 0.06, z + zb + 0.03, z + zb + 0.17);
   face('adWhite', bv + 0.065, -0.24, 0.24, bt - 0.34, bt - 0.24);
+}
+
+/**
+ * Fahrendes Auto (actors.ts, Verkehr auf der Ringstraße): dasselbe Auto wie geparkt, als eigene Gruppe
+ * mit der Front in +z (three.js), Mitte am Boden.
+ */
+export function carRig(mats: Record<Mat, MeshStandardMaterial>, k: number, era = 2): Group {
+  const acc = new Acc();
+  // parkedCar dreht je nach k um (flip); der Rahmen gleicht das aus, damit die Front immer vorn liegt
+  const flip = hash(k + 0.13) < 0.5 ? 1 : -1;
+  parkedCar(acc, { x: 0, y: 0, nx: 0, ny: -flip }, 0, 0, k, Math.max(0, Math.min(3, era)), 0, true);
+  const g = acc.group(mats);
+  g.traverse((o) => { o.raycast = () => {}; });
+  return g;
 }

@@ -26,7 +26,7 @@ export const crowdAtlas = () => atlas;
  *  `budget` (ms): höchstens so lange je Aufruf zeichnen – die Stadionansicht backt den Atlas schon nach dem Öffnen in
  *  kleinen Schritten vor (sonst 0,45 s Hänger beim Einschalten des Spieltags); ohne Angabe wird alles fertig gezeichnet.
  *  Gibt den Atlas zurück, sobald er fertig ist, sonst null. */
-let baking: { rt: WebGLRenderTarget; scene: Scene; cam: OrthographicCamera; names: string[]; k: number; W: number; H: number; cell: Map<string, [number, number]> } | null = null;
+let baking: { rt: WebGLRenderTarget; scene: Scene; cam: OrthographicCamera; names: string[]; k: number; W: number; H: number; cell: Map<string, [number, number]>; ready: boolean } | null = null;
 export function bakeCrowdAtlas(renderer: WebGLRenderer, models: Map<string, { geo: BufferGeometry; map: Texture | null }>, budget = Infinity): CrowdAtlas | null {
   if (atlas || !models.size) return atlas;
   if (!baking) {
@@ -35,9 +35,20 @@ export function bakeCrowdAtlas(renderer: WebGLRenderer, models: Map<string, { ge
     const rt = new WebGLRenderTarget(W, H, { generateMipmaps: true, depthBuffer: true });
     const cam = new OrthographicCamera(-W_M / 2, W_M / 2, H_M, 0, 0.1, 10);
     cam.position.set(0, 0, 5); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
-    baking = { rt, scene: new Scene(), cam, names, k: 0, W, H, cell: new Map() };
+    baking = { rt, scene: new Scene(), cam, names, k: 0, W, H, cell: new Map(), ready: !Number.isFinite(budget) };
+    // In Schritten: erst die beiden Shader (mit/ohne Bild) parallel übersetzen – sonst wartet das erste Zeichnen
+    // 0,25–0,5 s auf das Programm (Desktop-Fassung, 17.12.2026)
+    if (!baking.ready) {
+      const b0 = baking, probe: Mesh[] = [];
+      for (const n of names.slice(0, 1)) { const m = models.get(n)!; probe.push(new Mesh(m.geo, new MeshBasicMaterial({ map: m.map, color: m.map ? 0xffffff : 0x8899aa }))); }
+      probe.push(new Mesh(models.get(names[0])!.geo, new MeshBasicMaterial({ color: 0x8899aa })));
+      for (const p of probe) b0.scene.add(p);
+      const fin = () => { for (const p of probe) { b0.scene.remove(p); (p.material as MeshBasicMaterial).dispose(); } b0.ready = true; };
+      renderer.compileAsync(b0.scene, cam).then(fin, fin);
+    }
   }
   const b = baking, t0 = performance.now();
+  if (!b.ready && Number.isFinite(budget)) return null;
   const prevTarget = renderer.getRenderTarget(), prevColor = new Color(), prevAlpha = renderer.getClearAlpha(), prevAuto = renderer.autoClear;
   renderer.getClearColor(prevColor);
   renderer.setRenderTarget(b.rt); renderer.setClearColor(0x000000, 0); renderer.autoClear = false;
@@ -64,6 +75,15 @@ export function bakeCrowdAtlas(renderer: WebGLRenderer, models: Map<string, { ge
 }
 
 /** Karten für alle Figuren; `name(i)` = Modell der Figur i (dasselbe wie in der Nähe). `swap` = Farbschlüssel-GLSL. */
+/** InstancedMesh ohne die Einheitsmatrizen, die three im Konstruktor in jede Zeile schreibt – alle Zeilen werden gleich
+ *  danach gesetzt bzw. stehen bei count = 0 (bei 50.000 Figuren und 30 Modellen 0,26 s, Desktop 17.12.2026). */
+export function bareInstanced(geo: BufferGeometry, mat: MeshStandardMaterial, n: number): InstancedMesh {
+  const im = new InstancedMesh(geo, mat, 0);
+  im.instanceMatrix = new InstancedBufferAttribute(new Float32Array(n * 16), 16);
+  im.count = n;
+  return im;
+}
+
 export function buildImpostors(figs: Fig[], name: (i: number) => string, swap: string, u?: FanUniforms) {
   const a = atlas!;
   const geo = new PlaneGeometry(W_M, H_M); geo.translate(0, H_M / 2, 0);
@@ -79,7 +99,7 @@ export function buildImpostors(figs: Fig[], name: (i: number) => string, swap: s
     sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', swap);
   };
   mat.customProgramCacheKey = () => `crowd-card-${u ? 'anim' : 'still'}`;
-  const im = new InstancedMesh(geo, mat, figs.length);
+  const im = bareInstanced(geo, mat, figs.length);
   const cells = new Float32Array(figs.length * 2), sides = new Float32Array(figs.length);
   const o = new Object3D(), col = new Color();
   const h = (x: number, y: number) => { const v = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return v - Math.floor(v); };

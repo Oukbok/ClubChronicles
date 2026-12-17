@@ -11,6 +11,7 @@
 //   • environment.ts MonthInput.groundsMood ← groundsMoodBonus()
 //   • stadium.averageAttendanceRate ← Delta von groundsAttendanceBonus() (monatlich)
 // =============================================================================
+import { activeBonuses, monthlyBonus } from './landBonus';
 import type { Club, FinanceCategory } from '../types';
 import type { ClubGrounds, GroundsLocation, GroundsModuleKey, GroundsModuleState } from '../types/grounds';
 import {
@@ -189,6 +190,7 @@ export function groundsAttendanceParts(club: Club, gr: ClubGrounds, year: number
   if (year >= 1980 && year < 1993 && sl >= 2) parts.push({ label: 'Sicherheit in der Krawall-Zeit', value: (sl - 1) * 0.007 });
   const acc = accessInfo(club, gr, year, typicalAttendance(club));
   if (acc.ratio < 1) parts.push({ label: 'Anreise überlastet', value: -Math.min(0.08, (1 - acc.ratio) * 0.12) });
+  for (const b of activeBonuses(gr)) if (b.def.att) parts.push({ label: `Nachbarn: ${b.def.title}`, value: b.def.att });
   return parts;
 }
 
@@ -206,6 +208,7 @@ export function groundsMoodParts(gr: ClubGrounds, year: number, today?: string):
     if (m.key === 'familyBlock' && year >= 1998 && year < 2015) v -= 0.8; // Kurve verliert Stehplätze
     if (v) parts.push({ label: m.name, value: v });
   }
+  for (const b of activeBonuses(gr)) if (b.def.mood) parts.push({ label: `Nachbarn: ${b.def.title}`, value: b.def.mood });
   if (today) {
     const since = new Date(Date.parse(today + 'T00:00:00Z') - 60 * 86400000).toISOString().slice(0, 10);
     const recent = gr.log.filter((e) => e.date >= since);
@@ -351,6 +354,8 @@ export function monthlyItems(club: Club, gr: ClubGrounds, year: number): MoneyIt
         if (m.key === 'museum') v *= (0.7 + (club.reputation ?? 50) / 150) * (1 + museumPullOf(club));
       }
       items.push({ label: d.name, amount: Math.round(v), kind: m.commercial ? 'commercial' : 'matchday' });
+      // Nachbar-Boni im Vereinsviertel (engine/landBonus.ts): eigene Zeile, damit man sieht, was die Nachbarschaft bringt
+      for (const b of monthlyBonus(gr, m.key)) items.push({ label: `Nachbarn: ${b.def.title}`, amount: Math.round(v * b.pct), kind: m.commercial ? 'commercial' : 'matchday' });
     }
   }
   if (upkeep > 0) items.unshift({ label: 'Unterhalt Umfeld', amount: -Math.round(upkeep * md), kind: 'facilities' });
@@ -391,6 +396,20 @@ export function checkNext(club: Club, gr: ClubGrounds, key: GroundsModuleKey, ye
   if (!room.ok) return { ok: false, reason: room.reason, cost, level, def, areaNeed };
   if (club.finances.balance < cost) return { ok: false, reason: 'Kontostand zu niedrig', cost, level, def, areaNeed };
   return { ok: true, cost, level, def, areaNeed };
+}
+
+/**
+ * Erstattung beim Abriss der obersten Stufe (Konzept „Vereinsviertel“: Abriss gibt einen Teil des Geldes zurück):
+ * ein Viertel der heutigen Baukosten dieser Stufe, nach Zustand (Material, Einrichtung, Grundstückswert),
+ * höchstens die Hälfte der Baukosten im Baujahr.
+ */
+export function demolishRefund(gr: ClubGrounds, key: GroundsModuleKey, year: number): number {
+  const st = gr.modules[key];
+  if (!st || st.level < 1) return 0;
+  let v = buildCost(key, st.level, year) * 0.25 * Math.max(0.3, (st.condition ?? 100) / 100);
+  // Nie mehr als die Hälfte dessen, was die Stufe im Baujahr gekostet hat (alte Bauten werden kein Geschäft).
+  if (st.builtYear && st.builtYear < year) v = Math.min(v, buildCost(key, st.level, st.builtYear) * 0.5);
+  return v >= 100000 ? Math.round(v / 10000) * 10000 : Math.round(v / 1000) * 1000;
 }
 
 /** Sanierung auf 100 % (veraltete Anlagen werden dabei modernisiert). */

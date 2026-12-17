@@ -21,17 +21,30 @@ import type { FacilityKey } from '../../../types';
 import { FACILITY_BY_KEY } from '../../../engine/infrastructure';
 import { fmtDM } from '../../../ui/format';
 import { InfoTip } from '../../../ui/InfoTip';
+import Icon from '../../../components/Icon';
+import { BONUS_NAMES, activeBonuses, bonusesAt, type ActiveBonus } from '../../../engine/landBonus';
+
+/** Vorschau im 3D-Modell: Gebäude, Stufe und Parzellen auf diesem Grundstück, dazu die Grundstücke der Partner. */
+export interface PlotPreview { key: string; level: number; parcels: number; partners: string[];
+  /** Beim Ziehen: Grundstück unter dem Zeiger (sonst das gewählte); `kind` für den Bau nach dem Abwurf. */
+  plot?: string; kind?: 'facility' | 'module'; drag?: boolean }
 
 const CAMPUS_KEYS = new Set(['trainingCenter', 'youthAcademy', 'nlz', 'performanceCenter', 'medical', 'rehaCenter']);
 const STATE_TEXT = { foreign: 'Gehört nicht dem Verein', clearing: 'Räumung läuft', wood: 'Eigener Wald, noch nicht gerodet', ready: 'Bauland, frei', built: 'Bebaut', building: 'Mietobjekt im Bau', rental: 'Vermietet' } as const;
 const CITY_NEW: Record<string, string> = { brache: 'Brachland (der Betrieb schließt)', haeuser: 'ein Wohngebiet', gewerbe: 'ein Gewerbehof', wohnblock: 'ein Wohnblock', garten: 'Kleingärten', wald: 'Wald' };
+/** Wirkung eines Bonus in Worten. */
+const effText = (b: ActiveBonus) => b.def.monthly ? `${Math.round(b.def.monthly * 100)} % mehr Einnahmen für ${b.def.a === 'solar' ? 'den Solarpark' : BONUS_NAMES[b.def.a]}.` : b.def.mood ? 'Die Fans sind etwas zufriedener.' : b.def.att ? 'Etwas mehr Zuschauer kommen.' : '';
 const years = (n: number) => `${n} ${n === 1 ? 'Jahr' : 'Jahren'}`;
 const dayDE = (iso: string) => `${Number(iso.slice(8, 10))}.${Number(iso.slice(5, 7))}.${iso.slice(0, 4)}`;
 
 /** Was sich auf dem Grundstück bauen oder ausbauen lässt. */
-interface BuildRow { key: string; kind: 'facility' | 'module'; title: string; sub: string; ok: boolean }
+interface BuildRow { key: string; kind: 'facility' | 'module'; title: string; sub: string; ok: boolean; level: number; parcels: number; bonus: ActiveBonus[]; plot?: boolean; cost: number; star?: boolean }
 
-export function PlotPanel({ g, id, onClose, onChange, onFacility, onBuild }: { g: Game; id: string; onClose: () => void; onChange: () => void; onFacility?: (k: FacilityKey) => void;
+export function PlotPanel({ g, id, onClose, onChange, onFacility, onBuild, onPreview, onDragDone }: { g: Game; id: string; onClose: () => void; onChange: () => void; onFacility?: (k: FacilityKey) => void;
+  /** Gebäude halb durchsichtig im 3D-Modell zeigen (null = Vorschau aus). */
+  onPreview?: (p: PlotPreview | null) => void;
+  /** Ziehen beendet (abgeworfen oder abgebrochen). */
+  onDragDone?: () => void;
   /** Gebäude öffnen, um es auf diesem Grundstück zu bauen oder auszubauen. */
   onBuild?: (kind: 'facility' | 'module', key: string) => void }) {
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
@@ -48,6 +61,8 @@ export function PlotPanel({ g, id, onClose, onChange, onFacility, onBuild }: { g
   const sum = landSummary(club, gr), year = yearOf(today);
   const here = Object.entries(st.sites).filter(([, s]) => s[id] > 0).map(([key, s]) => ({ key, module: GROUNDS_MODULES.some((m) => m.key === key), parcels: s[id], total: Object.values(s).reduce((a, n) => a + n, 0) }));
   const used = here.reduce((a, s) => a + s.parcels, 0);
+  const pv = (r: BuildRow): PlotPreview => ({ key: r.key, level: r.level, parcels: Math.max(1, Math.min(r.parcels, (st.sites[r.key]?.[id] ?? 0) + room)), partners: [...new Set(r.bonus.flatMap((b) => b.plots))], kind: r.kind });
+  const hereBonus = activeBonuses(gr).filter((b) => (st.sites[b.def.a]?.[id] ?? 0) > 0 || b.plots.includes(id));
   // Was auf diesem Grundstück Platz hätte (Wunsch Pascal 13.12.2026): je Einrichtung die höchste Stufe, die auf die freien Parzellen passt
   const room = o.plot.size - used;
   const fits = Object.entries(INFRA_AREA).map(([key, arr]) => {
@@ -65,9 +80,9 @@ export function PlotPanel({ g, id, onClose, onChange, onFacility, onBuild }: { g
       if (!next || next.area <= 0 || year < next.unlock || gr.projects.some((p) => p.module === m.key)) continue;
       const have = siteParcels(st, m.key);
       if (have > 0 && !st.sites[m.key][id]) continue;
-      const r = roomFor(club, gr, m.key, next.area, have ? null : id);
-      rows.push({ key: m.key, kind: 'module', title: next.name, ok: r.ok,
-        sub: `${m.name} Stufe ${lv + 1} · ${parc(next.area)} · ${fmtDM(buildCost(m.key, lv + 1, year))}${lv > 0 && !have ? ' · zieht vom Vorplatz hierher' : ''}${r.ok ? '' : ' · passt hier nicht'}` });
+      const r = roomFor(club, gr, m.key, next.area, have ? null : id), cost = buildCost(m.key, lv + 1, year);
+      rows.push({ key: m.key, kind: 'module', title: next.name, ok: r.ok, level: lv + 1, parcels: next.area, bonus: bonusesAt(gr, m.key, id), plot: !!m.plot, cost,
+        sub: `${m.name} Stufe ${lv + 1} · ${parc(next.area)} · ${fmtDM(cost)}${lv > 0 && !have ? ' · zieht vom Vorplatz hierher' : ''}${r.ok ? '' : ' · passt hier nicht'}` });
     }
     for (const [key, arr] of Object.entries(INFRA_AREA)) {
       if (key === 'youthAcademy' || key === 'nlz') continue;
@@ -76,11 +91,14 @@ export function PlotPanel({ g, id, onClose, onChange, onFacility, onBuild }: { g
       const have = siteParcels(st, key);
       if (have > 0 && !st.sites[key][id]) continue;
       if (!have && need <= (arr[lv] ?? 0) && (arr[lv] ?? 0) > 0 && !CAMPUS_KEYS.has(key)) continue;
-      const r = roomFor(club, gr, key, need, have ? null : id);
-      rows.push({ key, kind: 'facility', title: `${(FACILITY_BY_KEY[key as FacilityKey]?.name ?? key).split(' / ')[0]} Stufe ${lv + 1}`, ok: r.ok,
-        sub: `${parc(need)} · ${fmtDM(canUpgrade(club, key as FacilityKey, economyScale(year)).cost)}${r.ok ? '' : ' · passt hier nicht'}` });
+      const r = roomFor(club, gr, key, need, have ? null : id), cost = canUpgrade(club, key as FacilityKey, economyScale(year)).cost;
+      rows.push({ key, kind: 'facility', title: `${(FACILITY_BY_KEY[key as FacilityKey]?.name ?? key).split(' / ')[0]} Stufe ${lv + 1}`, ok: r.ok, level: lv + 1, parcels: need, bonus: bonusesAt(gr, key, id), cost,
+        sub: `${parc(need)} · ${fmtDM(cost)}${r.ok ? '' : ' · passt hier nicht'}` });
     }
-    rows.sort((a, b) => Number(b.ok) - Number(a.ok));
+    // Vorschläge mit Stern (Konzept „Vereinsviertel“): passt, bringt Nachbar-Boni, Gebäude des Viertels vor Ausbauten, günstig vor teuer
+    const score = (r: BuildRow) => (r.ok ? 1000 : 0) + r.bonus.length * 100 + (r.plot ? 10 : 0) - Math.log10(1 + r.cost);
+    rows.sort((a, b) => score(b) - score(a));
+    rows.filter((r) => r.ok).slice(0, 3).forEach((r) => { r.star = true; });
   }
   return (
     <div className="bc">
@@ -124,6 +142,14 @@ export function PlotPanel({ g, id, onClose, onChange, onFacility, onBuild }: { g
             <span><b>Räumen: {fmtDM(o.rental.clearCost)}</b><small>Die Mieter bekommen eine Entschädigung, das Gebäude wird abgerissen. Nach {kind.days} Tagen ist das Grundstück Bauland für den Verein, die Miete fällt weg.</small></span>
             <button className="b3" onClick={() => act(clearRentalPlot(g, id))}>Räumen lassen</button>
           </div>
+        </section>}
+        {hereBonus.length > 0 && <section className="bc-sec">
+          <div className="bc-sec-h"><span>Nachbarn helfen sich<InfoTip k="gelaendeNachbarn" /></span></div>
+          {hereBonus.map((b) => (
+            <div key={b.def.id} className="bc-opt sv-ev sv-ev-col">
+              <span><b>+ {b.def.title}</b><small>{BONUS_NAMES[b.def.a]} mit {BONUS_NAMES[b.partner]}: {b.def.text} {effText(b)}</small></span>
+            </div>
+          ))}
         </section>}
         {here.length > 0 && <section className="bc-sec">
           <div className="bc-sec-h"><span>Auf diesem Grundstück</span><span>{used} von {o.plot.size} Parzellen belegt</span></div>
@@ -169,8 +195,14 @@ export function PlotPanel({ g, id, onClose, onChange, onFacility, onBuild }: { g
           <div className="bc-sec-h"><span>Hier bauen<InfoTip k="gelaendeBauen" /></span><span>{room} {room === 1 ? 'Parzelle' : 'Parzellen'} frei</span></div>
           {rows.length === 0 && <div className="bc-opt sv-ev sv-ev-col"><span><small>Im Augenblick gibt es nichts, was hier gebaut werden könnte.</small></span></div>}
           {rows.map((r) => (
-            <div key={r.key} className={`bc-opt sv-ev ${r.ok ? '' : 'sv-ev-off'}`}>
-              <span><b>{r.title}</b><small>{r.sub}</small></span>
+            <div key={r.key} className={`bc-opt sv-ev ${r.ok ? '' : 'sv-ev-off'} ${r.star ? 'sv-star' : ''}`}
+              onMouseEnter={() => onPreview?.(pv(r))} onMouseLeave={() => onPreview?.(null)}
+              draggable={r.ok} onDragStart={(e) => { e.dataTransfer.setData('application/x-cc-building', r.key); e.dataTransfer.effectAllowed = 'move'; onPreview?.({ ...pv(r), drag: true, kind: r.kind }); }} onDragEnd={() => onDragDone?.()}>
+              <span>
+                <b>{r.star && <Icon name="star" size={15} />}{r.title}</b>
+                <small>{r.sub}</small>
+                {r.bonus.map((b) => <small key={b.def.id} className="sv-bonus">+ {b.def.title} (mit {BONUS_NAMES[b.def.a === r.key ? b.partner : b.def.a]}){effText(b) ? `: ${effText(b)}` : ''}</small>)}
+              </span>
               <button className={`b3 ${r.ok ? 'b3-primary' : ''}`} onClick={() => onBuild?.(r.kind, r.key)}>{r.ok ? 'Planen' : 'Ansehen'}</button>
             </div>
           ))}

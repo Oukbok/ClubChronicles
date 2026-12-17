@@ -119,7 +119,7 @@ export default function ClubModal({ g, clubId, nonce, onChange, onClose, onBack,
       </div>
 
       {/* Unterfenster: Klicks nicht zum Vereins-Overlay durchreichen (würde alles schließen). */}
-      <div onClick={(e) => e.stopPropagation()}>
+      <div className="cmx-sub" onClick={(e) => e.stopPropagation()}>
       {player && (
         <PlayerModal player={player} club={g.clubs[player.clubId]} squad={d.squad}
           today={g.calendar.currentDate} season={g.season} onClose={() => setSelPlayer(null)} />

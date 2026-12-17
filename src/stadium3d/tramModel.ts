@@ -44,7 +44,7 @@ export function tramRig(mats: Record<Mat, MeshStandardMaterial>, tint: Mat): Gro
     // Wagenkasten: Seitenansicht über die Breite gezogen, Kanten leicht gebrochen
     const geo = new ExtrudeGeometry(side(L, cab), { depth: W - 0.12, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 2, curveSegments: 6 });
     geo.rotateY(-Math.PI / 2); geo.translate((W - 0.12) / 2, 0, 0);
-    add(geo, 'shell', 0, 0, z0);
+    add(geo, 'carWhite', 0, 0, z0);
     const zc = z0 + L / 2, fz = cab === 1 ? 0.9 : 0, bz = cab === -1 ? 0.9 : 0, a0 = z0 + bz + 0.25, a1 = z0 + L - fz - 0.25;
     for (const sx of [-1, 1]) {
       const x = sx * (W / 2 + 0.005);
@@ -54,13 +54,13 @@ export function tramRig(mats: Record<Mat, MeshStandardMaterial>, tint: Mat): Gro
       // Fensterband mit Säulen
       box('glass', 0.03, WIN1 - WIN0, a1 - a0, x, (WIN0 + WIN1) / 2, (a0 + a1) / 2);
       const n = Math.max(2, Math.round((a1 - a0) / 1.7));
-      for (let k = 1; k < n; k++) box('shell', 0.04, WIN1 - WIN0, 0.16, x * 1.002, (WIN0 + WIN1) / 2, a0 + ((a1 - a0) * k) / n);
+      for (let k = 1; k < n; k++) box('carWhite', 0.04, WIN1 - WIN0, 0.16, x * 1.002, (WIN0 + WIN1) / 2, a0 + ((a1 - a0) * k) / n);
       // Doppeltür mit Rahmen in Linienfarbe (je Teil eine, an den Endteilen hinter dem Führerstand)
       const dz = cab === 0 ? zc : cab === 1 ? z0 + L * 0.38 : z0 + L * 0.62;
       box(tint, 0.035, 2.35, 1.6, x * 1.004, FLOOR + 1.2, dz);
       box('glass', 0.04, 2.15, 1.36, x * 1.006, FLOOR + 1.18, dz);
-      box('shell', 0.045, 2.15, 0.05, x * 1.008, FLOOR + 1.18, dz);
-      box('shell', 0.045, 0.55, 1.36, x * 1.007, FLOOR + 0.42, dz);
+      box('carWhite', 0.045, 2.15, 0.05, x * 1.008, FLOOR + 1.18, dz);
+      box('carWhite', 0.045, 0.55, 1.36, x * 1.007, FLOOR + 0.42, dz);
       // Dachkante in Linienfarbe
       box(tint, 0.03, 0.09, a1 - a0, x, TOP - 0.2, (a0 + a1) / 2);
     }
@@ -72,7 +72,7 @@ export function tramRig(mats: Record<Mat, MeshStandardMaterial>, tint: Mat): Gro
       box('dark', W - 0.8, 0.28, 0.05, 0, WIN1 + 0.42, zf - sg * 0.38).rotation.x = -sg * 0.5;
       box('lamp', W - 1.4, 0.12, 0.05, 0, WIN1 + 0.42, zf - sg * 0.35).rotation.x = -sg * 0.5;
       box(tint, W - 0.1, 0.62, 0.05, 0, FLOOR + 0.5, zf + sg * 0.2);
-      for (const x of [-0.82, 0.82]) box('lamp', 0.34, 0.15, 0.05, x, FLOOR + 0.62, zf + sg * 0.23);
+      for (const x of [-0.82, 0.82]) box(sg > 0 ? 'lamp' : 'ledRed', 0.34, 0.15, 0.05, x, FLOOR + 0.62, zf + sg * 0.23);
       box('dark', 0.5, 0.18, 0.2, 0, FLOOR + 0.12, zf + sg * 0.12); // Kupplungsklappe
     }
     // Dach: Klimageräte, am Mittelteil der Stromabnehmer

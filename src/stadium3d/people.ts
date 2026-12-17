@@ -92,7 +92,7 @@ export class People {
       }
       if (a.ride) {
         const c = t * a.ride.rate + a.ride.phase, x = c - Math.floor(c), w = (x - a.ride.from) / (a.ride.to - a.ride.from);
-        if (w <= 0 || w >= 1) { sc = 0; u = 0; dir = 0; } else { u = w; dir = 1; sc *= Math.min(1, w * 14, (1 - w) * 14); }
+        if (w <= 0 || w >= 1) { sc = 0; u = 0; dir = 0; } else { const fade = Math.min(len / 14, 2.5) / len; u = w; dir = 1; sc *= Math.min(1, w / fade, (1 - w) / fade); } // ein- und ausblenden auf höchstens 2,5 m (lange Wege, transit.ts)
       } else [u, dir] = this.sway((t * a.speed) / (2 * len) + a.phase, a.pause ?? 0.04);
       if (!a.speed) dir = 0;
       const w = t * (3.2 + a.speed * 2.4) + a.phase * 40, walk = dir ? 1 : 0;

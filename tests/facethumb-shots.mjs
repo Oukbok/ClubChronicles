@@ -39,7 +39,7 @@ await page.waitForSelector('.app-shell'); await page.waitForTimeout(1500);
 for (let i = 0; i < 3 && await page.locator('.bf-continue').count(); i++) { await page.locator('.bf-continue').click(); await page.waitForTimeout(200); }
 for (let i = 0; i < 3; i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(150); }
 
-const sub = (label) => page.locator('.tn-sub-item').filter({ hasText: new RegExp(`^\\s*${label}\\s*$`, 'i') }).first();
+const sub = (label) => page.locator('.tn-sub-item:not([data-popup])').filter({ hasText: new RegExp(`^\\s*${label}\\s*$`, 'i') }).first();
 const settle = () => page.evaluate(async () => {
   const t0 = performance.now();
   while (performance.now() - t0 < 6000) {
@@ -87,9 +87,9 @@ if (process.env.SWEEP) {
   for (let m = 0; m < mains; m++) {
     const ml = (await page.locator('.hd-nav-item').nth(m).innerText()).trim();
     await page.locator('.hd-nav-item').nth(m).click(); await page.waitForTimeout(300);
-    const subs = await page.locator('.tn-sub-item').count();
+    const subs = await page.locator('.tn-sub-item:not([data-popup])').count();
     for (let s = 0; s < subs; s++) {
-      const item = page.locator('.tn-sub-item').nth(s);
+      const item = page.locator('.tn-sub-item:not([data-popup])').nth(s);
       const sl = (await item.innerText()).trim();
       await item.click().catch(() => {}); await page.waitForTimeout(500);
       for (let i = 0; i < 2; i++) await page.keyboard.press('Escape');

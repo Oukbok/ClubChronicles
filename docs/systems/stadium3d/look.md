@@ -74,9 +74,12 @@ Ausgelegt wird für den Desktop-PC mit Grafikkarte; die einfache Stufe ist nur d
   mit `GPU=1` auf einem PC mit Grafikkarte (Cloud ohne Grafikkarte ≈ 6 s je Bild).
 
 ## Fertige Modelle (13.12.2026, Wunsch Pascal: realistische Strukturen)
-Sieben Modelle liegen als kleine GLB-Dateien in `images/stadium3d/models/` (im Spiel `assets/stadium3d/models/`, zusammen ≈ 3,6 MB):
-`train`, `bus` (ersetzen die gerechneten Fahrzeuge in `actors.ts`, `RIG_MODEL`; `tram.glb` seit 17.12.2026 nicht mehr benutzt – Pascal: „sieht ganz schlecht aus“, verschmierte Textur – die Straßenbahn ist jetzt gerechnet: `stadium3d/tramModel.ts`, Niederflurbahn aus drei Teilen mit Gelenken, Fensterband mit Säulen, Doppeltüren und Schürze in Linienfarbe, Führerstand mit Schrägscheibe, Zielanzeige und Scheinwerfern an beiden Enden, Stromabnehmer), (der Flutlichtmast ist seit 14.12.2026 wieder gerechnet, siehe unten),
-`gate` (nicht mehr benutzt, Tor jetzt `entryGate.ts`), `car` (Stellflächen, `land.ts`), `dugout` (Trainerbänke, `details.ts`).
+Modelle liegen als kleine GLB-Dateien in `images/stadium3d/models/` (im Spiel `assets/stadium3d/models/`): `gate` (nicht mehr benutzt, Tor jetzt `entryGate.ts`), `dugout` (Trainerbänke, `details.ts`) und die Häuser/Kiosk.
+Fahrzeuge seit 17.12.2026 nur noch gerechnet (Pascal: Straßenbahn „sieht ganz schlecht aus“, dann „korrigiere alle Transportmittel“; die Tripo-Dateien `train`, `tram`, `bus`, `car` hatten verschmierte Texturen und sind gelöscht): Straßenbahn `tramModel.ts` (Niederflurbahn, drei Teile mit Gelenken), Regionalzug `trainModel.ts` (drei Wagen, Drehgestelle, Streifen und Türen in Linienfarbe, Führerstände mit Schrägscheibe, Stromabnehmer), Stadtbus `busModel.ts` (12 m, drei Doppeltüren rechts, Frontscheibe, Zielanzeige), Autos `cars.ts` (`parkedCar`, fahrend `carRig`). Wagenkästen in Lack (`carWhite`), nicht in Putz (`shell` hat eine Körnung).
+
+Baufahrzeuge `workModels.ts`: Dreiachs-Kipper (`truckRig`, Fahrerhaus mit Spiegeln, Kippmulde mit Ladung) und Kettenbagger (`diggerRig`, Laufwerk fest, Oberwagen `arm` schwenkt in actors.ts). Licht: fahrende Fahrzeuge haben Scheinwerfer `lamp` vorn und Rücklichter `ledRed` hinten (leuchten am Abend über `pal.glow`); Bahnen zeigen am hinteren Führerstand rot. Geparkte Autos (`parkedCar` ohne `lit`) bleiben dunkel (`adWhite`/`adRed`).
+
+NaN-Schutz `safeNormals.ts` (17.12.2026): flach gerechnete Normalen (`cross(dFdx, dFdy)`) waren in streifend gesehenen Bildpunkten 0 → NaN; der Bloom am Abend machte daraus einen bildgroßen weißen Fleck. Die Shader-Bausteine `normal_fragment_begin`, `normalmap_pars_fragment` und `opaque_fragment` werden beim Laden des Betrachters abgesichert (NaN-Licht → schwarz). Neue eigene Shader mit `normalize(cross(dFdx…))` ebenso absichern (Beispiel `turf.ts`).
 - **Ablauf:** `props.ts` lädt sie einmal (`loadModels`, nur hohe Grafikstufe; `viewer.ts` baut danach neu auf). Bauteile fragen
   `available.has(name)` und melden dann ein `Prop` (`acc.props`, Ort, Drehung, Maßstab) statt ihrer gerechneten Fassung; fehlt eine
   Datei oder WebGL, bleibt alles wie bisher. `buildProps` zeichnet je Modell ein `InstancedMesh`.

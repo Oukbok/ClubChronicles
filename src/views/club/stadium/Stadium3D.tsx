@@ -57,6 +57,10 @@ interface Props {
   plotsActive?: boolean; selectedPlot?: string | null;
   /** Kaufbare Grundstücke (gelber Streifen im Modell). */
   plotsBuyable?: string[]; onPlot?: (id: string, at: Pt) => void;
+  /** Planer Vereinsviertel: geplantes Gebäude halb durchsichtig, Partner-Grundstücke gelb umrandet. */
+  plotPreview?: Marks['plotPreview'];
+  /** Planer: Gebäudekarte aus dem Grundstücksfenster über das Modell ziehen; meldet das Grundstück unter dem Zeiger und den Abwurf. */
+  onPlotDrag?: (id: string | null) => void; onPlotDrop?: (id: string) => void;
   selected?: BlockId | null; group?: BlockId[]; ghost?: BlockId[]; building?: BlockId[]; blocksActive?: boolean;
   /** Planer: Blöcke einer Tribüne leuchten beim Überfahren gemeinsam, die Beschriftung nennt die Tribüne (`linkName`). */
   link?: BlockId[][]; linkName?: (id: BlockId) => string;
@@ -91,13 +95,14 @@ export function Stadium3D(p: Props) {
   const inputOf = (c: Props | NonNullable<Props['also']>) => ({ year: c.year, blocks: c.blocks, primary: c.primary, track: c.track, crowd: c.crowd, fans: c.fans, land: c.land, plots: c.plots, sites: c.sites, styles: Object.fromEntries(c.blocks.map((b) => [b.id, styleKey(blockStyle(b, { built: c.built }))])), equipment: c.equipment, venues: (c.venues ?? []).map((v) => ({ key: v.key, level: v.level, max: v.max })), geo: c.geo, date: c.date, seatLook: c.seatLook });
   const input = () => inputOf(props.current);
   const active = venues.filter((v) => (p.venueActive ? p.venueActive(v) : true)).map((v) => v.key);
-  const marks: Marks = { link: p.link, selected: p.selected, group: p.group, ghost: p.ghost, building: p.building, venue: p.selectedVenue, blocksActive: p.blocksActive !== false, venuesActive: active, plot: p.selectedPlot ?? null, plotsActive: !!p.plotsActive, plotsBuyable: p.plotsBuyable };
+  const marks: Marks = { link: p.link, selected: p.selected, group: p.group, ghost: p.ghost, building: p.building, venue: p.selectedVenue, blocksActive: p.blocksActive !== false, venuesActive: active, plot: p.selectedPlot ?? null, plotsActive: !!p.plotsActive, plotsBuyable: p.plotsBuyable, plotPreview: p.plotPreview ?? null };
   const marksKey = JSON.stringify(marks);
 
   useEffect(() => {
     let dead = false;
     let ro: ResizeObserver | null = null;
     const token = {};
+    let benching = false;
     // Fertige Modelle (Zuschauer, Requisiten) vor dem ersten Aufbau laden, höchstens 2,5 s: sonst baut der Betrachter das
     // Stadion zweimal auf, sobald sie da sind (Ruckeln beim Erscheinen, Pascal 15.12.2026)
     const models = import('../../../stadium3d/props').then(({ loadModels }) => Promise.race([loadModels(), new Promise((r) => setTimeout(r, 2500))])).catch(() => undefined);
@@ -107,9 +112,14 @@ export function Stadium3D(p: Props) {
       onWarm: () => {
         props.current.onWarmed?.();
         const v = viewer.current;
-        if (!v || !props.current.hidden || !v.high || !needsBench(v.gpu)) return;
-        const next = rateBench(v.gpu, v.tier, v.bench());
-        if (next) { dropStadiumViewer(); setGen((n) => n + 1); }
+        if (!v || benching || !props.current.hidden || !v.high || !needsBench(v.gpu)) return;
+        benching = true;
+        void v.benchAsync().then((ms) => {
+          benching = false;
+          if (dead || viewer.current !== v || !Number.isFinite(ms)) return;
+          const next = rateBench(v.gpu, v.tier, ms);
+          if (next) { dropStadiumViewer(); setGen((n) => n + 1); }
+        });
       },
       // „bereit“ erst mit dem ersten Bild (bis dahin übersetzt der Betrachter die Shader im Hintergrund, der Ladehinweis bleibt)
       onFrame: () => { if (!shownOnce.current) { shownOnce.current = true; setState('ready'); } },
@@ -220,7 +230,10 @@ export function Stadium3D(p: Props) {
   const sb = shown ? p.blocks.find((b) => b.id === shown) : null;
   return (
     // Klicks wertet der Betrachter selbst aus (Klick ins Leere meldet onSelect(null)) – nicht an die Seite weiterreichen
-    <div className="s3d" ref={host} onClick={(e) => e.stopPropagation()}>
+    <div className="s3d" ref={host} onClick={(e) => e.stopPropagation()}
+      onDragOver={(e) => { if (!p.onPlotDrag || !e.dataTransfer.types.includes('application/x-cc-building')) return; e.preventDefault(); const id = viewer.current?.pick(e.clientX, e.clientY)?.plot ?? null; e.dataTransfer.dropEffect = id ? 'move' : 'none'; p.onPlotDrag(id); }}
+      onDragLeave={() => p.onPlotDrag?.(null)}
+      onDrop={(e) => { const id = viewer.current?.pick(e.clientX, e.clientY)?.plot; if (!id || !p.onPlotDrop) return; e.preventDefault(); p.onPlotDrop(id); }}>
       <div className="s3d-labels" ref={labels}>
         {venues.filter((v) => p.selectedVenue === v.key || active.includes(v.key)).map((v) => (
           <div key={v.key} data-at={`venue:${v.key}`} className={`s3d-tag ${p.selectedVenue === v.key ? 'on' : ''} ${v.level || v.kind === 'tickets' ? '' : 'free'}`} style={{ display: 'none' }}>
@@ -230,7 +243,7 @@ export function Stadium3D(p: Props) {
         {sb && <div key="blk" data-at={sb.id} className="s3d-tag strong" style={{ display: 'none' }}>{p.linkName ? p.linkName(sb.id) : `${BLOCK_NAME[sb.id]} · ${blockCapacity(sb).toLocaleString('de-DE')}`}</div>}
       </div>
       {shot && p.compare && <CompareSlider shot={shot} />}
-      {state !== 'ready' && <div className="s3d-note">{state === 'loading' ? '3D-Ansicht wird geladen …' : 'Die 3D-Ansicht lässt sich auf diesem Gerät nicht starten.'}</div>}
+      {state !== 'ready' && <div className={`s3d-note${state === 'loading' ? ' loading' : ''}`}>{state === 'loading' ? '3D-Ansicht wird geladen …' : 'Die 3D-Ansicht lässt sich auf diesem Gerät nicht starten.'}</div>}
     </div>
   );
 }

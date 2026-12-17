@@ -9,7 +9,7 @@ import { Game } from '../../../game/state';
 import { Club, FacilityKey } from '../../../types';
 import { ClubGrounds, GroundsModuleKey } from '../../../types/grounds';
 import { GROUNDS_BY_KEY, GROUNDS_CATEGORIES, GroundsLevelDef, INFRA_AREA } from '../../../data/groundsCatalog';
-import { areaUsed, checkNext, condMult, isOutdated, levelOf, mdScale, merchSlump, renovateCost } from '../../../engine/grounds';
+import { areaUsed, checkNext, condMult, demolishRefund, isOutdated, levelOf, mdScale, merchSlump, renovateCost } from '../../../engine/grounds';
 import { currencyAt, economyScale as economyScaleOf, formatMoney, revenueScale } from '../../../engine/economy';
 import { commercialMultiplier } from '../../../engine/clubEconomy';
 import { CATERING_UPKEEP } from '../../../engine/finances';
@@ -122,7 +122,7 @@ export function ModuleDetail({ g, club, gr, year, onChange, onClose, onPlot, k }
         {rc > 0 && <button className="b3 b3-s" disabled={club.finances.balance < rc} onClick={() => act(renovateGrounds(g, k))}>Sanieren · {money(rc, year)}</button>}
         {lv > 0 && !proj && m.levels[lv - 1].cost > 0 && (confirm
           ? <button className="b3 b3-s b3-danger" onClick={() => act(demolishGrounds(g, k))}>Wirklich abreißen?</button>
-          : <button className="b3 b3-s" onClick={() => setConfirm(true)}>Abreißen</button>)}
+          : <button className="b3 b3-s" onClick={() => setConfirm(true)}>Abreißen{demolishRefund(gr, k, year) > 0 ? ` · ${money(demolishRefund(gr, k, year), year)} zurück` : ''}</button>)}
       </div>
       {note && <div className="dnote mt8" style={{ color: 'var(--accent-fg)', fontWeight: 700 }}>{note}</div>}
       {m.source && <div className="gd-src">Quelle: {m.source}</div>}

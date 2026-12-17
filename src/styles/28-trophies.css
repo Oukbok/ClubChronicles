@@ -12,7 +12,7 @@
   grid-template-rows: auto minmax(0, 1fr);
   column-gap: 2.5%; row-gap: 14px;
 }
-.tro-cab-page { flex: 1 1 auto; margin: 14px 2.5% 36px; }
+.tro-cab-page { flex: 1 1 auto; margin: var(--page-top) var(--page-side) var(--page-bottom); } /* Seitenraster (00-base.css) */
 .tro-cab-modal { grid-column: 1 / -1; grid-row: 1 / -1; column-gap: 20px; }
 
 .tro-cats {

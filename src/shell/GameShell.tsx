@@ -334,12 +334,12 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
       {!isScene && !isHotSeat(g) && <StadiumPreload key={g.managedClubId} g={g} idle={!running && !q.textMatch && !q.liveMatchId && !q.popupHold} />}
       {!isScene && (
         <footer className="dashx-foot">
+          {/* Links nur das Bildsymbol für den Hintergrund (heller Look, shell/BackdropPicker.tsx); kein Spielname, Chronik nur über das Menü (Wunsch Pascal 17.12.2026). */}
           <span className="dashx-foot-l">
             {settings.colorMode !== 'dunkel' && <BackdropPicker settings={settings} onSettings={onUpdateSettings} year={new Date(g.calendar.currentDate).getUTCFullYear()} />}
-            Club Chronicles
           </span>
           <span className="dashx-foot-c">SAISON {g.season}</span>
-          <span className="dashx-foot-r"><button type="button" className="dashx-foot-link" onClick={() => setChronicleOpen(true)}>Fußball-Chronik</button></span>
+          <span className="dashx-foot-r" />
         </footer>
       )}
 

@@ -13,6 +13,19 @@ U-Bahn-Abgang am Platz. Fahrgäste gehen durchs Tor auf den Torweg. Fahrzeuge fa
 `actors.ts` `routeOf`), Kurven gerundet. Klickziel „ÖPNV“ ist mit Gelände die Haltestellen-Stele (`venues.ts`) statt des alten
 Bahnsteigs am Stadion. Bilder: `node tests/stadium3d-shots.mjs test-output/stadium3d leute` (`leute_bus/tram/ubahn/schleife`).
 
+## Autos auf der Ringstraße und Fußweg vom Bahnhof (17.12.2026)
+Pascal: „korrigiere alle Transportmittel und der Rest ist ok, wie du es vorschlägst“. **Autos** (`stadium3d/traffic.ts`
+`ringTraffic`, aus `surroundings.ts`) fahren auf beiden Spuren rund um das Gelände, Rechtsverkehr (Südseite innen in +u), drei je
+Spur, am Spieltag vier, Form und Lack je Epoche wie die geparkten (`cars.ts` `carRig`). Sie halten nie; damit sie nie durch eine
+Bahn, einen Bus oder Fußgänger auf der Fahrbahn fahren, laufen Linie und Fußgänger in einem gemeinsamen Umlauf P (Gegenrichtung der
+Linie mit angeglichener Geschwindigkeit) und die Autos in P/m; je Auto wird eine Phase gesucht, die über den ganzen Umlauf frei
+bleibt (`schedule`, `freePhase`), sonst fährt es nicht. **Fußweg ab Stufe 4:** vom Bahnhof am Gehweg der Hauptstraße zur
+**Unterführung** am westlichen Zubringer (zwei Treppenhäuser mit Glasdach), am Zubringer (stadionseitiger Gehweg) hinauf, an der
+Ringstraße entlang zum **Überweg** vor dem Haltestellenplatz und durchs Tor; blaue **Wegweiser** an jeder Abzweigung. Die Gruppe
+geht im Umlauf n · P; ihr Zeitpunkt ist so gewählt, dass auf dem Überweg keine Bahn fährt. Fußgänger mit Zeitfenster blenden auf
+höchstens 2,5 m ein und aus (`people.ts`). Zebrastreifen überdecken den Mittelstrich. Test: `npm run test:stadium3d`
+(„Ringstraße Stufe …: … Zusammenstöße“).
+
 ## U-Bahn (14.12.2026)
 Ab Verkehrsstufe 3 (Kombiticket) steht am Haltestellenplatz vor dem Haupttor (früher an der Hauptstraße) ein **U-Bahn-Abgang** (`stadium3d/transit.ts`): Treppe mit
 Brüstung, Glasdach und blauer Säule ohne Schrift. Im Takt einer gedachten Bahn kommt ein Schwung Leute herauf und verteilt sich
@@ -125,4 +138,6 @@ Anlass (Pascal): Ein freies Grundstück meldete „Keine Fläche frei“, das Fe
 - `isCampus(key)` (`engine/landSites.ts`) gilt auch für `plot`-Module: nie auf dem Vorplatz, nur auf eigenen Grundstücken. Kein neues Spielstandfeld (Stufen in `gr.modules`, Ort in `land.sites`).
 - 3D: `stadium3d/quarter.ts` (`quarterBuilding`, aus `campus.ts`), je Stufe und Bauzeit; ganze Ansicht ≈ 3,2 Mio. Dreiecke. Prüfbilder: `w.showQuarter(year, level, az, el, zoom, px, pz, spec)` in `tests/stadium3d-page.ts`.
 - Vorstand (`game/landBoard.ts`): schlägt zuerst ein verfügbares Viertel-Gebäude vor, wenn freies eigenes Land passt und der Kontostand die doppelten Baukosten deckt (neueste Erfindung zuerst), danach Mietobjekt/Immobilie.
-- Offen (nächste Etappe): Planer mit Karten, 3D-Vorschau, Nachbar-Boni.
+- Planer (17.12.2026): Nachbar-Boni `engine/landBonus.ts` (`BONUSES`, `activeBonuses`, `bonusesAt`; Nachbarn = gleiches oder angrenzendes Grundstück, Vorplatz-Module zählen als `home` neben der ersten Reihe). Wirkung in `engine/grounds.ts`: eigene Monatszeile „Nachbarn: …“ (`monthlyItems`), Stimmung (`groundsMoodParts`), Auslastung (`groundsAttendanceParts`). PlotPanel: drei Vorschläge mit Stern (passt, Boni, Viertel-Gebäude, günstig), Bonus-Zeilen je Gebäude, Abschnitt „Nachbarn helfen sich“. 3D-Vorschau beim Überfahren: `Marks.plotPreview` → `viewer.plotGhost()` baut nur das geplante Gebäude (`buildCampus(..., only)`) in Geist-Tönung, Partner-Grundstücke gelb umrandet (kaufbare Streifen dann aus). Prüfbilder: Test-Vorlage 2020 laden, Grundstück w1c.
+- Letzte Bausteine (17.12.2026): **Abriss** `demolishRefund` (`engine/grounds.ts`) = Baukosten der obersten Stufe heute × 0,25 × Zustand (min. 0,3), höchstens 50 % der Baukosten im `builtYear`, Buchung „Abriss …: Verwertung“ in `demolishGrounds`, Betrag auf dem Knopf (`GroundsDetail`). **Megastore** (Stufe 2–3) und **Fanprojekt** Stufe 2 auf Grundstücken als eigene Häuser in `quarter.ts` (`megastore`, `fanHouse`; Stufe 1 ohne Fläche → kein Modell). Boni `storeParking`, `fanHouseBolz`, `fanHouseBus`. **Ziehen**: Zeilen in *Hier bauen* sind `draggable` (Daten `application/x-cc-building`), `Stadium3D` meldet `onPlotDrag`/`onPlotDrop` über `viewer.pick`, `StadiumView.dropOn` öffnet den Bau auf dem Zielgrundstück (nur eigene, bebaubare). Prüfskripte (nicht im Repo) `test-output/drag-test.mjs`, `planner-shots.mjs`.
+- Übersetzungen (17.12.2026): Texte von Gelände, Immobilien und Vereinsviertel (Oberfläche, Vorstand, Boni, Katalog, Wiki `property-rent`/`club-quarter`) in `src/i18n/locales/<sprache>/land.json` für en/es/fr/pt/it. Neue Texte dort ergänzen; Prüfung `node scripts/i18n/extract.mjs`, `I18N_LANG=<sprache> node tests/i18n-wiki.mjs`.

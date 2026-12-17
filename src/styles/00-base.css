@@ -13,6 +13,20 @@
 @import '../../fonts/fonts.css';
 
 :root {
+  /* --- Seitenraster (Wunsch Pascal 17.12.2026): JEDE Spielseite hat denselben Inhaltsbereich wie
+     Kader › Kader – oben immer Platz für das dritte Menü (ui/SubTabs.tsx), auch wenn die Seite keins hat.
+     Beim Seitenwechsel verschiebt sich der Anzeigebereich nie (Ausnahme: Szenen, Fenster, Spieltag).
+     Nur über diese Tokens setzen, nie eigene Ränder oben/unten; Prüfung `node tests/content-area.mjs`. */
+  --page-main-top: 8px;      /* .app-main oben (shell-dashlike) */
+  --page-main-bottom: 12px;  /* .app-main unten */
+  --page-bar-top: 8px;       /* Abstand bis zur Reiterleiste */
+  --page-bar-h: 48px;        /* Reiterleiste (drittes Menü) */
+  --page-bar-gap: 16px;      /* Leiste bis zur ersten Box */
+  --page-top: calc(var(--page-bar-top) + var(--page-bar-h) + var(--page-bar-gap)); /* 72 px ab .app-main-Inhalt */
+  --page-bottom: 34px;       /* letzte Box bis Unterkante .app-main-Inhalt */
+  --page-side: 2.5%;         /* seitlicher Rand = Spaltenabstand (innerhalb .app-main) */
+  /* derselbe Rand auf einer Fläche über die volle Fensterbreite (Profil-Seite, Kopfleisten) */
+  --page-edge: calc(var(--content-pad) + (100% - 2 * var(--content-pad)) * 0.025);
   /* Ladekreis vor Hover-Erklärungen (ui/hoverRing.ts) */
   --hover-ring-bg: rgba(15, 22, 36, 0.82);
   --hover-ring-track: rgba(255, 255, 255, 0.22);
@@ -635,8 +649,8 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -0.2px; }
 .shell-dashlike .app-main {
   display: flex;
   flex-direction: column;
-  padding-top: 8px;
-  padding-bottom: 12px;
+  padding-top: var(--page-main-top);
+  padding-bottom: var(--page-main-bottom);
 }
 .zentrale-wrap {
   flex: 1 1 auto;

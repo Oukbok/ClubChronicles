@@ -71,7 +71,7 @@
 .shell-scene::before { background: var(--bg); filter: none; }
 .shell-scene .app-main { padding: 0; }
 /* 3D-Vorschau: Canvas füllt die Szene, Hinweis mittig */
-.s3d { position: absolute; inset: 0; }
+.s3d { position: absolute; inset: 0; --s3d-shimmer: rgba(var(--bg-rgb), 0.45); }
 /* Unsichtbar vorgeladenes Stadion (StadiumPreload.tsx): außerhalb des Bildes, gleiche Größe wie die Szene */
 .s3d-preload { position: fixed; left: -300vw; top: 0; width: 100vw; height: 100vh; visibility: hidden; pointer-events: none; contain: strict; }
 .s3d-canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
@@ -82,7 +82,11 @@
 .s3d-tag.free { color: var(--scene-tag-dim); }
 .s3d-tag.on { border-color: var(--club-accent-dark, var(--accent)); opacity: 1; }
 .s3d-tag.strong { font-weight: 700; opacity: 1; }
-.s3d-note { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 500 16px var(--font-ui); color: var(--text-2); pointer-events: none; }
+.s3d-note { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 500 16px var(--font-ui); color: var(--text-2); pointer-events: none; overflow: hidden; }
+/* Ladehinweis mit ruhigem Lichtschimmer: läuft auf der Grafikkarte weiter, auch wenn die Seite kurz rechnet (17.12.2026) */
+.s3d-note.loading::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, var(--s3d-shimmer) 50%, transparent 65%); transform: translateX(-100%); animation: s3d-shimmer 1.6s ease-in-out infinite; will-change: transform; }
+@keyframes s3d-shimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .s3d-note.loading::after { animation: none; display: none; } }
 .scene-page { flex: 1 1 auto; min-height: 0; position: relative; display: flex; }
 .scene-page > .sv-wrap { flex: 1; height: auto; border-radius: 0; }
 .sv-kpis .sv-kpi-name { min-width: 0; padding-right: 18px; }
@@ -310,8 +314,8 @@
 .spx-art { width: 54px; height: 38px; flex: none; margin-bottom: 2px; }
 /* Bilder aus dem 3D-Modell (Wunsch Pascal 17.12.2026): Kachel fest etwas höher, Bild 4:3 */
 .spx-tile:has(.spx-pic) { height: 172px; padding-top: 6px; }
-.spx-pic { display: grid; place-items: center; width: 100%; height: 82px; flex: none; margin-bottom: 3px; overflow: hidden; border-radius: var(--r-s); }
-.spx-pic > .pt-photo { width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-s); }
+.spx-pic { display: block; width: 100%; height: 82px; flex: none; margin-bottom: 3px; overflow: hidden; border-radius: var(--r-s); }
+.spx-pic > .pt-photo { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-s); }
 .spx-art .ln { fill: none; stroke: var(--text-2); stroke-width: 1.6; stroke-linejoin: round; }
 .spx-art .ln.dash { stroke-dasharray: 3 2.5; stroke: var(--text-3); }
 .spx-art .fl { fill: rgba(var(--ink-rgb), 0.28); }
@@ -321,18 +325,18 @@
 .spx-tile.on .spx-art .ln { stroke: var(--text); }
 .spx-where { display: grid; grid-template-columns: 300px 1fr; gap: 14px; align-items: center; }
 .spx-map { width: 300px; height: 150px; }
-.spx-map .stand { fill: rgba(var(--ink-rgb), 0.08); stroke: var(--border); }
+.spx-map .stand { fill: rgba(var(--ink-rgb), 0.06); stroke: var(--panel); stroke-width: 1.2; }
 .spx-map .pitch { fill: color-mix(in srgb, var(--pos) 45%, transparent); stroke: var(--border); }
 .spx-map .line { fill: none; stroke: rgba(var(--panel-rgb), 0.9); stroke-width: 1.2; }
 .spx-map .cap { font: 600 9px var(--font-ui); fill: var(--text-3); text-anchor: middle; text-transform: uppercase; letter-spacing: .06em; }
 .spx-map .spot { cursor: pointer; }
 .spx-map .spot.taken { cursor: default; opacity: 0.35; }
-.spx-map .spot rect { fill: var(--panel); stroke: var(--text-3); stroke-width: 1.4; }
+.spx-map .spot path { fill: rgba(var(--ink-rgb), 0.1); stroke: var(--panel); stroke-width: 1.2; }
 .spx-map .spot text { font: 700 10px var(--font-ui); fill: var(--text-2); text-anchor: middle; pointer-events: none; }
-.spx-map .spot:hover rect { stroke: var(--text); }
-.spx-map .spot.on rect { fill: var(--navy, var(--text)); stroke: var(--navy, var(--text)); }
+.spx-map .spot:hover path { fill: rgba(var(--ink-rgb), 0.2); }
+.spx-map .spot.on path { fill: var(--navy, var(--text)); }
 .spx-map .spot.on text { fill: var(--navy-ink, var(--panel)); }
-.spx-map .spot:focus-visible rect { stroke: var(--focus-ring, var(--text)); stroke-width: 2.4; }
+.spx-map .spot:focus-visible path { stroke: var(--focus-ring, var(--text)); stroke-width: 2.4; }
 /* Fans im Stadion: Tribünenplan (Fankurve über mehrere Tribünen, Gästeblock) */
 .spf-pick { display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 12px; border-radius: var(--r-l); border: 1px solid var(--border); background: var(--panel); cursor: pointer; text-align: left; }
 .spf-pick span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
@@ -343,10 +347,10 @@
 .spf-sw.home { background: var(--club-accent, var(--accent)); }
 .spf-sw.away { background: var(--navy, var(--text-2)); }
 .spf-map .stand-pick { cursor: pointer; }
-.spf-map .stand-pick path { fill: rgba(var(--ink-rgb), 0.1); stroke: var(--text-3); stroke-width: 1.2; }
-.spf-map .stand-pick:hover path { stroke: var(--text); fill: rgba(var(--ink-rgb), 0.18); }
-.spf-map .stand-pick.home path { fill: var(--club-accent, var(--accent)); stroke: var(--club-accent, var(--accent)); }
-.spf-map .stand-pick.away path { fill: var(--navy, var(--text-2)); stroke: var(--navy, var(--text-2)); }
+.spf-map .stand-pick path { fill: rgba(var(--ink-rgb), 0.1); stroke: var(--panel); stroke-width: 1.2; }
+.spf-map .stand-pick:hover path { fill: rgba(var(--ink-rgb), 0.2); }
+.spf-map .stand-pick.home path { fill: var(--club-accent, var(--accent)); }
+.spf-map .stand-pick.away path { fill: var(--navy, var(--text-2)); }
 .spf-map .stand-pick text { font: 700 9.5px var(--font-ui); fill: var(--text-2); text-anchor: middle; pointer-events: none; }
 .spf-map .stand-pick.home text, .spf-map .stand-pick.away text { fill: var(--navy-ink, var(--panel)); }
 .spf-map .stand-pick:focus-visible path { stroke: var(--focus-ring, var(--text)); stroke-width: 2.4; }
@@ -516,3 +520,8 @@ button.sv-tile:hover:not(:disabled) { background: var(--btn-bg-hover); }
 .spf-tier-row small { color: var(--text-3); text-align: right; white-space: nowrap; }
 .spf-tier-btns { gap: 4px; }
 .spf-tier-btns .b3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Planer Vereinsviertel: Vorschlag mit Stern, Nachbar-Bonus in Grün (echtes Signal: mehr Geld/Stimmung) */
+.bc-opt.sv-star b { display: inline-flex; align-items: center; gap: 6px; }
+.bc-opt.sv-star b svg { color: var(--navy-fg); flex: none; }
+.bc-opt .sv-bonus { color: var(--pos); }
+.bc-opt[draggable="true"] { cursor: grab; }

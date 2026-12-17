@@ -108,7 +108,7 @@ export function AreaHead({ g, screen, setScreen, dateLabel, onBack, onForward, m
         {top && <span className="ah-from">aus <b>{from}</b></span>}
         {!top && <span className="ah-tabs">
           {cat.subs.map((s) => (
-            <button key={s.screen} className={`tn-sub-item ${screen === s.screen ? 'active' : ''}`} aria-current={screen === s.screen ? 'page' : undefined} onClick={() => setScreen(s.screen)}>
+            <button key={s.screen} className={`tn-sub-item ${screen === s.screen ? 'active' : ''}`} data-popup={s.screen === 'chronicle' ? '' : undefined} aria-current={screen === s.screen ? 'page' : undefined} onClick={() => setScreen(s.screen)}>
               <span>{s.label}</span>
             </button>
           ))}

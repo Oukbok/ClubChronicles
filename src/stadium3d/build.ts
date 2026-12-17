@@ -25,7 +25,7 @@ import { buildBlockDetails, buildPitchDetails } from './details';
 import { buildCornerFlags, buildGoalModels } from './goals';
 import { buildAdBoards } from './adboards';
 import { buildScreens } from './scoreboards';
-import { buildSurroundings } from './surroundings';
+import { buildSurroundingsSteps } from './surroundings';
 import type { PlotRect, PlotView } from './neighbourhood';
 import { buildColumns, buildCrane, buildGround, buildScaffold } from './sites';
 import { StyleSpec, buildFacade, buildRoof, framesOf, roofEdge, specOf } from './styleParts';
@@ -346,10 +346,11 @@ export function* buildStadiumSteps(input: StadiumInput, part: PartialBuild = {})
     buildLand(la, dim, MAX_DEPTH + 64, input.land, input.year, env.blocks, !!input.plots && ((input.venues ?? []).find((v) => v.key === 'transit')?.level ?? 0) >= 1);
     yield; resume();
     anchors['gate:0'] = [0, dim.fy + MAX_DEPTH + 64 + FENCE_OUT, 4];
-    plotRects = buildSurroundings(la, dim, MAX_DEPTH + 64, input.plots, (input.venues ?? []).find((v) => v.key === 'transit')?.level ?? 0, input.crowd ? { busy: true, shirt: input.crowd.home } : {}, input.year);
+    plotRects = yield* buildSurroundingsSteps(la, dim, MAX_DEPTH + 64, input.plots, (input.venues ?? []).find((v) => v.key === 'transit')?.level ?? 0, input.crowd ? { busy: true, shirt: input.crowd.home } : {}, input.year);
     // Nachbarschaft (Häuser, Pflanzen, Straßen): kein Klickziel – Grundstücke trifft der Strahl am Boden (viewer.ts pick)
     yield; resume();
-    const lg = la.group(mats, 200); lg.userData.noPick = true;
+    const lg = yield* la.groupSteps(mats, 200); lg.userData.noPick = true;
+    resume();
     group.add(lg); triangles += la.tris;
     actors.push(...la.actors); props.push(...la.props);
     // Leute zwischen den Toren und den Läden, Buden und dem Museum auf dem Vorplatz

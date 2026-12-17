@@ -16,10 +16,11 @@ import { CategoryTab } from './sponsor/CategoryTab';
 import { OverviewTab } from './sponsor/OverviewTab';
 import { SponsorEventModal } from './sponsor/SponsorEventModal';
 import { stadiumExtra } from './sponsor/StadiumParts';
+import type { StadiumSel } from './sponsor/StadiumDetail';
 import { CATS, freeCount, spContext, type SpTab } from './sponsor/model';
 import { useSponsorUi } from './sponsor/useSponsorUi';
 
-const OLD: Record<string, SpTab> = { haupt: 'trikot', partner: 'uebersicht', namen: 'stadion', pyramide: 'premium', banden: 'stadion' };
+const OLD: Record<string, SpTab> = { haupt: 'trikot', partner: 'uebersicht', namen: 'stadion', pyramide: 'premium' };
 
 export function SponsoringView({ g, onGoto, onChange }: { g: Game; onGoto: (s: Screen) => void; onChange: () => void }) {
   const [raw, setTab] = useSubTab<SpTab>('finanzen.sponsoring', 'uebersicht');
@@ -27,6 +28,7 @@ export function SponsoringView({ g, onGoto, onChange }: { g: Game; onGoto: (s: S
   const [, force] = useState(0);
   const changed = () => { force((x) => x + 1); onChange(); };
   const [openEv, setOpenEv] = useState<string | null>(null);
+  const [stSel, setStSel] = useState<StadiumSel>('naming');
   const ui = useSponsorUi(g, changed, onGoto, setOpenEv);
   const ctx = spContext(g);
   const tabs = [
@@ -39,7 +41,7 @@ export function SponsoringView({ g, onGoto, onChange }: { g: Game; onGoto: (s: S
   return (
     <SubTabsPage className="sp3-page" tabsClassName="sp3-tabs" active={tab} onSelect={setTab} tabs={tabs}>
       {tab === 'uebersicht' ? <OverviewTab ctx={ctx} ui={ui} onTab={setTab} />
-        : <CategoryTab key={tab} ctx={ctx} ui={ui} cat={tab} onOpenEvent={setOpenEv} extra={tab === 'stadion' ? stadiumExtra(ctx, ui) : undefined} />}
+        : <CategoryTab key={tab} ctx={ctx} ui={ui} cat={tab} onOpenEvent={setOpenEv} extra={tab === 'stadion' ? stadiumExtra(ctx, ui, stSel, setStSel) : undefined} />}
       {ui.layer}
       {openEv && <SponsorEventModal g={g} id={openEv} onClose={() => setOpenEv(null)} onChange={changed} />}
     </SubTabsPage>

@@ -1,22 +1,27 @@
 // =============================================================================
-// Sponsoring › Stadion: Kopf über der Bandentabelle (Stadionname, Tribünennamen)
+// Sponsoring › Stadion: Stadionname und Tribünennamen (Banden haben einen eigenen Reiter)
 // und die Angebote für den Stadionnamen (Wahl Pascal 17.12.2026, Mockup runde2 04).
 // Unterschreiben öffnet die Karteikarte mit Rückfrage (Fans verlieren Stimmung).
 // =============================================================================
-import type { MouseEvent } from 'react';
+import type { KeyboardEvent, MouseEvent } from 'react';
 import { STANDS } from '../../../data/seatingCatalog';
 import { NAMING_RIGHTS_YEAR, namingAnnualNominal } from '../../../engine/clubBusiness';
 import { currentNamingOffers } from '../../../game/clubBusiness';
-import { standAnnualNominal, standLabel } from '../../../game/standNames';
+import { STAND_SPONSOR_YEAR, standAnnualNominal, standLabel } from '../../../game/standNames';
 import { fmtDM } from '../../../ui/format';
 import type { CatExtra } from './CategoryTab';
 import { namingFree, namingIndustry, type SpCtx } from './model';
 import { SponsorLogo } from './SponsorLogo';
+import { StadiumDetail, type StadiumSel } from './StadiumDetail';
 import type { SponsorUi } from './useSponsorUi';
 
 const stop = (f: () => void) => (e: MouseEvent) => { e.stopPropagation(); f(); };
 
-export function stadiumExtra(ctx: SpCtx, ui: SponsorUi): CatExtra {
+export function stadiumExtra(ctx: SpCtx, ui: SponsorUi, sel: StadiumSel, setSel: (s: StadiumSel) => void): CatExtra {
+  // Klick wählt die Kachel (Box darunter), Rechtsklick bleibt das Aktionsmenü.
+  const pick = (key: StadiumSel, b: ReturnType<SponsorUi['bind']>) => ({ ...b,
+    onClick: (e: MouseEvent) => { e.stopPropagation(); setSel(key); },
+    onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSel(key); } else b.onKeyDown(e); } });
   const { g, club, year } = ctx;
   const nr = club.namingRights;
   const offers = currentNamingOffers(g);
@@ -25,7 +30,7 @@ export function stadiumExtra(ctx: SpCtx, ui: SponsorUi): CatExtra {
   const head = (
     <div className="spc-head">
       <div className="spc-sec">Stadionname</div>
-      <div className={`spc-kv ${ui.isOpen(nt) ? 'on' : ''}`} {...ui.bind(nt, club.stadium.name)}>
+      <div className={`spc-kv ${sel === 'naming' ? 'on' : ''}`} {...pick('naming', ui.bind(nt, club.stadium.name))}>
         <span><b>{club.stadium.name}</b>{nr && <small>Partner {nr.sponsor} · bis {nr.untilYear}</small>}</span>
         {nr ? <b>{fmtDM(namingAnnualNominal(nr, club, year))}</b>
           : free ? <span className="spc-freelbl"><i className="sub3-dot" />kein Namenspartner</span>
@@ -37,7 +42,7 @@ export function stadiumExtra(ctx: SpCtx, ui: SponsorUi): CatExtra {
           const t = { kind: 'stand' as const, id: s.id };
           const n = club.standNames?.[s.id];
           return (
-            <div key={s.id} className={`spc-stand ${ui.isOpen(t) ? 'on' : ''}`} {...ui.bind(t, s.name)}>
+            <div key={s.id} className={`spc-stand ${sel === s.id ? 'on' : ''}`} {...pick(s.id, ui.bind(t, s.name))}>
               <b>{standLabel(club, s.id)}</b>
               <small>{n?.kind === 'sponsor' ? fmtDM(standAnnualNominal(n, club, year)) : n?.kind === 'legend' ? 'Legende' : 'ohne Namen'}</small>
             </div>
@@ -64,8 +69,12 @@ export function stadiumExtra(ctx: SpCtx, ui: SponsorUi): CatExtra {
           </div>
         );
       })}
-      {ctx.offers.some((o) => o.slot === 'banden' || o.slot === 'wetten') && <div className="spc-sec">Banden</div>}
     </>
   ) : null;
-  return { head, offers: offerRows, offerCount: offers.length, free: free ? 1 : 0 };
+  const named = STANDS.filter((s) => club.standNames?.[s.id]?.kind === 'sponsor').length;
+  const hint = [nr ? `Stadionname ${fmtDM(namingAnnualNominal(nr, club, year))} pro Jahr` : free ? 'Stadionname frei' : `Namensrechte ab ${NAMING_RIGHTS_YEAR}`,
+    `${named} von ${STANDS.length} Tribünen mit Partner`].join(' · ');
+  return { head, offers: offerRows, offerCount: offers.length, free: free ? 1 : 0, hint, emptyNote: year < NAMING_RIGHTS_YEAR
+    ? `Stadionnamen werden erst ab ${NAMING_RIGHTS_YEAR} verkauft, Tribünennamen ab ${STAND_SPONSOR_YEAR}. Nach Vereinslegenden benennen kannst du Tribünen schon jetzt.`
+    : 'Für den Stadionnamen liegt gerade kein Angebot vor. Angebote für Tribünennamen stehen in der Box der gewählten Tribüne.', detail: <StadiumDetail ctx={ctx} ui={ui} sel={sel} /> };
 }

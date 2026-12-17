@@ -5,7 +5,8 @@
 // der Baumreihe – zwölf feste Lagen rund um das Stadion, in fester Reihenfolge.
 // =============================================================================
 import { Acc } from './acc';
-import { available } from './props';
+import { parkedCar } from './cars';
+import { eraOf } from './clubBuildings';
 import type { Dim, Frame } from './layout';
 import { entryGate } from './entryGate';
 import { outerPark } from './park';
@@ -83,9 +84,9 @@ export function buildLand(acc: Acc, dim: Dim, o: number, plots: number, year?: n
     acc.box('asphalt', f, c - 3, c + 3, v1, RING, 0, 0.1);
     for (let k = -2; k <= 2; k++) acc.box('mark', f, c + k * (w / 3) - 0.08, c + k * (w / 3) + 0.08, v0 + 6, v1 - 6, 0.12, 0.14);
     // ein paar abgestellte Wagen auf der Stellfläche
-    if (available.has('car')) for (let k = 0; k < 6; k++) {
+    for (let k = 0; k < 6; k++) {
       const u = c - w + 3 + ((k * 7 + i * 3) % 11) * ((2 * w - 6) / 11), v = v0 + 9 + (k % 3) * 9;
-      acc.props.push({ model: 'car', x: f.x + f.nx * v - f.ny * u, y: f.y + f.ny * v + f.nx * u, rot: f.ny ? 0 : Math.PI / 2 });
+      parkedCar(acc, f, u, v, k * 3.1 + i * 17.3, eraOf(year));
     }
   }
   // Grün bis zur Ringstraße (park.ts), zugekaufte Grundstücke bleiben frei

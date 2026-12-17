@@ -14,6 +14,9 @@ import { MAX_DEPTH, dimOf, frameOf, profileOf } from '../src/stadium3d/layout';
 import { loungeSlots } from '../src/stadium3d/lounges';
 import { textMask } from '../src/stadium3d/seatLook';
 import { cleanText } from '../src/engine/seatFont';
+import { oneWay, routeOf } from '../src/stadium3d/actors';
+import { pointAt } from '../src/stadium3d/traffic';
+import type { Actor, P } from '../src/stadium3d/acc';
 
 let failed = 0;
 const ok = (cond: boolean, text: string) => { if (!cond) { failed++; console.log('FEHLER: ' + text); } };
@@ -122,6 +125,22 @@ for (const track of [false, true]) {
       ok(pairs > 0 && wrong === 0, `${kind}: kein Rechtsverkehr (${wrong} von ${pairs} Paaren links)`);
       m.dispose();
     }
+  }
+  // Autos auf der Ringstraße (traffic.ts): fahren in beiden Spuren und nie durch Bahn, Bus oder Fußgänger auf der Fahrbahn
+  for (const level of [0, 1, 4]) {
+    const m = buildStadium({ blocks: all([26]), land: 0, venues: [{ key: 'transit', level, max: 4 }], plots: plotViews(landMapOf('probe', 'stadtteil'), emptyLand(), '1990-07-01') });
+    const cars = m.actors.filter((a) => a.kind === 'car'), others = m.actors.filter((a) => (a.kind === 'tram' || a.kind === 'bus') && a.oneWay);
+    const peds = m.actors.filter((a) => a.kind === 'person' && a.ride).map((a) => ({ a, r: routeOf(a) }));
+    const LEN: Record<string, number> = { tram: 28.4, bus: 12.2, car: 4.6 };
+    const pts = (a: Actor, t: number) => { const r = routeOf(a), d = oneWay((t * a.speed) / r.len + a.phase, a.stop, a.pause ?? 0.1) * r.len, L = LEN[a.kind], o: P[] = []; for (let s = -L / 2; s <= L / 2; s += 1.5) o.push(pointAt(r, d + s)); return o; };
+    let hit = 0;
+    for (let t = 0; t < 1200; t += 0.5) for (const c of cars) {
+      const cp = pts(c, t);
+      for (const v of others) { const vp = pts(v, t); if (cp.some((p) => vp.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 2.2))) hit++; }
+      for (const { a, r } of peds) { const rd = a.ride!, x = t * rd.rate + rd.phase, w = (x - Math.floor(x) - rd.from) / (rd.to - rd.from); if (w <= 0 || w >= 1) continue; const q = pointAt(r, w * r.len); if (cp.some((p) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1.3)) hit++; }
+    }
+    ok(cars.length >= 4 && hit === 0, `Ringstraße Stufe ${level}: ${cars.length} Autos, ${hit} Zusammenstöße`);
+    m.dispose();
   }
   // Stile: alle 25 Ausprägungen bauen sich mit jedem Dach, bleiben über dem Boden und unterscheiden sich
   const seen = new Set<number>();

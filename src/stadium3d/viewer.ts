@@ -27,7 +27,10 @@ import { seatLod } from './seats';
 import type { BlockId } from '../types';
 import type { Object3D, Light, ShaderMaterial } from 'three';
 import { plotAt } from './neighbourhood';
+import { Acc } from './acc';
+import { buildCampus, type CampusSite } from './campus';
 import { Actors } from './actors';
+import './safeNormals';
 import { buildProps, loadModels, modelsSettled } from './props';
 import { grassDetail, turfMaterial } from './turf';
 import { bakeCrowdCards, bakeCrowdCardsStep } from './crowdModels';
@@ -94,6 +97,8 @@ export interface Marks {
   plotsBuyable?: string[];
   /** Blöcke, die beim Überfahren gemeinsam aufleuchten (Planer: die ganze Tribüne statt eines Blocks). */
   link?: BlockId[][];
+  /** Planer Vereinsviertel: Gebäude halb durchsichtig auf dem Grundstück (`sites` = Belegung danach, `key` = das geplante) und Grundstücke der Bonus-Partner (gelber Rahmen, kaufbare Grundstücke dann ohne Streifen). */
+  plotPreview?: { plot: string; key: string; sites: CampusSite[]; size: number; year?: number; partners: string[] } | null;
 }
 export interface ViewerOptions {
   year?: number;
@@ -314,10 +319,13 @@ export class StadiumViewer {
     const kept = this.models.get(key);
     if (kept) { if (T) T.push({ at: Math.round(t0), atlas: 0, build: 0, set: 0, kept: 1 }); this.show(kept, key, input, false); return; }
     // Bildatlas der Zuschauer nur, wenn Zuschauer zu sehen sind (wird nach dem Öffnen im Leerlauf vorgebacken)
-    if (this.high && input.crowd) bakeCrowdCards(this.renderer);
+    const stepped = !(now || !this.high || !this.opts.steps);
+    // am Stück nur ohne Schritte; in Schritten backt tick den Atlas in kleinen Stücken vor dem ersten Bauschritt (0,5 s, Desktop 17.12.2026)
+    if (this.high && input.crowd && !stepped) bakeCrowdCards(this.renderer);
+    let atlasDone = !(this.high && input.crowd && stepped);
     const t1 = performance.now();
     const part: PartialBuild = {}, steps = buildStadiumSteps(full, part);
-    if (now || !this.high || !this.opts.steps) {
+    if (!stepped) {
       let r = steps.next(); while (!r.done) r = steps.next();
       this.lastBuild = performance.now() - t1;
       if (T) T.push({ at: Math.round(t0), atlas: Math.round(t1 - t0), build: Math.round(this.lastBuild), set: 0 });
@@ -329,6 +337,7 @@ export class StadiumViewer {
     let dead = false, longest = 0, work = 0;
     const tick = () => {
       if (dead || this.gone) return;
+      if (!atlasDone) { atlasDone = bakeCrowdCardsStep(this.renderer, 4); if (!atlasDone) { this.job!.raf = requestAnimationFrame(tick); return; } }
       const s0 = performance.now();
       let r = steps.next();
       while (!r.done && performance.now() - s0 < 8) r = steps.next();
@@ -383,7 +392,9 @@ export class StadiumViewer {
       if (dead || this.gone) return;
       // erst wenn das gezeigte Stadion fertig ist
       if (this.job || this.warming || !this.model) { raf = requestAnimationFrame(tick); return; }
-      if (!steps) { if (full.crowd) bakeCrowdCards(this.renderer); steps = buildStadiumSteps(full, part); }
+      // Zuschauer-Atlas vorher in kleinen Schritten backen (am Stück 0,5 s, Desktop 17.12.2026)
+      if (!steps && full.crowd && !bakeCrowdCardsStep(this.renderer, 4)) { raf = requestAnimationFrame(tick); return; }
+      if (!steps) steps = buildStadiumSteps(full, part);
       const s0 = performance.now();
       let r = steps.next();
       while (!r.done && performance.now() - s0 < 6) r = steps.next();
@@ -419,7 +430,7 @@ export class StadiumViewer {
     if (fresh || this.unprepared.delete(model)) {
       this.surfaces.apply(this.model.mats);
       this.hifi?.apply(this.model.mats);
-      { const an = this.renderer.capabilities.getMaxAnisotropy(), re = () => { if (!this.gone) this.render(); }; grassDetail(this.model.mats.bank, an, re); grassDetail(this.model.mats.lawn, an, re, false); grassDetail(this.model.mats.pitchA, an, re, false); grassDetail(this.model.mats.pitchB, an, re, false); grassDetail(this.model.mats.parkLawn, an, re, false, 4); }
+      { const an = this.renderer.capabilities.getMaxAnisotropy(), re = () => { if (!this.gone) this.render(); }; grassDetail(this.model.mats.bank, an, re); grassDetail(this.model.mats.lawn, an, re, false); grassDetail(this.model.mats.pitchA, an, re, false); grassDetail(this.model.mats.pitchB, an, re, false); grassDetail(this.model.mats.parkLawn, an, re, false, 4); grassDetail(this.model.mats.roofGreen, an, re); }
       applyFloraTextures(this.renderer.capabilities.getMaxAnisotropy());
       applyFacades(this.model.mats, this.renderer.capabilities.getMaxAnisotropy(), () => { if (!this.gone) this.render(); });
     }
@@ -496,7 +507,17 @@ export class StadiumViewer {
     // falsche Fassung jedes Shaders und das erste Bild übersetzt alle noch einmal – mitten im Öffnen
     // Die Übersetzungsaufträge laufen je einer pro Bild: compileAsync legt alle Programme sofort an und das kostet auf
     // Windows (ANGLE) auch ohne Warten 0,1–0,5 s je Auftrag – zusammen hätte das einen Hänger von ~1 s ergeben
-    const stages: (() => Promise<unknown>)[] = [() => this.renderer.compileAsync(this.scene, this.camera)];
+    // Die Szene in Teilen übersetzen (je Teil ein Bild): in der Desktop-Fassung legte ein Auftrag für alles 0,33 s lang
+    // Programme an (17.12.2026). Teile mit der Szene als Ziel, damit Licht und Nebel im Programmschlüssel stimmen.
+    const parts: Object3D[] = [];
+    for (const c of this.scene.children) { if (this.model && c === this.model.group) parts.push(...c.children); else parts.push(c); }
+    const per = Math.max(1, Math.ceil(parts.length / 8));
+    const stages: (() => Promise<unknown>)[] = [];
+    for (let i = 0; i < parts.length; i += per) {
+      const batch = parts.slice(i, i + per);
+      stages.push(() => Promise.all(batch.map((o) => this.renderer.compileAsync(o, this.camera, this.scene))));
+    }
+    stages.push(() => this.renderer.compileAsync(this.scene, this.camera));
     // Abgedimmte Blöcke und Plätze (Planer, Tribüne gewählt) sind durchsichtig und brauchen eigene Shader: gleich mit
     // übersetzen, sonst hängt der erste Klick auf eine Tribüne (Hinweis Pascal 15.12.2026). compileAsync legt die
     // Programme sofort an, deshalb reicht der Tausch der Materialien für die Dauer des Aufrufs.
@@ -766,6 +787,23 @@ export class StadiumViewer {
     times.sort((a, b) => a - b);
     return times[times.length >> 1];
   }
+  /** Wie bench, aber ein Bild je Animationsschritt: am Stück hielt die Messung die Seite 0,4 s an (Desktop 17.12.2026). */
+  benchAsync(n = 9): Promise<number> {
+    const gl = this.renderer.getContext(), times: number[] = [];
+    return new Promise((res) => {
+      const one = () => {
+        if (this.gone) { res(Infinity); return; }
+        // nur ein fertig übersetztes Stadion messen: während eines Aufbaus oder Übersetzens warten
+        if (this.warming || this.job || !this.model) { requestAnimationFrame(one); return; }
+        const was = this.paused; this.paused = false;
+        this.shadowDirty = true; const t0 = performance.now(); this.draw(false); gl.finish(); times.push(performance.now() - t0);
+        this.paused = was;
+        if (times.length < n) { requestAnimationFrame(one); return; }
+        times.sort((a, b) => a - b); res(times[times.length >> 1]);
+      };
+      requestAnimationFrame(one);
+    });
+  }
   private initPost(ao = true) {
     try {
       // Tiefe des Szenenbilds behalten: die Umgebungsverdeckung liest sie direkt, statt die ganze Szene (5 Mio. Dreiecke,
@@ -995,7 +1033,7 @@ if (ao) {
   private plotFrame() {
     if (this.frame) { this.scene.remove(this.frame); this.frame.traverse((o) => (o as Mesh).geometry?.dispose()); this.frame = null; }
     const ids = [this.marks.plot, this.hover?.plot].filter((x, i, a): x is string => !!x && a.indexOf(x) === i);
-    const buy = this.marks.plotsActive ? (this.marks.plotsBuyable ?? []).filter((id) => !ids.includes(id)) : [];
+    const buy = this.marks.plotsActive && !this.marks.plotPreview ? (this.marks.plotsBuyable ?? []).filter((id) => !ids.includes(id)) : []; // im Planer nur die Partner (gelb)
     if (!this.model || (!ids.length && !buy.length)) return;
     const g = new Group();
     for (const id of [...ids, ...buy]) {
@@ -1014,10 +1052,38 @@ if (ao) {
     }
     this.frame = g; this.scene.add(g);
   }
+  /** Planer: geplantes Gebäude als Geist (dieselbe Tönung wie geplante Blöcke) und gelbe Rahmen um die Partner-Grundstücke. */
+  private plotGhost() {
+    if (this.ghostSite) { this.scene.remove(this.ghostSite); this.ghostSite.traverse((o) => (o as Mesh).geometry?.dispose()); this.ghostSite = null; }
+    const pv = this.marks.plotPreview, r = pv && this.model?.plots.find((x) => x.id === pv.plot);
+    if (!pv || !r || !this.model) return;
+    const acc = new Acc(), g = new Group();
+    buildCampus(acc, r.f, r.w, r.d, pv.size, pv.sites, pv.year, pv.key);
+    for (const [m, pos] of acc.parts) {
+      if (!pos.length || !this.model.mats[m]) continue;
+      const geo = new BufferGeometry();
+      geo.setAttribute('position', new Float32BufferAttribute(pos, 3));
+      geo.computeVertexNormals();
+      const mesh = new Mesh(geo, this.variant('ghost', m)); mesh.position.y = 0.15; g.add(mesh);
+    }
+    for (const id of pv.partners) {
+      const q = this.model.plots.find((x) => x.id === id);
+      if (!q) continue;
+      const at = (u: number, v: number): [number, number] => [q.f.x + q.f.nx * v - q.f.ny * u, q.f.y + q.f.ny * v + q.f.nx * u];
+      const bar = (u: number, v: number, su: number, sv: number) => {
+        const m = new Mesh(Math.abs(q.f.ny) > 0.5 ? new BoxGeometry(su, 1.2, sv) : new BoxGeometry(sv, 1.2, su), this.model!.mats.adYellow);
+        const [x, y] = at(u, v); m.position.set(x, 0.7, y); g.add(m);
+      };
+      bar(0, 0, q.w * 2 + 3, 3); bar(0, q.d, q.w * 2 + 3, 3); bar(-q.w, q.d / 2, 3, q.d); bar(q.w, q.d / 2, 3, q.d);
+    }
+    this.ghostSite = g; this.scene.add(g);
+  }
+  private ghostSite: Group | null = null;
   private frame: Group | null = null;
   private applyMarks() {
     if (!this.model) return;
     this.plotFrame();
+    this.plotGhost();
     const m = this.marks;
     for (const g of this.model.group.children) {
       const b = g.userData.blockId as BlockId | undefined, vk = g.userData.venueKey as string | undefined;
