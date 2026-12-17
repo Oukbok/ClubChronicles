@@ -9,7 +9,10 @@ import {
 import type { GroundsLocation } from '../src/types/grounds';
 import { createNewGame } from '../src/game/newGame';
 import { ensureClubGrounds } from '../src/game/groundsGame';
-import { CAMPUS, buyLandPlot, campusNeed, clearLandWood, ensureLand, landDailyClub, landMapFor, plotOffer, sellLandPlot } from '../src/game/landGame';
+import { CAMPUS, buildRentalPlot, buyLandPlot, buyRentalPlot, campusNeed, clearLandWood, clearRentalPlot, ensureLand, landDailyClub, landMapFor, landRentMonthly, plotOffer, sellLandPlot } from '../src/game/landGame';
+import { cityChanges, cityDates, cityMapAt, cityNews, clearCityCache } from '../src/engine/landCity';
+import { RENT_KINDS, isRentKind, rentBuildOffer, rentBuyOffer, rentOf } from '../src/engine/landRent';
+import { plotViews } from '../src/views/club/stadium/plotViews';
 import { chooseLot, consumers, landSummary, lotName, roomFor, syncSites } from '../src/engine/landSites';
 import { startGroundsBuild } from '../src/game/groundsGame';
 import { clubMgmt } from '../src/game/clubMgmt';
@@ -228,6 +231,96 @@ ok(Object.keys(small.plots).length === 1 && LAND_BY_ID[Object.keys(small.plots)[
   st.home = 0; syncSites(me, gr);
   const none = roomFor(me, gr, 'parking', 99);
   ok(!none.ok && /Grundstück/.test(none.reason ?? ''), 'Meldung: ohne Platz nennt der Grund, was fehlt');
+}
+
+// --- Die Stadt entwickelt sich (engine/landCity.ts) ---
+{
+  let fixC = true, waldC = true, entryC = true, total = 0, withC = 0, order = true;
+  for (const loc of LOCS) for (const c of CLUBS) {
+    const a = cityChanges(c, loc); clearCityCache(); const b = cityChanges(c, loc);
+    if (JSON.stringify(a) !== JSON.stringify(b)) fixC = false;
+    const base = landMapOf(c, loc);
+    if (a.some((x) => base.find((p) => p.id === x.plot)!.kind === 'wald')) waldC = false;
+    const entries = base.filter((p) => (p.id === 's1b' || p.id === 's1c') && p.kind === 'brache' && p.saleYear === 1975);
+    if (!entries.some((p) => !a.some((x) => x.plot === p.id) && cityMapAt(c, loc, '2045-01-01').find((q) => q.id === p.id)!.kind === 'brache')) entryC = false;
+    for (const id of new Set(a.map((x) => x.plot))) { const xs = a.filter((x) => x.plot === id); if (xs.some((x, i) => i > 0 && x.year <= xs[i - 1].year)) order = false; }
+    total += 28; withC += new Set(a.map((x) => x.plot)).size;
+  }
+  ok(fixC, 'Stadt: Entwicklung je Verein und Lage fest');
+  ok(waldC, 'Stadt: Wald bleibt Wald');
+  ok(entryC, 'Stadt: das Einstiegs-Brachland bleibt');
+  ok(order, 'Stadt: mehrere Änderungen eines Grundstücks nacheinander');
+  ok(withC / total > 0.15 && withC / total < 0.5, `Stadt: ein Teil der Grundstücke wandelt sich (${Math.round((withC / total) * 100)} %)`);
+  // Termine: Ankündigung → Baustelle (nicht zu kaufen) → fertig
+  let ch: ReturnType<typeof cityChanges>[number] | undefined, club = '';
+  for (const c of CLUBS) { ch = cityChanges(c, 'stadtteil').find((x) => x.from === 'brache' && x.to !== 'brache'); if (ch) { club = c; break; } }
+  ok(!!ch, 'Stadt: Brachland wird irgendwann bebaut');
+  if (ch) {
+    const d = cityDates(ch.year), at = (day: string) => cityMapAt(club, 'stadtteil', day).find((p) => p.id === ch!.plot)!;
+    ok(!at(addDaysT(d.announce, -1)).plan && at(d.announce).plan?.to === ch.to && at(d.announce).kind === 'brache', 'Stadt: Ankündigung im März des Vorjahres, Art noch alt');
+    ok(!!at(d.start).works && !at(d.start).plan, 'Stadt: ab September Baustelle');
+    ok(at(d.done).kind === ch.to && !at(d.done).works && at(d.done).builtYear === ch.year, 'Stadt: im Juli fertig, mit Baujahr');
+    ok(cityNews(club, 'stadtteil', addDaysT(d.announce, -1), d.announce).some((n) => n.what === 'announce' && n.change === ch), 'Stadt: Ankündigung kommt als Nachricht');
+  }
+}
+
+// --- Immobilien (engine/landRent.ts, game/landGame.ts) ---
+{
+  const ys = [1975, 1990, 2010, 2025];
+  let pbBuy = true, pbBuild = true;
+  for (const y of ys) for (const k of RENT_KINDS) {
+    const o = rentBuyOffer(1_000_000, k, y);
+    if (o.payback < 11 || o.payback > 20) { pbBuy = false; console.log('     Kauf', k, y, o.payback); }
+    const b = rentBuildOffer('stadtteil', { ...LAND_BY_ID.n1b, kind: 'brache', saleYear: 1975 }, k, y);
+    if (b.payback < 9 || b.payback > 17) { pbBuild = false; console.log('     Bau', k, y, b.payback); }
+  }
+  ok(pbBuy, 'Miete: ein Kauf rentiert sich nach 11–20 Jahren');
+  ok(pbBuild, 'Miete: ein Neubau auf eigenem Land nach 9–17 Jahren');
+  ok(rentOf({ base: 100 }, 2020) > rentOf({ base: 100 }, 1990) && rentOf({ base: 100 }, 2020) < 100 * 4, 'Miete: steigt mit den Verbraucherpreisen, nicht mit den Fußballgeldern');
+
+  const g = createNewGame({ managedClubId: 'mgl', manager: { name: 'Test', nationality: 'GER', birthYear: 1950, style: 'balanced', background: 'newcomer' } as any, difficulty: 'normal' as any, realisticSquads: true, injuriesEnabled: true, speedMs: 300 });
+  delete clubMgmt(g).budget;
+  const me = g.clubs[g.managedClubId], d0 = g.calendar.currentDate;
+  const gr = ensureClubGrounds(me, d0);
+  ensureLand(me, gr, d0);
+  me.finances.balance = 500_000_000;
+  const st = gr.land!;
+  const rp = landMapFor(me, gr, d0).find((p) => p.row === 1 && isRentKind(p.kind) && !st.plots[p.id] && plotOffer(me, gr, p.id, d0)!.rent?.ok);
+  ok(!!rp, 'Immobilie: ein Haus/Gewerbe an der Ringstraße ist zu haben');
+  if (rp) {
+    const o = plotOffer(me, gr, rp.id, d0)!, b0 = me.finances.balance, area0 = gr.area;
+    ok(o.rent!.price < o.price, 'Immobilie: kaufen und vermieten ist günstiger als kaufen und räumen');
+    ok(buyRentalPlot(g, rp.id).ok && me.finances.balance === b0 - o.rent!.price, 'Immobilie: Kauf bucht den Preis');
+    ok(statusOf(st, rp.id, d0) === 'rental' && gr.area === area0 && freeOn(st, rp.id, d0) === 0, 'Immobilie: vermietet, kein Bauland');
+    const inc0 = me.finances.income.rent ?? 0, got = landRentMonthly(me, gr, d0, false);
+    ok(got > 0 && Math.abs(got - o.rent!.annual / 12) <= 1 && (me.finances.income.rent ?? 0) === inc0 + got && st.plots[rp.id].rent!.earned === got, 'Immobilie: Monatsmiete = ein Zwölftel, Bilanzzeile Mieteinnahmen');
+    ok(plotOffer(me, gr, rp.id, d0)!.sellable && plotOffer(me, gr, rp.id, d0)!.rental!.payback > 5, 'Immobilie: verkäuflich, Amortisation läuft');
+    const cc = plotOffer(me, gr, rp.id, d0)!.rental!.clearCost, b1 = me.finances.balance;
+    ok(clearRentalPlot(g, rp.id).ok && me.finances.balance === b1 - cc && statusOf(st, rp.id, d0) === 'clearing', 'Immobilie: räumen kostet den Rest und startet die Räumung');
+    ok(landRentMonthly(me, gr, d0, false) === 0, 'Immobilie: nach dem Räumen keine Miete mehr');
+    const done = addDaysT(d0, LAND_KINDS[rp.kind].days);
+    landDailyClub(me, gr, done);
+    ok(statusOf(st, rp.id, done) === 'ready' && gr.area === area0 + rp.size, 'Immobilie: danach Bauland, Fläche wächst');
+    // Mietobjekt auf dem eigenen Bauland bauen
+    g.calendar.currentDate = done;
+    const bo = plotOffer(me, gr, rp.id, done)!;
+    ok(bo.builds.length === 3, 'Bau: drei Mietobjekte zur Wahl');
+    const pick = bo.builds.find((b) => b.ok)!, b2 = me.finances.balance;
+    ok(buildRentalPlot(g, rp.id, pick.kind).ok && me.finances.balance === b2 - pick.cost && statusOf(st, rp.id, done) === 'building' && gr.area === area0, 'Bau: Kosten gebucht, Fläche zählt nicht mehr als Bauland');
+    ok(landRentMonthly(me, gr, done, false) === 0, 'Bau: während des Baus keine Miete');
+    const fin = addDaysT(done, pick.days);
+    landDailyClub(me, gr, fin);
+    ok(statusOf(st, rp.id, fin) === 'rental' && landRentMonthly(me, gr, fin, false) > 0, 'Bau: fertig, vermietet, Miete fließt');
+    const pv = plotViews(landMapFor(me, gr, fin), st, fin).find((v) => v.id === rp.id)!;
+    ok(pv.state === 'rental' && pv.kind === pick.kind && pv.built === st.plots[rp.id].rent!.built, '3D: Mietobjekt mit Art und Baujahr');
+    g.calendar.currentDate = fin;
+    const sp = plotOffer(me, gr, rp.id, fin)!.sellPrice, b3 = me.finances.balance;
+    ok(sellLandPlot(g, rp.id).ok && me.finances.balance === b3 + sp && landMapFor(me, gr, fin).find((p) => p.id === rp.id)!.kind === pick.kind, 'Verkauf: Gebäude bleibt in der Stadt stehen');
+    ok(JSON.stringify(JSON.parse(JSON.stringify(st))) === JSON.stringify(st), 'Besitz übersteht Speichern und Laden');
+  }
+  // Alter Spielstand: Besitz ohne `kind` behält die Art der Grundkarte
+  const old = { ...gr, land: { plots: { n1a: { since: '1976-01-01', counted: true } }, sites: {} } } as any;
+  ok(landMapFor(me, old, '2040-01-01').find((p) => p.id === 'n1a')!.kind === landMapOf(me.id, gr.location).find((p) => p.id === 'n1a')!.kind, 'Alter Stand: eigenes Land behält die Art der Grundkarte');
 }
 
 console.log(fails ? `\n${fails} Fehler` : '\nAlle Gelände-Tests bestanden');

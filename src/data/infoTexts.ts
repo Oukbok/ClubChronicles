@@ -1101,6 +1101,16 @@ export const INFO_TEXTS = {
     text: 'Jedes Gebäude steht ganz an einem Ort: auf dem Vorplatz des Stadions oder auf eigenen Grundstücken. Hier wählst du, was auf diesem Grundstück entstehen soll. Ein Gebäude, das schon auf dem Vorplatz steht, zieht mit dem nächsten Ausbau hierher und macht dort Platz. Wächst ein Gebäude über sein Grundstück hinaus, nutzt es freie Parzellen auf einem angrenzenden eigenen Grundstück. Trainingszentrum, Nachwuchs, Medizin und Reha stehen immer auf Grundstücken.',
     wiki: 'stadium-blocks',
   },
+  gelaendeMiete: {
+    title: 'Miete aus Immobilien',
+    text: 'Vermietete Häuser, Wohnblöcke und Gewerbehöfe bringen jeden Monat Miete. Sie steigt jedes Jahr mit den Verbraucherpreisen des Spiels, nicht mit den viel schneller wachsenden Fußballgeldern. Bis die Miete den Einsatz eingespielt hat, vergehen meist 10 bis 18 Jahre; danach ist sie Gewinn. Die Einnahmen stehen in der Bilanz unter „Mieteinnahmen“.',
+    wiki: 'property-rent',
+  },
+  gelaendeMietbau: {
+    title: 'Mietobjekt bauen',
+    text: 'Auf einem leeren eigenen Grundstück kann der Verein Wohnhäuser, ein Mietshaus (ab 4 Parzellen) oder einen Gewerbehof bauen und vermieten. Das Gebäude belegt das ganze Grundstück; für eigene Einrichtungen steht es danach nicht mehr bereit, bis du es räumen lässt. Weil das Land schon dem Verein gehört, rentiert sich ein Neubau schneller als ein Kauf.',
+    wiki: 'property-rent',
+  },
   gelaendeMoeglich: {
     title: 'Was hier Platz hätte',
     text: 'Die Liste zeigt für jede Einrichtung, bis zu welcher Stufe sie allein auf die freien Parzellen dieses Grundstücks passt. Größere Stufen brauchen mehr Fläche; eine Einrichtung kann sich auch über mehrere benachbarte Grundstücke erstrecken. Gebaut wird weiter über die Einrichtung selbst, das Grundstück liefert nur die Fläche.',

@@ -143,7 +143,7 @@
   --pmk-warn-1: #ffd9b0; --pmk-warn-2: #e8914a; --pmk-warn-3: #95501a;
   --pmk-plain-1: #ffffff; --pmk-plain-3: #3a4660;
   /* Finanzen › Bilanz (views/finance/ledger/): Einnahmen kühl (Grün/Blau), Ausgaben in Rottönen */
-  --bil-in-1: #3f9e6e; --bil-in-2: #5bbf8b; --bil-in-3: #8fd6ae; --bil-in-4: #3d8fa8; --bil-in-5: #63b3c9; --bil-in-6: #9bcfdd; --bil-in-7: #6f8fc4; --bil-in-8: #a6b8de; --bil-in-9: #7fb59a;
+  --bil-in-1: #3f9e6e; --bil-in-2: #5bbf8b; --bil-in-3: #8fd6ae; --bil-in-4: #3d8fa8; --bil-in-5: #63b3c9; --bil-in-6: #9bcfdd; --bil-in-7: #6f8fc4; --bil-in-8: #a6b8de; --bil-in-9: #7fb59a; --bil-in-10: #4f9a92;
   --bil-out-1: #8e2a33; --bil-out-2: #b3404a; --bil-out-3: #d05a63; --bil-out-4: #e0767e; --bil-out-5: #e99aa0; --bil-out-6: #c4545c; --bil-out-7: #f1bcbf; --bil-out-8: #7a3a40; --bil-out-9: #5e2a30;
   --bil-hatch: rgba(255, 255, 255, 0.35);
   /* Bilanz › Kennzahlen: Vortrag grau-blau, Kontostand, Restschuld, Gehaltsquote */

@@ -23,6 +23,7 @@ const INCOME_BUCKET: Partial<Record<FinanceCategory, keyof ClubFinances['income'
   commercial: 'commercial',
   membership: 'membership',
   stadium_events: 'events',
+  property_rent: 'rent',
   matchday: 'matchday',
   other: 'other',
 };
@@ -83,7 +84,7 @@ export function book(
 export function totalIncome(fin: ClubFinances): number {
   const i = fin.income;
   return i.ticketSales + i.tvMoney + i.sponsorship + i.merchandise + i.transferIncome + i.prizeMoney
-    + (i.catering ?? 0) + (i.advertising ?? 0) + (i.commercial ?? 0) + (i.membership ?? 0) + (i.matchday ?? 0) + (i.events ?? 0) + i.other;
+    + (i.catering ?? 0) + (i.advertising ?? 0) + (i.commercial ?? 0) + (i.membership ?? 0) + (i.matchday ?? 0) + (i.events ?? 0) + (i.rent ?? 0) + i.other;
 }
 
 /** Gesamt-Ausgaben der Saison bislang (DM). */

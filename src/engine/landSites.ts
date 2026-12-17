@@ -21,7 +21,7 @@ import type { Club, FacilityKey } from '../types';
 import { FACILITY_BY_KEY } from './infrastructure';
 import type { ClubGrounds } from '../types/grounds';
 import { GROUNDS_BY_KEY, GROUNDS_MODULES, INFRA_AREA } from '../data/groundsCatalog';
-import { LAND_BY_ID, LandSide, LandState, SIDE_NAME, placeOptions, placeSite, releaseSite, siteParcels, statusOf, usedOn } from './landMap';
+import { LAND_BY_ID, LandSide, LandState, PlotStatus, SIDE_NAME, placeOptions, placeSite, releaseSite, siteParcels, statusOf, usedOn } from './landMap';
 
 /** Einrichtungen, die immer auf einem Grundstück stehen, mit bevorzugter Seite. */
 export const CAMPUS: { key: string; prefer?: LandSide }[] = [
@@ -202,9 +202,10 @@ export function buildingName(gr: ClubGrounds, key: string): string {
  * Name eines Grundstücks (Wunsch Pascal 14.12.2026): Was dem Verein gehört und bebaut ist,
  * heißt nach dem, was darauf steht, nicht mehr „Wald“ oder „Wohnhäuser“.
  */
-export function lotName(gr: ClubGrounds, id: string, kindName: string, state: 'foreign' | 'clearing' | 'wood' | 'ready' | 'built'): string {
+export function lotName(gr: ClubGrounds, id: string, kindName: string, state: PlotStatus): string {
   if (state === 'foreign') return kindName;
-  if (state === 'clearing') return 'Baustelle';
+  if (state === 'clearing' || state === 'building') return 'Baustelle';
+  if (state === 'rental') return `${kindName} (vermietet)`;
   if (state === 'wood') return 'Vereinswald';
   const keys = gr.land ? siteKeysOn(gr.land, id) : [];
   const side = SIDE_NAME[LAND_BY_ID[id].side];

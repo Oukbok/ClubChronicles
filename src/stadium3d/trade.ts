@@ -16,22 +16,22 @@ import type { Mat } from './palette';
 import { blob, hash, tree } from './plants';
 import { parkedCar } from './cars';
 
-export interface TradeLot { f: Frame; w: number; d: number; k: number }
+export interface TradeLot { f: Frame; w: number; d: number; k: number; /** Baujahr eines Neubaus (engine/landCity.ts, eigenes Mietobjekt): Bauart danach statt nach Zufall. */ built?: number }
 type Style = 'brick' | 'steel' | 'modern';
 /** Hausfarbe des Betriebs (Farbband, Schild, Auflieger). */
 const ACCENT: Mat[] = ['adBlue', 'adRed', 'carGreen', 'carNavy', 'adYellow', 'carOrange'];
 const BOXES: Mat[] = ['adRed', 'adBlue', 'carGreen', 'clad', 'carOrange', 'carNavy', 'carBrown'];
 
 /** Bauart aus dem Spieljahr: Gebäude sind im Mittel älter als das Jahr (bis 28 Jahre), je Grundstück fest. */
-export function tradeStyle(k: number, year: number): Style {
-  const built = year - hash(k + 41) * 28;
+export function tradeStyle(k: number, year: number, fresh?: number): Style {
+  const built = fresh ?? year - hash(k + 41) * 28;
   return built < 1968 ? 'brick' : built < 2003 ? 'steel' : 'modern';
 }
 
 export function buildTrade(acc: Acc, lot: TradeLot, year = 1990) {
   const { f, w, d, k } = lot;
   const s = hash(k + 3) < 0.5 ? 1 : -1; // Spiegelung: Lieferhof links oder rechts
-  const style = tradeStyle(k, year), accent = ACCENT[Math.floor(hash(k + 7) * ACCENT.length)];
+  const style = tradeStyle(k, year, lot.built), accent = ACCENT[Math.floor(hash(k + 7) * ACCENT.length)];
   const carEra = year < 1983 ? 0 : year < 2001 ? 1 : year < 2015 ? 2 : 3;
   const UV = (x: number, v: number): [number, number] => { const u = s * x; return [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u]; };
   const P = (x: number, v: number, z: number): V => { const [a, b] = UV(x, v); return [a, b, z]; };

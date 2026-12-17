@@ -22,7 +22,9 @@ export const HOUSE_MODELS: Record<string, { turn: number; wide: number }> = {
   houseOld: { turn: 0, wide: 12 }, house70: { turn: Math.PI / 2, wide: 10 }, bungalow80: { turn: 0, wide: 12 }, terrace90: { turn: 0, wide: 15 }, cube10: { turn: -Math.PI / 2, wide: 11 },
   block60: { turn: 0, wide: 26 }, flats20: { turn: 0, wide: 14 },
 };
-export function houseStyle(k: number, year: number): string {
+export function houseStyle(k: number, year: number, built?: number): string {
+  // Neubaugebiet (die Stadt hat das Grundstück erst bebaut, engine/landCity.ts): alle Häuser aus dem Baujahr
+  if (built != null) return built < 1989 ? 'bungalow80' : built < 2004 ? 'terrace90' : 'cube10';
   const renew = 1979 + Math.floor(hash(k + 41) * 58);
   if (year < renew) return hash(k + 42) < 0.25 ? 'houseOld' : 'house70';
   return renew < 1989 ? 'bungalow80' : renew < 2004 ? 'terrace90' : 'cube10';
@@ -79,7 +81,7 @@ export function shed(acc: Acc, f: Frame, u: number, v: number, hw: number, hd: n
  * Wohnhaus auf einer Parzelle: `u`/`w` = linke Kante und Breite, `v` = Straßenkante,
  * `dir` = +1 (Parzelle liegt in +v) oder −1, `depth` = Tiefe der Parzelle.
  */
-export function house(acc: Acc, f: Frame, u: number, w: number, v: number, dir: number, depth: number, k: number, year?: number) {
+export function house(acc: Acc, f: Frame, u: number, w: number, v: number, dir: number, depth: number, k: number, year?: number, built?: number) {
   const at = (dv: number) => v + dir * dv;
   const span = (d0: number, d1: number): [number, number] => [Math.min(at(d0), at(d1)), Math.max(at(d0), at(d1))];
   // Vorgartenhecke oder Lattenzaun, Gartentor bleibt frei
@@ -93,7 +95,7 @@ export function house(acc: Acc, f: Frame, u: number, w: number, v: number, dir: 
   const wall = WALLS[Math.floor(hash(k + 10) * WALLS.length)], roof = ROOFS[Math.floor(hash(k + 11) * ROOFS.length)], rh = 2.4 + hash(k + 12) * 1.2;
   // Wunsch Pascal 15.12.2026: das gekaufte Würfelhaus-Modell (unsaubere Kanten, verschmierte Textur) entfällt,
   // das moderne Haus wird gerechnet (cube()); ebenso die Reihenhauszeile statt des unscharfen Modells (row()).
-  const style = year != null ? houseStyle(k, year) : '', isCube = style === 'cube10', isRow = style === 'terrace90', ready = !!style && !isCube && !isRow && available.has(style);
+  const style = year != null ? houseStyle(k, year, built) : '', isCube = style === 'cube10', isRow = style === 'terrace90', ready = !!style && !isCube && !isRow && available.has(style);
   // Altbau und Haus der Siebziger: gerechnete Form mit Fassadenbild (facadeHouses.ts)
   const skin = style === 'houseOld' ? pick(OLD_SKINS, k + 43) : style === 'house70' ? pick(HOUSE_SKINS, k + 43) : '';
   if (skin) skinned(acc, f, skin, c, at(d0), dir, d1 - d0, Math.min(1, (w - 3) / SKINS[skin].wide), k);
@@ -245,10 +247,10 @@ function modernBlock(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1:
 }
 
 /** Wohnblock: Flachdach mit Attika, Fensterachsen, Balkone zur Straße, Treppenhaus mit Glasband, Eingang. */
-export function tower(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, floors: number, k: number, year?: number) {
+export function tower(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, floors: number, k: number, year?: number, built?: number) {
   // Wunsch Pascal 15.12.2026: das gekaufte Neubau-Modell (schiefe Linien, verschmierte Textur) entfällt;
-  // Neubauten ab 2016 werden sauber gerechnet (modernBlock).
-  if (year != null && year >= 2016 && hash(k + 51) < 0.5) { modernBlock(acc, f, u0, u1, v0, v1, Math.min(floors + 1, 6), k); return; }
+  // Neubauten ab 2016 werden sauber gerechnet (modernBlock), ebenso jeder Block, den die Stadt ab 1995 neu gebaut hat.
+  if ((built != null && built >= 1995) || (year != null && year >= 2016 && hash(k + 51) < 0.5)) { modernBlock(acc, f, u0, u1, v0, v1, Math.min(floors + 1, 6), k); return; }
   const style = year != null ? 'block60' : '';
   if (style === 'block60') { const skin = pick(BLOCK_SKINS, k + 52); skinned(acc, f, skin, (u0 + u1) / 2, v0, 1, v1 - v0, Math.max(0.7, Math.min(1.15, (u1 - u0) / SKINS[skin].wide)), k); return; }
   if (style && available.has(style)) { model(acc, f, style, (u0 + u1) / 2, (v0 + v1) / 2, 1, 1); return; }
