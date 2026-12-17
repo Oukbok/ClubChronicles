@@ -102,7 +102,7 @@ function facadeD3(c: Ctx) {
   // waagerechte weiße Bänder mit Luft dazwischen, nach außen gewölbt
   const n = Math.max(6, Math.round(k.len(db) / (k.hi ? 4 : 8))), rows = Math.max(3, Math.round(top / 1.6));
   for (let j = 0; j < rows; j++) {
-    const u = (j + 0.5) / rows, dd = db + 0.6 + bulge * Math.sin(Math.PI * Math.min(1, u * 1.05)) * (1 - u * 0.3), z = top * u;
+    const u = (j + 0.5) / rows, dd = db + 0.6 + bulge * Math.sin(Math.PI * Math.min(1, u * 1.05)) * (1 - u * 0.3), z = Math.max(2.2, top * u);
     // Entwurf: Bänder weben auf und ab (gegenläufig je Reihe)
     loft(k, 'shell', n, (f) => { const o = wave(1.6, f) * (j % 2 ? 1 : -1); return [[dd, z + o - 0.5], [dd + 0.3, z + o - 0.5], [dd + 0.3, z + o + 0.5], [dd, z + o + 0.5]]; });
   }
@@ -136,7 +136,7 @@ function facadeA4(c: Ctx) {
   // Entwurf: Raster aus Brettschichtholz-Stützen und -Riegeln, Andreaskreuze in jedem dritten Feld, Pflanzen auf jedem Geschossbalkon
   k.bays(4.5, db + 1, (t, i, n) => {
     k.sec('bench', t, [db + 1.1, 0], [db + 1.1, zb + 1.3], 0.5);
-    if (i % 3 === 1 && i < n) { const t2 = (i + 1) / n; for (let z = 0; z < zb - 1; z += 3.4) { const z2 = Math.min(zb + 1.2, z + 3.4); k.beam('bench', k.at(t, db + 1.15, z), k.at(t2, db + 1.15, z2), 0.26); k.beam('bench', k.at(t2, db + 1.15, z), k.at(t, db + 1.15, z2), 0.26); } }
+    if (i % 3 === 1 && i < n) { const t2 = (i + 1) / n; for (let z = 0.2; z < zb - 1; z += 3.4) { const z2 = Math.min(zb + 1.2, z + 3.2); k.beam('bench', k.at(t, db + 1.15, z), k.at(t2, db + 1.15, z2), 0.26); k.beam('bench', k.at(t2, db + 1.15, z), k.at(t, db + 1.15, z2), 0.26); } }
   });
   let j = 0;
   for (let z = 3.4; z < zb + 0.5; z += 3.4) { k.sweep('bench', rect(db + 0.8, z - 0.3, db + 1.5, z + 0.1)); k.sweep('earth', rect(db + 0.95, z + 0.1, db + 1.4, z + 0.3)); plants(k, db + 1, z + 0.25, 0.9, 2.6, ++j); }
@@ -209,10 +209,10 @@ function facadeD4(c: Ctx) {
     const t2 = Math.min(1, t + 1.3 / nn), seg = 6;
     for (let q = 0; q < seg; q++) {
       const u0 = q / seg, u1 = (q + 1) / seg;
-      k.beam('shell', k.at(t + (t2 - t) * u0, db + bow(u0), top * u0), k.at(t + (t2 - t) * u1, db + bow(u1), top * u1), 0.55);
+      k.beam('shell', k.at(t + (t2 - t) * u0, db + bow(u0), 0.3 + (top - 0.3) * u0), k.at(t + (t2 - t) * u1, db + bow(u1), 0.3 + (top - 0.3) * u1), 0.55);
     }
   });
-  k.sweep('shell', rect(db - 0.2, -0.05, db + 1.2, 0.35));
+  k.sweep('shell', rect(db - 0.2, 0, db + 1.2, 0.35));
 }
 function roofD4(c: Ctx) {
   const { k } = c, { dB, zB, dF } = roofBase(c);
