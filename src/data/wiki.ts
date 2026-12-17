@@ -4435,6 +4435,31 @@ In der Sommer- und Winterpause kannst du dein Stadion an fremde Veranstalter ver
 Die Miete steht in der Bilanz in einer eigenen Zeile **Veranstaltungen im Stadion**. Nach Veranstaltungen auf dem Rasen zahlst du einmal je Pause neuen Rollrasen, Konzerte kosten etwas Fanstimmung. Ein modernes Spitzenstadion bringt so heute rund ein Zehntel des Umsatzes, ein altes Stadion kaum etwas.`,
   },
   {
+    id: 'property-rent',
+    category: 'environment',
+    title: 'Immobilien und die wachsende Stadt',
+    keywords: ['immobilie', 'immobilien', 'miete', 'mieteinnahmen', 'vermieten', 'mietshaus', 'gewerbehof', 'wohnhäuser', 'rendite', 'grundstück', 'stadt', 'stadtplanung', 'neubau', 'vorstand', 'vorschlag', 'inflation'],
+    body: `## Die Stadt wächst mit
+Rund um dein Stadion bleibt die Stadt nicht stehen. Über die Jahrzehnte wird **Brachland bebaut** (Wohnhäuser, Gewerbe, in der Innenstadt Wohnblöcke), **Kleingärten** weichen Wohnhäusern, **alte Betriebe schließen** und auf ihrem Gelände entstehen später Wohnungen oder ein moderner Gewerbehof, in der Innenstadt werden aus Häusern Wohnblöcke. Wald bleibt Wald. Was wann geschieht, steht für deinen Verein fest.
+
+Jede Änderung kündigt die Stadt im **Newscenter** an, gut ein Jahr vorher (im März). Bis zum Baubeginn im September kannst du das Grundstück noch zum alten Preis kaufen; dann behält es seine Art und der Bau der Stadt fällt aus. Während der Bauzeit siehst du im 3D-Modell eine Baustelle, und das Grundstück ist nicht zu haben. Im Juli ist der Neubau fertig und steht in der Bauart seines Baujahrs da. Ein neues Gebäude macht ein Grundstück teurer; wird ein Betrieb geschlossen, wird es billiger.
+
+## Immobilien kaufen und vermieten
+Klickst du Wohnhäuser, Gewerbe oder einen Wohnblock an, hast du zwei Wege:
+- **Kaufen und räumen:** wie bisher. Der Preis enthält Entschädigung und Abriss, danach ist das Grundstück Bauland.
+- **Kaufen und vermieten:** Das Gebäude bleibt stehen, die Mieter bleiben. Du zahlst 80 % des Preises. Vor dem Grundstück steht ein Schild in Vereinsfarbe.
+
+Auf einem **leeren eigenen Grundstück** kannst du auch selbst bauen und vermieten: **Wohnhäuser**, ein **Mietshaus** (ab 4 Parzellen) oder einen **Gewerbehof**. Das Gebäude belegt das ganze Grundstück. Weil das Land schon dem Verein gehört, rentiert sich ein Neubau schneller als ein Kauf.
+
+## Miete
+Die Miete kommt jeden Monat und steht in der Bilanz als **Mieteinnahmen**. Sie ist netto, also nach Instandhaltung und Leerstand: Wohnhäuser bringen im ersten Jahr 5 % des Kaufpreises, ein Mietshaus 5,5 %, Gewerbe 6,5 %. Danach steigt sie jedes Jahr mit den **Verbraucherpreisen** des Spiels, nicht mit den viel schneller wachsenden Fußballgeldern. So hat eine gekaufte Immobilie ihren Preis nach etwa 13 bis 18 Jahren eingespielt, ein Neubau auf eigenem Land nach etwa 10 bis 14. Das Fenster zeigt, wie viel schon eingenommen ist und wie lange es noch dauert.
+
+Brauchst du das Land später für eigene Gebäude, lässt du das Mietobjekt **räumen**: Die Mieter werden entschädigt (der Rest bis zum Preis „kaufen und räumen“), danach ist das Grundstück Bauland und die Miete fällt weg. **Verkaufen** bringt 90 % des heutigen Werts; der Käufer übernimmt Gebäude und Mieter.
+
+## Vorschläge des Vorstands
+Der **Vorstand** meldet sich, wenn er eine gute Gelegenheit sieht: Liegt ein eigenes Grundstück seit Monaten leer, schlägt er ein Mietobjekt vor; liegt viel Geld auf dem Konto, eine Immobilie in der Nachbarschaft, die sich am schnellsten rentiert. Plant die Stadt einen Neubau neben deinem Land, rät er, das Grundstück vorher zu sichern. Es sind nur Vorschläge – gekauft und gebaut wird nur, was du im Grundstücksfenster unter Verein › Stadion & Gelände auslöst.`,
+  },
+  {
     id: 'stadium-blocks',
     category: 'environment',
     title: 'Stadion: Blöcke, Ränge und Dächer',

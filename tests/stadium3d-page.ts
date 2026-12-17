@@ -19,6 +19,7 @@ import { sceneConditions, type WeatherKind } from '../src/weather3d/conditions';
 import { buyPlot, emptyLand, grantLand, landMapOf, orderClearing } from '../src/engine/landMap';
 import { INFRA_AREA } from '../src/data/groundsCatalog';
 import { plotViews } from '../src/views/club/stadium/plotViews';
+import { cityChanges, cityMapAt } from '../src/engine/landCity';
 import { FanDisplay, fanDisplay } from '../src/engine/fanDisplay';
 import { buildFlora, type PlantInst } from '../src/stadium3d/flora/instances';
 import { SPECIES, type TreeId } from '../src/stadium3d/flora/species';
@@ -306,6 +307,23 @@ w.showEra = (year: number, location: 'innenstadt' | 'stadtteil' | 'stadtrand' = 
   viewer.still();
   return Number(cv.dataset.frames);
 };
+// Die Stadt entwickelt sich (engine/landCity.ts) + Mietobjekte des Vereins (engine/landRent.ts): Stand an einem Tag
+w.showCity = (day: string, location: 'innenstadt' | 'stadtteil' | 'stadtrand' = 'innenstadt', az = 0.5, el = 0.75, zoom = 5.2, px = 0, pz = 0, rentals = '') => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz;
+  viewer.resize();
+  const st = emptyLand();
+  // rentals = "id:kind:baujahr,…" – eigene Mietobjekte (Baujahr leer = gekaufter Bestand)
+  for (const r of rentals.split(',').filter(Boolean)) { const [id, kind, built] = r.split(':'); st.plots[id] = { since: '1980-01-01', kind: kind as never, rent: { base: 1, cost: 1, earned: 0, built: built ? Number(built) : undefined } }; }
+  const map = cityMapAt('probe', location, day).map((p) => st.plots[p.id] ? { ...p, kind: st.plots[p.id].kind!, works: undefined, plan: undefined, builtYear: st.plots[p.id].rent!.built } : p);
+  const base = SAMPLES.track;
+  viewer.set({ blocks: base.blocks, primary: base.primary, track: base.track, land: 0, year: Number(day.slice(0, 4)), plots: plotViews(map, st, day) });
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
+w.cityChanges = (location: 'innenstadt' | 'stadtteil' | 'stadtrand') => cityChanges('probe', location);
 // Einrichtungen auf dem Gelände in einer Ausbaustufe (1–5)
 w.showCampus = (lv: number, az = 1.57, el = 0.75, zoom = 2.6, px = -370, pz = 0) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;

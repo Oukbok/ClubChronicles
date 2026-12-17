@@ -25,7 +25,7 @@ import { clubMgmt } from '../../../game/clubMgmt';
 
 import { decSep } from '../../../i18n';
 import { landSummary, lotName } from '../../../engine/landSites';
-import { LAND_BY_ID, SIDE_NAME, statusOf, usedOn } from '../../../engine/landMap';
+import { LAND_BY_ID, LAND_KINDS, SIDE_NAME, statusOf, usedOn } from '../../../engine/landMap';
 const pctS = (v: number) => `${v > 0 ? '+' : ''}${(v * 100).toFixed(1).replace('.', decSep())} %`;
 const date = (d: string) => d.split('-').reverse().join('.');
 
@@ -60,7 +60,7 @@ function Overview({ g, club, gr, year, onChange, onSelect }: Props) {
   const sum = landSummary(club, gr), today = g.calendar.currentDate;
   const lots = Object.keys(gr.land?.plots ?? {}).filter((id) => LAND_BY_ID[id]).map((id) => {
     const st = statusOf(gr.land!, id, today), p = LAND_BY_ID[id];
-    return { id, name: lotName(gr, id, '', st), side: SIDE_NAME[p.side], size: p.size, used: usedOn(gr.land!, id), ready: st === 'ready' || st === 'built' };
+    return { id, name: lotName(gr, id, LAND_KINDS[gr.land!.plots[id].kind ?? 'haeuser'].name, st), side: SIDE_NAME[p.side], size: p.size, used: usedOn(gr.land!, id), ready: st === 'ready' || st === 'built', rental: st === 'rental' };
   });
   const comfort = stadiumComfort(club, year);
   const lic = (['floodlight', 'press'] as const).map((k) => ({ k, need: licenseMin(k, tier, year), have: levelOf(gr, k) }));
@@ -80,8 +80,8 @@ function Overview({ g, club, gr, year, onChange, onSelect }: Props) {
       {sum.waiting > 0 && <div className="dnote" style={{ color: 'var(--orange)' }}>{sum.waiting} Parzellen Bedarf warten auf Land: Eine Einrichtung ist gewachsen, neben ihr ist nichts frei.</div>}
       {lots.map((l) => (
         <div key={l.id} className="gp-row">
-          <span className="grow">{l.name}<small>Seite {l.side} · {l.used} von {l.size} Parzellen belegt</small></span>
-          <span className="gp-st" style={{ color: l.used < l.size && l.ready ? 'var(--green)' : undefined }}>{!l.ready ? 'in Arbeit' : l.used < l.size ? `${l.size - l.used} frei` : 'voll'}</span>
+          <span className="grow">{l.name}<small>Seite {l.side} · {l.rental ? `${l.size} Parzellen, Mietobjekt` : `${l.used} von ${l.size} Parzellen belegt`}</small></span>
+          <span className="gp-st" style={{ color: l.used < l.size && l.ready ? 'var(--green)' : undefined }}>{l.rental ? 'vermietet' : !l.ready ? 'in Arbeit' : l.used < l.size ? `${l.size - l.used} frei` : 'voll'}</span>
         </div>
       ))}
       <div className="dnote">Grundstücke kaufst und bebaust du im Modell: ein Grundstück der Nachbarschaft anklicken.</div>

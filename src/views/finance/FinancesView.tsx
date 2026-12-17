@@ -28,6 +28,7 @@ export const INCOME_ROWS: { key: keyof ClubFinances['income']; label: string; ic
   { key: 'commercial', label: 'Vermarktung & Hospitality', icon: <Icon name="sponsoring" /> },
   { key: 'membership', label: 'Mitgliedsbeiträge', icon: <Icon name="fans" /> },
   { key: 'events', label: 'Veranstaltungen im Stadion', icon: <Icon name="stadium" /> },
+  { key: 'rent', label: 'Mieteinnahmen (Immobilien)', icon: <Icon name="facilities" /> },
   { key: 'prizeMoney', label: 'Prämien', icon: <Icon name="trophy" /> },
   { key: 'transferIncome', label: 'Transfererlöse', icon: <Icon name="transfers" /> },
   { key: 'other', label: 'Sonstiges', icon: <Icon name="finances" /> },

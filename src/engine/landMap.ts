@@ -164,6 +164,23 @@ export interface LandHolding {
   counted?: boolean;
   /** Zugeteiltes Stammland für den Bestand an Gebäuden: gehört zur Grundfläche und ist nicht verkäuflich. */
   fixed?: boolean;
+  /** Art beim Kauf (die Stadt entwickelt sich weiter, engine/landCity.ts). Fehlt (alte Stände): Art der Grundkarte. */
+  kind?: LandKind;
+  /** Mietobjekt (engine/landRent.ts): das Gebäude bleibt stehen bzw. wurde vom Verein gebaut und ist vermietet. */
+  rent?: RentHolding;
+  /** Ende des Baus eines eigenen Mietobjekts (ISO). Fehlt: nichts im Bau. */
+  buildEnd?: string;
+}
+/** Vermietetes Grundstück. */
+export interface RentHolding {
+  /** Jahresmiete (netto) in Preisen von 1975; gezahlt wird sie × Verbraucherpreise des Jahres. */
+  base: number;
+  /** Eingesetztes Geld (Kaufpreis bzw. Baukosten, nominal). */
+  cost: number;
+  /** Bisher eingenommene Miete (nominal). */
+  earned: number;
+  /** Vom Verein gebaut: Jahr der Fertigstellung (für das 3D-Bild). */
+  built?: number;
 }
 /** Besitz des Vereins: Grundstücke und wie viele Parzellen jedes Gebäude worauf belegt. */
 export interface LandState {
@@ -174,10 +191,16 @@ export interface LandState {
   granted?: boolean;
   /** Parzellen des Stadiongrundstücks (Vorplatz). Gesetzt = eine Flächenrechnung für Vorplatz und Grundstücke (engine/landSites.ts). */
   home?: number;
+  /** Wieder verkaufte Grundstücke → Art danach (leeres Land: Brachland, Mietobjekt: sein Gebäude), game/landGame.ts `landMapFor`. */
+  returned?: Record<string, LandKind>;
+  /** Bis zu diesem Tag (ISO) sind Nachrichten der Stadt gemeldet (game/landBoard.ts). */
+  cityDay?: string;
+  /** Nächster Tag, an dem der Vorstand einen Vorschlag machen darf (game/landBoard.ts). */
+  boardNext?: string;
 }
 export const emptyLand = (): LandState => ({ plots: {}, sites: {} });
 
-export type PlotStatus = 'foreign' | 'clearing' | 'wood' | 'ready' | 'built';
+export type PlotStatus = 'foreign' | 'clearing' | 'wood' | 'ready' | 'built' | 'building' | 'rental';
 export const isOwned = (st: LandState, id: string) => !!st.plots[id];
 /** Auf dem Grundstück belegte Parzellen. */
 export function usedOn(st: LandState, id: string): number {
@@ -189,6 +212,8 @@ export function statusOf(st: LandState, id: string, today: string): PlotStatus {
   const h = st.plots[id];
   if (!h) return 'foreign';
   if (h.clearEnd && h.clearEnd > today) return 'clearing';
+  if (h.buildEnd && h.buildEnd > today) return 'building';
+  if (h.rent) return 'rental';
   if (h.wooded) return 'wood';
   return usedOn(st, id) > 0 ? 'built' : 'ready';
 }
@@ -245,7 +270,8 @@ export function checkBuy(map: LandPlot[], location: GroundsLocation, st: LandSta
 /** Kauf eintragen: Räumung beginnt sofort; Wald bleibt stehen, bis `orderClearing` ihn roden lässt. */
 export function buyPlot(map: LandPlot[], st: LandState, id: string, today: string): void {
   const p = map.find((x) => x.id === id)!;
-  st.plots[id] = p.kind === 'wald' ? { since: today, wooded: true } : { since: today, clearEnd: addDays(today, LAND_KINDS[p.kind].days) };
+  st.plots[id] = p.kind === 'wald' ? { since: today, wooded: true, kind: p.kind } : { since: today, clearEnd: addDays(today, LAND_KINDS[p.kind].days), kind: p.kind };
+  if (st.returned) delete st.returned[id];
 }
 /** Kosten der Rodung eines eigenen Waldstücks (nominal). */
 export function woodClearCost(location: GroundsLocation, plot: LandPlot, year: number): number {
@@ -263,6 +289,7 @@ export function landDaily(st: LandState, today: string): string[] {
   const done: string[] = [];
   for (const [id, h] of Object.entries(st.plots)) {
     if (h.clearEnd && h.clearEnd <= today) { delete h.clearEnd; delete h.wooded; done.push(id); }
+    if (h.buildEnd && h.buildEnd <= today) delete h.buildEnd;
   }
   return done;
 }

@@ -27,8 +27,9 @@ import { isRivalOfMine } from './rivalryGame';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { PLOT_BY_ID, PLOT_KINDS, canSite, cleanSites, isOwned, migratePlots, plotPrice, plotsOf } from '../engine/groundsPlots';
 import { clubMgmt } from './clubMgmt';
-import { landDailyClub } from './landGame';
-import { LAND_KINDS, SIDE_NAME } from '../engine/landMap';
+import { landDailyClub, landRentMonthly } from './landGame';
+import { landBoardDaily } from './landBoard';
+import { LAND_BY_ID, LAND_KINDS, SIDE_NAME } from '../engine/landMap';
 import { chosen, landSummary, placeName, roomFor, settle, syncSites } from '../engine/landSites';
 import { personOf } from './person';
 
@@ -87,6 +88,10 @@ export function groundsDaily(g: Game, today: string): void {
   let sizeRep: Map<string, number> | null = null;
   for (const club of league) {
     const gr = ensureClubGrounds(club, today);
+    if (gr.land && isMine(g, club)) for (const id of Object.keys(gr.land.plots)) {
+      const h = gr.land.plots[id];
+      if (h.buildEnd && h.buildEnd <= today && h.rent) msg(g, today, 'Geschäftsstelle', 'Mietobjekt fertig', `Der Bau ${h.kind === 'wohnblock' ? 'des Mietshauses' : h.kind === 'gewerbe' ? 'des Gewerbehofs' : 'der Wohnhäuser'} auf der Seite ${SIDE_NAME[LAND_BY_ID[id].side]} ist fertig. Die Mieter ziehen ein, die Miete kommt ab dem nächsten Monat.`);
+    }
     if (gr.land) for (const p of landDailyClub(club, gr, today)) {
       if (isMine(g, club)) msg(g, today, 'Geschäftsstelle', 'Grundstück ist Bauland', `Die Räumung ist abgeschlossen: ${LAND_KINDS[p.kind].name} mit ${p.size} Parzellen auf der Seite ${SIDE_NAME[p.side]} gehört jetzt zur bebaubaren Fläche des Vereins.`);
     }
@@ -103,6 +108,7 @@ export function groundsDaily(g: Game, today: string): void {
   scanMatches(g, today, year);
   const mine = g.clubs[g.managedClubId];
   if (mine?.grounds && manualBuild(g)) {
+    landBoardDaily(g, mine, mine.grounds, today);
     advanceProjects(g, mine, mine.grounds, today);
     advanceTalk(g, mine, mine.grounds, today);
     reportLog(g, mine.grounds, today);
@@ -117,6 +123,7 @@ function monthlyGrounds(g: Game, club: Club, gr: ClubGrounds, today: string, yea
     book(club.finances, today, it.amount, it.amount > 0 ? it.kind : 'facilities', `Umfeld: ${it.label} (Monat)`, mine);
     if (it.amount > 0) inc += it.amount; else cost -= it.amount;
   }
+  inc += landRentMonthly(club, gr, today, mine);
   addGroundsStats(gr, today, inc, cost);
   wearMonthly(gr, year);
   // Auslastung: nur die Änderung des Umfeld-Bonus anwenden (umkehrbar, kein Aufschaukeln).

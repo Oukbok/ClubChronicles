@@ -48,7 +48,7 @@ export function incomeSoFar(fin: ClubFinances): IncomeSplit {
     merch: i.merchandise,
     members: i.membership ?? 0,
     prizes: i.prizeMoney,
-    other: i.other + (i.events ?? 0),
+    other: i.other + (i.events ?? 0) + (i.rent ?? 0),
   };
 }
 
