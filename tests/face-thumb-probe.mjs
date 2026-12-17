@@ -102,7 +102,7 @@ async function openPage(page, p) {
   await page.waitForTimeout(250);
   let t0;
   if (p.sub) {
-    const sub = page.locator('.tn-sub-item').filter({ hasText: new RegExp(`^\\s*${p.sub}\\s*$`, 'i') }).first();
+    const sub = page.locator('.tn-sub-item:not([data-popup])').filter({ hasText: new RegExp(`^\\s*${p.sub}\\s*$`, 'i') }).first();
     if (!await sub.count()) return null;
     t0 = await page.evaluate(() => performance.now());
     await sub.click();

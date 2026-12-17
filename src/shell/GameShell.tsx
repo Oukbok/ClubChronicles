@@ -333,9 +333,10 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
       {!isScene && !isHotSeat(g) && <StadiumPreload key={g.managedClubId} g={g} idle={!running && !q.textMatch && !q.liveMatchId && !q.popupHold} />}
       {!isScene && (
         <footer className="dashx-foot">
-          <span className="dashx-foot-l">Club Chronicles</span>
+          {/* Links/rechts leer (Wunsch Pascal 17.12.2026): kein Spielname, Chronik nur über das Menü (Wettbewerbe). */}
+          <span className="dashx-foot-l" />
           <span className="dashx-foot-c">SAISON {g.season}</span>
-          <span className="dashx-foot-r"><button type="button" className="dashx-foot-link" onClick={() => setChronicleOpen(true)}>Fußball-Chronik</button></span>
+          <span className="dashx-foot-r" />
         </footer>
       )}
 

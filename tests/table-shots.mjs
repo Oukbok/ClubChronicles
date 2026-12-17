@@ -37,7 +37,7 @@ const TARGETS = [
   { id: '17-vereinsprofil-transfers', nav: ['Wettbewerbe', 'Liga'], open: clubTab('Transfers') },
   { id: '18-laenderprofil-laenderspiele', nav: ['Wettbewerbe', 'Nationalteams'], open: countryTab('Länderspiele') },
   { id: '19-zentrale', nav: ['Zentrale', 'Zentrale'] },
-  { id: '20-chronik', nav: ['Zentrale', 'Zentrale'], open: async (p) => { await p.locator('.dashx-foot-link').first().click(); await p.waitForSelector('.modal'); } },
+  { id: '20-chronik', nav: ['Wettbewerbe', 'Liga'], open: async (p) => { await p.locator('.tn-sub-item:has-text("Fußball-Chronik")').first().click(); await p.waitForSelector('.modal'); } },
   { id: '22-statistiken-international', nav: ['Wettbewerbe', 'International'] },
   { id: '23-jugendwettbewerbe', nav: ['Jugend', 'Jugendwettbewerbe'] },
   { id: '24-finanzen-sponsoring', nav: ['Finanzen', 'Sponsoring'] },

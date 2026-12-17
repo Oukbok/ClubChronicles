@@ -125,6 +125,8 @@ export const MENU_STRUCTURE: MainCat[] = [
     { screen: 'weitereturniere', label: 'Weitere Turniere', icon: 'trophy' },
     { screen: 'halle', label: 'Halle', icon: 'trophy' },
     { screen: 'auszeichnungen', label: 'Auszeichnungen', icon: 'trophy' },
+    // Öffnet das Chronik-Fenster (useScreenHistory); früher Link in der Fußleiste.
+    { screen: 'chronicle', label: 'Fußball-Chronik', icon: 'chronicle' },
   ] },
   // Privatleben (Wunsch Pascal #47): dein Leben neben dem Verein, Karriere, Familie über Generationen.
   // Privat öffnet direkt Karriere; die frühere Übersicht steckt im Karriere-Reiter „Lebenslauf“.
@@ -160,6 +162,7 @@ export const NATIONAL_MENU: MainCat[] = [
     { screen: 'table', label: 'Liga', icon: 'stats' },
     { screen: 'international', label: 'International', icon: 'international' },
     { screen: 'auszeichnungen', label: 'Auszeichnungen', icon: 'trophy' },
+    { screen: 'chronicle', label: 'Fußball-Chronik', icon: 'chronicle' },
   ] },
   { key: 'nt-privat', label: 'Privat', icon: 'home', dash: 'karriere', subs: [
     { screen: 'karriere', label: 'Karriere', icon: 'whistle' },

@@ -55,11 +55,11 @@ for (const save of SAVES) {
     await page.locator('.hd-nav-item').nth(m).click();
     await page.waitForTimeout(250);
     const mainName = (await page.locator('.hd-nav-item').nth(m).innerText()).trim();
-    const subs = await page.locator('.tn-sub-item').count();
+    const subs = await page.locator('.tn-sub-item:not([data-popup])').count();
     for (let s = 0; s < Math.max(1, subs); s++) {
       let subName = '';
       if (subs) {
-        const it = page.locator('.tn-sub-item').nth(s);
+        const it = page.locator('.tn-sub-item:not([data-popup])').nth(s);
         subName = (await it.innerText()).trim();
         await it.click();
       }
