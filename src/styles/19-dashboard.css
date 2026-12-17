@@ -62,7 +62,7 @@
   justify-content: space-evenly;
   column-gap: 0;
   row-gap: 64px;
-  padding: 64px 0;
+  padding: var(--page-top) 0 var(--page-bottom);
   align-items: stretch;
   margin-bottom: 0;
 }

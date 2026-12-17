@@ -6,7 +6,7 @@
    ========================================================================== */
 .sub3-page > .dpage.wcx-page {
   grid-template-columns: repeat(3, minmax(0, 30fr)); column-gap: 2%;
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); padding: 14px 2.5% 24px; row-gap: 14px;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); padding: var(--page-top) var(--page-side) var(--page-bottom); row-gap: 14px;
 }
 .wcx-page > .wcx-trophy { grid-column: 1 / 2 !important; grid-row: 1 / 2 !important; }
 .wcx-page > .wcx-main { grid-column: 2 / 4 !important; grid-row: 1 / 2 !important; }

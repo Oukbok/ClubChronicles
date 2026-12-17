@@ -13,7 +13,7 @@
    ========================================================================== */
 .tax-page {
   --tax-r: var(--r-m); --tax-gap: 16px; --tax-on-bg: var(--navy); --tax-on-ink: var(--navy-ink);
-  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 0 2.5% 30px; font-family: var(--font-ui);
+  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: var(--page-top) var(--page-side) var(--page-bottom); font-family: var(--font-ui);
 }
 
 /* ---- Kopf (liegt im oberen Seitenrand wie das dritte Menü: 8 + 42 + 14 = 64 px) ---- */
@@ -284,7 +284,7 @@
 .tax-hm-none { padding: 14px 2px; font-size: var(--fs-l); line-height: 1.4; color: var(--text-3); }
 
 /* ---- Kleine Bildschirme (1366 × 768, Steam Deck): engere Spalten und Abstände, kleinere Karten ---- */
-[data-ui] .tax-page { --tax-gap: 12px; padding-bottom: 22px; }
+[data-ui] .tax-page { --tax-gap: 12px; }
 [data-ui] .tax-cols { grid-template-columns: minmax(0, 30.5fr) minmax(0, 38fr) minmax(0, 31.5fr); column-gap: 20px; }
 [data-ui] .tax-box { padding: 12px 14px; }
 [data-ui] .tax-mid { padding: 8px; }

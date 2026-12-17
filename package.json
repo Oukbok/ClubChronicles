@@ -157,6 +157,7 @@
     "test:hotseat-ui": "node scripts/build.mjs && node tests/hotseat-ui.mjs",
     "test:newgame-options": "node scripts/build.mjs && node tests/newgame-options-responsive.mjs",
     "test:popups": "node scripts/build.mjs && node tests/popup-size.mjs",
+    "test:contentarea": "node tests/content-area.mjs",
     "test:audit": "node scripts/build.mjs && node tests/audit.mjs",
     "test:walk": "node scripts/build.mjs && node tests/season-walk.mjs",
     "test:honours": "node scripts/run-ts.mjs tests/honours-test.ts",

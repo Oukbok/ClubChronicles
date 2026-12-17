@@ -5,15 +5,17 @@
    ragt seitlich über die Leiste hinaus. Eigene Spaltenaufteilungen unter einer
    Leiste daher immer in fr (Summe = volle Breite), nie in % der Seite.
    ========================================================================== */
-.sub3-page { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.sub3-page { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; position: relative; }
 /* Wunsch Pascal: Die Leiste liegt im oberen Seitenrand – die erste Box beginnt genau dort, wo sie
-   ohne Leiste stünde (wie Zentrale/Kalender: 64 px). Leiste = 8 px Abstand + feste 42 px Höhe,
-   darunter 14 px (8 + 42 + 14 = 64). */
+   ohne Leiste stünde. Leiste = 8 px Abstand + 48 px + 16 px = --page-top (00-base.css). */
 /* Aussehen (Wunsch Pascal 15.12.2026, Mockup 01 „Segmentleiste“, ersetzt die dünnen Chips mit rotem Rahmen):
    eine durchgehende, hohe Papierleiste auf dem Holz, der gewählte Reiter Navy gefüllt mit weißer Schrift –
    wie die Umschalter (.seg3, 29-buttons.css). Höhe 48 px, darunter 16 px bis zur ersten Box. */
+/* Seitenraster (17.12.2026): Die Leiste liegt absolut im oberen Seitenrand (--page-top, 00-base.css) – die
+   Seite darunter hat genau denselben Inhaltsbereich wie jede Seite ohne Leiste, nichts springt beim Wechsel. */
 .sub3-tabs {
-  margin: 8px 2.5% 0; flex: 0 0 auto; padding: 0; height: 48px; box-sizing: border-box;
+  position: absolute; top: var(--page-bar-top); left: var(--page-side); right: var(--page-side); z-index: 2;
+  margin: 0; flex: 0 0 auto; padding: 0; height: var(--page-bar-h); box-sizing: border-box;
   display: flex; align-items: center; gap: 0; overflow: hidden;
   background: none; border: none; border-radius: 0;
 }
@@ -67,7 +69,7 @@
 /* Seitenraster unter der Leiste: Außenkanten = Leiste (Rand 2,5 %), drei Spalten
    à 30 % der Seite (Lücke 2,5 % der Seite = 2,632 % der Innenbreite). */
 .sub3-page > .dpage {
-  padding: 16px 2.5% 34px; row-gap: 22px;
+  padding: var(--page-top) var(--page-side) var(--page-bottom); row-gap: 22px;
   justify-content: stretch;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: 2.632%;
@@ -78,7 +80,7 @@
    Aufteilung wie .dpage.cmp-page (46/23,5/23,5), aber in fr – bündig mit der Leiste. */
 .sub3-page > .dpage.cmp-page {
   grid-template-columns: minmax(0, 46fr) minmax(0, 23.5fr) minmax(0, 23.5fr); column-gap: 1.5%;
-  padding: 14px 2.5% 24px; row-gap: 14px;
+  padding: var(--page-top) var(--page-side) var(--page-bottom); row-gap: 14px;
 }
 /* Zähler: Platz für zwei Ziffern, leer = unsichtbar mit Platz (ui/SubTabs.tsx) – Reiter rutschen nicht */
 .sub3-n { min-width: 2ch; }

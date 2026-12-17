@@ -79,7 +79,7 @@ React 18 + TypeScript, gebaut mit esbuild. Kein Backend – alles läuft im Brow
 - Chronik ist kein Menüpunkt (Footer → Popup `views/stats/ChronicleModal.tsx`) → `docs/systems/screens.md`.
 - Szenen-Seiten (Bild oder 3D-Modell füllt alles unter der Menüleiste, ohne Footer/Hintergrundfoto): `isScene` in `shell/GameShell.tsx` (derzeit `stadium` und der alte Bildschirm `facilities`), Seite rendert `<div className="scene-page">` statt `DashPage`, CSS `.shell-scene` in `28-stadium.css`.
 - Neue Seiten: in `MENU_STRUCTURE` eintragen, Kopf über `PageHead`; kein Box-Kopf, der nur den Seitennamen wiederholt (`<DashBox bare>`). Details → `docs/systems/rules.md`.
-- **Drittes Menü** = Reiterleiste `ui/SubTabs.tsx` (`SubTabsPage`, `useSubTab`) im oberen Seitenrand. Details → `docs/systems/rules.md`.
+- **Drittes Menü** = Reiterleiste `ui/SubTabs.tsx` (`SubTabsPage`, `useSubTab`) im oberen Seitenrand. **Seitenraster** (Wunsch Pascal 17.12.2026): jede Seite denselben Inhaltsbereich wie Kader › Kader (oben Platz fürs dritte Menü), Ränder nur über `--page-top`/`--page-bottom`/`--page-side` (00-base.css), Prüfung `npm run test:contentarea`. Details → `docs/systems/rules.md`.
 - Alle Vereine werden simuliert. Änderungen minimal und nicht-destruktiv; Spielstand-Kompatibilität beachten (`SAVE_VERSION` in `engine/save.ts`).
 - **Wiki-Pflicht:** neue/geänderte Mechanik → Artikel in `src/data/wiki.ts` mitpflegen. Details → `docs/systems/rules.md`.
 

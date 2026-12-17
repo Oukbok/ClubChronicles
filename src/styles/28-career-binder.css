@@ -3,7 +3,7 @@
    Scrapbook-Design“) – views/office/career/BalanceTab.tsx. Mappe images/dossier/balance-binder.webp
    (2400×1174); alle Lagen in % der Mappe, Zettel aus images/dossier/balance/.
    ============================================================================= */
-.sub3-page > .dpage.bnd-page { display: flex; align-items: center; justify-content: center; padding: 6px 1.5% 18px; }
+.sub3-page > .dpage.bnd-page { display: flex; align-items: center; justify-content: center; padding: var(--page-top) var(--page-side) var(--page-bottom); }
 .bnd { position: relative; height: 100%; max-width: 100%; aspect-ratio: 2400 / 1174; container-type: size; background: var(--bnd-folder) center / 100% 100% no-repeat; color: var(--bnd-ink); font-family: var(--font-ui); }
 .bnd > * { position: absolute; }
 /* Zettelbild + Schatten auf eigener Ebene (::before): Text liegt nie unter einem `filter` –
