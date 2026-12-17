@@ -16,6 +16,7 @@ const MARKER = 'LZ1:';
 
 export function addTestPoints(years = YEARS) {
   const out = [];
+  const stamped = new Set();
   for (const y of years) {
     const path = `public/saves/test-${y}.txt`;
     const raw = readFileSync(path, 'utf8');
@@ -33,9 +34,28 @@ export function addTestPoints(years = YEARS) {
     delete st.news;
     writeFileSync(path, MARKER + lz.compressToUTF16(JSON.stringify(save)));
     const count = (r) => st.bank.filter((p) => (r === 'bronze' ? ['start', 'xp', 'bronze'].includes(p.rank) : p.rank === r)).length;
+    stamped.add(`test-${y}.txt`);
     out.push({ year: y, bronze: count('bronze'), silver: count('silver'), gold: count('gold') + count('platinum'), lv: st.lv });
   }
+  stampIndex(stamped);
   return out;
+}
+
+/**
+ * Erzeugungsdatum der geänderten Vorlagen auf heute setzen (Fehler 17.12.2026: nach #687 blieb `generated`
+ * beim alten Tag, dadurch hielt `pruneBuiltinSlots` die alte Kopie im Spielspeicher – Pascal lud weiter den
+ * Stand ohne Testpunkte). Mit neuem Datum räumt das Spiel ältere Kopien beim Start weg.
+ */
+function stampIndex(files) {
+  const path = 'public/saves/index.json';
+  const today = new Date().toISOString().slice(0, 10);
+  const list = JSON.parse(readFileSync(path, 'utf8'));
+  for (const b of list) {
+    if (!files.has(b.file)) continue;
+    b.generated = today;
+    b.note = (b.note ?? '').replace(/\d{4}-\d{2}-\d{2}/, today);
+  }
+  writeFileSync(path, JSON.stringify(list, null, 2) + '\n');
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
