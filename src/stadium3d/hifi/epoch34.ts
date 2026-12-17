@@ -12,6 +12,7 @@ import { RAINBOW_N, type Mat } from '../palette';
 import { roofBase, type Ctx } from './epoch0';
 import { loft, roofRing, wave } from './epoch2';
 import { rect, type Kit } from './kit';
+import { blob, hash } from '../plants';
 
 /** Stäbe (Lamellen, Terrakotta) senkrecht vor der Fassade in Tiefe d, Abstand `gap`, Querschnitt w × depth; `twist` dreht sie nach unten. */
 function fins(k: Kit, m: Mat, d: number, z0: number, z1: number, gap: number, w: number, depth: number, twist = 0) {
@@ -117,28 +118,15 @@ function facadeE3(c: Ctx) {
 }
 
 // ----------------------------------------------------------------------------- 2030er
-/** Pflanzen in einem Pflanztrog in Tiefe d, Höhe z: Büsche als kleine Kugeln, dazu herabhängende Ranken (Wunsch Pascal 17.12.2026: echte Pflanzen statt grüner Streifen). */
+/** Pflanzen in einem Pflanztrog in Tiefe d, Höhe z (Wunsch Pascal 17.12.2026: echte Pflanzen statt grüner Streifen):
+ *  belaubte Sträucher aus flora/ (wie im Park), dazwischen Blüten, an der Kante hängen kleinere Büsche über. */
 function plants(k: Kit, d: number, z: number, gap: number, hang: number, seed = 1) {
   const L = k.len(d), n = Math.max(2, Math.round(L / (k.hi ? gap : gap * 2.5)));
-  let s = seed * 7919;
-  const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-  const mats: Mat[] = ['hedge', 'treeLight', 'treeDark'];
+  const mats: Mat[] = ['hedge', 'treeLight', 'treeDark', 'hedge', 'treeLight', 'flowerWhite', 'hedge', 'flowerViolet'];
   for (let i = 0; i < n; i++) {
-    const t = (i + rnd() * 0.8) / n, r = 0.45 + rnd() * 0.45, m = mats[Math.floor(rnd() * 3)], dd = d + rnd() * 0.3;
-    const c = k.at(t, dd, z + r * 0.6), f = k.f(t), j = () => 0.75 + rnd() * 0.5;
-    // unregelmäßiges Oktaeder als Busch
-    const tx = -f.ny, ty = f.nx, pts: [number, number, number][] = [
-      [c[0] + tx * r * j(), c[1] + ty * r * j(), c[2]], [c[0] - tx * r * j(), c[1] - ty * r * j(), c[2]],
-      [c[0] + f.nx * r * j(), c[1] + f.ny * r * j(), c[2]], [c[0] - f.nx * r * j(), c[1] - f.ny * r * j(), c[2]],
-      [c[0], c[1], c[2] + r * 1.1 * j()], [c[0], c[1], c[2] - r * 0.6],
-    ];
-    for (const [a, b] of [[0, 2], [2, 1], [1, 3], [3, 0]]) { k.acc.tri(m, pts[a], pts[b], pts[4]); k.acc.tri(m, pts[b], pts[a], pts[5]); }
-    // Ranke hängt über die Kante nach außen und unten
-    if (hang > 0 && rnd() < 0.45) {
-      const h = hang * (0.4 + rnd() * 0.6), w = 0.18 + rnd() * 0.15, o = d + 0.75;
-      const a = k.atu(t, -w, o, z + 0.1), b = k.atu(t, w, o, z + 0.1), cc = k.atu(t, w * 0.4, o + 0.15, z - h), dq = k.atu(t, -w * 0.6, o + 0.1, z - h * 0.8);
-      k.acc.quad(rnd() < 0.5 ? 'hedge' : 'treeLight', a, b, cc, dq);
-    }
+    const s = seed * 1000 + i * 7, t = (i + hash(s) * 0.7) / n, r = 0.35 + hash(s + 1) * 0.3, m = mats[Math.floor(hash(s + 2) * mats.length)];
+    blob(k.acc, m, k.at(t, d + hash(s + 3) * 0.25, z + r * 0.5), r, r * (0.8 + hash(s + 4) * 0.5), s);
+    if (hang > 0 && hash(s + 5) < 0.4) { const rh = 0.25 + hash(s + 6) * 0.15; blob(k.acc, hash(s + 7) < 0.5 ? 'hedge' : 'treeLight', k.at(t, d + 0.7, z - 0.35), rh, rh * (1.6 + hash(s + 8) * hang * 0.4), s + 9); }
   }
 }
 function facadeA4(c: Ctx) {
