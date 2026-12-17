@@ -20,7 +20,7 @@ const CONCRETE: Partial<Record<Mat, { m: number; n: number }>> = {
 /** Flächen, die ihr Kachelbild (Fugen, Ziegel, Rippen) behalten und nur Rauheit und Relief dazubekommen. */
 const RELIEF: Partial<Record<Mat, 'con' | 'gal'>> = { facade: 'con', fascia: 'con', plaster: 'con', brick: 'con', shell: 'con', clad: 'gal', cladClub: 'gal', cladDark: 'gal', roof: 'gal', roofDark: 'gal' };
 const METAL: Mat[] = ['steel', 'scaffold', 'crane'];
-const SEATS: Mat[] = ['seat', 'seatComfort', 'seatBusiness'];
+const SEATS: Mat[] = ['seat', 'seatComfort', 'seatBusiness', 'seatMain', 'seatOpp', 'seatNorth', 'seatSouth', 'seatCurve', 'seatTextMain', 'seatTextOpp', 'seatVip'];
 
 /** Karten einmal je Sitzung rechnen und über alle Ansichten wiederverwenden (Messung 16.12.2026: 1024er Beton kostete 360 ms in set()). */
 let cache: { con: Maps; gal: Maps; pla: Maps } | null = null;

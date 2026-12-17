@@ -871,6 +871,16 @@ export interface Stadium {
   fans?: import('../engine/stadiumExtras').FanStands;
   /** Fremdveranstaltungen (engine/stadiumEvents.ts, game/stadiumEvents.ts): Anfragen, Zusagen, Einstellung. */
   events?: StadiumEventsState;
+  /** Gestaltung: Sitzfarben je Tribüne, Schriftzüge (engine/stadiumLook.ts); fehlt = Voreinstellung aus dem Datensatz bzw. Vereinsfarbe. */
+  look?: StadiumLook;
+}
+
+/** Gestaltung eines Stadions (rein optisch): Farbkennungen aus engine/stadiumLook.ts SEAT_COLORS (`club`, `club2`, `red` …). */
+export interface StadiumLook {
+  /** Sitzfarbe je Tribüne (fehlt = Vereinsfarbe). */
+  seats?: Partial<Record<BlockSide, string>>;
+  /** Schriftzug in den Sitzen der Haupt- bzw. Gegentribüne (höchstens 18 Zeichen) und seine Farbe (fehlt = Zweitfarbe). */
+  text?: Partial<Record<'main' | 'opposite', { text: string; color?: string }>>;
 }
 
 /** Anfrage für eine Fremdveranstaltung im Stadion (engine/stadiumEvents.ts). Beträge nominal. */

@@ -175,7 +175,7 @@ export class StadiumViewer {
     let animOn = true;
     try { animOn = localStorage.getItem('fm_stadium_anim') !== '0'; } catch { /* ohne Speicher */ }
     this.animate = this.opts.animate ?? (this.high && animOn);
-    this.surfaces = new Surfaces(this.renderer.capabilities.getMaxAnisotropy(), this.high ? 2 : 1, this.high ? ['seat', 'seatComfort', 'seatBusiness'] : []);
+    this.surfaces = new Surfaces(this.renderer.capabilities.getMaxAnisotropy(), this.high ? 2 : 1, this.high ? ['seat', 'seatComfort', 'seatBusiness', 'seatMain', 'seatOpp', 'seatNorth', 'seatSouth', 'seatCurve', 'seatTextMain', 'seatTextOpp', 'seatVip'] : []);
     if (this.high) this.hifi = new HifiSurfaces(this.renderer.capabilities.getMaxAnisotropy());
     this.rig = new WeatherRig({ quality: this.high ? 'high' : 'low', pitch: [PITCH_X, PITCH_Y] });
     this.scene.add(this.rig.group);

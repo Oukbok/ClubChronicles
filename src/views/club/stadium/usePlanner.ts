@@ -23,10 +23,10 @@ import type { StadiumBlock } from '../../../types';
 import { PlanMap, applyPlan, cleanPlan, planList, putInPlan } from './planModel';
 
 export type PlanKind = 'remodel' | 'new';
-export type StepId = 'start' | 'stands' | 'extras' | 'build' | 'check';
+export type StepId = 'start' | 'stands' | 'extras' | 'look' | 'build' | 'check';
 export const STEPS: Record<PlanKind, { id: StepId; name: string }[]> = {
-  remodel: [{ id: 'start', name: 'Vorhaben' }, { id: 'stands', name: 'Tribünen' }, { id: 'extras', name: 'Ausstattung' }, { id: 'build', name: 'Bauablauf' }, { id: 'check', name: 'Prüfen' }],
-  new: [{ id: 'start', name: 'Vorhaben' }, { id: 'stands', name: 'Tribünen' }, { id: 'extras', name: 'Ausstattung' }, { id: 'check', name: 'Prüfen' }],
+  remodel: [{ id: 'start', name: 'Vorhaben' }, { id: 'stands', name: 'Tribünen' }, { id: 'extras', name: 'Ausstattung' }, { id: 'look', name: 'Gestaltung' }, { id: 'build', name: 'Bauablauf' }, { id: 'check', name: 'Prüfen' }],
+  new: [{ id: 'start', name: 'Vorhaben' }, { id: 'stands', name: 'Tribünen' }, { id: 'extras', name: 'Ausstattung' }, { id: 'look', name: 'Gestaltung' }, { id: 'check', name: 'Prüfen' }],
 };
 
 const KEY = 'fm_stadium_plan';

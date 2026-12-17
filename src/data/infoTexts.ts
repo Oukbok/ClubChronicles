@@ -1111,6 +1111,16 @@ export const INFO_TEXTS = {
     text: 'In der Sommer- und Winterpause fragen fremde Veranstalter nach deinem Stadion: Konzerte, Länderspiele, Endspiele, andere Sportarten, Feiern in den Logen. Wie viele kommen und wie viel sie zahlen, hängt vom Veranstaltungswert ab: Größe, Modernität, Dach, Logen, Anzeigetafel und Anreise. Die Anfragen kommen am 1. Mai und am 1. November.',
     wiki: 'stadium-events',
   },
+  stadionSitzfarben: {
+    title: 'Sitzfarben',
+    text: 'Jede Tribüne kann eine eigene Sitzfarbe haben – Vereinsfarbe, Zweitfarbe oder eine feste Farbe. Das ist reine Optik: es kostet nichts und gilt sofort. VIP-Bereich und Logenplätze behalten ihre dunklen Polstersitze, damit man sie erkennt.',
+    wiki: 'stadium-blocks',
+  },
+  stadionSchriftzug: {
+    title: 'Schriftzug',
+    text: 'Ein Schriftzug aus andersfarbigen Sitzen, von der Seitenlinie aus lesbar: auf der Haupt- oder Gegentribüne, im obersten Rang über die ganze Länge. Geht nur, wenn die Tribüne durchgehend Sitzplätze hat. Rein optisch, kostet nichts.',
+    wiki: 'stadium-blocks',
+  },
   stadionBauablauf: {
     title: 'Bauablauf',
     text: 'In Etappen: eine Seite nach der anderen, nur die laufende Etappe ist gesperrt – am längsten, 4 % teurer. Abriss & Ausweichstadion: alles auf einmal, Heimspiele in einem Ausweichstadion, das du aus mehreren Angeboten wählst (städtisches Stadion, Nachbarverein, Partnerverein – verschieden viele Plätze, verschiedene Miete je Monat, Fans murren) – am schnellsten, 8 % günstiger. Alles gleichzeitig: je Block die Hälfte gesperrt.',

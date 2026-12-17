@@ -15,7 +15,17 @@ const YEARS = [1975, 1988, 2003, 2022, 2030];
 const SHOTS = SET === 'cards' ? [0, 1, 2, 3, 4].flatMap((e) => 'ABCDE'.split('').map((l) => [`style-${l}-${YEARS[e]}`, 'showCard', [l + e]])) : SET?.startsWith('e') ? 'ABCDE'.split('').flatMap((l, i) => [
   [`${SET}-${i + 1}${l.toLowerCase()}-oben`, 'showStyle', [l + SET[1], 3.95, 0.42, 1.55]],
   [`${SET}-${i + 1}${l.toLowerCase()}-aussen`, 'showStyle', [l + SET[1], 2.6, 0.2, Number(SET[1]) >= 3 ? 1.4 : 0.95]],
-]) : [
+]) : SET === 'vip' ? [
+  ...['A1', 'C2', 'B3', 'D4'].flatMap((k) => [
+    [`vip-${k}-feld`, 'showVip', [k]],
+    [`vip-${k}-nah`, 'showVip', [k, Math.PI - 0.5, 0.12, 0.25, 30]],
+  ]),
+  ['vip-loge-nah', 'showVip', ['C2', Math.PI, 0.1, 0.3, 38, {}, 2, [-14, 17, 30, -4, 16, 62]]],
+  ['vip-club-nah', 'showVip', ['B3', Math.PI, 0.1, 0.3, 38, {}, 2, [8, 12, 26, -2, 15, 60]]],
+  ['vip-einrang', 'showVip', ['C2', Math.PI - 0.3, 0.16, 0.45, 25, {}, 1]],
+  ['vip-schrift-haupt', 'showVip', ['B3', Math.PI, 0.2, 0.75, 10, { seatLook: { sides: { opposite: '#1d3d7a', north: '#f2f1ec' }, text: { main: { text: 'Frankfurt Rot', color: '#f2f1ec' }, opposite: { text: 'Seit 1899', color: '#f2f1ec' } } } }, 2, [0, 32, -38, 0, 14, 58]]],
+  ['vip-schrift-gegen', 'showVip', ['B3', 0, 0.2, 0.75, -10, { seatLook: { sides: { opposite: '#1d3d7a', north: '#f2f1ec' }, text: { main: { text: 'Frankfurt Rot', color: '#f2f1ec' }, opposite: { text: 'Seit 1899', color: '#f2f1ec' } } } }, 2, [0, 32, 38, 0, 14, -58]]],
+] : [
   ['01-a0-ueberblick', 'showStyle', ['A0', 3.95, 0.42, 1.6]],
   ['02-c2-ueberblick', 'showStyle', ['C2', 3.95, 0.42, 1.6]],
   ['03-c2-tribuene', 'showStyle', ['C2', 0.5, 0.2, 0.55]],
