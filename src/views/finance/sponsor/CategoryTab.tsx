@@ -9,7 +9,8 @@
 //   rechts unten                 Ereignisse dieser Kategorie (offen zuerst)
 // Linksklick auf eine Zeile = Karteikarte, Rechtsklick = Aktionen (useSponsorUi).
 // =============================================================================
-import type { MouseEvent, ReactNode } from 'react';
+import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { CategoryDetail, type DetailSel } from './CategoryDetail';
 import { SLOT_BY_ID } from '../../../data/sponsorCatalog';
 import { signSponsorOffer } from '../../../game/sponsorGame';
 import { sponsorEvents, type SponsorEvent } from '../../../game/sponsorEvents';
@@ -52,10 +53,20 @@ export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
   const nextYear = Number(g.season.slice(0, 4)) + 1;
   const freeAll = free.length + (extra.free ?? 0);
   const nOffers = catOffers.length + (extra.offerCount ?? 0);
+  // Gewählte Zeile für die Box darunter (Klick wählt, Rechtsklick › Details öffnet die Karteikarte).
+  const [selKey, setSelKey] = useState<string | null>(null);
+  const selDeal = deals.find((d) => d.id === selKey);
+  const selFree = free.find((f) => f.key === selKey);
+  const sel: DetailSel = selDeal ? { kind: 'deal', deal: selDeal } : selFree ? { kind: 'free', slot: selFree.slot }
+    : deals[0] ? { kind: 'deal', deal: deals[0] } : free[0] ? { kind: 'free', slot: free[0].slot } : null;
+  const curKey = sel?.kind === 'deal' ? sel.deal.id : sel ? free.find((f) => f.slot === sel.slot)?.key : null;
+  const pick = (key: string, b: ReturnType<SponsorUi['bind']>) => ({ ...b,
+    onClick: (e: MouseEvent) => { e.stopPropagation(); setSelKey(key); },
+    onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelKey(key); } else b.onKeyDown(e); } });
 
   return (
     <DashPage className="sp3-dpage spc-page">
-      <DashBox title={def.name} info={cat === 'stadion' ? 'namensrechte' : 'partnerPyramide'} span={2} rows={2} flush
+      <DashBox title={def.name} info={cat === 'stadion' ? 'namensrechte' : 'partnerPyramide'} span={2} flush
         right={<span className="sp3-hint">{plural(deals.length, 'Partner', 'Partner')} · {fmtDM(sumDeals(ctx, def.slots))} pro Jahr{freeAll ? ` · ${plural(freeAll, 'Platz', 'Plätze')} frei` : ''}</span>}>
         <div className="spc-left sb-keep">
           {extra.head}
@@ -69,7 +80,7 @@ export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
                 const m = moodOf(g, club, d);
                 const renew = offers.find((o) => o.renewal && o.partner === d.partner);
                 return (
-                  <tr key={d.id} className={ui.isOpen(t) ? 'on' : ''} {...ui.bind(t, d.partner)}>
+                  <tr key={d.id} className={curKey === d.id ? 'on' : ''} {...pick(d.id, ui.bind(t, d.partner))}>
                     <td><span className="spe-name"><SponsorLogo name={d.partner} industry={d.industry} year={Number(d.since.slice(0, 4))} variant="mark" className="spc-logo" /><span><b>{d.partner}</b><span>{partnerMeta(d)}</span></span></span></td>
                     <td>{SLOT_BY_ID[d.slot].short}</td>
                     <td title={m.why.map((w) => w.t).join(' · ') || undefined}><MoodMeter value={m.mood} /></td>
@@ -84,7 +95,7 @@ export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
                 const t = { kind: 'free' as const, slot: f.slot };
                 const n = f.kind === 'free' ? f.offers : 0;
                 return (
-                  <tr key={f.key} className={`spc-free ${ui.isOpen(t) ? 'on' : ''}`} {...ui.bind(t, `${SLOT_BY_ID[f.slot].short}: frei`)}>
+                  <tr key={f.key} className={`spc-free ${curKey === f.key ? 'on' : ''}`} {...pick(f.key, ui.bind(t, `${SLOT_BY_ID[f.slot].short}: frei`))}>
                     <td colSpan={4}><span className="spc-freelbl"><i className="sub3-dot" />{SLOT_BY_ID[f.slot].short} – Platz frei</span></td>
                     <td className="r">–</td>
                     <td>{n ? <Tag tone="hl">{plural(n, 'Angebot', 'Angebote')}</Tag> : <span className="spc-dim">noch kein Angebot</span>}</td>
@@ -129,6 +140,8 @@ export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
             : 'Alle Plätze dieser Kategorie sind belegt. Verlängerungsangebote kommen im Januar.'}</div>}
         </div>
       </DashBox>
+
+      <CategoryDetail ctx={ctx} ui={ui} sel={sel} onOpenEvent={onOpenEvent} />
 
       <DashBox title="Ereignisse" info="sponsorEreignisse" right={<span className="sp3-hint">{open.length ? `${open.length} offen` : 'nichts offen'}</span>}>
         <div className="spc-list sb-keep">

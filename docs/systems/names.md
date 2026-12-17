@@ -14,3 +14,9 @@ Wunsch Pascal: „Manche Spieler haben Spitznamen, bevorzugt Brasilianer – auc
 - Datensatz: `LegendDef.nickname` (Editor › Starspieler/Kaderspieler › Person › Spitzname, Datei-Feld `nickname`; leer = automatisch für BRA/POR/ESP mit derselben Quote, Vorname schon Rufname wie „Arturzinho“ → dieser allein; `-` = keiner), `legendShownName` in legendFactory/starPlace/starFlight; erzeugte Ersatz-Stars (`starGen`) bekommen ihn ebenfalls.
 - Test `tests/nickname-test.ts` (in `npm run test:names`): Häufigkeit, keine echten Menschen (realPeopleList), Anzeige; Datensatz → Spiel in `tests/dataset-ingame.ts`.
 
+
+
+## Aus CLAUDE.md übernommen (17.12.2026)
+Diese Zeilen standen bis 17.12.2026 in CLAUDE.md und gelten weiter.
+
+- Namen & Gesichter: Herkünfte, Namen je Jahrgang, Ethnie, Gesichtsbilder, Spitznamen (Brasilien/Portugal/Spanien, `engine/nickname.ts`, Datensatz-Feld `nickname`, `Player.birthName`) → `docs/systems/names.md`

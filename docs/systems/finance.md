@@ -19,3 +19,9 @@ Aus `CLAUDE.md` ausgelagert (12/2026), Inhalt unverändert. Inhalt: Werbung, Cat
 - **Marktwerte im modernen Markt** (Wunsch Pascal 12/2026, 50-Jahre-Stand 2025: Stärke 91 nur ≈ 80 Mio. €): `cappedMarketValue` in `engine/transferMarket.ts` spreizt den Rohwert ab 1990 um den Drehpunkt Stärke 80 (`valueSpread`: Exponent 1 bis 1990 → 1,47 ab 2020, also Verdopplung alle ≈ 3,4 statt 5 Stärkepunkte) und deckelt weich bei `valueCeiling` (bis 1990 1,3 × deutsche Rekordablöse wie bisher, ab 2020 1,5 × Weltrekordkurve ≈ 200 Mio. €, dazwischen logarithmisch). Vor 1990 unverändert. Forderungen der Vereine (`sellerPosition`, `aiMaxPay`) bleiben an die Rekordkurve ihres Marktes gebunden. Vergleich mit echten Werten und Messung: `docs/research/market-values-2025.md`, Auswertung eines Stands `SAVE=… node scripts/run-ts.mjs tests/mv-analyze.ts`.
 - **Teuerung, Erlös-Mix, Spitzenablösen (12/2026, Wunsch Pascal):** `ANCHORS` = Umsatz der deutschen 1. Liga (DFL, nur 1. Liga, Corona geglättet), `REVENUE_MIX` ab 2014 = DFL-/bpb-Anteile, Spitzenablösen `TRANSFER_RECORD_ANCHORS` fallen nie, Heimatligen zahlen höchstens Kurve Deutschland × `HOME_FEE_FACTORS` (data/transferRecords.ts, gesetzt in `applyHomeModules`, Datensatz `economy.homeFeeFactors`; Marktwerte bleiben überall gleich, `marketCap` in engine/transferMarket.ts). Abgleich mit echten Ligasummen: `START=2024 node scripts/run-ts.mjs tests/econ-probe.ts`.
 - **Fanartikel weltweit** (12/2026): `merchGlobalAnnual` mit Reichweite hoch 6 – 1. Liga 2024/25 ≈ 300 Mio. € (echt 285, DFL), Weltmarke ≈ 70–130 Mio. €.
+
+
+## Aus CLAUDE.md übernommen (17.12.2026)
+Diese Zeilen standen bis 17.12.2026 in CLAUDE.md und gelten weiter.
+
+- Finanzen: Werbung, Catering, Fanartikel, Kartenverkauf, Kredite/Bilanz/Börse, Saisonbudget, Geld-Regeln/Gehälter → `docs/systems/finance.md`
