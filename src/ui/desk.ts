@@ -4,7 +4,6 @@
 // Einstellungen › Anzeige & Ton; Standard Nussbaum. Bilder: images/dossier/wood/<datei>.webp
 // (+ <datei>-thumb.webp für die Auswahl). Gesetzt wird `data-desk` an <html>.
 // =============================================================================
-import { preloadImage } from './imagePreload';
 
 export type DeskWood = 'nussbaum' | 'eiche' | 'mahagoni' | 'teak' | 'raeuchereiche' | 'kirschbaum';
 
@@ -25,10 +24,10 @@ const woodOf = (id: string | undefined) => DESK_WOODS.find((w) => w.id === id) ?
 export const deskSrc = (id: string | undefined) => `assets/dossier/wood/${woodOf(id).file}.webp`;
 export const deskThumb = (id: DeskWood) => `assets/dossier/wood/${woodOf(id).file}-thumb.webp`;
 
-/** Gewähltes Holz an <html> setzen und vorladen (nur das gewählte – die anderen fünf bleiben ungeladen). */
+/** Gewähltes Holz an <html> setzen. Seit Saphir-Lack (hell, 38-sapphire.css) und Obsidian-Glas
+ *  (dunkel, 37-obsidian.css) liegt statt Holz ein Foto je Bereich hinter den Seiten; das Holz wird
+ *  deshalb nicht mehr vorgeladen und in den Einstellungen nicht mehr angeboten. */
 export function applyDesk(id: string | undefined): void {
   if (typeof document === 'undefined') return;
-  const w = woodOf(id);
-  document.documentElement.dataset.desk = w.id;
-  void preloadImage(deskSrc(w.id), { keep: true });
+  document.documentElement.dataset.desk = woodOf(id).id;
 }

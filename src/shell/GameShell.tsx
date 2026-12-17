@@ -3,6 +3,7 @@
 // game/day.ts (`processDay`); hier: Zeitlauf-Takt, Fensterkette (usePopupQueue +
 // PopupLayer), Kopfleiste (HeaderBar), Routing der Seiten (ScreenRouter).
 // =============================================================================
+import { BackdropPicker } from './BackdropPicker';
 import { saveCardOf } from '../game/saveCard';
 import { setMastersScoring } from '../game/indoorMasters';
 import { Fragment, Suspense, useCallback, useEffect, useRef, useState } from 'react';
@@ -333,7 +334,10 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
       {!isScene && !isHotSeat(g) && <StadiumPreload key={g.managedClubId} g={g} idle={!running && !q.textMatch && !q.liveMatchId && !q.popupHold} />}
       {!isScene && (
         <footer className="dashx-foot">
-          <span className="dashx-foot-l">Club Chronicles</span>
+          <span className="dashx-foot-l">
+            {settings.colorMode !== 'dunkel' && <BackdropPicker settings={settings} onSettings={onUpdateSettings} year={new Date(g.calendar.currentDate).getUTCFullYear()} />}
+            Club Chronicles
+          </span>
           <span className="dashx-foot-c">SAISON {g.season}</span>
           <span className="dashx-foot-r"><button type="button" className="dashx-foot-link" onClick={() => setChronicleOpen(true)}>Fußball-Chronik</button></span>
         </footer>

@@ -15,6 +15,7 @@ import { COUNTRY_BY_CC } from '../data/world/countries';
 import { natName } from '../game/national/nationalGame';
 import type { AppSettings } from '../engine/save';
 import { personOf } from '../game/person';
+import { setBackdropArea, setBackdropEra } from '../ui/backdrop';
 
 export interface HeaderMenu {
   settings: () => void; wiki: () => void; achievements: () => void;
@@ -63,6 +64,11 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
   const meHs = hotseat?.roster.find((r) => r.active);
   // Aktive Hauptkategorie für die Navigation.
   const navMatched = cats.find((c) => c.dash === screen || c.subs.some((s) => s.screen === screen));
+  // Hintergrundfoto je Bereich und Epoche (ui/backdrop.ts, heller Look 38-sapphire.css). Seiten außerhalb
+  // des Menüs behalten das Bild des zuletzt besuchten Bereichs.
+  useEffect(() => { if (navMatched) setBackdropArea(navMatched.key.replace(/^nt-/, '')); }, [navMatched?.key]);
+  const gameYear = new Date(g.calendar.currentDate).getUTCFullYear();
+  useEffect(() => { setBackdropEra(settings.backdropEra, gameYear); }, [settings.backdropEra, gameYear]);
   // Abstieg aus der untersten Liga ohne neuen Verein: der Saisonwechsel führt zum Abschluss-Bildschirm (game/relegationGame.ts).
   const ends = seasonOver && personOf(g).career?.releg?.season === g.season && !personOf(g).career.pendingMove && !personOf(g).career.offers?.length;
   const hdrBtnLabel = seasonOver ? (ends ? 'Abschluss' : 'Neue Saison') : running ? 'Pause' : 'Weiter';

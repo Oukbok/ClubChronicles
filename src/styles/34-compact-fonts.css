@@ -2065,6 +2065,9 @@
 [data-fs] .ycall-tag { font-size: var(--fs-s); }
 [data-fs] .pcm-note { font-size: var(--fs-s); }
 [data-fs] .chw-rel { font-size: var(--fs-s); }
+[data-fs] .bdp-head { font-size: var(--fs-m); }
+[data-fs] .bdp-lab { font-size: var(--fs-s); }
+[data-fs] .bdp-sub { font-size: var(--fs-xs); }
 
 /* 28-opponent.css */
 [data-fs] .opx-st-team b { font-size: 28px; }

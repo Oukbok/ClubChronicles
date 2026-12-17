@@ -117,3 +117,34 @@
 /* Rechtsform & Anteile (views/finance/businessBoxes.tsx) */
 .corp-holder { padding: 2px 0 8px; border-bottom: 1px solid var(--border-soft); margin-bottom: 6px; }
 .corp-holder .dbtnrow { margin-top: 4px; }
+
+/* =============================================================================
+   Hintergrundbild-Auswahl links im Footer (shell/BackdropPicker.tsx, ui/backdrop.ts)
+   ============================================================================= */
+.dashx-foot-l { display: flex; align-items: center; gap: 12px; }
+.bdp { position: relative; display: inline-flex; }
+.bdp-btn {
+  all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 26px; border-radius: var(--r-s); color: var(--text-3); transition: color 0.15s, background 0.15s;
+}
+.bdp-btn:hover, .bdp-btn.on { color: var(--text); background: rgba(var(--ink-rgb), 0.08); }
+.bdp-btn:focus-visible { outline: 1px solid var(--border); outline-offset: 2px; }
+.bdp-pop {
+  position: absolute; left: -8px; bottom: calc(100% + 14px); z-index: 60; width: 760px;
+  padding: 14px 16px 16px; border-radius: var(--r-l);
+  background: var(--panel); color: var(--text); border: 1px solid var(--border);
+  box-shadow: var(--desk-shadow);
+  text-transform: none; letter-spacing: 0; font-weight: 400;
+}
+.bdp-head { font-family: var(--font-display); font-size: var(--fs-m); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; color: var(--text); }
+.bdp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.bdp-opt {
+  all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-rows: 94px auto auto; gap: 2px;
+  padding: 6px; border-radius: var(--r-m); border: 1px solid var(--border); background: var(--panel);
+}
+.bdp-opt:hover { border-color: var(--navy-fg); }
+.bdp-opt.sel { background: var(--navy); border-color: var(--navy); color: var(--navy-ink); }
+.bdp-thumb { display: block; border-radius: var(--r-s); background: var(--desk-base) center / cover no-repeat; }
+.bdp-lab { font-family: var(--font-display); font-size: var(--fs-s); font-weight: 700; letter-spacing: 0.5px; padding-top: 4px; }
+.bdp-sub { font-size: var(--fs-xs); color: var(--text-3); min-height: 14px; }
+.bdp-opt.sel .bdp-sub { color: inherit; opacity: 0.8; }

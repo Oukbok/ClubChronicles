@@ -1,0 +1,115 @@
+/* =============================================================================
+   SAPHIR-LACK – der helle Look (Wahl Pascal 17.12.2026, Mockup 21)
+   -----------------------------------------------------------------------------
+   Nur ohne data-theme="dark" (Dunkel = Obsidian-Glas, 37-obsidian.css).
+   Heutige Farben (Navy, Weiß, Vereinsfarbe, Lila), aber mit Glanz:
+   - Seitengrund: statt Holz ein Foto je Hauptbereich und Jahrzehnt (ui/backdrop.ts;
+     Bilder images/backdrops/<epoche>/<bereich>.webp, von Gemini erzeugt) unter einer
+     Navy-Vignette
+   - Boxen Hochglanz-Weiß mit tiefem Schatten, Box-Köpfe und Kopfleiste als polierter
+     Navy-Lack mit Lichtkante oben
+   - aktiver Hauptmenüpunkt = eckig abgerundeter Glanzknopf in der Vereinsfarbe (wie Dunkel)
+   - gewählte Zeilen bleiben Lila
+   Farben nur als --sa-*-Tokens oben; die Regeln darunter lesen nur Tokens.
+   ============================================================================= */
+
+:root:not([data-theme="dark"]) {
+  --sa-base: #0a101b;
+  --sa-veil-in: rgba(10, 16, 27, 0.05);          /* Vignette Mitte */
+  --sa-veil-out: rgba(10, 16, 27, 0.55);         /* Vignette Rand */
+  --sa-lack-hi: #3d5786;                         /* Navy-Lack: Lichtband oben */
+  --sa-lack-1: #2a3f66;
+  --sa-lack-2: #16233b;                          /* Kante zwischen Licht und Tiefe */
+  --sa-lack-3: #1b2a44;
+  --sa-bar-hi: #2a3e62; --sa-bar-lo: #101a2b;    /* Kopfleiste */
+  --sa-nav-1: #16233a; --sa-nav-2: #111b2d;      /* Bereichskopf */
+  --sa-foot: #0d1524;
+  --sa-shine: rgba(255, 255, 255, 0.45);         /* Lichtkante im Lack */
+  --sa-shine-soft: rgba(255, 255, 255, 0.18);
+  --sa-deep: rgba(0, 0, 0, 0.40);
+  --sa-box-1: #ffffff; --sa-box-2: #f6f8fc;      /* Hochglanz-Weiß */
+  --sa-box-edge: rgba(255, 255, 255, 0.90);
+  --sa-box-drop: rgba(10, 16, 27, 0.45);
+  --sa-thead-1: rgba(27, 42, 68, 0.07); --sa-thead-2: rgba(27, 42, 68, 0.02);
+  --sa-row-hover: rgba(109, 63, 192, 0.07);
+  --sa-radius: 12px;
+
+  /* ---- Vereinsfarbe als Glanzknopf (wie Obsidian) ---------------------------- */
+  --sa-acc-hi: color-mix(in srgb, var(--accent) 82%, #ffffff);
+  --sa-acc-lo: color-mix(in srgb, var(--accent) 68%, #000000);
+  --sa-acc-grad: linear-gradient(180deg, var(--sa-acc-hi) 0%, var(--accent) 48%, var(--sa-acc-lo) 100%);
+  --sa-acc-glow: rgba(var(--accent-rgb), 0.45);
+
+  /* ---- Grund-Tokens ---------------------------------------------------------- */
+  --desk-base: var(--sa-base);
+  --panel: var(--sa-box-1); --paper-card: var(--sa-box-1); --desk-paper: var(--sa-box-1);
+  --desk-paper-tint: var(--sa-box-1); --desk-paper-wash: transparent;
+  --row-zebra: rgba(27, 42, 68, 0.035);
+  --desk-shadow: 0 16px 40px var(--sa-box-drop), inset 0 1px 0 var(--sa-box-1);
+}
+
+/* ---- Foto je Hauptbereich und Epoche ------------------------------------------------
+   ui/backdrop.ts setzt --sa-photo an <html> (Bereich aus dem Hauptmenü, Jahrzehnt aus dem
+   Spieldatum oder der Wahl im Footer). Ohne Spiel (Startbildschirm) gilt das Stadionbild. */
+:root:not([data-theme="dark"]) {
+  --desk-wood: var(--sa-photo, url('assets/backdrops/2020/statistiken.webp'));
+}
+
+/* ---- Seitengrund: Foto unter Navy-Vignette ------------------------------------------- */
+:root:not([data-theme="dark"]) :is(.app-shell, .shell-zentrale)::before {
+  background: radial-gradient(ellipse at 50% 35%, var(--sa-veil-in) 0%, var(--sa-veil-out) 90%),
+    var(--desk-wood) center / cover no-repeat, var(--desk-base) !important;
+  filter: none !important; opacity: 1 !important;
+}
+
+/* ---- Boxen: Hochglanz-Weiß ------------------------------------------------------------ */
+:root:not([data-theme="dark"]) :is(.card, .dbox, .dz-w, .dz-fn) {
+  background: linear-gradient(180deg, var(--sa-box-1) 0%, var(--sa-box-2) 100%) !important;
+  border: 1px solid var(--sa-box-edge) !important;
+  border-radius: var(--sa-radius) !important;
+  box-shadow: 0 16px 40px var(--sa-box-drop), inset 0 1px 0 var(--sa-box-1) !important;
+}
+/* Box-Köpfe: polierter Navy-Lack mit Lichtband */
+:root:not([data-theme="dark"]) :is(.dbox > .dxh, .dz-wh, .dz-right .dz-fn-head) {
+  background: linear-gradient(180deg, var(--sa-lack-hi) 0%, var(--sa-lack-1) 48%, var(--sa-lack-2) 52%, var(--sa-lack-3) 100%) !important;
+  box-shadow: inset 0 1px 0 var(--sa-shine), inset 0 -1px 0 var(--sa-deep) !important;
+}
+
+/* ---- Kopfleiste, Bereichskopf, Footer ------------------------------------------------- */
+:root:not([data-theme="dark"]) :is(.hd-bar, .hd-bar--zentrale) {
+  background: linear-gradient(180deg, var(--sa-bar-hi) 0%, var(--sa-lack-3) 40%, var(--sa-bar-lo) 100%) !important;
+  box-shadow: inset 0 1px 0 var(--sa-shine-soft), 0 8px 26px var(--sa-box-drop) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+:root:not([data-theme="dark"]) .hd-logo::after { display: none; }
+:root:not([data-theme="dark"]) .top-nav {
+  background: linear-gradient(180deg, var(--sa-nav-1), var(--sa-nav-2)) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+:root:not([data-theme="dark"]) .dashx-foot { background: var(--sa-foot) !important; }
+
+/* ---- Hauptmenü: aktiver Punkt = eckig abgerundeter Glanzknopf --------------------------- */
+:root:not([data-theme="dark"]) .hd-nav-item.active { color: var(--accent-ink); z-index: 0; }
+:root:not([data-theme="dark"]) .hd-nav-item.active::before {
+  content: ''; position: absolute; z-index: -1; left: 2px; right: 2px; top: 20%; bottom: 20%;
+  background: var(--sa-acc-grad); border-radius: 8px;
+  box-shadow: 0 6px 16px var(--sa-acc-glow), inset 0 1px 0 var(--sa-shine);
+}
+:root:not([data-theme="dark"]) .hd-nav-item.active::after { display: none; }
+
+/* ---- Glanzknöpfe: Weiter + Hauptknöpfe ---------------------------------------------------- */
+:root:not([data-theme="dark"]) .hd-continue {
+  background: var(--sa-acc-grad) !important; border-radius: 10px;
+  box-shadow: 0 10px 26px var(--sa-acc-glow), inset 0 1px 0 var(--sa-shine) !important;
+}
+:root:not([data-theme="dark"]) :is(.b3-primary, .tw-btn-primary) {
+  background: var(--sa-acc-grad) !important; border-color: transparent !important;
+  box-shadow: 0 8px 20px rgba(var(--accent-rgb), 0.30), inset 0 1px 0 var(--sa-shine) !important;
+}
+
+/* ---- Tabellen: Kopf mit Navy-Hauch, Zeilen leuchten beim Darüberfahren ---------------- */
+:root:not([data-theme="dark"]) thead th { background: linear-gradient(180deg, var(--sa-thead-1), var(--sa-thead-2)); letter-spacing: 0.05em; }
+:root:not([data-theme="dark"]) tbody tr:hover > td { background-color: var(--sa-row-hover); }
+
+/* ---- Spielerprofil: fester heller Grund ----------------------------------------------- */
+:root:not([data-theme="dark"]) .modal-overlay.prof-page > .modal.pp2 { box-shadow: 0 30px 80px var(--sa-box-drop) !important; }
