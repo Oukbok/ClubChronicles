@@ -10,6 +10,7 @@ import type { Dim, Frame } from './layout';
 import { entryGate } from './entryGate';
 import { outerPark } from './park';
 import { RING } from './surroundings';
+import { STOP_PLAZA } from './transit';
 
 /** Höchstzahl gezeigter Grundstücke (so viele Lagen gibt es). */
 export const LAND_SLOTS = 12;
@@ -28,8 +29,11 @@ export interface Block { x: number; y: number; ax: number; ay: number }
 /** Abstand des Zauns und der Tore von der Grundstücksgrenze: direkt vor dem Gehweg der Ringstraße (Wunsch Pascal 17.12.2026). */
 export const FENCE_OUT = RING - 3;
 
-export function buildLand(acc: Acc, dim: Dim, o: number, plots: number, year?: number, blocks: Block[] = []) {
+export function buildLand(acc: Acc, dim: Dim, o: number, plots: number, year?: number, blocks: Block[] = [], stop = false) {
   const hx = dim.fx + o, hy = dim.fy + o;
+  // Haltestellenplatz vor dem Haupttor (transit.ts): Zaun dort eingerückt, Park und Grundstücke halten ihn frei
+  const { u0: su0, u1: su1, depth: sd } = STOP_PLAZA, sv = RING - sd;
+  if (stop) blocks = [...blocks, { x: -(su0 + su1) / 2, y: hy + (sv + RING) / 2, ax: (su1 - su0) / 2 + 2, ay: sd / 2 + 1 }];
   // Frames der vier Seiten: Ursprung in der Seitenmitte auf der Grenze, Normale nach außen
   const sides: [Frame, number][] = [
     [{ x: 0, y: hy, nx: 0, ny: 1 }, hx], [{ x: 0, y: -hy, nx: 0, ny: -1 }, hx],
@@ -38,7 +42,13 @@ export function buildLand(acc: Acc, dim: Dim, o: number, plots: number, year?: n
   // Zaun an der Ringstraße (Wunsch Pascal 17.12.2026: Park ohne Trennung, Zaun bis an die Straße), Tor in der Mitte jeder Seite
   sides.forEach(([f, half], s) => {
     const ext = half + FENCE_OUT * (s < 2 ? 1 : 1);
-    fence(acc, f, -ext, -9.9, FENCE_OUT); fence(acc, f, 9.9, ext, FENCE_OUT);
+    if (stop && s === 0) {
+      fence(acc, f, -ext, su0, FENCE_OUT); fence(acc, f, su0, -9.9, sv);
+      for (const u of [su0, -9.9]) { // Querstücke zwischen eingerücktem und normalem Zaun
+        for (const z of [0.5, 1.48]) acc.box('siteFence', f, u - 0.04, u + 0.04, sv, FENCE_OUT - (u > su0 ? 1.6 : 0), z, z + 0.12);
+      }
+    } else fence(acc, f, -ext, -9.9, FENCE_OUT);
+    fence(acc, f, 9.9, ext, FENCE_OUT);
     // Eingangstor je Epoche (entryGate.ts): Kassenhäuschen, Drehkreuze, freie Zufahrt in der Mitte
     entryGate(acc, { x: f.x + f.nx * (FENCE_OUT - 1.5), y: f.y + f.ny * (FENCE_OUT - 1.5), nx: f.nx, ny: f.ny }, year);
   });

@@ -1,10 +1,10 @@
 // =============================================================================
-// Finanzen › Sponsoring (Vorbild EA Fussball Manager): vier Reiter
-//   Hauptsponsor     – Einnahmen je Art, Brustvertrag, Trikot mit Logos, Bewegung am Sponsorenmarkt
-//   Partner & Ereignisse – alle Verträge mit Stimmung/Laufzeit, Ereignisse (Wahl Pascal 15.12.2026)
-//   Namensrechte     – Stadion-Draufsicht mit Tribünen, Stadionname
-//   Sponsoren-Pyramide – Premium / Neben / Lokal mit Logo-Kacheln, Angebote
-//   Bandenwerbung    – Spielfeldrand der Epoche, Verträge, Angebote
+// Finanzen › Sponsoring: Reiter nach Kategorien (Wahl Pascal 17.12.2026, Mockups
+// sponsor-overview-mockups/runde2): Übersicht · Trikot · Premium · Nebensponsoren ·
+// Lokal · Stadion. Ein roter Punkt am Reiter zeigt einen freien Platz.
+//   Übersicht   Kennzahlen + alle Flächen auf einen Blick (sponsor/OverviewTab)
+//   Kategorie   Verträge links, rechts Angebote und Ereignisse der Kategorie
+//               (sponsor/CategoryTab; Stadion mit Name/Tribünen, sponsor/StadiumParts)
 // Linksklick öffnet die Karteikarte, Rechtsklick das Kontextmenü (sponsor/useSponsorUi).
 // Rechnung unverändert: engine/sponsorship.ts, game/sponsorGame.ts, game/clubBusiness.ts.
 // =============================================================================
@@ -12,45 +12,34 @@ import { useState } from 'react';
 import { SubTabsPage, useSubTab } from '../../ui/SubTabs';
 import { Game } from '../../game/state';
 import { Screen } from '../../shell/navigation';
-import { BoardsTab } from './sponsor/BoardsTab';
-import { MainTab } from './sponsor/MainTab';
-import { PartnersTab } from './sponsor/PartnersTab';
+import { CategoryTab } from './sponsor/CategoryTab';
+import { OverviewTab } from './sponsor/OverviewTab';
 import { SponsorEventModal } from './sponsor/SponsorEventModal';
-import { openSponsorEvents } from '../../game/sponsorEvents';
-import { NamingTab } from './sponsor/NamingTab';
-import { PyramidTab } from './sponsor/PyramidTab';
-import { spContext, type SpTab } from './sponsor/model';
+import { stadiumExtra } from './sponsor/StadiumParts';
+import { CATS, freeCount, spContext, type SpTab } from './sponsor/model';
 import { useSponsorUi } from './sponsor/useSponsorUi';
 
-const TABS: { id: SpTab; label: string }[] = [
-  { id: 'haupt', label: 'Hauptsponsor' },
-  { id: 'partner', label: 'Partner & Ereignisse' },
-  { id: 'namen', label: 'Namensrechte' },
-  { id: 'pyramide', label: 'Sponsoren-Pyramide' },
-  { id: 'banden', label: 'Bandenwerbung' },
-];
+const OLD: Record<string, SpTab> = { haupt: 'trikot', partner: 'uebersicht', namen: 'stadion', pyramide: 'premium', banden: 'stadion' };
 
 export function SponsoringView({ g, onGoto, onChange }: { g: Game; onGoto: (s: Screen) => void; onChange: () => void }) {
-  const [tab, setTab] = useSubTab<SpTab>('finanzen.sponsoring', 'haupt');
+  const [raw, setTab] = useSubTab<SpTab>('finanzen.sponsoring', 'uebersicht');
+  const tab = OLD[raw] ?? raw;
   const [, force] = useState(0);
   const changed = () => { force((x) => x + 1); onChange(); };
-  const ui = useSponsorUi(g, changed, onGoto);
-  const ctx = spContext(g);
   const [openEv, setOpenEv] = useState<string | null>(null);
-  const counts: Partial<Record<SpTab, number>> = {
-    haupt: ctx.offers.filter((o) => o.slot === 'brust' || o.slot === 'ausruester' || o.slot === 'aermel').length,
-    pyramide: ctx.offers.filter((o) => ['premium', 'trainingswear', 'digital', 'copartner', 'krypto', 'regional', 'jugend'].includes(o.slot)).length,
-    banden: ctx.offers.filter((o) => o.slot === 'banden' || o.slot === 'wetten').length,
-    partner: openSponsorEvents(g).length,
-  };
+  const ui = useSponsorUi(g, changed, onGoto, setOpenEv);
+  const ctx = spContext(g);
+  const tabs = [
+    { id: 'uebersicht' as SpTab, label: 'Übersicht' },
+    ...CATS.map((c) => {
+      const n = freeCount(ctx, c.id);
+      return { id: c.id as SpTab, label: c.name, dot: n > 0, title: n ? `${n === 1 ? 'Ein Platz' : `${n} Plätze`} frei` : undefined };
+    }),
+  ];
   return (
-    <SubTabsPage className="sp3-page" tabsClassName="sp3-tabs" active={tab} onSelect={setTab}
-      tabs={TABS.map((t) => ({ ...t, count: counts[t.id] || undefined }))}>
-      {tab === 'haupt' && <MainTab ctx={ctx} ui={ui} onTab={setTab} onGoto={onGoto} onOpenEvent={setOpenEv} />}
-      {tab === 'partner' && <PartnersTab ctx={ctx} onOpen={setOpenEv} />}
-      {tab === 'namen' && <NamingTab ctx={ctx} ui={ui} />}
-      {tab === 'pyramide' && <PyramidTab ctx={ctx} ui={ui} />}
-      {tab === 'banden' && <BoardsTab ctx={ctx} ui={ui} />}
+    <SubTabsPage className="sp3-page" tabsClassName="sp3-tabs" active={tab} onSelect={setTab} tabs={tabs}>
+      {tab === 'uebersicht' ? <OverviewTab ctx={ctx} ui={ui} onTab={setTab} />
+        : <CategoryTab key={tab} ctx={ctx} ui={ui} cat={tab} onOpenEvent={setOpenEv} extra={tab === 'stadion' ? stadiumExtra(ctx, ui) : undefined} />}
       {ui.layer}
       {openEv && <SponsorEventModal g={g} id={openEv} onClose={() => setOpenEv(null)} onChange={changed} />}
     </SubTabsPage>

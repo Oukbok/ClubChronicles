@@ -124,6 +124,12 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 const ZOOM_IN = 0.07;
 /** Lichtkegel des Flutlichts (Einstellungen › Anzeige › 3D-Grafik): 0 aus, 1 dezent (nur bei Dunst), 2 kräftig (immer). */
 function coneLevel(): number { try { const v = localStorage.getItem('fm_stadium_cones'); return v === 'aus' ? 0 : v === 'kraeftig' ? 2 : 1; } catch { return 1; } }
+/** Tasten der Kamera: [vor, rechts, drehen]. */
+const KEY_MOVE: Record<string, [number, number, number]> = {
+  KeyW: [1, 0, 0], ArrowUp: [1, 0, 0], KeyS: [-1, 0, 0], ArrowDown: [-1, 0, 0],
+  KeyA: [0, -1, 0], ArrowLeft: [0, -1, 0], KeyD: [0, 1, 0], ArrowRight: [0, 1, 0],
+  KeyQ: [0, 0, -1], KeyE: [0, 0, 1],
+};
 
 export class StadiumViewer {
   private renderer: WebGLRenderer;
@@ -251,7 +257,45 @@ export class StadiumViewer {
     on(cv, 'pointerup', up); on(cv, 'pointercancel', up);
     on(cv, 'pointerleave', () => { this.hoverAt = null; if (!this.drag) this.setHover(null); });
     on(cv, 'wheel', (e) => { e.preventDefault(); this.zoom = clamp(this.zoom * Math.exp(e.deltaY * 0.0012), ZOOM_IN, 5.5); this.render(true, true); }, { passive: false });
+    // Tastatur (Wunsch Pascal 17.12.2026): W/A/S/D bzw. Pfeiltasten verschieben, Q/E drehen.
+    // Nur solange die Zeichenfläche sichtbar ist und kein Eingabefeld den Fokus hat.
+    on(window, 'keydown', (e) => {
+      const k = KEY_MOVE[e.code];
+      if (!k || e.ctrlKey || e.metaKey || e.altKey || !this.keysOk(e.target)) return;
+      e.preventDefault();
+      this.keys.add(e.code); this.keyFast = e.shiftKey;
+      if (!this.keyRaf) { this.keyLast = performance.now(); this.keyRaf = requestAnimationFrame(this.keyStep); }
+    });
+    on(window, 'keyup', (e) => { this.keys.delete(e.code); this.keyFast = e.shiftKey; });
+    on(window, 'blur', () => this.keys.clear());
   }
+
+  /** Gedrückte Bewegungstasten (KeyboardEvent.code). */
+  private keys = new Set<string>(); private keyRaf = 0; private keyLast = 0; private keyFast = false;
+  private keysOk(t: EventTarget | null): boolean {
+    if (this.gone || !this.canvas.isConnected || !this.canvas.offsetParent) return false;
+    const el = t as HTMLElement | null;
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return false;
+    // ein offenes Fenster über der Seite hat Vorrang
+    return !document.querySelector('.modal-overlay, [aria-modal="true"], .pcm-layer');
+  }
+  private keyStep = (now: number) => {
+    this.keyRaf = 0;
+    if (this.gone || !this.keys.size) return;
+    const dt = Math.min(0.05, (now - this.keyLast) / 1000); this.keyLast = now;
+    let f = 0, r = 0, turn = 0;
+    for (const c of this.keys) { const m = KEY_MOVE[c]; if (m) { f += m[0]; r += m[1]; turn += m[2]; } }
+    // Tempo wächst mit dem Abstand: nah fein, weit weg schnell (wie beim Ziehen); Umschalt = doppelt
+    const speed = (this.model?.radius ?? 120) * this.zoom * 0.55 * (this.keyFast ? 2 : 1) * dt, len = Math.hypot(f, r) || 1;
+    if (f || r) {
+      const df = (f / len) * speed, dr = (r / len) * speed;
+      this.px = clamp(this.px - Math.sin(this.az) * df + Math.cos(this.az) * dr, -480, 480);
+      this.pz = clamp(this.pz - Math.cos(this.az) * df - Math.sin(this.az) * dr, -480, 480);
+    }
+    if (turn) this.az += turn * 1.4 * dt;
+    if (f || r || turn) { this.flight = null; this.render(true, true); }
+    this.keyRaf = requestAnimationFrame(this.keyStep);
+  };
 
   /** Neues Stadion anzeigen (das alte wird freigegeben). Mit Grafikkarte baut der Betrachter in Schritten über mehrere
    *  Bilder (das alte Stadion bleibt so lange stehen); `now` baut sofort (Standbilder, Vorher/Nachher). Die zwei zuletzt
@@ -1034,7 +1078,7 @@ if (ao) {
   dispose() {
     for (const x of this.warmMats) x.dispose();
     this.gone = true;
-    cancelAnimationFrame(this.raf); cancelAnimationFrame(this.anim); cancelAnimationFrame(this.hoverRaf); clearTimeout(this.idle);
+    cancelAnimationFrame(this.raf); cancelAnimationFrame(this.anim); cancelAnimationFrame(this.keyRaf); cancelAnimationFrame(this.hoverRaf); clearTimeout(this.idle);
     this.emptyTrash();
     this.actors?.dispose();
     this.ceremony?.dispose();

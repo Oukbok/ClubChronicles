@@ -8,7 +8,7 @@
 // mit Leuchtbändern unter einem Solarring.
 // =============================================================================
 import type { P } from '../acc';
-import type { Mat } from '../palette';
+import { RAINBOW_N, type Mat } from '../palette';
 import { roofBase, type Ctx } from './epoch0';
 import { loft, roofRing, wave } from './epoch2';
 import { rect, type Kit } from './kit';
@@ -23,16 +23,17 @@ function fins(k: Kit, m: Mat, d: number, z0: number, z1: number, gap: number, w:
   }
 }
 /** Rautengitter aus Rohren in Tiefe d bis zur Höhe h, Feldbreite `bay`; waagerechte Ringe an den Knoten. */
-function diagrid(k: Kit, m: Mat, d: number, z0: number, h: number, bay = 4.5, r = 0.22) {
+function diagrid(k: Kit, m: Mat, d0: number, z0: number, h: number, bay = 4.5, r = 0.22, dTop = d0) {
+  const dAt = (z: number) => d0 + ((dTop - d0) * (z - z0)) / Math.max(1, h - z0), d = d0;
   const L = k.len(d), n = Math.max(2, Math.round(L / bay)), rows = Math.max(1, Math.round((h - z0) / (bay * 1.1)));
   for (let j = 0; j < rows; j++) {
     const za = z0 + ((h - z0) * j) / rows, zb = z0 + ((h - z0) * (j + 1)) / rows, off = j % 2 ? 0.5 : 0;
     for (let i = 0; i < n + 1; i++) {
       const ta = Math.min(1, Math.max(0, (i + off - 0.5) / n)), tb = Math.min(1, Math.max(0, (i + off) / n)), tc = Math.min(1, Math.max(0, (i + off + 0.5) / n));
-      if (ta < tb) k.cyl(m, k.at(ta, d, za), k.at(tb, d, zb), r, 8, false);
-      if (tc > tb) k.cyl(m, k.at(tc, d, za), k.at(tb, d, zb), r, 8, false);
+      if (ta < tb) k.cyl(m, k.at(ta, dAt(za), za), k.at(tb, dAt(zb), zb), r, 8, false);
+      if (tc > tb) k.cyl(m, k.at(tc, dAt(za), za), k.at(tb, dAt(zb), zb), r, 8, false);
     }
-    k.sweep(m, rect(d - 0.15, zb - 0.12, d + 0.15, zb + 0.12));
+    k.sweep(m, rect(dAt(zb) - 0.15, zb - 0.12, dAt(zb) + 0.15, zb + 0.12));
   }
   k.sweep(m, rect(d - 0.2, z0 - 0.15, d + 0.2, z0 + 0.15));
 }
@@ -53,15 +54,31 @@ function facadeB3(c: Ctx) {
   fins(k, 'shell', db + 1.4, 0.4, zb + 2.2, 1.1, 0.16, 0, 1.6);
   k.sweep('shell', rect(db + 0.9, zb + 2.1, db + 1.9, zb + 2.5));
 }
+/** Farbe des Regenbogen-Lichtbands an einem Punkt: Winkel um die Spielfeldmitte, 24 Töne (palette.ts RAINBOW). */
+export function rainbowAt(x: number, y: number): Mat {
+  const a = (Math.atan2(y, x) / (Math.PI * 2) + 1) % 1;
+  return `rgb${Math.floor(a * RAINBOW_N) % RAINBOW_N}` as Mat;
+}
+/**
+ * Arena mit Regenbogen-Lichtband (Probe „moderne Arena“ im Spiel, Wunsch Pascal 17.12.2026): dunkle Glashaut mit
+ * waagerechten Leuchtstreifen, deren Farbe rund um das Stadion durch den Regenbogen läuft; davor ein nach oben
+ * ausgestelltes Rautengitter aus weißen Rohren, oben ein Druckring als Fachwerk.
+ */
 function facadeC3(c: Ctx) {
-  const { k, prof } = c, db = prof.depth, zb = prof.height;
-  k.sweep('concrete', rect(db, 0, db + 0.4, 0.5));
-  k.glazing(db + 0.1, 0.5, zb + 1.1, 1.5, 3);
-  diagrid(k, 'shell', db + 1.6, 0.4, zb + 1.2, 4.5, 0.24);
-  // Lichtband oben: drei Farben im Wechsel, Abschnitte von 4,5 m
-  const L = k.len(db + 1.2), n = Math.max(3, Math.round(L / 4.5)), led: Mat[] = ['adLed', 'adLedB', 'adLedC'];
-  for (let i = 0; i < n; i++) k.sweep(led[i % 3], rect(db + 1.2, zb + 1.5, db + 1.35, zb + 2.6), i / n, (i + 1) / n);
-  k.sweep('steel', rect(db + 0.9, zb + 2.6, db + 1.8, zb + 2.85));
+  const { k, prof } = c, db = prof.depth, zb = prof.height, top = zb + 2.4;
+  k.sweep('concrete', rect(db, 0, db + 0.5, 0.6));
+  k.sweep('dark', rect(db, 0.6, db + 0.2, top));
+  // Leuchtstreifen: Abschnitte von 3 m, Farbe nach dem Winkel des Abschnitts
+  const L = k.len(db + 0.3), n = Math.max(3, Math.round(L / (k.hi ? 3 : 6))), gap = k.hi ? 0.55 : 1.1;
+  for (let i = 0; i < n; i++) {
+    const t0 = i / n, t1 = (i + 1) / n, p = k.at((t0 + t1) / 2, db, 0), m = rainbowAt(p[0], p[1]);
+    for (let z = 1.2; z < top - 0.4; z += gap) k.sweep(m, rect(db + 0.2, z, db + 0.32, z + 0.14), t0, t1);
+  }
+  diagrid(k, 'shell', db + 1.4, 0.4, top, 5.5, 0.26, db + 3.2);
+  // Druckring: Ober- und Untergurt mit Diagonalen
+  k.sweep('shell', rect(db + 2.9, top - 0.2, db + 3.6, top + 0.25));
+  k.sweep('shell', rect(db + 1.6, top - 1.9, db + 2.1, top - 1.5));
+  k.bays(5.5, db + 2.6, (t, j) => k.sec('shell', t, [db + 1.85, top - 1.7], [db + 3.25, top], 0.18));
 }
 function roofCushion(c: Ctx, m: Mat = 'membrane') {
   const { k, prof } = c, { full, dB, zB, dF, standZ } = roofBase(c), zF = zB + (dB - dF) * 0.1, zAt = (d: number) => zB + ((zF - zB) * (dB - d)) / (dB - dF);

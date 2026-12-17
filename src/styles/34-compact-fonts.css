@@ -1458,6 +1458,27 @@
 [data-fs] .spe-tl .today span { font-size: var(--fs-s); }
 [data-fs] .spe-modal .b3.b3-xl { font-size: calc(19px / 1.3); }
 [data-fs] .spe-modal .spe-step .b3 { font-size: 20px; }
+[data-fs] .spc-tbl { font-size: var(--fs-l); }
+[data-fs] .spc-tbl th { font-size: 17.6px; }
+[data-fs] .spc-sec { font-size: 17.6px; }
+[data-fs] .spc-kv { font-size: var(--fs-l); }
+[data-fs] .spc-kv small { font-size: var(--fs-s); }
+[data-fs] .spc-stand b { font-size: var(--fs-m); }
+[data-fs] .spc-stand small { font-size: var(--fs-s); }
+[data-fs] .spc-on b { font-size: var(--fs-l); }
+[data-fs] .spc-on > span:not(.spe-tag) { font-size: var(--fs-s); }
+[data-fs] .spc-val { font-size: var(--fs-l); }
+[data-fs] .spo-kpi span { font-size: var(--fs-m); }
+[data-fs] .spo-kpi b { font-size: 38px; }
+[data-fs] .spo-kpi em { font-size: var(--fs-m); }
+[data-fs] .spo-cat-h span { font-size: 18px; }
+[data-fs] .spo-cat-h b { font-size: var(--fs-m); }
+[data-fs] .spo-n b { font-size: var(--fs-m); }
+[data-fs] .spo-n small { font-size: 17.6px; }
+[data-fs] .spo-v { font-size: var(--fs-m); }
+[data-fs] .spo-v .spe-mood b { font-size: 17.6px; }
+[data-fs] .spo-v .spe-tag { font-size: 15px; }
+[data-fs] .spo-card.free .spo-n small { font-size: var(--fs-m); }
 
 /* 28-positions.css */
 [data-fs] .psk-hint { font-size: var(--fs-xs); }
@@ -3392,6 +3413,7 @@
 [data-fs] .msu-intro { font-size: 17.6px; }
 [data-fs] .msu-txt b { font-size: 17.6px; }
 [data-fs] .msu-txt small { font-size: 17.6px; }
+[data-fs] .msk-ms-tile .msk-ms-date { font-size: 17.6px; }
 [data-fs] .msk-ms-tile b { font-size: 18px; }
 [data-fs] .msk-ms-tile small { font-size: 17.6px; }
 [data-fs] .skp-rank { font-size: 15.5px; }

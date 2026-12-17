@@ -1,6 +1,6 @@
 # FC Bayern München – Umsatz und Ausgaben (Stand November 2026)
 
-Kalibrierungsanker für den Spitzenklub in „1975 – A Football Manager“. Zuletzt veröffentlicht ist das
+Kalibrierungsanker für den Spitzenklub in „Club Chronicles“. Zuletzt veröffentlicht ist das
 Geschäftsjahr **2024/25** (1. Juli 2024 – 30. Juni 2025, Jahreshauptversammlung November 2025).
 Die Zahlen für 2025/26 (Klub-WM-Erlöse im Sommer 2025 fallen schon in 2024/25) lagen bei der
 Recherche noch nicht vor.

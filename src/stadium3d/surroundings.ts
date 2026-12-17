@@ -100,7 +100,7 @@ export function buildSurroundings(acc: Acc, dim: Dim, o: number, plots?: PlotVie
       acc.box('road', f, -ext - 260, ext + 260, b + R + 5, b + R + 11, 0.02, 0.07);
       for (let u = -ext - 256; u < ext + 256; u += 8) acc.box('mark', f, u, u + 3.2, b + R + 7.92, b + R + 8.08, 0.07, 0.09);
       // Südseite: Hauptstraße und Bahndamm hinter der zweiten Reihe (transit.ts)
-      if (s === 0) buildTransit(acc, f, ext, b + 2 * R + 20, transit, R + 9, day);
+      if (s === 0) buildTransit(acc, f, ext, b + 2 * R + 20, transit, R + 9, day, RING, ROAD);
       // Außen herum Stadt und Landschaft, die nicht zu kaufen sind (Wunsch Pascal 14.12.2026): hinter einer
       // Außenstraße (im Süden hinter dem Bahndamm) ein Streifen aus Vierteln nach Art der Lage
       const q0 = b + 2 * R + (s === 0 ? 84 : 24), qd = 104;
@@ -117,6 +117,9 @@ export function buildSurroundings(acc: Acc, dim: Dim, o: number, plots?: PlotVie
         const u = corner ? (hash(k) < 0.5 ? -1 : 1) * (ext + 6 + hash(k + 4) * (2 * R + 6)) : (hash(k) * 2 - 1) * (ext + 2 * R);
         const v = corner ? b + 2 + hash(k + 1) * (R - 4) + (hash(k + 5) < 0.5 ? R + 12 : 0) : q0 + qd + 8 + hash(k + 1) * 110;
         const [x, y] = world(f, u, v);
+        // nicht auf die Zubringer der Linie (transit.ts) an den Ecken der Südseite
+        const u0 = -x, v0 = y - hy, e0 = hx + RING + ROAD;
+        if (Math.abs(u0) > e0 - 2 && Math.abs(u0) < e0 + 9 && v0 > RING - 2 && v0 < b + 2 * R + 22) continue;
         tree(acc, x, y, 0.8 + hash(k + 2) * 0.8);
       }
       return;

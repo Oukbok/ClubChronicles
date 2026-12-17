@@ -99,7 +99,7 @@ function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: Styl
   // Rohbau (st = null): ohne Fassade und Dach
   if (!st) return;
   buildBlockDetails(acc, dim, b, prof);
-  buildLounges(acc, dim, b, prof, ctx.slots[b.id] ?? []);
+  buildLounges(acc, dim, b, prof, ctx.slots[b.id] ?? [], high);
   // unter einer Außenhülle (hull.ts) entfallen Fassade und Dach des Blocks
   if (hull) return;
   // Ring aus einem Guss: Fassade und Dach auf der Höhe der höchsten Tribüne (Stehränge sind flacher als Sitzränge)
@@ -343,7 +343,7 @@ export function* buildStadiumSteps(input: StadiumInput, part: PartialBuild = {})
   const actors: Actor[] = [];
   if (input.land != null) {
     const la = new Acc();
-    buildLand(la, dim, MAX_DEPTH + 64, input.land, input.year, env.blocks);
+    buildLand(la, dim, MAX_DEPTH + 64, input.land, input.year, env.blocks, !!input.plots && ((input.venues ?? []).find((v) => v.key === 'transit')?.level ?? 0) >= 1);
     yield; resume();
     anchors['gate:0'] = [0, dim.fy + MAX_DEPTH + 64 + FENCE_OUT, 4];
     plotRects = buildSurroundings(la, dim, MAX_DEPTH + 64, input.plots, (input.venues ?? []).find((v) => v.key === 'transit')?.level ?? 0, input.crowd ? { busy: true, shirt: input.crowd.home } : {}, input.year);

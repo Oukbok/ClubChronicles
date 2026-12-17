@@ -5,7 +5,7 @@
 // Logik: engine/sponsorship.ts, game/sponsorGame.ts · Flächen: data/sponsorCatalog.ts
 // =============================================================================
 import { SLOT_BY_ID, type SponsorSlotDef } from '../../../data/sponsorCatalog';
-import { namingAnnualNominal } from '../../../engine/clubBusiness';
+import { NAMING_RIGHTS_YEAR, namingAnnualNominal } from '../../../engine/clubBusiness';
 import { yearOf } from '../../../engine/economy';
 import { dealAnnualNominal, slotOpen } from '../../../engine/sponsorship';
 import { clubTierNow } from '../../../game/sponsorGame';
@@ -13,7 +13,9 @@ import type { Game } from '../../../game/state';
 import type { Club } from '../../../types';
 import type { SponsorDeal, SponsorDealOffer, SponsorIndustry, SponsorSlotId } from '../../../types/sponsor';
 
-export type SpTab = 'haupt' | 'partner' | 'namen' | 'pyramide' | 'banden';
+/** Reiter nach Kategorien (Wahl Pascal 17.12.2026, Mockups runde2): Übersicht + je Kategorie ein Reiter. */
+export type SpTab = 'uebersicht' | 'trikot' | 'premium' | 'neben' | 'lokal' | 'stadion';
+export type SpCat = Exclude<SpTab, 'uebersicht'>;
 
 /** Flächen je Reiter bzw. Ebene der Pyramide. */
 export const SHIRT_SLOTS: SponsorSlotId[] = ['brust', 'ausruester', 'aermel'];
@@ -23,6 +25,25 @@ export const PYRAMID: { id: 'premium' | 'neben' | 'lokal'; name: string; short: 
   { id: 'neben', name: 'Nebensponsoren', short: 'Neben', slots: ['copartner', 'krypto'] },
   { id: 'lokal', name: 'Lokale Sponsoren', short: 'Lokal', slots: ['regional', 'jugend'] },
 ];
+
+/** Kategorien: Name und Flächen (Stadion = Banden/Wetten + Stadionname + Tribünennamen). */
+export const CATS: { id: SpCat; name: string; slots: SponsorSlotId[] }[] = [
+  { id: 'trikot', name: 'Trikot', slots: SHIRT_SLOTS },
+  { id: 'premium', name: 'Premium', slots: PYRAMID[0].slots },
+  { id: 'neben', name: 'Nebensponsoren', slots: PYRAMID[1].slots },
+  { id: 'lokal', name: 'Lokal', slots: PYRAMID[2].slots },
+  { id: 'stadion', name: 'Stadion', slots: BOARD_SLOTS },
+];
+export const catOf = (slot: SponsorSlotId): SpCat => CATS.find((c) => c.slots.includes(slot))?.id ?? 'premium';
+
+/** Stadionname ohne Partner, obwohl er verkauft werden darf. */
+export const namingFree = (ctx: SpCtx) => ctx.year >= NAMING_RIGHTS_YEAR && !ctx.club.namingRights;
+
+/** Freie Plätze einer Kategorie (für den roten Punkt im Menü). */
+export function freeCount(ctx: SpCtx, cat: SpCat): number {
+  const c = CATS.find((x) => x.id === cat)!;
+  return tilesFor(ctx, c.slots, false).filter((t) => t.kind === 'free').length + (cat === 'stadion' && namingFree(ctx) ? 1 : 0);
+}
 
 /** Ziel eines Klicks/Rechtsklicks. */
 export type SpTarget =
@@ -91,12 +112,12 @@ export const sumDeals = (ctx: SpCtx, slots: SponsorSlotId[]) =>
 export function incomeRows(ctx: SpCtx): { label: string; value: number; tab?: SpTab }[] {
   const nr = ctx.club.namingRights;
   return [
-    { label: 'Hauptsponsor (Brust)', value: sumDeals(ctx, ['brust']), tab: 'haupt' },
-    { label: 'Ausrüster', value: sumDeals(ctx, ['ausruester']), tab: 'haupt' },
-    ...(ctx.year >= 2017 || sumDeals(ctx, ['aermel']) ? [{ label: 'Ärmel', value: sumDeals(ctx, ['aermel']), tab: 'haupt' as SpTab }] : []),
-    { label: 'Namensrechte', value: nr ? namingAnnualNominal(nr, ctx.club, ctx.year) : 0, tab: 'namen' },
-    ...PYRAMID.map((l) => ({ label: l.name, value: sumDeals(ctx, l.slots), tab: 'pyramide' as SpTab })),
-    { label: 'Bandenwerbung', value: sumDeals(ctx, BOARD_SLOTS), tab: 'banden' },
+    { label: 'Hauptsponsor (Brust)', value: sumDeals(ctx, ['brust']), tab: 'trikot' },
+    { label: 'Ausrüster', value: sumDeals(ctx, ['ausruester']), tab: 'trikot' },
+    ...(ctx.year >= 2017 || sumDeals(ctx, ['aermel']) ? [{ label: 'Ärmel', value: sumDeals(ctx, ['aermel']), tab: 'trikot' as SpTab }] : []),
+    { label: 'Namensrechte', value: nr ? namingAnnualNominal(nr, ctx.club, ctx.year) : 0, tab: 'stadion' },
+    ...PYRAMID.map((l, i) => ({ label: l.name, value: sumDeals(ctx, l.slots), tab: (['premium', 'neben', 'lokal'] as SpTab[])[i] })),
+    { label: 'Bandenwerbung', value: sumDeals(ctx, BOARD_SLOTS), tab: 'stadion' },
   ];
 }
 

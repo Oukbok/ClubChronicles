@@ -1,4 +1,4 @@
-# Bundesliga-Finanzen 1975: Design-Recherche für „1975 – A Football Manager“
+# Bundesliga-Finanzen 1975: Design-Recherche für „Club Chronicles“
 *Pascal Franke — September 15, 2026*
 
 ## Methodik und Quellenkritik

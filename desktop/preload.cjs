@@ -4,7 +4,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 const call = (ch) => (...args) => ipcRenderer.invoke(ch, ...args);
 
-contextBridge.exposeInMainWorld('fm1975Desktop', {
+contextBridge.exposeInMainWorld('clubChroniclesDesktop', {
   /** { version, platform, savesDir } */
   info: call('fm:info'),
   saves: {

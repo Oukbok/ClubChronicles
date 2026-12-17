@@ -1,4 +1,4 @@
-# Finanzstrukturen deutscher Fußballvereine von den 1980ern bis heute – Design-Recherche für „1975 – A Football Manager“
+# Finanzstrukturen deutscher Fußballvereine von den 1980ern bis heute – Design-Recherche für „Club Chronicles“
 *Pascal Franke — September 15, 2026*
 
 ## Methodik und Leseschlüssel

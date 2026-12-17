@@ -6,6 +6,7 @@
 // =============================================================================
 import { FULL_KEY_LEVEL, levelCost, MGR_MAX, RANK_CAP, type MgrSkill, type PointRank } from '../../game/managerSkills/skills';
 import { fittingPoints, isRefresh, nextCost, type MgrSkillState } from '../../game/managerSkills/state';
+import { skillSlots } from '../../game/managerSkills/uses';
 
 /** Münzsorten (Wunsch Pascal 14.12.2026: keine eigene Erfahrungsmünze; Erfahrung und Startpunkte zählen als Bronze). */
 // Seit 14.12.2026 abends auch ohne Platin (Pascal: „Platin-Punkte sollen weg“, alte Platinpunkte = Gold).
@@ -39,12 +40,7 @@ export function keyRankFor(to: number): CoinRank | null {
 
 /** Kosten einer Stufe als Münzen: Schlüsselpunkt (ab Stufe 7) + beliebige Punkte; Auffrischen = ein beliebiger. */
 export function stepCost(to: number, refresh = false): (CoinRank | 'any')[] {
-  if (to > MGR_MAX) return [];
-  if (refresh) return ['any'];
-  const key = keyRankFor(to);
-  const n = levelCost(to);
-  if (key && to >= FULL_KEY_LEVEL) return Array.from({ length: n }, () => key);
-  return key ? [key, ...Array.from({ length: n - 1 }, () => 'any' as const)] : Array.from({ length: n }, () => 'any' as const);
+  return skillSlots(to, refresh);
 }
 
 /** Kosten in Worten: „1 Gold-Punkt oder besser + 1 beliebiger“. */

@@ -1,0 +1,71 @@
+// =============================================================================
+// Sponsoring › Stadion: Kopf über der Bandentabelle (Stadionname, Tribünennamen)
+// und die Angebote für den Stadionnamen (Wahl Pascal 17.12.2026, Mockup runde2 04).
+// Unterschreiben öffnet die Karteikarte mit Rückfrage (Fans verlieren Stimmung).
+// =============================================================================
+import type { MouseEvent } from 'react';
+import { STANDS } from '../../../data/seatingCatalog';
+import { NAMING_RIGHTS_YEAR, namingAnnualNominal } from '../../../engine/clubBusiness';
+import { currentNamingOffers } from '../../../game/clubBusiness';
+import { standAnnualNominal, standLabel } from '../../../game/standNames';
+import { fmtDM } from '../../../ui/format';
+import type { CatExtra } from './CategoryTab';
+import { namingFree, namingIndustry, type SpCtx } from './model';
+import { SponsorLogo } from './SponsorLogo';
+import type { SponsorUi } from './useSponsorUi';
+
+const stop = (f: () => void) => (e: MouseEvent) => { e.stopPropagation(); f(); };
+
+export function stadiumExtra(ctx: SpCtx, ui: SponsorUi): CatExtra {
+  const { g, club, year } = ctx;
+  const nr = club.namingRights;
+  const offers = currentNamingOffers(g);
+  const nt = { kind: 'naming' as const };
+  const free = namingFree(ctx);
+  const head = (
+    <div className="spc-head">
+      <div className="spc-sec">Stadionname</div>
+      <div className={`spc-kv ${ui.isOpen(nt) ? 'on' : ''}`} {...ui.bind(nt, club.stadium.name)}>
+        <span><b>{club.stadium.name}</b>{nr && <small>Partner {nr.sponsor} · bis {nr.untilYear}</small>}</span>
+        {nr ? <b>{fmtDM(namingAnnualNominal(nr, club, year))}</b>
+          : free ? <span className="spc-freelbl"><i className="sub3-dot" />kein Namenspartner</span>
+            : <span className="spc-dim">Namensrechte ab {NAMING_RIGHTS_YEAR}</span>}
+      </div>
+      <div className="spc-sec">Tribünennamen</div>
+      <div className="spc-stands">
+        {STANDS.map((s) => {
+          const t = { kind: 'stand' as const, id: s.id };
+          const n = club.standNames?.[s.id];
+          return (
+            <div key={s.id} className={`spc-stand ${ui.isOpen(t) ? 'on' : ''}`} {...ui.bind(t, s.name)}>
+              <b>{standLabel(club, s.id)}</b>
+              <small>{n?.kind === 'sponsor' ? fmtDM(standAnnualNominal(n, club, year)) : n?.kind === 'legend' ? 'Legende' : 'ohne Namen'}</small>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+  const offerRows = offers.length ? (
+    <>
+      <div className="spc-sec">Stadionname{free ? ' · frei' : ''}</div>
+      {offers.map((o, i) => {
+        const t = { kind: 'namingOffer' as const, idx: i };
+        const b = ui.bind(t, o.sponsor);
+        return (
+          <div key={o.sponsor + i} className={`spc-offer ${ui.isOpen(t) ? 'on' : ''}`} {...b}>
+            <SponsorLogo name={o.sponsor} industry={namingIndustry(o.sponsor)} year={year} variant="mark" className="spc-logo" />
+            <span className="spc-on"><b>{o.sponsor}</b><span>„{o.arenaName}“ · bis {o.untilYear}</span></span>
+            <b className="spc-val">{fmtDM(namingAnnualNominal(o, club, year))}</b>
+            <span className="spc-acts" onContextMenu={(e) => e.stopPropagation()}>
+              <button type="button" className="b3 b3-xl b3-primary" onClick={stop(() => ui.open(t))}>Unterschreiben</button>
+              <button type="button" className="b3 b3-xl" onClick={(e) => b.onClick(e)}>Verhandeln</button>
+            </span>
+          </div>
+        );
+      })}
+      {ctx.offers.some((o) => o.slot === 'banden' || o.slot === 'wetten') && <div className="spc-sec">Banden</div>}
+    </>
+  ) : null;
+  return { head, offers: offerRows, offerCount: offers.length, free: free ? 1 : 0 };
+}
