@@ -56,7 +56,7 @@ for (const [W, H] of views) {
   await page.locator('.tn-sub-item:has-text("Sponsoring")').first().click();
   await page.waitForTimeout(500);
 
-  const tabs = [['uebersicht', 'Übersicht'], ['trikot', 'Trikot'], ['premium', 'Premium'], ['neben', 'Nebensponsoren'], ['lokal', 'Lokal'], ['stadion', 'Stadion']];
+  const tabs = [['uebersicht', 'Übersicht'], ['trikot', 'Trikot'], ['premium', 'Premium'], ['neben', 'Nebensponsoren'], ['lokal', 'Lokal'], ['banden', 'Banden'], ['stadion', 'Stadion']];
   for (const [id, label] of tabs) {
     await page.locator(`.sp3-tabs .tab:has-text("${label}")`).click();
     await page.waitForTimeout(400);
