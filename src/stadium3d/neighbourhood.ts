@@ -374,8 +374,17 @@ function rentSign(acc: Acc, l: Lot) {
 
 /** Alle Grundstücke zeichnen. `sides` = Rahmen der vier Seiten (Ursprung Seitenmitte auf der Grundstücksgrenze) mit halber Länge, `ring` = Abstand der Außenkante der Ringstraße. */
 export function buildNeighbourhood(acc: Acc, sides: [Frame, number][], ring: number, ext: (half: number) => number, plots: PlotView[], year?: number): PlotRect[] {
+  const it = buildNeighbourhoodSteps(acc, sides, ring, ext, plots, year);
+  let r = it.next();
+  while (!r.done) r = it.next();
+  return r.value;
+}
+
+/** Wie `buildNeighbourhood`, hält nach je sieben Grundstücken an (`yield`, Aufbau in Etappen, build.ts). */
+export function* buildNeighbourhoodSteps(acc: Acc, sides: [Frame, number][], ring: number, ext: (half: number) => number, plots: PlotView[], year?: number): Generator<void, PlotRect[], void> {
   const rects: PlotRect[] = [];
   for (const p of plots) {
+    if (rects.length && rects.length % 7 === 0) yield;
     const [sf, half] = sides[p.side] ?? sides[0];
     const e = ext(half), ua = p.u0 * e + 1.5, ub = p.u1 * e - 1.5, va = ring + p.v0, vb = ring + p.v1;
     const [ox, oy] = world(sf, (ua + ub) / 2, va);

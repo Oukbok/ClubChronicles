@@ -50,7 +50,7 @@ export function fireTimelineForSeason(g: Game, season: string, dateISO: string, 
         subject: `${ev.year}: ${ev.title}`,
         shortText: `${meta.label}-Meilenstein ${ev.season}: ${ev.title}.`,
         bodyText: `${ev.title}  (${ev.season} · ${meta.label})\n\n${localCurrencyText(ev.description, ev.year) ?? ev.description}\n\n`
-          + `Diesen und alle weiteren Meilensteine findest du in der „Fußball-Chronik“ (unten rechts in der Fußleiste).`,
+          + `Diesen und alle weiteren Meilensteine findest du in der „Fußball-Chronik“ (im Menü Wettbewerbe).`,
       }));
     }
   }

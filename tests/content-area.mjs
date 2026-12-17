@@ -1,0 +1,156 @@
+// Inhaltsbereich je Seite (Wunsch Pascal 17.12.2026): Jede Spielseite hat denselben Inhaltsbereich –
+// darüber immer Platz für das dritte Menü (ui/SubTabs.tsx), darunter derselbe Rand, seitlich dieselben
+// Kanten. Beim Seitenwechsel verschiebt sich der Anzeigebereich nie (Ausnahme: Szenen-Seiten wie Stadion).
+// Misst je Seite/Reiter die Außenkanten aller obersten Boxen relativ zu .app-main (Maße im 4K-Raster).
+//   npm run build && node tests/content-area.mjs            (Stand test-1980, 3840×2160)
+//   SAVE=public/saves/test-2000.txt ONLY=Kader node tests/content-area.mjs
+//   VIEW=1366x768 (andere Fenstergröße; Maße bleiben im 4K-Raster), DARK=1 (Dunkler Look)
+// Exit 1, wenn eine Seite vom Raster abweicht (Toleranz 2 px). Liste in test-output/content-area.json.
+import { mkdir, writeFile } from 'node:fs/promises';
+import { chromium } from 'playwright';
+import { serveDist, loadSave, closeAll } from './popup-probe.mjs';
+
+const SAVE = process.env.SAVE || 'public/saves/test-1980.txt';
+const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY, 'i') : null;
+const SHOTS = process.env.SHOTS ? process.env.SHOTS : null;
+const TOL = 2;
+
+const { server, url } = serveDist();
+const browser = await chromium.launch();
+const [VW, VH] = (process.env.VIEW || '3840x2160').split('x').map(Number);
+const page = await browser.newPage({ viewport: { width: VW, height: VH } });
+if (process.env.DARK) await page.addInitScript(() => { try { const k = 'fm1980_settings'; const s = JSON.parse(localStorage.getItem(k) || '{}'); s.colorMode = 'dunkel'; localStorage.setItem(k, JSON.stringify(s)); } catch { /* egal */ } });
+await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+await loadSave(page, url(), SAVE);
+await page.waitForSelector('.app-main', { timeout: 30000 });
+await page.waitForTimeout(1500);
+const close = async () => {
+  for (let k = 0; k < 4; k++) {
+    if (!(await page.locator('.pm-root, .bfw, .bud-modal, .modal').first().isVisible().catch(() => false))) break;
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    const bf = page.locator('.bf-continue, .bud-confirm').first();
+    if (await bf.isVisible().catch(() => false)) await bf.click({ timeout: 1000 }).catch(() => {});
+  }
+  await closeAll(page).catch(() => {});
+};
+await close();
+const settle = async () => {
+  await page.waitForFunction(() => !document.querySelector('.lazy-overlay, .lazy-page'), null, { timeout: 8000 }).catch(() => {});
+  await page.waitForTimeout(500);
+};
+
+/** Außenkanten der obersten Boxen (Papierflächen) in .app-main, in Rasterpixeln. */
+const measure = () => {
+  const main = document.querySelector('.app-main');
+  if (!main) return null;
+  const shell = document.querySelector('.app-shell');
+  if (shell && shell.classList.contains('shell-scene')) return { scene: true };
+  const mr = main.getBoundingClientRect();
+  const scale = mr.width / main.offsetWidth || 1;
+  const isBox = (el) => {
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) return false;
+    const bg = cs.backgroundColor;
+    const painted = (bg && bg !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(bg)) || cs.backgroundImage !== 'none' || cs.boxShadow !== 'none';
+    if (!painted) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 160 * scale && r.height > 60 * scale;
+  };
+  const tabs = [...main.querySelectorAll('.sub3-tabs')];
+  const boxes = [];
+  const walk = (el) => {
+    for (const c of el.children) {
+      if (tabs.some((t) => t === c || t.contains(c))) continue;
+      if (c.matches('.sub3-pager, .sub3-side, .itip-pop, .pcm')) continue;
+      if (isBox(c)) boxes.push(c); else walk(c);
+    }
+  };
+  walk(main);
+  if (!boxes.length) return { none: true };
+  let t = 1e9, b = -1e9, l = 1e9, r = -1e9;
+  for (const e of boxes) {
+    // leicht gedrehte Papiere (Kalender-Ringblock) ohne Drehung messen
+    const tf = e.style.transform; e.style.transform = 'none';
+    const q = e.getBoundingClientRect();
+    e.style.transform = tf;
+    t = Math.min(t, q.top); b = Math.max(b, q.bottom); l = Math.min(l, q.left); r = Math.max(r, q.right);
+  }
+  const px = (v) => Math.round(v / scale);
+  const tab = tabs[0]?.getBoundingClientRect();
+  return {
+    top: px(t - mr.top), bottom: px(mr.bottom - b), left: px(l - mr.left), right: px(mr.right - r),
+    mainH: px(mr.height), tabTop: tab ? px(tab.top - mr.top) : null,
+    first: boxes[0].className.toString().slice(0, 60),
+    // Bild mit festem Seitenverhältnis (Karriere-Mappe): steht mittig, seitlich darf es schmaler sein
+    sidesFree: boxes.length === 1 && boxes[0].matches('.bnd'),
+  };
+};
+
+const rows = [];
+const mains = await page.locator('.hd-nav-item').count();
+for (let m = 0; m < mains; m++) {
+  const mainLbl = (await page.locator('.hd-nav-item').nth(m).innerText()).trim();
+  await page.locator('.hd-nav-item').nth(m).click(); await settle(); await close();
+  const subs = await page.locator('.tn-sub-item').count();
+  for (let s = 0; s < subs; s++) {
+    const item = page.locator('.tn-sub-item').nth(s);
+    const label = `${mainLbl} › ${(await item.innerText()).trim().split('\n')[0]}`;
+    if (ONLY && !ONLY.test(label)) continue;
+    await item.click().catch(() => {}); await settle(); await close();
+    const shot = async (name) => { if (SHOTS) { await mkdir(SHOTS, { recursive: true }); await page.screenshot({ path: `${SHOTS}/${name}.png`, scale: 'css' }).catch(() => {}); } };
+    const base = `${m}${String(s).padStart(2, '0')}`;
+    rows.push({ label, ...(await page.evaluate(measure)) });
+    await shot(base);
+    // jeder Reiter des dritten Menüs
+    const tabs = await page.locator('.app-main .sub3-tabs .tab').count();
+    for (let t = 1; t < tabs; t++) {
+      const tab = page.locator('.app-main .sub3-tabs .tab').nth(t);
+      const tl = (await tab.innerText().catch(() => '?')).trim().split('\n')[0];
+      if (await tab.isDisabled().catch(() => true)) continue;
+      await tab.click().catch(() => {}); await settle(); await close();
+      rows.push({ label: `${label} › ${tl}`, ...(await page.evaluate(measure)) });
+      await shot(`${base}_${t}`);
+    }
+    if (tabs > 1) { await page.locator('.app-main .sub3-tabs .tab').first().click().catch(() => {}); await settle(); }
+  }
+}
+// Profile als Seite (Spieler, Verein): das Papierblatt steht im selben Inhaltsbereich
+const profMeasure = () => {
+  const main = document.querySelector('.app-main');
+  const box = document.querySelector('.modal-overlay.prof-page > .modal');
+  if (!main || !box) return { none: true };
+  const mr = main.getBoundingClientRect(); const q = box.getBoundingClientRect();
+  const scale = mr.width / main.offsetWidth || 1; const px = (v) => Math.round(v / scale);
+  return { top: px(q.top - mr.top), bottom: px(mr.bottom - q.bottom), left: px(q.left - mr.left), right: px(mr.right - q.right), first: box.className };
+};
+for (const [label, main, sub, sel] of [
+  ['Spielerprofil', 'Kader', 'Kader', '.app-main tbody tr[data-pid]'],
+  ['Vereinsprofil', 'Wettbewerbe', 'Liga', '.app-main .club-link >> nth=3'],
+]) {
+  if (ONLY && !ONLY.test(label)) continue;
+  await page.locator(`.hd-nav-item:has-text("${main}")`).first().click(); await settle();
+  await page.locator(`.tn-sub-item:has-text("${sub}")`).first().click(); await settle(); await close();
+  await page.locator(sel).first().click().catch(() => {});
+  await page.waitForSelector('.modal-overlay.prof-page', { timeout: 6000 }).catch(() => {});
+  await settle();
+  rows.push({ label, ...(await page.evaluate(profMeasure)) });
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/prof_${label}.png`, scale: 'css' }).catch(() => {});
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400); await close();
+}
+
+await browser.close(); server.close();
+
+// Raster = häufigster Wert je Kante
+const mode = (k) => { const c = new Map(); for (const r of rows) if (r[k] != null) c.set(r[k], (c.get(r[k]) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1])[0]?.[0]; };
+const grid = { top: mode('top'), bottom: mode('bottom'), left: mode('left'), right: mode('right') };
+let bad = 0;
+for (const r of rows) {
+  if (r.scene || r.none) { console.log(`${r.scene ? 'Szene' : 'leer '}  ${r.label}`); continue; }
+  const off = ['top', 'bottom', 'left', 'right'].filter((k) => Math.abs(r[k] - grid[k]) > TOL && !(r.sidesFree && (k === 'left' || k === 'right') && r[k] > grid[k] && Math.abs(r.left - r.right) <= TOL));
+  if (off.length) bad++;
+  console.log(`${off.length ? 'ABW  ' : 'ok   '}  ${r.label.padEnd(44)} oben ${r.top} unten ${r.bottom} links ${r.left} rechts ${r.right}${r.tabTop != null ? ` (Leiste ${r.tabTop})` : ''}  ${off.length ? '[' + r.first + ']' : ''}`);
+}
+console.log(`\nRaster: oben ${grid.top}, unten ${grid.bottom}, links ${grid.left}, rechts ${grid.right} · ${bad} Seiten weichen ab`);
+await mkdir('test-output', { recursive: true });
+await writeFile('test-output/content-area.json', JSON.stringify({ grid, rows }, null, 1));
+process.exit(bad ? 1 : 0);

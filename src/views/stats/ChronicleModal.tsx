@@ -1,5 +1,5 @@
 // =============================================================================
-// CHRONIK-POPUP — „Fußball-Chronik“ (Footer rechts, GameShell)
+// CHRONIK-POPUP — „Fußball-Chronik“ (Menü Wettbewerbe, useScreenHistory)
 // -----------------------------------------------------------------------------
 // Großes Fenster (modal-xl) mit allen Meilensteinen aus data/timeline.ts:
 // links Suche, Sprung zur aktuellen Saison, Jahrzehnte und Bereiche; Mitte die

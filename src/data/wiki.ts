@@ -142,7 +142,7 @@ Ein Fußballmanager über Jahrzehnte: Du bist Trainer und Sportlicher Leiter in 
 - Die Umstellung erfolgt ausschließlich über den Chronik-Meilenstein „3-Punkte-Regel" beim Erreichen der Saison **1995/96** — das wirkt **real auf die Tabellenberechnung**.
 
 ## Chronik & Epochen
-- Historische Meilensteine (Rückpassregel, Meisterliga, Bosman, FFP, Torlinientechnik, VAR …) werden zur jeweiligen Saison ausgelöst — siehe **Fußball-Chronik** (Link unten rechts in der Fußleiste; öffnet ein großes Fenster mit Suche, Sprung zur aktuellen Saison und Jahrzehnten).`,
+- Historische Meilensteine (Rückpassregel, Meisterliga, Bosman, FFP, Torlinientechnik, VAR …) werden zur jeweiligen Saison ausgelöst — siehe **Fußball-Chronik** (im Menü Wettbewerbe; öffnet ein großes Fenster mit Suche, Sprung zur aktuellen Saison und Jahrzehnten).`,
   },
   {
     id: 'core-datetime',
@@ -4306,7 +4306,7 @@ Vor dem Briefing läuft ein kurzer Auftakt (etwa 6 Sekunden): Mittelkreis und Mi
 Unter **Zentrale → Briefing** findest du die Briefings aller Saisons dieses Spiels; „Briefing öffnen“ zeigt dasselbe Fenster ohne Auftakt. Alte Spielstände führen das Archiv ab der Saison, in der sie zuerst geladen werden.
 
 ## Vorschau und Chronik
-Am **2. Januar** kündigt der Verband an, was ab der nächsten Saison gilt. Die Einzelmeldungen der Chronik zum Saisonstart sind im Briefing zusammengefasst; alle Meilensteine stehen weiter in der **Fußball-Chronik** (unten rechts in der Fußleiste).`,
+Am **2. Januar** kündigt der Verband an, was ab der nächsten Saison gilt. Die Einzelmeldungen der Chronik zum Saisonstart sind im Briefing zusammengefasst; alle Meilensteine stehen weiter in der **Fußball-Chronik** (im Menü Wettbewerbe).`,
   },
   {
     id: 'chronicle-hall-of-fame',
@@ -6104,8 +6104,8 @@ Alle Länder Europas mit je **1. und 2. Liga** laufen mit. Jeder Auslandsverein 
     body: `## Was ist die Chronik?
 Das Spiel beginnt im gewählten Startjahr und lässt den Fußball deines Heimatlandes über die Jahrzehnte
 historisch mitwachsen. Alle großen Regel-, Wettbewerbs-, Rechts-, Technik- und Wirtschafts-**Meilensteine** sind in
-einer zentralen **Chronik** hinterlegt – als großes Fenster über den Link **„Fußball-Chronik“**
-unten rechts in der Fußleiste.
+einer zentralen **Chronik** hinterlegt – als großes Fenster über den Menüpunkt **„Fußball-Chronik“**
+im Menü Wettbewerbe.
 
 Die vollständige Zeitleiste ist **auch hier im Wiki** ein eigenes Kapitel: **„Chronik der Epochen – Historische
 Zeitleiste"** (Jahrzehnte, Markierung **Heute**, erreichte/aktuelle/bevorstehende Meilensteine). Die **Wiki-Suche**

@@ -97,22 +97,6 @@ export function sheet(size: number, seed: number): Maps {
     return { c: [k * 0.98, k, k * 1.02], r: 0.42 + (d - 0.5) * 0.15, h: h * 6 + f * 0.2 };
   }, 1.4);
 }
-/** Gründach (Wunsch Pascal 17.12.2026: „Gras, nicht nur grüne Fläche“): Wiese mit Flecken aus
- *  hellem und dunklem Gras, trockenen Halmen, Sedum und Blüten; Relief aus Grasbüscheln. Kachel ≈ 12 m. */
-export function meadow(size: number, seed: number): Maps {
-  const big = fbm(2, 3, seed), mid = fbm(8, 3, seed + 3), tuft = fbm(48, 2, seed + 5), blade = lattice(256, seed + 9), dry = fbm(5, 3, seed + 17), fl = lattice(320, seed + 23);
-  return bake(size, (u, v) => {
-    const b = big(u, v), m = mid(u, v), t = tuft(u, v), bl = blade(u, v), d = dry(u, v), f = fl(u, v);
-    // Grundton: sattes Gras ↔ helles Gelbgrün ↔ trockene Halme
-    const lush = Math.max(0, Math.min(1, (b - 0.35) * 2.2)), straw = Math.max(0, Math.min(1, (d - 0.66) * 4));
-    let r = 0.37 + lush * 0.02 + straw * 0.22, g = 0.46 + lush * 0.06 + straw * 0.06, bb = 0.27 + straw * 0.06;
-    const shade = 0.8 + (m - 0.5) * 0.25 + (t - 0.5) * 0.35 + (bl - 0.5) * 0.2;
-    r *= shade; g *= shade; bb *= shade;
-    // vereinzelte Blüten (weiß, gelb, violett)
-    if (f > 0.985) { const k = (f - 0.985) * 66; [r, g, bb] = k < 0.33 ? [0.95, 0.94, 0.9] : k < 0.66 ? [0.92, 0.8, 0.3] : [0.62, 0.5, 0.78]; }
-    return { c: [r * 1.15, g * 1.15, bb * 1.15], r: 0.9, h: t * 0.9 + bl * 0.5 + m * 0.3 };
-  }, 2.2);
-}
 /** Kunststoff der Sitzschalen: kaum Muster, leichte Rauheitswolken. */
 export function plastic(size: number, seed: number): Maps {
   const f = fbm(16, 3, seed);

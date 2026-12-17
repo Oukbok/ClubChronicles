@@ -113,6 +113,17 @@ export const NEAR = 190, FAR = 330;
 const tier = (x: number, y: number) => { const d = Math.hypot(x, y); return d < NEAR ? 'n' : d < FAR ? 'm' : 'f'; };
 /** Zeichnet die gemerkten Pflanzen eines Bauteils (eine Gruppe mit wenigen InstancedMeshes). */
 export function buildFlora(list: PlantInst[], c: FloraContext = ctx): Group {
+  const it = buildFloraSteps(list, c);
+  let r = it.next();
+  while (!r.done) r = it.next();
+  return r.value;
+}
+
+/** Wie `buildFlora`, hält aber nach jeder Baumart, Strauch- und Heckenstufe an (`yield`), damit der Aufbau in Etappen
+ *  (build.ts `buildStadiumSteps`) kein Einzelstück von mehreren hundert Millisekunden hat. Der Pflanzen-Kontext wird
+ *  vorher festgehalten (`c`), dazwischen gebaute andere Modelle ändern ihn nicht. */
+export function* buildFloraSteps(list: PlantInst[], c: FloraContext = ctx): Generator<void, Group, void> {
+  c = { ...c };
   const g = new Group();
   g.userData.flora = true;
   const trees = new Map<string, Extract<PlantInst, { kind: 'tree' }>[]>(), bushes = new Map<string, Extract<PlantInst, { kind: 'bush' }>[]>(), hedges = new Map<string, Extract<PlantInst, { kind: 'hedge' }>[]>();
@@ -142,12 +153,13 @@ export function buildFlora(list: PlantInst[], c: FloraContext = ctx): Group {
     }, false));
     if (geo.bloom && sp.bloom && (c.season === 'spring' || (id === 'jacaranda' && c.season !== 'winter'))) g.add(batch(geo.bloom, FLORA_MATS.bloom, ps.length, (i, m, col) => { place(ps[i], m); vary(col, sp.bloom!, ps[i].tint); }, false));
     for (let i = n0; i < g.children.length; i++) g.children[i].name = `tree:${k}:${i - n0}`;
+    yield;
   }
   for (const [k, ps] of bushes) { const [v, t] = k.split(':'); g.add(batch(bushGeo(Number(v), c.hi && t === 'n', t === 'f'), FLORA_MATS.leaves, ps.length, (i, m, col) => {
     const p = ps[i];
     tmp.q.setFromAxisAngle(tmp.up, p.rot); tmp.p.set(p.x, p.z, p.y); tmp.s.set(p.r, p.rz, p.r);
     m.compose(tmp.p, tmp.q, tmp.s); vary(col, p.color, ((p.x * 0.37 + p.y * 0.71) % 1 + 1) % 1);
-  }, t === 'n')); }
+  }, t === 'n')); yield; }
   for (const [t, hs] of hedges) g.add(batch(hedgeGeo(c.hi && t === 'n'), FLORA_MATS.hedge, hs.length, (i, m, col) => {
     const p = hs[i];
     tmp.q.setFromAxisAngle(tmp.up, p.rot); tmp.p.set(p.x, p.z, p.y); tmp.s.set(p.len, p.hgt, p.wid);

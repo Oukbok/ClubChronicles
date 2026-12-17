@@ -46,7 +46,7 @@ if (process.env.SAVE) {
 const shot = (n) => page.screenshot({ path: `${outDir}/${n}.png` });
 const go = async (cat, sub) => {
   await page.locator('.hd-nav-item', { hasText: cat }).first().click();
-  if (sub) await page.locator('.tn-sub-item', { hasText: sub }).first().click();
+  if (sub) await page.locator('.tn-sub-item:not([data-popup])', { hasText: sub }).first().click();
   await page.waitForTimeout(350);
 };
 

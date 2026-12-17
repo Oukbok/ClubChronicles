@@ -52,7 +52,7 @@ for (const [w, h] of VIEWS) {
   const nav = async (main, sub) => {
     await page.locator(`.hd-nav-item:has-text("${main}")`).first().click();
     await page.waitForTimeout(300);
-    const it = page.locator('.tn-sub-item', { hasText: new RegExp(`^\\s*${sub}\\s*$`) }).first();
+    const it = page.locator('.tn-sub-item:not([data-popup])', { hasText: new RegExp(`^\\s*${sub}\\s*$`) }).first();
     await it.click({ timeout: 5000 }); await page.waitForTimeout(700);
   };
   const check = async (n) => {

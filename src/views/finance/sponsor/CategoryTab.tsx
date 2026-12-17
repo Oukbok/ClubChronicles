@@ -5,7 +5,7 @@
 //                                Laufzeit, pro Jahr, Lage; freie Plätze als hellrote
 //                                Zeile mit rotem Punkt, gesperrte Flächen gedimmt.
 //                                Stadion (ohne Flächen): nur Stadionname und Tribünennamen,
-//                                Box über zwei Reihen statt Tabelle + Detailbox.
+//                                darunter die gewählte Kachel (StadiumDetail) statt der Partner-Box.
 //   rechts oben                  Angebote für diese Kategorie (Unterschreiben / Verhandeln)
 //   rechts unten                 Ereignisse dieser Kategorie (offen zuerst)
 // Linksklick auf eine Zeile = Karteikarte, Rechtsklick = Aktionen (useSponsorUi).
@@ -37,6 +37,10 @@ export interface CatExtra {
   free?: number;
   /** Eigener Hinweis im Box-Kopf (Stadion: Namensrechte statt Partnerzahl). */
   hint?: string;
+  /** Box unter der Tabelle statt der Partner-Detailbox (Stadion: gewählte Kachel). */
+  detail?: ReactNode;
+  /** Text, wenn keine Angebote vorliegen (Stadion: eigene Erklärung). */
+  emptyNote?: string;
 }
 
 export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
@@ -70,7 +74,7 @@ export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
 
   return (
     <DashPage className="sp3-dpage spc-page">
-      <DashBox title={def.name} info={cat === 'stadion' ? 'namensrechte' : 'partnerPyramide'} span={2} rows={noSlots ? 2 : 1} flush
+      <DashBox title={def.name} info={cat === 'stadion' ? 'namensrechte' : 'partnerPyramide'} span={2} flush
         right={<span className="sp3-hint">{extra.hint ?? <>{plural(deals.length, 'Partner', 'Partner')} · {fmtDM(sumDeals(ctx, def.slots))} pro Jahr{freeAll ? ` · ${plural(freeAll, 'Platz', 'Plätze')} frei` : ''}</>}</span>}>
         <div className={`spc-left sb-keep ${noSlots ? 'spc-stadium' : ''}`}>
           {extra.head}
@@ -140,13 +144,14 @@ export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
               </div>
             );
           })}
-          {!nOffers && <div className="dnote spc-empty">{freeAll
+          {!nOffers && <div className="dnote spc-empty">{extra.emptyNote ?? (freeAll
             ? 'Für den freien Platz hat sich noch niemand gemeldet. Interessenten kommen zum Saisonwechsel und im Lauf der Saison.'
-            : 'Alle Plätze dieser Kategorie sind belegt. Verlängerungsangebote kommen im Januar.'}</div>}
+            : 'Alle Plätze dieser Kategorie sind belegt. Verlängerungsangebote kommen im Januar.')}</div>}
         </div>
       </DashBox>
 
-      {!noSlots && <CategoryDetail ctx={ctx} ui={ui} sel={sel} onOpenEvent={onOpenEvent} />}
+      {extra.detail ?? <CategoryDetail ctx={ctx} ui={ui} sel={sel} onOpenEvent={onOpenEvent}
+        emptyText={locked[0]?.kind === 'locked' ? `In dieser Kategorie gibt es noch keine Partner. ${SLOT_BY_ID[locked[0].slot].short}: ${locked[0].why}.` : undefined} />}
 
       <DashBox title="Ereignisse" info="sponsorEreignisse" right={<span className="sp3-hint">{open.length ? `${open.length} offen` : 'nichts offen'}</span>}>
         <div className="spc-list sb-keep">

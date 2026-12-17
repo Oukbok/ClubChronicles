@@ -12,6 +12,7 @@ import { RAINBOW_N, type Mat } from '../palette';
 import { roofBase, type Ctx } from './epoch0';
 import { loft, roofRing, wave } from './epoch2';
 import { rect, type Kit } from './kit';
+import { blob, hash } from '../plants';
 
 /** Stäbe (Lamellen, Terrakotta) senkrecht vor der Fassade in Tiefe d, Abstand `gap`, Querschnitt w × depth; `twist` dreht sie nach unten. */
 function fins(k: Kit, m: Mat, d: number, z0: number, z1: number, gap: number, w: number, depth: number, twist = 0) {
@@ -101,7 +102,7 @@ function facadeD3(c: Ctx) {
   // waagerechte weiße Bänder mit Luft dazwischen, nach außen gewölbt
   const n = Math.max(6, Math.round(k.len(db) / (k.hi ? 4 : 8))), rows = Math.max(3, Math.round(top / 1.6));
   for (let j = 0; j < rows; j++) {
-    const u = (j + 0.5) / rows, dd = db + 0.6 + bulge * Math.sin(Math.PI * Math.min(1, u * 1.05)) * (1 - u * 0.3), z = top * u;
+    const u = (j + 0.5) / rows, dd = db + 0.6 + bulge * Math.sin(Math.PI * Math.min(1, u * 1.05)) * (1 - u * 0.3), z = Math.max(2.2, top * u);
     // Entwurf: Bänder weben auf und ab (gegenläufig je Reihe)
     loft(k, 'shell', n, (f) => { const o = wave(1.6, f) * (j % 2 ? 1 : -1); return [[dd, z + o - 0.5], [dd + 0.3, z + o - 0.5], [dd + 0.3, z + o + 0.5], [dd, z + o + 0.5]]; });
   }
@@ -112,33 +113,20 @@ function facadeE3(c: Ctx) {
   k.glazing(db + 0.3, 0.3, zb + 1.1, 1.8, 3.4);
   // waagerechte Aluminium-Lamellen alle 0,45 m (einfache Stufe: 1,35 m), leicht schräg
   const step = k.hi ? 0.5 : 1;
-  for (let z = 0.6; z < zb + 1.6; z += step) { const fl = (z / (zb + 1.6)) * 0.9; k.sweep('shell', [[db + 0.8 + fl, z], [db + 1.7 + fl, z - 0.1], [db + 1.7 + fl, z - 0.02], [db + 0.8 + fl, z + 0.08]]); }
+  for (let z = 0.6; z < zb + 1.6; z += step) { const fl = (z / (zb + 1.6)) * 0.9; k.sweep('clad', [[db + 0.8 + fl, z], [db + 1.7 + fl, z - 0.1], [db + 1.7 + fl, z - 0.02], [db + 0.8 + fl, z + 0.08]]); }
   k.bays(6, db, (t) => k.sec('steel', t, [db + 1.1, 0], [db + 1.1, zb + 1.5], 0.16));
 }
 
 // ----------------------------------------------------------------------------- 2030er
-/** Pflanzen in einem Pflanztrog in Tiefe d, Höhe z: Büsche als kleine Kugeln, dazu herabhängende Ranken (Wunsch Pascal 17.12.2026: echte Pflanzen statt grüner Streifen). */
+/** Pflanzen in einem Pflanztrog in Tiefe d, Höhe z (Wunsch Pascal 17.12.2026: echte Pflanzen statt grüner Streifen):
+ *  belaubte Sträucher aus flora/ (wie im Park), dazwischen Blüten, an der Kante hängen kleinere Büsche über. */
 function plants(k: Kit, d: number, z: number, gap: number, hang: number, seed = 1) {
   const L = k.len(d), n = Math.max(2, Math.round(L / (k.hi ? gap : gap * 2.5)));
-  let s = seed * 7919;
-  const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-  const mats: Mat[] = ['hedge', 'treeLight', 'treeDark'];
+  const mats: Mat[] = ['hedge', 'treeLight', 'treeDark', 'hedge', 'treeLight', 'flowerWhite', 'hedge', 'flowerViolet'];
   for (let i = 0; i < n; i++) {
-    const t = (i + rnd() * 0.8) / n, r = 0.45 + rnd() * 0.45, m = mats[Math.floor(rnd() * 3)], dd = d + rnd() * 0.3;
-    const c = k.at(t, dd, z + r * 0.6), f = k.f(t), j = () => 0.75 + rnd() * 0.5;
-    // unregelmäßiges Oktaeder als Busch
-    const tx = -f.ny, ty = f.nx, pts: [number, number, number][] = [
-      [c[0] + tx * r * j(), c[1] + ty * r * j(), c[2]], [c[0] - tx * r * j(), c[1] - ty * r * j(), c[2]],
-      [c[0] + f.nx * r * j(), c[1] + f.ny * r * j(), c[2]], [c[0] - f.nx * r * j(), c[1] - f.ny * r * j(), c[2]],
-      [c[0], c[1], c[2] + r * 1.1 * j()], [c[0], c[1], c[2] - r * 0.6],
-    ];
-    for (const [a, b] of [[0, 2], [2, 1], [1, 3], [3, 0]]) { k.acc.tri(m, pts[a], pts[b], pts[4]); k.acc.tri(m, pts[b], pts[a], pts[5]); }
-    // Ranke hängt über die Kante nach außen und unten
-    if (hang > 0 && rnd() < 0.45) {
-      const h = hang * (0.4 + rnd() * 0.6), w = 0.18 + rnd() * 0.15, o = d + 0.75;
-      const a = k.atu(t, -w, o, z + 0.1), b = k.atu(t, w, o, z + 0.1), cc = k.atu(t, w * 0.4, o + 0.15, z - h), dq = k.atu(t, -w * 0.6, o + 0.1, z - h * 0.8);
-      k.acc.quad(rnd() < 0.5 ? 'hedge' : 'treeLight', a, b, cc, dq);
-    }
+    const s = seed * 1000 + i * 7, t = (i + hash(s) * 0.7) / n, r = 0.35 + hash(s + 1) * 0.3, m = mats[Math.floor(hash(s + 2) * mats.length)];
+    blob(k.acc, m, k.at(t, d + hash(s + 3) * 0.25, z + r * 0.5), r, r * (0.8 + hash(s + 4) * 0.5), s);
+    if (hang > 0 && hash(s + 5) < 0.4) { const rh = 0.25 + hash(s + 6) * 0.15; blob(k.acc, hash(s + 7) < 0.5 ? 'hedge' : 'treeLight', k.at(t, d + 0.7, z - 0.35), rh, rh * (1.6 + hash(s + 8) * hang * 0.4), s + 9); }
   }
 }
 function facadeA4(c: Ctx) {
@@ -148,7 +136,7 @@ function facadeA4(c: Ctx) {
   // Entwurf: Raster aus Brettschichtholz-Stützen und -Riegeln, Andreaskreuze in jedem dritten Feld, Pflanzen auf jedem Geschossbalkon
   k.bays(4.5, db + 1, (t, i, n) => {
     k.sec('bench', t, [db + 1.1, 0], [db + 1.1, zb + 1.3], 0.5);
-    if (i % 3 === 1 && i < n) { const t2 = (i + 1) / n; for (let z = 0; z < zb - 1; z += 3.4) { const z2 = Math.min(zb + 1.2, z + 3.4); k.beam('bench', k.at(t, db + 1.15, z), k.at(t2, db + 1.15, z2), 0.26); k.beam('bench', k.at(t2, db + 1.15, z), k.at(t, db + 1.15, z2), 0.26); } }
+    if (i % 3 === 1 && i < n) { const t2 = (i + 1) / n; for (let z = 0.2; z < zb - 1; z += 3.4) { const z2 = Math.min(zb + 1.2, z + 3.2); k.beam('bench', k.at(t, db + 1.15, z), k.at(t2, db + 1.15, z2), 0.26); k.beam('bench', k.at(t2, db + 1.15, z), k.at(t, db + 1.15, z2), 0.26); } }
   });
   let j = 0;
   for (let z = 3.4; z < zb + 0.5; z += 3.4) { k.sweep('bench', rect(db + 0.8, z - 0.3, db + 1.5, z + 0.1)); k.sweep('earth', rect(db + 0.95, z + 0.1, db + 1.4, z + 0.3)); plants(k, db + 1, z + 0.25, 0.9, 2.6, ++j); }
@@ -221,10 +209,10 @@ function facadeD4(c: Ctx) {
     const t2 = Math.min(1, t + 1.3 / nn), seg = 6;
     for (let q = 0; q < seg; q++) {
       const u0 = q / seg, u1 = (q + 1) / seg;
-      k.beam('shell', k.at(t + (t2 - t) * u0, db + bow(u0), top * u0), k.at(t + (t2 - t) * u1, db + bow(u1), top * u1), 0.55);
+      k.beam('shell', k.at(t + (t2 - t) * u0, db + bow(u0), 0.3 + (top - 0.3) * u0), k.at(t + (t2 - t) * u1, db + bow(u1), 0.3 + (top - 0.3) * u1), 0.55);
     }
   });
-  k.sweep('shell', rect(db - 0.2, -0.05, db + 1.2, 0.35));
+  k.sweep('shell', rect(db - 0.2, 0, db + 1.2, 0.35));
 }
 function roofD4(c: Ctx) {
   const { k } = c, { dB, zB, dF } = roofBase(c);
