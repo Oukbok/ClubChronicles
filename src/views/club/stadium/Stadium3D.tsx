@@ -59,6 +59,8 @@ interface Props {
   plotsBuyable?: string[]; onPlot?: (id: string, at: Pt) => void;
   /** Planer Vereinsviertel: geplantes Gebäude halb durchsichtig, Partner-Grundstücke gelb umrandet. */
   plotPreview?: Marks['plotPreview'];
+  /** Planer: Gebäudekarte aus dem Grundstücksfenster über das Modell ziehen; meldet das Grundstück unter dem Zeiger und den Abwurf. */
+  onPlotDrag?: (id: string | null) => void; onPlotDrop?: (id: string) => void;
   selected?: BlockId | null; group?: BlockId[]; ghost?: BlockId[]; building?: BlockId[]; blocksActive?: boolean;
   /** Planer: Blöcke einer Tribüne leuchten beim Überfahren gemeinsam, die Beschriftung nennt die Tribüne (`linkName`). */
   link?: BlockId[][]; linkName?: (id: BlockId) => string;
@@ -222,7 +224,10 @@ export function Stadium3D(p: Props) {
   const sb = shown ? p.blocks.find((b) => b.id === shown) : null;
   return (
     // Klicks wertet der Betrachter selbst aus (Klick ins Leere meldet onSelect(null)) – nicht an die Seite weiterreichen
-    <div className="s3d" ref={host} onClick={(e) => e.stopPropagation()}>
+    <div className="s3d" ref={host} onClick={(e) => e.stopPropagation()}
+      onDragOver={(e) => { if (!p.onPlotDrag || !e.dataTransfer.types.includes('application/x-cc-building')) return; e.preventDefault(); const id = viewer.current?.pick(e.clientX, e.clientY)?.plot ?? null; e.dataTransfer.dropEffect = id ? 'move' : 'none'; p.onPlotDrag(id); }}
+      onDragLeave={() => p.onPlotDrag?.(null)}
+      onDrop={(e) => { const id = viewer.current?.pick(e.clientX, e.clientY)?.plot; if (!id || !p.onPlotDrop) return; e.preventDefault(); p.onPlotDrop(id); }}>
       <div className="s3d-labels" ref={labels}>
         {venues.filter((v) => p.selectedVenue === v.key || active.includes(v.key)).map((v) => (
           <div key={v.key} data-at={`venue:${v.key}`} className={`s3d-tag ${p.selectedVenue === v.key ? 'on' : ''} ${v.level || v.kind === 'tickets' ? '' : 'free'}`} style={{ display: 'none' }}>

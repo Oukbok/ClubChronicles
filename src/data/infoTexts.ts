@@ -1098,7 +1098,7 @@ export const INFO_TEXTS = {
   },
   gelaendeBauen: {
     title: 'Auf diesem Grundstück bauen',
-    text: 'Jedes Gebäude steht ganz an einem Ort: auf dem Vorplatz des Stadions oder auf eigenen Grundstücken. Hier wählst du, was auf diesem Grundstück entstehen soll. Ein Gebäude, das schon auf dem Vorplatz steht, zieht mit dem nächsten Ausbau hierher und macht dort Platz. Wächst ein Gebäude über sein Grundstück hinaus, nutzt es freie Parzellen auf einem angrenzenden eigenen Grundstück. Trainingszentrum, Nachwuchs, Medizin und Reha stehen immer auf Grundstücken.',
+    text: 'Jedes Gebäude steht ganz an einem Ort: auf dem Vorplatz des Stadions oder auf eigenen Grundstücken. Hier wählst du, was auf diesem Grundstück entstehen soll. Ein Gebäude, das schon auf dem Vorplatz steht, zieht mit dem nächsten Ausbau hierher und macht dort Platz. Wächst ein Gebäude über sein Grundstück hinaus, nutzt es freie Parzellen auf einem angrenzenden eigenen Grundstück. Trainingszentrum, Nachwuchs, Medizin und Reha stehen immer auf Grundstücken. Fährst du über ein Gebäude, steht es halb durchsichtig im Modell; ziehst du es mit gedrückter Maustaste auf ein anderes eigenes Grundstück, planst du es dort.',
     wiki: 'stadium-blocks',
   },
   gelaendeNachbarn: {

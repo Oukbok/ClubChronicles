@@ -15,7 +15,8 @@ import { RENT_KINDS, isRentKind, rentBuildOffer, rentBuyOffer, rentOf } from '..
 import { plotViews } from '../src/views/club/stadium/plotViews';
 import { chooseLot, consumers, isCampus, landSummary, lotName, roomFor, syncSites } from '../src/engine/landSites';
 import { GROUNDS_MODULES } from '../src/data/groundsCatalog';
-import { activeBonuses, bonusesAt } from '../src/engine/landBonus';
+import { BONUSES, activeBonuses, bonusesAt } from '../src/engine/landBonus';
+import { demolishRefund } from '../src/engine/grounds';
 import { startGroundsBuild } from '../src/game/groundsGame';
 import { clubMgmt } from '../src/game/clubMgmt';
 const addDaysT = (d: string, n: number) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
@@ -344,6 +345,21 @@ ok(Object.keys(small.plots).length === 1 && LAND_BY_ID[Object.keys(small.plots)[
   ok(!near || bonusesAt(plan, 'hotel', 'w1a').some((b) => b.def.id === 'hotelTraining'), 'Nachbarn: Vorschau nennt den Bonus vor dem Bau');
   const park = { modules: { eventHall: { level: 1 }, parking: { level: 2 } }, land: { plots: {}, sites: { eventHall: { s1a: 3 } } } } as any;
   ok(activeBonuses(park).some((b) => b.def.id === 'hallParking') && !LAND_BY_ID.s2a.next.includes('home'), 'Nachbarn: Parkplatz auf dem Vorplatz zählt neben der ersten Reihe');
+}
+
+// Letzte Bausteine: Abriss-Erstattung, Megastore und Fanhaus als Nachbarn
+{
+  const g = { modules: { hotel: { level: 1, condition: 100 } } } as any;
+  const full = demolishRefund(g, 'hotel', 2000);
+  const worn = demolishRefund({ modules: { hotel: { level: 1, condition: 10 } } } as any, 'hotel', 2000);
+  ok(full > 0 && worn > 0 && worn < full, `Abriss: Erstattung nach Zustand (${full} / ${worn})`);
+  ok(demolishRefund({ modules: {} } as any, 'hotel', 2000) === 0, 'Abriss: ohne Gebäude keine Erstattung');
+  const known = new Set(GROUNDS_MODULES.map((m) => m.key));
+  ok(BONUSES.every((b) => known.has(b.a as any) && b.b.every((x) => known.has(x as any) || isCampus(x as any))), 'Nachbarn: alle Boni nennen echte Gebäude oder Einrichtungen');
+  const ms = { modules: { megastore: { level: 2 }, parking: { level: 2 } }, land: { plots: {}, sites: { megastore: { s1a: 2 } } } } as any;
+  ok(activeBonuses(ms).some((b) => b.def.id === 'storeParking'), 'Nachbarn: Megastore neben dem Parkplatz');
+  const fh = { modules: { fanProject: { level: 2 }, bolzplatz: { level: 1 } }, land: { plots: {}, sites: { fanProject: { w1a: 1 }, bolzplatz: { w1a: 1 } } } } as any;
+  ok(activeBonuses(fh).some((b) => b.def.id === 'fanHouseBolz'), 'Nachbarn: Fanhaus neben dem Bolzplatz');
 }
 
 console.log(fails ? `\n${fails} Fehler` : '\nAlle Gelände-Tests bestanden');
