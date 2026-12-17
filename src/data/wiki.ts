@@ -4460,6 +4460,32 @@ Brauchst du das Land später für eigene Gebäude, lässt du das Mietobjekt **r�
 Der **Vorstand** meldet sich, wenn er eine gute Gelegenheit sieht: Liegt ein eigenes Grundstück seit Monaten leer, schlägt er ein Mietobjekt vor; liegt viel Geld auf dem Konto, eine Immobilie in der Nachbarschaft, die sich am schnellsten rentiert. Plant die Stadt einen Neubau neben deinem Land, rät er, das Grundstück vorher zu sichern. Es sind nur Vorschläge – gekauft und gebaut wird nur, was du im Grundstücksfenster unter Verein › Stadion & Gelände auslöst.`,
   },
   {
+    id: 'club-quarter',
+    category: 'environment',
+    title: 'Das Vereinsviertel: Gebäude auf eigenen Grundstücken',
+    keywords: ['vereinsviertel', 'viertel', 'busparkplatz', 'gästefans', 'bolzplatz', 'soccer-court', 'hotel', 'vereinshotel', 'geschäftshaus', 'bürohaus', 'veranstaltungshalle', 'arena', 'halle', 'solar', 'solarpark', 'mobilitätsstation', 'leihräder', 'ladesäulen', 'grundstück'],
+    body: `## Wozu Grundstücke kaufen?
+Fanshop, Buden, Kassen und Museum gehören auf den Vorplatz des Stadions. Gekaufte Grundstücke in der Nachbarschaft füllst du mit dem **Vereinsviertel**: Gebäude, die es nur dort gibt. Sie stehen unter Verein › Stadion & Gelände › *Gelände* im Bereich **Vereinsviertel** und im Grundstücksfenster unter *Hier bauen*. Ohne eigenes Grundstück mit genug freien Parzellen lassen sie sich nicht bauen.
+
+## Die Gebäude
+- **Busparkplatz Gästefans** (ab 1980, 1 Parzelle): Parkgebühren je Heimspiel, weniger Ärger auf dem Weg ins Stadion. Ab 1995 als Busterminal mit Gästeschleuse.
+- **Bolzplatz** (ab 1975, 1 Parzelle): billig, hebt die Stimmung im Viertel. Ab 1990 Kunstrasen mit Flutlicht, ab 2008 Soccer-Court mit Streetball.
+- **Vereinshotel** (ab 1990, 2 Parzellen): Zimmer für Gästefans und Geschäftsleute, jeden Monat Einnahmen. Ab 2005 mit Tagungsbereich.
+- **Geschäftshaus** (ab 1990, 2 Parzellen): Büros und Läden zur Miete. Ab 2010 Bürohaus mit Partneretage.
+- **Veranstaltungshalle** (ab 2000, 3 Parzellen): Konzerte und Messen an spielfreien Tagen. Ab 2012 Arena mit 9.000 Plätzen.
+- **Solarpark** (ab 2005, 1 Parzelle): verkauft Strom, kaum Pflege. Ab 2015 mit Stromspeicher auf 2 Parzellen.
+- **Mobilitätsstation** (ab 2020, 1 Parzelle): Leihräder und Ladesäulen, mehr Platz bei der Anreise am Spieltag.
+
+## Rechnet sich das?
+Hotel, Geschäftshaus, Halle und Solarpark bringen nach Abzug des Unterhalts jeden Monat Geld. Wie bei Mietobjekten dauert es viele Jahre (grob 13 bis 20), bis der Bau bezahlt ist. Busparkplatz, Bolzplatz und Mobilitätsstation verdienen wenig, helfen aber am Spieltag und bei der Stimmung.
+
+## Vorschläge des Vorstands
+Liegt ein eigenes Grundstück frei und reicht das Geld locker für das Doppelte der Baukosten, schlägt der Vorstand ein passendes Gebäude des Vereinsviertels vor, zuerst die zuletzt neu erfundenen. Gebaut wird nur, was du selbst auslöst.
+
+## Im 3D-Modell
+Jedes Gebäude steht mit Vorplatz, Parkplätzen, Wegen und Grün auf seinem Grundstück und sieht man seiner Stufe und Bauzeit an: Busse an den Buchten, Flutlicht am Bolzplatz, Glasfassaden ab den 2000ern, das gewölbte Dach der Halle, Modulreihen im Solarfeld.`,
+  },
+  {
     id: 'stadium-blocks',
     category: 'environment',
     title: 'Stadion: Blöcke, Ränge und Dächer',

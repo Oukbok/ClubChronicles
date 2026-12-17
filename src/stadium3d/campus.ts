@@ -16,6 +16,7 @@ import { hash, tree } from './plants';
 import { venue } from './venues';
 import { carAt } from './houses';
 import { session } from './drills';
+import { quarterBuilding } from './quarter';
 
 export interface CampusSite { key: string; level: number; parcels: number }
 const world = (f: Frame, u: number, v: number): [number, number] => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u];
@@ -204,6 +205,7 @@ export function buildCampus(acc: Acc, f: Frame, w: number, d: number, size: numb
     else if (s.key === 'nlz') youth(acc, f, u, u1, d, lv, true);
     else if (s.key === 'performanceCenter') performance(acc, f, u, u1, d, lv);
     else if (s.key === 'medical' || s.key === 'rehaCenter') clinic(acc, f, u, u1, d, lv, s.key === 'rehaCenter');
+    else if (quarterBuilding(acc, f, s.key, lv, u, u1, d, year)) { /* Vereinsviertel (quarter.ts) */ }
     else {
       // Anlage des Umfelds (Parkplatz, Museum, Vereinsheim …) auf einem Grundstück: derselbe Bau wie auf dem Vorplatz, Front zur Straße
       const um = (u + u1) / 2, v0 = s.key === 'parking' ? 6 : 12;

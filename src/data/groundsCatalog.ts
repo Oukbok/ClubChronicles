@@ -31,13 +31,14 @@
 import type { IconName } from '../components/iconPaths';
 import type { GroundsLocation, GroundsModuleKey } from '../types/grounds';
 
-export type GroundsCategory = 'anreise' | 'handel' | 'fans' | 'medien';
+export type GroundsCategory = 'anreise' | 'handel' | 'fans' | 'medien' | 'viertel';
 
 export const GROUNDS_CATEGORIES: { key: GroundsCategory; name: string; icon: IconName }[] = [
   { key: 'anreise', name: 'Anbindung & Anreise', icon: 'transit' },
   { key: 'handel', name: 'Gastronomie & Handel', icon: 'catering' },
   { key: 'fans', name: 'Fanbereich & Sicherheit', icon: 'shield' },
   { key: 'medien', name: 'Hospitality & Medien', icon: 'presse' },
+  { key: 'viertel', name: 'Vereinsviertel', icon: 'home' },
 ];
 
 export interface GroundsLevelDef {
@@ -104,6 +105,8 @@ export interface GroundsModuleDef {
   requires?: { facility: 'merchandising' | 'catering'; level: number };
   /** Kurzer Quellenhinweis für die Anzeige. */
   source?: string;
+  /** Steht nur auf einem gekauften Grundstück, nie auf dem Vorplatz (Vereinsviertel, engine/landSites.ts). */
+  plot?: boolean;
 }
 
 const L = (d: Partial<GroundsLevelDef> & Pick<GroundsLevelDef, 'name' | 'unlock' | 'cost'>): GroundsLevelDef =>
@@ -255,6 +258,66 @@ export const GROUNDS_MODULES: GroundsModuleDef[] = [
       L({ name: 'Flutlicht 1.200 lx', unlock: 1995, cost: 300000, upkeep: 1200, days: 120, permit: true, lux: 1200, att: 0.01, aiRep: 0 }),
       L({ name: 'Flutlicht 1.400 lx', unlock: 2005, cost: 300000, upkeep: 1400, days: 120, lux: 1400, att: 0.012, aiRep: 0 }),
       L({ name: 'LED-Flutlicht 1.600 lx', unlock: 2014, cost: 250000, upkeep: 700, days: 90, lux: 1600, att: 0.015, aiRep: 0 }),
+    ],
+  },
+  // ---------------------------------------------------------------- Vereinsviertel (nur auf gekauften Grundstücken)
+  // Wunsch Pascal 17.12.2026 (Konzept „Grundstücke außerhalb des Stadions bebauen“): große, flächige Bauten stehen
+  // draußen auf eigenem Land. Erlöse laufen über die Spieltagsskala wie Vereinsheim und Museum, damit sie mit den
+  // Preisen wachsen; Hotel, Geschäftshaus und Halle spielen ihr Geld erst nach 13–20 Jahren ein.
+  {
+    key: 'busPark', name: 'Busparkplatz Gästefans', category: 'viertel', noise: 0.4, wear: 0.4, lifespan: 30, plot: true,
+    desc: 'Die Busse der Gästefans halten auf eigenem Gelände statt in den Wohnstraßen. Der Gästeblock wird voller, und es gibt weniger Ärger auf dem Weg ins Stadion.',
+    levels: [
+      L({ name: 'Busparkplatz', unlock: 1980, cost: 60000, upkeep: 300, area: 1, days: 60, perMatch: 300, att: 0.005, risk: 0.08, aiRep: 80 }),
+      L({ name: 'Busterminal mit Gästeschleuse', unlock: 1995, cost: 260000, upkeep: 900, area: 1, days: 150, perMatch: 700, att: 0.01, risk: 0.15, aiRep: 86 }),
+    ],
+  },
+  {
+    key: 'bolzplatz', name: 'Bolzplatz', category: 'viertel', noise: 0.2, wear: 0.5, lifespan: 20, plot: true,
+    desc: 'Ein offener Platz für die Kinder und Jugendlichen aus dem Viertel. Kostet wenig und bringt dem Verein Zuneigung in der Nachbarschaft.',
+    levels: [
+      L({ name: 'Bolzplatz', unlock: 1975, cost: 15000, upkeep: 100, area: 1, days: 30, mood: 0.4, aiRep: 72 }),
+      L({ name: 'Kunstrasen-Bolzplatz mit Flutlicht', unlock: 1990, cost: 90000, upkeep: 400, area: 1, days: 60, mood: 0.8, aiRep: 78 }),
+      L({ name: 'Soccer-Court und Streetball', unlock: 2008, cost: 160000, upkeep: 700, area: 1, days: 75, mood: 1, brand: { regional: 0.1 }, aiRep: 82 }),
+    ],
+  },
+  {
+    key: 'hotel', name: 'Vereinshotel', category: 'viertel', noise: 0.2, wear: 0.4, lifespan: 30, plot: true,
+    desc: 'Ein eigenes Hotel neben dem Stadion: Gäste an Spieltagen, Messen und Tagungen unter der Woche. Teuer im Bau, spielt sein Geld erst über viele Jahre ein.',
+    levels: [
+      L({ name: 'Vereinshotel (60 Zimmer)', unlock: 1990, cost: 2400000, upkeep: 9000, area: 2, days: 420, monthly: 22000, brand: { regional: 0.2 }, aiRep: 90 }),
+      L({ name: 'Vereinshotel mit Tagungsbereich', unlock: 2005, cost: 1600000, upkeep: 13000, area: 2, days: 300, monthly: 33000, brand: { regional: 0.3, national: 0.1 }, aiRep: 92 }),
+    ],
+  },
+  {
+    key: 'office', name: 'Geschäftshaus', category: 'viertel', noise: 0.1, wear: 0.25, lifespan: 40, plot: true,
+    desc: 'Büros und Läden zum Vermieten, gern an Partner des Vereins. Bringt jeden Monat feste Miete, die mit den Preisen steigt.',
+    levels: [
+      L({ name: 'Geschäftshaus', unlock: 1990, cost: 1800000, upkeep: 2000, area: 2, days: 360, monthly: 10000, aiRep: 88 }),
+      L({ name: 'Bürohaus mit Partneretage', unlock: 2010, cost: 1000000, upkeep: 3000, area: 2, days: 270, monthly: 15000, brand: { national: 0.1 }, aiRep: 90 }),
+    ],
+  },
+  {
+    key: 'eventHall', name: 'Veranstaltungshalle', category: 'viertel', noise: 0.7, wear: 0.4, lifespan: 30, plot: true,
+    desc: 'Konzerte, Messen, Hallenturniere und Basketball das ganze Jahr. Die größte Einnahmequelle im Viertel, aber auch der teuerste Bau.',
+    levels: [
+      L({ name: 'Mehrzweckhalle (4.000 Plätze)', unlock: 2000, cost: 4000000, upkeep: 15000, area: 3, days: 540, monthly: 32000, brand: { regional: 0.3 }, aiRep: 92 }),
+      L({ name: 'Arena (9.000 Plätze)', unlock: 2012, cost: 3000000, upkeep: 26000, area: 3, days: 420, monthly: 55000, brand: { regional: 0.5, national: 0.2 }, aiRep: 95 }),
+    ],
+  },
+  {
+    key: 'solar', name: 'Solarpark', category: 'viertel', noise: 0, wear: 0.2, lifespan: 25, plot: true,
+    desc: 'Sonnenstrom für Stadion und Gelände. Senkt die Stromrechnung und zeigt, dass der Verein an morgen denkt.',
+    levels: [
+      L({ name: 'Solarfeld', unlock: 2005, cost: 400000, upkeep: 500, area: 1, days: 120, monthly: 3000, aiRep: 84 }),
+      L({ name: 'Solarpark mit Speicher', unlock: 2015, cost: 500000, upkeep: 900, area: 2, days: 150, monthly: 7000, brand: { regional: 0.1 }, aiRep: 88 }),
+    ],
+  },
+  {
+    key: 'mobility', name: 'Mobilitätsstation', category: 'viertel', noise: 0.1, wear: 0.4, lifespan: 15, plot: true,
+    desc: 'Leihräder, Roller und Ladesäulen am Rand des Viertels. Mehr Zuschauer kommen ohne eigenes Auto, die Anreise entspannt sich.',
+    levels: [
+      L({ name: 'Mobilitätsstation', unlock: 2020, cost: 300000, upkeep: 1500, area: 1, days: 120, transitCap: 2500, att: 0.01, mood: 0.3, aiRep: 84 }),
     ],
   },
 ];

@@ -20,7 +20,15 @@ export type GroundsModuleKey =
   | 'choreoRoom'   // Fanräume & Choreo-Lager
   | 'hospitality'  // VIP-Zelt → Business-Club → Premium
   | 'press'        // Pressetribüne → Pressezentrum → TV-Compound
-  | 'floodlight';  // Flutlicht (Lux-Stufen, Lizenzauflage)
+  | 'floodlight'   // Flutlicht (Lux-Stufen, Lizenzauflage)
+  // Vereinsviertel (Wunsch Pascal 17.12.2026): stehen nur auf gekauften Grundstücken
+  | 'busPark'      // Busparkplatz für Gästefans
+  | 'bolzplatz'    // Bolzplatz für die Nachbarn
+  | 'hotel'        // Vereinshotel
+  | 'office'       // Geschäftshaus (vermietet)
+  | 'eventHall'    // Veranstaltungshalle
+  | 'solar'        // Solarpark
+  | 'mobility';    // Mobilitätsstation
 
 /** Lage des Stadions in der Stadt (fest je Verein). */
 export type GroundsLocation = 'innenstadt' | 'stadtteil' | 'stadtrand';
