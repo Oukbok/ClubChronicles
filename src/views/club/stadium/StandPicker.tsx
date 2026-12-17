@@ -7,7 +7,7 @@
 // „Ganzes Stadion auswählen“ und „Auswahl aufheben“. Feste Höhe, nichts verschiebt
 // sich. CSS: styles/28-plan-tiles.css (.pln-pick).
 // =============================================================================
-import type { MouseEvent } from 'react';
+import { useLayoutEffect, useRef, type MouseEvent } from 'react';
 import { STAND_KEYS, STAND_LABEL, type StandKey } from '../../../engine/stadiumStands';
 import { howOf, type PickHow } from './standSelect';
 
@@ -43,6 +43,31 @@ const INNER: string[] = [
   `M${X0 + R} ${Y0 + T - 4} H${X1 - R}`, arcIn(C.se, -PI / 2), `M${X1 - T + 4} ${Y0 + R} V${Y1 - R}`, arcIn(C.sw, 0),
 ];
 export type FanMark = 'home' | 'away' | null;
+/** Größte Textbreite je Feld (SVG-Einheiten): lange Seiten, kurze Seiten (gedreht, Länge R…R), Kurven. */
+const FIT_LONG = X1 - X0 - 2 * R - 16, FIT_SHORT = Y1 - Y0 - 2 * R - 14, FIT_CURVE = T - 10;
+
+/** Text, der länger als data-fit ist, auf die Breite stauchen (Wunsch Pascal 17.12.2026: Text bleibt im Feld).
+ *  Läuft nach jedem Rendern und nach der DOM-Übersetzung (MutationObserver), weil andere Sprachen länger sind. */
+function fitTexts(svg: SVGSVGElement) {
+  svg.querySelectorAll<SVGTextElement>('text[data-fit]').forEach((t) => {
+    const max = Number(t.dataset.fit);
+    t.removeAttribute('textLength'); t.removeAttribute('lengthAdjust');
+    if (t.getComputedTextLength() > max) { t.setAttribute('textLength', String(max)); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+  });
+}
+function useFitTexts() {
+  const ref = useRef<SVGSVGElement>(null);
+  useLayoutEffect(() => { if (ref.current) fitTexts(ref.current); });
+  useLayoutEffect(() => {
+    const svg = ref.current;
+    if (!svg || typeof MutationObserver === 'undefined') return;
+    const mo = new MutationObserver(() => fitTexts(svg));
+    mo.observe(svg, { subtree: true, childList: true, characterData: true });
+    return () => mo.disconnect();
+  }, []);
+  return ref;
+}
+
 const PX = X0 + T + 12, PY = Y0 + T + 12, PW = X1 - X0 - 2 * T - 24, PH = Y1 - Y0 - 2 * T - 24;
 
 export function StandPicker({ sel, info, isNew, fans, curveName, onPick, onAll, onClear }: {
@@ -51,14 +76,15 @@ export function StandPicker({ sel, info, isNew, fans, curveName, onPick, onAll, 
   fans?: FanMark[]; curveName?: string;
   onPick: (k: StandKey, how: PickHow, pos: number) => void; onAll: () => void; onClear: () => void;
 }) {
+  const svgRef = useFitTexts();
   const all = STAND_KEYS.every((k) => sel.includes(k));
   const click = (k: StandKey, pos: number) => (e: MouseEvent) => { e.preventDefault(); onPick(k, howOf(e), pos); };
   // Strg-/Shift-Klick soll keinen Text markieren
   const noSelect = (e: MouseEvent) => { if (e.shiftKey || e.ctrlKey || e.metaKey) e.preventDefault(); };
-  const diff = (k: StandKey, on: boolean) => {
+  const diff = (k: StandKey, on: boolean, sep: string) => {
     const d = info[k].diff;
     if (isNew || !d) return null;
-    return <tspan className={`spk-d ${d > 0 ? 'pos' : 'neg'} ${on ? 'on' : ''}`}>{` · ${d > 0 ? '+' : '−'}${n0(Math.abs(d))}`}</tspan>;
+    return <tspan className={`spk-d ${d > 0 ? 'pos' : 'neg'} ${on ? 'on' : ''}`}>{`${sep}${d > 0 ? '+' : '−'}${n0(Math.abs(d))}`}</tspan>;
   };
   const cOn = sel.includes('corners');
   return (
@@ -77,7 +103,7 @@ export function StandPicker({ sel, info, isNew, fans, curveName, onPick, onAll, 
             {fans.includes('away') && <span><i className="spf-sw away" />Gästeblock</span>}
           </span>}
           <em>{all ? 'Ganzes Stadion' : sel.length ? `${sel.length} gewählt` : 'nichts gewählt'}</em></div>
-        <svg viewBox="0 0 420 320" role="group" aria-label="Grundriss des Stadions" onMouseDown={noSelect}>
+        <svg ref={svgRef} viewBox="0 0 420 320" role="group" aria-label="Grundriss des Stadions" onMouseDown={noSelect}>
           {CURVES.map((c) => (
             <path key={c.pos} className={`spk-st ${cOn ? 'on' : ''} ${info.corners.built ? '' : 'open'}`} d={c.d} data-stand="corners" data-pos={c.pos} onClick={click('corners', c.pos)}>
               <title>{`${STAND_LABEL.corners}: ${info.corners.built ? `${n0(info.corners.cap)} Plätze` : 'offen'}`}</title>
@@ -90,14 +116,21 @@ export function StandPicker({ sel, info, isNew, fans, curveName, onPick, onAll, 
           <circle className="spk-line" cx={PX + PW / 2} cy={PY + PH / 2} r={PH * 0.15} />
           {SIDES.map((s) => {
             const on = sel.includes(s.k), i = info[s.k];
-            return (
-              <g key={s.k} className={`spk-lab ${on ? 'on' : ''}`} transform={`translate(${s.at[0]} ${s.at[1]})${s.rot ? ` rotate(${s.rot})` : ''}`}>
-                <text y="-3" className="spk-n">{STAND_LABEL[s.k]}</text>
-                <text y="14" className="spk-s"><tspan>{i.built ? `${n0(i.cap)} Plätze` : 'nicht gebaut'}</tspan>{diff(s.k, on)}</text>
-              </g>
-            );
+            const cap = i.built ? `${n0(i.cap)} Plätze` : 'nicht gebaut';
+            const g = (kids: JSX.Element) => <g key={s.k} className={`spk-lab ${on ? 'on' : ''}`} transform={`translate(${s.at[0]} ${s.at[1]})${s.rot ? ` rotate(${s.rot})` : ''}`}>{kids}</g>;
+            if (!s.rot) return g(<>
+              <text y="-3" className="spk-n" data-fit={FIT_LONG}>{STAND_LABEL[s.k]}</text>
+              <text y="14" className="spk-s" data-fit={FIT_LONG}><tspan>{cap}</tspan>{diff(s.k, on, ' · ')}</text>
+            </>);
+            // Kurze Seiten (gedreht): Plätze und Änderung je eigene Zeile, sonst ragt der Text über die Kurven
+            const d = diff(s.k, on, '');
+            return g(<>
+              <text y={d ? -10 : -3} className="spk-n" data-fit={FIT_SHORT}>{STAND_LABEL[s.k]}</text>
+              <text y={d ? 6 : 14} className="spk-s" data-fit={FIT_SHORT}>{cap}</text>
+              {d && <text y="21" className="spk-s" data-fit={FIT_SHORT}>{d}</text>}
+            </>);
           })}
-          {CURVES.map((c) => <text key={c.pos} className={`spk-k ${cOn ? 'on' : ''}`} x={c.at[0]} y={c.at[1] + 4}>Kurve</text>)}
+          {CURVES.map((c) => <text key={c.pos} className={`spk-k ${cOn ? 'on' : ''}`} x={c.at[0]} y={c.at[1] + 4} data-fit={FIT_CURVE}>Kurve</text>)}
         </svg>
       </div>
     </section>

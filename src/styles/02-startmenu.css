@@ -288,7 +288,7 @@
   pointer-events: none;
   background: linear-gradient(180deg, rgba(var(--st-shade-rgb), 0.55) 0%, rgba(var(--st-shade-rgb), 0) 28%, rgba(var(--st-shade-rgb), 0) 72%, rgba(var(--st-shade-rgb), 0.8) 100%);
 }
-/* Spiellogo „Club Chronicles“ oben links (Logo Nr. 10 „Lorbeer-Lesezeichen“, Pascal 16.12.2026): rundes,
+/* Spiellogo „Club Chronicles“ oben links (Navy + Gold, Pascal 17.12.2026): rundes,
    freigestelltes Bild mit Schriftring. Linke Kante fluchtet mit dem Menü (96 px). */
 .st-brand {
   position: absolute;
