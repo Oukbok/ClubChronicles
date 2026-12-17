@@ -17,22 +17,11 @@ import { TIER_NAME } from '../../../engine/stadiumBlocks';
 import { homeCountryOf, type Game } from '../../../game/state';
 import type { StandId } from '../../../types';
 import { InfoTip } from '../../../ui/InfoTip';
+import { pitchLines, stadiumRing } from './stadiumRing';
 
-/** Tribünen auf dem Plan: Norden links, Haupttribüne (West) unten – wie in der Szene. */
-const SHAPE: Record<StandId, string> = {
-  gegen: 'M70 8 H230 V36 H70 Z',
-  haupt: 'M70 124 H230 V152 H70 Z',
-  tor1: 'M10 48 H38 V112 H10 Z',
-  tor2: 'M262 48 H290 V112 H262 Z',
-  ecke2: 'M10 40 Q12 10 62 8 V36 Q40 38 38 40 Z',
-  ecke1: 'M10 120 Q12 150 62 152 V124 Q40 122 38 120 Z',
-  ecke3: 'M290 40 Q288 10 238 8 V36 Q260 38 262 40 Z',
-  ecke4: 'M290 120 Q288 150 238 152 V124 Q260 122 262 120 Z',
-};
-const LABEL: Record<StandId, [number, number, string]> = {
-  gegen: [150, 22, 'Gegentribüne'], haupt: [150, 138, 'Haupttribüne'], tor1: [24, 80, 'N'], tor2: [276, 80, 'S'],
-  ecke2: [33, 26, 'NO'], ecke1: [33, 134, 'NW'], ecke3: [267, 26, 'SO'], ecke4: [267, 134, 'SW'],
-};
+/** Tribünen auf dem Plan als Ring von oben (stadiumRing.ts, wie die Tribünenauswahl): Norden links, Haupttribüne unten. */
+const RING = stadiumRing(4, 4, 296, 146, 30, 46);
+const SHORT: Record<StandId, string> = { gegen: 'Gegentribüne', haupt: 'Haupttribüne', tor1: 'N', tor2: 'S', ecke2: 'NO', ecke1: 'NW', ecke3: 'SO', ecke4: 'SW' };
 
 export function PlanFans({ g, year, onChange }: { g: Game; year: number; onChange: () => void }) {
   const club = g.clubs[g.managedClubId];
@@ -85,16 +74,17 @@ export function PlanFans({ g, year, onChange }: { g: Game; year: number; onChang
           </button>
         </div>
         <div className="spx-where">
-          <svg viewBox="0 0 300 160" className="spx-map spf-map" role="group" aria-label="Tribünen">
-            <rect x="48" y="44" width="204" height="72" className="pitch" />
-            <line x1="150" y1="44" x2="150" y2="116" className="line" /><circle cx="150" cy="80" r="11" className="line" />
+          <svg viewBox="0 0 300 150" className="spx-map spf-map" role="group" aria-label="Tribünen">
+            <rect x={RING.pitch.x} y={RING.pitch.y} width={RING.pitch.w} height={RING.pitch.h} rx="2" className="pitch" />
+            <path d={pitchLines(RING.pitch)} className="line" />
+            <circle cx={RING.pitch.x + RING.pitch.w / 2} cy={RING.pitch.y + RING.pitch.h / 2} r={RING.pitch.h * 0.15} className="line" />
             {STANDS.map((d) => {
               const kind = aways.includes(d.id) ? 'away' : homes.includes(d.id) ? 'home' : '';
-              const [lx, ly, lt] = LABEL[d.id];
+              const [lx, ly] = RING.mid[d.id], lt = SHORT[d.id];
               return (
                 <g key={d.id} className={`stand-pick ${kind}`} role="button" tabIndex={0} aria-pressed={!!kind} aria-label={`${d.name} · ${d.sub}`} data-tip={`${d.name} · ${d.sub}`}
                   onClick={() => click(d.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); click(d.id); } }}>
-                  <path d={SHAPE[d.id]} />
+                  <path d={RING.seg[d.id]} />
                   <text x={lx} y={ly + 3.5}>{lt}</text>
                 </g>
               );
