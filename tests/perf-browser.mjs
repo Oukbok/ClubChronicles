@@ -208,13 +208,13 @@ for (const file of SAVES) {
       for (let pass = 0; pass < Number(process.env.PASSES ?? 2); pass++) {
         for (let m = 0; m < mains; m++) {
           const main = await measure('.hd-nav-item', m);
-          const subs = await page.locator('.tn-sub-item').count();
+          const subs = await page.locator('.tn-sub-item:not([data-popup])').count();
           for (let s = 0; s < subs; s++) {
             if (process.env.PAGEFILTER) {
-              const lbl = await page.locator('.tn-sub-item').nth(s).textContent().catch(() => '');
+              const lbl = await page.locator('.tn-sub-item:not([data-popup])').nth(s).textContent().catch(() => '');
               if (!new RegExp(process.env.PAGEFILTER).test(lbl ?? '')) continue;
             }
-            const x = await measure('.tn-sub-item', s);
+            const x = await measure('.tn-sub-item:not([data-popup])', s);
             if (!x) continue;
             const k = `${main?.label ?? m} › ${x.label}`;
             (pages[k] ??= [])[pass] = x.ms;

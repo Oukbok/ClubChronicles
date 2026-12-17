@@ -325,18 +325,18 @@
 .spx-tile.on .spx-art .ln { stroke: var(--text); }
 .spx-where { display: grid; grid-template-columns: 300px 1fr; gap: 14px; align-items: center; }
 .spx-map { width: 300px; height: 150px; }
-.spx-map .stand { fill: rgba(var(--ink-rgb), 0.08); stroke: var(--border); }
+.spx-map .stand { fill: rgba(var(--ink-rgb), 0.06); stroke: var(--panel); stroke-width: 1.2; }
 .spx-map .pitch { fill: color-mix(in srgb, var(--pos) 45%, transparent); stroke: var(--border); }
 .spx-map .line { fill: none; stroke: rgba(var(--panel-rgb), 0.9); stroke-width: 1.2; }
 .spx-map .cap { font: 600 9px var(--font-ui); fill: var(--text-3); text-anchor: middle; text-transform: uppercase; letter-spacing: .06em; }
 .spx-map .spot { cursor: pointer; }
 .spx-map .spot.taken { cursor: default; opacity: 0.35; }
-.spx-map .spot rect { fill: var(--panel); stroke: var(--text-3); stroke-width: 1.4; }
+.spx-map .spot path { fill: rgba(var(--ink-rgb), 0.1); stroke: var(--panel); stroke-width: 1.2; }
 .spx-map .spot text { font: 700 10px var(--font-ui); fill: var(--text-2); text-anchor: middle; pointer-events: none; }
-.spx-map .spot:hover rect { stroke: var(--text); }
-.spx-map .spot.on rect { fill: var(--navy, var(--text)); stroke: var(--navy, var(--text)); }
+.spx-map .spot:hover path { fill: rgba(var(--ink-rgb), 0.2); }
+.spx-map .spot.on path { fill: var(--navy, var(--text)); }
 .spx-map .spot.on text { fill: var(--navy-ink, var(--panel)); }
-.spx-map .spot:focus-visible rect { stroke: var(--focus-ring, var(--text)); stroke-width: 2.4; }
+.spx-map .spot:focus-visible path { stroke: var(--focus-ring, var(--text)); stroke-width: 2.4; }
 /* Fans im Stadion: Tribünenplan (Fankurve über mehrere Tribünen, Gästeblock) */
 .spf-pick { display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 12px; border-radius: var(--r-l); border: 1px solid var(--border); background: var(--panel); cursor: pointer; text-align: left; }
 .spf-pick span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
@@ -347,10 +347,10 @@
 .spf-sw.home { background: var(--club-accent, var(--accent)); }
 .spf-sw.away { background: var(--navy, var(--text-2)); }
 .spf-map .stand-pick { cursor: pointer; }
-.spf-map .stand-pick path { fill: rgba(var(--ink-rgb), 0.1); stroke: var(--text-3); stroke-width: 1.2; }
-.spf-map .stand-pick:hover path { stroke: var(--text); fill: rgba(var(--ink-rgb), 0.18); }
-.spf-map .stand-pick.home path { fill: var(--club-accent, var(--accent)); stroke: var(--club-accent, var(--accent)); }
-.spf-map .stand-pick.away path { fill: var(--navy, var(--text-2)); stroke: var(--navy, var(--text-2)); }
+.spf-map .stand-pick path { fill: rgba(var(--ink-rgb), 0.1); stroke: var(--panel); stroke-width: 1.2; }
+.spf-map .stand-pick:hover path { fill: rgba(var(--ink-rgb), 0.2); }
+.spf-map .stand-pick.home path { fill: var(--club-accent, var(--accent)); }
+.spf-map .stand-pick.away path { fill: var(--navy, var(--text-2)); }
 .spf-map .stand-pick text { font: 700 9.5px var(--font-ui); fill: var(--text-2); text-anchor: middle; pointer-events: none; }
 .spf-map .stand-pick.home text, .spf-map .stand-pick.away text { fill: var(--navy-ink, var(--panel)); }
 .spf-map .stand-pick:focus-visible path { stroke: var(--focus-ring, var(--text)); stroke-width: 2.4; }
@@ -520,3 +520,7 @@ button.sv-tile:hover:not(:disabled) { background: var(--btn-bg-hover); }
 .spf-tier-row small { color: var(--text-3); text-align: right; white-space: nowrap; }
 .spf-tier-btns { gap: 4px; }
 .spf-tier-btns .b3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Planer Vereinsviertel: Vorschlag mit Stern, Nachbar-Bonus in Grün (echtes Signal: mehr Geld/Stimmung) */
+.bc-opt.sv-star b { display: inline-flex; align-items: center; gap: 6px; }
+.bc-opt.sv-star b svg { color: var(--navy-fg); flex: none; }
+.bc-opt .sv-bonus { color: var(--pos); }

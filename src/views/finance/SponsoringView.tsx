@@ -19,7 +19,7 @@ import { stadiumExtra } from './sponsor/StadiumParts';
 import { CATS, freeCount, spContext, type SpTab } from './sponsor/model';
 import { useSponsorUi } from './sponsor/useSponsorUi';
 
-const OLD: Record<string, SpTab> = { haupt: 'trikot', partner: 'uebersicht', namen: 'stadion', pyramide: 'premium', banden: 'stadion' };
+const OLD: Record<string, SpTab> = { haupt: 'trikot', partner: 'uebersicht', namen: 'stadion', pyramide: 'premium' };
 
 export function SponsoringView({ g, onGoto, onChange }: { g: Game; onGoto: (s: Screen) => void; onChange: () => void }) {
   const [raw, setTab] = useSubTab<SpTab>('finanzen.sponsoring', 'uebersicht');

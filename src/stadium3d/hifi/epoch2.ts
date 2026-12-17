@@ -156,7 +156,7 @@ function roofHoops(c: Ctx) {
   k.sweep('shell', rect(dF - 0.2, zF - 0.4, dF + 0.08, zF + 0.4));
   // Entwurf: hohe weiße Stahlbögen vor der Glasfassade, vom Boden nach außen gewölbt bis zur Dachkante, alle 7,5 m
   const db = prof.depth, segs = k.hi ? 14 : 7, out = Math.min(5, 1.5 + zB * 0.12);
-  const arcP = (s: number): P => [db + 0.6 + out * Math.sin(Math.PI * s * 0.9) + (dB - db) * s * s, (zB + 0.3) * s];
+  const arcP = (s: number): P => [db + 0.6 + out * Math.sin(Math.PI * s * 0.9) + (dB - db) * s * s, 0.32 + (zB - 0.02) * s];
   k.bays(7.5, db, (t) => {
     for (let i = 0; i < segs; i++) k.cyl('shell', k.at(t, ...arcP(i / segs)), k.at(t, ...arcP((i + 1) / segs)), 0.32, 12, false);
     k.sec('steel', t, [dB, zB - 0.4], [dF + 0.2, zAt(dF + 0.2) - 0.3], 0.4);

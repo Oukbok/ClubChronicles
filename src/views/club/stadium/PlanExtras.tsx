@@ -14,11 +14,12 @@ import {
   type AdsKind, type BoardGroup, type BoardKind, type BoardSpot, type StadiumExtras,
 } from '../../../engine/stadiumExtras';
 import { nominalCost } from '../../../game/stadiumGame';
-import type { StadiumBlock } from '../../../types';
+import type { StadiumBlock, StandId } from '../../../types';
 import Icon from '../../../components/Icon';
 import { fmtDM } from '../../../ui/format';
 import { InfoTip } from '../../../ui/InfoTip';
 import { Photo } from './PlanArt';
+import { pitchLines, stadiumRing } from './stadiumRing';
 
 const span = (from: number, until?: number) => (until ? `${from || 'bis'}${from ? '–' : ' '}${until}` : from ? `ab ${from}` : 'immer');
 
@@ -60,29 +61,30 @@ function Tile({ on, disabled, title, art, photo, name, sub, note, onClick }: { o
   );
 }
 
-/** Standort-Plan: Spielfeld von oben, Tafel-Orte zum Anklicken. Norden links (wie in der Szene). */
-const SPOT_POS: Record<BoardSpot, [number, number]> = { north: [18, 60], south: [222, 60], nw: [30, 106], ne: [30, 14], sw: [210, 106], se: [210, 14], center: [120, 60] };
+/** Standort-Plan: das Stadion als Ring von oben (stadiumRing.ts, wie die Tribünenauswahl), Norden links. Die Orte hinter den
+ *  Toren und in den Kurven sind die Tribünen selbst zum Anklicken; gewählt = Navy gefüllt, belegt = blass. */
+const RING = stadiumRing(4, 4, 296, 146, 30, 46);
+const SPOT_STAND: Partial<Record<BoardSpot, StandId>> = { north: 'tor1', south: 'tor2', nw: 'ecke1', ne: 'ecke2', se: 'ecke3', sw: 'ecke4' };
 const SPOT_SHORT: Record<BoardSpot, string> = { north: 'N', south: 'S', nw: 'NW', ne: 'NO', sw: 'SW', se: 'SO', center: '' };
 function SpotMap({ chosen, taken, onToggle }: { chosen: BoardSpot[]; taken: BoardSpot[]; onToggle: (s: BoardSpot) => void }) {
   const spots: BoardSpot[] = ['north', 'south', 'nw', 'ne', 'sw', 'se'];
   return (
-    <svg viewBox="0 0 240 120" className="spx-map" role="group" aria-label="Standort der Anzeigetafel">
-      <rect x="4" y="4" width="232" height="112" rx="26" className="stand" />
-      <rect x="44" y="22" width="152" height="76" className="pitch" />
-      <line x1="120" y1="22" x2="120" y2="98" className="line" />
-      <circle cx="120" cy="60" r="12" className="line" />
-      <rect x="44" y="44" width="16" height="32" className="line" /><rect x="180" y="44" width="16" height="32" className="line" />
-      <text x="120" y="114" className="cap">Haupttribüne</text>
-      <text x="120" y="13" className="cap">Gegengerade</text>
+    <svg viewBox="0 0 300 150" className="spx-map" role="group" aria-label="Standort der Anzeigetafel">
+      <path d={RING.seg.haupt} className="stand" /><path d={RING.seg.gegen} className="stand" />
+      <rect x={RING.pitch.x} y={RING.pitch.y} width={RING.pitch.w} height={RING.pitch.h} rx="2" className="pitch" />
+      <path d={pitchLines(RING.pitch)} className="line" />
+      <circle cx={RING.pitch.x + RING.pitch.w / 2} cy={RING.pitch.y + RING.pitch.h / 2} r={RING.pitch.h * 0.15} className="line" />
+      <text x={RING.mid.haupt[0]} y={RING.mid.haupt[1] + 3.5} className="cap">Haupttribüne</text>
+      <text x={RING.mid.gegen[0]} y={RING.mid.gegen[1] + 3.5} className="cap">Gegengerade</text>
       {spots.map((s) => {
-        const on = chosen.includes(s), off = taken.includes(s);
-        const [cx, cy] = SPOT_POS[s];
-        if (off) return <g key={s} className="spot taken" aria-label={`${SPOT_NAME[s]}: belegt`} data-tip={`${SPOT_NAME[s]}: von einer anderen Anzeige belegt`}><rect x={cx - 13} y={cy - 9} width="26" height="18" rx="4" /></g>;
+        const id = SPOT_STAND[s]!, on = chosen.includes(s), off = taken.includes(s);
+        const [cx, cy] = RING.mid[id];
+        if (off) return <g key={s} className="spot taken" aria-label={`${SPOT_NAME[s]}: belegt`} data-tip={`${SPOT_NAME[s]}: von einer anderen Anzeige belegt`}><path d={RING.seg[id]} /><text x={cx} y={cy + 4}>{SPOT_SHORT[s]}</text></g>;
         return (
           <g key={s} className={`spot ${on ? 'on' : ''}`} role="button" tabIndex={0} aria-pressed={on} aria-label={SPOT_NAME[s]} data-tip={SPOT_NAME[s]}
             onClick={() => onToggle(s)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(s); } }}>
-            {s === 'center' ? <rect x={cx - 11} y={cy - 11} width="22" height="22" rx="3" /> : <rect x={cx - 13} y={cy - 9} width="26" height="18" rx="4" />}
-            {SPOT_SHORT[s] && <text x={cx} y={cy + 4}>{SPOT_SHORT[s]}</text>}
+            <path d={RING.seg[id]} />
+            <text x={cx} y={cy + 4}>{SPOT_SHORT[s]}</text>
           </g>
         );
       })}

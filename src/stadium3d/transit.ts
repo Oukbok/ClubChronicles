@@ -22,6 +22,7 @@ import type { Frame } from './layout';
 import type { Mat } from './palette';
 import { hash, tree } from './plants';
 import { routeOf } from './actors';
+import { freePhase, onRing, pointAt, schedule, type Pt, type Ring } from './traffic';
 
 /** Spieltag: mehr Fahrgäste, viele im Hemd der Vereinsfarbe. */
 export interface TransitDay { busy?: boolean; shirt?: string }
@@ -99,6 +100,11 @@ export function buildTransit(acc: Acc, f: Frame, ext: number, v0: number, level:
   /** Ziel der Fahrgäste: durchs Haupttor auf den Torweg. */
   const toGate = (k: number): P => [(hash(k + 4) - 0.5) * 4, gate - 9 - hash(k + 5) * 6];
   const viaGate = (k: number): P[] => [[(hash(k + 4) - 0.5) * 5, gate - 0.4]];
+  /** Fußgängerüberweg über die Ringstraße bei u: Mittelstrich dort überdeckt, Balken in Fahrtrichtung. */
+  const zebra = (u: number) => {
+    acc.box('road', f, u - 2.2, u + 2.2, ring + 0.2, ring + road - 0.2, 0.06, 0.092);
+    for (let k = 0; k < 6; k++) acc.box('adWhite', f, u - 2, u + 2, ring + 0.6 + k * 1.2, ring + 1.2 + k * 1.2, 0.092, 0.1);
+  };
 
   // Hauptstraße mit Gehwegen und Mittelstreifen
   acc.box('road', f, -L, L, road0, road1, 0.02, 0.07);
@@ -144,6 +150,8 @@ export function buildTransit(acc: Acc, f: Frame, ext: number, v0: number, level:
   const w1 = way1.map(([u, v]) => W(u, v)), w2 = way2.map(([u, v]) => W(u, v));
   const r1 = routeOf({ a: w1[0], b: w1[w1.length - 1], via: w1.slice(1, -1) }), r2 = routeOf({ a: w2[0], b: w2[w2.length - 1], via: w2.slice(1, -1) });
   const s1 = shareAt(r1, W(STOP_U, RN)), s2 = shareAt(r2, W(STOP_U, RF));
+  // Gegenrichtung im selben Umlauf wie die Hinrichtung (traffic.ts plant die Autos über einen gemeinsamen Takt)
+  const same = (v: number) => (v * r2.len) / r1.len;
   const vehicle = (kind: 'bus' | 'tram', w: P[], speed: number, phase: number, tint: Mat, stop?: number, pause = 0.1) =>
     acc.actors.push({ kind, a: w[0], b: w[w.length - 1], via: w.slice(1, -1), speed, phase, tint, pause, oneWay: true, stop, lift: kind === 'tram' ? 0.1 : 0 });
   if (tram) {
@@ -178,12 +186,12 @@ export function buildTransit(acc: Acc, f: Frame, ext: number, v0: number, level:
       acc.box('glassClear', f, STOP_U - 6, STOP_U + 6, ring + road + 2.65, ring + road + 2.75, 0.45, 2.5); acc.box('roofDark', f, STOP_U - 6.4, STOP_U + 6.4, ring + road + 0.9, ring + road + 3.1, 2.7, 2.84);
       for (const u of [STOP_U - 6, STOP_U + 6]) acc.box('steel', f, u - 0.06, u + 0.06, ring + road + 2.63, ring + road + 2.75, 0.3, 2.7);
       // Fußgängerüberweg zum Tor
-      for (let k = 0; k < 6; k++) acc.box('adWhite', f, -9, -5, ring + 0.6 + k * 1.2, ring + 1.2 + k * 1.2, 0.07, 0.09);
-      const t2 = { speed: 11, len: r2.len, phase: stopPhase(s2, 0.12) + 0.45, stop: s2, pause: 0.12 };
-      vehicle('tram', w2, 11, t2.phase, 'adYellow', s2, 0.12);
+      zebra(-7);
+      const t2 = { speed: same(11), len: r2.len, phase: stopPhase(s2, 0.12) + 0.45, stop: s2, pause: 0.12 };
+      vehicle('tram', w2, t2.speed, t2.phase, 'adYellow', s2, 0.12);
       alight(t2, 4, [STOP_U, ring + road + 1.4], 22, toGate, 600, 0, 0, (k) => [[-7, ring + road + 1.2], [-7, ring - 0.6], ...viaGate(k)]);
       waiting(3, STOP_U - 6, STOP_U + 6, ring + road + 1.6, 450, 0.3, -1);
-    } else vehicle('tram', w2, 11, 0.55, 'adYellow');
+    } else vehicle('tram', w2, same(11), 0.55, 'adYellow');
   } else if (level >= 1) {
     // Sonderbusse: halten auf der Fahrbahn vor dem Tor, Gegenrichtung fährt durch
     const n = Math.min(2, level + 1);
@@ -193,7 +201,7 @@ export function buildTransit(acc: Acc, f: Frame, ext: number, v0: number, level:
       alight(bv, 4, [STOP_U, ring - 1.4], 8, toGate, 100 + i * 50, 0, 0, viaGate);
     }
     waiting(3, STOP_U - 6, STOP_U + 4, ring - 1.6, 300, 0.3, 1);
-    vehicle('bus', w2, 10, 0.3, 'adBlue');
+    vehicle('bus', w2, same(9), 0.3, 'adBlue');
   }
 
   if (level >= 3) { // U-Bahn (Wunsch Pascal): Treppenabgang am Haltestellenplatz mit Glasdach und blauer Säule; alle paar Minuten kommt ein Schwung Leute herauf
@@ -234,4 +242,74 @@ export function buildTransit(acc: Acc, f: Frame, ext: number, v0: number, level:
     waiting(4, -40, 40, d0 + 0.3, 900, h + 0.9, 1);
   }
   acc.actors.push({ kind: 'train', a: W(-far, tv[1]), b: W(far, tv[1]), speed: 30, phase: 0.6, tint: level >= 4 ? 'plaster' : 'adRed', lift: h + 0.26, oneWay: true });
+
+  // Fußweg vom Stadion-Bahnhof zum Tor (Pascal 17.12.2026): Unterführung unter der Hauptstraße am westlichen Zubringer,
+  // Gehweg am Zubringer hinauf, an der Ringstraße entlang bis zum Überweg vor dem Platz, Schilder an jeder Abzweigung
+  if (level >= 4) {
+    const ZU = -44, sw = -c + 3.5, sv = road1 + 3.7, nv = road0 - 3.7;
+    // Wege: Pflaster vom Bahnhof zur Unterführung, Gehweg am Zubringer (stadionseitig), Überweg über die Ringstraße
+    acc.box('pad', f, -c + 18, 16, road1 + 2, road1 + 3.2, 0.02, 0.1);
+    acc.box('curb', f, -c + 2.6, -c + 4.4, ring + road, road0 - 2, 0.02, 0.16);
+    zebra(ZU);
+    // Treppenhäuser der Unterführung: Betonwände, Glasdach, blaues Band; offen zum Weg, die Treppe liegt im Haus
+    const house = (uOpen: number, uBack: number, vc: number) => {
+      const a = Math.min(uOpen, uBack), b = Math.max(uOpen, uBack), back = uBack > uOpen ? b : a;
+      acc.box('dark', f, a, b, vc - 1.6, vc + 1.6, 0.02, 0.1);
+      for (const v of [vc - 1.8, vc + 1.6]) acc.box('concrete', f, a, b, v, v + 0.2, 0, 2.5);
+      acc.box('concrete', f, back - 0.2, back + 0.2, vc - 1.8, vc + 1.8, 0, 2.5);
+      for (let i = 0; i < 6; i++) { const u = uOpen + Math.sign(uBack - uOpen) * (1.4 + i * 0.9); acc.box('steel', f, u - 0.05, u + 0.05, vc - 1.5, vc + 1.5, 0.1, 0.12); } // Stufenkanten
+      acc.box('glassClear', f, a - 0.4, b + 0.4, vc - 2.1, vc + 2.1, 2.5, 2.6);
+      acc.box('adBlue', f, a - 0.4, b + 0.4, vc - 2.15, vc - 2.05, 2.2, 2.6); acc.box('adBlue', f, a - 0.4, b + 0.4, vc + 2.05, vc + 2.15, 2.2, 2.6);
+      acc.box('adWhite', f, uOpen - 0.06, uOpen + 0.06, vc - 1.2, vc + 1.2, 2.25, 2.45);
+    };
+    house(-c + 18.5, -c + 11.5, sv);
+    house(-c + 4.8, -c + 11.8, nv);
+    // Wegweiser: blaue Tafel mit weißem Pfeil am Mast; `along` = Tafel quer zu u (Weg entlang u) oder quer zu v, `dir` = Pfeil in ±Richtung
+    const sign = (u: number, v: number, alongU: boolean, dir: 1 | -1) => {
+      acc.box('steel', f, u - 0.05, u + 0.05, v - 0.05, v + 0.05, 0, 2.85);
+      if (alongU) acc.box('adBlue', f, u - 0.7, u + 0.7, v - 0.04, v + 0.04, 2.3, 2.8); else acc.box('adBlue', f, u - 0.04, u + 0.04, v - 0.7, v + 0.7, 2.3, 2.8);
+      for (const o of [-0.05, 0.05]) {
+        const Q = (s: number, z: number): [number, number, number] => { const [x, y] = alongU ? W(u + dir * s, v + o) : W(u + o, v + dir * s); return [x, y, z]; };
+        acc.quad('adWhite', Q(-0.5, 2.5), Q(0.15, 2.5), Q(0.15, 2.6), Q(-0.5, 2.6));
+        acc.tri('adWhite', Q(0.1, 2.38), Q(0.5, 2.55), Q(0.1, 2.72));
+        acc.tri('adWhite', Q(0.1, 2.72), Q(0.5, 2.55), Q(0.1, 2.38));
+        acc.quad('adWhite', Q(-0.5, 2.5), Q(-0.5, 2.6), Q(0.15, 2.6), Q(0.15, 2.5));
+      }
+    };
+    sign(14.5, road1 + 2.7, true, -1);
+    sign(-c + 20.5, road1 + 2.4, true, -1);
+    sign(-c + 2.9, road0 - 6.5, false, -1);
+    sign(-c + 6, ring + road + 1.4, true, 1);
+    sign(ZU - 2.8, ring + road + 1.4, false, -1);
+    // Fußgänger: Gruppe vom Bahnhof zur Unterführung (A), aus dem nördlichen Treppenhaus über den Überweg zum Tor (B).
+    // Alle im Umlauf der Bahn (n · P); der Zeitpunkt der Gruppe wird so gewählt, dass auf dem Überweg nie eine Bahn fährt.
+    const P = r1.len / 11, n = day.busy ? 12 : 6;
+    const crew = Array.from({ length: n }, (_, j) => {
+      const k = 1200 + j * 5.3, sp = 1.3 + hash(k + 1) * 0.2, lane = (hash(k + 2) - 0.5) * 1.2;
+      const A: P[] = [[12 + (hash(k) - 0.5) * 3, d0 - 8.6], [12, road1 + 2.6 + lane * 0.3], [-c + 20, road1 + 2.6 + lane * 0.3], [-c + 18.5, sv + lane], [-c + 13, sv + lane]];
+      const B: P[] = [[-c + 10.5, nv + lane], [-c + 4.8, nv + lane], [sw, road0 - 5.4], [sw + lane * 0.4, ring + road + 0.9], [ZU, ring + road + 0.9 + lane * 0.3], [ZU + lane, ring - 1.2], [-9, ring - 1.2 - lane * 0.3], ...viaGate(k), toGate(k)];
+      const rA = routeOf({ a: W(...A[0]), b: W(...A[A.length - 1]), via: A.slice(1, -1).map((p) => W(...p)) });
+      const rB = routeOf({ a: W(...B[0]), b: W(...B[B.length - 1]), via: B.slice(1, -1).map((p) => W(...p)) });
+      return { k, sp, A, B, rA, rB, delay: j * 2.2 + hash(k + 3) * 1.5, tA: rA.len / sp, tB: rB.len / sp };
+    });
+    const T = P * Math.ceil(Math.max(...crew.map((w) => Math.max(w.tA, w.tB))) / (0.9 * P));
+    const R: Ring = { hx: ext - ring - road, hy: f.y, ring, road };
+    const dt = 0.25, plan = schedule(acc.actors, R, T, dt);
+    const tunnel = 16, phis = Array.from({ length: 120 }, (_, i) => i / 120);
+    const phi = freePhase(plan, dt, phis, (t, ph) => {
+      const out: Pt[] = [];
+      for (const w of crew) {
+        const local = (((t - ph * T - w.delay - w.tA - tunnel) % T) + T) % T;
+        if (local < w.tB) { const p = pointAt(w.rB, local * w.sp); if (onRing(R, p[0], p[1])) out.push([p[0], p[1], 0.5]); }
+      }
+      return out;
+    }, 1.2) ?? 0;
+    const frac = (x: number) => x - Math.floor(x);
+    for (const w of crew) {
+      const sA = phi * T + w.delay, sB = sA + w.tA + tunnel;
+      const person = (pts: P[], start: number, dur: number) => acc.actors.push({ kind: 'person', a: W(...pts[0]), b: W(...pts[pts.length - 1]), via: pts.slice(1, -1).map((p) => W(...p)), speed: w.sp, phase: hash(w.k + 3), ...look(w.k),
+        ride: { rate: 1 / T, phase: frac(0.02 - start / T), from: 0.02, to: 0.02 + dur / T } });
+      person(w.A, sA, w.tA); person(w.B, sB, w.tB);
+    }
+  }
 }

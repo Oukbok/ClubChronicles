@@ -1,5 +1,5 @@
 // =============================================================================
-// Sponsoring › Stadion: Kopf über der Bandentabelle (Stadionname, Tribünennamen)
+// Sponsoring › Stadion: Stadionname und Tribünennamen (Banden haben einen eigenen Reiter)
 // und die Angebote für den Stadionnamen (Wahl Pascal 17.12.2026, Mockup runde2 04).
 // Unterschreiben öffnet die Karteikarte mit Rückfrage (Fans verlieren Stimmung).
 // =============================================================================
@@ -64,8 +64,10 @@ export function stadiumExtra(ctx: SpCtx, ui: SponsorUi): CatExtra {
           </div>
         );
       })}
-      {ctx.offers.some((o) => o.slot === 'banden' || o.slot === 'wetten') && <div className="spc-sec">Banden</div>}
     </>
   ) : null;
-  return { head, offers: offerRows, offerCount: offers.length, free: free ? 1 : 0 };
+  const named = STANDS.filter((s) => club.standNames?.[s.id]?.kind === 'sponsor').length;
+  const hint = [nr ? `Stadionname ${fmtDM(namingAnnualNominal(nr, club, year))} pro Jahr` : free ? 'Stadionname frei' : `Namensrechte ab ${NAMING_RIGHTS_YEAR}`,
+    `${named} von ${STANDS.length} Tribünen mit Partner`].join(' · ');
+  return { head, offers: offerRows, offerCount: offers.length, free: free ? 1 : 0, hint };
 }

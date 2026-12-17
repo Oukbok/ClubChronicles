@@ -133,8 +133,6 @@ span.pl-money { font-weight: 400; }
 [data-ui] .mk .pl-table .mk-stars svg { width: calc(131.6px * var(--s)); height: calc(24.75px * var(--s)); }
 [data-ui] .mk table.pl-table th, [data-ui] .mk table.pl-table td { padding: 0 calc(9px * var(--s)); }
 [data-ui] .pl-player, [data-ui] .pl-club { gap: calc(11.25px * var(--s)); }
-/* Lage wie im Mockup (Tabelle oben bei 166 px auf 1920×1080): 5,5 Bildschirm-px näher an die Reiter */
-.sub3-page > .dpage.mk-split { margin-top: -7.33px; }
 [data-ui] .mk table.pl-table td.mk-c-check, [data-ui] .mk table.pl-table th.mk-c-check { padding: 0; }
 .mk .pl-table .pl-money.wrap { display: inline-block; white-space: normal; line-height: 1.1; }
 [data-ui] .mk .pl-table .posb { gap: calc(4px * var(--s)); }

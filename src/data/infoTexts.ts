@@ -1101,6 +1101,11 @@ export const INFO_TEXTS = {
     text: 'Jedes Gebäude steht ganz an einem Ort: auf dem Vorplatz des Stadions oder auf eigenen Grundstücken. Hier wählst du, was auf diesem Grundstück entstehen soll. Ein Gebäude, das schon auf dem Vorplatz steht, zieht mit dem nächsten Ausbau hierher und macht dort Platz. Wächst ein Gebäude über sein Grundstück hinaus, nutzt es freie Parzellen auf einem angrenzenden eigenen Grundstück. Trainingszentrum, Nachwuchs, Medizin und Reha stehen immer auf Grundstücken.',
     wiki: 'stadium-blocks',
   },
+  gelaendeNachbarn: {
+    title: 'Nachbarn helfen sich',
+    text: 'Manche Gebäude helfen sich, wenn sie auf demselben oder auf angrenzenden eigenen Grundstücken stehen: das Hotel neben dem Trainingszentrum, die Halle neben einem Parkplatz, der Bolzplatz neben der Jugendakademie. Anlagen auf dem Vorplatz gelten als Nachbarn der ersten Reihe. Ein Gebäude am anderen Ort funktioniert genauso, es bekommt nur keinen Bonus. Unter „Hier bauen“ steht bei jedem Gebäude, welchen Bonus es hier auslösen würde; die drei besten Vorschläge tragen einen Stern.',
+    wiki: 'club-quarter',
+  },
   gelaendeMiete: {
     title: 'Miete aus Immobilien',
     text: 'Vermietete Häuser, Wohnblöcke und Gewerbehöfe bringen jeden Monat Miete. Sie steigt jedes Jahr mit den Verbraucherpreisen des Spiels, nicht mit den viel schneller wachsenden Fußballgeldern. Bis die Miete den Einsatz eingespielt hat, vergehen meist 10 bis 18 Jahre; danach ist sie Gewinn. Die Einnahmen stehen in der Bilanz unter „Mieteinnahmen“.',

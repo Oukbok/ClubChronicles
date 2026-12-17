@@ -11,6 +11,8 @@ import type { Dim, Frame } from './layout';
 import type { Mat } from './palette';
 import { hash, tree } from './plants';
 import { buildTransit, TransitDay } from './transit';
+import { ringTraffic } from './traffic';
+import { eraOf } from './clubBuildings';
 import { ROW_DEPTH } from '../engine/landMap';
 import { buildNeighbourhoodSteps, PlotKind, PlotRect, PlotView, quarter } from './neighbourhood';
 
@@ -154,6 +156,8 @@ export function* buildSurroundingsSteps(acc: Acc, dim: Dim, o: number, plots?: P
       tree(acc, x, y, 0.8 + hash(k + 2) * 0.8);
     }
   }
+  // Autos auf der Ringstraße, im Takt um Bahn, Bus und Fußgänger herum (traffic.ts)
+  ringTraffic(acc, { hx, hy, ring: RING, road: ROAD }, eraOf(year), day.busy);
   yield;
   return plots ? yield* buildNeighbourhoodSteps(acc, sides, RING + ROAD + 1.8, (half) => half + RING + ROAD, plots, year) : [];
 }

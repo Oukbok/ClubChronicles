@@ -22,7 +22,7 @@ const pause = pg.getByRole('button', { name: /pause/i }).first(); if (await paus
 await pg.waitForTimeout(500);
 console.log('Datum', (await pg.locator('body').innerText()).match(/\d{1,2}\. \w+ 19\d\d/)?.[0]);
 for (let k=0;k<12 && await pg.locator('.modal-overlay').count();k++){ for (const sel of ['button:has-text("Überspringen")','button:has-text("Fortsetzen")','button:has-text("Zum Spielbericht")','button:has-text("Schließen")','.modal-close']) { const x=pg.locator(sel).first(); if (await x.isVisible().catch(()=>false)) { await x.click().catch(()=>{}); break; } } await pg.waitForTimeout(400); }
-console.log('BTN', JSON.stringify(await pg.$$eval('.modal-overlay button', bs=>bs.map(b=>b.innerText.trim()))));await pg.screenshot({path:'/tmp/claude-0/stuck.png'});await pg.locator('.hd-nav-item').nth(2).click();await pg.locator('.tn-sub-item').nth(1).click();await pg.waitForTimeout(400);
+console.log('BTN', JSON.stringify(await pg.$$eval('.modal-overlay button', bs=>bs.map(b=>b.innerText.trim()))));await pg.screenshot({path:'/tmp/claude-0/stuck.png'});await pg.locator('.hd-nav-item').nth(2).click();await pg.locator('.tn-sub-item:not([data-popup])').nth(1).click();await pg.waitForTimeout(400);
 await pg.locator('tbody tr').nth(8).click();await pg.waitForTimeout(500);
 const names=['Allgemein','Entwicklung','Saison','Karriere','Vertrag','Wünsche','Medizin','Bericht'];
 for (let i=0;i<names.length;i++){ await pg.locator('.pp-tabs .tab').nth(i).click(); await pg.waitForTimeout(200);

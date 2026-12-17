@@ -27,6 +27,8 @@ import { seatLod } from './seats';
 import type { BlockId } from '../types';
 import type { Object3D, Light, ShaderMaterial } from 'three';
 import { plotAt } from './neighbourhood';
+import { Acc } from './acc';
+import { buildCampus, type CampusSite } from './campus';
 import { Actors } from './actors';
 import { buildProps, loadModels, modelsSettled } from './props';
 import { grassDetail, turfMaterial } from './turf';
@@ -94,6 +96,8 @@ export interface Marks {
   plotsBuyable?: string[];
   /** Blöcke, die beim Überfahren gemeinsam aufleuchten (Planer: die ganze Tribüne statt eines Blocks). */
   link?: BlockId[][];
+  /** Planer Vereinsviertel: Gebäude halb durchsichtig auf dem Grundstück (`sites` = Belegung danach, `key` = das geplante) und Grundstücke der Bonus-Partner (gelber Rahmen, kaufbare Grundstücke dann ohne Streifen). */
+  plotPreview?: { plot: string; key: string; sites: CampusSite[]; size: number; year?: number; partners: string[] } | null;
 }
 export interface ViewerOptions {
   year?: number;
@@ -419,7 +423,7 @@ export class StadiumViewer {
     if (fresh || this.unprepared.delete(model)) {
       this.surfaces.apply(this.model.mats);
       this.hifi?.apply(this.model.mats);
-      { const an = this.renderer.capabilities.getMaxAnisotropy(), re = () => { if (!this.gone) this.render(); }; grassDetail(this.model.mats.bank, an, re); grassDetail(this.model.mats.lawn, an, re, false); grassDetail(this.model.mats.pitchA, an, re, false); grassDetail(this.model.mats.pitchB, an, re, false); grassDetail(this.model.mats.parkLawn, an, re, false, 4); }
+      { const an = this.renderer.capabilities.getMaxAnisotropy(), re = () => { if (!this.gone) this.render(); }; grassDetail(this.model.mats.bank, an, re); grassDetail(this.model.mats.lawn, an, re, false); grassDetail(this.model.mats.pitchA, an, re, false); grassDetail(this.model.mats.pitchB, an, re, false); grassDetail(this.model.mats.parkLawn, an, re, false, 4); grassDetail(this.model.mats.roofGreen, an, re); }
       applyFloraTextures(this.renderer.capabilities.getMaxAnisotropy());
       applyFacades(this.model.mats, this.renderer.capabilities.getMaxAnisotropy(), () => { if (!this.gone) this.render(); });
     }
@@ -995,7 +999,7 @@ if (ao) {
   private plotFrame() {
     if (this.frame) { this.scene.remove(this.frame); this.frame.traverse((o) => (o as Mesh).geometry?.dispose()); this.frame = null; }
     const ids = [this.marks.plot, this.hover?.plot].filter((x, i, a): x is string => !!x && a.indexOf(x) === i);
-    const buy = this.marks.plotsActive ? (this.marks.plotsBuyable ?? []).filter((id) => !ids.includes(id)) : [];
+    const buy = this.marks.plotsActive && !this.marks.plotPreview ? (this.marks.plotsBuyable ?? []).filter((id) => !ids.includes(id)) : []; // im Planer nur die Partner (gelb)
     if (!this.model || (!ids.length && !buy.length)) return;
     const g = new Group();
     for (const id of [...ids, ...buy]) {
@@ -1014,10 +1018,38 @@ if (ao) {
     }
     this.frame = g; this.scene.add(g);
   }
+  /** Planer: geplantes Gebäude als Geist (dieselbe Tönung wie geplante Blöcke) und gelbe Rahmen um die Partner-Grundstücke. */
+  private plotGhost() {
+    if (this.ghostSite) { this.scene.remove(this.ghostSite); this.ghostSite.traverse((o) => (o as Mesh).geometry?.dispose()); this.ghostSite = null; }
+    const pv = this.marks.plotPreview, r = pv && this.model?.plots.find((x) => x.id === pv.plot);
+    if (!pv || !r || !this.model) return;
+    const acc = new Acc(), g = new Group();
+    buildCampus(acc, r.f, r.w, r.d, pv.size, pv.sites, pv.year, pv.key);
+    for (const [m, pos] of acc.parts) {
+      if (!pos.length || !this.model.mats[m]) continue;
+      const geo = new BufferGeometry();
+      geo.setAttribute('position', new Float32BufferAttribute(pos, 3));
+      geo.computeVertexNormals();
+      const mesh = new Mesh(geo, this.variant('ghost', m)); mesh.position.y = 0.15; g.add(mesh);
+    }
+    for (const id of pv.partners) {
+      const q = this.model.plots.find((x) => x.id === id);
+      if (!q) continue;
+      const at = (u: number, v: number): [number, number] => [q.f.x + q.f.nx * v - q.f.ny * u, q.f.y + q.f.ny * v + q.f.nx * u];
+      const bar = (u: number, v: number, su: number, sv: number) => {
+        const m = new Mesh(Math.abs(q.f.ny) > 0.5 ? new BoxGeometry(su, 1.2, sv) : new BoxGeometry(sv, 1.2, su), this.model!.mats.adYellow);
+        const [x, y] = at(u, v); m.position.set(x, 0.7, y); g.add(m);
+      };
+      bar(0, 0, q.w * 2 + 3, 3); bar(0, q.d, q.w * 2 + 3, 3); bar(-q.w, q.d / 2, 3, q.d); bar(q.w, q.d / 2, 3, q.d);
+    }
+    this.ghostSite = g; this.scene.add(g);
+  }
+  private ghostSite: Group | null = null;
   private frame: Group | null = null;
   private applyMarks() {
     if (!this.model) return;
     this.plotFrame();
+    this.plotGhost();
     const m = this.marks;
     for (const g of this.model.group.children) {
       const b = g.userData.blockId as BlockId | undefined, vk = g.userData.venueKey as string | undefined;

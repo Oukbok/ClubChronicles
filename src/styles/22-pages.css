@@ -8,7 +8,7 @@
   grid-template-columns: repeat(3, 30%);
   column-gap: 2.5%;
   justify-content: center;
-  padding: 64px 0;
+  padding: var(--page-top) 0 var(--page-bottom); /* Seitenraster (00-base.css): oben Platz fürs dritte Menü */
   row-gap: 64px;
   grid-auto-flow: row dense;
   flex: 1 1 auto;

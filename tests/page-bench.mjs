@@ -77,9 +77,9 @@ for (let run = 0; run < runs; run++) {
     for (let m = 0; m < mains; m++) {
       const main = await measure('.hd-nav-item', m);
       const mainLabel = main?.label ?? String(m);
-      const subs = await page.locator('.tn-sub-item').count();
+      const subs = await page.locator('.tn-sub-item:not([data-popup])').count();
       for (let s = 0; s < subs; s++) {
-        const r = await measure('.tn-sub-item', s);
+        const r = await measure('.tn-sub-item:not([data-popup])', s);
         if (!r) continue;
         const key = `${mainLabel} › ${r.label}`;
         const e = (results[key] ??= { cold: [], warm: [], lt: [] });

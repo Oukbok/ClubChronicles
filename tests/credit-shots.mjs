@@ -42,8 +42,8 @@ for (const [w, h] of VIEWS) {
     await page.locator(`.hd-nav-item:has-text("${main}")`).first().click();
     await page.waitForTimeout(300);
     if (sub) {
-      const it = page.locator('.tn-sub-item', { hasText: new RegExp(`^\\s*${sub}\\s*$`) }).first();
-      if (!await it.count()) { await page.screenshot({ path: `${outDir}/${prefix}fehlt_${sub}_${w}.png` }); console.log(`${w}: Reiter ${sub} fehlt: ${(await page.locator('.tn-sub-item').allInnerTexts()).join(' | ')}`); }
+      const it = page.locator('.tn-sub-item:not([data-popup])', { hasText: new RegExp(`^\\s*${sub}\\s*$`) }).first();
+      if (!await it.count()) { await page.screenshot({ path: `${outDir}/${prefix}fehlt_${sub}_${w}.png` }); console.log(`${w}: Reiter ${sub} fehlt: ${(await page.locator('.tn-sub-item:not([data-popup])').allInnerTexts()).join(' | ')}`); }
       await it.click({ timeout: 5000 }); await page.waitForTimeout(600);
     }
   };

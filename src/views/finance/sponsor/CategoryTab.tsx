@@ -1,10 +1,11 @@
 // =============================================================================
-// Sponsoring › Kategorie-Reiter Trikot / Premium / Nebensponsoren / Lokal / Stadion
+// Sponsoring › Kategorie-Reiter Trikot / Premium / Nebensponsoren / Lokal / Banden / Stadion
 // (Wahl Pascal 17.12.2026, Mockups sponsor-overview-mockups/runde2 02–04):
 //   links (2 Spalten, 2 Reihen)  Verträge der Kategorie: Partner, Fläche, Stimmung,
 //                                Laufzeit, pro Jahr, Lage; freie Plätze als hellrote
 //                                Zeile mit rotem Punkt, gesperrte Flächen gedimmt.
-//                                Stadion: oben Stadionname und Tribünennamen.
+//                                Stadion (ohne Flächen): nur Stadionname und Tribünennamen,
+//                                Box über zwei Reihen statt Tabelle + Detailbox.
 //   rechts oben                  Angebote für diese Kategorie (Unterschreiben / Verhandeln)
 //   rechts unten                 Ereignisse dieser Kategorie (offen zuerst)
 // Linksklick auf eine Zeile = Karteikarte, Rechtsklick = Aktionen (useSponsorUi).
@@ -34,6 +35,8 @@ export interface CatExtra {
   offerCount?: number;
   /** Weitere freie Plätze außerhalb der Tabelle (Stadionname). */
   free?: number;
+  /** Eigener Hinweis im Box-Kopf (Stadion: Namensrechte statt Partnerzahl). */
+  hint?: string;
 }
 
 export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
@@ -54,6 +57,7 @@ export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
   const freeAll = free.length + (extra.free ?? 0);
   const nOffers = catOffers.length + (extra.offerCount ?? 0);
   // Gewählte Zeile für die Box darunter (Klick wählt, Rechtsklick › Details öffnet die Karteikarte).
+  const noSlots = !def.slots.length;
   const [selKey, setSelKey] = useState<string | null>(null);
   const selDeal = deals.find((d) => d.id === selKey);
   const selFree = free.find((f) => f.key === selKey);
@@ -66,12 +70,11 @@ export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
 
   return (
     <DashPage className="sp3-dpage spc-page">
-      <DashBox title={def.name} info={cat === 'stadion' ? 'namensrechte' : 'partnerPyramide'} span={2} flush
-        right={<span className="sp3-hint">{plural(deals.length, 'Partner', 'Partner')} · {fmtDM(sumDeals(ctx, def.slots))} pro Jahr{freeAll ? ` · ${plural(freeAll, 'Platz', 'Plätze')} frei` : ''}</span>}>
-        <div className="spc-left sb-keep">
+      <DashBox title={def.name} info={cat === 'stadion' ? 'namensrechte' : 'partnerPyramide'} span={2} rows={noSlots ? 2 : 1} flush
+        right={<span className="sp3-hint">{extra.hint ?? <>{plural(deals.length, 'Partner', 'Partner')} · {fmtDM(sumDeals(ctx, def.slots))} pro Jahr{freeAll ? ` · ${plural(freeAll, 'Platz', 'Plätze')} frei` : ''}</>}</span>}>
+        <div className={`spc-left sb-keep ${noSlots ? 'spc-stadium' : ''}`}>
           {extra.head}
-          {cat === 'stadion' && <div className="spc-sec">Banden</div>}
-          <table className="spc-tbl">
+          {!noSlots && <table className="spc-tbl">
             <colgroup><col className="c-p" /><col className="c-f" /><col className="c-m" /><col className="c-t" /><col className="c-v" /><col className="c-l" /></colgroup>
             <thead><tr><th>Partner</th><th>Fläche</th><th>Stimmung</th><th>Laufzeit</th><th className="r">Pro Jahr</th><th>Lage</th></tr></thead>
             <tbody>
@@ -112,8 +115,8 @@ export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
                 </tr>
               ))}
             </tbody>
-          </table>
-          {!deals.length && !free.length && !locked.length && <Empty icon="sponsoring">In deiner Liga gibt es in dieser Kategorie noch keine Partner.</Empty>}
+          </table>}
+          {!noSlots && !deals.length && !free.length && !locked.length && <Empty icon="sponsoring">In deiner Liga gibt es in dieser Kategorie noch keine Partner.</Empty>}
         </div>
       </DashBox>
 
@@ -143,7 +146,7 @@ export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
         </div>
       </DashBox>
 
-      <CategoryDetail ctx={ctx} ui={ui} sel={sel} onOpenEvent={onOpenEvent} />
+      {!noSlots && <CategoryDetail ctx={ctx} ui={ui} sel={sel} onOpenEvent={onOpenEvent} />}
 
       <DashBox title="Ereignisse" info="sponsorEreignisse" right={<span className="sp3-hint">{open.length ? `${open.length} offen` : 'nichts offen'}</span>}>
         <div className="spc-list sb-keep">
