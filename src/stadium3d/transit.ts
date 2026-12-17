@@ -156,9 +156,15 @@ export function buildTransit(acc: Acc, f: Frame, ext: number, v0: number, level:
     acc.actors.push({ kind, a: w[0], b: w[w.length - 1], via: w.slice(1, -1), speed, phase, tint, pause, oneWay: true, stop, lift: kind === 'tram' ? 0.1 : 0 });
   if (tram) {
     // Gleise: auf der Hauptstraße im Gleisbett in der Mitte (außerhalb der Zubringer), auf Zubringern und Ringstraße in der Fahrbahn
-    for (const [a, b] of [[-L, -c + 2.6], [c - 2.6, L]]) {
+    // Gleisbett und Schwellen nur, solange die Gleise gerade laufen; die Kurven zum Zubringer beginnen 6 m vor dem Knick
+    // (in1 knickt bei ±(c + 1,3), in2 bei ±(c − 1,3)), dort trägt das dunkle Band unter den Schienen das Gleis
+    for (const s of [-1, 1]) {
+      const end = (k: number) => c + k * 1.3 + 6.4, a = s < 0 ? -L : end(1), b = s < 0 ? -end(1) : L;
       acc.box('pad', f, a, b, mid - 3.1, mid + 3.1, 0.07, 0.13);
-      for (let u = a + 1; u < b; u += 2.6) for (const v of [mid - 1.5, mid + 1.5]) acc.box('dark', f, u, u + 0.3, v - 1.1, v + 1.1, 0.13, 0.16);
+      for (const [v, k] of [[mid - 1.5, 1], [mid + 1.5, -1]] as const) {
+        const ua = s < 0 ? -L : end(k), ub = s < 0 ? -end(k) : L;
+        for (let u = ua + 1; u < ub - 0.3; u += 2.6) acc.box('dark', f, u, u + 0.3, v - 1.1, v + 1.1, 0.13, 0.16);
+      }
     }
     for (const w of [w1, w2]) { band(acc, 'dark', w, 1.05, 0.175); for (const o of [-0.72, 0.72]) band(acc, 'steel', offset(w, o), 0.06, 0.2); }
     // Oberleitung: Masten neben der Fahrbahn mit Auslegern, Fahrdraht über jedem Gleis
