@@ -54,6 +54,7 @@ import { clubMgmt } from '../game/clubMgmt';
 import { personOf } from '../game/person';
 import { humanRoster, isHotSeat, type HumanDueReason } from '../game/hotseat';
 import { switchActiveHuman } from '../game/humanData';
+import { StadiumPreload } from './StadiumPreload';
 import { HotSeatHandoff } from './HotSeatHandoff';
 
 /**
@@ -346,6 +347,8 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
       <Fragment key={`side-${lang}`}>
       {/* Spielergespräch von überall (Spielerprofil, Rechtsklick-Menü): views/squad/talk/talkOpen.ts */}
       <PlayerTalkHost g={g} onChange={rerender} />
+      {/* Stadion im Leerlauf unsichtbar vorbereiten: Verein › Stadion & Gelände öffnet ohne Ruckeln (shell/StadiumPreload.tsx). */}
+      <StadiumPreload g={g} screen={screen} running={running} />
       {/* Begleitete erste Saison: Hinweise des Co-Trainers unten rechts (game/coachGuide.ts). */}
       <CoachGuideCard g={g} screen={screen} running={running || view !== 'club'} setScreen={(s) => setScreen(s as Screen)} />
       {/* Erfolge: Prüfung nach jedem Tag + Hinweis beim Freischalten, Liste über Menü › Erfolge. */}

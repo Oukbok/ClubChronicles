@@ -22,6 +22,7 @@ import { installStableTables } from './ui/stableTables';
 import { preloadUiTextures } from './ui/imagePreload';
 import { applyDesk } from './ui/desk';
 import { applyTheme } from './ui/theme';
+import { applyGfx3d } from './ui/gfx3d';
 import { setCompetitionDate } from './data/competitions/overrides';
 import { isChunkLoadError, reloadAfterChunkError, takePendingLoad } from './ui/chunkReload';
 import { pressFreqOf, setPressFreq } from './game/pressConf/freq';
@@ -148,6 +149,8 @@ export default function App() {
     // Anzeige-Modus direkt im Klick-Kontext anwenden (Fullscreen-API benötigt
     // eine Nutzer-Geste — der "Speichern"-Klick zählt als solche).
     applyDisplayMode(s.displayMode);
+    // 3D-Grafik: bei neuer Stufe die erhaltene Stadionansicht verwerfen (sie wird mit der neuen Stufe neu aufgebaut)
+    if (applyGfx3d(s)) void import('./views/club/stadium/Stadium3D').then((m) => m.dropKeptStadium()).catch(() => undefined);
   }, []);
 
   // Anzeige-Modus beim Start bestmöglich wiederherstellen (ohne Nutzer-Geste
@@ -162,7 +165,8 @@ export default function App() {
   }, []);
 
   useEffect(() => { applyDesk(settings.desk); }, [settings.desk]); // Tischplatte (styles/31-desk.css)
-  useEffect(() => { applyTheme(settings.colorMode); }, [settings.colorMode]); // Hell/Dunkel (styles/35-dark.css)
+  useEffect(() => { applyTheme(settings.colorMode); }, [settings.colorMode]);
+  useEffect(() => { applyGfx3d(settings); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 3D-Grafik beim Start (ui/gfx3d.ts) // Hell/Dunkel (styles/35-dark.css)
   setWagePeriod(settings.wagePeriod); // Gehaltsanzeige landesüblich/Jahr/Monat/Woche (vor dem Rendern der Seiten)
   const content = !storeReady ? <div className="menu-bg" /> : (!inGame || !gameRef.current) ? (
     <MainMenu

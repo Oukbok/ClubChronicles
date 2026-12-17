@@ -345,6 +345,10 @@ export interface AppSettings {
   displayMode: DisplayMode;
   /** UI-Skalierung in Prozent (80–150), Default 100. */
   uiScale: number;
+  /** 3D-Grafik (ui/gfx3d.ts): Stufe (Standard automatisch nach Grafikkarte), Lichtkegel des Flutlichts, kleine Animationen. */
+  gfx3d?: 'auto' | 'hoch' | 'mittel' | 'niedrig';
+  cones3d?: 'aus' | 'dezent' | 'kraeftig';
+  anim3d?: boolean;
   /** Tischplatte als Seitenhintergrund (ui/desk.ts `DESK_WOODS`, Standard 'nussbaum'). */
   desk?: string;
   /** Darstellung Hell/Dunkel (ui/theme.ts, styles/35-dark.css; Standard 'hell'). Eigenes Feld – `theme` war früher der Style. */

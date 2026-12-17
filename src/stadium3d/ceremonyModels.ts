@@ -146,6 +146,9 @@ export class CeremonyModels {
       model.traverse((o) => {
         const m = o as SkinnedMesh; if (!m.isMesh) return;
         m.castShadow = true; m.receiveShadow = false; m.frustumCulled = false; m.raycast = () => {};
+        // Kugel für die Sortierung aus der Ruhe-Geometrie (billig): sonst rechnet three sie beim ersten Bild über alle
+        // Knochen je Ecke aus – mit 22 Spielern im Training 0,4 s am Stück (Hänger beim Einschalten des Spieltags, 17.12.2026)
+        if (m.isSkinnedMesh && !m.boundingSphere) { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); m.boundingSphere = m.geometry.boundingSphere!.clone(); }
         const src = m.material as MeshStandardMaterial;
         if (src.name === 'skin') { const mat = src.clone(); mat.color.set(c.role === 'official' ? '#f3dcc4' : tone); this.owned.push(mat); m.material = mat; }
         else if (src.name === 'hair') { const mat = src.clone(); mat.transparent = false; mat.alphaTest = 0.4; mat.side = 2; if (c.role === 'official') mat.color.set('#c9c6c0'); this.owned.push(mat); m.material = mat; }

@@ -4,11 +4,14 @@
 // Hervorgehoben werden Auswahl, ganze Tribüne, geplante Blöcke und Blöcke im Bau.
 // three.js und die Szene (src/stadium3d/) werden erst hier nachgeladen.
 // Beschriftungen liegen als HTML über dem Canvas und folgen der Kamera.
+// Die Ansicht bleibt beim Verlassen der Seite erhalten (mit Grafikkarte): wer
+// zurückkommt, sieht sofort das fertige Stadion. Vorbereitet wird sie unsichtbar
+// im Leerlauf (StadiumPreload.tsx), damit das Öffnen der Seite nie ruckelt.
 // =============================================================================
 import { useEffect, useRef, useState } from 'react';
 import { BLOCK_NAME, blockCapacity } from '../../../engine/stadiumBlocks';
 import type { BlockId, StadiumBlock } from '../../../types';
-import type { Marks, StadiumViewer } from '../../../stadium3d/viewer';
+import type { Marks, StadiumViewer, Target } from '../../../stadium3d/viewer';
 import type { Venue } from './venues';
 import { CompareSlider } from './CompareSlider';
 import { blockStyle, styleKey } from '../../../engine/stadiumStyles';
@@ -44,6 +47,8 @@ interface Props {
   venues?: Venue[]; venueActive?: (v: Venue) => boolean; selectedVenue?: string | null;
   /** Grundstücke der Nachbarschaft anklickbar; gewähltes Grundstück; Klick meldet die ID. */
   plotsActive?: boolean; selectedPlot?: string | null; onPlot?: (id: string, at: Pt) => void;
+  /** Kaufbare Grundstücke (gelber Rahmen im Modell). */
+  plotsBuyable?: string[];
   selected?: BlockId | null; group?: BlockId[]; ghost?: BlockId[]; building?: BlockId[]; blocksActive?: boolean;
   /** Planer: Blöcke einer Tribüne leuchten beim Überfahren gemeinsam, die Beschriftung nennt die Tribüne (`linkName`). */
   link?: BlockId[][]; linkName?: (id: BlockId) => string;
@@ -52,10 +57,22 @@ interface Props {
   onSelect?: (id: BlockId | null, at?: Pt) => void;
   onVenue?: (v: Venue, at: Pt) => void;
   onHover?: (id: BlockId | null) => void;
+  /** Unsichtbar vorbereiten (StadiumPreload.tsx): nach dem ersten Bild auch `alt` vorbauen, dann `onPrepared`. */
+  prepare?: { alt?: Partial<StadiumInput> | null; altWeather?: SceneConditions | null; onPrepared: () => void };
 }
 
+/** Die eine erhaltene Ansicht (Canvas samt Betrachter) zwischen zwei Besuchen der Seite. */
+let kept: { cv: HTMLCanvasElement; v: StadiumViewer; key: string; year: number; q: string } | null = null;
+const qualityPref = () => { try { return localStorage.getItem('fm_stadium_quality') ?? ''; } catch { return ''; } };
+/** Erhaltene Ansicht freigeben (anderer Spielstand, Grafikstufe geändert). */
+export function dropKeptStadium() { kept?.v.dispose(); kept = null; }
+/** Ansicht schon vorbereitet und aktuell? (StadiumPreload.tsx entscheidet damit, ob es etwas zu tun gibt.) */
+export function keptStadiumYear(): number | null { return kept ? kept.year : null; }
+
 export function Stadium3D(p: Props) {
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement | null>(null);
+  const shownKey = useRef('');
   const labels = useRef<HTMLDivElement>(null);
   const viewer = useRef<StadiumViewer | null>(null);
   const shownOnce = useRef(false);
@@ -68,61 +85,115 @@ export function Stadium3D(p: Props) {
   const key = JSON.stringify([p.blocks.map((b) => [b.id, b.tiers.map((t) => [t.seat, t.rows]), b.roof, b.lounges, b.vip]), p.primary, !!p.track, p.crowd ?? null, p.fans ?? null, p.land ?? null, (p.plots ?? []).map((x) => [x.id, x.kind, x.state, Math.round((x.progress ?? 0) * 10), x.sites ?? null]), Object.entries(p.sites ?? {}).map(([id, s]) => [id, s!.kind, Math.round(s!.progress * 20)]), p.blocks.map((b) => styleKey(blockStyle(b, { built: p.built }))), venues.map((v) => [v.key, v.level]), p.equipment, p.geo ?? null, p.date ?? null]);
   const input = () => ({ blocks: props.current.blocks, primary: props.current.primary, track: props.current.track, crowd: props.current.crowd, fans: props.current.fans, land: props.current.land, plots: props.current.plots, sites: props.current.sites, styles: Object.fromEntries(props.current.blocks.map((b) => [b.id, styleKey(blockStyle(b, { built: props.current.built }))])), equipment: props.current.equipment, venues: (props.current.venues ?? []).map((v) => ({ key: v.key, level: v.level, max: v.max })), geo: props.current.geo, date: props.current.date });
   const active = venues.filter((v) => (p.venueActive ? p.venueActive(v) : true)).map((v) => v.key);
-  const marks: Marks = { link: p.link, selected: p.selected, group: p.group, ghost: p.ghost, building: p.building, venue: p.selectedVenue, blocksActive: p.blocksActive !== false, venuesActive: active, plot: p.selectedPlot ?? null, plotsActive: !!p.plotsActive };
+  const marks: Marks = { link: p.link, selected: p.selected, group: p.group, ghost: p.ghost, building: p.building, venue: p.selectedVenue, blocksActive: p.blocksActive !== false, venuesActive: active, plot: p.selectedPlot ?? null, plotsActive: !!p.plotsActive, plotsBuyable: p.plotsBuyable };
   const marksKey = JSON.stringify(marks);
 
   useEffect(() => {
     let dead = false;
     let ro: ResizeObserver | null = null;
-    // Fertige Modelle (Zuschauer, Requisiten) vor dem ersten Aufbau laden, höchstens 2,5 s: sonst baut der Betrachter das
-    // Stadion zweimal auf, sobald sie da sind (Ruckeln beim Erscheinen, Pascal 15.12.2026)
-    const models = import('../../../stadium3d/props').then(({ loadModels }) => Promise.race([loadModels(), new Promise((r) => setTimeout(r, 2500))])).catch(() => undefined);
-    Promise.all([import('../../../stadium3d/viewer'), models]).then(([{ StadiumViewer }]) => {
-      if (dead || !canvas.current) return;
-      const cv = canvas.current;
-      const v = new StadiumViewer(cv, {
-        year: props.current.year,
-        // „bereit“ erst mit dem ersten Bild (bis dahin übersetzt der Betrachter die Shader im Hintergrund, der Ladehinweis bleibt)
-        onFrame: () => { if (!shownOnce.current) { shownOnce.current = true; setState('ready'); } },
-        onPick: (t, at) => {
-          const c = props.current;
-          if (t?.block) c.onSelect?.(t.block, at);
-          else if (t?.venue) { const ven = (c.venues ?? []).find((x) => x.key === t.venue); if (ven) c.onVenue?.(ven, at); }
-          else if (t?.plot) c.onPlot?.(t.plot, at);
-          else c.onSelect?.(null);
-        },
-        onHover: (t) => { setHover(t?.block ?? null); props.current.onHover?.(t?.block ?? null); },
-        // Beschriftungen direkt verschieben (kein Neuzeichnen von React je Bild)
-        onLabels: (pos) => {
-          // erst alles schreiben, dann einmal lesen, dann verschieben: ein Layout je Bild statt eines je Beschriftung
-          const els = Array.from(labels.current?.children ?? []) as HTMLElement[];
-          if (!els.length) return;
-          const shown = els.filter((el) => { const q = pos[el.dataset.at ?? '']; const d = q ? '' : 'none'; if (el.style.display !== d) el.style.display = d; return !!q; });
-          if (!shown.length) return;
-          const obs = obstacles(labels.current!);
-          const size = shown.map((el) => [el.offsetWidth, el.offsetHeight]);
-          shown.forEach((el, i) => {
-            const q = pos[el.dataset.at ?? '']!;
-            const at = clearOf(q.x, q.y, size[i][0], size[i][1], obs);
-            el.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px) translate(-50%, -100%)`;
-          });
-        },
-      });
-      viewer.current = v;
+    const handlers = {
+      // „bereit“ erst mit dem ersten Bild (bis dahin übersetzt der Betrachter die Shader im Hintergrund, der Ladehinweis bleibt)
+      onFrame: () => { if (!shownOnce.current) { shownOnce.current = true; setState('ready'); } },
+      onPick: (t: Target | null, at: Pt) => {
+        const c = props.current;
+        if (t?.block) c.onSelect?.(t.block, at);
+        else if (t?.venue) { const ven = (c.venues ?? []).find((x) => x.key === t.venue); if (ven) c.onVenue?.(ven, at); }
+        else if (t?.plot) c.onPlot?.(t.plot, at);
+        else c.onSelect?.(null);
+      },
+      onHover: (t: Target | null) => { setHover(t?.block ?? null); props.current.onHover?.(t?.block ?? null); },
+      // Beschriftungen direkt verschieben (kein Neuzeichnen von React je Bild)
+      onLabels: (pos: Record<string, { x: number; y: number } | null>) => {
+        // erst alles schreiben, dann einmal lesen, dann verschieben: ein Layout je Bild statt eines je Beschriftung
+        const els = Array.from(labels.current?.children ?? []) as HTMLElement[];
+        if (!els.length) return;
+        const shown = els.filter((el) => { const q = pos[el.dataset.at ?? '']; const d = q ? '' : 'none'; if (el.style.display !== d) el.style.display = d; return !!q; });
+        if (!shown.length) return;
+        const obs = obstacles(labels.current!);
+        const size = shown.map((el) => [el.offsetWidth, el.offsetHeight]);
+        shown.forEach((el, i) => {
+          const q = pos[el.dataset.at ?? '']!;
+          const at = clearOf(q.x, q.y, size[i][0], size[i][1], obs);
+          el.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px) translate(-50%, -100%)`;
+        });
+      },
+    };
+    const attach = (cv: HTMLCanvasElement, v: StadiumViewer, lastKey: string) => {
+      root.current!.insertBefore(cv, root.current!.firstChild);
+      canvas.current = cv; viewer.current = v; shownKey.current = lastKey;
       (cv as unknown as { stadium: StadiumViewer }).stadium = v; // für Tests: screenOf()
+      v.setHandlers(handlers);
+      v.resume();
       v.resize();
       v.setConditions(props.current.weather ?? null);
-      v.set(input());
-      v.setCeremony(props.current.ceremony ?? null);
       v.setMarks(marks);
+      const build = () => { if (dead) return; if (shownKey.current !== key) { v.set(input()); shownKey.current = key; } v.setCeremony(props.current.ceremony ?? null); };
+      // beim unsichtbaren Vorbereiten den Aufbau in eine eigene Aufgabe legen: zwei kurze statt einer langen Pause
+      if (props.current.prepare && !lastKey) setTimeout(build, 80); else build();
       ro = new ResizeObserver(() => v.resize());
       ro.observe(cv);
-    }).catch(() => { if (!dead) setState('error'); });
-    return () => { dead = true; ro?.disconnect(); viewer.current?.dispose(); viewer.current = null; };
+    };
+    // erhaltene Ansicht übernehmen, wenn sie zu diesem Spielstand passt
+    const k = kept; kept = null;
+    if (k && k.year === props.current.year && k.q === qualityPref()) attach(k.cv, k.v, k.key);
+    else {
+      k?.v.dispose();
+      // Fertige Modelle (Zuschauer, Requisiten) vor dem ersten Aufbau laden, höchstens 2,5 s: sonst baut der Betrachter das
+      // Stadion zweimal auf, sobald sie da sind (Ruckeln beim Erscheinen, Pascal 15.12.2026)
+      const models = import('../../../stadium3d/props').then(({ loadModels }) => Promise.race([loadModels(), new Promise((r) => setTimeout(r, 2500))])).catch(() => undefined);
+      Promise.all([import('../../../stadium3d/viewer'), models]).then(([{ StadiumViewer }]) => {
+        if (dead || !root.current) return;
+        const cv = document.createElement('canvas');
+        cv.className = 's3d-canvas';
+        root.current.insertBefore(cv, root.current.firstChild);
+        attach(cv, new StadiumViewer(cv, { year: props.current.year, ...handlers }), '');
+      }).catch(() => { if (!dead) setState('error'); });
+    }
+    return () => {
+      dead = true; ro?.disconnect();
+      const v = viewer.current, cv = canvas.current;
+      viewer.current = null; canvas.current = null;
+      if (!v || !cv) return;
+      // mit Grafikkarte erhalten (Rückkehr ohne Neuaufbau), sonst freigeben
+      if (v.high && !kept) { v.pause(); cv.remove(); kept = { cv, v, key: shownKey.current, year: props.current.year, q: qualityPref() }; }
+      else { v.dispose(); cv.remove(); }
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Zustand am Canvas für Tests (data-state)
+  useEffect(() => { if (canvas.current) canvas.current.dataset.state = state; }, [state]);
+  // Unsichtbar vorbereiten: nach dem ersten Bild und dem Zuschauer-Atlas die andere Ansicht (Spieltag an/aus) vorbauen
+  useEffect(() => {
+    if (!p.prepare || state !== 'ready') return;
+    let stop = false; const t0 = performance.now();
+    const idle = (f: () => void) => { const w = window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }; if (w.requestIdleCallback) w.requestIdleCallback(f, { timeout: 1500 }); else setTimeout(f, 50); };
+    const tick = () => {
+      if (stop) return;
+      const v = viewer.current;
+      if (!v) return;
+      // auf den Zuschauer-Atlas warten (höchstens 20 s), sonst bäckt das Vorbauen ihn in einem Rutsch
+      if (!v.bakeDone && performance.now() - t0 < 20000) { setTimeout(tick, 250); return; }
+      // andere Ansicht einmal ganz zeigen (unsichtbar): Modell bauen, Shader mit ihrem Licht übersetzen, Bilder und
+      // Geometrien hochladen – danach zurück. Beide Modelle bleiben vorgebaut, der Wechsel kostet dann kaum noch etwas.
+      const settled = (then: () => void) => { const w = () => { if (stop) return; const x = viewer.current; if (!x || x.busy) setTimeout(w, 200); else idle(then); }; w(); };
+      idle(() => {
+        const alt = props.current.prepare?.alt, x = viewer.current;
+        if (stop || !x) return;
+        if (!alt) { props.current.prepare?.onPrepared(); return; }
+        x.setConditions(props.current.prepare?.altWeather ?? null); x.set({ ...input(), ...alt });
+        settled(() => {
+          const y = viewer.current; if (!y) return;
+          y.setConditions(props.current.weather ?? null); y.set(input());
+          settled(() => props.current.prepare?.onPrepared());
+        });
+      });
+    };
+    tick();
+    return () => { stop = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, !!p.prepare]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { viewer.current?.set(input()); }, [key]);
+  useEffect(() => { if (viewer.current && shownKey.current !== key) { viewer.current.set(input()); shownKey.current = key; } }, [key]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { viewer.current?.setMarks(marks); }, [marksKey]);
   const wxKey = JSON.stringify(p.weather ?? null);
@@ -156,8 +227,7 @@ export function Stadium3D(p: Props) {
   const sb = shown ? p.blocks.find((b) => b.id === shown) : null;
   return (
     // Klicks wertet der Betrachter selbst aus (Klick ins Leere meldet onSelect(null)) – nicht an die Seite weiterreichen
-    <div className="s3d" onClick={(e) => e.stopPropagation()}>
-      <canvas ref={canvas} className="s3d-canvas" data-state={state} />
+    <div className="s3d" ref={root} onClick={(e) => e.stopPropagation()}>
       <div className="s3d-labels" ref={labels}>
         {venues.filter((v) => p.selectedVenue === v.key || active.includes(v.key)).map((v) => (
           <div key={v.key} data-at={`venue:${v.key}`} className={`s3d-tag ${p.selectedVenue === v.key ? 'on' : ''} ${v.level || v.kind === 'tickets' ? '' : 'free'}`} style={{ display: 'none' }}>

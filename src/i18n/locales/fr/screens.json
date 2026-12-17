@@ -1617,5 +1617,14 @@
  "{0} / Mon.": "{0} / mois",
  "{0} / Wo.": "{0} / sem.",
  "Landesüblich": "Usage local",
- "Landesüblich: je Sprache wie üblich (Deutsch und Spanisch pro Jahr, Englisch pro Woche, Französisch und Portugiesisch pro Monat). Gilt auch für Eingaben in Verhandlungen.": "Usage local : selon la langue (allemand et espagnol par an, anglais par semaine, français et portugais par mois). S’applique aussi à la saisie dans les négociations."
+ "Landesüblich: je Sprache wie üblich (Deutsch und Spanisch pro Jahr, Englisch pro Woche, Französisch und Portugiesisch pro Monat). Gilt auch für Eingaben in Verhandlungen.": "Usage local : selon la langue (allemand et espagnol par an, anglais par semaine, français et portugais par mois). S’applique aussi à la saisie dans les négociations.",
+ "3D-Grafik": "Graphismes 3D",
+ "Grafikstufe": "Niveau graphique",
+ "Stadion und Gelände in 3D. Hoch: mit weichen Schatten in Ecken und Lichtschein am Abend. Mittel: dieselben Modelle ohne Nachbearbeitung, für Laptops und Steam Deck. Niedrig: für schwache Grafik. Automatisch wählt nach der Grafikkarte.": "Stade et terrains en 3D. Élevé : ombres douces dans les recoins et halo le soir. Moyen : les mêmes modèles sans post-traitement, pour portables et Steam Deck. Faible : pour les petites cartes graphiques. Automatique choisit selon la carte graphique.",
+ "Lichtkegel des Flutlichts": "Faisceaux des projecteurs",
+ "Sichtbare Lichtstrahlen der Flutlichtmasten am Spieltag. Dezent: nur bei Nebel, Regen und Schnee. Kräftig: immer, wenn das Flutlicht brennt.": "Faisceaux visibles des pylônes d’éclairage les jours de match. Discret : seulement par brouillard, pluie et neige. Intense : dès que l’éclairage est allumé.",
+ "Dezent": "Discret",
+ "Kräftig": "Intense",
+ "Kleine Animationen": "Petites animations",
+ "Training, Leute auf dem Gelände, Fahrzeuge, Kräne und Fans in der Kurve.": "Entraînement, passants sur le terrain, véhicules, grues et supporters dans le virage."
 }

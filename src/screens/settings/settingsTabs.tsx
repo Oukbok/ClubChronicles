@@ -4,6 +4,7 @@ import Select from '../../ui/Select';
 import { previewClick } from '../../ui/clickSound';
 import { DESK_DEFAULT, DESK_WOODS, deskThumb } from '../../ui/desk';
 import { THEME_DEFAULT, type Theme } from '../../ui/theme';
+import type { Cones3d, Gfx3d } from '../../ui/gfx3d';
 import { pressFreqOf } from '../../game/pressConf/freq';
 import { SetGroup, SetRow, Seg, Slider, Switch } from './settingsParts';
 import { LANGUAGES, resolveLang, type Lang } from '../../i18n';
@@ -200,6 +201,17 @@ function DisplayTab({ s, set }: P) {
         </SetRow>
         <SetRow title="Schrift vergrößern" note="Für Laptop und Steam Deck. Spalten werden dann enger.">
           <Switch on={!!s.fontLift} onChange={(v) => set({ fontLift: v })} />
+        </SetRow>
+      </SetGroup>
+      <SetGroup title="3D-Grafik">
+        <SetRow title="Grafikstufe" note="Stadion und Gelände in 3D. Hoch: mit weichen Schatten in Ecken und Lichtschein am Abend. Mittel: dieselben Modelle ohne Nachbearbeitung, für Laptops und Steam Deck. Niedrig: für schwache Grafik. Automatisch wählt nach der Grafikkarte.">
+          <Seg value={s.gfx3d ?? 'auto'} options={[['auto', 'Automatisch'], ['hoch', 'Hoch'], ['mittel', 'Mittel'], ['niedrig', 'Niedrig']] as [Gfx3d, string][]} onChange={(v) => set({ gfx3d: v })} />
+        </SetRow>
+        <SetRow title="Lichtkegel des Flutlichts" note="Sichtbare Lichtstrahlen der Flutlichtmasten am Spieltag. Dezent: nur bei Nebel, Regen und Schnee. Kräftig: immer, wenn das Flutlicht brennt.">
+          <Seg value={s.cones3d ?? 'dezent'} options={[['aus', 'Aus'], ['dezent', 'Dezent'], ['kraeftig', 'Kräftig']] as [Cones3d, string][]} onChange={(v) => set({ cones3d: v })} />
+        </SetRow>
+        <SetRow title="Kleine Animationen" note="Training, Leute auf dem Gelände, Fahrzeuge, Kräne und Fans in der Kurve.">
+          <Switch on={s.anim3d !== false} onChange={(v) => set({ anim3d: v })} />
         </SetRow>
       </SetGroup>
       <SetGroup title="Sprache">

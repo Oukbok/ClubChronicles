@@ -1617,5 +1617,14 @@
 "{0} / Mon.": "{0} / mo",
 "{0} / Wo.": "{0} / wk",
 "Landesüblich": "Local custom",
-"Landesüblich: je Sprache wie üblich (Deutsch und Spanisch pro Jahr, Englisch pro Woche, Französisch und Portugiesisch pro Monat). Gilt auch für Eingaben in Verhandlungen.": "Local custom: as usual for each language (German and Spanish per year, English per week, French and Portuguese per month). Also applies to input in negotiations."
+"Landesüblich: je Sprache wie üblich (Deutsch und Spanisch pro Jahr, Englisch pro Woche, Französisch und Portugiesisch pro Monat). Gilt auch für Eingaben in Verhandlungen.": "Local custom: as usual for each language (German and Spanish per year, English per week, French and Portuguese per month). Also applies to input in negotiations.",
+"3D-Grafik": "3D graphics",
+"Grafikstufe": "Graphics level",
+"Stadion und Gelände in 3D. Hoch: mit weichen Schatten in Ecken und Lichtschein am Abend. Mittel: dieselben Modelle ohne Nachbearbeitung, für Laptops und Steam Deck. Niedrig: für schwache Grafik. Automatisch wählt nach der Grafikkarte.": "Stadium and grounds in 3D. High: with soft shadows in corners and glow in the evening. Medium: the same models without post-processing, for laptops and Steam Deck. Low: for weak graphics. Automatic chooses by graphics card.",
+"Lichtkegel des Flutlichts": "Floodlight beams",
+"Sichtbare Lichtstrahlen der Flutlichtmasten am Spieltag. Dezent: nur bei Nebel, Regen und Schnee. Kräftig: immer, wenn das Flutlicht brennt.": "Visible light beams from the floodlight masts on matchday. Subtle: only in fog, rain and snow. Strong: whenever the floodlights are on.",
+"Dezent": "Subtle",
+"Kräftig": "Strong",
+"Kleine Animationen": "Small animations",
+"Training, Leute auf dem Gelände, Fahrzeuge, Kräne und Fans in der Kurve.": "Training, people on the grounds, vehicles, cranes and fans in the stands."
 }

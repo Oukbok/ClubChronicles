@@ -71,7 +71,7 @@
 .shell-scene::before { background: var(--bg); filter: none; }
 .shell-scene .app-main { padding: 0; }
 /* 3D-Vorschau: Canvas füllt die Szene, Hinweis mittig */
-.s3d { position: absolute; inset: 0; }
+.s3d { position: absolute; inset: 0; --s3d-shimmer: rgba(var(--bg-rgb), 0.45); }
 .s3d-canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
 .s3d-canvas:active { cursor: grabbing; }
 /* Beschriftungen über dem Modell (folgen der Kamera, Lage setzt viewer.ts) */
@@ -80,7 +80,12 @@
 .s3d-tag.free { color: var(--scene-tag-dim); }
 .s3d-tag.on { border-color: var(--club-accent-dark, var(--accent)); opacity: 1; }
 .s3d-tag.strong { font-weight: 700; opacity: 1; }
-.s3d-note { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 500 16px var(--font-ui); color: var(--text-2); pointer-events: none; }
+.s3d-note { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 500 16px var(--font-ui); color: var(--text-2); pointer-events: none; overflow: hidden; }
+/* Ladehinweis mit ruhigem Lichtschimmer: läuft auf der Grafikkarte weiter, auch wenn die Seite kurz rechnet */
+.s3d-note::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, var(--s3d-shimmer) 50%, transparent 65%); transform: translateX(-100%); animation: s3d-shimmer 1.6s ease-in-out infinite; will-change: transform; }
+@keyframes s3d-shimmer { to { transform: translateX(100%); } }
+/* unsichtbare Vorbereitung im Leerlauf (shell/StadiumPreload.tsx) */
+.s3d-prep { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; visibility: hidden; pointer-events: none; z-index: -1; overflow: hidden; contain: strict; }
 .scene-page { flex: 1 1 auto; min-height: 0; position: relative; display: flex; }
 .scene-page > .sv-wrap { flex: 1; height: auto; border-radius: 0; }
 .sv-kpis .sv-kpi-name { min-width: 0; padding-right: 18px; }
@@ -424,8 +429,10 @@
 .spl-check .spl-fix-note.bad { color: var(--neg); }
 
 /* Finaltag (views/club/stadium/FinalCard.tsx): feste Karte oben rechts in der Spieltagsansicht */
-.sv-final { position: absolute; top: 12px; right: 12px; width: 380px; height: 272px; display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 12px;
+.sv-final { position: absolute; top: 12px; right: 12px; width: 380px; height: 300px; display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 12px;
   border-radius: var(--r-l); background: var(--sv-glass); border: 1px solid var(--border); }
+/* feste Höhen: nichts darf schrumpfen, sonst schnitt die zweite Zeile unter „Finaltag“ ab (Hinweis 17.12.2026) */
+.sv-final > * { flex-shrink: 0; }
 .sv-final-head { display: flex; align-items: center; justify-content: space-between; height: 28px; }
 .sv-final-head b { font-family: var(--font-display); font-size: 19px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; }
 .sv-final-line { font-size: var(--fs-s); color: var(--text); font-weight: 600; height: 34px; overflow: hidden; line-height: 17px; }

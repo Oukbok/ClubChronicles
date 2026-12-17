@@ -188,7 +188,7 @@ Keine Bilddateien, alles wird beim Öffnen gezeichnet oder gebaut.
 
 ## Grafikstufen (12/2026, Vorgabe Pascal: „der Browser soll kein Hindernis sein, am Ende läuft das Spiel als Programm“)
 Ausgelegt wird für den Desktop-PC mit Grafikkarte; die einfache Stufe ist nur der Rückfall.
-- **Wahl:** `ViewerOptions.quality` (`high` | `low`); fehlt sie, entscheidet `viewer.ts` selbst: echte Grafikkarte = `high`,
+- **Wahl:** `ViewerOptions.quality` (`high` | `mid` | `low`; `mid` = Modelle und Sitze wie hoch, aber ohne Nachbearbeitung GTAO/Bloom, Pixeldichte höchstens 1,25, Schattenkarte 2048); fehlt sie, entscheidet `viewer.ts` selbst: echte Grafikkarte = `high`,
   Software-Renderer = `low`. Schalter für Tests und Notfälle: `localStorage fm_stadium_quality`. Das Canvas trägt `data-quality`.
   Der Viewer gibt die Stufe als `StadiumInput.detail` an `build.ts` weiter (Node-Tests bauen ohne Angabe die einfache Stufe).
 - **Hoch:** jeder Sitz einzeln mit Sitzfläche und Lehne (`seats.ts`, ein Instanz-Netz je Block und Sitzart, nicht anklickbar –
@@ -196,6 +196,7 @@ Ausgelegt wird für den Desktop-PC mit Grafikkarte; die einfache Stufe ist nur d
   Kacheln in doppelter Auflösung, weiche Schatten in Ecken und Fugen dauerhaft, am Abend Lichtschein um Flutlicht, Tafeln und
   LED-Banden (`UnrealBloomPass`, Leuchtstärken werden abends angehoben). Kommt die Grafikkarte beim Drehen nicht mit
   (fünf Bilder in Folge über 55 ms), zeichnet der Viewer beim Bewegen ohne Nachbearbeitung und zieht im Stand nach.
+- **Einstellungen › Anzeige › 3D-Grafik** (Wunsch Pascal 17.12.2026, `ui/gfx3d.ts`, Felder `gfx3d`/`cones3d`/`anim3d` in `AppSettings`): Grafikstufe Automatisch/Hoch/Mittel/Niedrig (schreibt `fm_stadium_quality`, Wechsel wirft das vorgehaltene Stadion weg), Lichtkegel des Flutlichts Aus/Dezent/Kräftig (`fm_stadium_cones`; Kräftig zeigt sie auch bei klarer Luft) und Kleine Animationen (`fm_stadium_anim`). Geschrieben wird nur, was der Spieler gewählt hat (Tests setzen die Schlüssel selbst).
 - **Einfach:** Farbband je Sitzreihe, Quader-Figuren, keine Nachbearbeitung.
 - Stufen unter Sitzen haben ein eigenes, dunkleres Material (`deck`), damit die Sitzfarbe aus der Ferne kräftig bleibt.
 - Offen: Einstellung im Spiel (Einstellungen › Anzeige), WebGPU, feinere Dachtragwerke, beleuchtete Fenster am Abend.
@@ -517,3 +518,15 @@ Noch **nicht im Spiel**, nur Probe zum Vergleichen; Entscheidung über den Ausba
 - Rippen und feine Teile landen in `Acc.detail` und werden je Block als eigene Gruppe nur bis 70 m vom Rand der Hüllkugel gezeigt (`detailLod`, sonst Moiré). Stahl wird in der hohen Stufe als Doppel-T bzw. Rohr gezeichnet (`Acc.hifi`).
 - Oberflächen der hohen Stufe `hifi/surfaces.ts` (Beton, Stahl verzinkt hell, Blech matt, Kunststoff), Sitzschalen mit Entfernungsstufe in 10-m-Abschnitten (`seats.ts`, `SEAT_NEAR`).
 - Prüfbilder: `SET=e0 … e4 node tests/stadium-hifi-shots.mjs [ordner] [filter]`. Vorschaubilder für die Stil-Kachel im Planer: `SET=cards VIEW=720x720 node tests/stadium-hifi-shots.mjs test-output/cards`, dann je Bild auf 360×360 webp nach `images/stadium-planner/style-<Linie>-<Jahr>.webp` (Testseite `showCard`: Block `opp_m` freigestellt, Navy-Sitze, von hinten seitlich) und in `STYLE_PHOTOS` (`views/club/stadium/PlanTiles.tsx`).
+
+## Unbemerkt vorladen (17.12.2026, Wunsch Pascal: „an einer klugen Stelle langsam vorladen, sodass der Spieler es nicht merkt“)
+- **Vorhalten:** Beim Verlassen der Seite bleibt der Viewer der hohen Stufe angehalten liegen (`kept` in `Stadium3D.tsx`, `pause()`/`resume()`, Canvas wird von Hand eingehängt). Wiederkommen = Canvas einhängen, gleiches Modell (`inputKey`) → kein Aufbau. `dropKeptStadium()` wirft ihn weg (Grafikstufe geändert, Vorlader abgebaut).
+- **Vorlader** `shell/StadiumPreload.tsx` (in `GameShell`): Steht die Zeit, ist kein Fenster offen, die Seite nicht verborgen und der Spieler seit 2,5 s untätig, baut er die Seite unsichtbar (`.s3d-prep`, `visibility:hidden`) mit `prepare` auf – höchstens einmal je Spieltag des Kalenders. Ablauf in `Stadium3D`: Aufbau → warten bis übersetzt und Atlas gebacken → Spieltags-Fassung (Zuschauer/Fans/Wetter des nächsten Spiels) bauen und übersetzen → zurück auf den Alltag. Beide Modelle liegen im Modell-Cache (`cache`, höchstens 2, `prepare()` bereitet Oberflächen/Pflanzen/Fassaden einmal je Modell vor). Sobald die Seite geöffnet wird oder die Zeit läuft, verschwindet der Vorlader im selben Bild.
+- Hautmodelle (Spieler, Schiedsrichter) bekommen ihre Hüllkugel aus der Ruhe-Geometrie (`ceremonyModels.ts`), sonst rechnet three sie beim ersten Bild über alle Knochen aus (0,4 s am Stück mit 22 Trainingsspielern). Shader-Fehlerprüfung aus (`checkShaderErrors`, an mit `localStorage fm_debug_shaders=1`): das Protokoll abzufragen wartet unter ANGLE auf die fertige Übersetzung.
+- Ergebnis (Pascals PC, 2560×1440, nach Vorladen): Öffnen 1,2 s → 0,07–0,13 s längster Hänger, Spieltag an 0,59 s → 0,1 s, Drehen/Zoomen/Überfahren 0. Das Vorladen selbst blockiert in Häppchen bis ≈ 0,8 s, aber nur, wenn der Spieler nichts tut.
+- Messen: `PRELOAD_WAIT=20000` in `tests/stadium-page-perf.mjs` (Abschnitt „Leerlauf (Vorbereiten)“), `PROFMD=1` Profil des Spieltag-Klicks mit den längsten Rechenblöcken (`BLOCK`), `SHOTS=<Präfix>` Bilder (offen, weit mit kaufbaren Grundstücken, Gelände-Fenster, Spieltag, Lichtkegel kräftig).
+
+## Kleinigkeiten (17.12.2026)
+- Kaufbare Grundstücke (fremd, an eigenes Land grenzend) tragen im Modus Gelände/Alles einen gelben Streifen am Rand (`Marks.plotsBuyable`, `plotFrame`).
+- Escape schließt die Fenster der Seite (Gelände, Spieltag …), solange kein Modal darüber liegt.
+- Finaltag-Box höher (300 px), Text wird nicht mehr abgeschnitten. Ladehinweis mit Schimmer.

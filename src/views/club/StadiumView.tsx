@@ -13,7 +13,7 @@
 // die Tribünen. Linke Maustaste verschiebt die Szene, das Mausrad zoomt (StadiumScene).
 // =============================================================================
 import { cityGeo } from '../../data/prematch/cityGeo';
-import { useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import Select from '../../ui/Select';
 import { yearOf } from '../../engine/economy';
 import { expectedSale, saleRevenue } from '../../engine/seating';
@@ -47,7 +47,7 @@ import { BudgetModal } from '../finance/budget/BudgetModal';
 import { budgetRoom } from '../../game/budgetPlan';
 import { eventsState } from '../../game/stadiumEvents';
 import { t } from '../../i18n';
-import { landMapOf } from '../../engine/landMap';
+import { isAdjacent, landMapOf } from '../../engine/landMap';
 import { plotViews } from './stadium/plotViews';
 import { PlotPanel } from './stadium/PlotPanel';
 import { GroundsOverview } from './stadium/GroundsOverview';
@@ -69,9 +69,11 @@ const lum = (hex: string) => { const n = parseInt((hex || '#888888').slice(1), 1
 const fmtD = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
 const POP_W = 420;
 
-export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; onChange: () => void; onGoto?: (s: 'stadium' | 'marketing' | 'akademie' | 'kartenverkauf' | 'facilities') => void;
+export function StadiumView({ g, onChange, onGoto, startGrounds, prepare }: { g: Game; onChange: () => void; onGoto?: (s: 'stadium' | 'marketing' | 'akademie' | 'kartenverkauf' | 'facilities') => void;
   /** Gelände-Übersicht gleich öffnen (alter Reiter „Vereinsgelände“). */
-  startGrounds?: boolean }) {
+  startGrounds?: boolean;
+  /** Unsichtbar im Leerlauf vorbereiten (shell/StadiumPreload.tsx): 3D-Ansicht aufbauen, Spieltag vorbauen, dann melden. */
+  prepare?: () => void }) {
   useState(() => ensureStadiumBlocks(g)); // ältere Spielstände: Blöcke sofort anlegen
   const club = g.clubs[g.managedClubId];
   const st = club.stadium;
@@ -96,7 +98,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   // Vom Grundstück aus geöffnetes Gebäude (Einrichtung oder Anlage); gebaut wird dann auf diesem Grundstück (engine/landSites.ts `chooseLot`)
   const [fac, setFac] = useState<{ kind: 'facility' | 'module'; key: string } | null>(null);
   // Gelände-Übersicht (früher eigener Reiter „Vereinsgelände“): 'list' = Lage & Wirkung/Bauliste, sonst der gewählte Teil
-  const [over, setOver] = useState<GroundKey | 'list' | null>(() => (takeGroundsRequest() || startGrounds ? 'list' : null));
+  const [over, setOver] = useState<GroundKey | 'list' | null>(() => (!prepare && (takeGroundsRequest() || startGrounds) ? 'list' : null));
   const blocks = st.blocks?.length ? st.blocks : migrateBlocks(club, year); // altes Projekt läuft: nur Vorschau
   const editable = !!st.blocks?.length;
   const pd = usePlanner(g, blocks, editable);
@@ -115,21 +117,24 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   const standBlocks = (ids: StandId[]) => STANDS.filter((s) => ids.includes(s.id)).flatMap((s) => s.blocks);
   // Fans und Choreos (stadium3d/fans.ts): nach Epoche, Land, Fanszene und Rivalität mit dem nächsten Heimgegner
   const mdRate = Math.max(0.3, Math.min(1, st.averageAttendanceRate ?? 0.6));
-  const mdFans = mdOn ? matchdayFans(g, mdRate) : null;
+  // beim Vorbereiten auch die andere Ansicht (Spieltag an/aus) berechnen, damit sie vorgebaut werden kann
+  const mdFans = mdOn || (prepare && sitesOn) ? matchdayFans(g, mdRate) : null;
   // Ohne festgelegte Fankurve (Kartenverkauf › Fans) steht die Kurve hinter dem Tor mit den meisten Stehplätzen
   const standRows = (id: StandId) => standBlocks([id]).reduce((a, bid) => a + (site.blocks.find((b) => b.id === bid)?.tiers ?? []).reduce((x, t) => x + (t.seat === 'steh' ? t.rows * 2 : t.rows), 0), 0);
   const fanHomes: StandId[] = homeStands(fanSt).length ? homeStands(fanSt) : ([(['tor1', 'tor2', 'gegen'] as StandId[]).filter((id) => standRows(id) > 0).sort((a, b) => standRows(b) - standRows(a))[0]].filter(Boolean) as StandId[]);
-  const crowdOf = () => mdOn ? {
+  const crowdFor = (on: boolean) => on ? {
     rate: mdRate, home: primary, alt: secondary, away: mdFans?.away,
     fanBlocks: standBlocks(fanHomes), awayBlocks: standBlocks(awayStands(fanSt)),
   } : undefined;
+  const crowdOf = () => crowdFor(mdOn);
   // Wetter und Tageszeit am Spieltag (src/weather3d): nächstes Heimspiel oder zum Ansehen gewählt
   const [wxPick, setWxPick] = useState<WeatherChoice>('auto');
   const [timePick, setTimePick] = useState<TimeChoice>('auto');
   // ohne Spieltag: im Winter fällt Schnee, auch beim Planen (Wunsch Pascal 15.12.2026: Ansicht wechselt beim Planen nicht)
   const snow = !mdOn ? winterWeather(g, club) : null;
   const wx = mdOn ? stadiumWeather(g, club, levelOf(club.grounds, 'floodlight') > 0, { weather: wxPick, time: timePick }) : null;
-  const fansOn = mdOn && !!mdFans && fanHomes.length > 0 ? { display: mdFans.display, awayAlt: mdFans.awayAlt } : undefined;
+  const fansFor = (on: boolean) => on && !!mdFans && fanHomes.length > 0 ? { display: mdFans.display, awayAlt: mdFans.awayAlt } : undefined;
+  const fansOn = fansFor(mdOn);
   const [goal, setGoal] = useState(0);
   // Finaltag (Wunsch Pascal 14.12.2026): Pokal auf dem Podest am Tunnel, Einlaufen, Siegerehrung – bei eigenem Endspiel
   // von selbst, sonst als Vorschau zuschaltbar (game/finalCeremony.ts, stadium3d/ceremony.ts)
@@ -159,6 +164,14 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
     setAnchor(r && e ? { x: e.clientX - r.left, y: e.clientY - r.top } : null);
   };
   // Klick ins Leere schließt nur das Block-Popover; der Planungsmodus bleibt offen.
+  // Escape schließt das offene Fenster rechts (Gelände, Gebäude, Grundstück …), nicht aber Fenster darüber
+  const anyPop = !!(oldSel || venue || rebuild || events || plot || over);
+  useEffect(() => {
+    if (!anyPop || prepare) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('.modal-overlay, .stw')) { e.stopPropagation(); close(); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
   const close = () => { setOldSel(null); setVenue(null); setRebuild(false); setEvents(false); setPlot(null); setFac(null); setOver(null); chooseLot(null); };
   const exitPlan = () => { pd.setOpen(null); setPlanOn(false); setCompare(false); };
   const openPlan = () => { close(); setNotice(null); setMode('alles'); setPlanOn(true); };
@@ -227,7 +240,8 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
     // Szenen-Seite: kein Rahmen, kein Kalender – Stadion und Umfeld füllen die Fläche (shell-scene in GameShell).
     <div className="scene-page">
         <div className="gr-wrap st-wrap sv-wrap" ref={wrap} onClick={() => close()}>
-          <Stadium3D blocks={shown} primary={primary} year={year} geo={cityGeo(club.city)?.geo} date={`${today.slice(0, 7)}-15`} built={isNew ? year : club.stadium.built} sites={sitesOn ? site.sites : undefined} crowd={crowdOf()} fans={fansOn} goal={goal} ceremony={ceremony} play={finalOn ? play : null} weather={wx?.cond ?? snow} land={gr.plots?.length ?? 0} plots={hood} plotsActive={!planOn && !mdOn} selectedPlot={plot} onPlot={(id) => { close(); setPlot(id); }} track={shownX?.track}
+          <Stadium3D blocks={shown} primary={primary} year={year} geo={cityGeo(club.city)?.geo} date={`${today.slice(0, 7)}-15`} built={isNew ? year : club.stadium.built} sites={sitesOn ? site.sites : undefined} crowd={crowdOf()} fans={fansOn} goal={goal} ceremony={ceremony} play={finalOn ? play : null} weather={wx?.cond ?? snow} land={gr.plots?.length ?? 0} plots={hood} plotsActive={!planOn && !mdOn} plotsBuyable={hood.filter((x) => x.state === 'foreign' && isAdjacent(land, x.id)).map((x) => x.id)}
+            prepare={prepare ? { alt: sitesOn ? { crowd: crowdFor(!mdOn), fans: fansFor(!mdOn) } : null, altWeather: sitesOn ? (mdOn ? winterWeather(g, club) : stadiumWeather(g, club, levelOf(club.grounds, 'floodlight') > 0, { weather: wxPick, time: timePick }).cond) : null, onPrepared: prepare } : undefined} selectedPlot={plot} onPlot={(id) => { close(); setPlot(id); }} track={shownX?.track}
             equipment={{ boards: shownX ? boardsOf(shownX) : undefined, ads: shownX?.ads ?? extrasOf(club, year).ads, floodlight: levelOf(club.grounds, 'floodlight') }}
             selected={oldSel} building={planOn ? [] : bp ? (bp.rebuild ? blocks.map((b) => b.id) : [bp.blockId, ...(bp.more ?? []).map((t) => t.id)]) : []}
             compare={compare && planOn && pd.count > 0 ? blocks : null} group={openIds} link={planOn ? standLinks : undefined} linkName={planOn ? standName : undefined} ghost={isNew ? [] : planOn ? pd.list.map((t) => t.id) : []}

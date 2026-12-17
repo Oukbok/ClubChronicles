@@ -88,6 +88,8 @@ export interface Marks {
   venuesActive?: string[] | null;
   /** Gewähltes Grundstück der Nachbarschaft (Rahmen in Vereinsfarbe) und ob Grundstücke anklickbar sind. */
   plot?: string | null; plotsActive?: boolean;
+  /** Grundstücke, die man kaufen kann: gelber Streifen am Rand auf dem Boden, solange Grundstücke anklickbar sind. */
+  plotsBuyable?: string[];
   /** Blöcke, die beim Überfahren gemeinsam aufleuchten (Planer: die ganze Tribüne statt eines Blocks). */
   link?: BlockId[][];
 }
@@ -95,7 +97,7 @@ export interface ViewerOptions {
   year?: number;
   /** Grafikstufe. `high` (Desktop mit Grafikkarte): einzelne Sitze, rundere Zuschauer, schärfere Oberflächen, weiche Schatten in
    *  Ecken und Fugen, Lichtschein am Abend. `low`: Rückfall für schwache Rechner. Fehlt: nach Grafikkarte und Einstellung. */
-  quality?: 'high' | 'low';
+  quality?: GfxQuality;
   /** Kleine Animationen (Training, Leute, Baustellen). Fehlt: an in der hohen Stufe, aus mit localStorage `fm_stadium_anim` = 0. */
   animate?: boolean;
   onFrame?: () => void;
@@ -104,6 +106,13 @@ export interface ViewerOptions {
   /** Nach jedem Bild: Bildschirmlage der Beschriftungspunkte (CSS-Pixel im Canvas; hinter der Kamera = null). */
   onLabels?: (pos: Record<string, { x: number; y: number } | null>) => void;
 }
+/** Grafikstufe: `high` mit Nachbearbeitung (Umgebungsverdeckung, Lichtschein), `mid` dieselben Modelle ohne Nachbearbeitung und
+ *  mit kleinerer Schattenkarte (Laptops, Steam Deck), `low` Rückfall ohne Grafikkarte. Einstellungen › Anzeige › 3D-Grafik. */
+export type GfxQuality = 'high' | 'mid' | 'low';
+/** Stärke der sichtbaren Flutlicht-Lichtkegel (Einstellungen › Anzeige): 0 aus, 1 dezent, 2 kräftig. */
+function coneLevel(): number { try { const v = localStorage.getItem('fm_stadium_cones'); return v === 'aus' ? 0 : v === 'kraeftig' ? 2 : 1; } catch { return 1; } }
+/** Schlüssel eines Aufbaus: gleiche Eingabe = gleiches Modell (Zwischenspeicher vorgebauter Modelle). */
+const inputKey = (i: StadiumInput, year?: number) => JSON.stringify([i, year]);
 type State = 'sel' | 'hover' | 'ghost' | 'build' | 'dim';
 // Gewählt leuchtet lila wie die Hervorhebung im ganzen Spiel (Wunsch Pascal 15.12.2026: gewählte Tribünen leuchten auf)
 const TINT: Record<State, { emissive: string; k: number; opacity?: number }> = {
@@ -138,6 +147,8 @@ export class StadiumViewer {
   private bloom: UnrealBloomPass | null = null;
   private ao: GTAOPass | null = null;
   readonly high: boolean;
+  /** Nachbearbeitung (nur Stufe `high`). */
+  readonly post: boolean;
   /** Flutlicht der Abendansicht: vier Strahler aus den Ecken auf das Feld. */
   private floods: SpotLight[] = [];
   private model: StadiumModel | null = null;
@@ -161,7 +172,12 @@ export class StadiumViewer {
 
   constructor(private canvas: HTMLCanvasElement, private opts: ViewerOptions = {}) {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const q = this.opts.quality ?? this.autoQuality();
+    // Shader-Fehlerprüfung aus: three fragt sonst beim ersten Gebrauch jedes Programms das Protokoll ab, und das wartet unter
+    // Windows (ANGLE) auf die fertige Übersetzung – 0,1 s und mehr am Stück, obwohl parallel übersetzt wird
+    this.renderer.debug.checkShaderErrors = (() => { try { return localStorage.getItem('fm_debug_shaders') === '1'; } catch { return false; } })();
+    this.high = q !== 'low'; this.post = q === 'high';
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.post ? 2 : 1.25));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = PCFShadowMap;
     // Sonne und Schattenbereich stehen fest: beim Drehen und Zoomen bleibt die Schattenkarte gleich (spart einen ganzen Durchgang je Bild)
@@ -169,8 +185,7 @@ export class StadiumViewer {
     // Farbtreue Tonwertkurve: Vereinsfarben bleiben, helle Dächer brennen nicht aus
     this.renderer.toneMapping = NeutralToneMapping;
     this.renderer.toneMappingExposure = 0.98;
-    this.high = (this.opts.quality ?? this.autoQuality()) === 'high';
-    this.canvas.dataset.quality = this.high ? 'high' : 'low';
+    this.canvas.dataset.quality = q;
     let animOn = true;
     try { animOn = localStorage.getItem('fm_stadium_anim') !== '0'; } catch { /* ohne Speicher */ }
     this.animate = this.opts.animate ?? (this.high && animOn);
@@ -183,7 +198,7 @@ export class StadiumViewer {
     this.scene.environmentIntensity = LIGHT.day.env;
     this.scene.add(this.hemi, this.ambient);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(4096, 4096);
+    this.sun.shadow.mapSize.set(this.post ? 4096 : 2048, this.post ? 4096 : 2048);
     this.sun.shadow.bias = -0.0008;
     this.sun.shadow.normalBias = 0.6;
     this.sun.shadow.radius = 2.5;
@@ -194,7 +209,7 @@ export class StadiumViewer {
     this.ground.receiveShadow = true;
     grassDetail(this.ground.material as MeshStandardMaterial, this.renderer.capabilities.getMaxAnisotropy(), () => { if (!this.gone) this.render(); });
     this.scene.add(this.ground);
-    if (this.high) this.initPost();
+    if (this.post) this.initPost();
     this.bind();
   }
 
@@ -234,12 +249,52 @@ export class StadiumViewer {
     on(cv, 'wheel', (e) => { e.preventDefault(); this.zoom = clamp(this.zoom * Math.exp(e.deltaY * 0.0012), ZOOM_IN, 5.5); this.render(true, true); }, { passive: false });
   }
 
-  /** Neues Stadion anzeigen (das alte wird freigegeben). */
+  /** Rückmeldungen neu setzen: die Ansicht bleibt beim Verlassen der Seite erhalten und gehört dann einer neuen Seite (Stadium3D.tsx). */
+  setHandlers(h: Pick<ViewerOptions, 'onFrame' | 'onPick' | 'onHover' | 'onLabels'>) { Object.assign(this.opts, h); }
+  /** Seite verlassen: nichts mehr zeichnen und keine Animation, Modell und übersetzte Shader bleiben (beim Zurückkehren kein Neuaufbau). */
+  private paused = false;
+  pause() { this.paused = true; cancelAnimationFrame(this.anim); cancelAnimationFrame(this.raf); this.raf = 0; this.looping = false; this.pending = false; this.hoverAt = null; this.drag = null; }
+  resume() { if (!this.paused) return; this.paused = false; this.loop(); this.render(); }
+  get isPaused() { return this.paused; }
+  /** Erstes Bild nach dem Aufbau gezeichnet (Shader übersetzt, Bilder und Geometrien hochgeladen). */
+  get ready() { return !this.warming && this.frames > 0; }
+  /** Übersetzt gerade Shader oder lädt Bilder/Geometrien hoch. */
+  get busy() { return this.warming; }
+  /** Vorgebaute Modelle (Spieltag an/aus): fertig zum Tauschen, damit der Wechsel nicht erst baut (≈ 0,45 s Hänger). */
+  private cache = new Map<string, StadiumModel>();
+  private builtKey = '';
+  /** Modell für eine andere Ansicht schon jetzt bauen (im Leerlauf, Seite unsichtbar): `set` mit derselben Eingabe nimmt es dann fertig. */
+  prebuild(input: StadiumInput) {
+    if (!this.high || this.gone) return;
+    const k = inputKey(input, this.opts.year);
+    if (k === this.builtKey || this.cache.has(k)) return;
+    if (input.crowd) bakeCrowdCards(this.renderer);
+    const m = buildStadium({ ...input, year: input.year ?? this.opts.year, detail: 'high' });
+    this.prepare(m);
+    this.keep(k, m);
+  }
+  private keep(k: string, m: StadiumModel) {
+    this.cache.delete(k); this.cache.set(k, m);
+    // höchstens zwei vorgebaute Modelle neben dem gezeigten (Speicher der Grafikkarte)
+    while (this.cache.size > 2) { const [old, om] = this.cache.entries().next().value as [string, StadiumModel]; this.cache.delete(old); om.dispose(); }
+  }
+  /** Oberflächen, Gras und Fassaden einmal je Modell setzen. */
+  private prepare(m: StadiumModel) {
+    const u = m as unknown as { __prepared?: boolean };
+    if (u.__prepared) return; u.__prepared = true;
+    this.surfaces.apply(m.mats);
+    this.hifi?.apply(m.mats);
+    { const an = this.renderer.capabilities.getMaxAnisotropy(), re = () => { if (!this.gone) this.render(); }; grassDetail(m.mats.bank, an, re); grassDetail(m.mats.lawn, an, re, false); grassDetail(m.mats.pitchA, an, re, false); grassDetail(m.mats.pitchB, an, re, false); grassDetail(m.mats.parkLawn, an, re, false, 4); }
+    applyFloraTextures(this.renderer.capabilities.getMaxAnisotropy());
+    applyFacades(m.mats, this.renderer.capabilities.getMaxAnisotropy(), () => { if (!this.gone) this.render(); });
+  }
+
+  /** Neues Stadion anzeigen (das alte wird freigegeben oder für den Rückweg vorgehalten). */
   set(input: StadiumInput) {
     // Das alte Modell erst nach dem ersten Bild des neuen freigeben: solange seine Materialien leben, behält three.js
     // die Shader-Programme im Zwischenspeicher und das neue Modell nutzt sie wieder. Vorher wurde jedes Programm
     // nach einer Änderung im Planer neu übersetzt – das Spiel hing danach kurz (Hinweis Pascal 15.12.2026).
-    const oldModel = this.model, oldActors = this.actors, oldVariants = [...this.variants.values()];
+    const oldModel = this.model, oldActors = this.actors, oldVariants = [...this.variants.values()], oldKey = this.builtKey;
     if (oldModel) this.scene.remove(oldModel.group);
     if (oldActors) { this.scene.remove(oldActors.group); this.actors = null; }
     if (this.props) { this.scene.remove(this.props); this.props = null; }
@@ -250,15 +305,14 @@ export class StadiumViewer {
     const trackChanged = !this.field || this.model?.dim.track !== !!input.track;
     // Bildatlas der Zuschauer nur, wenn Zuschauer zu sehen sind (kostet beim ersten Mal über eine Sekunde)
     const T = (window as unknown as { __s3dSet?: Record<string, number>[] }).__s3dSet, t0 = performance.now();
-    if (this.high && input.crowd) bakeCrowdCards(this.renderer);
+    const key = inputKey(input, this.opts.year), hit = this.cache.get(key);
+    if (hit) this.cache.delete(key);
+    if (this.high && input.crowd && !hit) bakeCrowdCards(this.renderer);
     const t1 = performance.now();
-    this.model = buildStadium({ ...input, year: input.year ?? this.opts.year, detail: this.high ? 'high' : 'low' });
+    this.model = hit ?? buildStadium({ ...input, year: input.year ?? this.opts.year, detail: this.high ? 'high' : 'low' });
+    this.builtKey = key;
     this.lastBuild = performance.now() - t1;
-    this.surfaces.apply(this.model.mats);
-    this.hifi?.apply(this.model.mats);
-    { const an = this.renderer.capabilities.getMaxAnisotropy(), re = () => { if (!this.gone) this.render(); }; grassDetail(this.model.mats.bank, an, re); grassDetail(this.model.mats.lawn, an, re, false); grassDetail(this.model.mats.pitchA, an, re, false); grassDetail(this.model.mats.pitchB, an, re, false); grassDetail(this.model.mats.parkLawn, an, re, false, 4); }
-    applyFloraTextures(this.renderer.capabilities.getMaxAnisotropy());
-    applyFacades(this.model.mats, this.renderer.capabilities.getMaxAnisotropy(), () => { if (!this.gone) this.render(); });
+    this.prepare(this.model);
     this.scene.add(this.model.group);
     this.pickables = this.model.group.children.filter((c) => !c.userData.noPick);
     if (this.model.actors.length) { this.actors = new Actors(this.model.actors, this.model.mats); this.scene.add(this.actors.group); }
@@ -310,7 +364,8 @@ export class StadiumViewer {
     const sc = this.sun.shadow.camera;
     sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 1; sc.far = r * 4;
     sc.updateProjectionMatrix();
-    this.trash.push(() => { oldModel?.dispose(); oldActors?.dispose(); for (const m of oldVariants) m.dispose(); });
+    // das alte Modell für den Rückweg vorhalten (Spieltag aus → an → aus baut dann nicht neu)
+    this.trash.push(() => { if (oldModel) { if (this.high && oldKey && oldKey !== this.builtKey) this.keep(oldKey, oldModel); else oldModel.dispose(); } oldActors?.dispose(); for (const m of oldVariants) m.dispose(); });
     if (T) T.push({ at: Math.round(t0), atlas: Math.round(t1 - t0), build: Math.round(this.lastBuild), set: Math.round(performance.now() - t0) });
     this.warm();
   }
@@ -367,10 +422,13 @@ export class StadiumViewer {
   /** Zuschauer-Atlas schon nach dem Öffnen im Leerlauf vorbacken (≈ 3 ms je Bild), damit „Spieltag“ ihn fertig vorfindet
    *  (vorher 0,45 s Hänger beim Einschalten). Erst wenn alle Modelle geladen sind: die Liste des Atlas steht danach fest. */
   private baked = false;
+  /** Zuschauer-Atlas fertig (oder nichts zu backen) – erst dann lohnt das Vorbauen der Spieltagsansicht. */
+  bakeDone = false;
   private prebake() {
+    if (!this.high) this.bakeDone = true;
     if (this.baked || !this.high || !modelsSettled()) return;
     this.baked = true;
-    const step = () => { if (this.gone) return; if (this.warming || !bakeCrowdCardsStep(this.renderer, 3)) requestAnimationFrame(step); };
+    const step = () => { if (this.gone) return; if (this.warming || !bakeCrowdCardsStep(this.renderer, 3)) requestAnimationFrame(step); else this.bakeDone = true; };
     requestAnimationFrame(step);
   }
   /** Schattenkarte und Umgebungsverdeckung zeichnen jedes Teil mit eigenen Materialien (Tiefe bzw. Normalen), deren Shader
@@ -560,9 +618,10 @@ export class StadiumViewer {
       this.scene.add(s, s.target); this.floods.push(s);
     }
     // in Nebel, Regen und Schnee werden die Lichtkegel sichtbar
-    const haze = Math.max(c.fog, c.rain * 0.8, c.snow * 0.7);
-    if (this.high && haze > 0.1) {
-      this.cones = lightCones(this.floods.map((f) => f.position.clone()), this.floods.map((f) => f.target.position.clone().lerp(f.position, 0.25)), haze * (n ? 1 : 0.4));
+    // Einstellung „Lichtkegel“: aus, dezent (nur bei Dunst, tagsüber schwächer), kräftig (immer, auch bei klarer Luft)
+    const lv = coneLevel(), haze = Math.max(c.fog, c.rain * 0.8, c.snow * 0.7, lv === 2 ? 0.35 : 0);
+    if (this.high && lv > 0 && haze > 0.1) {
+      this.cones = lightCones(this.floods.map((f) => f.position.clone()), this.floods.map((f) => f.target.position.clone().lerp(f.position, 0.25)), haze * (n ? 1 : 0.7) * lv);
       this.scene.add(this.cones);
     }
   }
@@ -584,13 +643,12 @@ export class StadiumViewer {
     this.camera.updateProjectionMatrix();
   }
   /** Hohe Stufe mit echter Grafikkarte (Software-Renderer brauchen dafür Sekunden je Bild). Schalter: localStorage `fm_stadium_quality` = high | low. */
-  private autoQuality(): 'high' | 'low' {
+  private autoQuality(): GfxQuality {
+    try { const q = localStorage.getItem('fm_stadium_quality'); if (q === 'high' || q === 'mid' || q === 'low') return q; } catch { /* ohne Speicher */ }
     return this.hasGpu() ? 'high' : 'low';
   }
   private hasGpu(): boolean {
     try {
-      const q = localStorage.getItem('fm_stadium_quality');
-      if (q === 'high' || q === 'low') return q === 'high';
       const gl = this.renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
       const name = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
       return !/swiftshader|llvmpipe|software|basic render/i.test(name);
@@ -619,7 +677,7 @@ export class StadiumViewer {
   /** Animationen laufen mit rund 25 Bildern je Sekunde, solange die Seite sichtbar ist und es Darsteller gibt. */
   private loop() {
     cancelAnimationFrame(this.anim); this.looping = false;
-    if (!this.animate || (!this.actors && !this.rig.animated && !this.model?.fans && !this.ceremony?.active && !this.flight)) return;
+    if (this.paused || !this.animate || (!this.actors && !this.rig.animated && !this.model?.fans && !this.ceremony?.active && !this.flight)) return;
     let last = 0;
     this.looping = true;
     const step = (now: number) => {
@@ -720,7 +778,7 @@ export class StadiumViewer {
     this.rig.update(performance.now() / 1000, this.camera, (this.canvas.height || 900) / 2);
   }
   private draw(fast = false) {
-    if (this.warming) return;
+    if (this.warming || this.paused) return;
     // Messung: was das erste Bild nach einem Aufbau noch anlegt (Shader, Geometrien, Bilder) und wie lange es dauert
     const T = (window as unknown as { __s3dSet?: Record<string, number>[] }).__s3dSet, first = T?.length && T[T.length - 1].first === undefined ? T[T.length - 1] : null;
     const inf = this.renderer.info, c0 = first ? [inf.programs?.length ?? 0, inf.memory.geometries, inf.memory.textures, performance.now()] : null;
@@ -810,17 +868,21 @@ export class StadiumViewer {
   private plotFrame() {
     if (this.frame) { this.scene.remove(this.frame); this.frame.traverse((o) => (o as Mesh).geometry?.dispose()); this.frame = null; }
     const ids = [this.marks.plot, this.hover?.plot].filter((x, i, a): x is string => !!x && a.indexOf(x) === i);
-    if (!this.model || !ids.length) return;
+    // kaufbare Grundstücke: gelber Streifen am Rand, damit man sieht, wo man bauen kann (Hinweis 17.12.2026)
+    const buy = this.marks.plotsActive ? (this.marks.plotsBuyable ?? []).filter((id) => !ids.includes(id)) : [];
+    if (!this.model || (!ids.length && !buy.length)) return;
     const g = new Group();
-    for (const id of ids) {
+    for (const id of [...ids, ...buy]) {
       const r = this.model.plots.find((x) => x.id === id);
       if (!r) continue;
-      const t = id === this.marks.plot ? 1.4 : 0.7, h = id === this.marks.plot ? 0.9 : 0.5;
+      const light = !ids.includes(id);
+      // kaufbar: breiter flacher Streifen wie eine Markierung auf dem Boden, auch weit herausgezoomt zu sehen
+      const t = id === this.marks.plot ? 1.4 : light ? 2.4 : 0.7, h = id === this.marks.plot ? 0.9 : light ? 0.1 : 0.5;
       const at = (u: number, v: number): [number, number] => [r.f.x + r.f.nx * v - r.f.ny * u, r.f.y + r.f.ny * v + r.f.nx * u];
       // su/sv = Maße entlang der Seite und in die Tiefe; die Seiten liegen achsparallel
       const bar = (u: number, v: number, su: number, sv: number) => {
-        const m = new Mesh(Math.abs(r.f.ny) > 0.5 ? new BoxGeometry(su, h, sv) : new BoxGeometry(sv, h, su), this.model!.mats.awning);
-        const [x, y] = at(u, v); m.position.set(x, h / 2 + 0.2, y); g.add(m);
+        const m = new Mesh(Math.abs(r.f.ny) > 0.5 ? new BoxGeometry(su, h, sv) : new BoxGeometry(sv, h, su), light ? this.model!.mats.adYellow : this.model!.mats.awning);
+        const [x, y] = at(u, v); m.position.set(x, h / 2 + (light ? 0.06 : 0.2), y); g.add(m);
       };
       bar(0, 0, r.w * 2 + t, t); bar(0, r.d, r.w * 2 + t, t); bar(-r.w, r.d / 2, t, r.d); bar(r.w, r.d / 2, t, r.d);
     }
@@ -897,6 +959,7 @@ export class StadiumViewer {
     this.composer?.dispose();
     this.off.forEach((f) => f());
     this.model?.dispose();
+    for (const m of this.cache.values()) m.dispose(); this.cache.clear();
     for (const m of this.variants.values()) m.dispose();
     if (this.field) { this.field.geometry.dispose(); const m = this.field.material as MeshStandardMaterial; m.map?.dispose(); m.normalMap?.dispose(); m.dispose(); }
     if (this.plaza) this.plaza.geometry.dispose();
