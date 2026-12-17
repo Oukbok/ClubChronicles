@@ -152,12 +152,34 @@ export class Acc {
     const c = [p(u0, v0, z0), p(u1, v0, z0), p(u1, v1, z0), p(u0, v1, z0), p(u0, v0, z1), p(u1, v0, z1), p(u1, v1, z1), p(u0, v1, z1)];
     for (const [i, j, k, l] of [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7]]) this.quad(m, c[i], c[j], c[k], c[l]);
   }
-  group(mats: Record<Mat, MeshStandardMaterial>): Group {
+  /** `tile` (m): große Teile in Kacheln dieser Kantenlänge aufteilen, damit die Kamera Kacheln außerhalb des Bildes
+   *  gar nicht erst zeichnet (Nachbarschaft: ein Netz je Material über das ganze Gelände wäre nie aus dem Bild). */
+  group(mats: Record<Mat, MeshStandardMaterial>, tile = 0): Group {
     const g = new Group();
+    const pieces: [Mat, number[], number[]][] = [];
     for (const [m, pos] of this.parts) {
+      const uv = this.uvs.get(m)!;
+      if (!tile || pos.length < 9 * 1500) { pieces.push([m, pos, uv]); continue; }
+      const cells = new Map<string, [number[], number[]]>();
+      for (let i = 0, t = 0; i < pos.length; i += 9, t += 6) {
+        const cx = Math.floor((pos[i] + pos[i + 3] + pos[i + 6]) / 3 / tile), cz = Math.floor((pos[i + 2] + pos[i + 5] + pos[i + 8]) / 3 / tile);
+        const k = cx + ':' + cz; let c = cells.get(k);
+        if (!c) cells.set(k, (c = [[], []]));
+        for (let j = 0; j < 9; j++) c[0].push(pos[i + j]);
+        for (let j = 0; j < 6; j++) c[1].push(uv[t + j]);
+      }
+      // kleine Kacheln wieder zusammen (sonst viele Zeichenaufrufe für wenige Dreiecke)
+      const rest: [number[], number[]] = [[], []];
+      for (const [p, u] of cells.values()) {
+        if (p.length >= 9 * 600) pieces.push([m, p, u]);
+        else { for (const x of p) rest[0].push(x); for (const x of u) rest[1].push(x); }
+      }
+      if (rest[0].length) pieces.push([m, rest[0], rest[1]]);
+    }
+    for (const [m, pos, uv] of pieces) {
       const geo = new BufferGeometry();
       geo.setAttribute('position', new Float32BufferAttribute(pos, 3));
-      geo.setAttribute('uv', new Float32BufferAttribute(this.uvs.get(m)!, 2));
+      geo.setAttribute('uv', new Float32BufferAttribute(uv, 2));
       // Sitzfarben tragen glatte Schalen (hifi/surfaces.ts schaltet die Facetten ab): Flächennormalen mitgeben
       if (m === 'seat' || m === 'seatComfort' || m === 'seatBusiness') geo.computeVertexNormals();
       const mesh = new Mesh(geo, mats[m]);

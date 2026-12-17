@@ -349,6 +349,8 @@ export interface AppSettings {
   desk?: string;
   /** Darstellung Hell/Dunkel (ui/theme.ts, styles/35-dark.css; Standard 'hell'). Eigenes Feld – `theme` war früher der Style. */
   colorMode?: 'hell' | 'dunkel';
+  /** Grafikstufe der 3D-Ansichten (ui/stadiumQuality.ts; fehlt = automatisch nach Rechner). */
+  graphics3d?: 'auto' | 'high' | 'medium' | 'low';
   /** Kleine Bildschirme: Schrift vergrößern (ändert die Proportionen gegenüber 4K; Standard aus). */
   fontLift?: boolean;
   /** Textmodus: Lesetempo des Tickers. */

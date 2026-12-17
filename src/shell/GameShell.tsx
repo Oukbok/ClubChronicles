@@ -55,6 +55,8 @@ import { personOf } from '../game/person';
 import { humanRoster, isHotSeat, type HumanDueReason } from '../game/hotseat';
 import { switchActiveHuman } from '../game/humanData';
 import { HotSeatHandoff } from './HotSeatHandoff';
+import { StadiumPreload } from '../views/club/stadium/StadiumPreload';
+import { dropStadiumViewer } from '../views/club/stadium/Stadium3D';
 
 /**
  * Automatisierte Oberflächentests (Playwright setzt navigator.webdriver): die Sperre „Weiter“
@@ -112,6 +114,8 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
   setCrestDate(g.calendar.currentDate); // spätere Wappen aus dem Datensatz (vor dem Rendern der Kinder)
   setPortraitGame(g); // hochgeladene Spielerbilder aus dem Datensatz (game/playerPortraits.ts)
   useEffect(() => () => setPortraitGame(null), []);
+  // Vorgeladenes Stadion (StadiumPreload) beim Verlassen des Spiels freigeben
+  useEffect(() => () => dropStadiumViewer(), []);
   // Gesichter des eigenen Kaders im Leerlauf vorladen (shell/warmImages.ts, begrenzt).
   useEffect(() => warmSquadFaces(g), [g]);
   const myClub = g.clubs[g.managedClubId];
@@ -323,6 +327,8 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
       </main>
 
       {/* Persistenter Footer auf allen Seiten außer Szenen-Seiten. */}
+      {/* Stadion & Gelände unbemerkt vorladen, solange die Zeit steht (views/club/stadium/StadiumPreload.tsx) */}
+      {!isScene && !isHotSeat(g) && <StadiumPreload key={g.managedClubId} g={g} idle={!running && !q.textMatch && !q.liveMatchId && !q.popupHold} />}
       {!isScene && (
         <footer className="dashx-foot">
           <span className="dashx-foot-l">Club Chronicles</span>

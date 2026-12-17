@@ -198,7 +198,12 @@ Ausgelegt wird für den Desktop-PC mit Grafikkarte; die einfache Stufe ist nur d
   (fünf Bilder in Folge über 55 ms), zeichnet der Viewer beim Bewegen ohne Nachbearbeitung und zieht im Stand nach.
 - **Einfach:** Farbband je Sitzreihe, Quader-Figuren, keine Nachbearbeitung.
 - Stufen unter Sitzen haben ein eigenes, dunkleres Material (`deck`), damit die Sitzfarbe aus der Ferne kräftig bleibt.
-- Offen: Einstellung im Spiel (Einstellungen › Anzeige), WebGPU, feinere Dachtragwerke, beleuchtete Fenster am Abend.
+- **Mittel** (Runde 3, 17.12.2026): wie Hoch, aber Bildschärfe höchstens 1, Schattenkarte 2048 und ohne GTAO.
+- **Einstellung** (Runde 3): Einstellungen › Anzeige › 3D-Grafik › Qualität (`AppSettings.graphics3d`, `ui/stadiumQuality.ts`):
+  Automatisch/Hoch/Mittel/Niedrig. Automatisch misst beim ersten unsichtbaren Vorladen einmal (`viewer.bench()`, Median von 9 Bildern
+  mit `gl.finish`); über 30 ms je Bild geht es eine Stufe herunter, gemerkt je Grafikkarte (`fm_stadium_auto`). Software-Renderer = Niedrig.
+  `fm_stadium_quality` in localStorage bleibt der Schalter für Tests.
+- Offen: WebGPU, feinere Dachtragwerke, beleuchtete Fenster am Abend.
 - Bilder aus der Nähe: `node tests/stadium3d-shots.mjs <ordner> near`.
 
 ## Rasen, Tore, Eckfahnen, Spielertunnel (14.12.2026, Wunsch Pascal: realistischer Rasen, ordentliche Assets)
@@ -492,6 +497,15 @@ Gemessen auf Pascals PC (RTX 3080 Ti, Chrome/ANGLE D3D11): Die Grafikkarte schaf
 - Animationsschleife zeichnet Anfragen von `render()` mit (`looping`/`pending`), vorher zwei Bilder je Anzeigebild.
 - Öffnen: Modelle (`loadModels`) lädt `Stadium3D.tsx` vor dem ersten Aufbau (höchstens 2,5 s), `modelsSettled()` verhindert den zweiten Aufbau; Zuschauer-Atlas nur mit `crowd`; Schneedecke (`PitchSnow`) zeichnet ihr Bild erst beim ersten Schnee; Ladehinweis bis zum ersten Bild.
 - Messen: `node tests/stadium3d-perf.mjs` (Testseite: Aufbau, Treffertest, Bildrate `FPS=1`, Öffnen `OPEN=2025`, Profil `PROF=2025`, neue Shader `PROGS=1`), `node tests/stadium-page-perf.mjs` (echtes Spiel nach `npm run build`: Hänger beim Öffnen, Überfahren, Drehen, Zoomen, Tribünenklick, Spieltag; `GPU=1 CHANNEL=chrome` echte Grafikkarte, `DESKTOP=1` Electron, `HIGH=1` hohe Stufe erzwingen, `PROFCLICK=1` neue Shader beim Klick). Zeiten je Bild über `window.__s3dProf = []`.
+
+- Runde 3 (17.12.2026, Pascal: „vorladen, sodass der Spieler es nicht merkt“):
+  - **Vorladen im Leerlauf:** `views/club/stadium/StadiumPreload.tsx` (in `GameShell`, nicht auf Szenen-Seiten, nicht im Hot Seat) baut nach 3 s ohne laufende Zeit, Spiel oder Fenster das Stadion unsichtbar (`.s3d-preload` außerhalb des Bildes) mit denselben Eingaben wie die Seite (`stadium/sceneBase.ts`, gleicher Schlüssel). Nicht bei Stufe Niedrig/Software.
+  - **Viewer bleibt im Speicher:** `Stadium3D.tsx` hält einen Viewer modulweit (`kept`); beim Verlassen der Seite wird das Canvas abgehängt und pausiert (`setPaused`), beim nächsten Öffnen wieder eingehängt – kein Aufbau, keine Shader. Freigabe beim Verlassen des Spiels (`dropStadiumViewer`) oder Wechsel der Grafikstufe.
+  - **Aufbau in Etappen:** `buildStadiumSteps` (Generator, `build.ts`) mit 8 ms je Bild; das alte Modell bleibt so lange stehen. `set(input, true)` baut sofort (Vergleichsansicht, Planer-Vergleich).
+  - **Modell-Speicher:** zwei Modelle (`models`, nie das aktuelle verdrängt); `prebuild` baut die andere Fassung (Spieltag an/aus, Prop `also`) im Hintergrund vor, Spieltag schaltet dann ohne Aufbau um.
+  - **GTAO aus der Tiefe** des Composer-Zwischenbilds (`depthTexture`, keine zweite Szene für Normalen) in halber Auflösung.
+  - **Nachbarschaft in Kacheln** (`Acc.group(mats, 200)`): große Netze je Material in 200-m-Kacheln, kleine Kacheln wieder zusammen, damit Teile außerhalb des Bildes nicht gezeichnet werden.
+  - Messen: `__s3dSet` hat zusätzlich `build`/`slice`/`wall`; Zählung Netze/Dreiecke je Gruppe ohne Browser über ein kleines Skript mit `buildStadiumSteps`.
 
 ## Fotoqualität – Probe-Tribüne (`src/stadium3d/hifi/`, Wunsch Pascal 15.12.2026)
 Vorlage Pascals: eine Tribüne in drei Ausbaustufen (ohne Dach, kleines Kragdach, großes Fachwerkdach) in Fotoqualität.
