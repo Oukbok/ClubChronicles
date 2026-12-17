@@ -59,17 +59,19 @@
 /* Kartenreihe: scrollt waagerecht, die eigene Leiste darunter zeigt die Stelle (keine Browser-Leiste). */
 .svb-list {
   flex: 1 1 auto; min-height: 0; display: flex; gap: 29px; padding: 3px 40px 6px 3px;
-  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: x proximity;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
 }
 .svb-list::-webkit-scrollbar { display: none; }
 
 /* Karte (Klasse svb-row bleibt für die Tests) */
 .svb-card {
-  flex: none; width: 520px; display: flex; flex-direction: column; scroll-snap-align: start;
+  flex: none; width: 520px; display: flex; flex-direction: column; position: relative;
   background: var(--paper-sheet); border: 1px solid var(--border-soft); border-radius: 10px; overflow: hidden;
   box-shadow: 0 1px 4px rgba(var(--shade-rgb), 0.1);
 }
-.svb-card.sel { border-color: var(--hl); box-shadow: 0 0 0 3px var(--hl); }
+/* Gewählt: lila Rahmen innen (outline), überall gleich dick und nie von der Reihe abgeschnitten. */
+.svb-card.sel { border-color: var(--hl); }
+.svb-card.sel::after { content: ""; position: absolute; inset: 0; z-index: 3; border: 4px solid var(--hl); border-radius: inherit; pointer-events: none; }
 .svb-ph { position: relative; flex: 0 1 440px; min-height: 240px; background: var(--navy) center / cover no-repeat; }
 .svb-ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(var(--shade-rgb), 0.8) 100%); }
 .svb-yr { position: absolute; left: 30px; bottom: 18px; z-index: 1; font-family: var(--font-display); font-size: 96px; font-weight: 800; line-height: 1; color: var(--navy-ink); }
@@ -133,7 +135,8 @@
 .svb-hint i { position: relative; width: 94px; height: 2px; background: var(--text-4); }
 .svb-hint i::after { content: ""; position: absolute; right: 0; top: -5px; width: 10px; height: 10px; border: solid var(--text-4); border-width: 2px 2px 0 0; transform: rotate(45deg); }
 .svb-bar { position: relative; flex: 1 1 auto; height: 11px; border-radius: 6px; background: var(--border-soft); cursor: pointer; }
-.svb-thumb { position: absolute; top: 0; bottom: 0; min-width: 40px; border-radius: 6px; background: var(--navy-on, var(--navy)); transition: left 0.12s, width 0.12s; }
+.svb-thumb { position: absolute; top: 0; bottom: 0; min-width: 40px; border-radius: 6px; background: var(--navy-on, var(--navy)); cursor: grab; touch-action: none; }
+.svb-thumb:active { cursor: grabbing; }
 .svb-pos { min-width: 120px; text-align: right; font-size: 18px; color: var(--text-3); white-space: nowrap; }
 
 .svb-empty {
