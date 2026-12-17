@@ -151,3 +151,9 @@ Im Spiel: `match/traitMods.ts` hängt die Merkmale an `MPlayer.trt` und führt j
 
 - **2c:** drei Stufen je Position (Kern ×3, Wichtig ×1,5, Ergänzend ×0,5) – optional. Skala-Streckung von Pascal am 01.12.2026 abgelehnt.
 - **4 (Rest):** KI-Vereine weisen keine Mentoren zu. (Fan-Effekte der Identifikationsfigur umgesetzt 12/2026 → `fans.md`.)
+
+
+## Aus CLAUDE.md übernommen (17.12.2026)
+Diese Zeilen standen bis 17.12.2026 in CLAUDE.md und gelten weiter.
+
+- Spielerwerte 2.0 (Umbau 12/2026): Paradewerte/Deckel, Aufwertung nach Gründen, Fuß nur im Spiel, Spielertyp, Kaderstatus, doppelte Systeme, offene Teile → `docs/systems/players.md`
