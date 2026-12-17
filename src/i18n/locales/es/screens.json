@@ -1618,5 +1618,11 @@
  "{0} / Wo.": "{0} / sem.",
  "Landesüblich": "Según el país",
  "Landesüblich: je Sprache wie üblich (Deutsch und Spanisch pro Jahr, Englisch pro Woche, Französisch und Portugiesisch pro Monat). Gilt auch für Eingaben in Verhandlungen.": "Según el país: lo habitual en cada idioma (alemán y español por año, inglés por semana, francés y portugués por mes). También se aplica a lo que introduces en las negociaciones.",
- "{0} ist verletzt und steht noch auf dem Platz.": "{0} está lesionado y sigue en el campo."
+ "{0} ist verletzt und steht noch auf dem Platz.": "{0} está lesionado y sigue en el campo.",
+ "Lichtkegel des Flutlichts": "Haces de los focos",
+ "Sichtbare Lichtstrahlen der Flutlichtmasten am Spieltag. Dezent: nur bei Nebel, Regen und Schnee. Kräftig: immer, wenn das Flutlicht brennt.": "Haces de luz visibles de las torres de focos en día de partido. Sutil: solo con niebla, lluvia y nieve. Intenso: siempre que los focos estén encendidos.",
+ "Dezent": "Sutil",
+ "Kräftig": "Intenso",
+ "Kleine Animationen": "Pequeñas animaciones",
+ "Training, Leute auf dem Gelände, Fahrzeuge, Kräne und Fans in der Kurve.": "Entrenamiento, gente en los terrenos, vehículos, grúas y aficionados en la grada."
 }

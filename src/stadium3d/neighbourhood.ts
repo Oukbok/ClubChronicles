@@ -133,7 +133,7 @@ function allotments(acc: Acc, l: Lot) {
   for (const du of [-MW - 1.2, MW + 0.6]) acc.box('brick', f, mainU + du, mainU + du + 0.6, 0.2, 0.8, 0, 2.4);
   acc.box('bench', f, mainU - MW - 1.2, mainU + MW + 1.2, 0.3, 0.7, 2.4, 2.75);
   acc.box('awning', f, mainU - 1.8, mainU + 1.8, 0.22, 0.3, 2.45, 3.15);
-  acc.box('paved', f, mainU - MW, mainU + MW, 0, d - 0.7, 0.05, 0.1); // Hauptweg
+  acc.box('paved', f, mainU - MW, mainU + MW, -(l.front ?? 0), d - 0.7, 0.05, 0.1); // Hauptweg, vorn bis an die Fahrbahn
   // Gartenwege vor jeder Doppelreihe (Kies), die erste läuft innen an der Straßenhecke entlang
   for (let b = 0; b <= n; b++) acc.box('gravel', f, -w + 0.7, w - 0.7, pathV(b), pathV(b) + P, 0.05, 0.08);
   // Parzellen: links und rechts des Hauptwegs, Breite 11–14 m

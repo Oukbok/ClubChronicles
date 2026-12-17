@@ -6,6 +6,7 @@
 // die `update(t)` bewegt. Ohne Bewegung (Zeit 0) stehen alle an ihrem Platz –
 // Standbilder und schwache Rechner zeigen dasselbe Bild in Ruhe.
 // =============================================================================
+import { tramRig } from './tramModel';
 import { BoxGeometry, CanvasTexture, CylinderGeometry, Group, Mesh, MeshStandardMaterial as StdMat, Quaternion, SRGBColorSpace, SphereGeometry, Vector3 } from 'three';
 import type { MeshStandardMaterial } from 'three';
 import type { Actor } from './acc';
@@ -40,13 +41,21 @@ function ballMaterial(): StdMat {
 const UPV = new Vector3(0, 1, 0);
 
 /** Fertige Modelle der Fahrzeuge (props.ts): Datei, Länge eines Wagens und Zahl der Wagen. */
-const RIG_MODEL: Partial<Record<Actor['kind'], [string, number, number]>> = { train: ['train', 17.5, 3], tram: ['tram', 12.5, 2], bus: ['bus', 9.6, 1] };
+const RIG_MODEL: Partial<Record<Actor['kind'], [string, number, number]>> = { train: ['train', 17.5, 3], bus: ['bus', 9.6, 1] };
+// Straßenbahn: gerechnet (tramModel.ts), das fertige Modell hatte eine verschmierte Textur (Pascal 17.12.2026)
 
 /** Hin und zurück mit kurzem Halt an beiden Enden: 0 → 1 → 0, dazu die Laufrichtung (+1 hin, −1 zurück, 0 Halt). */
 function sway(x: number, pause: number): [number, number] {
   const s = x - Math.floor(x), h = s < 0.5 ? s * 2 : 2 - s * 2, p = Math.min(0.45, pause);
   const u = Math.max(0, Math.min(1, (h - p) / (1 - 2 * p)));
   return [u, u <= 0 || u >= 1 ? 0 : s < 0.5 ? 1 : -1];
+}
+
+/** Weg über a → via… → b mit der Länge bis zu jedem Punkt. */
+export function routeOf(a: { a: [number, number]; b: [number, number]; via?: [number, number][] }) {
+  const pts = [a.a, ...(a.via ?? []), a.b], at = [0];
+  for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  return { pts, at, len: at[at.length - 1] || 1 };
 }
 
 /** Einbahn-Fahrt: 0 → 1, dann von vorn; mit `stop` bremst der Wagen dorthin, hält und fährt wieder an. */
@@ -70,6 +79,7 @@ export class Actors {
   private balls: { mesh: Mesh; a: Actor; last?: Vector3 }[] = [];
   private v = new Vector3(); private q = new Quaternion(); private ax = new Vector3();
   private rigs: { a: Actor; g: Group; arm?: Group; shared?: boolean }[] = [];
+  private routes?: Map<Actor, ReturnType<typeof routeOf>>;
 
   constructor(specs: Actor[], mats: Record<Mat, MeshStandardMaterial>) {
     this.count = specs.length;
@@ -100,11 +110,12 @@ export class Actors {
         this.rigs.push({ a, g, shared: true }); this.group.add(g);
         continue;
       }
+      if (a.kind === 'tram') { g.add(tramRig(mats, a.tint)); this.rigs.push({ a, g }); this.group.add(g); continue; }
       if (a.kind === 'truck') { // Kipper, Front in +z
         box(g, 'dark', 2.3, 0.8, 7.4, 0, 0.5, 0); box(g, 'car', 2.5, 2.1, 2.4, 0, 1.95, 2.4); box(g, 'glass', 2.3, 0.8, 0.1, 0, 2.3, 3.62); box(g, 'scaffold', 2.5, 1.4, 4.6, 0, 1.6, -1.3);
         wheels(g, 2.3, [2.4, -1.2, -2.6]); for (const x of [-0.85, 0.85]) box(g, 'lamp', 0.4, 0.25, 0.06, x, 1.15, 3.62);
-      } else if (a.kind === 'tram' || a.kind === 'train' || a.kind === 'bus') { // Wagen, Fahrtrichtung +z
-        const n = a.kind === 'train' ? 3 : a.kind === 'tram' ? 2 : 1, len = a.kind === 'train' ? 22 : a.kind === 'tram' ? 13 : 11, wd = a.kind === 'train' ? 2.9 : 2.4, ht = a.kind === 'train' ? 3.3 : 2.7;
+      } else if (a.kind === 'train' || a.kind === 'bus') { // Wagen, Fahrtrichtung +z
+        const n = a.kind === 'train' ? 3 : 1, len = a.kind === 'train' ? 22 : 11, wd = a.kind === 'train' ? 2.9 : 2.4, ht = a.kind === 'train' ? 3.3 : 2.7;
         for (let i = 0; i < n; i++) { const z = (i - (n - 1) / 2) * (len + 0.8); box(g, 'dark', wd - 0.3, 0.6, len - 1, 0, 0.5, z); box(g, a.tint, wd, ht, len, 0, 0.8 + ht / 2, z); box(g, 'glass', wd + 0.06, ht * 0.32, len - 2.4, 0, 0.8 + ht * 0.62, z); box(g, 'roofDark', wd - 0.4, 0.25, len - 1, 0, 0.9 + ht, z);
           // Türen, Zierstreifen, Räder oder Drehgestelle, Faltenbalg zum nächsten Wagen
           for (const dz of [-len * 0.28, len * 0.28]) box(g, 'dark', wd + 0.08, ht * 0.78, 1.3, 0, 0.9 + ht * 0.41, z + dz);
@@ -155,6 +166,15 @@ export class Actors {
       if (a.kind === 'digger') {
         g.position.set(a.a[0], 0, a.a[1]); g.rotation.y = yaw;
         if (arm) arm.rotation.y = Math.sin(t * 0.45 + a.phase * 6) * 1.1;
+        continue;
+      }
+      if (a.oneWay && a.via?.length) { // Fahrt über Zwischenpunkte (transit.ts: Linie biegt zum Stadion ab), Richtung je Abschnitt
+        const r = (this.routes ??= new Map()).get(a) ?? routeOf(a); this.routes.set(a, r);
+        const d = oneWay((t * a.speed) / r.len + a.phase, a.stop, a.pause ?? 0.1) * r.len;
+        let i = 1; while (i < r.at.length - 1 && r.at[i] < d) i++;
+        const p0 = r.pts[i - 1], p1 = r.pts[i], seg = r.at[i] - r.at[i - 1] || 1, k = Math.min(1, Math.max(0, (d - r.at[i - 1]) / seg));
+        g.position.set(p0[0] + (p1[0] - p0[0]) * k, a.lift ?? 0, p0[1] + (p1[1] - p0[1]) * k);
+        g.rotation.y = Math.atan2(p1[0] - p0[0], p1[1] - p0[1]);
         continue;
       }
       if (a.oneWay) {

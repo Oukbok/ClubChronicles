@@ -12,6 +12,7 @@ import type { IconName } from '../../../components/iconPaths';
 import { SLOT_BY_ID } from '../../../data/sponsorCatalog';
 import { STAND } from '../../../data/seatingCatalog';
 import { acceptNaming, currentNamingOffers } from '../../../game/clubBusiness';
+import { askEarlyRenewal, canAskRenewal, openSponsorEvents } from '../../../game/sponsorEvents';
 import { exerciseOption, rejectSponsorOffer, signSponsorOffer, terminationCost } from '../../../game/sponsorGame';
 import type { Game } from '../../../game/state';
 import { openContractScreen } from '../../../screens/contract/contractOpen';
@@ -40,13 +41,15 @@ export interface SponsorUi {
   act: (err: string | null) => void;
   /** Verhandlungstisch für ein Angebot öffnen. */
   talk: (offerId: string) => void;
+  /** Karteikarte eines Ziels öffnen (z. B. Stadionname mit Rückfrage vor dem Verkauf). */
+  open: (t: SpTarget) => void;
 }
 
 export const targetKey = (t: SpTarget) =>
   t.kind === 'deal' || t.kind === 'offer' ? `${t.kind}:${t.id}` : t.kind === 'free' || t.kind === 'locked' ? `${t.kind}:${t.slot}`
     : t.kind === 'namingOffer' ? `no:${t.idx}` : t.kind === 'stand' ? `st:${t.id}` : 'naming';
 
-export function useSponsorUi(g: Game, onChange: () => void, onGoto: (s: Screen) => void): SponsorUi {
+export function useSponsorUi(g: Game, onChange: () => void, onGoto: (s: Screen) => void, onEvent?: (id: string) => void): SponsorUi {
   const [card, setCard] = useState<SpTarget | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; t: SpTarget } | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -69,6 +72,9 @@ export function useSponsorUi(g: Game, onChange: () => void, onGoto: (s: Screen) 
       if (d.clauses.some((k) => k.kind === 'option') && d.yearsLeft <= 1) out.push({ label: 'Verlängerungsoption ziehen', icon: 'unlock', run: run(() => act(exerciseOption(g, d.id))) });
       const renew = com?.dealOffers?.find((o) => o.renewal && o.partner === d.partner);
       if (renew) out.push({ label: renew.reopen ? 'Neu verhandeln' : 'Verlängerungsangebot ansehen', icon: 'negotiations', run: run(() => setCard({ kind: 'offer', id: renew.id })) });
+      const ev = openSponsorEvents(g).find((e) => e.dealId === d.id);
+      if (ev && onEvent) out.push({ label: 'Offenes Ereignis ansehen', icon: 'negotiations', run: run(() => onEvent(ev.id)) });
+      else if (d.yearsLeft >= 2 && canAskRenewal(g, d)) out.push({ label: 'Vorzeitig verlängern anfragen', icon: 'negotiations', run: run(() => { const r = askEarlyRenewal(g, d.id); act(r.text); if (r.event && onEvent) onEvent(r.event.id); }) });
       if (d.clauses.some((k) => k.kind === 'camp')) out.push({ label: 'Zum Trainingslager', icon: 'transit', run: run(() => onGoto('trainingslager')) });
       const cost = terminationCost(g, d);
       out.push({ label: cost > 0 ? `Auflösen … (${fmtDM(cost)})` : 'Auflösen … (ohne Ablöse)', icon: 'close', sep: true, run: run(() => setCard(t)) });
@@ -176,5 +182,5 @@ export function useSponsorUi(g: Game, onChange: () => void, onGoto: (s: Screen) 
       )}
     </>
   );
-  return { bind, isOpen: (t) => !!card && targetKey(card) === targetKey(t), note, layer, act, talk: setTalk };
+  return { bind, isOpen: (t) => !!card && targetKey(card) === targetKey(t), note, layer, act, talk: setTalk, open: setCard };
 }

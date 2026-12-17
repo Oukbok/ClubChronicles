@@ -109,8 +109,9 @@ for (const track of [false, true]) {
   // Rechtsverkehr: von zwei entgegenkommenden Bussen oder Bahnen fährt jeder rechts vom anderen.
   // Von oben gesehen (x nach rechts, y nach unten) liegt rechts von der Fahrtrichtung (dx, dy) die Richtung (−dy, dx).
   {
-    const m = buildStadium({ blocks: all([26]), land: 0, venues: [{ key: 'transit', level: 3, max: 4 }], plots: plotViews(landMapOf('probe', 'stadtteil'), emptyLand(), '1990-07-01') });
-    for (const kind of ['bus', 'tram'] as const) {
+    // Busse nur auf Stufe 1, ab Stufe 2 fahren Straßenbahnen die Schleife (transit.ts); Wege über Zwischenpunkte: jeder Abschnitt zählt
+    for (const [kind, level] of [['bus', 1], ['tram', 3]] as const) {
+      const m = buildStadium({ blocks: all([26]), land: 0, venues: [{ key: 'transit', level, max: 4 }], plots: plotViews(landMapOf('probe', 'stadtteil'), emptyLand(), '1990-07-01') });
       const v = m.actors.filter((x) => x.kind === kind);
       let pairs = 0, wrong = 0;
       for (const p of v) for (const q of v) {
@@ -119,8 +120,8 @@ for (const track of [false, true]) {
         pairs++; if ((p.a[0] - q.b[0]) * -dy + (p.a[1] - q.b[1]) * dx <= 0) wrong++;
       }
       ok(pairs > 0 && wrong === 0, `${kind}: kein Rechtsverkehr (${wrong} von ${pairs} Paaren links)`);
+      m.dispose();
     }
-    m.dispose();
   }
   // Stile: alle 25 Ausprägungen bauen sich mit jedem Dach, bleiben über dem Boden und unterscheiden sich
   const seen = new Set<number>();

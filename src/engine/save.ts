@@ -353,6 +353,10 @@ export interface AppSettings {
   colorMode?: 'hell' | 'dunkel';
   /** Grafikstufe der 3D-Ansichten (ui/stadiumQuality.ts; fehlt = automatisch nach Rechner). */
   graphics3d?: 'auto' | 'high' | 'medium' | 'low';
+  /** Lichtkegel des Flutlichts in 3D (ui/stadiumQuality.ts). */
+  cones3d?: 'aus' | 'dezent' | 'kraeftig';
+  /** Kleine Animationen in 3D (Training, Leute, Fahrzeuge); fehlt = an. */
+  anim3d?: boolean;
   /** Kleine Bildschirme: Schrift vergrößern (ändert die Proportionen gegenüber 4K; Standard aus). */
   fontLift?: boolean;
   /** Textmodus: Lesetempo des Tickers. */

@@ -83,3 +83,13 @@
 /* Zähler: Platz für zwei Ziffern, leer = unsichtbar mit Platz (ui/SubTabs.tsx) – Reiter rutschen nicht */
 .sub3-n { min-width: 2ch; }
 .sub3-n.none { visibility: hidden; }
+
+/* Roter Punkt am Reiter (Wunsch Pascal 17.12.2026, Sponsoring: freier Platz). Der Punkt liegt frei
+   über dem rechten Innenrand – die Schrift bleibt mittig und nichts verschiebt sich, ob Punkt oder nicht. */
+.sub3-tabs .tab { position: relative; }
+.sub3-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--neg); flex: 0 0 auto; box-shadow: 0 0 0 2px var(--panel); }
+.sub3-tabs .tab > .sub3-dot { position: absolute; right: 12px; top: 50%; margin-top: -5px; }
+.sub3-dot.none { visibility: hidden; }
+.sub3-tabs .tab.active .sub3-dot { box-shadow: 0 0 0 2px var(--opt-sel-bg, var(--opt-on)); }
+/* Sponsoring: alle Reiter gleich breit, Schrift mittig (Wunsch Pascal 17.12.2026). */
+.sp3-tabs .tab { width: 196px; justify-content: center; padding: 0 30px; }

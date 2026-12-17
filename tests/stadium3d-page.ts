@@ -338,6 +338,21 @@ w.showCity = (day: string, location: 'innenstadt' | 'stadtteil' | 'stadtrand' = 
   viewer.still();
   return Number(cv.dataset.frames);
 };
+// Vereinsviertel (stadium3d/quarter.ts): je Grundstück der Süd- und Ostseite ein Bau; `spec` = "id:key:parzellen,…" (leer = Vorgabe)
+w.showQuarter = (year: number, level: number, az = 0.5, el = 0.75, zoom = 5.2, px = 0, pz = 0, spec = '') => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year, quality: 'high', animate: false });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = px; viewer.pz = pz;
+  viewer.resize();
+  const map = landMapOf('probe', 'stadtteil'), st = emptyLand(), levels: Record<string, number> = {};
+  const want = spec || 's1a:busPark:1,s1a:bolzplatz:1,s1b:hotel:2,s1c:office:2,s2a:eventHall:3,s2b:solar:2,s2b:mobility:1';
+  for (const part of want.split(',')) { const [id, key, n] = part.split(':'); st.plots[id] = { since: '1980-01-01' }; (st.sites[key] ??= {})[id] = Number(n); levels[key] = level; }
+  const base = SAMPLES.track;
+  viewer.set({ blocks: base.blocks, primary: base.primary, track: base.track, land: 0, year, plots: plotViews(map, st, `${year}-07-01`, levels) });
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
 w.cityChanges = (location: 'innenstadt' | 'stadtteil' | 'stadtrand') => cityChanges('probe', location);
 // Einrichtungen auf dem Gelände in einer Ausbaustufe (1–5)
 w.showCampus = (lv: number, az = 1.57, el = 0.75, zoom = 2.6, px = -370, pz = 0) => {

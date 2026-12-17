@@ -2,8 +2,19 @@
 
 Plan „Ein Gelände für alles“ (Wunsch Pascal 13.12.2026): Stadion und Vereinsgelände werden eine Welt, alle Gebäude stehen auf einem Gelände, Bauplätze kauft der Verein aus der Nachbarschaft, auf einer Seite liegt ein Wald, der gekauft und gerodet wird. Der Umbau läuft in sechs Etappen.
 
+## Haltestelle am Haupttor (17.12.2026)
+Wunsch Pascal („die öffentlichen Verkehrsmittel scheinen nicht mehr integriert zu sein“): Seit der Karte mit zwei Grundstücksreihen
+lag die Hauptstraße mit Bus und Straßenbahn über 170 m hinter dem Stadion. Jetzt biegt die Linie (`stadium3d/transit.ts`) an beiden
+Enden der Südseite über einen **Zubringer** von der Hauptstraße auf die **Ringstraße** und hält direkt vor dem Haupttor:
+Haltestellenplatz `STOP_PLAZA` (Zaun dort eingerückt, `land.ts` `buildLand(…, stop)`; Park und alte Grundstücke halten ihn frei),
+erhöhter Bahnsteig mit Wartehallen, Bänken, Bäumchen und Fahrradständer. Stufe 1 Busse, ab Stufe 2 Straßenbahn mit Gleisen in der
+Fahrbahn und Oberleitung (auf der Hauptstraße weiter im Gleisbett), ab Stufe 3 Bahnsteig gegenüber mit Zebrastreifen und
+U-Bahn-Abgang am Platz. Fahrgäste gehen durchs Tor auf den Torweg. Fahrzeuge fahren über Zwischenpunkte (`Actor.via` mit `oneWay`,
+`actors.ts` `routeOf`), Kurven gerundet. Klickziel „ÖPNV“ ist mit Gelände die Haltestellen-Stele (`venues.ts`) statt des alten
+Bahnsteigs am Stadion. Bilder: `node tests/stadium3d-shots.mjs test-output/stadium3d leute` (`leute_bus/tram/ubahn/schleife`).
+
 ## U-Bahn (14.12.2026)
-Ab Verkehrsstufe 3 (Kombiticket) steht an der Hauptstraße im Süden ein **U-Bahn-Abgang** (`stadium3d/transit.ts`): Treppe mit
+Ab Verkehrsstufe 3 (Kombiticket) steht am Haltestellenplatz vor dem Haupttor (früher an der Hauptstraße) ein **U-Bahn-Abgang** (`stadium3d/transit.ts`): Treppe mit
 Brüstung, Glasdach und blauer Säule ohne Schrift. Im Takt einer gedachten Bahn kommt ein Schwung Leute herauf und verteilt sich
 über den Gehweg (`alight` mit einem Wagen ohne Modell), am Spieltag dreimal so viele. Der Katalog der Verkehrsanbindung
 (`data/groundsCatalog.ts`, vier Stufen) bleibt unverändert – eine eigene Ausbaustufe „U-Bahn“ wäre eine Regeländerung mit
@@ -108,3 +119,10 @@ Anlass (Pascal): Ein freies Grundstück meldete „Keine Fläche frei“, das Fe
 - **Vorstand und Stadt im Newscenter** (`game/landBoard.ts`, täglich für den eigenen Verein): Ankündigung/Fertigstellung der Stadt; grenzt ein angekündigter Neubau an eigenes Land und ist noch kaufbar, schreibt der Vorstand und rät zum Kauf. Höchstens alle 240 Tage ein Vorschlag des Vorstands: leeres eigenes Bauland (≥ 270 Tage) mit Mietobjekt bebauen oder Immobilie mit der kürzesten Amortisation kaufen (nur bei Kontostand ≥ 2× bzw. 3× Preis). Beim ersten Lauf kein Nachholen (`cityDay`).
 - **3D** (`neighbourhood.ts`): `PlotView.works` = Ziel der Stadt-Baustelle, `rising()` zeigt Bodenplatte, wachsenden Rohbau mit Gerüst, Turmdrehkran (Hallen: Stahlskelett, Dach schließt sich); Abriss weiter über `clearing()`. `built` = Baujahr → Häuser (`houseStyle`), Block (`tower`, ab 1995 modern) und Halle (`tradeStyle`) in der Bauart dieses Jahres. Mietobjekt: Schild in Vereinsfarbe an der Straße. Prüfbild-Funktion `showCity(tag, lage, …, "id:art:baujahr")` in `tests/stadium3d-page.ts`.
 - Tests in `npm run test:land` (Stadt, Miete, Kauf/Räumen/Bau/Verkauf, alter Stand). Wiki `property-rent`, i-Hilfen `gelaendeMiete`, `gelaendeMietbau`.
+
+## Vereinsviertel (17.12.2026, Wunsch Pascal: Konzept „Vereinsviertel“)
+- Sieben Module mit `plot: true` in `data/groundsCatalog.ts` (Kategorie `viertel`): Busparkplatz Gästefans, Bolzplatz, Vereinshotel, Geschäftshaus, Veranstaltungshalle, Solarpark, Mobilitätsstation. Wirkung über die üblichen Effekte (`perMatch`, `monthly`, `mood`, `att`, `risk`, `transitCap`); `busPark`/`mobility` zusätzlich in `engine/grounds.ts` (Zuschauer-Anteile, Spieltagsposten, ÖPNV-Kapazität).
+- `isCampus(key)` (`engine/landSites.ts`) gilt auch für `plot`-Module: nie auf dem Vorplatz, nur auf eigenen Grundstücken. Kein neues Spielstandfeld (Stufen in `gr.modules`, Ort in `land.sites`).
+- 3D: `stadium3d/quarter.ts` (`quarterBuilding`, aus `campus.ts`), je Stufe und Bauzeit; ganze Ansicht ≈ 3,2 Mio. Dreiecke. Prüfbilder: `w.showQuarter(year, level, az, el, zoom, px, pz, spec)` in `tests/stadium3d-page.ts`.
+- Vorstand (`game/landBoard.ts`): schlägt zuerst ein verfügbares Viertel-Gebäude vor, wenn freies eigenes Land passt und der Kontostand die doppelten Baukosten deckt (neueste Erfindung zuerst), danach Mietobjekt/Immobilie.
+- Offen (nächste Etappe): Planer mit Karten, 3D-Vorschau, Nachbar-Boni.

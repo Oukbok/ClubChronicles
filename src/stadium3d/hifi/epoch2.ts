@@ -7,6 +7,7 @@
 import type { P } from '../acc';
 import { frameOf, pointAt, type Frame } from '../layout';
 import type { Mat } from '../palette';
+import { BLOCK_SIDE } from '../../engine/stadiumBlocks';
 import { roofBase, type Ctx } from './epoch0';
 import { rect, type Kit } from './kit';
 
@@ -52,6 +53,8 @@ function roofTubeTruss(c: Ctx) {
   k.sweep('steel', rect(dF - 0.2, zF - 0.6, dF + 0.08, zF + 0.35));
   // Lichtband aus Glas zwischen Tribüne und Dach hinten
   k.sweep('glassClear', rect(prof.depth - 0.2, prof.height + 1.1, prof.depth - 0.14, zB - 1.2));
+  // Entwurf: weißes Rohrfachwerk längs über der Dachvorderkante
+  k.trussAlong('shell', dF + 2.2, zAt(dF + 2.2) + 3.2, zAt(dF + 2.2) + 0.35, 3.2, 0.32, 0.14);
   // Kragfachwerke aus Rohr unter dem Dach alle 7,5 m, dreieckiger Querschnitt nach hinten tiefer
   k.bays(7.5, dB, (t) => {
     const n = Math.max(5, Math.round((dB - dF) / 2.6)), tb: [P, P] = [[dB + 0.2, zB - 0.15], [dF + 0.4, zAt(dF + 0.4) - 0.15]], bb: [P, P] = [[dB + 0.2, zB - 3.2], [dF + 0.4, zAt(dF + 0.4) - 0.6]];
@@ -102,7 +105,7 @@ function facadeC(c: Ctx) {
 }
 function roofMasts(c: Ctx) {
   const { k, prof } = c, { full, dB, zB, dF, standZ } = roofBase(c), m = c.roofMat ?? 'roof';
-  const zF = zB + (dB - dF) * 0.06, zAt = (d: number) => zB + ((zF - zB) * (dB - d)) / (dB - dF), h = zB + 26;
+  const zF = zB + (dB - dF) * 0.06, zAt = (d: number) => zB + ((zF - zB) * (dB - d)) / (dB - dF), h = zB + 18;
   k.sweep(m, [[dF, zF], [dB, zB], [dB, zB + 0.3], [dF, zF + 0.22]]);
   k.ribs(m, [[dF, zF + 0.22], [dB, zB + 0.3]], 0.3);
   k.sweep('steel', rect(dF - 0.2, zF - 0.5, dF + 0.1, zF + 0.4));
@@ -112,14 +115,16 @@ function roofMasts(c: Ctx) {
     if (!full) k.sec('steel', t, [dF + 1, standZ(dF + 1)], [dF + 1, zAt(dF + 1) - 0.4], 0.32);
   });
   // zwei bis drei große Masten je Seite: Rohr, nach oben schlanker, Seilfächer zur Vorderkante
-  k.bays(55, dB, (t) => {
+  // Entwurf: weiße Masten, je Block einer, Seilfächer zur Dachkante
+  if (BLOCK_SIDE[c.b.id] === 'curve') return;
+  for (const t of [0.5]) {
     const d = dB + 3, a = k.at(t, d, 0);
-    k.cyl('steel', a, k.at(t, d, h * 0.6), 0.85, 16); k.cyl('steel', k.at(t, d, h * 0.6), k.at(t, d, h), 0.55, 16);
-    k.cyl('steel', k.at(t, d, h), k.at(t, d, h + 1.2), 0.25, 10);
-    for (const dt of [-0.18, -0.09, 0, 0.09, 0.18]) { const t2 = Math.min(1, Math.max(0, t + dt)); for (const u of [0.45, 0.95]) { const dd = dB + (dF - dB) * u; k.cyl('steel', k.at(t, d, h - 0.6), k.at(t2, dd, zAt(dd) + 0.3), 0.05, 6, false); } }
+    k.cyl('shell', a, k.at(t, d, h * 0.6), 0.75, 16); k.cyl('shell', k.at(t, d, h * 0.6), k.at(t, d, h), 0.5, 16);
+    k.cyl('shell', k.at(t, d, h), k.at(t, d, h + 1.2), 0.25, 10);
+    for (const dt of [-0.4, -0.2, 0, 0.2, 0.4]) { const t2 = Math.min(1, Math.max(0, t + dt)); for (const u of [0.45, 0.95]) { const dd = dB + (dF - dB) * u; k.cyl('steel', k.at(t, d, h - 0.6), k.at(t2, dd, zAt(dd) + 0.3), 0.05, 6, false); } }
     k.cyl('steel', k.at(t, d, h - 0.6), k.at(t, d + 16, 0.6), 0.08, 6, false);
     k.acc.box('concrete', { ...k.f(t), x: k.at(t, d + 16, 0)[0], y: k.at(t, d + 16, 0)[1] }, -1, 1, -1, 1, 0, 0.7);
-  });
+  }
 }
 
 // ----------------------------------------------------------------------------- D: runde weiße Hülle
@@ -130,7 +135,7 @@ function facadeD(c: Ctx) {
   const n = Math.max(6, Math.round(k.len(db) / (k.hi ? 4 : 8)));
   loft(k, 'shell', n, () => us.map(pt).concat([[db, top], [db, 0]]));
   // Fugenbänder der Paneele (leicht außen), Eingänge als dunkle Schlitze unten
-  if (k.hi) for (const u of [0.2, 0.45, 0.7]) { const p = pt(u), q = pt(u + 0.012); loft(k, 'dark', n, () => [[p[0] + 0.03, p[1]], [q[0] + 0.03, q[1]]], false); }
+  for (const u of [0.15, 0.3, 0.45, 0.6, 0.75]) { const p = pt(u), q = pt(u + 0.012); loft(k, 'dark', n, () => [[p[0] + 0.03, p[1]], [q[0] + 0.03, q[1]]], false); }
   k.bays(18, db, (t, i, nn) => { if (i === nn) return; const tm = t + 0.5 / nn, w = 2 / k.len(db); k.sweep('dark', rect(pt(0.02)[0] + 0.05, 0, pt(0.02)[0] + 0.1, 2.6), tm - w, tm + w); });
 }
 
@@ -149,12 +154,11 @@ function roofHoops(c: Ctx) {
   k.sweep(m, [[dF, zF], [dB, zB], [dB, zB + 0.3], [dF, zF + 0.22]]);
   k.ribs(m, [[dF, zF + 0.22], [dB, zB + 0.3]], 0.3);
   k.sweep('shell', rect(dF - 0.2, zF - 0.4, dF + 0.08, zF + 0.4));
-  // weiße Bögen von hinten unten über das Dach bis zur Vorderkante, alle 9 m; Hänger halten das Dach
-  const d0 = prof.depth + 3.5, H = Math.min(14, 5 + (dB - dF) * 0.3), segs = k.hi ? 14 : 7;
-  const arcP = (s: number): P => { const d = d0 + (dF - d0) * s; return [d, zAt(Math.min(dB, Math.max(dF, d))) * s + H * Math.sin(Math.PI * s) * 0.9 + 0.5]; };
-  k.bays(9, dB, (t) => {
-    for (let i = 0; i < segs; i++) k.cyl('shell', k.at(t, ...arcP(i / segs)), k.at(t, ...arcP((i + 1) / segs)), 0.35, 12, false);
-    for (let i = 2; i < segs; i += 2) { const p = arcP(i / segs); if (p[0] < dB) k.cyl('steel', k.at(t, p[0], p[1]), k.at(t, p[0], zAt(p[0]) + 0.3), 0.04, 5, false); }
+  // Entwurf: hohe weiße Stahlbögen vor der Glasfassade, vom Boden nach außen gewölbt bis zur Dachkante, alle 7,5 m
+  const db = prof.depth, segs = k.hi ? 14 : 7, out = Math.min(5, 1.5 + zB * 0.12);
+  const arcP = (s: number): P => [db + 0.6 + out * Math.sin(Math.PI * s * 0.9) + (dB - db) * s * s, (zB + 0.3) * s];
+  k.bays(7.5, db, (t) => {
+    for (let i = 0; i < segs; i++) k.cyl('shell', k.at(t, ...arcP(i / segs)), k.at(t, ...arcP((i + 1) / segs)), 0.32, 12, false);
     k.sec('steel', t, [dB, zB - 0.4], [dF + 0.2, zAt(dF + 0.2) - 0.3], 0.4);
     if (!full) k.sec('steel', t, [dF + 1, standZ(dF + 1)], [dF + 1, zAt(dF + 1) - 0.4], 0.32);
   });
@@ -164,6 +168,7 @@ export const EPOCH2: Record<string, { facade: (c: Ctx) => void; roof: (c: Ctx) =
   A: { facade: facadeA, roof: roofTubeTruss },
   B: { facade: facadeB, roof: (c) => roofWave(c, 3, c.roofMat ?? 'roof') },
   C: { facade: facadeC, roof: roofMasts },
-  D: { facade: facadeD, roof: (c) => roofRing(c, c.roofMat ?? 'membrane', false) },
-  E: { facade: facadeE, roof: roofHoops },
+  // Entwurf: Membranring mit weißem Druckring-Fachwerk an der Innenkante
+  D: { facade: facadeD, roof: (c) => { roofRing(c, c.roofMat ?? 'membrane', false); const { dF, zB, dB } = roofBase(c), zF = zB + (dB - dF) * 0.12; c.k.trussAlong('shell', dF + 1.2, zF + 2.4, zF + 0.3, 3, 0.3, 0.12); } },
+  E: { facade: facadeE, roof: (c) => roofHoops({ ...c, roofMat: 'roofDark' }) },
 };

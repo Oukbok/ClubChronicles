@@ -1618,5 +1618,11 @@
   "{0} / Wo.": "{0} / sem.",
   "Landesüblich": "Padrão local",
   "Landesüblich: je Sprache wie üblich (Deutsch und Spanisch pro Jahr, Englisch pro Woche, Französisch und Portugiesisch pro Monat). Gilt auch für Eingaben in Verhandlungen.": "Padrão local: como é costume em cada idioma (alemão e espanhol por ano, inglês por semana, francês e português por mês). Vale também para o que você digita nas negociações.",
-  "{0} ist verletzt und steht noch auf dem Platz.": "{0} está machucado e continua em campo."
+  "{0} ist verletzt und steht noch auf dem Platz.": "{0} está machucado e continua em campo.",
+  "Lichtkegel des Flutlichts": "Feixes dos refletores",
+  "Sichtbare Lichtstrahlen der Flutlichtmasten am Spieltag. Dezent: nur bei Nebel, Regen und Schnee. Kräftig: immer, wenn das Flutlicht brennt.": "Feixes de luz visíveis das torres de iluminação em dia de jogo. Discreto: só com nevoeiro, chuva e neve. Intenso: sempre que os refletores estão acesos.",
+  "Dezent": "Discreto",
+  "Kräftig": "Intenso",
+  "Kleine Animationen": "Pequenas animações",
+  "Training, Leute auf dem Gelände, Fahrzeuge, Kräne und Fans in der Kurve.": "Treino, pessoas nos terrenos, veículos, gruas e adeptos na bancada."
 }

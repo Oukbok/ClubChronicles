@@ -54,7 +54,9 @@ interface Props {
   sites?: Partial<Record<BlockId, BlockSite>>;
   venues?: Venue[]; venueActive?: (v: Venue) => boolean; selectedVenue?: string | null;
   /** Grundstücke der Nachbarschaft anklickbar; gewähltes Grundstück; Klick meldet die ID. */
-  plotsActive?: boolean; selectedPlot?: string | null; onPlot?: (id: string, at: Pt) => void;
+  plotsActive?: boolean; selectedPlot?: string | null;
+  /** Kaufbare Grundstücke (gelber Streifen im Modell). */
+  plotsBuyable?: string[]; onPlot?: (id: string, at: Pt) => void;
   selected?: BlockId | null; group?: BlockId[]; ghost?: BlockId[]; building?: BlockId[]; blocksActive?: boolean;
   /** Planer: Blöcke einer Tribüne leuchten beim Überfahren gemeinsam, die Beschriftung nennt die Tribüne (`linkName`). */
   link?: BlockId[][]; linkName?: (id: BlockId) => string;
@@ -67,6 +69,8 @@ interface Props {
   hidden?: boolean;
   /** Zweite Fassung im Leerlauf vorbauen (mit bzw. ohne Zuschauer), damit „Spieltag“ sofort umschaltet. */
   also?: Partial<Props> & Pick<Props, 'blocks' | 'primary' | 'year'>;
+  /** Shader übersetzt und Bilder/Formen hochgeladen (nach jedem Aufbau bzw. Wechsel der Fassung). */
+  onWarmed?: () => void;
 }
 
 export function Stadium3D(p: Props) {
@@ -87,7 +91,7 @@ export function Stadium3D(p: Props) {
   const inputOf = (c: Props | NonNullable<Props['also']>) => ({ year: c.year, blocks: c.blocks, primary: c.primary, track: c.track, crowd: c.crowd, fans: c.fans, land: c.land, plots: c.plots, sites: c.sites, styles: Object.fromEntries(c.blocks.map((b) => [b.id, styleKey(blockStyle(b, { built: c.built }))])), equipment: c.equipment, venues: (c.venues ?? []).map((v) => ({ key: v.key, level: v.level, max: v.max })), geo: c.geo, date: c.date, seatLook: c.seatLook });
   const input = () => inputOf(props.current);
   const active = venues.filter((v) => (p.venueActive ? p.venueActive(v) : true)).map((v) => v.key);
-  const marks: Marks = { link: p.link, selected: p.selected, group: p.group, ghost: p.ghost, building: p.building, venue: p.selectedVenue, blocksActive: p.blocksActive !== false, venuesActive: active, plot: p.selectedPlot ?? null, plotsActive: !!p.plotsActive };
+  const marks: Marks = { link: p.link, selected: p.selected, group: p.group, ghost: p.ghost, building: p.building, venue: p.selectedVenue, blocksActive: p.blocksActive !== false, venuesActive: active, plot: p.selectedPlot ?? null, plotsActive: !!p.plotsActive, plotsBuyable: p.plotsBuyable };
   const marksKey = JSON.stringify(marks);
 
   useEffect(() => {
@@ -101,6 +105,7 @@ export function Stadium3D(p: Props) {
       // Grafikstufe automatisch (ui/stadiumQuality.ts): einmal je Grafikkarte beim unsichtbaren Vorladen messen; zu langsam
       // = eine Stufe herunter und den Betrachter neu anlegen, bevor der Spieler die Seite sieht
       onWarm: () => {
+        props.current.onWarmed?.();
         const v = viewer.current;
         if (!v || !props.current.hidden || !v.high || !needsBench(v.gpu)) return;
         const next = rateBench(v.gpu, v.tier, v.bench());

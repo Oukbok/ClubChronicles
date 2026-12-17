@@ -14,6 +14,8 @@ export interface SubTab<T extends string> {
   label: ReactNode;
   /** kleine Zahl rechts neben der Beschriftung (z. B. Spieler, Angebote) */
   count?: number;
+  /** roter Punkt hinter der Beschriftung (z. B. Sponsoring: freier Platz) */
+  dot?: boolean;
   disabled?: boolean;
   title?: string;
 }
@@ -29,6 +31,7 @@ export function SubTabs<T extends string>({ tabs, active, onSelect, className = 
         <button key={t.id} role="tab" aria-selected={active === t.id} disabled={t.disabled} title={t.title}
           className={`tab ${active === t.id ? 'active' : ''}`} onClick={() => onSelect(t.id)}>
           <span>{t.label}</span>
+          {'dot' in t && <i className={`sub3-dot${t.dot ? '' : ' none'}`} aria-hidden="true" />}
           {/* Reiter mit Zähler-Feld (auch `count: undefined`) behalten den Platz, wenn die Zahl
               wegfällt – sonst rücken die Reiter z. B. nach „Annehmen“ zur Seite. */}
           {'count' in t && <span className={`sub3-n${t.count == null ? ' none' : ''}`}>{t.count ?? 0}</span>}
