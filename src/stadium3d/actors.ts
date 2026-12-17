@@ -7,11 +7,13 @@
 // Standbilder und schwache Rechner zeigen dasselbe Bild in Ruhe.
 // =============================================================================
 import { tramRig } from './tramModel';
+import { trainRig } from './trainModel';
+import { busRig } from './busModel';
+import { carRig } from './cars';
 import { BoxGeometry, CanvasTexture, CylinderGeometry, Group, Mesh, MeshStandardMaterial as StdMat, Quaternion, SRGBColorSpace, SphereGeometry, Vector3 } from 'three';
 import type { MeshStandardMaterial } from 'three';
 import type { Actor } from './acc';
 import type { Mat } from './palette';
-import { cloneModel } from './props';
 import { People } from './people';
 import { ceremonyAssets } from './ceremonyModels';
 import { TrainingSquad } from './trainingSquad';
@@ -40,9 +42,7 @@ function ballMaterial(): StdMat {
 }
 const UPV = new Vector3(0, 1, 0);
 
-/** Fertige Modelle der Fahrzeuge (props.ts): Datei, Länge eines Wagens und Zahl der Wagen. */
-const RIG_MODEL: Partial<Record<Actor['kind'], [string, number, number]>> = { train: ['train', 17.5, 3], bus: ['bus', 9.6, 1] };
-// Straßenbahn: gerechnet (tramModel.ts), das fertige Modell hatte eine verschmierte Textur (Pascal 17.12.2026)
+// Fahrzeuge gerechnet (tramModel.ts, trainModel.ts, busModel.ts, cars.ts): die fertigen Modelle hatten verschmierte Texturen (Pascal 17.12.2026)
 
 /** Hin und zurück mit kurzem Halt an beiden Enden: 0 → 1 → 0, dazu die Laufrichtung (+1 hin, −1 zurück, 0 Halt). */
 function sway(x: number, pause: number): [number, number] {
@@ -78,7 +78,7 @@ export class Actors {
   wantsPlayers = false;
   private balls: { mesh: Mesh; a: Actor; last?: Vector3 }[] = [];
   private v = new Vector3(); private q = new Quaternion(); private ax = new Vector3();
-  private rigs: { a: Actor; g: Group; arm?: Group; shared?: boolean }[] = [];
+  private rigs: { a: Actor; g: Group; arm?: Group }[] = [];
   private routes?: Map<Actor, ReturnType<typeof routeOf>>;
 
   constructor(specs: Actor[], mats: Record<Mat, MeshStandardMaterial>) {
@@ -97,36 +97,11 @@ export class Actors {
       if (a.kind === 'person' || a.kind === 'ball') continue;
       const g = new Group();
       let arm: Group | undefined;
-      const rm = RIG_MODEL[a.kind], first = rm && cloneModel(rm[0]);
-      if (rm && first) {
-        // Wagen dicht gekuppelt (die Enden der Modelle sind rund): Faltenbalg und Kupplung dazwischen
-        const train = a.kind === 'train', pitch = rm[1] - (train ? 0.15 : 0.3);
-        for (let i = 0; i < rm[2]; i++) {
-          const z = (i - (rm[2] - 1) / 2) * pitch, o = i ? cloneModel(rm[0])! : first;
-          o.position.z = z; if (a.kind === 'bus') o.rotation.y += Math.PI; // das Busmodell zeigt mit der Front nach −z, es fuhr sonst rückwärts
-          g.add(o);
-          if (i < rm[2] - 1) { box(g, 'dark', train ? 1.4 : 1.7, train ? 1.8 : 2, 1.1, 0, train ? 1.8 : 1.65, z + pitch / 2).castShadow = false; box(g, 'steel', 0.3, 0.22, 1.4, 0, 0.55, z + pitch / 2); }
-        }
-        this.rigs.push({ a, g, shared: true }); this.group.add(g);
-        continue;
-      }
-      if (a.kind === 'tram') { g.add(tramRig(mats, a.tint)); this.rigs.push({ a, g }); this.group.add(g); continue; }
+      const rig = a.kind === 'tram' ? tramRig(mats, a.tint) : a.kind === 'train' ? trainRig(mats, a.tint) : a.kind === 'bus' ? busRig(mats, a.tint) : a.kind === 'car' ? carRig(mats, a.car?.[0] ?? a.phase, a.car?.[1] ?? 2) : null;
+      if (rig) { g.add(rig); this.rigs.push({ a, g }); this.group.add(g); continue; }
       if (a.kind === 'truck') { // Kipper, Front in +z
         box(g, 'dark', 2.3, 0.8, 7.4, 0, 0.5, 0); box(g, 'car', 2.5, 2.1, 2.4, 0, 1.95, 2.4); box(g, 'glass', 2.3, 0.8, 0.1, 0, 2.3, 3.62); box(g, 'scaffold', 2.5, 1.4, 4.6, 0, 1.6, -1.3);
         wheels(g, 2.3, [2.4, -1.2, -2.6]); for (const x of [-0.85, 0.85]) box(g, 'lamp', 0.4, 0.25, 0.06, x, 1.15, 3.62);
-      } else if (a.kind === 'train' || a.kind === 'bus') { // Wagen, Fahrtrichtung +z
-        const n = a.kind === 'train' ? 3 : 1, len = a.kind === 'train' ? 22 : 11, wd = a.kind === 'train' ? 2.9 : 2.4, ht = a.kind === 'train' ? 3.3 : 2.7;
-        for (let i = 0; i < n; i++) { const z = (i - (n - 1) / 2) * (len + 0.8); box(g, 'dark', wd - 0.3, 0.6, len - 1, 0, 0.5, z); box(g, a.tint, wd, ht, len, 0, 0.8 + ht / 2, z); box(g, 'glass', wd + 0.06, ht * 0.32, len - 2.4, 0, 0.8 + ht * 0.62, z); box(g, 'roofDark', wd - 0.4, 0.25, len - 1, 0, 0.9 + ht, z);
-          // Türen, Zierstreifen, Räder oder Drehgestelle, Faltenbalg zum nächsten Wagen
-          for (const dz of [-len * 0.28, len * 0.28]) box(g, 'dark', wd + 0.08, ht * 0.78, 1.3, 0, 0.9 + ht * 0.41, z + dz);
-          box(g, 'plaster', wd + 0.04, 0.16, len, 0, 0.8 + ht * 0.38, z);
-          wheels(g, wd - 0.3, [z - len * 0.34, z + len * 0.34]);
-          if (i < n - 1) box(g, 'dark', wd - 0.5, ht - 0.4, 0.8, 0, 0.8 + ht / 2, z + len / 2 + 0.4);
-        }
-        // Scheinwerfer und Frontscheibe an beiden Enden, Stromabnehmer bei Bahnen
-        const end = (n * (len + 0.8) - 0.8) / 2;
-        for (const sg of [-1, 1]) { for (const x of [-wd * 0.32, wd * 0.32]) box(g, 'lamp', 0.36, 0.22, 0.06, x, 1.25, sg * (end + 0.02)); box(g, 'glass', wd - 0.5, ht * 0.34, 0.06, 0, 0.8 + ht * 0.66, sg * (end + 0.02)); }
-        if (a.kind !== 'bus') { box(g, 'steel', 0.08, 1.5, 0.08, 0, 1.7 + ht, 0); box(g, 'steel', 1.5, 0.06, 0.06, 0, 2.45 + ht, 0); }
       } else { // Bagger: Unterwagen fest, Oberwagen mit Ausleger schwenkt
         box(g, 'dark', 3.4, 0.7, 5.2, 0, 0.35, 0);
         arm = new Group(); g.add(arm);
@@ -185,14 +160,13 @@ export class Actors {
       const [u, dir] = sway((t * a.speed) / (2 * len) + a.phase, a.pause ?? 0.12);
       g.position.set(a.a[0] + dx * u, a.lift ?? 0, a.a[1] + dy * u);
       // Bahnen fahren vor und zurück ohne zu wenden, Lastwagen wenden am Ende
-      g.rotation.y = a.kind === 'truck' || a.kind === 'bus' ? yaw + (dir < 0 || (dir === 0 && u >= 1) ? Math.PI : 0) : yaw;
+      g.rotation.y = a.kind === 'truck' || a.kind === 'bus' || a.kind === 'car' ? yaw + (dir < 0 || (dir === 0 && u >= 1) ? Math.PI : 0) : yaw;
     }
   }
 
   dispose() {
-    // Geometrie der fertigen Modelle gehört allen Kopien (props.ts) und bleibt
+    // Geometrie der Trainingsfiguren gehört allen Kopien und bleibt
     const keep = new Set<unknown>();
-    for (const r of this.rigs) if (r.shared) r.g.traverse((o) => keep.add(o));
     this.squad?.group.traverse((o) => keep.add(o));
     this.squad?.dispose();
     this.group.traverse((o) => { const m = o as Mesh; if (m.geometry && !keep.has(o)) m.geometry.dispose(); });
