@@ -21,6 +21,7 @@ import { Acc, type P } from './acc';
 import type { Frame } from './layout';
 import type { Mat } from './palette';
 import { hash, tree } from './plants';
+import { letters } from './lettering';
 import { routeOf } from './actors';
 import { freePhase, onRing, pointAt, schedule, type Pt, type Ring } from './traffic';
 
@@ -232,9 +233,24 @@ export function buildTransit(acc: Acc, f: Frame, ext: number, v0: number, level:
     acc.box('roof', f, -45, 45, d0 - 1.4, d0 + 3.2, h + 4.4, h + 4.6);
     for (let u = -42; u <= 42; u += 12) acc.box('steel', f, u - 0.1, u + 0.1, d0 + 0.2, d0 + 0.4, h + 0.9, h + 4.4);
     for (let s = 0; s < 8; s++) acc.box('concrete', f, 8, 16, d0 - 1 - (s + 1) * 0.9, d0 - 1 - s * 0.9, 0, h + 0.9 - (s + 1) * 0.45);
-    acc.box('plaster', f, -30, 4, d0 - 11, d0 - 2, 0, 4.6); acc.box('roofDark', f, -30.4, 4.4, d0 - 11.4, d0 - 1.6, 4.6, 4.9);
-    acc.box('glass', f, -28, 2, d0 - 11.06, d0 - 11, 1, 3.4); acc.box('awning', f, -16, -10, d0 - 12.8, d0 - 11, 3.3, 3.45);
-    acc.box('pad', f, -40, 30, road1 + 2, d0 - 11, 0.02, 0.1);
+    // Empfangsgebäude vor dem Damm (stand früher halb im Damm): zwei Geschosse, Glashalle in der Mitte mit Vordach,
+    // Fensterband oben, Schriftzug; dahinter Platz bis zum Böschungsfuß. Vorplatz zwischen Gehweg und Gebäude.
+    const b0 = road1 + 4, b1 = road1 + 8.8, H = 6.4;
+    acc.box('pad', f, -40, 30, road1 + 2, b0, 0.02, 0.1); acc.box('pad', f, 6.5, 17.5, b0, d0 - 7.6, 0.02, 0.1); // Vorplatz, Weg zur Treppe
+    acc.box('plaster', f, -32, -20, b0, b1, 0, H); acc.box('plaster', f, -8, 2, b0, b1, 0, H);
+    acc.box('concrete', f, -32.3, 2.3, b0 - 0.3, b1 + 0.3, H, H + 0.35);
+    acc.box('glass', f, -20, -8, b0 + 0.4, b1, 0, H - 0.4); acc.box('steel', f, -20, -8, b0 + 0.3, b0 + 0.45, H - 0.45, H);
+    for (let u = -18; u < -8; u += 2.4) acc.box('steel', f, u - 0.06, u + 0.06, b0 + 0.3, b0 + 0.42, 0, H - 0.4);
+    acc.box('roofDark', f, -21, -7, b0 - 2.4, b0, 3.1, 3.3);
+    for (const u of [-20.6, -7.4]) acc.box('steel', f, u - 0.08, u + 0.08, b0 - 2.2, b0 - 2.04, 0, 3.1);
+    for (const [a, b] of [[-31, -21], [-7, 1]] as const) {
+      for (let u = a + 0.4; u < b - 1; u += 2.2) { acc.box('glass', f, u, u + 1.5, b0 - 0.05, b0, 3.7, 5.4); acc.box('glass', f, u, u + 1.5, b0 - 0.05, b0, 0.9, 2.6); }
+    }
+    acc.box('dark', f, -6.4, -4.6, b0 - 0.06, b0, 0, 2.4); // Seitentür
+    acc.box('adBlue', f, -19.5, -8.5, b0 - 0.12, b0 - 0.02, H - 1.25, H - 0.45);
+    letters(acc, { x: f.x + f.nx * b0, y: f.y + f.ny * b0, nx: f.nx, ny: f.ny }, 'BAHNHOF', -14, H - 1.1, 0.5, 0.14, 'adWhite', 10);
+    // Uhr am Pfosten neben dem Eingang
+    acc.box('steel', f, -23.1, -22.9, b0 - 1.5, b0 - 1.3, 0, 3.4); acc.box('adWhite', f, -23.5, -22.5, b0 - 1.62, b0 - 1.18, 3.0, 3.8);
   }
   // Züge: ohne Bahnhof fahren sie durch (lange Strecke, selten), mit Bahnhof hält einer am Bahnsteig
   // je Gleis eine Richtung: Gleis am Bahnsteig −u (hält dort), das andere +u
@@ -244,7 +260,7 @@ export function buildTransit(acc: Acc, f: Frame, ext: number, v0: number, level:
     acc.actors.push({ kind: 'train', a: W(far, tv[0]), b: W(-far, tv[0]), speed: 24, phase: tr.phase, tint: 'adRed', pause: 0.18, lift: h + 0.26, oneWay: true, stop: 0.5 });
     // vom Zug über den Bahnsteig zur Treppe, unten über den Vorplatz zur Straße
     alight(tr, 6, [0, d0 + 2.2], 50, (k) => [9.5 + hash(k + 4) * 5, d0 - 0.7], 700, h + 0.9);
-    alight(tr, 6, [12, d0 - 8.6], 5, (k) => [-34 + hash(k + 4) * 58, road1 + 2.6 + hash(k + 5) * 3], 800, 0, 26);
+    alight(tr, 6, [12, d0 - 8.6], 5, (k) => [-34 + hash(k + 4) * 58, road1 + 2.4 + hash(k + 5) * 1.2], 800, 0, 26, (k) => [[11 + hash(k + 6) * 2, road1 + 3]]);
     waiting(4, -40, 40, d0 + 0.3, 900, h + 0.9, 1);
   }
   acc.actors.push({ kind: 'train', a: W(-far, tv[1]), b: W(far, tv[1]), speed: 30, phase: 0.6, tint: level >= 4 ? 'plaster' : 'adRed', lift: h + 0.26, oneWay: true });
