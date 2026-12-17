@@ -191,15 +191,17 @@ function clinic(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: numbe
 }
 
 /**
- * Einrichtungen eines Grundstücks: jede bekommt entlang der Straße eine Breite
+ * Einrichtungen eines Grundstücks (`only` = nur dieses Gebäude zeichnen, Vorschau im Planer): jede bekommt entlang der Straße eine Breite
  * nach ihren Parzellen, der Rest bleibt Wiese. `w`/`d` = halbe Breite und Tiefe, `size` = Parzellen des Grundstücks.
  */
-export function buildCampus(acc: Acc, f: Frame, w: number, d: number, size: number, sites: CampusSite[], year?: number) {
-  acc.box('lawn', f, -w, w, 0, d, 0, 0.05);
+export function buildCampus(acc: Acc, f: Frame, w: number, d: number, size: number, sites: CampusSite[], year?: number, only?: string) {
+  if (!only) acc.box('lawn', f, -w, w, 0, d, 0, 0.05);
   let u = -w + 1;
   const per = (2 * w - 2) / Math.max(size, sites.reduce((a, s) => a + s.parcels, 0));
   for (const s of sites) {
     const u1 = u + s.parcels * per, lv = Math.max(1, Math.min(5, s.level));
+    // Vorschau im Planer (viewer.ts): nur das geplante Gebäude, die übrigen behalten ihren Platz
+    if (only && s.key !== only) { u = u1; continue; }
     if (s.key === 'trainingCenter') training(acc, f, u, u1, d, lv);
     else if (s.key === 'youthAcademy') youth(acc, f, u, u1, d, lv, false);
     else if (s.key === 'nlz') youth(acc, f, u, u1, d, lv, true);

@@ -4463,7 +4463,7 @@ Der **Vorstand** meldet sich, wenn er eine gute Gelegenheit sieht: Liegt ein eig
     id: 'club-quarter',
     category: 'environment',
     title: 'Das Vereinsviertel: Gebäude auf eigenen Grundstücken',
-    keywords: ['vereinsviertel', 'viertel', 'busparkplatz', 'gästefans', 'bolzplatz', 'soccer-court', 'hotel', 'vereinshotel', 'geschäftshaus', 'bürohaus', 'veranstaltungshalle', 'arena', 'halle', 'solar', 'solarpark', 'mobilitätsstation', 'leihräder', 'ladesäulen', 'grundstück'],
+    keywords: ['vereinsviertel', 'viertel', 'planer', 'nachbarn', 'bonus', 'vorschau', 'stern', 'busparkplatz', 'gästefans', 'bolzplatz', 'soccer-court', 'hotel', 'vereinshotel', 'geschäftshaus', 'bürohaus', 'veranstaltungshalle', 'arena', 'halle', 'solar', 'solarpark', 'mobilitätsstation', 'leihräder', 'ladesäulen', 'grundstück'],
     body: `## Wozu Grundstücke kaufen?
 Fanshop, Buden, Kassen und Museum gehören auf den Vorplatz des Stadions. Gekaufte Grundstücke in der Nachbarschaft füllst du mit dem **Vereinsviertel**: Gebäude, die es nur dort gibt. Sie stehen unter Verein › Stadion & Gelände › *Gelände* im Bereich **Vereinsviertel** und im Grundstücksfenster unter *Hier bauen*. Ohne eigenes Grundstück mit genug freien Parzellen lassen sie sich nicht bauen.
 
@@ -4478,6 +4478,19 @@ Fanshop, Buden, Kassen und Museum gehören auf den Vorplatz des Stadions. Gekauf
 
 ## Rechnet sich das?
 Hotel, Geschäftshaus, Halle und Solarpark bringen nach Abzug des Unterhalts jeden Monat Geld. Wie bei Mietobjekten dauert es viele Jahre (grob 13 bis 20), bis der Bau bezahlt ist. Busparkplatz, Bolzplatz und Mobilitätsstation verdienen wenig, helfen aber am Spieltag und bei der Stimmung.
+
+## Planen: Vorschläge, Vorschau, Nachbarn
+Klickst du ein eigenes Grundstück an, stehen unter *Hier bauen* alle Gebäude, die hier passen. Die drei besten Vorschläge tragen einen **Stern**: Sie passen, bringen Nachbar-Boni und sind eher günstig. Fährst du mit der Maus über ein Gebäude, erscheint es **halb durchsichtig im 3D-Modell** auf dem Grundstück, und die Grundstücke der Nachbarn, mit denen es sich hilft, sind gelb umrandet.
+
+**Nachbarn helfen sich**, wenn sie auf demselben oder auf angrenzenden eigenen Grundstücken stehen (Anlagen auf dem Vorplatz gelten als Nachbarn der ersten Reihe):
+- Vereinshotel neben Trainings- oder Leistungszentrum: Gastmannschaften übernachten, 20 % mehr Einnahmen für das Hotel.
+- Veranstaltungshalle neben Parkplatz oder Busparkplatz: 15 % mehr Einnahmen; neben der Mobilitätsstation 8 %.
+- Geschäftshaus neben Hotel oder Halle: je 10 % mehr Miete.
+- Solarpark neben Halle, Hotel oder Geschäftshaus: 25 % mehr Einnahmen (Strom direkt ins Nachbarhaus).
+- Bolzplatz neben Jugendakademie oder Nachwuchsleistungszentrum: Talente aus dem Viertel, die Fans sind etwas zufriedener.
+- Mobilitätsstation neben einem Parkplatz: etwas mehr Zuschauer.
+
+Strafen gibt es keine: Ein Gebäude am anderen Ort funktioniert genauso, es bekommt nur keinen Bonus. Die Boni stehen in der Bilanz als eigene Zeilen „Nachbarn: …“ und im Grundstücksfenster unter *Nachbarn helfen sich*.
 
 ## Vorschläge des Vorstands
 Liegt ein eigenes Grundstück frei und reicht das Geld locker für das Doppelte der Baukosten, schlägt der Vorstand ein passendes Gebäude des Vereinsviertels vor, zuerst die zuletzt neu erfundenen. Gebaut wird nur, was du selbst auslöst.
