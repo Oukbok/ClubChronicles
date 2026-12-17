@@ -206,7 +206,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
 
   // Popover-Lage: Tribünen-Popover an den Rand gegenüber dem Block (die Vorschau bleibt sichtbar).
   // Gebäude-, Gelände- und übrige Fenster immer rechts in der Leiste zwischen Kennzahlen- und Knopfleiste
-  // (Wunsch Pascal 17.12.2026); eine Führungslinie zeigt aufs angeklickte Gebäude.
+  // (Wunsch Pascal 17.12.2026); ohne Führungslinie – das Gebäude ist im Modell markiert, die Linie störte (Pascal 17.12.2026).
   const W = wrap.current?.clientWidth ?? 1600, H = wrap.current?.clientHeight ?? 800;
   const popLeft = oldSel && anchor && anchor.x >= W / 2 ? 16 : W - POP_W - 16;
   // Fenster zwischen Kennzahlenleiste und Knopfleiste (useFreeArea): nichts überlappt.
@@ -214,7 +214,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
   const popTop = free.top;
   const popH = H - popTop - free.bottom;
   const popStyle = { left: popLeft, top: popTop, width: POP_W, height: popH, maxHeight: popH };
-  const lead = anchor && (oldSel || venue) && (anchor.x < popLeft - 12 || anchor.x > popLeft + POP_W + 12) ? (() => {
+  const lead = anchor && oldSel && (anchor.x < popLeft - 12 || anchor.x > popLeft + POP_W + 12) ? (() => {
     const edgeX = popLeft > anchor.x ? popLeft : popLeft + POP_W;
     const y = Math.max(popTop + 24, Math.min(anchor.y, popTop + 260));
     return { x1: anchor.x, y1: anchor.y, x2: edgeX, y2: y };
@@ -272,7 +272,7 @@ export function StadiumView({ g, onChange, onGoto, startGrounds }: { g: Game; on
 
           {planOn && <Planner g={g} blocks={blocks} p={pd} onChange={onChange} onClose={exitPlan} onBuilt={(t) => { pd.discard(); exitPlan(); setNotice(t); onChange(); }} />}
 
-          {lead && (oldSel || vdef) && (
+          {lead && oldSel && (
             <svg className="sv-lead" width={W} height={H}>
               <line x1={lead.x1} y1={lead.y1} x2={lead.x2} y2={lead.y2} />
               <circle cx={lead.x1} cy={lead.y1} r={4} />
