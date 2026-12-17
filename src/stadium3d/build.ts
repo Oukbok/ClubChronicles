@@ -19,7 +19,7 @@ import { CrowdInput, buildCrowd } from './crowd';
 import { CrowdLod, crowdLod, crowdModelsReady } from './crowdModels';
 import { FansInput, FansModel, buildFans } from './fans';
 import { fanUniforms } from './fanShader';
-import { buildLand } from './land';
+import { FENCE_OUT, buildLand } from './land';
 import { apronOutline, type ApronOffsets } from './park';
 import { buildBlockDetails, buildPitchDetails } from './details';
 import { buildCornerFlags, buildGoalModels } from './goals';
@@ -307,15 +307,15 @@ export function buildStadium(input: StadiumInput): StadiumModel {
   const actors: Actor[] = [];
   if (input.land != null) {
     const la = new Acc();
-    buildLand(la, dim, MAX_DEPTH + 64, input.land, input.year);
-    anchors['gate:0'] = [0, dim.fy + MAX_DEPTH + 64, 4];
+    buildLand(la, dim, MAX_DEPTH + 64, input.land, input.year, env.blocks);
+    anchors['gate:0'] = [0, dim.fy + MAX_DEPTH + 64 + FENCE_OUT, 4];
     plotRects = buildSurroundings(la, dim, MAX_DEPTH + 64, input.plots, (input.venues ?? []).find((v) => v.key === 'transit')?.level ?? 0, input.crowd ? { busy: true, shirt: input.crowd.home } : {}, input.year);
     // Nachbarschaft (Häuser, Pflanzen, Straßen): kein Klickziel – Grundstücke trifft der Strahl am Boden (viewer.ts pick)
     const lg = la.group(mats); lg.userData.noPick = true;
     group.add(lg); triangles += la.tris;
     actors.push(...la.actors); props.push(...la.props);
     // Leute zwischen den Toren und den Läden, Buden und dem Museum auf dem Vorplatz
-    const hx = dim.fx + MAX_DEPTH + 64, hy = dim.fy + MAX_DEPTH + 64, gates: [number, number][] = [[0, hy], [0, -hy], [-hx, 0], [hx, 0]];
+    const hx = dim.fx + MAX_DEPTH + 64 + FENCE_OUT, hy = dim.fy + MAX_DEPTH + 64 + FENCE_OUT, gates: [number, number][] = [[0, hy], [0, -hy], [-hx, 0], [hx, 0]];
     const TINTS: Mat[] = ['dark', 'adBlue', 'adRed', 'plaster', 'awning', 'car'];
     for (const v of input.venues ?? []) {
       const at = anchors[`venue:${v.key}`];
@@ -326,8 +326,10 @@ export function buildStadium(input: StadiumInput): StadiumModel {
         // Weg: vom Tor auf den Rundweg des Vorplatzes, dort entlang bis vor die Einrichtung (nicht quer durch Stadion und Buden)
         const ring = promenade(dim, MAX_DEPTH + lane), near = promenade(dim, MAX_DEPTH + 29);
         const from: [number, number] = [gate[0] + off, gate[1] + (hash(k + 1) - 0.5) * 9];
-        const goal = near.at(near.of([at[0], at[1]]) + (hash(k + 2) - 0.5) * 7);
-        actors.push({ kind: 'person', a: from, via: ring.route(from, goal), b: goal, speed: 1.1 + hash(k + 4) * 0.5, phase: hash(k + 5), tint: TINTS[Math.floor(hash(k + 6) * TINTS.length)], scale: 0.9 + hash(k + 7) * 0.15, pause: 0.12 });
+        // Ziel: Eingang des Gebäudes; über die Promenade bis auf Höhe des Eingangs, dann auf dem Zuweg hin
+        const door = anchors[`front:${v.key}`] ?? at, goal = near.at(near.of([door[0], door[1]]) + (hash(k + 2) - 0.5) * 3);
+        const end: [number, number] = [door[0] + (hash(k + 3) - 0.5) * 3, door[1] + (hash(k + 9) - 0.5) * 3];
+        actors.push({ kind: 'person', a: from, via: [...ring.route(from, goal), goal], b: end, speed: 1.1 + hash(k + 4) * 0.5, phase: hash(k + 5), tint: TINTS[Math.floor(hash(k + 6) * TINTS.length)], scale: 0.9 + hash(k + 7) * 0.15, pause: 0.12 });
       }
     }
   }

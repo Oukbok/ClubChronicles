@@ -150,12 +150,17 @@ export function buildPark(acc: Acc, p: ParkInput): Free {
     use.strips.push([...at(inner), ...at(base + p0), 4]);
     if (fence != null) { strip(acc, hard, [at(base + p1 - 0.5), at(fence)], 5, Z); use.strips.push([...at(base + p1), ...at(fence), 5]); }
   }
-  // 4) Vorplätze der Plätze: von hinter dem Gebäude bis auf die Promenade
+  // 4) Vorplätze der Plätze; weit draußen stehende Gebäude bekommen dazu einen Weg vom Eingang zur Promenade
   for (const [f, hw, fd, out, key] of venues) {
-    if (key === 'parking' || key === 'transit') continue;
+    if (key === 'parking' || key === 'transit') { if (out > p1) { const q = (vv: number): P => [f.x + f.nx * vv, f.y + f.ny * vv]; strip(acc, hard, [q(p1 - out - 0.5), q(-1)], 3.5, Z); use.strips.push([...q(p1 - out), ...q(0), 3.5]); } continue; }
     const v0 = -6, v1 = Math.max(fd + 3, p0 + 3 - out), u = hw + 3;
     const q = (uu: number, vv: number): V => [f.x + f.nx * vv - f.ny * uu, f.y + f.ny * vv + f.nx * uu, Z];
     acc.quad(hard, q(-u, v0), q(u, v0), q(u, v1), q(-u, v1));
+    if (out > p1) {
+      const a = q(0, p1 - out - 0.5), b = q(0, v0 + 0.5);
+      strip(acc, hard, [[a[0], a[1]], [b[0], b[1]]], 2.5, Z);
+      use.strips.push([a[0], a[1], b[0], b[1], 2.5]);
+    }
   }
   // 5) Parkweg: geschwungener Rundweg zwischen Promenade und Grenze, in den großen Ecken weit ausholend,
   //    mit Bänken und Laternen; hinter ihm in jeder Ecke eine Anlage (Teich, Rondell, Spielwiese)
@@ -311,43 +316,79 @@ function meadowTree(acc: Acc, c: P, k: number, year: number, use: ParkUse, bloom
  * Zugekaufte Grundstücke (`taken`: Seite, Mitte u, halbe Breite, v0, v1) und die Torzufahrt bleiben frei.
  * `o` = Abstand der Grenze vom Spielfeldrand, `ring` = Abstand der Ringstraße von der Grenze.
  */
-export function outerPark(acc: Acc, dim: Dim, o: number, ring: number, taken: [number, number, number, number, number][], year = 2000) {
+export function outerPark(acc: Acc, dim: Dim, o: number, ring: number, taken: [number, number, number, number, number][], year = 2000, blocks: { x: number; y: number; ax: number; ay: number }[] = []) {
   const { climate, seed } = floraContext(), old = year < 1990, walk: Mat = old ? 'gravel' : 'pad';
   const hx = dim.fx + o, hy = dim.fy + o, edge = ring - 1.8;
   const sides: [Frame, number][] = [
     [{ x: 0, y: hy, nx: 0, ny: 1 }, hx], [{ x: 0, y: -hy, nx: 0, ny: -1 }, hx],
     [{ x: -hx, y: 0, nx: -1, ny: 0 }, hy], [{ x: hx, y: 0, nx: 1, ny: 0 }, hy],
   ];
+  // Zugekaufte Grundstücke in Weltkoordinaten (Mitte, halbe Ausdehnung x/y)
+  const plots = taken.map(([s, c, hw, v0, v1]) => {
+    const [f] = sides[s], vm = (v0 + v1) / 2, hv = (v1 - v0) / 2;
+    return { x: f.x + f.nx * vm - f.ny * c, y: f.y + f.ny * vm + f.nx * c, ax: f.nx ? hv : hw, ay: f.nx ? hw : hv };
+  }).concat(blocks);
+  const inPlotW = (x: number, y: number, m: number) => plots.some((p) => Math.abs(x - p.x) < p.ax + m && Math.abs(y - p.y) < p.ay + m);
+  // Spazierweg als geschlossener Rundweg in der Mitte des Streifens, leichte Wellen; an zugekauften Grundstücken weicht er
+  // zwischen Grundstück und Straße aus. Er kreuzt die vier Torzufahrten, so hängen alle Wege zusammen.
+  const vm = edge * 0.5, R = 14, hxw = hx + vm, hyw = hy + vm;
+  const loop: P[] = [];
+  const offAt = (x: number, y: number, nx: number, ny: number, wave: number) => {
+    let d = wave;
+    // an einem Grundstück oder Gebäude: dahinter (Richtung Straße) ausweichen, weich übergehend
+    for (const p of plots) {
+      const across = nx ? Math.abs(x - p.x) - p.ax : Math.abs(y - p.y) - p.ay;
+      if (across > 6 || Math.sign(nx ? x : y) !== Math.sign(nx ? p.x : p.y)) continue;
+      const along = nx ? Math.abs(y - p.y) - p.ay : Math.abs(x - p.x) - p.ax;
+      if (along < 10) { const t = along <= 0 ? 1 : 1 - along / 10, want = edge - 4.5 - vm; d = d + (want - d) * (t * t * (3 - 2 * t)); }
+    }
+    return d;
+  };
+  for (const q of roundRect(hxw, hyw, R, 3)) {
+    const len = Math.abs(q.nx) > 0.99 ? hyw - R : Math.abs(q.ny) > 0.99 ? hxw - R : 0;
+    const along = Math.abs(q.nx) > 0.99 ? q.y : q.x;
+    // Wellen nur auf den Geraden, zu den Ecken hin auslaufend
+    const wave = len ? 4 * Math.sin(along / 23 + q.nx * 1.3 + q.ny * 2.1) * Math.sin(Math.PI * Math.min(1, Math.max(0, (along + len) / (2 * len)))) : 0;
+    const d = offAt(q.x, q.y, Math.abs(q.nx) > 0.5 ? 1 : 0, 0, wave);
+    loop.push([q.x + q.nx * d, q.y + q.ny * d]);
+  }
+  loop.push(loop[0]);
+  strip(acc, walk, loop, 1.3, 0.03);
+  // Ecken: Verbindungsweg vom inneren Parkweg (10 m vor der Grenze, buildPark) über die Anlage der Ecke zum Rundweg
+  const base = o - 64, sx = dim.fx - dim.r, sy = dim.fy - dim.r, first = Math.floor(hash(seed + 11) * 4), links: P[] = [];
+  CORNERS.forEach(([cx, cy], c) => {
+    const q = Math.SQRT1_2, ox = cx * sx, oy = cy * sy, at = (r: number): P => [ox + cx * q * r, oy + cy * q * r];
+    const r0 = dim.r + o - 10 + 4, mid = dim.r + base + 80, kind = (c - first + 4) % 4, cut = kind === 0 ? 16 : kind === 2 ? 11 : year >= 1990 ? 3.6 : 2;
+    const end: P = [cx * (hxw - R + R * q), cy * (hyw - R + R * q)], r1 = Math.hypot(end[0] - ox, end[1] - oy);
+    for (const [a, b] of [[r0 - 3, mid - cut], [mid + cut, r1 + 1]]) if (b > a) {
+      const n = Math.max(2, Math.ceil((b - a) / 4)), pts: P[] = Array.from({ length: n + 1 }, (_, i): P => at(a + ((b - a) * i) / n));
+      strip(acc, walk, pts, 1.2, 0.035); links.push(...pts);
+    }
+  });
+  const nearWalk = (x: number, y: number, m: number) => loop.some((p) => Math.hypot(p[0] - x, p[1] - y) < m) || links.some((p) => Math.hypot(p[0] - x, p[1] - y) < m);
+  for (let i = 4; i + 1 < loop.length; i += 6) {
+    const [a1, b1] = [loop[i], loop[i + 1]], d = Math.hypot(b1[0] - a1[0], b1[1] - a1[1]) || 1, tx = (b1[0] - a1[0]) / d, ty = (b1[1] - a1[1]) / d;
+    const side = i % 2 ? 2.6 : -2.6, x = a1[0] + ty * side, y = a1[1] - tx * side;
+    if (Math.min(Math.abs(x), Math.abs(y)) < 9 || inPlotW(x, y, 2)) continue;
+    if ((i / 6) % 3 < 1) lamp(acc, x, y, year);
+    else { const sg = Math.sign(side); bench(acc, x, y, -ty * sg, tx * sg); }
+  }
   sides.forEach(([f, half], s) => {
     const w = (u: number, v: number): P => [f.x + f.nx * v - f.ny * u, f.y + f.ny * v + f.nx * u];
     // die beiden Längsseiten reichen bis in die Ecken des Straßenrings
     const ext = s < 2 ? half + edge : half;
     const q = (u: number, v: number): V => [...w(u, v), -0.02] as V;
     acc.quad('parkLawn', q(-ext, 0), q(ext, 0), q(ext, edge), q(-ext, edge));
-    const mine = taken.filter((t) => t[0] === s);
-    const inPlot = (u: number, v: number, m: number) => mine.some(([, c, hw, v0, v1]) => Math.abs(u - c) < hw + m && v > v0 - m && v < v1 + m);
-    // Spazierweg in leichten Wellen, unterbrochen an zugekauften Grundstücken
-    const vAt = (u: number) => edge * 0.5 + 4 * Math.sin(u / 23 + s * 1.7);
-    let run: P[] = [];
-    const flush = () => { if (run.length > 1) strip(acc, walk, run, 1.3, 0.03); run = []; };
-    for (let u = -ext + 6; u <= ext - 6; u += 3) {
-      if (inPlot(u, vAt(u), 3)) { flush(); continue; }
-      run.push(w(u, vAt(u)));
-    }
-    flush();
-    for (let u = -ext + 20, i = 0; u < ext - 20; u += 19, i++) {
-      if (Math.abs(u) < 8 || inPlot(u, vAt(u), 4)) continue;
-      const side = i % 2 ? 2.6 : -2.6, [x, y] = w(u, vAt(u) + side);
-      if (i % 3 === 0) lamp(acc, x, y, year);
-      else { const d = Math.sign(side); bench(acc, x, y, -f.nx * d, -f.ny * d); }
-    }
-    // Baumgruppen mit Lichtungen, Abstand zu Zaun, Straße, Weg und Torzufahrt
-    for (let u = -ext + 5; u < ext - 5; u += 9.5) for (let v = 5; v < edge - 4; v += 8.5) {
+    // Baumgruppen mit kleinen Lichtungen (keine großen kahlen Flächen), Abstand zu Straße, Weg, Torzufahrt und Grundstücken;
+    // in den Lichtungen einzelne Bäume oder Sträucher
+    for (let u = -ext + 5; u < ext - 5; u += 9) for (let v = 2; v < edge - 4; v += 8) {
       const k = s * 1000 + u * 0.37 + v * 1.71;
-      if (hash(Math.floor(u / 28) * 31.7 + Math.floor(v / 20) * 7.3 + s * 13 + seed) > (old ? 0.6 : 0.5)) continue;
+      const clear = hash(Math.floor(u / 22) * 31.7 + Math.floor(v / 16) * 7.3 + s * 13 + seed) > (old ? 0.8 : 0.72);
+      if (clear && hash(k + 6) > 0.3) continue;
       const uu = u + (hash(k) - 0.5) * 5, vv = v + (hash(k + 1) - 0.5) * 4;
-      if (Math.abs(uu) < 9 || Math.abs(vv - vAt(uu)) < 4.5 || inPlot(uu, vv, 4)) continue;
       const [x, y] = w(uu, vv);
+      if (Math.abs(uu) < 9 || nearWalk(x, y, 4.5) || inPlotW(x, y, 4)) continue;
+      if (clear && hash(k + 7) < 0.5) { for (let i = 0; i < 3; i++) blob(acc, (['hedge', 'treeDark', 'treeLight'] as const)[i], [x + (hash(k + i) - 0.5) * 3, y + (hash(k + i + 9) - 0.5) * 3, 0.7], 1 + hash(k + i * 2) * 0.6, 0.85, k + i * 5); continue; }
       tree(acc, x, y, 0.85 + hash(k + 2) * 0.55, { id: pickTree(climate, 'park', hash(k + 3)) });
       if (year >= 1978 && hash(k + 4) < 0.15) blob(acc, 'hedge', [x + 2.5, y + 1.5, 0.7], 1.2, 0.85, k + 5);
     }
