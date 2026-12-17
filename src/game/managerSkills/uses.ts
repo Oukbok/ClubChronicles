@@ -13,8 +13,8 @@ import { book } from '../../engine/financeBook';
 import { clubMgmt } from '../clubMgmt';
 import { moraleJolt } from '../moraleJolt';
 import type { Game } from '../state';
-import { ensureMgrSkills, mgrLog, type MgrPoint, type MgrSkillState } from './state';
-import type { PointRank } from './skills';
+import { ensureMgrSkills, isRefresh, mgrLog, peakOf, type MgrPoint, type MgrSkillState } from './state';
+import { FULL_KEY_LEVEL, levelCost, MGR_MAX, RANK_CAP, type MgrSkill, type PointRank } from './skills';
 
 export type MgrUse = 'team' | 'board' | 'fans' | 'sponsor';
 export const MGR_USES: MgrUse[] = ['team', 'board', 'fans', 'sponsor'];
@@ -112,5 +112,70 @@ export function spendUse(g: Game, u: MgrUse, coins?: ('bronze' | 'silver' | 'gol
     book(club.finances, today, Math.round(sponsorBase(g) * useFactor(ranks) * economyScale(year)), 'commercial', USE_TEXT.sponsor.label, true);
   }
   mgrLog(st, today, `Einsatz „${USE_TEXT[u].label}“ (${USE_COST} Punkte)`);
+  return true;
+}
+
+// -----------------------------------------------------------------------------
+// Stufe per Münzen (Wunsch Pascal 17.12.2026): Die Kosten einer Stufe sind Felder, in die man die
+// Münzen selbst zieht; erst dann geht die Stufe. Feld = Mindestsorte oder „any“ (jede Münze).
+// Startpunkte zählen als Bronze, reichen aber bis Stufe 10 (RANK_CAP.start) – sie dürfen deshalb
+// auch in ein Silber-/Goldfeld (skillCoinFits mit freiem Startpunkt).
+// -----------------------------------------------------------------------------
+export type SkillCoin = 'bronze' | 'silver' | 'gold';
+export type SkillSlot = SkillCoin | 'any';
+const COIN_IX: Record<SkillCoin, number> = { bronze: 0, silver: 1, gold: 2 };
+
+/** Felder der Stufe `to`: Schlüsselsorte ab Stufe 7 (Stufe 10 alle Gold), sonst beliebig; Auffrischen = ein beliebiges Feld. */
+export function skillSlots(to: number, refresh = false): SkillSlot[] {
+  if (to > MGR_MAX) return [];
+  if (refresh) return ['any'];
+  const key: SkillCoin | null = to <= RANK_CAP.bronze ? null : to <= RANK_CAP.silver ? 'silver' : 'gold';
+  const n = levelCost(to);
+  if (key && to >= FULL_KEY_LEVEL) return Array.from({ length: n }, () => key);
+  return key ? [key, ...Array.from({ length: n - 1 }, () => 'any' as const)] : Array.from({ length: n }, () => 'any' as const);
+}
+
+/** Passt die Münze in das Feld? `startFree` = noch nicht belegte Startpunkte (Bronze als Schlüssel). */
+export function skillCoinFits(c: SkillCoin, slot: SkillSlot, startFree = 0): boolean {
+  if (slot === 'any') return true;
+  if (COIN_IX[c] >= COIN_IX[slot]) return true;
+  return c === 'bronze' && startFree > 0;
+}
+
+/** Freie Startpunkte im Konto. */
+export function startPoints(st: MgrSkillState): number {
+  return st.bank.filter((p) => p.rank === 'start').length;
+}
+
+/** Eine Münze für ein Feld nehmen: Bronze im Schlüsselfeld = Startpunkt, Bronze im freien Feld = zuerst Erfahrung/Bronze. */
+function takeForSlot(st: MgrSkillState, c: SkillCoin, slot: SkillSlot): MgrPoint | undefined {
+  const keyBronze = c === 'bronze' && slot !== 'any' && slot !== 'bronze';
+  const pref: PointRank[] = keyBronze ? ['start'] : c === 'bronze' ? ['xp', 'bronze', 'start'] : c === 'silver' ? ['silver'] : ['gold', 'platinum'];
+  for (const r of pref) {
+    const i = st.bank.findIndex((p) => p.rank === r);
+    if (i >= 0) return st.bank.splice(i, 1)[0];
+  }
+  return undefined;
+}
+
+/** Stufe mit genau diesen Münzen setzen (Reihenfolge = Felder). true = gesetzt; sonst bleibt alles unverändert. */
+export function spendSkillCoins(g: Game, k: MgrSkill, coins: readonly SkillCoin[]): boolean {
+  const st = ensureMgrSkills(g);
+  const lv = st.lv[k];
+  if (lv >= MGR_MAX) return false;
+  const slots = skillSlots(lv + 1, isRefresh(st, k));
+  if (coins.length !== slots.length) return false;
+  const taken: MgrPoint[] = [];
+  // Schlüsselfelder zuerst, damit Startpunkte dort landen.
+  const order = slots.map((_, i) => i).sort((a, b) => (slots[a] === 'any' ? 1 : 0) - (slots[b] === 'any' ? 1 : 0));
+  for (const i of order) {
+    if (!skillCoinFits(coins[i], slots[i], startPoints(st))) { st.bank.push(...taken); return false; }
+    const p = takeForSlot(st, coins[i], slots[i]);
+    if (!p) { st.bank.push(...taken); return false; }
+    taken.push(p);
+  }
+  const peak = peakOf(st, k);
+  st.lv[k] += 1;
+  (st.peak ??= {})[k] = Math.max(peak, st.lv[k]);
   return true;
 }
