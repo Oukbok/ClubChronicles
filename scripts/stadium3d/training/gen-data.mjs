@@ -1,7 +1,7 @@
 import fs from 'fs';
 const [a, b, out] = process.argv.slice(2);
 const A = JSON.parse(fs.readFileSync(a)), B = JSON.parse(fs.readFileSync(b));
-const LOOP = /^(offensive_idle|goalkeeper_idle|jog_forward|jog_backward|fast_run|goalkeeper_sidestep|md_iddle_stand|md_goalkeeper_iddle)$/;
+const LOOP = /^(offensive_idle|goalkeeper_idle|jog_forward|jog_backward|fast_run|goalkeeper_sidestep|md_iddle_stand|md_goalkeeper_iddle|md_goalkeeper_ballwalkf)$/;
 const row = (k, v, gk) => { const r = { ...v }; if (LOOP.test(k)) { delete r.yaw; r.loop = 1; } if (gk) r.gk = 1; return `  ${k}: ${JSON.stringify(r)},`; };
 const lines = [
   '// Erzeugt von scripts/stadium3d/training/measure-moves.mjs – nicht von Hand ändern.',

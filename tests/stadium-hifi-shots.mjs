@@ -15,7 +15,12 @@ const YEARS = [1975, 1988, 2003, 2022, 2030];
 const SHOTS = SET === 'cards' ? [0, 1, 2, 3, 4].flatMap((e) => 'ABCDE'.split('').map((l) => [`style-${l}-${YEARS[e]}`, 'showCard', [l + e]])) : SET?.startsWith('e') ? 'ABCDE'.split('').flatMap((l, i) => [
   [`${SET}-${i + 1}${l.toLowerCase()}-oben`, 'showStyle', [l + SET[1], 3.95, 0.42, 1.55]],
   [`${SET}-${i + 1}${l.toLowerCase()}-aussen`, 'showStyle', [l + SET[1], 2.6, 0.2, Number(SET[1]) >= 3 ? 1.4 : 0.95]],
-]) : SET === 'vip' ? [
+]) : SET === 'arena' ? [
+  ['arena-01-tag-schraeg', 'showArena', ['C3', 0.6, 0.42, 1.9, false]],
+  ['arena-02-abend-schraeg', 'showArena', ['C3', 0.6, 0.42, 1.9, true]],
+  ['arena-03-abend-nah', 'showArena', ['C3', 2.3, 0.1, 1.5, true]],
+  ['arena-04-tag-nah', 'showArena', ['C3', 2.3, 0.1, 1.5, false]],
+] : SET === 'vip' ? [
   ...['A1', 'C2', 'B3', 'D4'].flatMap((k) => [
     [`vip-${k}-feld`, 'showVip', [k]],
     [`vip-${k}-nah`, 'showVip', [k, Math.PI - 0.5, 0.12, 0.25, 30]],

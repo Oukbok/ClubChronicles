@@ -60,6 +60,7 @@ const EQUIP: Record<string, object> = {
 };
 const w = window as unknown as Record<string, unknown>;
 let viewer: StadiumViewer | null = null;
+w.viewer = () => viewer;
 w.show = (name: string, az?: number, el?: number, zoom?: number) => {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
   viewer ??= new StadiumViewer(cv, { year: 1990, quality: 'high', animate: false });
@@ -84,6 +85,20 @@ w.showStyle = (key: string, az = 0.6, el = 0.5, zoom = 2.3) => {
   const blocks = base.blocks.map((b) => (ep === 0 && b.tiers.length ? { ...b, roof: b.id.startsWith('main') ? 'full' as const : b.id.startsWith('opp') ? 'partial' as const : 'none' as const } : ep === 2 && !b.tiers.length ? { ...b, tiers: [{ seat: 'schale' as const, rows: 26 }], roof: 'full' as const } : ep === 2 ? { ...b, roof: 'full' as const } : b));
   viewer.set({ blocks, primary: base.primary, styles: Object.fromEntries(blocks.map((b) => [b.id, key])), equipment: { ads: (['holz', 'druck', 'prisma', 'led', 'led'] as const)[ep], floodlight: 2 } });
   viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
+// Arena mit Regenbogen-Lichtband (Typ C3, 17.12.2026): ganzes Stadion in einem Typ, optional am Abend mit Flutlicht
+w.showArena = (key = 'C3', az = 0.6, el = 0.42, zoom = 1.9, night = false) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 2025, quality: 'high', animate: false });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = 0; viewer.pz = 0;
+  viewer.resize();
+  const base = SAMPLES[STYLE_BASE[3]];
+  const blocks = base.blocks.map((b) => ({ ...b, tiers: [{ seat: 'schale' as const, rows: 26 }, { seat: 'schale' as const, rows: 26 }], roof: 'full' as const }));
+  viewer.set({ blocks, primary: base.primary, styles: Object.fromEntries(blocks.map((b) => [b.id, key])), equipment: { ads: 'led', floodlight: 3 } });
+  viewer.setMarks({});
+  if (night) viewer.setNight(true);
   viewer.still();
   return Number(cv.dataset.frames);
 };

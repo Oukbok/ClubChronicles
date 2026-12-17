@@ -39,6 +39,9 @@ Grundstücke (Etappe 8).
   Tabelle `STYLE_SPECS` (Dachart: flach, Giebel, Fachwerk, Pylonen, Masten, Ring, Welle, Faltdach; Fassade: Ziegel,
   Ziegelbögen, Rippen, V-Stützen, Blech, Glas, Lamellen, Medienfassade, Rautengitter, Erdwall, Hülle). Die Ränge sind in
   allen Stilen gleich. `StadiumInput.styles` nennt je Block die Kurzform (z. B. `C3`).
+- Typ `C3` (Stahl ab 2022) = die Probe „moderne Arena“ im Spiel (Wunsch Pascal 17.12.2026): Leuchtstreifen hinter einem nach
+  oben ausgestellten Rautengitter, Farbe nach dem Winkel um die Spielfeldmitte im Regenbogen (`hifi/epoch34.ts` `rainbowAt`,
+  24 Töne `rgb0` … `rgb23` in palette.ts), Druckring oben, Kissendach. Prüfbilder `SET=arena node tests/stadium-hifi-shots.mjs`.
 - `palette.ts` – Farben des neutralen Stils (Modelloptik, bewusst kein Fotorealismus). Die fünf Stillinien (Etappe 5)
   ersetzen diese Tabelle je Block. Sitzfarbe = Vereinsfarbe.
 - `viewer.ts` – `StadiumViewer`: Szene (Rasen mit Linien als Canvas-Bild, Vorplatz, Sonne mit Schatten), Kamera (linke
@@ -65,7 +68,7 @@ gewählt = lila (auch im Modell, `TINT.sel`). Klick = nur diese, Strg = einzeln 
 (`stadium/standSelect.ts`). Knopf „Ganzes Stadion auswählen“, ein Kasten `.pln-sel` für alle Gewählten. Kennzahlenleiste im
 Planer immer „heute › Entwurf“ + farbige Änderung (`.sv-kpi-two`). Querschnitt `StandSection.tsx` zeichnet Ränge als Stufen.
 Tests `tests/stadium-planner.mjs`, `tests/planner-overlap.mjs`; Mockups `stadium-stand-select/`.
-**Klick aufs Stadion verwandelt nichts** (Pascal 17.12.2026): Klick auf eine Tribüne bei geschlossenem Planer zeigt immer den
+**Klick aufs Stadion verwandelt nichts** (Pascal 17.12.2026): Klick auf eine Tribüne bei geschlossenem Planer öffnet immer Schritt 1 „Vorhaben“ im
 Umbau des heutigen Stadions, ein gemerkter Neubau-Entwurf bleibt gespeichert, ist aber erst über „Stadion planen“ › Vorhaben
 wieder zu sehen (`openStand(…, fromView)`). Der gemerkte Entwurf (localStorage `fm_stadium_plan`) gilt nur für denselben Verein,
 Manager, Startjahr, Baujahr und dieselbe Platzzahl – sonst tauchte in den Test-Vorlagen (gleicher Verein/Manager) ein fremder
@@ -205,7 +208,12 @@ Ausgelegt wird für den Desktop-PC mit Grafikkarte; die einfache Stufe ist nur d
   (fünf Bilder in Folge über 55 ms), zeichnet der Viewer beim Bewegen ohne Nachbearbeitung und zieht im Stand nach.
 - **Einfach:** Farbband je Sitzreihe, Quader-Figuren, keine Nachbearbeitung.
 - Stufen unter Sitzen haben ein eigenes, dunkleres Material (`deck`), damit die Sitzfarbe aus der Ferne kräftig bleibt.
-- Offen: Einstellung im Spiel (Einstellungen › Anzeige), WebGPU, feinere Dachtragwerke, beleuchtete Fenster am Abend.
+- **Mittel** (Runde 3, 17.12.2026): wie Hoch, aber Bildschärfe höchstens 1, Schattenkarte 2048 und ohne GTAO.
+- **Einstellung** (Runde 3): Einstellungen › Anzeige › 3D-Grafik › Qualität (`AppSettings.graphics3d`, `ui/stadiumQuality.ts`):
+  Automatisch/Hoch/Mittel/Niedrig. Automatisch misst beim ersten unsichtbaren Vorladen einmal (`viewer.bench()`, Median von 9 Bildern
+  mit `gl.finish`); über 30 ms je Bild geht es eine Stufe herunter, gemerkt je Grafikkarte (`fm_stadium_auto`). Software-Renderer = Niedrig.
+  `fm_stadium_quality` in localStorage bleibt der Schalter für Tests.
+- Offen: WebGPU, feinere Dachtragwerke, beleuchtete Fenster am Abend.
 - Bilder aus der Nähe: `node tests/stadium3d-shots.mjs <ordner> near`.
 
 ## Rasen, Tore, Eckfahnen, Spielertunnel (14.12.2026, Wunsch Pascal: realistischer Rasen, ordentliche Assets)
@@ -249,7 +257,7 @@ Sieben Modelle liegen als kleine GLB-Dateien in `images/stadium3d/models/` (im S
   `available.has(name)` und melden dann ein `Prop` (`acc.props`, Ort, Drehung, Maßstab) statt ihrer gerechneten Fassung; fehlt eine
   Datei oder WebGL, bleibt alles wie bisher. `buildProps` zeichnet je Modell ein `InstancedMesh`.
 - **Herkunft:** mit Tripo3D aus Textvorgaben erzeugt (bezahlter Tarif, Konto Pascal; für Steam als KI-erzeugter Inhalt anzugeben).
-  Rohdateien außerhalb des Repos unter `C:\Legacy FC\stadium-assets\raw\`.
+  Rohdateien außerhalb des Repos unter `C:\Club Chronicles\stadium-assets\raw\`.
 - **Aufbereitung:** `blender -b -P scripts/stadium3d/prep_model.py -- <roh.glb> <ziel.glb> <länge m> [dreiecke] [textur] [farbton]`
   (Dreiecke verringern, **Farbe neu backen**, echte Maße, lange Seite entlang y, Boden auf 0; `farbton` dreht die Farbe – der Zug ist
   damit von Rot auf Türkis gedreht, damit er keiner echten Bahngesellschaft gleicht).
@@ -385,7 +393,7 @@ Wunsch Pascal 14.12.2026: Figuren sollen auf Wegen gehen, nicht durch Gebäude. 
 
 ## Gärten (14.12.2026)
 Wunsch Pascal: Gärten und Rasenflächen in der Qualität der neuen Häuser. `src/stadium3d/gardens.ts` baut je Wohnhaus-Parzelle (Aufruf aus `house()` in `houses.ts`): Plattenweg zur Tür, Blumenrabatten an der Hauswand, Sträucher, Terrasse mit Tisch, Stühlen und manchmal Sonnenschirm, Staudenbeet an der Grenze, Gemüsebeet oder Sandkasten, Obstbäume, Trittplatten zum Schuppen. Grenze zum Nachbarn: Hecke (vorn niedrig, hinten hoch) oder Holzzaun. Alles fest je Parzelle über `hash`. Neue Materialien `flowerRed/Yellow/White/Pink/Violet`, `paved` (Kachel `slabs`), `sand`; `lawn` trägt die Kachel `turf` (feine Halme, dezente Mähstreifen). Garagen gibt es jetzt auch neben Häusern mit Fassadenbild. Probebilder: `node tests/stadium3d-shots.mjs test-output/stadium3d haeuser`.
-Kleingärten und Wohnblöcke (PR danach): `allotment()` baut je Kleingarten Törchen, Plattenweg, Sitzplatz vor der Laube, höchstens drei Reihen Gemüse- und Blumenbeete, Regentonne, dahinter Obstwiese und Kompost; `blockGreen()` gibt den Wohnblöcken Gehweg und Eingangswege mit Beeten und Bank, Hecke zur Straße, Baumreihe, Spielplatz mit Sandkasten und Schaukel, Wäschestangen und Strauchgruppen. Probebilder `haeuser_block`, `haeuser_klein`.
+Kleingärten und Wohnblöcke: Kleingartenkolonie (Wunsch Pascal 17.12.2026 „schöner“) = `neighbourhood.ts` `allotments()`: Außenhecke mit Tor und Schild, gepflasterter Hauptweg, Gartenwege quer, Parzellen etwa 12 × 25 m beidseits der Wege, vorn am Eingang ein Vereinsheim mit Terrasse, Sandkasten, Schaukel, Fahne und Schaukasten (`clubYard`). `gardens.ts` `allotment()` je Parzelle: Hecke oder Lattenzaun mit Törchen (manchmal Rosenbogen), Holzzaun (Staketen oder Jägerzaun) zum Nachbarn, gerader Plattenweg vom Törchen zur Laube, Laube (`laube`, verschiedene Farben/Dächer, Veranda mit Tisch und Stühlen), Gemüse- und Blumenbeete, Sonnenblumen, Liege, Obstbäume (`fruit`), Rabatte, Beerensträucher, Gewächshaus (`glasshouse`, ~35 %), Kompost, Regentonne. Kosten etwa +90 Tsd. Dreiecke je Kolonie; `blockGreen()` gibt den Wohnblöcken Gehweg und Eingangswege mit Beeten und Bank, Hecke zur Straße, Baumreihe, Spielplatz mit Sandkasten und Schaukel, Wäschestangen und Strauchgruppen. Probebilder `haeuser_block`, `haeuser_klein`.
 
 ## Rechtsverkehr (14.12.2026)
 Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südseite zeigt +u nach Westen, die Spur an der Haltebucht lief nach Osten; dazu zeigte das Busmodell mit der Front nach −z. Jetzt fährt die Spur an der Haltebucht nach +u, die Gegenspur nach −u, die Gleise genauso, und das Busmodell wird gedreht (`actors.ts`). Test in `tests/stadium3d-test.ts`: bei Gegenverkehr liegt jedes Fahrzeug rechts vom entgegenkommenden.
@@ -517,6 +525,15 @@ Gemessen auf Pascals PC (RTX 3080 Ti, Chrome/ANGLE D3D11): Die Grafikkarte schaf
 - Öffnen: Modelle (`loadModels`) lädt `Stadium3D.tsx` vor dem ersten Aufbau (höchstens 2,5 s), `modelsSettled()` verhindert den zweiten Aufbau; Zuschauer-Atlas nur mit `crowd`; Schneedecke (`PitchSnow`) zeichnet ihr Bild erst beim ersten Schnee; Ladehinweis bis zum ersten Bild.
 - Messen: `node tests/stadium3d-perf.mjs` (Testseite: Aufbau, Treffertest, Bildrate `FPS=1`, Öffnen `OPEN=2025`, Profil `PROF=2025`, neue Shader `PROGS=1`), `node tests/stadium-page-perf.mjs` (echtes Spiel nach `npm run build`: Hänger beim Öffnen, Überfahren, Drehen, Zoomen, Tribünenklick, Spieltag; `GPU=1 CHANNEL=chrome` echte Grafikkarte, `DESKTOP=1` Electron, `HIGH=1` hohe Stufe erzwingen, `PROFCLICK=1` neue Shader beim Klick). Zeiten je Bild über `window.__s3dProf = []`.
 
+- Runde 3 (17.12.2026, Pascal: „vorladen, sodass der Spieler es nicht merkt“):
+  - **Vorladen im Leerlauf:** `views/club/stadium/StadiumPreload.tsx` (in `GameShell`, nicht auf Szenen-Seiten, nicht im Hot Seat) baut nach 3 s ohne laufende Zeit, Spiel oder Fenster das Stadion unsichtbar (`.s3d-preload` außerhalb des Bildes) mit denselben Eingaben wie die Seite (`stadium/sceneBase.ts`, gleicher Schlüssel). Nicht bei Stufe Niedrig/Software.
+  - **Viewer bleibt im Speicher:** `Stadium3D.tsx` hält einen Viewer modulweit (`kept`); beim Verlassen der Seite wird das Canvas abgehängt und pausiert (`setPaused`), beim nächsten Öffnen wieder eingehängt – kein Aufbau, keine Shader. Freigabe beim Verlassen des Spiels (`dropStadiumViewer`) oder Wechsel der Grafikstufe.
+  - **Aufbau in Etappen:** `buildStadiumSteps` (Generator, `build.ts`) mit 8 ms je Bild; das alte Modell bleibt so lange stehen. `set(input, true)` baut sofort (Vergleichsansicht, Planer-Vergleich).
+  - **Modell-Speicher:** zwei Modelle (`models`, nie das aktuelle verdrängt); `prebuild` baut die andere Fassung (Spieltag an/aus, Prop `also`) im Hintergrund vor, Spieltag schaltet dann ohne Aufbau um.
+  - **GTAO aus der Tiefe** des Composer-Zwischenbilds (`depthTexture`, keine zweite Szene für Normalen) in halber Auflösung.
+  - **Nachbarschaft in Kacheln** (`Acc.group(mats, 200)`): große Netze je Material in 200-m-Kacheln, kleine Kacheln wieder zusammen, damit Teile außerhalb des Bildes nicht gezeichnet werden.
+  - Messen: `__s3dSet` hat zusätzlich `build`/`slice`/`wall`; Zählung Netze/Dreiecke je Gruppe ohne Browser über ein kleines Skript mit `buildStadiumSteps`.
+
 ## Fotoqualität – Probe-Tribüne (`src/stadium3d/hifi/`, Wunsch Pascal 15.12.2026)
 Vorlage Pascals: eine Tribüne in drei Ausbaustufen (ohne Dach, kleines Kragdach, großes Fachwerkdach) in Fotoqualität.
 Noch **nicht im Spiel**, nur Probe zum Vergleichen; Entscheidung über den Ausbau aufs ganze Stadion offen.
@@ -543,8 +560,9 @@ Noch **nicht im Spiel**, nur Probe zum Vergleichen; Entscheidung über den Ausba
 - Prüfbilder: `SET=e0 … e4 node tests/stadium-hifi-shots.mjs [ordner] [filter]`. Vorschaubilder für die Stil-Kachel im Planer: seit 17.12.2026 `node tests/planner-previews.mjs style` (ganzes Stadion im Stil, siehe „Vorschaubilder der Planer-Kacheln“); `SET=cards` (einzelner Block) ist alt.
 
 ## Logen, VIP-Bereich, Sitzfarben und Schriftzüge (Wunsch Pascal 17.12.2026)
-- **Logen** (`stadium3d/lounges.ts`): je Loge des Blocks (`lounges`, max. 6 je Block) ein verglaster Raum im Logenband (`TierProfile.lounge`) – helles Glas `loungeGlass` (durchsichtig), warm leuchtende Rückwand `loungeLit`, Trennwände, Theke, Hängeleuchten; davor `BOX_ROWS` = 3 Reihen Logenplätze (`seatVip`) mit gläsernen Trennwänden. Abschnitte ohne Loge bleiben dunkles Glas. Tribünen mit nur einem Rang und Logen bekommen eine Logenreihe hinter der obersten Stufe (`Profile.box`, `layout.ts`, macht die Tribüne 5 m tiefer und 3,8 m höher). Lage der Logen: `loungeSlots` (5 m breit, mittig bzw. links und rechts vom Business-Club).
-- **VIP-Bereich** (`b.vip`): Business-Club in der Mitte des Bands (`VIP_SPAN` = ±22 % des Blocks, durchgehende Glasfront, Band in Vereinsfarbe, Tische), davor die obere Hälfte des Unterrangs als dunkle Polstersitze (`inVipZone`, gilt auch für die Kleidung der Zuschauer in `crowd.ts`) hinter einer Glasbrüstung mit Handlauf in Vereinsfarbe.
+- **Logenebene** (Wunsch Pascal 17.12.2026, Vorbild Frankfurt; `Profile.balcony`, `layout.ts` `balconyAt`): eigenes Geschoss über dem **vollständigen** Unterrang – Stufe 1,1 m, Balkon mit `BALCONY_ROWS` = 2 Reihen Ledersesseln (`seatVip`, `lounges.ts` `balconySeats`, auch Zuschauer in `crowd.ts`), Glasbrüstung, Gang, dann Glasfront der Logen (Boden `zr`, Decke `zc`). Der Rang darüber beginnt erst über der Logendecke (`zc + SLAB + 0,6`), das Stadion wird dadurch höher. Tribünen mit nur einem Rang: Balkon + Logenreihe hinter der obersten Stufe (`Profile.box`).
+- **Logen** (`stadium3d/lounges.ts`): je Loge des Blocks (`lounges`, max. 6 je Block) ein verglaster Raum – helles Glas `loungeGlass`, warm leuchtende Rückwand `loungeLit`, Trennwände, Theke, Hängeleuchten; Glaswände zwischen den Logen über den Balkon. Abschnitte ohne Loge bleiben dunkles Glas. Lage: `loungeSlots` (5 m breit, mittig bzw. links und rechts vom Business-Club).
+- **VIP-Bereich** (`b.vip`): Business-Club in der Mitte (`VIP_SPAN` = ±22 % des Blocks, Glasfront mit Band in Vereinsfarbe, Tische), davor der Balkon mit Handlauf und Glaskanten in Vereinsfarbe. Nur ohne Logenebene gilt noch `inVipZone` (obere Hälfte des Unterrangs).
 - **Sitzmaterial je Sitz** (`stadium3d/seatLook.ts` `seatMatAt`): VIP/Logenplatz → Business → Schriftzug → Farbe der Tribüne (`seatMain` … `seatCurve`, `SIDE_SEAT` in palette.ts). Gilt für einzelne Sitze (seats.ts) und die Farbbänder der einfachen Stufe (build.ts, Läufe gleicher Farbe).
 - **Gestaltung** (`Stadium.look`, engine/stadiumLook.ts): Sitzfarbe je Tribüne (Kennungen `club`, `club2`, `red` …) und Schriftzug je Gerade (≤ 18 Zeichen, Pixelschrift 5 × 7 `engine/seatFont.ts`, oberster gemeinsamer Rang, nur ohne Stehplätze, `textBlocked`). Planer-Schritt „Gestaltung“ (`views/club/stadium/PlanLook.tsx`), wirkt sofort, kostenlos. Voreinstellung aus dem Datensatz `RealClub.look` (Editor › Vereine › Karteikarte), solange `Stadium.look` fehlt (`stadiumLookOf`).
 - Prüfbilder: `SET=vip node tests/stadium-hifi-shots.mjs test-output/vip` (Testseite `showVip`: Logen/VIP je Epoche, Nahaufnahmen, ein Rang, Schriftzüge).

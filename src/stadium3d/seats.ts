@@ -13,6 +13,7 @@ import { Dim, Profile, TREAD, frameOf, inTunnelMouth, lengthOf, pointAt, section
 import type { Mat } from './palette';
 import { SPACE_FACTOR, spaceOf } from '../engine/stadiumRules';
 import { type SeatCtx, seatMatAt } from './seatLook';
+import { balconySeats } from './lounges';
 
 export const SEAT_PITCH = 0.5;
 /** Sitzabstand je Platzangebot (Wunsch Pascal 17.12.2026: eng/großzügig sichtbar): eng = 10 % mehr Plätze, großzügig 10 % weniger. */
@@ -74,6 +75,14 @@ export function buildSeats(dim: Dim, b: StadiumBlock, prof: Profile, mats: Recor
         }
       }
     }
+  }
+  // Logenbalkon (lounges.ts): breite Ledersessel
+  for (const s of balconySeats(dim, b, prof)) {
+    const p = pointAt(s.f, s.d, s.z);
+    const key = `business|seatVip|${Math.floor(p[0] / CELL)}|${Math.floor(p[1] / CELL)}`;
+    const list = by.get(key) ?? [];
+    by.set(key, list);
+    list.push({ x: p[0], y: p[1], z: p[2], rot: Math.atan2(-s.f.nx, -s.f.ny) });
   }
   const meshes: InstancedMesh[] = [], chunks: SeatChunk[] = [];
   let triangles = 0;

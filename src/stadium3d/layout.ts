@@ -25,7 +25,7 @@ const WALK = 1.2;
 /** So weit ragt ein Rang höchstens über den darunter. */
 const OVERHANG = 8;
 /** Höhe des Bands zwischen zwei Rängen: schlicht oder mit Logen. */
-const BAND = 2.6, BAND_LOUNGE = 4.2;
+const BAND = 2.6;
 /** Dicke der Deckenplatte unter einem oberen Rang. */
 export const SLAB = 0.5;
 
@@ -75,14 +75,28 @@ export interface TierProfile {
 }
 /** Logenreihe auf einer Tribüne mit nur einem Rang (Wunsch Pascal 17.12.2026: Logen sichtbar): Glasfront über der obersten Reihe. */
 export interface BoxRow { d0: number; d1: number; z0: number; z1: number }
-export interface Profile { tiers: TierProfile[]; depth: number; height: number; box?: BoxRow }
+/**
+ * Logenebene (Wunsch Pascal 17.12.2026, Vorbild Frankfurt): ein eigenes Geschoss über dem vollständigen Unterrang –
+ * Balkon mit zwei Reihen Logenplätzen hinter einer Glasbrüstung, dahinter die Glasfront der Logen (F, Boden zr,
+ * Decke zc). Der Rang darüber rückt um dieses Geschoss nach oben, das Stadion wird höher.
+ */
+export interface Balcony { d0: number; z0: number; rows: number; rise: number; tread: number; F: number; zr: number; zc: number }
+export interface Profile { tiers: TierProfile[]; depth: number; height: number; box?: BoxRow; balcony?: Balcony }
 /** Logenreihe: Tiefe und lichte Höhe. */
 export const BOX_DEPTH = 5, BOX_HEIGHT = 3.4;
+/** Logenbalkon: Reihen, Stufentiefe, Stufenhöhe, Stufe über dem Unterrang, Gang vor der Glasfront. */
+export const BALCONY_ROWS = 2;
+const BAL_TREAD = 0.95, BAL_RISE = 0.38, BAL_STEP = 1.1, BAL_AISLE = 0.7;
+function balconyAt(d: number, z: number): Balcony {
+  const z0 = z + BAL_STEP, F = d + BALCONY_ROWS * BAL_TREAD + BAL_AISLE, zr = z0 + BALCONY_ROWS * BAL_RISE;
+  return { d0: d, z0, rows: BALCONY_ROWS, rise: BAL_RISE, tread: BAL_TREAD, F, zr, zc: zr + BOX_HEIGHT - 0.2 };
+}
 
 /** Querschnitt eines Blocks. `lounge` = Logenband zwischen Unter- und Mittelrang (gilt je Tribüne). */
 export function profileOf(b: StadiumBlock, lounge: boolean): Profile {
   const tiers: TierProfile[] = [];
   let d = 0, z = b.tiers[0]?.seat === 'steh' ? 0.8 : 1.2;
+  let balcony: Balcony | undefined;
   b.tiers.forEach((t, i) => {
     let d0 = d, z0 = z, backD = 0, backZ = 0;
     const lg = i === 1 && lounge;
@@ -90,7 +104,9 @@ export function profileOf(b: StadiumBlock, lounge: boolean): Profile {
       const prev = tiers[i - 1];
       backD = d; backZ = z;
       d0 = d - Math.min(OVERHANG, (prev.d1 - prev.d0) * 0.3);
-      z0 = z + (lg ? BAND_LOUNGE : BAND);
+      z0 = z + BAND;
+      // Logenebene: Balkon + Logen über dem ganzen Unterrang, der Rang darüber beginnt über der Logendecke
+      if (lg) { balcony = balconyAt(d, z); backD = balcony.F; backZ = balcony.zr; z0 = balcony.zc + SLAB + 0.6; }
     }
     const rise = RISE[Math.min(i, RISE.length - 1)] * (t.seat === 'steh' ? 0.75 : 1);
     d = d0 + t.rows * TREAD + WALK;
@@ -99,10 +115,11 @@ export function profileOf(b: StadiumBlock, lounge: boolean): Profile {
   });
   // Ein Rang mit Logen: Logenreihe hinter der obersten Reihe statt Band zwischen zwei Rängen
   if (lounge && tiers.length === 1) {
-    const box = { d0: d, d1: d + BOX_DEPTH, z0: z, z1: z + BOX_HEIGHT };
-    return { tiers, depth: box.d1, height: box.z1 + 0.4, box };
+    const bal = balconyAt(d, z);
+    const box = { d0: bal.F, d1: bal.F + BOX_DEPTH, z0: bal.zr, z1: bal.zc };
+    return { tiers, depth: box.d1, height: box.z1 + 0.4, box, balcony: bal };
   }
-  return { tiers, depth: d, height: tiers.length ? z : 0 };
+  return { tiers, depth: d, height: tiers.length ? z : 0, balcony };
 }
 
 /**
@@ -110,8 +127,9 @@ export function profileOf(b: StadiumBlock, lounge: boolean): Profile {
  * in der Mitte, direkt vor dem Business-Club im Logenband. Gilt für Sitze (seats.ts, build.ts) und Zuschauer (crowd.ts).
  */
 export const VIP_SPAN = 0.22;
-export function inVipZone(b: StadiumBlock, ti: number, r: number, rows: number, tt: number): boolean {
-  return b.vip && ti === 0 && r >= Math.floor(rows * 0.5) && Math.abs(tt - 0.5) < VIP_SPAN;
+export function inVipZone(b: StadiumBlock, ti: number, r: number, rows: number, tt: number, prof?: Profile): boolean {
+  // mit Logenebene sitzen die VIP-Gäste auf dem Balkon vor dem Business-Club, der Unterrang bleibt normal
+  return b.vip && !prof?.balcony && ti === 0 && r >= Math.floor(rows * 0.5) && Math.abs(tt - 0.5) < VIP_SPAN;
 }
 
 /**

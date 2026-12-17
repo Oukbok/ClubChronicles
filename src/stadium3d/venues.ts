@@ -66,7 +66,13 @@ function gable(acc: Acc, m: Mat, f: Frame, u0: number, u1: number, v0: number, v
 /** Ein Platz des Umfelds in seinem Rahmen (auch für Anlagen, die auf einem Grundstück stehen: campus.ts). Gibt die Höhe zurück. */
 export function venue(acc: Acc, key: string, lv: number, f: Frame, year?: number): number {
   // Leerer Bauplatz
-  if (lv <= 0) { acc.box('pad', f, -7, 7, 0, 10, 0, 0.12); return 3; }
+  // Leerer Bauplatz: Schotterfläche mit weißem Rand und Absteckpfählen in Vereinsfarbe – man sieht, wo gebaut werden kann (17.12.2026)
+  if (lv <= 0) {
+    acc.box('pad', f, -7, 7, 0, 10, 0, 0.12);
+    for (const [u0, u1, v0, v1] of [[-7, 7, 0, 0.3], [-7, 7, 9.7, 10], [-7, -6.7, 0, 10], [6.7, 7, 0, 10]]) acc.box('mark', f, u0, u1, v0, v1, 0.12, 0.15);
+    for (const [u, v] of [[-7, 0], [7, 0], [-7, 10], [7, 10]]) { acc.box('trunk', f, u - 0.08, u + 0.08, v - 0.08, v + 0.08, 0, 1.1); acc.box('awning', f, u - 0.11, u + 0.11, v - 0.11, v + 0.11, 0.85, 1.1); }
+    return 3;
+  }
   const n = Math.max(1, lv);
   // Vereinsbauten mit Fenstern, Türen, Schildern je Epoche (clubBuildings.ts); Buden und Haltestelle bleiben hier
   const built = clubBuilding(acc, key, n, f, year);

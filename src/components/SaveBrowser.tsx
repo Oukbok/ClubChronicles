@@ -8,8 +8,17 @@ import { useCenteredCrest } from '../ui/crestTrim';
 import type { Club } from '../types';
 import type { SaveCard } from '../game/saveCard';
 import {
-  BuiltinSave, SaveMeta, deleteSave, fetchBuiltinSavesStatus, importBuiltinSave, isBuiltinSlot, listSaves, nextFreeSlot,
+  BuiltinSave, SaveMeta, builtinSlotOf, deleteSave, fetchBuiltinSavesStatus, importBuiltinSave, isBuiltinSlot, listSaves, nextFreeSlot,
 } from '../engine/save';
+
+/** Ausgeblendete Test-Vorlagen (Löschen-Knopf, Wunsch Pascal 17.12.2026) – Dateinamen in localStorage. */
+const HIDDEN_TPL_KEY = 'fm1975_hiddenTemplates';
+function hiddenTemplates(): string[] {
+  try { const v = JSON.parse(localStorage.getItem(HIDDEN_TPL_KEY) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
+}
+function hideTemplate(file: string): void {
+  try { localStorage.setItem(HIDDEN_TPL_KEY, JSON.stringify([...new Set([...hiddenTemplates(), file])])); } catch { /* voll */ }
+}
 
 // =============================================================================
 // SPIELSTÄNDE – ein gemeinsames Fenster für alle Stellen, an denen man lädt oder
@@ -129,7 +138,7 @@ export function SaveBrowser({ mode, currentSlot = null, onClose, onLoad, onSave,
   useEffect(() => {
     if (mode !== 'load') return;
     let on = true;
-    fetchBuiltinSavesStatus().then((r) => { if (on) { setTemplates(r.list); setTplMissing(r.missing); } });
+    fetchBuiltinSavesStatus().then((r) => { if (on) { setTemplates(r.list.filter((b) => !hiddenTemplates().includes(b.file))); setTplMissing(r.missing); } });
     return () => { on = false; };
   }, [mode]);
   useEffect(() => {
@@ -150,7 +159,17 @@ export function SaveBrowser({ mode, currentSlot = null, onClose, onLoad, onSave,
   ].sort((a, b) => b.savedAt.localeCompare(a.savedAt) || b.gameDate.localeCompare(a.gameDate));
   const selKey = pick ?? currentSlot ?? items[0]?.key ?? null;
 
-  const del = (slot: string) => { deleteSave(slot); setSaves(listSaves()); setAsk(null); };
+  const del = (slot: string) => {
+    const tpl = templates.find((b) => b.file === slot);
+    if (tpl) {
+      // Test-Vorlage „löschen“ = ausblenden (die Datei liegt auf dem Server); ihre Kopie im Speicher fällt mit weg.
+      hideTemplate(tpl.file);
+      const copy = builtinSlotOf(tpl);
+      if (copy !== currentSlot) deleteSave(copy);
+      setTemplates((t) => t.filter((b) => b.file !== slot));
+    } else deleteSave(slot);
+    setSaves(listSaves()); setAsk(null);
+  };
   const load = (slot: string) => run(slot, () => onLoad(slot));
   const loadTemplate = (b: BuiltinSave) => run(b.file, async () => {
     setErr(null);
@@ -163,8 +182,7 @@ export function SaveBrowser({ mode, currentSlot = null, onClose, onLoad, onSave,
     </button>
   );
   const actionsOf = (it: Item) => {
-    if (it.tpl) return loadBtn(it.key, () => void loadTemplate(it.tpl!), true);
-    const s = it.own!;
+    const s = it.own ?? { slot: it.key, ironman: false, name: it.name };
     const asking = ask?.slot === s.slot ? ask.kind : null;
     if (asking) return (
       <>
@@ -176,7 +194,8 @@ export function SaveBrowser({ mode, currentSlot = null, onClose, onLoad, onSave,
     );
     return (
       <>
-        {mode === 'save'
+        {it.tpl ? loadBtn(it.key, () => void loadTemplate(it.tpl!))
+          : mode === 'save'
           // Ironman-Stände (game/ironman.ts) schreibt nur ihr eigenes Spiel.
           ? <button className="b3 b3-primary svb-btn" disabled={!!s.ironman && s.slot !== currentSlot}
             onClick={() => setAsk({ slot: s.slot, kind: 'over' })}>Überschreiben</button>
@@ -214,16 +233,47 @@ export function SaveBrowser({ mode, currentSlot = null, onClose, onLoad, onSave,
     const card = el?.querySelector<HTMLElement>('.svb-card');
     if (el && card) el.scrollBy({ left: dir * (card.offsetWidth + 22), behavior: 'smooth' });
   };
-  // Mausrad blättert waagerecht (die Reihe hat keinen senkrechten Bildlauf).
-  const onWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+  // Mausrad blättert waagerecht (die Reihe hat keinen senkrechten Bildlauf). Eigener, nicht passiver
+  // Hörer, damit preventDefault greift; Zeilen-/Seiten-Schritte (Firefox) in Pixel umgerechnet.
+  const hasRow = items.length > 0;
+  useEffect(() => {
     const el = rowRef.current;
+    if (!el) return;
+    const wheel = (e: WheelEvent) => {
+      const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? el.clientWidth : 1;
+      const d = (Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * unit;
+      if (!d || el.scrollWidth <= el.clientWidth) return;
+      e.preventDefault();
+      touched.current = true;
+      el.scrollLeft += d;
+    };
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => el.removeEventListener('wheel', wheel);
+  }, [hasRow]);
+  // Daumen der Leiste mit der Maus ziehen.
+  const drag = useRef<{ x: number; left: number } | null>(null);
+  const onThumbDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = rowRef.current;
+    if (!el) return;
+    e.stopPropagation(); e.preventDefault();
     touched.current = true;
-    if (el && Math.abs(e.deltaY) > Math.abs(e.deltaX)) el.scrollLeft += e.deltaY;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { x: e.clientX, left: el.scrollLeft };
   };
+  const onThumbMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = rowRef.current, d = drag.current;
+    const bar = e.currentTarget.parentElement;
+    if (!el || !d || !bar) return;
+    // Bildschirm-Pixel (das Fenster ist skaliert), deshalb über getBoundingClientRect.
+    const free = bar.getBoundingClientRect().width - e.currentTarget.getBoundingClientRect().width;
+    const max = el.scrollWidth - el.clientWidth;
+    if (free > 0) el.scrollLeft = d.left + ((e.clientX - d.x) / free) * max;
+  };
+  const onThumbUp = () => { drag.current = null; };
   // Leiste: Klick springt an die Stelle.
   const onTrack = (e: React.MouseEvent<HTMLDivElement>) => {
     const el = rowRef.current;
-    if (!el) return;
+    if (!el || e.target !== e.currentTarget) return;
     touched.current = true;
     const r = e.currentTarget.getBoundingClientRect();
     const f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
@@ -261,7 +311,7 @@ export function SaveBrowser({ mode, currentSlot = null, onClose, onLoad, onSave,
         {items.length === 0 ? (
           <div className="svb-empty">{emptyText}</div>
         ) : (
-          <div className="svb-list" ref={rowRef} onScroll={measure} onWheel={onWheel} onPointerDown={() => { touched.current = true; }}>
+          <div className="svb-list" ref={rowRef} onScroll={measure} onPointerDown={() => { touched.current = true; }}>
             {items.map((it, i) => (
               <SaveCardView key={it.key} it={it} sel={it.key === selKey} onPick={() => setPick(it.key)}
                 tag={it.key === currentSlot ? 'Aktuell' : i === 0 && !currentSlot && it.own ? 'Zuletzt gespielt' : undefined}
@@ -272,7 +322,7 @@ export function SaveBrowser({ mode, currentSlot = null, onClose, onLoad, onSave,
         <div className="svb-track">
           <div className="svb-hint"><span>Neuester</span><i aria-hidden /><span>Ältester</span></div>
           <div className="svb-bar" onClick={onTrack}>
-            <div className="svb-thumb" style={{ width: `${view.frac * 100}%`, left: `${view.left * (1 - view.frac) * 100}%` }} />
+            <div className="svb-thumb" onPointerDown={onThumbDown} onPointerMove={onThumbMove} onPointerUp={onThumbUp} onPointerCancel={onThumbUp} style={{ width: `${view.frac * 100}%`, left: `${view.left * (1 - view.frac) * 100}%` }} />
           </div>
           <div className="svb-pos">{items.length ? `${view.first}–${view.last} von ${items.length}` : ''}</div>
         </div>

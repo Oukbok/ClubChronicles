@@ -38,10 +38,12 @@ export function flowerBed(acc: Acc, f: Frame, u0: number, u1: number, v0: number
   }
 }
 /** Gemüsebeet: Erde in Reihen mit niedrigem Grün. */
+const VEG: Mat[] = ['treeLight', 'hedge', 'treeLight', 'roofGreen', 'treeDark'];
 function vegetables(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number) {
   const a = Math.min(v0, v1), b = Math.max(v0, v1);
   acc.box('earth', f, u0, u1, a, b, 0.04, 0.12);
-  for (let v = a + 0.35; v < b - 0.2; v += 0.7) acc.box('treeLight', f, u0 + 0.25, u1 - 0.25, v, v + 0.28, 0.12, 0.3);
+  let i = 0;
+  for (let v = a + 0.25; v < b - 0.2; v += 0.5, i++) acc.box(VEG[(((i + Math.floor(u0 * 7)) % VEG.length) + VEG.length) % VEG.length], f, u0 + 0.2, u1 - 0.2, v, v + 0.3, 0.12, i % 3 === 1 ? 0.5 : 0.34);
 }
 /** Holzzaun: Pfosten und zwei Riegel entlang v (bei festem u). */
 function fence(acc: Acc, f: Frame, u: number, v0: number, v1: number) {
@@ -91,35 +93,106 @@ export function garden(acc: Acc, f: Frame, lot: GardenLot, at: (d: number) => nu
   } else { fence(acc, f, u + 0.2, at(0.9), at(depth - 0.3)); if (hash(k + 26) < 0.6) shrub(acc, f, u + 1.1, at(d1 + 1.5 + hash(k + 27) * 3), 0.7, k + 28); }
 }
 
-/** Kleingarten zwischen u0 und u0 + pw, von v0 bis v1; `back` = Reihe hinter dem Mittelweg (Tor liegt immer am Weg). */
-export function allotment(acc: Acc, f: Frame, u0: number, pw: number, v0: number, v1: number, back: boolean, s: number, hut: [number, number]) {
-  const gate = back ? v0 : v1, far = back ? v1 : v0, dir = back ? 1 : -1, len = Math.abs(v1 - v0), um = u0 + pw / 2;
-  const span = (a: number, b: number): [number, number] => [Math.min(gate + dir * a, gate + dir * b), Math.max(gate + dir * a, gate + dir * b)];
-  // niedrige Hecke am Weg mit Törchen, Plattenweg zur Laube, kleiner Sitzplatz davor
-  const [g0, g1] = span(0, 0.45);
-  acc.box('hedge', f, u0 + 0.5, um - 0.7, g0, g1, 0, 0.9); acc.box('hedge', f, um + 0.7, u0 + pw, g0, g1, 0, 0.9);
-  for (const du of [-0.7, 0.7]) acc.box('trunk', f, um + du - 0.06, um + du + 0.06, g0, g1, 0, 1.1);
-  const hd = Math.abs(hut[1] - gate), [p0, p1] = span(0.45, hd - 2.2);
-  acc.box('paved', f, um - 0.4, um + 0.4, p0, p1, 0.05, 0.08);
-  const [t0, t1] = span(hd - 3.6, hd - 1.9);
-  acc.box('paved', f, hut[0] - 1.6, hut[0] + 1.6, t0, t1, 0.05, 0.09);
-  acc.box('bench', f, hut[0] - 1.3, hut[0] - 0.2, t0 + 0.5, t0 + 0.9, 0.38, 0.46);
-  acc.box('dark', f, hut[0] + 2.3, hut[0] + 2.9, gate + dir * hd - 0.3, gate + dir * hd + 0.3, 0, 0.95); // Regentonne
-  // Beete links und rechts des Wegs: Gemüse und Blumen im Wechsel
-  const n = Math.max(1, Math.min(3, Math.floor((hd - 4.2) / 2.6)));
-  for (let i = 0; i < n; i++) for (const side of [0, 1]) {
-    const [b0, b1] = span(1 + i * 2.6, 1 + i * 2.6 + 2), a = side ? um + 0.9 : u0 + 1.1, b = side ? u0 + pw - 0.6 : um - 0.9;
-    if (b - a < 1.2) continue;
-    if (hash(s + i * 3 + side) < 0.62) vegetables(acc, f, a, b, b0, b1); else flowerBed(acc, f, a, b, b0 + 0.5, b1 - 0.5, s + i * 5 + side);
+const P3 = (f: Frame, u: number, v: number, z: number): V => { const [x, y] = world(f, u, v); return [x, y, z]; };
+const HUT_WALL: Mat[] = ['bench', 'house', 'carGreen', 'carBlue', 'plaster', 'carBeige', 'bench', 'carGreen'];
+const HUT_ROOF: Mat[] = ['tile', 'roofDark', 'slate', 'tile'];
+
+/** Gartenlaube (bis 24 m²): Holzhaus mit Satteldach, Vordach auf zwei Pfosten zur Gartenseite, Fenster, Tür. `dir` zeigt vom Haus zum Tor. */
+function laube(acc: Acc, f: Frame, u: number, v: number, dir: number, s: number) {
+  const hw = 1.7 + hash(s + 1) * 0.5, hd = 1.4 + hash(s + 2) * 0.3, h = 2.25, wall = HUT_WALL[Math.floor(hash(s + 3) * HUT_WALL.length)], roof = HUT_ROOF[Math.floor(hash(s + 4) * HUT_ROOF.length)];
+  const front = v + dir * hd, porch = front + dir * 1.3;
+  acc.box(wall, f, u - hw, u + hw, v - hd, v + hd, 0, h);
+  acc.box('concrete', f, u - hw - 0.1, u + hw + 0.1, v - hd - 0.1, v + hd + 0.1, 0, 0.18);
+  // Dach: First quer, die vordere Fläche zieht über die Veranda
+  const back = v - dir * (hd + 0.3), ridge = v, top = h + 1.05;
+  acc.quad(roof, P3(f, u - hw - 0.3, back, h - 0.1), P3(f, u + hw + 0.3, back, h - 0.1), P3(f, u + hw + 0.3, ridge, top), P3(f, u - hw - 0.3, ridge, top));
+  acc.quad(roof, P3(f, u - hw - 0.3, porch + dir * 0.2, h - 0.35), P3(f, u + hw + 0.3, porch + dir * 0.2, h - 0.35), P3(f, u + hw + 0.3, ridge, top), P3(f, u - hw - 0.3, ridge, top));
+  for (const su of [u - hw, u + hw]) acc.tri(wall, P3(f, su, v - hd, h), P3(f, su, v + hd, h), P3(f, su, ridge, top));
+  for (const su of [u - hw + 0.1, u + hw - 0.1]) acc.box('trunk', f, su - 0.07, su + 0.07, porch - 0.07, porch + 0.07, 0, h - 0.3);
+  // Tür und Fenster zur Veranda, Fensterläden in einer zweiten Farbe
+  const a = Math.min(front, front + dir * 0.04), b = Math.max(front, front + dir * 0.04);
+  acc.box('dark', f, u - hw + 0.35, u - hw + 1.15, a, b, 0.18, 1.95);
+  acc.box('curb', f, u + 0.15, u + hw - 0.35, a, b, 0.95, 1.85); acc.box('glass', f, u + 0.25, u + hw - 0.45, a + dir * 0.01, b + dir * 0.01, 1.03, 1.77);
+  if (hash(s + 5) < 0.6) for (const su of [u - 0.05, u + hw - 0.25]) acc.box(wall === 'carGreen' ? 'plaster' : 'carGreen', f, su, su + 0.3, a + dir * 0.02, b + dir * 0.02, 0.95, 1.85);
+  // Veranda: Holzdielen, Tisch, zwei Stühle
+  const [d0, d1] = [Math.min(front, porch), Math.max(front, porch)];
+  acc.box('bench', f, u - hw, u + hw, d0, d1, 0.05, 0.2);
+  const tv = (front + porch) / 2;
+  acc.box('plaster', f, u + 0.2, u + 1.1, tv - 0.35, tv + 0.35, 0.7, 0.75); acc.box('trunk', f, u + 0.6, u + 0.7, tv - 0.05, tv + 0.05, 0.2, 0.7);
+  for (const du of [-0.25, 1.55]) acc.box('plaster', f, u + du - 0.2, u + du + 0.2, tv - 0.2, tv + 0.2, 0.42, 0.48);
+}
+
+/** Gewächshaus: Glas auf Stahlrahmen mit Satteldach. */
+function glasshouse(acc: Acc, f: Frame, u: number, v: number, s: number) {
+  const hw = 1.1, hd = 1.6, h = 1.8;
+  acc.box('glassClear', f, u - hw, u + hw, v - hd, v + hd, 0, h);
+  const top = h + 0.6;
+  acc.quad('glassClear', P3(f, u - hw, v - hd, h), P3(f, u, v - hd, top), P3(f, u, v + hd, top), P3(f, u - hw, v + hd, h));
+  acc.quad('glassClear', P3(f, u + hw, v - hd, h), P3(f, u, v - hd, top), P3(f, u, v + hd, top), P3(f, u + hw, v + hd, h));
+  for (const du of [-hw, 0, hw]) for (const dv of [-hd, hd]) acc.box('steel', f, u + du - 0.03, u + du + 0.03, v + dv - 0.03, v + dv + 0.03, 0, du ? h : top);
+  acc.box('steel', f, u - 0.03, u + 0.03, v - hd, v + hd, top - 0.04, top);
+  vegetables(acc, f, u - hw + 0.2, u + hw - 0.2, v - hd + 0.2, v + hd - 0.2);
+  void s;
+}
+
+/**
+ * Parzelle einer Kleingartenkolonie (etwa 12 × 25 m) zwischen u0 und u0 + pw; `gate` = Kante am Gartenweg,
+ * `far` = hintere Kante. Am Weg niedrige Hecke oder Lattenzaun mit Törchen, Plattenweg zur Laube mit Veranda,
+ * vorn Gemüse- und Blumenbeete (manchmal Sonnenblumen oder ein Rosenbogen), daneben Rasen mit Liege, hinten
+ * Obstbäume, Beerensträucher, Gewächshaus, Kompost und Regentonne. Zum Nachbarn Hecke oder Maschendraht.
+ * `last` = letzte Parzelle der Reihe (zieht auch die rechte Grenze).
+ */
+export function allotment(acc: Acc, f: Frame, u0: number, pw: number, gate: number, far: number, s: number, last = false) {
+  const dir = far > gate ? 1 : -1, len = Math.abs(far - gate), at = (dv: number) => gate + dir * dv;
+  const span = (a: number, b: number): [number, number] => [Math.min(at(a), at(b)), Math.max(at(a), at(b))];
+  const hd = len * (0.5 + hash(s + 10) * 0.12), hu = hash(s + 11) < 0.5 ? u0 + 3.2 : u0 + pw - 3.2, gu = hu;
+  // Grenze am Weg mit Törchen
+  const [g0, g1] = span(0, 0.4);
+  if (hash(s + 8) < 0.6) { acc.box('hedge', f, u0 + 0.3, gu - 0.6, g0, g1, 0, 0.95); acc.box('hedge', f, gu + 0.6, u0 + pw - 0.3, g0, g1, 0, 0.95); }
+  else for (let x = u0 + 0.4; x < u0 + pw - 0.3; x += 0.42) if (Math.abs(x - gu) > 0.65) acc.box('plaster', f, x, x + 0.12, g0 + 0.15, g0 + 0.21, 0, 1.0);
+  for (const du of [-0.6, 0.6]) acc.box('trunk', f, gu + du - 0.06, gu + du + 0.06, g0, g1, 0, 1.15);
+  if (hash(s + 9) < 0.25) { const [r0, r1] = span(0.9, 1.2); for (const du of [-0.7, 0.6]) acc.box('trunk', f, gu + du, gu + du + 0.1, r0, r1, 0, 2.2); acc.box('trunk', f, gu - 0.7, gu + 0.7, r0, r1, 2.2, 2.3); for (let i = 0; i < 4; i++) { const [x, y] = world(f, gu - 0.6 + i * 0.4, at(1.05)); blob(acc, i % 2 ? 'flowerPink' : 'flowerRed', [x, y, 2.2], 0.35, 0.25, s + i); } }
+  // Grenze zum Nachbarn: Hecke oder Maschendraht auf Pfosten
+  // Grenze zum Nachbarn: Holzzaun, Staketen oder Jägerzaun
+  const side = (u: number, k: number) => {
+    const [a, b] = span(0.4, len - 0.2), n = Math.max(1, Math.round((b - a) / 2.4)), wood: Mat = hash(k + 3) < 0.5 ? 'bench' : 'trunk';
+    for (let i = 0; i <= n; i++) { const v = a + (i * (b - a)) / n; acc.box(wood, f, u - 0.06, u + 0.06, v - 0.06, v + 0.06, 0, 1.15); }
+    for (const z of [0.3, 0.85]) acc.box(wood, f, u - 0.03, u + 0.03, a, b, z, z + 0.08);
+    if (hash(k) < 0.55) for (let v = a + 0.15; v < b - 0.05; v += 0.32) acc.box(hash(k + 4) < 0.5 ? 'plaster' : wood, f, u - 0.025, u + 0.025, v, v + 0.09, 0.08, 1.05);
+    else for (let v = a; v < b - 0.6; v += 1.2) { const m = (z0: number, z1: number, dv0: number, dv1: number) => acc.quad(wood, P3(f, u, v + dv0, z0), P3(f, u, v + dv0 + 0.08, z0), P3(f, u, v + dv1 + 0.08, z1), P3(f, u, v + dv1, z1)); m(0.15, 1.0, 0, 1.2); m(0.15, 1.0, 1.2, 0); }
+  };
+  side(u0 + 0.15, s + 20);
+  if (last) side(u0 + pw - 0.15, s + 25);
+  // Laube etwa in der Mitte, seitlich versetzt; Plattenweg vom Tor
+  laube(acc, f, hu, at(hd), -dir, s);
+  // gerader Plattenweg vom Törchen zur Veranda
+  const pathEnd = hd - 3.2;
+  for (let d = 0.5; d < pathEnd - 0.2; d += 0.62) { const [p0, p1] = span(d, Math.min(d + 0.52, pathEnd)); acc.box('paved', f, gu - 0.4, gu + 0.4, p0, p1, 0.05, 0.09); }
+  // Vorn: Beete auf der Seite ohne Laube, Rasen mit Liege daneben
+  const bedL = hu > u0 + pw / 2 ? u0 + 0.8 : gu + 1.1, bedR = hu > u0 + pw / 2 ? gu - 1.1 : u0 + pw - 0.8;
+  const nb = Math.max(1, Math.min(4, Math.floor((hd - 4) / 2.3)));
+  for (let i = 0; i < nb; i++) {
+    const [b0, b1] = span(1.4 + i * 2.3, 1.4 + i * 2.3 + 1.6);
+    if (bedR - bedL < 1.4) break;
+    if (hash(s + 30 + i) < 0.6) vegetables(acc, f, bedL, bedR, b0, b1); else flowerBed(acc, f, bedL, bedR, b0 + 0.3, b1 - 0.3, s + 40 + i);
   }
-  // hinter der Laube: Obstbaum, Beerensträucher, Kompost
-  if (len > hd + 3) {
-    const nt = Math.min(4, Math.floor((len - hd - 2) / 6));
-    for (let i = 0; i < nt; i++) if (hash(s + 4 + i) < 0.8) { const [x, y] = world(f, u0 + 2 + hash(s + 50 + i) * (pw - 4), gate + dir * (hd + 4 + i * 6 + hash(s + 5 + i) * 3)); tree(acc, x, y, 0.34 + hash(s + 6 + i) * 0.18); }
-    if (len > hd + 14 && hash(s + 60) < 0.6) { const [b0, b1] = span(hd + 6, hd + 8); vegetables(acc, f, u0 + 1.2, um - 0.6, b0, b1); }
-    for (let i = 0; i < 3; i++) if (hash(s + 30 + i) < 0.7) shrub(acc, f, u0 + 1.4 + i * 1.3, far - dir * 1.4, 0.5 + hash(s + 33 + i) * 0.2, s + 36 + i, i === 1 ? 'flowerRed' : undefined);
-    const [c0, c1] = span(len - 2.1, len - 1); acc.box('trunk', f, um - 0.3, um + 0.9, c0, c1, 0, 0.7); acc.box('earth', f, um - 0.2, um + 0.8, c0 + 0.1, c1 - 0.1, 0.6, 0.78);
+  if (hash(s + 12) < 0.4) for (let i = 0; i < 5; i++) { const pu = bedL + 0.3 + i * 0.55, [x, y] = world(f, pu, at(0.9)); if (pu > bedR) break; acc.beam('treeLight', [x, y, 0], [x, y, 1.7], 0.04); blob(acc, 'flowerYellow', [x, y, 1.8], 0.22, 0.08, s + 50 + i); }
+  { const lu = (bedL + bedR) / 2 + (hu > u0 + pw / 2 ? -0.5 : 0.5), lv = at(Math.max(2, hd - 4.4)); if (bedR - bedL > 2) acc.box('plaster', f, lu - 0.3, lu + 0.3, lv - 0.9, lv + 0.9, 0.2, 0.35); }
+  // Hinten: Obstbäume, Beerensträucher, Gewächshaus oder Gemüse, Kompost, Regentonne
+  const rest = len - hd - 2.5;
+  if (rest > 3) {
+    const nt = Math.min(4, 2 + Math.floor(rest / 7));
+    for (let i = 0; i < nt; i++) if (hash(s + 60 + i) < 0.9) { const [x, y] = world(f, u0 + 2.2 + ((i % 2) * 0.6 + hash(s + 63 + i) * 0.4) * (pw - 4.4), at(hd + 3.5 + (i + 0.5) * (rest - 2) / nt)); tree(acc, x, y, 0.8 + hash(s + 69 + i) * 0.3, { id: 'fruit' }); }
+    // Blumenrabatte entlang der Grenze und ein zweites Gemüsebeet hinten
+    { const bu = hu > u0 + pw / 2 ? u0 + pw - 1.6 : u0 + 0.6, [r0, r1] = span(hd + 4, len - 4); if (r1 - r0 > 2) flowerBed(acc, f, bu, bu + 1.0, r0, r1, s + 90); }
+    if (rest > 9) { const vu = hu > u0 + pw / 2 ? u0 + 1.2 : u0 + pw - 4.8, [v0, v1] = span(len - 7.5, len - 4.2); vegetables(acc, f, vu, vu + 3.6, v0, v1); }
+    if (hash(s + 13) < 0.35) glasshouse(acc, f, hu > u0 + pw / 2 ? u0 + 2.2 : u0 + pw - 2.2, at(hd + 1.8), s);
+    else { const [v0, v1] = span(hd + 0.5, hd + 3); vegetables(acc, f, hu > u0 + pw / 2 ? u0 + 0.9 : u0 + pw - 3.6, hu > u0 + pw / 2 ? u0 + 3.6 : u0 + pw - 0.9, v0, v1); }
+    for (let i = 0; i < 4; i++) if (hash(s + 70 + i) < 0.75) shrub(acc, f, u0 + 1.2 + i * ((pw - 2.4) / 3), at(len - 1.2), 0.7 + hash(s + 74 + i) * 0.25, s + 78 + i, i % 2 ? 'flowerRed' : undefined);
+    const cu = hu > u0 + pw / 2 ? u0 + pw - 1.6 : u0 + 1.6, [c0, c1] = span(len - 3.2, len - 2.1);
+    acc.box('trunk', f, cu - 0.6, cu + 0.6, c0, c1, 0, 0.75); acc.box('earth', f, cu - 0.5, cu + 0.5, c0 + 0.1, c1 - 0.1, 0.6, 0.8);
   }
+  const [rx, ry] = world(f, hu + (hu > u0 + pw / 2 ? -2.3 : 2.3), at(hd + 1.2)); acc.beam('dark', [rx, ry, 0], [rx, ry, 0.95], 0.32);
 }
 
 /** Grün eines Wohnblocks: Eingangsweg mit Beeten, Hecke zur Straße, Bänke, Spielplatz, Wäschestangen; `doors` = Hausmitten, `front` = Abstand der Hauswand. */

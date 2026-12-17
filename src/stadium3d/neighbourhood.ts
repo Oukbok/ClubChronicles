@@ -11,8 +11,8 @@ import { Acc, V } from './acc';
 import type { Frame } from './layout';
 import type { Mat } from './palette';
 import { blob, hash, tree } from './plants';
-import { carAt, house, shed, tower } from './houses';
-import { allotment, blockGreen } from './gardens';
+import { carAt, house, tower } from './houses';
+import { allotment, blockGreen, flowerBed } from './gardens';
 import { buildCampus, CampusSite } from './campus';
 import { buildTrade } from './trade';
 
@@ -113,20 +113,89 @@ function waste(acc: Acc, l: Lot) {
   for (let u = -w + 2; u < w - 2; u += 2.4) if (Math.sin(u * 0.21 + k) + hash(k + u * 1.3) * 0.8 > 0.75) { const [x, y] = world(f, u + (hash(k + u) - 0.5) * 2, 1.2 + hash(k + u * 2) * 2.5); blob(acc, hash(k + u * 5) < 0.7 ? 'hedge' : 'treeLight', [x, y, 0.5], 0.8 + hash(k + u * 3) * 1.1, 0.6 + hash(k + u * 4) * 0.5, k + u * 17); }
 }
 
+/**
+ * Kleingartenkolonie (Wunsch Pascal 17.12.2026: „Die Kleingärten müssen schöner aussehen“): keine langen
+ * Streifen mehr, sondern echte Parzellen von etwa 12 × 25 m, Rücken an Rücken in Doppelreihen, davor je ein
+ * Gartenweg aus Kies. Ein gepflasterter Hauptweg führt vom Tor an der Straße quer durch die Anlage; neben
+ * dem Tor liegt der Vereinsplatz mit Vereinsheim, Festwiese, Spielplatz und Fahnenmast. Außen eine hohe Hecke.
+ */
 function allotments(acc: Acc, l: Lot) {
   const { f, w, d, k } = l;
   acc.box('lawn', f, -w, w, 0, d, 0, 0.05);
-  acc.box('paved', f, -w + 1, w - 1, d / 2 - 0.7, d / 2 + 0.7, 0.05, 0.08); // Mittelweg
-  const n = Math.max(3, Math.round((2 * w) / 13)), pw = (2 * w - 2) / n;
-  for (let i = 0; i < n; i++) for (const back of [0, 1]) {
-    const u0 = -w + 1 + i * pw, v0 = back ? d / 2 + 0.7 : 1, v1 = back ? d - 1 : d / 2 - 0.7, s = k + i * 11 + back * 5;
-    acc.box('hedge', f, u0, u0 + 0.5, v0, v1, 0, 1 + hash(s) * 0.3);
-    acc.box('hedge', f, u0, u0 + pw, back ? v1 - 0.5 : v0, back ? v1 : v0 + 0.5, 0, 1.1);
-    // Laube in der hinteren Hälfte, davor der Garten (gardens.ts)
-    const hu = u0 + pw * (0.35 + hash(s + 1) * 0.3), hd = Math.min(v1 - v0 - 5.5, 11 + hash(s + 7) * 4), hv = back ? v0 + hd : v1 - hd;
-    shed(acc, f, hu, hv, 2.1, 1.7, hash(s + 2) < 0.5 ? 'house' : 'plaster', hash(s + 3) < 0.5 ? 'tile' : 'roofDark', s);
-    allotment(acc, f, u0, pw, v0, v1, !!back, s, [hu, hv]);
+  const P = 2.6, D = d - 1.7, n = Math.max(1, Math.round((D - P) / (2 * 25 + P))), G = (D - (n + 1) * P) / (2 * n);
+  const pathV = (b: number) => 1 + b * (2 * G + P);
+  const mainU = w > 45 ? (hash(k + 3) - 0.5) * w * 0.4 : (hash(k + 3) < 0.5 ? -1 : 1) * (w - 6), MW = 2.2; // halbe Breite des Hauptwegs
+  // Außenhecke mit Lücke am Tor
+  for (const [a, b] of [[-w, mainU - MW - 1.5], [mainU + MW + 1.5, w]] as const) if (b - a > 0.5) acc.box('hedge', f, a, b, 0.2, 0.9, 0, 1.7);
+  acc.box('hedge', f, -w, w, d - 0.7, d, 0, 1.7);
+  for (const u of [-w, w - 0.7]) acc.box('hedge', f, u, u + 0.7, 0.2, d, 0, 1.7);
+  // Tor: zwei Pfeiler, Bogen mit Schild in Vereinsfarbe
+  for (const du of [-MW - 1.2, MW + 0.6]) acc.box('brick', f, mainU + du, mainU + du + 0.6, 0.2, 0.8, 0, 2.4);
+  acc.box('bench', f, mainU - MW - 1.2, mainU + MW + 1.2, 0.3, 0.7, 2.4, 2.75);
+  acc.box('awning', f, mainU - 1.8, mainU + 1.8, 0.22, 0.3, 2.45, 3.15);
+  acc.box('paved', f, mainU - MW, mainU + MW, 0, d - 0.7, 0.05, 0.1); // Hauptweg
+  // Gartenwege vor jeder Doppelreihe (Kies), die erste läuft innen an der Straßenhecke entlang
+  for (let b = 0; b <= n; b++) acc.box('gravel', f, -w + 0.7, w - 0.7, pathV(b), pathV(b) + P, 0.05, 0.08);
+  // Parzellen: links und rechts des Hauptwegs, Breite 11–14 m
+  const rows: [number, number][] = [[-w + 0.9, mainU - MW - 0.2], [mainU + MW + 0.2, w - 0.9]].filter(([a, b]) => b - a > 9) as [number, number][];
+  // Vereinsplatz: vorderste Reihe neben dem Tor (auf der breiteren Seite)
+  const club = rows.length > 1 && rows[0][1] - rows[0][0] > rows[1][1] - rows[1][0] ? 0 : rows.length - 1;
+  const CW = Math.min(30, (rows[club][1] - rows[club][0]) * 0.45);
+  for (let b = 0; b < n; b++) for (const back of [0, 1]) {
+    const v0 = pathV(b) + P + (back ? G : 0), v1 = v0 + G;
+    rows.forEach(([r0, r1], ri) => {
+      let a = r0, b1 = r1;
+      if (b === 0 && !back && ri === club) {
+        const left = club === 0 ? r1 - CW : r0;
+        clubYard(acc, f, left, left + CW, v0, v1, k);
+        if (club === 0) b1 = left - 0.3; else a = left + CW + 0.3;
+      }
+      const cnt = Math.max(1, Math.round((b1 - a) / 12.5)), pw = (b1 - a) / cnt;
+      for (let i = 0; i < cnt; i++) {
+        const s = k + b * 977 + back * 500 + ri * 233 + i * 11;
+        allotment(acc, f, a + i * pw, pw, back ? v1 : v0, back ? v0 : v1, s, i === cnt - 1);
+      }
+    });
   }
+}
+
+/** Vereinsplatz der Kolonie: Vereinsheim mit Terrasse und Bierbänken, Festwiese, Spielplatz, Fahnenmast, Schaukasten. */
+function clubYard(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, k: number) {
+  const um = (u0 + u1) / 2, hv0 = v0 + 9, hv1 = Math.min(v1 - 2, hv0 + 7), hw = Math.min(6, (u1 - u0) / 2 - 2);
+  acc.box('house', f, um - hw, um + hw, hv0, hv1, 0, 3.1);
+  gableRoof(acc, 'tile', 'house', f, um - hw, um + hw, hv0, hv1, 3.1, 1.6);
+  for (const du of [-hw * 0.55, hw * 0.55]) { acc.box('glass', f, um + du - 0.7, um + du + 0.7, hv0 - 0.05, hv0, 1, 2.2); acc.box('curb', f, um + du - 0.8, um + du + 0.8, hv0 - 0.12, hv0 - 0.05, 0.95, 1.02); }
+  acc.box('dark', f, um - 0.55, um + 0.55, hv0 - 0.05, hv0, 0, 2.1);
+  // Terrasse mit Bierbänken und Schirmen
+  acc.box('paved', f, um - hw, um + hw, hv0 - 6, hv0, 0.05, 0.1);
+  for (let i = 0; i < 2; i++) {
+    const tu = um - hw * 0.5 + i * hw, tv = hv0 - 3.2;
+    acc.box('bench', f, tu - 1.1, tu + 1.1, tv - 0.3, tv + 0.3, 0.72, 0.78);
+    for (const dv of [-0.65, 0.65]) acc.box('bench', f, tu - 1.1, tu + 1.1, tv + dv - 0.13, tv + dv + 0.13, 0.42, 0.47);
+    const [x, y] = world(f, tu, tv); acc.beam('trunk', [x, y, 0.1], [x, y, 2.4], 0.05);
+    for (let j = 0; j < 8; j++) { const a = (j / 8) * 6.283, c = ((j + 1) / 8) * 6.283; acc.tri('awning', [x + Math.cos(a) * 1.4, y + Math.sin(a) * 1.4, 2.05], [x + Math.cos(c) * 1.4, y + Math.sin(c) * 1.4, 2.05], [x, y, 2.5]); }
+  }
+  // Spielplatz: Sandkasten, Schaukel
+  const pu = u0 + 3, pv = v0 + 2.5;
+  acc.box('bench', f, pu, pu + 4, pv, pv + 4, 0.04, 0.3); acc.box('sand', f, pu + 0.15, pu + 3.85, pv + 0.15, pv + 3.85, 0.2, 0.32);
+  const su = u1 - 6;
+  for (const du of [0, 3.4]) { acc.box('trunk', f, su + du, su + du + 0.15, pv + 0.6, pv + 0.75, 0, 2.3); acc.box('trunk', f, su + du, su + du + 0.15, pv + 2.6, pv + 2.75, 0, 2.3); }
+  acc.box('trunk', f, su, su + 3.55, pv + 0.6, pv + 2.75, 2.3, 2.42);
+  acc.box('dark', f, su + 1.3, su + 2.2, pv + 1.4, pv + 1.95, 0.45, 0.52);
+  // Fahnenmast und Schaukasten am Weg, Rosenbeet vor dem Haus, Bäume am Rand
+  const [fx, fy] = world(f, u0 + 1.5, v0 + 1.2); acc.beam('steel', [fx, fy, 0], [fx, fy, 7], 0.07); acc.box('awning', f, u0 + 1.55, u0 + 2.9, v0 + 1.17, v0 + 1.23, 5.9, 6.8);
+  acc.box('trunk', f, um + hw + 0.5, um + hw + 2.3, v0 + 1, v0 + 1.15, 0, 1.9); acc.box('glass', f, um + hw + 0.6, um + hw + 2.2, v0 + 0.97, v0 + 1, 1, 1.8);
+  flowerBed(acc, f, um - hw, um + hw, hv0 - 6.9, hv0 - 6.2, k + 5);
+  for (let i = 0; i < 3; i++) { const [x, y] = world(f, u0 + 2 + i * ((u1 - u0 - 4) / 2), v1 - 2); tree(acc, x, y, 0.5 + hash(k + i) * 0.2, { id: 'linden' }); }
+}
+const P3 = (f: Frame, u: number, v: number, z: number): V => { const [x, y] = world(f, u, v); return [x, y, z]; };
+/** Satteldach mit First entlang u. */
+function gableRoof(acc: Acc, m: Mat, wall: Mat, f: Frame, u0: number, u1: number, v0: number, v1: number, z: number, h: number, o = 0.4) {
+  const vm = (v0 + v1) / 2;
+  acc.quad(m, P3(f, u0 - o, v0 - o, z - 0.15), P3(f, u1 + o, v0 - o, z - 0.15), P3(f, u1 + o, vm, z + h), P3(f, u0 - o, vm, z + h));
+  acc.quad(m, P3(f, u0 - o, v1 + o, z - 0.15), P3(f, u1 + o, v1 + o, z - 0.15), P3(f, u1 + o, vm, z + h), P3(f, u0 - o, vm, z + h));
+  acc.tri(wall, P3(f, u0, v0, z), P3(f, u0, v1, z), P3(f, u0, vm, z + h));
+  acc.tri(wall, P3(f, u1, v0, z), P3(f, u1, v1, z), P3(f, u1, vm, z + h));
 }
 
 /** Straße wie die Hauptstraßen: 6 m Fahrbahn mit Mittelstrichen, Gehwege 1,8 m. Läuft entlang u (along=true) oder v. */

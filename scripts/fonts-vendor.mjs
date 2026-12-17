@@ -25,7 +25,7 @@ const FONTS = [
   { pkg: '@fontsource-variable/roboto-serif', ver: '5.3.0', css: ['full.css', 'full-italic.css'], name: 'Roboto Serif', family: 'Roboto Serif' },
 ];
 
-const tmp = mkdtempSync(join(tmpdir(), 'fm1975-fonts-'));
+const tmp = mkdtempSync(join(tmpdir(), 'club-chronicles-fonts-'));
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 const rules = [];
