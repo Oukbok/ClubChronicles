@@ -6,7 +6,34 @@
     "season": "1980/81",
     "gameDate": "1980-12-10",
     "generated": "2026-12-17",
-    "note": "Pascal Franke seit 1975 · erzeugt 2026-12-17"
+    "note": "Pascal Franke seit 1975 · erzeugt 2026-12-17",
+    "card": {
+      "club": {
+        "id": "fra",
+        "name": "Frankfurt Rot",
+        "shortName": "FRR",
+        "colors": {
+          "primary": "#E1000F",
+          "secondary": "#000000"
+        }
+      },
+      "league": "Deutschland 1. Liga",
+      "pos": 5,
+      "pts": 20,
+      "form": "WDDWW",
+      "balance": 10655176,
+      "next": {
+        "date": "1980-12-10",
+        "oppId": "w_yug-belgrad-rot",
+        "opp": "Polet Beograd",
+        "home": false
+      },
+      "face": "assets/faces/manager/1980/01.webp?v=3",
+      "chapter": 6,
+      "clubSeasons": 6
+    },
+    "managerName": "Pascal Franke",
+    "savedAt": "2026-12-17T06:00:00Z"
   },
   {
     "file": "test-1990.txt",
@@ -15,7 +42,34 @@
     "season": "1990/91",
     "gameDate": "1990-12-10",
     "generated": "2026-12-17",
-    "note": "Pascal Franke seit 1975 · erzeugt 2026-12-17"
+    "note": "Pascal Franke seit 1975 · erzeugt 2026-12-17",
+    "card": {
+      "club": {
+        "id": "fra",
+        "name": "Frankfurt Rot",
+        "shortName": "FRR",
+        "colors": {
+          "primary": "#E1000F",
+          "secondary": "#000000"
+        }
+      },
+      "league": "Deutschland 1. Liga",
+      "pos": 6,
+      "pts": 18,
+      "form": "WWWWL",
+      "balance": 17134962,
+      "next": {
+        "date": "1990-12-15",
+        "oppId": "muc",
+        "opp": "München Rot",
+        "home": false
+      },
+      "face": "assets/faces/manager/1990/01.webp?v=3",
+      "chapter": 16,
+      "clubSeasons": 16
+    },
+    "managerName": "Pascal Franke",
+    "savedAt": "2026-12-17T06:01:00Z"
   },
   {
     "file": "test-2000.txt",
@@ -24,7 +78,34 @@
     "season": "2000/01",
     "gameDate": "2000-12-10",
     "generated": "2026-12-17",
-    "note": "Pascal Franke seit 1975 · erzeugt 2026-12-17"
+    "note": "Pascal Franke seit 1975 · erzeugt 2026-12-17",
+    "card": {
+      "club": {
+        "id": "fra",
+        "name": "Frankfurt Rot",
+        "shortName": "FRR",
+        "colors": {
+          "primary": "#E1000F",
+          "secondary": "#000000"
+        }
+      },
+      "league": "Deutschland 1. Liga",
+      "pos": 1,
+      "pts": 33,
+      "form": "WDWWD",
+      "balance": 181435187,
+      "next": {
+        "date": "2000-12-16",
+        "oppId": "off",
+        "opp": "Offenbach",
+        "home": false
+      },
+      "face": "assets/faces/manager/2000/01.webp?v=3",
+      "chapter": 26,
+      "clubSeasons": 26
+    },
+    "managerName": "Pascal Franke",
+    "savedAt": "2026-12-17T06:02:00Z"
   },
   {
     "file": "test-2010.txt",
@@ -33,7 +114,34 @@
     "season": "2010/11",
     "gameDate": "2010-12-10",
     "generated": "2026-12-17",
-    "note": "Pascal Franke seit 1975 · erzeugt 2026-12-17"
+    "note": "Pascal Franke seit 1975 · erzeugt 2026-12-17",
+    "card": {
+      "club": {
+        "id": "fra",
+        "name": "Frankfurt Rot",
+        "shortName": "FRR",
+        "colors": {
+          "primary": "#E1000F",
+          "secondary": "#000000"
+        }
+      },
+      "league": "Deutschland 1. Liga",
+      "pos": 6,
+      "pts": 23,
+      "form": "LLDWW",
+      "balance": 651802520,
+      "next": {
+        "date": "2010-12-11",
+        "oppId": "dus",
+        "opp": "Düsseldorf",
+        "home": false
+      },
+      "face": "assets/faces/manager/2010/01.webp?v=3",
+      "chapter": 36,
+      "clubSeasons": 36
+    },
+    "managerName": "Pascal Franke",
+    "savedAt": "2026-12-17T06:03:00Z"
   },
   {
     "file": "test-2020.txt",
@@ -42,7 +150,34 @@
     "season": "2020/21",
     "gameDate": "2020-12-10",
     "generated": "2026-12-17",
-    "note": "Pascal Franke seit 1975 · erzeugt 2026-12-17"
+    "note": "Pascal Franke seit 1975 · erzeugt 2026-12-17",
+    "card": {
+      "club": {
+        "id": "fra",
+        "name": "Frankfurt Rot",
+        "shortName": "FRR",
+        "colors": {
+          "primary": "#E1000F",
+          "secondary": "#000000"
+        }
+      },
+      "league": "Deutschland 1. Liga",
+      "pos": 9,
+      "pts": 19,
+      "form": "WWLLD",
+      "balance": 1525177825,
+      "next": {
+        "date": "2020-12-12",
+        "oppId": "ddr-berlin-ost",
+        "opp": "Berlin (Ost)",
+        "home": false
+      },
+      "face": "assets/faces/manager/2020/01-45.webp?v=3",
+      "chapter": 46,
+      "clubSeasons": 46
+    },
+    "managerName": "Pascal Franke",
+    "savedAt": "2026-12-17T06:04:00Z"
   },
   {
     "file": "test-2030.txt",
@@ -51,6 +186,33 @@
     "season": "2030/31",
     "gameDate": "2030-12-10",
     "generated": "2026-12-17",
-    "note": "Pascal Franke seit 1975 · erzeugt 2026-12-17"
+    "note": "Pascal Franke seit 1975 · erzeugt 2026-12-17",
+    "card": {
+      "club": {
+        "id": "fra",
+        "name": "Frankfurt Rot",
+        "shortName": "FRR",
+        "colors": {
+          "primary": "#E1000F",
+          "secondary": "#000000"
+        }
+      },
+      "league": "Deutschland 1. Liga",
+      "pos": 3,
+      "pts": 36,
+      "form": "WDWWD",
+      "balance": 2608185070,
+      "next": {
+        "date": "2030-12-11",
+        "oppId": "w_tch-bratislava",
+        "opp": "Lokomotíva Bratislava",
+        "home": false
+      },
+      "face": "assets/faces/manager/2020/01-75.webp?v=3",
+      "chapter": 56,
+      "clubSeasons": 56
+    },
+    "managerName": "Pascal Franke",
+    "savedAt": "2026-12-17T06:05:00Z"
   }
 ]

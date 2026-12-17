@@ -17,7 +17,8 @@ import { ensureClubGrounds } from '../../../game/groundsGame';
 import { ensureLand } from '../../../game/landGame';
 import { ensureStadiumBlocks } from '../../../game/stadiumGame';
 import { matchdayFans } from '../../../game/stadiumFans';
-import type { Game } from '../../../game/state';
+import { homeCountryOf, type Game } from '../../../game/state';
+import { resolveLook, stadiumLookOf } from '../../../engine/stadiumLook';
 import type { StandId } from '../../../types';
 import { plotViews } from './plotViews';
 import { venuesOf } from './venues';
@@ -52,13 +53,14 @@ export function sceneBase(g: Game, matchday: boolean, pick: { weather: WeatherCh
   const venues = venuesOf(club, year);
   const extras = extrasOf(club, year);
   const flood = levelOf(club.grounds, 'floodlight');
+  const seatLook = resolveLook(stadiumLookOf(st, homeCountryOf(g), club.id), { primary: club.colors?.primary ?? primary, secondary });
   const wx = matchday ? stadiumWeather(g, club, flood > 0, pick) : null;
   return {
-    club, st, today, year, blocks, site, primary, secondary, mdRate, mdFans, crowd, fans, gr, land, hood, venues, extras, wx,
+    club, st, seatLook, today, year, blocks, site, primary, secondary, mdRate, mdFans, crowd, fans, gr, land, hood, venues, extras, wx,
     weather: wx?.cond ?? (matchday ? null : winterWeather(g, club)),
     /** Eigenschaften für Stadium3D ohne Planer und ohne Auswahl. */
     view: {
-      blocks: site.blocks, primary, year, geo: cityGeo(club.city)?.geo, date: `${today.slice(0, 7)}-15`, built: st.built, sites: site.sites,
+      blocks: site.blocks, primary, seatLook, year, geo: cityGeo(club.city)?.geo, date: `${today.slice(0, 7)}-15`, built: st.built, sites: site.sites,
       crowd, fans, land: gr.plots?.length ?? 0, plots: hood, track: extras?.track,
       equipment: { boards: extras ? boardsOf(extras) : undefined, ads: extras?.ads, floodlight: flood },
       venues: venues.filter((v) => !land.sites[v.key]),

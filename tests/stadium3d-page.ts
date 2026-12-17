@@ -7,11 +7,14 @@ import { setSurfaceBase } from '../src/stadium3d/turf';
 setFacadeBase('facades/');
 setSurfaceBase('surfaces/');
 import { loadCeremonyModels } from '../src/stadium3d/ceremonyModels';
+import { addTrainingMoves } from '../src/stadium3d/trainingMoves';
+import { sampleFig } from '../src/stadium3d/drillPlay';
 import { setCeremonyPropBase } from '../src/stadium3d/ceremonyProps';
 import { kitBuild } from '../src/data/kitEra';
 import type { Club } from '../src/types';
 import { rebuildBlocks } from '../src/engine/stadiumStandard';
 import { StadiumViewer, stadiumStill } from '../src/stadium3d/viewer';
+import type { StadiumInput } from '../src/stadium3d/build';
 import { sceneConditions, type WeatherKind } from '../src/weather3d/conditions';
 import { buyPlot, emptyLand, grantLand, landMapOf, orderClearing } from '../src/engine/landMap';
 import { INFRA_AREA } from '../src/data/groundsCatalog';
@@ -387,7 +390,10 @@ w.pick = (x: number, y: number) => viewer?.pick(x, y) ?? null;
 w.still = (name: string) => stadiumStill(SAMPLES[name], 640, 360).length;
 // fertige Modelle (props.ts) vor dem ersten Bild laden; die Testseite liefert sie unter /models/
 w.models = await loadModels('models/').catch(() => false);
-w.ceremonyModels = !!(await loadCeremonyModels('models/ceremony/'));
+const cerModels = await loadCeremonyModels('models/ceremony/');
+// Fußball-Bewegungen fürs Training (trainingMoves.ts) gleich mit laden, damit der Betrachter sie vorfindet
+if (cerModels) await addTrainingMoves(cerModels, 'models/training/');
+w.ceremonyModels = !!cerModels;
 setCeremonyPropBase('models/ceremony/');
 w.ready = true;
 // Kamera frei setzen (Nahaufnahmen der fertigen Modelle)
@@ -617,4 +623,27 @@ w.showCard = (key: string) => {
   viewer.setMarks({});
   viewer.still();
   return Number(cv.dataset.frames);
+};
+// VIP-Bereich und Logen (Wunsch Pascal 17.12.2026): Haupttribüne mit VIP-Bereich in der Mitte und Logenband, Blick vom Feld
+w.showVip = (key: string, az = Math.PI, el = 0.18, zoom = 0.55, pz = 20, extra: Partial<StadiumInput> = {}, tiers = 2, cam?: number[]) => {
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  viewer ??= new StadiumViewer(cv, { year: 2025, quality: 'high', animate: false });
+  viewer.az = az; viewer.el = el; viewer.zoom = zoom; viewer.px = 0; viewer.pz = pz;
+  viewer.resize();
+  const ep = Number(key[1]);
+  const base = SAMPLES[STYLE_BASE[ep]];
+  const blocks = base.blocks.map((b) => b.id.startsWith('main') || b.id.startsWith('opp') ? { ...b, tiers: [{ seat: 'schale' as const, rows: 26 }, { seat: 'schale' as const, rows: 16 }].slice(0, tiers), roof: 'full' as const, lounges: b.id === 'main_m' ? 6 : b.id.startsWith('main') ? 3 : b.id === 'opp_m' ? 4 : 0, vip: b.id === 'main_m' } : b);
+  viewer.set({ blocks, primary: base.primary, styles: Object.fromEntries(blocks.map((b) => [b.id, key])), equipment: { ads: 'led', floodlight: 2 }, ...extra });
+  if (cam) {
+    const v = viewer as unknown as { camera: import('three').PerspectiveCamera; place: () => void };
+    v.place = () => { v.camera.position.set(cam[0], cam[1], cam[2]); v.camera.lookAt(cam[3], cam[4], cam[5]); v.camera.near = 0.3; v.camera.far = 3000; v.camera.fov = 40; v.camera.updateProjectionMatrix(); v.camera.updateMatrixWorld(); };
+  }
+  viewer.setMarks({});
+  viewer.still();
+  return Number(cv.dataset.frames);
+};
+// Training (drills.ts): Lage aller Figuren mit Drehbuch zur Zeit t (für Nahaufnahmen der Übungen)
+w.drillSpots = (t = 6) => {
+  const m = (viewer as unknown as { model?: { actors: import('../src/stadium3d/acc').Actor[] } }).model;
+  return (m?.actors ?? []).filter((a) => a.play).map((a) => { const f = sampleFig(a.play!, t, a.scale ?? 1); return [Math.round(f.x * 10) / 10, Math.round(f.z * 10) / 10, f.clip]; });
 };

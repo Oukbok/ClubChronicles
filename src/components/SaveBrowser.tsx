@@ -1,6 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useBusy } from '../ui/useBusy';
 import { CalendarEngine } from '../engine/calendar';
+import { formatMoney } from '../engine/economy';
+import { eraImageFile, newGameImage } from '../data/newgameImages';
+import { resolveCrestImage } from '../data/clubOverrides';
+import { useCenteredCrest } from '../ui/crestTrim';
+import type { Club } from '../types';
+import type { SaveCard } from '../game/saveCard';
 import {
   BuiltinSave, SaveMeta, deleteSave, fetchBuiltinSavesStatus, importBuiltinSave, isBuiltinSlot, listSaves, nextFreeSlot,
 } from '../engine/save';
@@ -9,20 +15,97 @@ import {
 // SPIELSTÄNDE – ein gemeinsames Fenster für alle Stellen, an denen man lädt oder
 // speichert (Wunsch Pascal 12/2026: überall dieselbe Anzeige): Startbildschirm ›
 // Spiel laden (screens/LoadGameScreen.tsx) und im Spiel › Zahnrad › Laden/Speichern
-// (views/modals/SaveLoadModal.tsx). Look „Akte“: Papier mit dunkelblauem Kopf wie die
-// Boxen, Titel Sofia Sans, Text Archivo, Knöpfe aus dem Knopf-System. Feste Größe,
-// Liste scrollt intern; Rückfragen (Löschen/Überschreiben) stehen in der Zeile.
-// CSS: styles/28-saves.css.
+// (views/modals/SaveLoadModal.tsx).
+// Seit 17.12.2026 (Wahl Pascal, Mockup 06 „Reihe hell“): eine waagerechte Reihe großer Karten mit
+// Epochenfoto, Spieljahr, Wappen, Platz, Form, Kontostand, Manager und nächstem Spiel. Links der
+// neueste Stand, rechts der älteste; Pfeile oben und die Leiste unten blättern. Test-Vorlagen stehen
+// wie normale Spielstände in der Reihe (die Steam-Fassung hat keine). Angaben der Karte: `SaveMeta.card`
+// (game/saveCard.ts), bei Vorlagen aus saves/index.json. Feste Größe, die Reihe scrollt intern.
+// CSS: styles/31-saves.css.
 // =============================================================================
 
 type Ask = { slot: string; kind: 'del' | 'over' } | null;
+
+interface Item {
+  key: string;
+  name: string;
+  clubName: string;
+  season: string;
+  gameDate: string;
+  savedAt: string;
+  card?: SaveCard;
+  managerName?: string;
+  ironman?: boolean;
+  own?: SaveMeta;
+  tpl?: BuiltinSave;
+}
 
 const savedAtLabel = (iso: string) => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 };
 const genDay = (b: BuiltinSave) => b.generated ?? /\d{4}-\d{2}-\d{2}/.exec(b.note ?? '')?.[0];
-const isoDay = (iso?: string) => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.split('-').reverse().join('.') : '');
+const yearOf = (iso: string) => +iso.slice(0, 4) || 1975;
+/** Epochenfoto des Spieljahrs (alle 5 Jahre ein Bild, wie im Spielstart). */
+const eraPhoto = (y: number) => newGameImage(eraImageFile(Math.min(2030, Math.max(1975, Math.floor(y / 5) * 5))));
+const FORM_CH: Record<string, string> = { W: 'S', D: 'U', L: 'N' };
+const FORM_TIP: Record<string, string> = { W: 'Sieg', D: 'Remis', L: 'Niederlage' };
+const shortDate = (iso: string) => CalendarEngine.formatDate(iso).replace(/^[^,]+,\s*/, '');
+
+/** Wappen über die Vereins-ID (Override, Datensatz, KI-Wappen) – ohne Spielstand; nichts, wenn keins da ist. */
+function CardCrest({ id, name, colors }: { id: string; name: string; colors?: { primary: string; secondary: string } }) {
+  const src = useCenteredCrest(resolveCrestImage({ id, name, shortName: '', colors } as unknown as Club));
+  return src ? <div className="svb-crest"><img src={src} alt={name} /></div> : null;
+}
+
+function SaveCardView({ it, sel, tag, onPick, actions }: {
+  it: Item; sel: boolean; tag?: string; onPick: () => void; actions: React.ReactNode;
+}) {
+  const c = it.card ?? {};
+  const year = yearOf(it.gameDate);
+  const photo = eraPhoto(year);
+  const crestId = c.club?.id ?? it.own?.clubId;
+  const sub = [it.clubName, c.league, c.league ? it.season : `Saison ${it.season}`].filter(Boolean).join(' · ');
+  return (
+    <div className={`svb-row svb-card${sel ? ' sel' : ''}`} onClick={onPick}>
+      <div className="svb-ph" style={photo ? { backgroundImage: `url(${photo})` } : undefined}>
+        <div className="svb-yr">{year}</div>
+        <div className="svb-tags">
+          {tag && <span className="svb-tag hl">{tag}</span>}
+          {it.ironman && <span className="svb-tag hl" title="Ironman: ein Spielstand, kein Neuladen">Ironman</span>}
+          {it.tpl && <span className="svb-tag">Test-Vorlage</span>}
+          {c.chapter ? <span className="svb-tag">Kapitel {c.chapter}</span> : null}
+        </div>
+        {crestId && <CardCrest id={crestId} name={c.club?.name ?? it.clubName} colors={c.club?.colors} />}
+      </div>
+      <div className="svb-bd">
+        <div className="svb-name" translate="no">{it.name}</div>
+        <div className="svb-meta">{sub}</div>
+        <div className="svb-kv">
+          <div><div className="svb-k">Platz</div><div className="svb-v">{c.pos ? `${c.pos}.` : '–'}{c.pts != null && <small> · {c.pts} Pkt.</small>}</div></div>
+          <div><div className="svb-k">Spieltag</div><div className="svb-v">{shortDate(it.gameDate)}</div></div>
+          <div><div className="svb-k">Kontostand</div><div className="svb-v">{c.balance != null ? formatMoney(c.balance, year, true, c.cc) : '–'}</div></div>
+          <div><div className="svb-k">Form</div><div className="svb-v">
+            {c.form ? <span className="svb-form">{[...c.form].map((r, i) => <b key={i} className={`svb-fr-${r}`} title={FORM_TIP[r]}>{FORM_CH[r] ?? r}</b>)}</span> : '–'}
+          </div></div>
+        </div>
+        <div className="svb-mgr">
+          {c.face ? <img className="svb-face" src={c.face} alt="" /> : <span className="svb-face svb-face-empty" />}
+          <div>
+            <b translate="no">{it.managerName || 'Manager'}</b>
+            <span>{c.clubSeasons ? `${c.clubSeasons}. Saison im Verein` : ' '}</span>
+          </div>
+        </div>
+        <div className="svb-next">
+          <span>Nächstes Spiel</span>
+          <b>{c.next ? <>{shortDate(c.next.date).replace(/ \d{4}$/, '')} · <span translate="no">{c.next.opp}</span> ({c.next.home ? 'H' : 'A'})</> : '–'}</b>
+        </div>
+        <div className="svb-saved">{it.tpl ? `erzeugt ${savedAtLabel(it.savedAt).slice(0, 10)}` : `gespeichert ${savedAtLabel(it.savedAt)}`}</div>
+        <div className="svb-act" onClick={(e) => e.stopPropagation()}>{actions}</div>
+      </div>
+    </div>
+  );
+}
 
 export function SaveBrowser({ mode, currentSlot = null, onClose, onLoad, onSave, closeLabel = 'Schließen' }: {
   mode: 'load' | 'save';
@@ -42,6 +125,7 @@ export function SaveBrowser({ mode, currentSlot = null, onClose, onLoad, onSave,
   const [tplMissing, setTplMissing] = useState<'desktop' | 'unreachable' | null>(null);
   const [busy, run] = useBusy();
   const [err, setErr] = useState<string | null>(null);
+  const [pick, setPick] = useState<string | null>(null);
   useEffect(() => {
     if (mode !== 'load') return;
     let on = true;
@@ -54,9 +138,18 @@ export function SaveBrowser({ mode, currentSlot = null, onClose, onLoad, onSave,
     return () => window.removeEventListener('keydown', k);
   }, [ask, busy, onClose]);
 
-  // Eigene Stände: Vorlagen-Kopien stehen unten als Vorlage, nicht als eigener Stand –
+  // Eigene Stände: Vorlagen-Kopien erscheinen als Vorlage, nicht als eigener Stand –
   // außer der gerade gespielte (der lässt sich so weiter speichern).
   const own = saves.filter((s) => !isBuiltinSlot(s.slot) || s.slot === currentSlot);
+  const items: Item[] = [
+    ...own.map((s): Item => ({ key: s.slot, name: s.name || s.clubName, clubName: s.clubName, season: s.season, gameDate: s.gameDate, savedAt: s.savedAt, card: s.card, managerName: s.managerName, ironman: s.ironman, own: s })),
+    ...(mode === 'load' ? templates.map((b): Item => ({
+      key: b.file, name: b.name, clubName: b.clubName, season: b.season, gameDate: b.gameDate,
+      savedAt: b.savedAt ?? `${genDay(b) ?? '2026-01-01'}T06:00:00Z`, card: b.card, managerName: b.managerName, tpl: b,
+    })) : []),
+  ].sort((a, b) => b.savedAt.localeCompare(a.savedAt) || b.gameDate.localeCompare(a.gameDate));
+  const selKey = pick ?? currentSlot ?? items[0]?.key ?? null;
+
   const del = (slot: string) => { deleteSave(slot); setSaves(listSaves()); setAsk(null); };
   const load = (slot: string) => run(slot, () => onLoad(slot));
   const loadTemplate = (b: BuiltinSave) => run(b.file, async () => {
@@ -64,20 +157,96 @@ export function SaveBrowser({ mode, currentSlot = null, onClose, onLoad, onSave,
     try { await onLoad(await importBuiltinSave(b)); } catch (e) { setErr(e instanceof Error ? e.message : 'Laden fehlgeschlagen'); }
   });
   /** Laden-Knopf: bleibt mit Ladekreis gesperrt, bis das Spiel wirklich geladen ist. */
-  const loadBtn = (key: string, onClick: () => void) => (
-    <button className={`b3 b3-primary svb-btn${busy === key ? ' is-loading' : ''}`} disabled={busy !== null} aria-busy={busy === key} onClick={onClick}>
+  const loadBtn = (key: string, onClick: () => void, wide = false) => (
+    <button className={`b3 b3-primary svb-btn${wide ? ' svb-btn-full' : ''}${busy === key ? ' is-loading' : ''}`} disabled={busy !== null} aria-busy={busy === key} onClick={onClick}>
       {busy === key ? <><span className="svb-spin" aria-hidden />Lädt …</> : 'Laden'}
     </button>
   );
+  const actionsOf = (it: Item) => {
+    if (it.tpl) return loadBtn(it.key, () => void loadTemplate(it.tpl!), true);
+    const s = it.own!;
+    const asking = ask?.slot === s.slot ? ask.kind : null;
+    if (asking) return (
+      <>
+        <span className="svb-ask">{asking === 'del' ? 'Wirklich löschen?' : 'Überschreiben?'}</span>
+        <button className={`b3 svb-btn-yn ${asking === 'del' ? 'b3-danger' : 'b3-primary'}`}
+          onClick={() => (asking === 'del' ? del(s.slot) : onSave?.(s.slot, name || s.name))}>Ja</button>
+        <button className="b3 svb-btn-yn" onClick={() => setAsk(null)}>Nein</button>
+      </>
+    );
+    return (
+      <>
+        {mode === 'save'
+          // Ironman-Stände (game/ironman.ts) schreibt nur ihr eigenes Spiel.
+          ? <button className="b3 b3-primary svb-btn" disabled={!!s.ironman && s.slot !== currentSlot}
+            onClick={() => setAsk({ slot: s.slot, kind: 'over' })}>Überschreiben</button>
+          : loadBtn(s.slot, () => void load(s.slot))}
+        <button className="b3 svb-btn" disabled={busy !== null || (s.slot === currentSlot && mode === 'save')}
+          onClick={() => setAsk({ slot: s.slot, kind: 'del' })}>Löschen</button>
+      </>
+    );
+  };
+
+  // --- Waagerechtes Blättern: Pfeile oben, Leiste unten (Daumen folgt dem Bildlauf) ---
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState({ left: 0, frac: 1, first: 1, last: 0 });
+  const measure = useCallback(() => {
+    const el = rowRef.current;
+    if (!el) return;
+    const cards = [...el.querySelectorAll<HTMLElement>('.svb-card')];
+    const l = el.scrollLeft, r = l + el.clientWidth;
+    const vis = cards.map((c, i) => [i, c.offsetLeft - el.offsetLeft, c.offsetWidth] as const).filter(([, x, w]) => x + w / 2 >= l && x + w / 2 <= r + 1);
+    const max = Math.max(1, el.scrollWidth - el.clientWidth);
+    setView({ left: el.scrollWidth > el.clientWidth ? l / max : 0, frac: Math.min(1, el.clientWidth / Math.max(1, el.scrollWidth)),
+      first: vis.length ? vis[0][0] + 1 : 0, last: vis.length ? vis[vis.length - 1][0] + 1 : 0 });
+  }, []);
+  // Neuester Stand steht links: beim Öffnen und wenn die Vorlagen nachkommen, an den Anfang.
+  const touched = useRef(false);
+  useLayoutEffect(() => {
+    const el = rowRef.current;
+    if (el && !touched.current) el.scrollLeft = 0;
+    measure();
+  }, [measure, items.length]);
+  useEffect(() => { window.addEventListener('resize', measure); return () => window.removeEventListener('resize', measure); }, [measure]);
+  const step = (dir: 1 | -1) => {
+    touched.current = true;
+    const el = rowRef.current;
+    const card = el?.querySelector<HTMLElement>('.svb-card');
+    if (el && card) el.scrollBy({ left: dir * (card.offsetWidth + 22), behavior: 'smooth' });
+  };
+  // Mausrad blättert waagerecht (die Reihe hat keinen senkrechten Bildlauf).
+  const onWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    const el = rowRef.current;
+    touched.current = true;
+    if (el && Math.abs(e.deltaY) > Math.abs(e.deltaX)) el.scrollLeft += e.deltaY;
+  };
+  // Leiste: Klick springt an die Stelle.
+  const onTrack = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = rowRef.current;
+    if (!el) return;
+    touched.current = true;
+    const r = e.currentTarget.getBoundingClientRect();
+    const f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    el.scrollTo({ left: f * (el.scrollWidth - el.clientWidth), behavior: 'smooth' });
+  };
+  const atStart = view.left <= 0.001, atEnd = view.frac >= 1 || view.left >= 0.999;
+  const emptyText = mode === 'save' ? 'Noch keine Spielstände – oben neu speichern.'
+    : tplMissing === 'desktop' ? 'Noch keine Spielstände.'
+    : tplMissing === 'unreachable' ? 'Noch keine eigenen Spielstände. Test-Vorlagen sind gerade nicht erreichbar (offline?).'
+    : 'Noch keine Spielstände.';
 
   return (
-    <div className="svb" role="dialog" aria-label={mode === 'save' ? 'Spiel speichern' : 'Spiel laden'} onClick={(e) => e.stopPropagation()}>
+    <div className={`svb svb-${mode}`} role="dialog" aria-label={mode === 'save' ? 'Spiel speichern' : 'Spiel laden'} onClick={(e) => e.stopPropagation()}>
       <header className="svb-head">
         <h2 className="svb-title">{mode === 'save' ? 'Spiel speichern' : 'Spiel laden'}</h2>
-        <span className="svb-count">{own.length === 1 ? '1 Spielstand' : `${own.length} Spielstände`}</span>
+        <span className="svb-count">{items.length === 1 ? '1 Spielstand' : `${items.length} Spielstände`}</span>
+        <span className="svb-nav">
+          <button className="b3 svb-arr svb-arr-l" aria-label="Neuere Spielstände" disabled={atStart} onClick={() => step(-1)} />
+          <button className="b3 svb-arr svb-arr-r" aria-label="Ältere Spielstände" disabled={atEnd} onClick={() => step(1)} />
+        </span>
         <button className="b3 svb-close" disabled={busy !== null} onClick={onClose}>{closeLabel}</button>
       </header>
-      <div className="svb-body sb-out">
+      <div className="svb-body">
         {mode === 'save' && (
           <section className="svb-new">
             <div className="svb-sec">Neuer Spielstand</div>
@@ -89,85 +258,25 @@ export function SaveBrowser({ mode, currentSlot = null, onClose, onLoad, onSave,
             </div>
           </section>
         )}
-
-        <div className="svb-sec">Eigene Spielstände</div>
-        {own.length === 0 ? (
-          <div className="svb-empty">Noch keine eigenen Spielstände.</div>
+        {items.length === 0 ? (
+          <div className="svb-empty">{emptyText}</div>
         ) : (
-          <div className="svb-list">
-            {own.map((s) => {
-              const label = s.name || s.clubName;
-              const asking = ask?.slot === s.slot ? ask.kind : null;
-              return (
-                <div key={s.slot} className={`svb-row${s.slot === currentSlot ? ' cur' : ''}`}>
-                  <div className="svb-main">
-                    <div className="svb-name">{label}{s.slot === currentSlot && <span className="svb-tag">Aktuell</span>}{s.ironman && <span className="svb-tag" title="Ironman: ein Spielstand, kein Neuladen">Ironman</span>}</div>
-                    <div className="svb-meta">
-                      {label !== s.clubName && <>{s.clubName} · </>}Saison {s.season}{s.managerName ? <> · Manager {s.managerName}</> : null}
-                    </div>
-                  </div>
-                  <div className="svb-when">
-                    <div className="svb-date">{CalendarEngine.formatDate(s.gameDate)}</div>
-                    <div className="svb-saved">gespeichert {savedAtLabel(s.savedAt)}</div>
-                  </div>
-                  <div className="svb-act">
-                    {asking ? (
-                      <>
-                        <span className="svb-ask">{asking === 'del' ? 'Wirklich löschen?' : 'Überschreiben?'}</span>
-                        <button className={`b3 ${asking === 'del' ? 'b3-danger' : 'b3-primary'}`}
-                          onClick={() => (asking === 'del' ? del(s.slot) : onSave?.(s.slot, name || s.name))}>Ja</button>
-                        <button className="b3" onClick={() => setAsk(null)}>Nein</button>
-                      </>
-                    ) : (
-                      <>
-                        {mode === 'save'
-                          // Ironman-Stände (game/ironman.ts) schreibt nur ihr eigenes Spiel.
-                          ? <button className="b3 b3-primary svb-btn" disabled={!!s.ironman && s.slot !== currentSlot}
-                            onClick={() => setAsk({ slot: s.slot, kind: 'over' })}>Überschreiben</button>
-                          : loadBtn(s.slot, () => void load(s.slot))}
-                        <button className="b3 svb-btn" disabled={busy !== null || (s.slot === currentSlot && mode === 'save')}
-                          onClick={() => setAsk({ slot: s.slot, kind: 'del' })}>Löschen</button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+          <div className="svb-list" ref={rowRef} onScroll={measure} onWheel={onWheel} onPointerDown={() => { touched.current = true; }}>
+            {items.map((it, i) => (
+              <SaveCardView key={it.key} it={it} sel={it.key === selKey} onPick={() => setPick(it.key)}
+                tag={it.key === currentSlot ? 'Aktuell' : i === 0 && !currentSlot && it.own ? 'Zuletzt gespielt' : undefined}
+                actions={actionsOf(it)} />
+            ))}
           </div>
         )}
-
-        {mode === 'load' && tplMissing && (
-          <>
-            <div className="svb-sec svb-sec-gap">Test-Vorlagen</div>
-            <div className="svb-empty">{tplMissing === 'desktop'
-              ? 'Die Desktop-Fassung enthält keine Test-Vorlagen.'
-              : 'Test-Vorlagen sind gerade nicht erreichbar (offline?).'}</div>
-          </>
-        )}
-        {mode === 'load' && templates.length > 0 && (
-          <>
-            <div className="svb-sec svb-sec-gap">Test-Vorlagen <span className="svb-sec-note">nur zum Testen · Laden beginnt jedes Mal frisch</span></div>
-            <div className="svb-list">
-              {templates.map((b) => (
-                <div key={b.file} className="svb-row">
-                  <div className="svb-main">
-                    <div className="svb-name">{b.name}</div>
-                    <div className="svb-meta">{b.clubName} · Saison {b.season}</div>
-                  </div>
-                  <div className="svb-when">
-                    <div className="svb-date">{CalendarEngine.formatDate(b.gameDate)}</div>
-                    <div className="svb-saved">{isoDay(genDay(b)) ? `erzeugt ${isoDay(genDay(b))}` : b.note ?? ''}</div>
-                  </div>
-                  <div className="svb-act">
-                    {loadBtn(b.file, () => void loadTemplate(b))}
-                    <span className="svb-btn svb-btn-ph" aria-hidden />
-                  </div>
-                </div>
-              ))}
-            </div>
-            {err && <div className="svb-err">{err}</div>}
-          </>
-        )}
+        <div className="svb-track">
+          <div className="svb-hint"><span>Neuester</span><i aria-hidden /><span>Ältester</span></div>
+          <div className="svb-bar" onClick={onTrack}>
+            <div className="svb-thumb" style={{ width: `${view.frac * 100}%`, left: `${view.left * (1 - view.frac) * 100}%` }} />
+          </div>
+          <div className="svb-pos">{items.length ? `${view.first}–${view.last} von ${items.length}` : ''}</div>
+        </div>
+        {err && <div className="svb-err">{err}</div>}
       </div>
     </div>
   );

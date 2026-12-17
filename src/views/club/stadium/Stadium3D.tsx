@@ -32,6 +32,8 @@ import type { CeremonyInput, CeremonyPhase } from '../../../stadium3d/ceremony';
 interface Pt { clientX: number; clientY: number; shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean }
 interface Props {
   blocks: StadiumBlock[]; primary: string; track?: boolean; year: number;
+  /** Sitzfarben je Tribüne und Schriftzüge (engine/stadiumLook.ts resolveLook). */
+  seatLook?: StadiumInput['seatLook'];
   /** Ausstattung: Tafel mit Orten, Banden, Flutlicht-Stufe (engine/stadiumExtras.ts, Modul floodlight). */
   equipment?: EquipmentInput;
   /** Baujahr des Stadions: bestimmt den Stil von Blöcken ohne eigenes Baujahr. */
@@ -81,8 +83,8 @@ export function Stadium3D(p: Props) {
   props.current = p;
   const venues = p.venues ?? [];
   // Schlüssel der sichtbaren Form: neu bauen nur, wenn sich daran etwas ändert
-  const key = JSON.stringify([p.blocks.map((b) => [b.id, b.tiers.map((t) => [t.seat, t.rows]), b.roof, b.lounges, b.vip]), p.primary, !!p.track, p.crowd ?? null, p.fans ?? null, p.land ?? null, (p.plots ?? []).map((x) => [x.id, x.kind, x.state, Math.round((x.progress ?? 0) * 10), x.sites ?? null]), Object.entries(p.sites ?? {}).map(([id, s]) => [id, s!.kind, Math.round(s!.progress * 20)]), p.blocks.map((b) => styleKey(blockStyle(b, { built: p.built }))), venues.map((v) => [v.key, v.level]), p.equipment, p.geo ?? null, p.date ?? null, p.year]);
-  const inputOf = (c: Props | NonNullable<Props['also']>) => ({ year: c.year, blocks: c.blocks, primary: c.primary, track: c.track, crowd: c.crowd, fans: c.fans, land: c.land, plots: c.plots, sites: c.sites, styles: Object.fromEntries(c.blocks.map((b) => [b.id, styleKey(blockStyle(b, { built: c.built }))])), equipment: c.equipment, venues: (c.venues ?? []).map((v) => ({ key: v.key, level: v.level, max: v.max })), geo: c.geo, date: c.date });
+  const key = JSON.stringify([p.blocks.map((b) => [b.id, b.tiers.map((t) => [t.seat, t.rows]), b.roof, b.lounges, b.vip]), p.primary, !!p.track, p.crowd ?? null, p.fans ?? null, p.land ?? null, (p.plots ?? []).map((x) => [x.id, x.kind, x.state, Math.round((x.progress ?? 0) * 10), x.sites ?? null]), Object.entries(p.sites ?? {}).map(([id, s]) => [id, s!.kind, Math.round(s!.progress * 20)]), p.blocks.map((b) => styleKey(blockStyle(b, { built: p.built }))), venues.map((v) => [v.key, v.level]), p.equipment, p.geo ?? null, p.date ?? null, p.year, p.seatLook ?? null]);
+  const inputOf = (c: Props | NonNullable<Props['also']>) => ({ year: c.year, blocks: c.blocks, primary: c.primary, track: c.track, crowd: c.crowd, fans: c.fans, land: c.land, plots: c.plots, sites: c.sites, styles: Object.fromEntries(c.blocks.map((b) => [b.id, styleKey(blockStyle(b, { built: c.built }))])), equipment: c.equipment, venues: (c.venues ?? []).map((v) => ({ key: v.key, level: v.level, max: v.max })), geo: c.geo, date: c.date, seatLook: c.seatLook });
   const input = () => inputOf(props.current);
   const active = venues.filter((v) => (p.venueActive ? p.venueActive(v) : true)).map((v) => v.key);
   const marks: Marks = { link: p.link, selected: p.selected, group: p.group, ghost: p.ghost, building: p.building, venue: p.selectedVenue, blocksActive: p.blocksActive !== false, venuesActive: active, plot: p.selectedPlot ?? null, plotsActive: !!p.plotsActive };

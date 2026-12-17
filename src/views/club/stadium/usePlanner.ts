@@ -23,14 +23,19 @@ import type { StadiumBlock } from '../../../types';
 import { PlanMap, applyPlan, cleanPlan, planList, putInPlan } from './planModel';
 
 export type PlanKind = 'remodel' | 'new';
-export type StepId = 'start' | 'stands' | 'extras' | 'build' | 'check';
+export type StepId = 'start' | 'stands' | 'extras' | 'look' | 'build' | 'check';
 export const STEPS: Record<PlanKind, { id: StepId; name: string }[]> = {
-  remodel: [{ id: 'start', name: 'Vorhaben' }, { id: 'stands', name: 'Tribünen' }, { id: 'extras', name: 'Ausstattung' }, { id: 'build', name: 'Bauablauf' }, { id: 'check', name: 'Prüfen' }],
-  new: [{ id: 'start', name: 'Vorhaben' }, { id: 'stands', name: 'Tribünen' }, { id: 'extras', name: 'Ausstattung' }, { id: 'check', name: 'Prüfen' }],
+  remodel: [{ id: 'start', name: 'Vorhaben' }, { id: 'stands', name: 'Tribünen' }, { id: 'extras', name: 'Ausstattung' }, { id: 'look', name: 'Gestaltung' }, { id: 'build', name: 'Bauablauf' }, { id: 'check', name: 'Prüfen' }],
+  new: [{ id: 'start', name: 'Vorhaben' }, { id: 'stands', name: 'Tribünen' }, { id: 'extras', name: 'Ausstattung' }, { id: 'look', name: 'Gestaltung' }, { id: 'check', name: 'Prüfen' }],
 };
 
 const KEY = 'fm_stadium_plan';
-const fingerprint = (g: Game) => `${g.managedClubId}|${personOf(g).manager?.name ?? ''}|${(g as unknown as { startYear?: number }).startYear ?? 1975}`;
+// Entwurf gehört zu genau diesem Stadion: Verein, Manager, Startjahr und heutiger Bestand (Baujahr, Plätze). Sonst tauchte
+// in einem anderen Spielstand mit gleichem Verein und Manager (z. B. die Test-Vorlagen) ein fremder Entwurf auf (Pascal 17.12.2026).
+const fingerprint = (g: Game) => {
+  const st = g.clubs[g.managedClubId]?.stadium;
+  return `${g.managedClubId}|${personOf(g).manager?.name ?? ''}|${(g as unknown as { startYear?: number }).startYear ?? 1975}|${st?.built ?? ''}|${(st?.capacity ?? 0) + (st?.blockProject?.capacityLoss ?? 0)}`;
+};
 const sameX = (a: StadiumExtras, b: StadiumExtras) => a.ads === b.ads && a.track === b.track && sameBoards(a, b);
 
 interface Stored { fp?: string; plan?: PlanMap; extras?: StadiumExtras | null; newExtras?: StadiumExtras | null; mode?: BuildMode; kind?: PlanKind; spec?: RebuildSpec; fresh?: StadiumBlock[] }
@@ -51,6 +56,8 @@ export function usePlanner(g: Game, blocks: StadiumBlock[], editable: boolean) {
   const curX = extrasOf(club, year);
   const [stored] = useState<Stored>(() => (editable ? load(g, blocks) : {}));
   const [kind, setKindRaw] = useState<PlanKind>(stored.kind ?? 'remodel');
+  // Neubau-Entwurf bleibt gemerkt, auch wenn gerade der Umbau gezeigt wird (Klick aufs Stadion wechselt zum Umbau)
+  const [hadNew, setHadNew] = useState(!!stored.fresh || stored.kind === 'new');
   const [step, setStep] = useState<StepId>('start');
   const [plan, setPlan] = useState<PlanMap>(stored.plan ?? {});
   const defaultSpec = (): RebuildSpec => ({
@@ -77,19 +84,19 @@ export function usePlanner(g: Game, blocks: StadiumBlock[], editable: boolean) {
   const list = planList(blocks, plan);
   useEffect(() => {
     try {
-      if (list.length || extras || kind === 'new') localStorage.setItem(KEY, JSON.stringify({ fp: fingerprint(g), plan, extras: extrasRaw, newExtras: newXRaw, mode, kind, spec, fresh: kind === 'new' ? fresh : undefined }));
+      if (list.length || extras || kind === 'new' || hadNew) localStorage.setItem(KEY, JSON.stringify({ fp: fingerprint(g), plan, extras: extrasRaw, newExtras: newXRaw, mode, kind, spec, fresh: kind === 'new' || hadNew ? fresh : undefined }));
       else localStorage.removeItem(KEY);
     } catch { /* ohne Speicher */ }
-  }, [plan, extrasRaw, newXRaw, mode, kind, spec, fresh]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [plan, extrasRaw, newXRaw, mode, kind, spec, fresh, hadNew]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Entwurf des ganzen Stadions und der Weg, ihn zu ändern (je nach Vorhaben). */
   const design = kind === 'new' ? fresh : applyPlan(blocks, plan);
   const setDesign = (next: StadiumBlock[]) => { if (kind === 'new') setFresh(next); else setPlan(putInPlan(blocks, {}, next)); };
   const setSpec = (patch: Partial<RebuildSpec>) => { const s = { ...spec, ...patch }; setSpecRaw(s); setFresh(template(s)); };
-  const setKind = (k: PlanKind) => { setKindRaw(k); setOpen(null); };
+  const setKind = (k: PlanKind) => { setKindRaw(k); setOpen(null); if (k === 'new') setHadNew(true); };
   const steps = STEPS[kind];
   const at = Math.max(0, steps.findIndex((s) => s.id === step));
-  const discard = () => { setPlan({}); setExtras(null); setNewX(null); setOpen(null); setKindRaw('remodel'); const s = defaultSpec(); setSpecRaw(s); setFresh(template(s)); setStep('start'); };
+  const discard = () => { setPlan({}); setExtras(null); setNewX(null); setOpen(null); setKindRaw('remodel'); setHadNew(false); const s = defaultSpec(); setSpecRaw(s); setFresh(template(s)); setStep('start'); };
   /** Tribüne wählen (Grundriss oder Modell): Klick = nur diese, Strg = einzeln dazu/weg, Shift = Bereich rund ums Stadion. */
   const pickStand = (k: StandKey, how: PickHow = 'only', pos = ringPos(k)) => {
     const r = nextSelection(sel, anchor, k, pos, how);
@@ -98,9 +105,11 @@ export function usePlanner(g: Game, blocks: StadiumBlock[], editable: boolean) {
   /** „Ganzes Stadion auswählen“ / „Auswahl aufheben“. */
   const selectAll = () => { setSel([...STAND_KEYS]); setAnchor(null); };
   const clearSel = () => { setSel([]); setAnchor(null); };
-  /** Tribüne im Modell angeklickt: Schritt „Tribünen“ mit dieser Wahl. */
-  const openStand = (k: StandKey | null, how: PickHow = 'only', pos?: number) => {
+  /** Tribüne im Modell angeklickt: Schritt „Tribünen“ mit dieser Wahl. `fromView` = Planer war zu: dann immer der Umbau des
+   *  heutigen Stadions, nie ein gemerkter Neubau-Entwurf (Pascal 17.12.2026: Stadion darf sich beim Anklicken nicht verwandeln). */
+  const openStand = (k: StandKey | null, how: PickHow = 'only', pos?: number, fromView = false) => {
     if (!k) { clearSel(); return; }
+    if (fromView && kind === 'new') setKindRaw('remodel');
     pickStand(k, how, pos ?? ringPos(k));
     setStep('stands');
   };

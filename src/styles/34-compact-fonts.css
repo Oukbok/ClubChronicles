@@ -930,6 +930,8 @@
 [data-fs] .pln-empty { font-size: var(--fs-s); }
 [data-fs] .pt-pictile .pt-pic .pt-val { font-size: 20px; }
 [data-fs] .pt-chip-txt { font-size: 17.6px; }
+[data-fs] .plk-name { font-size: var(--fs-s); }
+[data-fs] .plk-in { font-size: 17.6px; }
 
 /* 28-fans.css */
 [data-fs] .fx-riv-lvl { font-size: var(--fs-m); }
@@ -1440,7 +1442,7 @@
 [data-fs] .spe-delta small { font-size: var(--fs-m); }
 [data-fs] .spe-reply { font-size: var(--fs-l); }
 [data-fs] .spe-step span { font-size: var(--fs-l); }
-[data-fs] .spe-step .b3 { font-size: 26px; }
+[data-fs] .spe-step .b3 { font-size: 24px; }
 [data-fs] .spe-step b { font-size: 26px; }
 [data-fs] .spe-hist { font-size: var(--fs-l); }
 [data-fs] .spe-hist th { font-size: 17.6px; }
@@ -1454,6 +1456,8 @@
 [data-fs] .spe-tl .lane .bx { font-size: var(--fs-l); }
 [data-fs] .spe-tl .lane .lbl { font-size: var(--fs-m); }
 [data-fs] .spe-tl .today span { font-size: var(--fs-s); }
+[data-fs] .spe-modal .b3.b3-xl { font-size: calc(19px / 1.3); }
+[data-fs] .spe-modal .spe-step .b3 { font-size: 20px; }
 
 /* 28-positions.css */
 [data-fs] .psk-hint { font-size: var(--fs-xs); }
@@ -2757,7 +2761,6 @@
 [data-fs] .tm-cs-auto { font-size: var(--fs-l); }
 [data-fs] .tm-cs-msg { font-size: var(--fs-l); }
 [data-fs] .tm-cs-foot .tm-dim { font-size: var(--fs-l); }
-[data-fs] .tm-cs-ok { font-size: 19px; }
 [data-fs] .tm-sys-name { font-size: 17.6px; }
 [data-fs] .tm-sys-ps { font-size: var(--fs-s); }
 [data-fs] .tm-sys-empty { font-size: var(--fs-m); }
@@ -3689,19 +3692,30 @@
 [data-fs] .dz-rsubj { font-size: 24px; }
 
 /* 31-saves.css */
-[data-fs] .svb-title { font-size: var(--fs-3xl); }
-[data-fs] .svb-count { font-size: var(--fs-m); }
-[data-fs] .svb-sec { font-size: var(--fs-xl); }
-[data-fs] .svb-sec-note { font-size: var(--fs-m); }
-[data-fs] .svb-name { font-size: var(--fs-2xl); }
-[data-fs] .svb-tag { font-size: var(--fs-xs); }
-[data-fs] .svb-meta { font-size: var(--fs-l); }
-[data-fs] .svb-date { font-size: var(--fs-l); }
-[data-fs] .svb-saved { font-size: var(--fs-m); }
-[data-fs] .svb-ask { font-size: var(--fs-m); }
-[data-fs] .svb-empty { font-size: var(--fs-l); }
-[data-fs] .svb-err { font-size: var(--fs-s); }
-[data-fs] .svb-input { font-size: var(--fs-l); }
+[data-fs] .svb-title { font-size: 45px; }
+[data-fs] .svb-count { font-size: 24px; }
+[data-fs] .svb-head .svb-close { font-size: 26px; }
+[data-fs] .svb-sec { font-size: 26px; }
+[data-fs] .svb-yr { font-size: 96px; }
+[data-fs] .svb-tag { font-size: 17.6px; }
+[data-fs] .svb-name { font-size: 40px; }
+[data-fs] .svb-meta { font-size: 19px; }
+[data-fs] .svb-k { font-size: 17.6px; }
+[data-fs] .svb-v { font-size: 30px; }
+[data-fs] .svb-v small { font-size: 18px; }
+[data-fs] .svb-form b { font-size: 17.6px; }
+[data-fs] .svb-mgr b { font-size: 27px; }
+[data-fs] .svb-mgr span { font-size: 19px; }
+[data-fs] .svb-next { font-size: 19px; }
+[data-fs] .svb-saved { font-size: 18px; }
+[data-fs] .svb-act .b3 { font-size: 26px; }
+[data-fs] .svb-ask { font-size: 20px; }
+[data-fs] .svb-hint { font-size: 18px; }
+[data-fs] .svb-pos { font-size: 18px; }
+[data-fs] .svb-empty { font-size: 22px; }
+[data-fs] .svb-err { font-size: 18px; }
+[data-fs] .svb-input { font-size: 22px; }
+[data-fs] .svb-btn-wide { font-size: 26px; }
 
 /* 31-settings.css */
 [data-fs] .stw-title { font-size: var(--fs-3xl); }

@@ -21,6 +21,8 @@ export interface RealClub {
   founded?: number;
   stadium?: string;
   capacity?: number;
+  /** Optional: Gestaltung des Stadions (Sitzfarben je Tribüne, Schriftzüge), Voreinstellung im Spiel (engine/stadiumLook.ts). */
+  look?: import('../../types').StadiumLook;
 }
 
 export interface SeasonRow {

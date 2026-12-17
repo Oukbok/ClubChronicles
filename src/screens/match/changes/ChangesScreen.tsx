@@ -12,7 +12,7 @@ import type { MatchSim } from '../../../engine/match/sim';
 import type { Side } from '../../../engine/match/types';
 import { MENTALITY_LABEL, type Mentality } from '../../../engine/match/types';
 import { InfoTip } from '../../../ui/InfoTip';
-import { applyDraft, changeFormation, draftDiff, draftTeamStrength, initialDraft, moveSlot, positionAt, swap, type Draft, type TalkOutcome } from './draft';
+import { applyDraft, changeFormation, draftDiff, draftPlayers, draftTeamStrength, initialDraft, moveSlot, positionAt, swap, type Draft, type TalkOutcome } from './draft';
 import { PlayerTable } from './PlayerTable';
 import { FormationPick, SystemPitch } from './SystemPitch';
 import { DashBox, DashPage } from '../../../ui/DashPage';
@@ -90,6 +90,10 @@ export function ChangesScreen({ sim, side, reason, halftime, initialTab, initial
   const minute = sim.phase === 'halftime' ? 'Halbzeit' : `${sim.minute}${sim.stoppage ? `+${sim.stoppage}` : ''}. Spielminute`;
   const gk = d.slots.find((s) => s.position === 'TW');
   const gkWarn = gk && d.map[gk.id] && sim.players[d.map[gk.id]]?.naturalPosition !== 'TW';
+  // Großer Fehler in der Aufstellung (Wunsch Pascal 17.12.2026): dann ist „Weiter“ rot statt grün.
+  const hurtOn = draftPlayers(sim, side, d).field.filter((m) => m.injured);
+  const badLineup = !!gkWarn || hurtOn.length > 0;
+  const goCls = `b3 b3-xl tm-cs-ok ${badLineup ? 'b3-warn' : 'b3-go'}`;
 
   return (
     <div className="tm-cs" role="dialog" aria-label="Wechsel und Taktik">
@@ -181,8 +185,8 @@ export function ChangesScreen({ sim, side, reason, halftime, initialTab, initial
                   </span>
                 </div>
                 <div className="dsec">Hinweise</div>
-                <div className={`tm-cs-msg ${msg || gkWarn ? 'warn' : ''}`}>
-                  {msg ?? (gkWarn ? 'Im Tor steht kein Torwart.' : sel ? 'Jetzt den Spieler wählen, mit dem getauscht wird – oder einfach ziehen.' : ins.length ? `${ins.length} Wechsel geplant.` : 'Klick wählt einen Spieler, ein zweiter Klick tauscht. Ziehen geht in der Liste, auf dem Feld und auf der Bank.')}
+                <div className={`tm-cs-msg ${msg || badLineup ? 'warn' : ''}`}>
+                  {msg ?? (gkWarn ? 'Im Tor steht kein Torwart.' : hurtOn.length ? `${hurtOn.map((m) => m.p.lastName).join(', ')} ist verletzt und steht noch auf dem Platz.` : sel ? 'Jetzt den Spieler wählen, mit dem getauscht wird – oder einfach ziehen.' : ins.length ? `${ins.length} Wechsel geplant.` : 'Klick wählt einen Spieler, ein zweiter Klick tauscht. Ziehen geht in der Liste, auf dem Feld und auf der Bank.')}
                 </div>
               </DashBox>
             </div>
@@ -196,21 +200,21 @@ export function ChangesScreen({ sim, side, reason, halftime, initialTab, initial
       <div className="tm-cs-foot">
         {step === 'talk' ? <>
           <span className="tm-dim">Ohne Auswahl sagst du nichts.</span>
-          <button type="button" className="ms-btn ghost" onClick={() => setStep('lineup')}>Zurück zur Aufstellung</button>
-          <button type="button" className="b3 b3-primary tm-cs-ok" onClick={() => { setOutcome(onApply(() => applyDraft(sim, side, d))); setStep('react'); }}>
+          <button type="button" className="b3 b3-xl tm-cs-back" onClick={() => setStep('lineup')}>Zurück zur Aufstellung</button>
+          <button type="button" className={goCls} onClick={() => { setOutcome(onApply(() => applyDraft(sim, side, d))); setStep('react'); }}>
             <Icon name="megaphone" size={22} /> Ansprache halten
           </button>
         </> : step === 'react' ? <>
           <span className="tm-dim">Die Wirkung zeigt sich erst auf dem Platz.</span>
-          <button type="button" className="b3 b3-primary tm-cs-ok" onClick={onCancel}>
+          <button type="button" className="b3 b3-xl b3-go tm-cs-ok" onClick={onCancel}>
             <Icon name="play" size={22} /> Zweite Halbzeit anpfeifen
           </button>
         </> : <>
           <span className="tm-dim">{ins.length ? `${ins.length} Wechsel geplant. ` : ''}Änderungen gelten erst mit „{halftime ? 'Ansprache halten' : 'Bestätigen'}“.</span>
-          <button type="button" className="ms-btn ghost" onClick={onCancel}>Abbrechen</button>
+          <button type="button" className="b3 b3-xl tm-cs-back" onClick={onCancel}>Abbrechen</button>
           {halftime
-            ? <button type="button" className="b3 b3-primary tm-cs-ok" onClick={() => setStep('talk')}><Icon name="play" size={22} /> Weiter zur Kabinenansprache</button>
-            : <button type="button" className="b3 b3-primary tm-cs-ok" onClick={() => onConfirm(() => applyDraft(sim, side, d))}><Icon name="play" size={22} /> Bestätigen</button>}
+            ? <button type="button" className={goCls} onClick={() => setStep('talk')}><Icon name={badLineup ? 'warn' : 'play'} size={22} /> Weiter zur Kabinenansprache</button>
+            : <button type="button" className={goCls} onClick={() => onConfirm(() => applyDraft(sim, side, d))}><Icon name="play" size={22} /> Bestätigen</button>}
         </>}
       </div>
     </div>

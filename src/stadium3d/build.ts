@@ -33,12 +33,13 @@ import type { BlockId, BlockSide, StadiumBlock } from '../types';
 import { BLOCK_SIDE } from '../engine/stadiumBlocks';
 import { loungeBand } from '../engine/stadiumRules';
 import { Dim, Frame, MAX_DEPTH, PITCH_X, Profile, SLAB, TREAD, TierProfile, dimOf, frameOf, lengthOf, pointAt, profileOf, sectionsOf } from './layout';
-import { Mat, Palette, paletteOf } from './palette';
+import { Mat, Palette, paletteOf, type SeatLook } from './palette';
+import { type SeatCtx, seatCtxOf, seatMatAt } from './seatLook';
+import { type LoungeSlot, buildLounges, loungeSlots } from './lounges';
 import { HullKind, buildHull } from './hull';
 import { buildSeats, type SeatChunk } from './seats';
 import { buildTyped } from './hifi/types';
 
-const SEAT_MAT: Record<string, Mat | null> = { steh: null, bank: 'bench', schale: 'seat', komfort: 'seatComfort', business: 'seatBusiness' };
 
 /** Stufenkörper eines Rangs: Kanten mit Material und Umriss für die Stirnseiten. */
 function tierSolid(t: TierProfile, first: boolean): { edges: Edge[]; poly: P[] } {
@@ -56,13 +57,14 @@ function tierSolid(t: TierProfile, first: boolean): { edges: Edge[]; poly: P[] }
   if (!first) {
     add([t.backD, 0]);
     add([t.backD, t.backZ]);
-    add([t.backD, t.z0 - SLAB], t.lounge ? 'glass' : 'soffit');
+    // Logenband: die Front zeichnet lounges.ts (Logen, Business-Club, dunkles Glas dazwischen)
+    add([t.backD, t.z0 - SLAB], t.lounge ? undefined : 'soffit');
     edges.push({ a: [t.backD, t.z0 - SLAB], b: [t.d0, t.z0 - SLAB], m: 'soffit' });
   }
   return { edges, poly };
 }
 
-function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: StyleSpec | null, high = false, top = 0, hull = false, run?: BlockId[]) {
+function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: StyleSpec | null, ctx: SeatCtx, high = false, top = 0, hull = false, run?: BlockId[]) {
   if (!prof.tiers.length) {
     // Kein Rang (offene Ecke, fehlende Tribüne): flacher Bauplatz – so bleibt der Block anklickbar
     const pad: P[] = [[0.6, 0], [0.6, 0.12], [9, 0.12], [9, 0]];
@@ -73,25 +75,31 @@ function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: Styl
   prof.tiers.forEach((t, i) => {
     const s = tierSolid(t, i === 0);
     acc.sweep(s.edges, all, { poly: s.poly, m: 'facade' });
-    // Sitzreihen: Farbband je Reihe, unterbrochen von den Treppen
-    const m = SEAT_MAT[t.seat];
+    // Sitzreihen: Farbband je Reihe, unterbrochen von den Treppen; Farbe je Sitz (seatLook.ts: VIP, Logen, Schriftzug, Tribünenfarbe)
     // hohe Grafikstufe: einzelne Sitze (seats.ts) statt der Bänder; Bänke bleiben Bohlen
-    if (!m || (high && t.seat !== 'bank')) return;
+    if (t.seat === 'steh' || (high && t.seat !== 'bank')) return;
     const h = t.seat === 'bank' ? 0.2 : 0.42;
-    for (const [t0, t1] of sectionsOf(lengthOf(dim, b.id, (t.d0 + t.d1) / 2))) {
-      const fr = framesOf(dim, b.id, t0, t1);
-      const edges: Edge[] = [];
-      for (let r = 0; r < t.rows; r++) {
-        const d = t.d0 + r * TREAD, z = t.z0 + r * t.rise + 0.02;
-        const p: P[] = [[d + 0.22, z], [d + 0.22, z + h], [d + 0.66, z + h], [d + 0.66, z]];
-        edges.push({ a: p[0], b: p[1], m }, { a: p[1], b: p[2], m }, { a: p[2], b: p[3], m });
+    for (let r = 0; r < t.rows; r++) {
+      const d = t.d0 + r * TREAD, z = t.z0 + r * t.rise + 0.02;
+      const p: P[] = [[d + 0.22, z], [d + 0.22, z + h], [d + 0.66, z + h], [d + 0.66, z]];
+      const len = lengthOf(dim, b.id, d + 0.44);
+      for (const [t0, t1] of sectionsOf(len)) {
+        const n = Math.max(1, Math.floor(((t1 - t0) * len) / 0.5));
+        let k0 = 0, cur: Mat | null = null;
+        const flush = (k: number) => { if (cur && k > k0) acc.sweep([{ a: p[0], b: p[1], m: cur }, { a: p[1], b: p[2], m: cur }, { a: p[2], b: p[3], m: cur }], framesOf(dim, b.id, t0 + (k0 / n) * (t1 - t0), t0 + (k / n) * (t1 - t0))); };
+        for (let k = 0; k < n; k++) {
+          const tt = t0 + ((k + 0.5) / n) * (t1 - t0);
+          const m = seatMatAt(ctx, b, prof, i, t, r, tt, frameOf(dim, b.id, tt).x);
+          if (m !== cur) { flush(k); k0 = k; cur = m; }
+        }
+        flush(n);
       }
-      acc.sweep(edges, fr);
     }
   });
   // Rohbau (st = null): ohne Fassade und Dach
   if (!st) return;
   buildBlockDetails(acc, dim, b, prof);
+  buildLounges(acc, dim, b, prof, ctx.slots[b.id] ?? []);
   // unter einer Außenhülle (hull.ts) entfallen Fassade und Dach des Blocks
   if (hull) return;
   // Ring aus einem Guss: Fassade und Dach auf der Höhe der höchsten Tribüne (Stehränge sind flacher als Sitzränge)
@@ -121,6 +129,8 @@ export interface StadiumInput { blocks: StadiumBlock[]; track?: boolean; primary
   sites?: Partial<Record<BlockId, BlockSite>>;
   /** Stil je Block als Kurzform Linie + Epoche, z. B. „C3“ (engine/stadiumStyles.ts styleKey); fehlt = schlichter Sichtbeton. */
   styles?: Partial<Record<BlockId, string>>;
+  /** Sitzfarben je Tribüne und Schriftzüge in den Sitzen (fertige Farben, engine/stadiumLook.ts); fehlt = alle Sitze in Vereinsfarbe. */
+  seatLook?: SeatLook;
   /** Grafikstufe: `high` = einzelne Sitze und feinere Zuschauer (Desktop mit Grafikkarte); fehlt = einfache Stufe. */
   detail?: 'high' | 'low';
   /** Jahr im Spiel: bestimmt die Häuser der Nachbarschaft (houses.ts); fehlt = gerechnete Häuser. */
@@ -173,7 +183,8 @@ export function materialsOf(pal: Palette): Record<Mat, MeshStandardMaterial> {
   for (const m of Object.keys(pal.color) as Mat[])
     { out[m] = new MeshStandardMaterial({ color: pal.color[m], roughness: pal.rough[m] ?? 0.9, metalness: pal.metal[m] ?? 0, flatShading: true, side: DoubleSide,
       emissive: pal.glow[m] ? pal.color[m] : '#000000', emissiveIntensity: pal.glow[m] ?? 0 });
-    if (m === 'hullGlass') { out[m].transparent = true; out[m].opacity = 0.5; out[m].depthWrite = false; } }
+    if (m === 'hullGlass') { out[m].transparent = true; out[m].opacity = 0.5; out[m].depthWrite = false; }
+    if (m === 'loungeGlass') { out[m].transparent = true; out[m].opacity = 0.32; out[m].depthWrite = false; } }
   return out;
 }
 
@@ -196,7 +207,7 @@ export function* buildStadiumSteps(input: StadiumInput, part: PartialBuild = {})
   const flora = { climate: climateOf(input.geo?.[0], input.geo?.[1]), season: seasonOf(input.date, input.geo?.[0]), year: input.year ?? 2000, hi: high, seed: (input.geo?.[0] ?? 0) * 3.7 + (input.geo?.[1] ?? 0) * 1.3 };
   const resume = () => { Acc.hifi = high; setFloraContext(flora); };
   resume();
-  const pal = paletteOf(input.primary);
+  const pal = paletteOf(input.primary, input.seatLook);
   const mats = materialsOf(pal);
   const group = new Group();
   part.group = group; part.mats = mats;
@@ -208,6 +219,9 @@ export function* buildStadiumSteps(input: StadiumInput, part: PartialBuild = {})
   const seatChunks: SeatChunk[] = [];
   const detailLods: DetailLod[] = [];
   const profiles: Record<string, Profile> = {};
+  // Sitzmaterialien: Logen je Block (im Lauf gefüllt), Schriftzüge auf den Geraden (seatLook.ts)
+  const slots: Record<string, LoungeSlot[]> = {};
+  const seatCtx = seatCtxOf(dim, input.blocks, profiles, slots, input.seatLook);
   // Ring aus einem Guss (rundum dieselben Ränge, z. B. Neubau): hat eine Tribüne ein Logenband, läuft es als Umgang
   // rundum – sonst stünden Geraden und Kurven verschieden hoch und die Dächer passten nicht zusammen.
   const rowKey = (b: StadiumBlock) => b.tiers.map((t) => t.rows).join('/');
@@ -231,12 +245,13 @@ export function* buildStadiumSteps(input: StadiumInput, part: PartialBuild = {})
     }
     const prof = profileOf(shown, withBand);
     profiles[b.id] = prof;
+    slots[b.id] = bare ? [] : loungeSlots(dim, shown, prof);
     const acc = new Acc();
     if (high) acc.detail = new Acc();
     if (bare) {
       const goal = profileOf(site!.target, withBand);
       buildGround(acc, dim, b.id, goal.depth);
-      if (shown.tiers.length) buildBlock(acc, dim, shown, prof, null, high);
+      if (shown.tiers.length) buildBlock(acc, dim, shown, prof, null, seatCtx, high);
       if (shown.tiers.length < site!.target.tiers.length) buildColumns(acc, dim, b.id, prof.depth, goal.tiers[shown.tiers.length].d1, goal.tiers[shown.tiers.length].z1 * Math.min(1, 0.3 + site!.progress));
     } else {
       // zusammenhängende überdachte Blöcke derselben Seite im selben Stil (für Tragwerke über mehrere Blöcke)
@@ -245,7 +260,7 @@ export function* buildStadiumSteps(input: StadiumInput, part: PartialBuild = {})
       let i0 = k, i1 = k;
       while (i0 > 0 && same(side[i0 - 1])) i0--;
       while (i1 < side.length - 1 && same(side[i1 + 1])) i1++;
-      buildBlock(acc, dim, b, prof, specOf(input.styles?.[b.id]), high, ringTop, !!hull, side.slice(i0, i1 + 1).map((o) => o.id));
+      buildBlock(acc, dim, b, prof, specOf(input.styles?.[b.id]), seatCtx, high, ringTop, !!hull, side.slice(i0, i1 + 1).map((o) => o.id));
     }
     top = Math.max(top, prof.height);
     if (site) {
@@ -262,7 +277,7 @@ export function* buildStadiumSteps(input: StadiumInput, part: PartialBuild = {})
       for (const c of dg.children) { c.userData.noPick = true; (c as Mesh).castShadow = false; }
       g.add(dg); detailLods.push({ g: dg, c: sph.center, r: sph.radius, on: true }); triangles += acc.detail.tris;
     }
-    if (high) { const s = buildSeats(dim, shown, prof, mats); for (const m of s.meshes) g.add(m); seatChunks.push(...s.chunks); triangles += s.triangles; }
+    if (high) { const s = buildSeats(dim, shown, prof, mats, seatCtx); for (const m of s.meshes) g.add(m); seatChunks.push(...s.chunks); triangles += s.triangles; }
     group.add(g);
     anchors[b.id] = pointAt(frameOf(dim, b.id, 0.5), Math.max(4, prof.depth * 0.5), prof.height + (b.roof !== 'none' ? 9 : 3));
     { const key = side === 'curve' ? b.id : side; reach[key] = Math.max(reach[key] ?? 0, prof.depth, site ? profileOf(site.target, withBand).depth : 0); }

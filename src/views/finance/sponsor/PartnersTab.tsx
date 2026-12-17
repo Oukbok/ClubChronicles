@@ -95,7 +95,7 @@ export function PartnersTab({ ctx, onOpen }: { ctx: SpCtx; onOpen: (id: string) 
               {m.why.length ? m.why.map((w, i) => <div key={i} className={w.v > 0 ? 'p' : w.v < 0 ? 'n' : ''}><span>{w.t}</span><em>{w.v > 0 ? ['', 'etwas', 'gut', 'stark'][w.v] : ['', 'etwas', 'spürbar', 'stark'][-w.v]}</em></div>)
                 : <div><span>Noch nichts Besonderes</span><em>ruhig</em></div>}
             </div>
-            <button className="b3 b3-l spe-ask" disabled={cur.yearsLeft < 2 || !canAskRenewal(g, cur) || !!evOf(cur.id)} onClick={ask}>Vorzeitig verlängern anfragen</button>
+            <button className="b3 b3-xl spe-ask" disabled={cur.yearsLeft < 2 || !canAskRenewal(g, cur) || !!evOf(cur.id)} onClick={ask}>Vorzeitig verlängern anfragen</button>
             <div className="dnote">{note ?? 'Einmal je Saison und Partner. Begeisterte Partner bieten von sich aus an und ziehen bei Abwerbeangeboten eher nach.'}</div>
           </div>
         ) : <Empty icon="sponsoring" compact>Kein Partner gewählt.</Empty>}
@@ -111,8 +111,8 @@ function EventRow({ ctx, e, onOpen }: { ctx: SpCtx; e: SponsorEvent; onOpen: (id
       <SponsorLogo name={e.kind === 'poach' && e.offer ? e.offer.partner : e.partner} industry={e.kind === 'poach' && e.offer ? e.offer.industry : e.industry} year={year} variant="mark" className="spe-logo" />
       <div className="t"><EvTag e={e} /><b>{eventTitle(g, e)}</b><span>{e.status === 'open' ? e.cause : e.outcome}</span></div>
       <div className="r">
-        {e.status === 'open' ? <button className="b3 b3-l b3-primary" onClick={() => onOpen(e.id)}>{e.kind === 'poach' ? 'Vergleichen' : e.kind === 'extend' ? 'Ansehen' : 'Entscheiden'}</button>
-          : <button className="b3 b3-l" onClick={() => onOpen(e.id)}>Ansehen</button>}
+        {e.status === 'open' ? <button className="b3 b3-xl b3-primary" onClick={() => onOpen(e.id)}>{e.kind === 'poach' ? 'Vergleichen' : e.kind === 'extend' ? 'Ansehen' : 'Entscheiden'}</button>
+          : <button className="b3 b3-xl" onClick={() => onOpen(e.id)}>Ansehen</button>}
         <small>{e.status === 'open' ? `bis ${dayText(e.until)}` : dayText(e.date)}</small>
       </div>
     </div>

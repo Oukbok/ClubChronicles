@@ -65,6 +65,11 @@ gewählt = lila (auch im Modell, `TINT.sel`). Klick = nur diese, Strg = einzeln 
 (`stadium/standSelect.ts`). Knopf „Ganzes Stadion auswählen“, ein Kasten `.pln-sel` für alle Gewählten. Kennzahlenleiste im
 Planer immer „heute › Entwurf“ + farbige Änderung (`.sv-kpi-two`). Querschnitt `StandSection.tsx` zeichnet Ränge als Stufen.
 Tests `tests/stadium-planner.mjs`, `tests/planner-overlap.mjs`; Mockups `stadium-stand-select/`.
+**Klick aufs Stadion verwandelt nichts** (Pascal 17.12.2026): Klick auf eine Tribüne bei geschlossenem Planer zeigt immer den
+Umbau des heutigen Stadions, ein gemerkter Neubau-Entwurf bleibt gespeichert, ist aber erst über „Stadion planen“ › Vorhaben
+wieder zu sehen (`openStand(…, fromView)`). Der gemerkte Entwurf (localStorage `fm_stadium_plan`) gilt nur für denselben Verein,
+Manager, Startjahr, Baujahr und dieselbe Platzzahl – sonst tauchte in den Test-Vorlagen (gleicher Verein/Manager) ein fremder
+Entwurf auf. Test `node tests/stadium-click-stable.mjs` (`PLAN=new` legt vorher einen Neubau-Entwurf an).
 
 ## Stile (Etappe 5)
 `engine/stadiumStyles.ts`: fünf Linien (A Backstein & Giebel, B Sichtbeton, C Stahl, D Geschwungene Schale, E Glaskasten)
@@ -418,6 +423,23 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
   die Darsteller neu. Ohne Modelle bleiben die einfachen Figuren aus `people.ts`. Tempo der Läufer 1,25 bis 2,15 m/s,
   weil die Aufnahme ein Gehen ist.
 
+## Training mit echten Fußball-Bewegungen (17.12.2026, Pascal: „die Bälle warpen nur herum“, „Animationen krass basic“)
+- Bewegungen: 26 Feldspieler- und 19 Torwart-Aufnahmen der Torszene (Pass, Annahme, Schuss, Kopfball, Paraden, Fangen,
+  Abwurf, Laufen) als Skelett-GLB `images/stadium3d/models/training/moves.glb`/`moves-gk.glb` (ohne Mesh, Hüftweg
+  herausgerechnet). Erzeugen: `scripts/stadium3d/training/` (`build-moves.mjs` → `measure-moves.mjs` → `gen-data.mjs`,
+  Quelle = Torszene `public/match3d/tripo*/player.glb`, `_v2`-Fassungen aus Cascadeur werden bevorzugt). Gemessene Daten
+  (Dauer, Weg, Drehung, Kontaktpunkt/-zeit, Abwurfpunkt, Laufgeschwindigkeit) stehen in `trainingMoves.data.ts`.
+- `trainingMoves.ts` rechnet die Aufnahmen im Browser auf die Finaltag-Figuren um (`addTrainingMoves`, im Betrachter nach
+  `loadCeremonyModels`).
+- `drillPlay.ts` = Drehbuch: Figuren (`Fig`: hold/go/play/touch/close) und Ball (`Ball`: rest/roll/fly/hand/foot) als
+  Schleifen. `touch` stellt die Figur so hin, dass der gemessene Kontaktpunkt der Aufnahme genau zur Kontaktzeit am Ball
+  ist; der Ball bewegt sich nur nach Fuß-/Handkontakt (Rollen gebremst, Flug als Parabel). Was über das Schleifenende
+  hinausgeht, läuft am Anfang weiter.
+- Übungen in `drills.ts`: gemischt (Passpaare, Dribbling durch Stangen, Laufgruppe), Spielform mit Torabschluss,
+  Torschuss nach Zuspiel, Torwarttraining (Schüsse auf vier Höhen, Abwurf), Sprint, Rondo.
+- Test `npm run test:drillplay`: keine Sprünge von Spielern (> 9 m/s) oder Ball (> 32 m/s), jeder Stoß mit Fuß/Hand am Ball.
+  Bilder: `node tests/drill-shots.mjs`, Testseite `window.drillSpots(t)` nennt die Lage der Figuren.
+
 ## Stadien der Epoche ab 2003 (14.12.2026)
 - Zehn Vorschläge `PROPOSALS_03` (Kurzform „Z0“ … „Z9“, Testseite `showProposal('Z', …)`, Bilder `node tests/stadium3d-shots.mjs <ordner> nuller`).
   Pascal wählte 01, 03, 04, 06, 08: Linie A Ziegelbögen mit Glasband, C hohe Masten, D runde weiße Hülle (alle drei wie bisher),
@@ -455,7 +477,7 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
   erweitertes `free` zurück, damit Allee/Gruppen/Haine (grounds.ts) Wege und Anlagen meiden. Buden/Läden (SPOTS) unverändert.
   Zwischen Grenze und Ringstraße (`outerPark`, aufgerufen aus land.ts): Parkrasen, Spazierweg mit Bänken/Laternen, Baumgruppen;
   zugekaufte Grundstücke und Torzufahrten bleiben frei. Seit 17.12.2026 (Pascal): kein Grenzzaun und keine Hecke mehr (land.ts nur Tore),
-  Zaun und Tore an der Ringstraße (`FENCE_OUT` in land.ts),
+  Zaun und Tore an der Ringstraße (`FENCE_OUT` in land.ts); der Torweg geht von der Promenade bis zur Innenkante des Tors, erst dort beginnt die kurze Zufahrt zur Ringstraße (`GATE_PATH_END` in surroundings.ts, Wunsch Pascal: Straße endet sauber, wo der Weg beginnt),
   Gebäude (SPOTS `at`, `FAR_OUT` 64) über den ganzen Raum verteilt mit Zuweg zur Promenade, Besucher gehen bis zum Eingang (`front:`-Anker),
   zugekaufte Grundstücke rücken an die nächste freie Stelle neben den Gebäuden (`Block`); äußerer Weg als geschlossene Runde (weicht Grundstücken zur Straße hin aus), Eckwege innerer Parkweg → Eckanlage → Runde, dichtere Gruppen. Leistung: 5,3 Mio. Dreiecke (vorher 4,2). Prüfbilder `test-output/veg-shots.mjs` (era75, era2025, cornerA–D, pond).
 
@@ -531,3 +553,10 @@ Noch **nicht im Spiel**, nur Probe zum Vergleichen; Entscheidung über den Ausba
 - Rippen und feine Teile landen in `Acc.detail` und werden je Block als eigene Gruppe nur bis 70 m vom Rand der Hüllkugel gezeigt (`detailLod`, sonst Moiré). Stahl wird in der hohen Stufe als Doppel-T bzw. Rohr gezeichnet (`Acc.hifi`).
 - Oberflächen der hohen Stufe `hifi/surfaces.ts` (Beton, Stahl verzinkt hell, Blech matt, Kunststoff), Sitzschalen mit Entfernungsstufe in 10-m-Abschnitten (`seats.ts`, `SEAT_NEAR`).
 - Prüfbilder: `SET=e0 … e4 node tests/stadium-hifi-shots.mjs [ordner] [filter]`. Vorschaubilder für die Stil-Kachel im Planer: `SET=cards VIEW=720x720 node tests/stadium-hifi-shots.mjs test-output/cards`, dann je Bild auf 360×360 webp nach `images/stadium-planner/style-<Linie>-<Jahr>.webp` (Testseite `showCard`: Block `opp_m` freigestellt, Navy-Sitze, von hinten seitlich) und in `STYLE_PHOTOS` (`views/club/stadium/PlanTiles.tsx`).
+
+## Logen, VIP-Bereich, Sitzfarben und Schriftzüge (Wunsch Pascal 17.12.2026)
+- **Logen** (`stadium3d/lounges.ts`): je Loge des Blocks (`lounges`, max. 6 je Block) ein verglaster Raum im Logenband (`TierProfile.lounge`) – helles Glas `loungeGlass` (durchsichtig), warm leuchtende Rückwand `loungeLit`, Trennwände, Theke, Hängeleuchten; davor `BOX_ROWS` = 3 Reihen Logenplätze (`seatVip`) mit gläsernen Trennwänden. Abschnitte ohne Loge bleiben dunkles Glas. Tribünen mit nur einem Rang und Logen bekommen eine Logenreihe hinter der obersten Stufe (`Profile.box`, `layout.ts`, macht die Tribüne 5 m tiefer und 3,8 m höher). Lage der Logen: `loungeSlots` (5 m breit, mittig bzw. links und rechts vom Business-Club).
+- **VIP-Bereich** (`b.vip`): Business-Club in der Mitte des Bands (`VIP_SPAN` = ±22 % des Blocks, durchgehende Glasfront, Band in Vereinsfarbe, Tische), davor die obere Hälfte des Unterrangs als dunkle Polstersitze (`inVipZone`, gilt auch für die Kleidung der Zuschauer in `crowd.ts`) hinter einer Glasbrüstung mit Handlauf in Vereinsfarbe.
+- **Sitzmaterial je Sitz** (`stadium3d/seatLook.ts` `seatMatAt`): VIP/Logenplatz → Business → Schriftzug → Farbe der Tribüne (`seatMain` … `seatCurve`, `SIDE_SEAT` in palette.ts). Gilt für einzelne Sitze (seats.ts) und die Farbbänder der einfachen Stufe (build.ts, Läufe gleicher Farbe).
+- **Gestaltung** (`Stadium.look`, engine/stadiumLook.ts): Sitzfarbe je Tribüne (Kennungen `club`, `club2`, `red` …) und Schriftzug je Gerade (≤ 18 Zeichen, Pixelschrift 5 × 7 `engine/seatFont.ts`, oberster gemeinsamer Rang, nur ohne Stehplätze, `textBlocked`). Planer-Schritt „Gestaltung“ (`views/club/stadium/PlanLook.tsx`), wirkt sofort, kostenlos. Voreinstellung aus dem Datensatz `RealClub.look` (Editor › Vereine › Karteikarte), solange `Stadium.look` fehlt (`stadiumLookOf`).
+- Prüfbilder: `SET=vip node tests/stadium-hifi-shots.mjs test-output/vip` (Testseite `showVip`: Logen/VIP je Epoche, Nahaufnahmen, ein Rang, Schriftzüge).

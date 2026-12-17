@@ -11,10 +11,12 @@ import { SEAT_TRIS, seatLeg, seatShell } from './hifi/seatShell';
 import type { StadiumBlock } from '../types';
 import { Dim, Profile, TREAD, frameOf, inTunnelMouth, lengthOf, pointAt, sectionsOf } from './layout';
 import type { Mat } from './palette';
+import { type SeatCtx, seatMatAt } from './seatLook';
 
 export const SEAT_PITCH = 0.5;
-const KIND: Record<string, { m: Mat; back: number; w: number } | undefined> = {
-  schale: { m: 'seat', back: 0.4, w: 0.45 }, komfort: { m: 'seatComfort', back: 0.48, w: 0.46 }, business: { m: 'seatBusiness', back: 0.56, w: 0.47 },
+/** Form der Schale je Sitzart; die Farbe (Material) bestimmt seatLook.ts je Sitz. VIP- und Logenplätze haben die Business-Schale. */
+const KIND: Record<string, { back: number; w: number } | undefined> = {
+  schale: { back: 0.4, w: 0.45 }, komfort: { back: 0.48, w: 0.46 }, business: { back: 0.56, w: 0.47 },
 };
 
 /** Sitze eines Abschnitts in zwei Stufen: Schale mit Fuß (nah) und schlichte Schale (weiter weg). */
@@ -43,9 +45,9 @@ function shellOf(level: 0 | 1, back: number, w: number): BufferGeometry {
   return g;
 }
 
-export function buildSeats(dim: Dim, b: StadiumBlock, prof: Profile, mats: Record<Mat, MeshStandardMaterial>): { meshes: InstancedMesh[]; chunks: SeatChunk[]; triangles: number } {
+export function buildSeats(dim: Dim, b: StadiumBlock, prof: Profile, mats: Record<Mat, MeshStandardMaterial>, ctx: SeatCtx): { meshes: InstancedMesh[]; chunks: SeatChunk[]; triangles: number } {
   const by = new Map<string, { x: number; y: number; z: number; rot: number }[]>();
-  for (const t of prof.tiers) {
+  for (const [ti, t] of prof.tiers.entries()) {
     if (!KIND[t.seat]) continue;
     for (let r = 0; r < t.rows; r++) {
       const d = t.d0 + r * TREAD + 0.44, z = t.z0 + r * t.rise + 0.02;
@@ -57,8 +59,11 @@ export function buildSeats(dim: Dim, b: StadiumBlock, prof: Profile, mats: Recor
           if (inTunnelMouth(dim, b.id, prof, d, tt)) continue;
           const f = frameOf(dim, b.id, tt);
           const p = pointAt(f, d, z);
+          const m = seatMatAt(ctx, b, prof, ti, t, r, tt, f.x);
+          if (!m) continue;
+          const kind = m === 'seatVip' ? 'business' : t.seat;
           // Abschnitte von 10 × 10 m Grundfläche: jeder wechselt für sich die Stufe
-          const key = `${t.seat}|${Math.floor(p[0] / CELL)}|${Math.floor(p[1] / CELL)}`;
+          const key = `${kind}|${m}|${Math.floor(p[0] / CELL)}|${Math.floor(p[1] / CELL)}`;
           const list = by.get(key) ?? [];
           by.set(key, list);
           list.push({ x: p[0], y: p[1], z: p[2], rot: Math.atan2(-f.nx, -f.ny) });
@@ -83,9 +88,10 @@ export function buildSeats(dim: Dim, b: StadiumBlock, prof: Profile, mats: Recor
   };
   for (const [key, list] of by) {
     if (!list.length) continue;
-    const k = KIND[key.split('|')[0]]!;
-    const near = make(shellOf(0, k.back, k.w), [mats[k.m], mats.steel], list, k.m);
-    const mid = make(shellOf(1, k.back, k.w), mats[k.m], list, k.m);
+    const [kind, mk] = key.split('|') as [string, Mat];
+    const k = KIND[kind]!;
+    const near = make(shellOf(0, k.back, k.w), [mats[mk], mats.steel], list, mk);
+    const mid = make(shellOf(1, k.back, k.w), mats[mk], list, mk);
     near.visible = false;
     let cx = 0, cy = 0, cz = 0;
     for (const s of list) { cx += s.x; cy += s.z; cz += s.y; }

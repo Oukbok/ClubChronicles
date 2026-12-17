@@ -178,6 +178,9 @@
   --pos: var(--green);
   /* Hover der Haupt-/Weiter-Knöpfe (Wunsch Pascal: grün statt grau) */
   --go-hover: #4fb383; --go-hover-2: #2f8a5e; --go-hover-ink: #06180f; --go-hover-hi: #a8e3c4;
+  /* Grüner Weiter-Knopf (.b3-go, Wunsch Pascal 17.12.2026) und roter Warn-Knopf bei Fehler in der Aufstellung (.b3-warn) */
+  --go-bg: #2f8a5e; --go-bg-hover: #277550; --go-ink: #ffffff;
+  --warn-btn-bg: #b3261e; --warn-btn-bg-hover: #9a1f19; --warn-btn-ink: #ffffff;
   /* Assistent „Neues Spiel“ (24-newgame.css, Wunsch Pascal: mehr Farbe, ruhig): Ersatz-Akzent Rot wie der
      Startbildschirm (Wunsch Pascal 1.12.2026, statt Bernstein) = aktueller Schritt/Weiter/Auswahl (--ng-accent für
      Schrift/Linien, --ng-primary für den Hauptknopf), Grün = an/erledigt, Töne nach Bedeutung
@@ -227,6 +230,8 @@
   --coin-gold: #e2b23c; --coin-gold-line: #b5871b;
   --coin-platinum: #a9d6d8; --coin-platinum-line: #6aa6a9;
   --coin-ring: rgba(255, 255, 255, 0.55);
+  --coin-bronze-mark: #7a4826; --coin-silver-mark: #6f7783; --coin-gold-mark: #8f6608;
+  --coin-drag-shadow: rgba(0, 0, 0, 0.55);
   /* Sterne mit Spanne (components/StarRating.tsx): sicher gelb, geschätzt weiß, leer */
   /* Sterne (Mockup Transfermarkt, Wunsch Pascal 30.11.): sicher Gold, Spanne Hellgold, leer nur Umriss */
   --star-sure: #e9ac12; --star-sure-line: #d99a08;

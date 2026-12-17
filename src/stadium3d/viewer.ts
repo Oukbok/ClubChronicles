@@ -33,6 +33,7 @@ import { grassDetail, turfMaterial } from './turf';
 import { bakeCrowdCards, bakeCrowdCardsStep } from './crowdModels';
 import { CeremonyView, type CeremonyInput, type CeremonyPhase } from './ceremony';
 import { loadCeremonyModels } from './ceremonyModels';
+import { addTrainingMoves } from './trainingMoves';
 import { BoxGeometry, Group } from 'three';
 import { CLEAR_DAY, CLEAR_NIGHT, WeatherRig, compass, fogRange, lightingOf, type SceneConditions } from '../weather3d/rig';
 import { disposeGroup, lightCones, weatherSurfaces, type SurfaceKind } from '../weather3d/surfaces';
@@ -184,7 +185,7 @@ export class StadiumViewer {
     let animOn = true;
     try { animOn = localStorage.getItem('fm_stadium_anim') !== '0'; } catch { /* ohne Speicher */ }
     this.animate = this.opts.animate ?? (this.high && animOn);
-    this.surfaces = new Surfaces(this.renderer.capabilities.getMaxAnisotropy(), this.high ? 2 : 1, this.high ? ['seat', 'seatComfort', 'seatBusiness'] : []);
+    this.surfaces = new Surfaces(this.renderer.capabilities.getMaxAnisotropy(), this.high ? 2 : 1, this.high ? ['seat', 'seatComfort', 'seatBusiness', 'seatMain', 'seatOpp', 'seatNorth', 'seatSouth', 'seatCurve', 'seatTextMain', 'seatTextOpp', 'seatVip'] : []);
     if (this.high) this.hifi = new HifiSurfaces(this.renderer.capabilities.getMaxAnisotropy());
     this.rig = new WeatherRig({ quality: this.high ? 'high' : 'low', pitch: [PITCH_X, PITCH_Y] });
     this.scene.add(this.rig.group);
@@ -375,7 +376,8 @@ export class StadiumViewer {
     this.pickables = this.model.group.children.filter((c) => !c.userData.noPick);
     if (this.model.actors.length) { this.actors = new Actors(this.model.actors, this.model.mats); this.scene.add(this.actors.group); }
     // Spieler im Training: fertige Figuren einmal nachladen, dann nur die Darsteller neu aufbauen
-    if (this.high && this.actors?.wantsPlayers) void loadCeremonyModels().then((got) => {
+    if (this.high && this.actors?.wantsPlayers) void loadCeremonyModels().then(async (got) => {
+      if (got) await addTrainingMoves(got);
       if (!got || this.gone || !this.model || !this.actors?.wantsPlayers) return;
       this.scene.remove(this.actors.group); this.actors.dispose();
       this.actors = new Actors(this.model.actors, this.model.mats); this.scene.add(this.actors.group);

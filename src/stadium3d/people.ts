@@ -14,6 +14,7 @@ import { CapsuleGeometry, Color, Group, InstancedMesh, Matrix4, MeshStandardMate
 import type { BufferGeometry } from 'three';
 import type { Actor } from './acc';
 import type { Mat } from './palette';
+import { sampleFig } from './drillPlay';
 
 const TROUSERS = ['#2b3140', '#3d3a36', '#4a5568', '#1f2a37', '#5b5346', '#6b7280', '#23303f'];
 const SKIN = ['#e6c3a5', '#d9ad8c', '#c4936f', '#9c6b4c', '#f0d2b8'];
@@ -76,6 +77,19 @@ export class People {
     this.list.forEach((a, i) => {
       const path = this.paths[i], len = path.len;
       let u: number, dir: number, sc = a.scale ?? 1;
+      if (a.play) {
+        // Drehbuch des Trainings (solange die fertigen Figuren laden): Lage und Blick daraus, Beine nach Tempo
+        const f = sampleFig(a.play, t, sc), walk = f.moving > 0.2 ? 1 : 0, w = t * (3.2 + f.moving * 2.4) + a.phase * 40, amp = walk * Math.min(0.75, 0.3 + f.moving * 0.14);
+        p.set(f.x, walk * Math.abs(Math.sin(w)) * 0.035 * sc, f.z); q.setFromAxisAngle(UP, f.h); s.set(sc, sc, sc); m.compose(p, q, s);
+        this.torso.setMatrixAt(i, m); this.head.setMatrixAt(i, m); this.hair.setMatrixAt(i, m);
+        for (let side = 0; side < 2; side++) {
+          const sg = side ? 1 : -1, ph = w + side * Math.PI, th = Math.sin(ph) * amp;
+          l.makeRotationX(th).setPosition(sg * 0.095, HIP, 0); this.thigh.setMatrixAt(i * 2 + side, l.premultiply(m));
+          l.makeRotationX(th + Math.max(0, -Math.cos(ph)) * amp * 1.5).setPosition(sg * 0.095, HIP - Math.cos(th) * THIGH, -Math.sin(th) * THIGH); this.shin.setMatrixAt(i * 2 + side, l.premultiply(m));
+          l.makeRotationX(-th * 0.85).setPosition(sg * 0.262, SHOULDER, 0); this.arm.setMatrixAt(i * 2 + side, l.premultiply(m));
+        }
+        return;
+      }
       if (a.ride) {
         const c = t * a.ride.rate + a.ride.phase, x = c - Math.floor(c), w = (x - a.ride.from) / (a.ride.to - a.ride.from);
         if (w <= 0 || w >= 1) { sc = 0; u = 0; dir = 0; } else { u = w; dir = 1; sc *= Math.min(1, w * 14, (1 - w) * 14); }

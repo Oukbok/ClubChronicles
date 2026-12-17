@@ -368,20 +368,26 @@ body { background: var(--paper-page); }
    --nc-ar Seitenverhältnis, --nc-l/-t/-w/-h/-b Lage der Bildschirmfläche in % des Bildes. */
 .dz-news-slot { display: grid; min-width: 0; min-height: 0; }
 .dz-news-slot[data-frame] { container-type: size; }
-/* 1980: kittgraues Büroterminal (Pascal 5.12.2026, Hintergrund Cyan statt durchsichtig geliefert, Quelle
-   newscenter-desk/1980-terminal-quelle.png); Werte direkt aus dem Bild gemessen, nicht über newscenter-frames.py */
-.dz-news-slot[data-frame='1980'] { --nc-img: url('assets/dossier/frames/1980.webp'); --nc-ar: 1496 / 984;
-  --nc-l: 5.882%; --nc-t: 5.691%; --nc-w: 88.302%; --nc-h: 84.959%; --nc-b: 9.350%; }
-.dz-news-slot[data-frame='1990'] { --nc-img: url('assets/dossier/frames/1990.webp'); --nc-ar: 1401 / 1006;
-  --nc-l: 2.926%; --nc-t: 6.561%; --nc-w: 94.218%; --nc-h: 83.499%; --nc-b: 9.940%; }
-/* 2000: überarbeiteter Laptop von Pascal (4.12.2026, Kamera im Rahmen, Unterteil weiter aufgeklappt), schon
-   durchsichtig geliefert; Werte direkt aus dem Bild gemessen, nicht über newscenter-frames.py */
-.dz-news-slot[data-frame='2000'] { --nc-img: url('assets/dossier/frames/2000.webp'); --nc-ar: 1511 / 1027;
-  --nc-l: 5.361%; --nc-t: 4.284%; --nc-w: 89.345%; --nc-h: 83.155%; --nc-b: 12.561%; }
-.dz-news-slot[data-frame='2010'] { --nc-img: url('assets/dossier/frames/2010.webp'); --nc-ar: 1381 / 957;
-  --nc-l: 2.172%; --nc-t: 2.194%; --nc-w: 95.583%; --nc-h: 87.774%; --nc-b: 10.031%; }
-.dz-news-slot[data-frame='2020'] { --nc-img: url('assets/dossier/frames/2020.webp'); --nc-ar: 1413 / 953;
-  --nc-l: 3.326%; --nc-t: 4.302%; --nc-w: 93.418%; --nc-h: 88.143%; --nc-b: 7.555%; }
+/* Höhere Geräte (Wunsch Pascal 17.12.2026): alle Geräte etwa 5:4 wie die Mittelspalte, damit oben und unten kein
+   leeres Holz bleibt. Gemini-Bilder (Quellen im Projektordner zentrale-mitte-mockups/gemini-quellen/04), ohne Logos
+   und ohne Ähnlichkeit zu bekannten Marken; 1980/1990 seitlich und oben schmaler geschnitten und in der Mitte
+   verbreitert (gleichförmige Flächen, nichts gedehnt). --nc-ol/-ot/-ow/-oh = ganzes Bildschirmloch (runde Röhrenecken),
+   darunter liegt die helle Bildschirmfläche. */
+.dz-news-slot[data-frame='1980'] { --nc-img: url('assets/dossier/frames/1980.webp'); --nc-ar: 2416 / 1928;
+  --nc-l: 5.215%; --nc-t: 8.506%; --nc-w: 89.611%; --nc-h: 75.934%; --nc-b: 15.560%;
+  --nc-ol: 4.346%; --nc-ot: 6.535%; --nc-ow: 91.349%; --nc-oh: 79.927%; }
+.dz-news-slot[data-frame='1990'] { --nc-img: url('assets/dossier/frames/1990.webp'); --nc-ar: 2156 / 1717;
+  --nc-l: 5.334%; --nc-t: 8.445%; --nc-w: 89.286%; --nc-h: 74.199%; --nc-b: 17.356%;
+  --nc-ol: 4.685%; --nc-ot: 7.105%; --nc-ow: 90.584%; --nc-oh: 77.111%; }
+.dz-news-slot[data-frame='2000'] { --nc-img: url('assets/dossier/frames/2000.webp'); --nc-ar: 1814 / 1406;
+  --nc-l: 7.938%; --nc-t: 5.405%; --nc-w: 84.123%; --nc-h: 81.650%; --nc-b: 12.945%;
+  --nc-ol: 7.883%; --nc-ot: 5.405%; --nc-ow: 84.234%; --nc-oh: 81.650%; }
+.dz-news-slot[data-frame='2010'] { --nc-img: url('assets/dossier/frames/2010.webp'); --nc-ar: 2272 / 1817;
+  --nc-l: 5.590%; --nc-t: 6.824%; --nc-w: 88.820%; --nc-h: 84.205%; --nc-b: 8.971%;
+  --nc-ol: 5.546%; --nc-ot: 6.824%; --nc-ow: 88.864%; --nc-oh: 84.205%; }
+.dz-news-slot[data-frame='2020'] { --nc-img: url('assets/dossier/frames/2020.webp'); --nc-ar: 2161 / 1706;
+  --nc-l: 5.275%; --nc-t: 6.917%; --nc-w: 89.588%; --nc-h: 86.342%; --nc-b: 6.741%;
+  --nc-ol: 5.229%; --nc-ot: 6.917%; --nc-ow: 89.681%; --nc-oh: 86.401%; }
 .dz-news[data-frame] {
   justify-self: center; align-self: center;   /* senkrecht mittig zwischen oberster und unterster Seitenbox (Wunsch Pascal 4.12.2026) */
   width: min(100cqw, calc(100cqh * var(--nc-ar)));
@@ -396,8 +402,8 @@ body { background: var(--paper-page); }
 .dz-news[data-frame]::before, .dz-news[data-frame]::after { content: ''; position: absolute; pointer-events: none; }
 .dz-news[data-frame]::before {
   z-index: -1; background: var(--nc-screen);
-  left: calc(var(--nc-l) - 6px); top: calc(var(--nc-t) - 6px);
-  width: calc(var(--nc-w) + 12px); height: calc(var(--nc-h) + 12px);
+  left: calc(var(--nc-ol) - 4px); top: calc(var(--nc-ot) - 4px);
+  width: calc(var(--nc-ow) + 8px); height: calc(var(--nc-oh) + 8px);
 }
 .dz-news[data-frame]::after { inset: 0; z-index: 1; background: var(--nc-img) center / 100% 100% no-repeat; }
 /* Farbstufe je Epoche: Bildschirmton und Schrift (Röhre leicht grünlich, 90er grau, Laptop kühl) */
