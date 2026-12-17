@@ -150,12 +150,17 @@ export function buildPark(acc: Acc, p: ParkInput): Free {
     use.strips.push([...at(inner), ...at(base + p0), 4]);
     if (fence != null) { strip(acc, hard, [at(base + p1 - 0.5), at(fence)], 5, Z); use.strips.push([...at(base + p1), ...at(fence), 5]); }
   }
-  // 4) Vorplätze der Plätze: von hinter dem Gebäude bis auf die Promenade
+  // 4) Vorplätze der Plätze; weit draußen stehende Gebäude bekommen dazu einen Weg vom Eingang zur Promenade
   for (const [f, hw, fd, out, key] of venues) {
-    if (key === 'parking' || key === 'transit') continue;
+    if (key === 'parking' || key === 'transit') { if (out > p1) { const q = (vv: number): P => [f.x + f.nx * vv, f.y + f.ny * vv]; strip(acc, hard, [q(p1 - out - 0.5), q(-1)], 3.5, Z); use.strips.push([...q(p1 - out), ...q(0), 3.5]); } continue; }
     const v0 = -6, v1 = Math.max(fd + 3, p0 + 3 - out), u = hw + 3;
     const q = (uu: number, vv: number): V => [f.x + f.nx * vv - f.ny * uu, f.y + f.ny * vv + f.nx * uu, Z];
     acc.quad(hard, q(-u, v0), q(u, v0), q(u, v1), q(-u, v1));
+    if (out > p1) {
+      const a = q(0, p1 - out - 0.5), b = q(0, v0 + 0.5);
+      strip(acc, hard, [[a[0], a[1]], [b[0], b[1]]], 2.5, Z);
+      use.strips.push([a[0], a[1], b[0], b[1], 2.5]);
+    }
   }
   // 5) Parkweg: geschwungener Rundweg zwischen Promenade und Grenze, in den großen Ecken weit ausholend,
   //    mit Bänken und Laternen; hinter ihm in jeder Ecke eine Anlage (Teich, Rondell, Spielwiese)
@@ -311,7 +316,7 @@ function meadowTree(acc: Acc, c: P, k: number, year: number, use: ParkUse, bloom
  * Zugekaufte Grundstücke (`taken`: Seite, Mitte u, halbe Breite, v0, v1) und die Torzufahrt bleiben frei.
  * `o` = Abstand der Grenze vom Spielfeldrand, `ring` = Abstand der Ringstraße von der Grenze.
  */
-export function outerPark(acc: Acc, dim: Dim, o: number, ring: number, taken: [number, number, number, number, number][], year = 2000) {
+export function outerPark(acc: Acc, dim: Dim, o: number, ring: number, taken: [number, number, number, number, number][], year = 2000, blocks: { x: number; y: number; ax: number; ay: number }[] = []) {
   const { climate, seed } = floraContext(), old = year < 1990, walk: Mat = old ? 'gravel' : 'pad';
   const hx = dim.fx + o, hy = dim.fy + o, edge = ring - 1.8;
   const sides: [Frame, number][] = [
@@ -322,7 +327,7 @@ export function outerPark(acc: Acc, dim: Dim, o: number, ring: number, taken: [n
   const plots = taken.map(([s, c, hw, v0, v1]) => {
     const [f] = sides[s], vm = (v0 + v1) / 2, hv = (v1 - v0) / 2;
     return { x: f.x + f.nx * vm - f.ny * c, y: f.y + f.ny * vm + f.nx * c, ax: f.nx ? hv : hw, ay: f.nx ? hw : hv };
-  });
+  }).concat(blocks);
   const inPlotW = (x: number, y: number, m: number) => plots.some((p) => Math.abs(x - p.x) < p.ax + m && Math.abs(y - p.y) < p.ay + m);
   // Spazierweg als geschlossener Rundweg in der Mitte des Streifens, leichte Wellen; an zugekauften Grundstücken weicht er
   // zwischen Grundstück und Straße aus. Er kreuzt die vier Torzufahrten, so hängen alle Wege zusammen.
@@ -330,8 +335,10 @@ export function outerPark(acc: Acc, dim: Dim, o: number, ring: number, taken: [n
   const loop: P[] = [];
   const offAt = (x: number, y: number, nx: number, ny: number, wave: number) => {
     let d = wave;
-    // an einem Grundstück: hinter das Grundstück (Richtung Straße) ausweichen, weich übergehend
+    // an einem Grundstück oder Gebäude: dahinter (Richtung Straße) ausweichen, weich übergehend
     for (const p of plots) {
+      const across = nx ? Math.abs(x - p.x) - p.ax : Math.abs(y - p.y) - p.ay;
+      if (across > 6 || Math.sign(nx ? x : y) !== Math.sign(nx ? p.x : p.y)) continue;
       const along = nx ? Math.abs(y - p.y) - p.ay : Math.abs(x - p.x) - p.ax;
       if (along < 10) { const t = along <= 0 ? 1 : 1 - along / 10, want = edge - 4.5 - vm; d = d + (want - d) * (t * t * (3 - 2 * t)); }
     }
