@@ -102,6 +102,7 @@ export function Stadium3D(p: Props) {
     let dead = false;
     let ro: ResizeObserver | null = null;
     const token = {};
+    let benching = false;
     // Fertige Modelle (Zuschauer, Requisiten) vor dem ersten Aufbau laden, höchstens 2,5 s: sonst baut der Betrachter das
     // Stadion zweimal auf, sobald sie da sind (Ruckeln beim Erscheinen, Pascal 15.12.2026)
     const models = import('../../../stadium3d/props').then(({ loadModels }) => Promise.race([loadModels(), new Promise((r) => setTimeout(r, 2500))])).catch(() => undefined);
@@ -111,9 +112,14 @@ export function Stadium3D(p: Props) {
       onWarm: () => {
         props.current.onWarmed?.();
         const v = viewer.current;
-        if (!v || !props.current.hidden || !v.high || !needsBench(v.gpu)) return;
-        const next = rateBench(v.gpu, v.tier, v.bench());
-        if (next) { dropStadiumViewer(); setGen((n) => n + 1); }
+        if (!v || benching || !props.current.hidden || !v.high || !needsBench(v.gpu)) return;
+        benching = true;
+        void v.benchAsync().then((ms) => {
+          benching = false;
+          if (dead || viewer.current !== v || !Number.isFinite(ms)) return;
+          const next = rateBench(v.gpu, v.tier, ms);
+          if (next) { dropStadiumViewer(); setGen((n) => n + 1); }
+        });
       },
       // „bereit“ erst mit dem ersten Bild (bis dahin übersetzt der Betrachter die Shader im Hintergrund, der Ladehinweis bleibt)
       onFrame: () => { if (!shownOnce.current) { shownOnce.current = true; setState('ready'); } },

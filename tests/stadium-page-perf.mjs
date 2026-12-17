@@ -86,16 +86,59 @@ async function phase(name, fn) {
   }
 }
 await page.waitForTimeout(1500); await closeAll(page); // „Nächstes Spiel“ geht erst nach dem Laden auf
+// PROF=idle,open,md (PROFMD=1 = md): Rechenzeit nach Funktionen und längste Rechenblöcke im Leerlauf, beim Öffnen, beim Spieltag
+const PROF = new Set((process.env.PROF || (process.env.PROFMD ? 'md' : '')).split(',').filter(Boolean));
+async function profStart(name) {
+  if (!PROF.has(name)) return null;
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); await cdp.send('Profiler.start');
+  return cdp;
+}
+async function profStop(cdp) {
+  if (!cdp) return;
+  {
+    const { profile } = await cdp.send('Profiler.stop');
+    const byId = new Map(profile.nodes.map((n) => [n.id, n])), self = new Map(), parent = new Map();
+    profile.samples.forEach((id, i) => self.set(id, (self.get(id) ?? 0) + (profile.timeDeltas[i] ?? 0)));
+    for (const n of profile.nodes) for (const c of n.children ?? []) parent.set(c, n.id);
+    const key = (n) => `${n.callFrame.functionName || '(anon)'} ${n.callFrame.url.split('/').pop()}:${n.callFrame.lineNumber}`;
+    const incl = new Map(); for (const [id, tm] of self) { const seen = new Set(); for (let x = id; x; x = parent.get(x)) { const k = key(byId.get(x)); if (seen.has(k)) continue; seen.add(k); incl.set(k, (incl.get(k) ?? 0) + tm); } }
+    console.log([...incl].filter(([k]) => !/^\((idle|program|root|garbage)/.test(k)).sort((p, q) => q[1] - p[1]).slice(0, 45).map(([k, tm]) => `  PROF ${(tm / 1000).toFixed(0)} ${k}`).join('\n'));
+    // längste Rechenblöcke: zusammenhängende Proben ohne Leerlauf, darin die Funktionen
+    const idleId = new Set(profile.nodes.filter((n) => /^\((idle|program|root)\)/.test(n.callFrame.functionName)).map((n) => n.id));
+    const segs = []; let cur = null, tAt = profile.startTime;
+    profile.samples.forEach((id, i) => { tAt += profile.timeDeltas[i] ?? 0; if (idleId.has(id)) { if (cur) { segs.push(cur); cur = null; } } else { if (!cur) cur = { t0: tAt, t1: tAt, ids: [] }; cur.t1 = tAt; cur.ids.push([id, profile.timeDeltas[i + 1] ?? 0]); } });
+    if (cur) segs.push(cur);
+    for (const s of segs.sort((p, q) => (q.t1 - q.t0) - (p.t1 - p.t0)).slice(0, 4)) {
+      const inc = new Map(); for (const [id, tm] of s.ids) { const seen = new Set(); for (let x = id; x; x = parent.get(x)) { const k = key(byId.get(x)); if (seen.has(k)) continue; seen.add(k); inc.set(k, (inc.get(k) ?? 0) + tm); } }
+      console.log(`  BLOCK ${((s.t1 - s.t0) / 1000).toFixed(0)} ms bei +${((s.t0 - profile.startTime) / 1000).toFixed(0)}: ` + [...inc].filter(([k]) => !/^\((root|program)/.test(k)).sort((p, q) => q[1] - p[1]).slice(0, 14).map(([k, tm]) => `${(tm / 1000).toFixed(0)} ${k}`).join(' | '));
+    }
+  }
+}
+// SHOTS=Pfadpräfix: Bildschirmfotos nach dem Öffnen, mit Gelände-Fenster und am Spieltag
+const SHOTS = process.env.SHOTS;
+// PRELOAD_WAIT=ms: so lange still auf der Zentrale warten – das Spiel bereitet das Stadion im Leerlauf vor (shell/StadiumPreload.tsx)
+if (process.env.PRELOAD_WAIT) await phase('Leerlauf (Vorbereiten)', async () => { const cdp = await profStart('idle'); await page.mouse.move(5, 5); await page.waitForTimeout(Number(process.env.PRELOAD_WAIT)); await profStop(cdp); });
 await phase('Öffnen', async () => {
+  const cdp = await profStart('open');
   await page.locator('.hd-nav-item:has-text("Verein")').first().click(); await page.waitForTimeout(250);
   await page.locator('.tn-sub-item:has-text("Stadion")').first().click();
   await waitStadium(page, 120000);
   await page.waitForTimeout(6000); // Nachladen (Modelle, Bilder) abwarten
+  await profStop(cdp);
 });
 const box = await page.locator('.s3d-canvas').boundingBox();
 console.log('  Bilder/Geometrien vorab hochgeladen [Anzahl, ms]:', JSON.stringify(await page.evaluate(() => [window.__s3dTex ?? null, window.__s3dGeo ?? null])));
 // Erstes Herauszoomen und Verschieben: neue Teile (Häuser, Park, Umland) werden erst jetzt sichtbar (Hinweis Pascal 15.12.2026)
 const view0 = await page.evaluate(() => { const v = document.querySelector('.s3d-canvas').stadium; return { zoom: v.zoom, px: v.px, pz: v.pz, az: v.az, el: v.el }; });
+if (SHOTS) {
+  await page.screenshot({ path: `${SHOTS}-offen.png` });
+  // weit herausgezoomt: Grundstücke rundum mit Rahmen der kaufbaren
+  const z = await page.evaluate(() => { const v = document.querySelector('.s3d-canvas').stadium; const z0 = v.zoom; v.zoom = 5.5; v.el = 1.0; v.render(); return z0; });
+  await page.waitForTimeout(1500); await page.screenshot({ path: `${SHOTS}-weit.png` });
+  console.log('  kaufbare Grundstücke:', await page.evaluate(() => document.querySelector('.s3d-canvas').stadium.marks.plotsBuyable?.length ?? 0));
+  await page.evaluate((z0) => { const v = document.querySelector('.s3d-canvas').stadium; v.zoom = z0; v.el = 0.7; v.render(); }, z); await page.waitForTimeout(500);
+}
 await phase('Erstes Zoom/Verschieben', async () => {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   for (let i = 0; i < 25; i++) { await page.mouse.wheel(0, 120); await page.waitForTimeout(16); }
@@ -170,11 +213,22 @@ await phase('Klick Grundstück', async () => {
 });
 await phase('Gelände-Knopf', async () => {
   const b = page.locator('.sv-bar button:has-text("Gelände"), .sv-bar [data-key="grounds"]').first();
-  if (await b.count()) { await b.click(); await page.waitForTimeout(2000); await page.keyboard.press('Escape'); await page.waitForTimeout(500); } else console.log('  (Knopf nicht gefunden)');
+  if (await b.count()) {
+    await b.click(); await page.waitForTimeout(2000);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}-gelaende.png` });
+    await page.keyboard.press('Escape'); await page.waitForTimeout(500);
+    console.log('  Fenster nach Escape:', await page.locator('.sv-pop').count() ? 'noch offen' : 'zu');
+  } else console.log('  (Knopf nicht gefunden)');
 });
 await phase('Spieltag an', async () => {
   const b = page.locator('.sv-bar button:has-text("Spieltag")').first();
+  const cdp = await profStart('md');
   if (await b.count()) { await b.click(); await page.waitForTimeout(5000); } else console.log('  (Knopf nicht gefunden)');
+  await profStop(cdp);
 });
+if (SHOTS) { await page.screenshot({ path: `${SHOTS}-spieltag.png` });
+  // Lichtkegel kräftig (Einstellungen › Anzeige › 3D-Grafik)
+  await page.evaluate(() => { localStorage.setItem('fm_stadium_cones', 'kraeftig'); const v = document.querySelector('.s3d-canvas').stadium; v.applyLight(); v.render(); });
+  await page.waitForTimeout(1500); await page.screenshot({ path: `${SHOTS}-kegel.png` }); console.log('  Bilder:', SHOTS + '-*.png'); }
 console.log('GPU:', await page.evaluate(() => { const gl = document.createElement('canvas').getContext('webgl2'); const e = gl?.getExtension('WEBGL_debug_renderer_info'); return e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : '?'; }));
 await browser.close(); server.close();

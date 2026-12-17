@@ -13,7 +13,7 @@ import { BufferGeometry, Color, InstancedBufferAttribute, InstancedMesh, Matrix4
 import type { Group, Texture, WebGLRenderer } from 'three';
 import type { Fig } from './crowd';
 import { FanUniforms, fanMaterial } from './fanShader';
-import { bakeCrowdAtlas, buildImpostors, crowdAtlas } from './crowdImpostors';
+import { bakeCrowdAtlas, bareInstanced, buildImpostors, crowdAtlas } from './crowdImpostors';
 
 /** Art der Figur: normale Zuschauer, Kinder, Trikotträger, vermummte Ultras, VIP in Casual Schick (Wunsch Pascal 14.12.2026). */
 export type CrowdKind = 'normal' | 'kid' | 'jersey' | 'ultra' | 'vip';
@@ -139,7 +139,7 @@ export function crowdLod(figs: Fig[], hide: (ids: number[], on: boolean) => void
   const which = figs.map((f) => { const p = pool(f); return names.indexOf(p[Math.floor(h(f.x, f.y) * p.length) % p.length][0]); });
   const meshes = names.map((n) => {
     const l = loaded.get(n)!;
-    const im = new InstancedMesh(l.geo, modelMaterial(l.map, u), Math.min(NEAR_MAX, figs.length));
+    const im = bareInstanced(l.geo, modelMaterial(l.map, u), Math.min(NEAR_MAX, figs.length));
     im.count = 0; im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true;
     im.raycast = () => { /* nicht anklickbar */ };
     im.instanceColor = new InstancedBufferAttribute(new Float32Array(im.instanceMatrix.count * 3), 3);
