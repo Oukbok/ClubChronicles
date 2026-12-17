@@ -24,16 +24,22 @@ const T = (acc: Acc, f: Frame, u: number, v: number, s: number, id?: 'fruit') =>
 function green(acc: Acc, f: Frame, u0: number, u1: number, v0: number, v1: number, k: number) {
   if (v1 - v0 < 10 || u1 - u0 < 8) return;
   acc.box('hedge', f, u0 + 0.5, u1 - 0.5, v1 - 1.6, v1 - 0.6, 0, 1.3);
-  const um = (u0 + u1) / 2, amp = (u1 - u0) * 0.22, n = Math.max(4, Math.round((v1 - v0 - 4) / 2.4));
-  for (let i = 0; i < n; i++) { const v = v0 + 2 + i * ((v1 - v0 - 5) / n), u = um + Math.sin(i * 0.45 + k) * amp; acc.box('paved', f, u - 1, u + 1, v, v + 2.1, 0.05, 0.1); if (i % 6 === 3) acc.box('bench', f, u + 1.5, u + 2.1, v - 0.8, v + 0.8, 0.42, 0.48); }
-  const trees = Math.round(((u1 - u0) * (v1 - v0)) / 140);
+  // Wiese mit Baumgruppen, ohne Weg ins Leere (Pascal: Wege müssen irgendwo hinführen).
+  const trees = Math.round(((u1 - u0) * (v1 - v0)) / 170);
   for (let i = 0; i < trees; i++) {
-    const v = v0 + 3 + hash(k + i * 1.7) * (v1 - v0 - 6), path = um + Math.sin(((v - v0 - 2) / ((v1 - v0 - 5) / n)) * 0.45 + k) * amp;
-    let u = u0 + 2.5 + hash(k + i * 2.9) * (u1 - u0 - 5);
-    if (Math.abs(u - path) < 3.5) u = path + (u < path ? -3.5 : 3.5);
-    if (u < u0 + 2 || u > u1 - 2) continue;
+    const g = Math.floor(i / 3), cu = u0 + 4 + hash(k + g * 5.3) * (u1 - u0 - 8), cv = v0 + 5 + hash(k + g * 7.1) * (v1 - v0 - 9);
+    const u = cu + (hash(k + i * 2.9) - 0.5) * 7, v = cv + (hash(k + i * 1.7) - 0.5) * 7;
+    if (u < u0 + 2 || u > u1 - 2 || v < v0 + 2.5 || v > v1 - 2.5) continue;
     T(acc, f, u, v, 0.55 + hash(k + i * 4.1) * 0.35);
   }
+}
+
+/** Zufahrt neben dem Haus (rechts von `uEdge`) von der Straße bis `vEnd`; false, wenn kein Platz ist. */
+function driveway(acc: Acc, f: Frame, uEdge: number, u1: number, vEnd: number): boolean {
+  const a = uEdge + 1.5, b = Math.min(u1 - 1.5, a + 5.5);
+  if (b - a < 4) return false;
+  acc.box('asphalt', f, a, b, 0, vEnd, 0.05, 0.1);
+  return true;
 }
 
 /** Reisebus von vorn (−v) nach hinten, Länge 12 m. */
@@ -172,9 +178,11 @@ function hotel(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: number
   for (let u = um + 3; u < um + hw - 2; u += 5) { acc.box('steel', f, u - 0.04, u + 0.04, vb + 3 - 0.04, vb + 3 + 0.04, 0.25, 2.5); acc.box('adWhite', f, u - 1.3, u + 1.3, vb + 1.7, vb + 4.3, 2.4, 2.5); }
   // Gästeparkplatz und Garten hinten
   const vp = vb + 26;
-  if (vp + 14 < d) { acc.box('asphalt', f, u0 + 3, u1 - 3, vp, vp + 13, 0.05, 0.1); carRow(acc, f, u0 + 3, u1 - 3, vp + 3, k, e, 0.6); carRow(acc, f, u0 + 3, u1 - 3, vp + 10, k + 5, e, 0.5); }
+  // Zufahrt seitlich am Haus vorbei von der Straße zum Parkplatz
+  const lot = vp + 14 < d, drive = lot && driveway(acc, f, um + hw, u1, vp);
+  if (lot) { acc.box('asphalt', f, u0 + 3, u1 - 3, vp, vp + 13, 0.05, 0.1); carRow(acc, f, u0 + 3, u1 - 3, vp + 3, k, e, 0.6); carRow(acc, f, u0 + 3, u1 - 3, vp + 10, k + 5, e, 0.5); }
   green(acc, f, u0 + 1, u1 - 1, Math.min(d - 2, vp + 16), d - 1, k);
-  for (let v = 4; v < vb + 20; v += 9) for (const u of [u0 + 3, u1 - 3]) T(acc, f, u, v, 0.65);
+  for (let v = 4; v < vb + 20; v += 9) for (const u of drive ? [u0 + 3] : [u0 + 3, u1 - 3]) T(acc, f, u, v, 0.65);
 }
 
 // ---------------------------------------------------------------- Geschäftshaus
@@ -210,7 +218,7 @@ function office(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: numbe
   acc.box('dark', f, um + hw - 7, um + hw - 2, v0 + dep, v0 + dep + 8, -0.6, 0.1);
   acc.box('concrete', f, um + hw - 7.3, um + hw - 1.7, v0 + dep, v0 + dep + 8, 0.1, 1.0);
   const vp = v0 + dep + 12;
-  if (vp + 14 < d) { acc.box('asphalt', f, u0 + 3, u1 - 3, vp, vp + 13, 0.05, 0.1); carRow(acc, f, u0 + 3, u1 - 3, vp + 3, k + 9, e, 0.7); carRow(acc, f, u0 + 3, u1 - 3, vp + 10, k + 13, e, 0.6); }
+  if (vp + 14 < d) { driveway(acc, f, um + hw, u1, vp); acc.box('asphalt', f, u0 + 3, u1 - 3, vp, vp + 13, 0.05, 0.1); carRow(acc, f, u0 + 3, u1 - 3, vp + 3, k + 9, e, 0.7); carRow(acc, f, u0 + 3, u1 - 3, vp + 10, k + 13, e, 0.6); }
   green(acc, f, u0 + 1, u1 - 1, Math.min(d - 2, vp + 16), d - 1, k);
 }
 
@@ -251,6 +259,7 @@ function eventHall(acc: Acc, f: Frame, u0: number, u1: number, d: number, lv: nu
   for (const v of [vm - 6, vm + 2]) acc.box('dark', f, um + hw - 0.1, um + hw, v, v + 4, 1, 5);
   // Parkplatz hinter der Halle
   const vp = v0 + dep + 6;
+  driveway(acc, f, um + hw - 1.5, u1, vp + 13 < d ? vp : v0 + dep - 6); // über den Lieferhof
   for (let v = vp; v + 13 < d; v += 15) { acc.box('asphalt', f, u0 + 3, u1 - 3, v, v + 13, 0.05, 0.1); carRow(acc, f, u0 + 3, u1 - 3, v + 3, k + v, e, 0.45); carRow(acc, f, u0 + 3, u1 - 3, v + 10, k + v + 3, e, 0.4); }
   for (let v = v0; v < v0 + dep; v += 10) T(acc, f, u0 + 3, v, 0.7);
   void vm;

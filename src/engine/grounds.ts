@@ -400,12 +400,15 @@ export function checkNext(club: Club, gr: ClubGrounds, key: GroundsModuleKey, ye
 
 /**
  * Erstattung beim Abriss der obersten Stufe (Konzept „Vereinsviertel“: Abriss gibt einen Teil des Geldes zurück):
- * ein Viertel der heutigen Baukosten dieser Stufe, nach Zustand (Material, Einrichtung, Grundstückswert).
+ * ein Viertel der heutigen Baukosten dieser Stufe, nach Zustand (Material, Einrichtung, Grundstückswert),
+ * höchstens die Hälfte der Baukosten im Baujahr.
  */
 export function demolishRefund(gr: ClubGrounds, key: GroundsModuleKey, year: number): number {
   const st = gr.modules[key];
   if (!st || st.level < 1) return 0;
-  const v = buildCost(key, st.level, year) * 0.25 * Math.max(0.3, (st.condition ?? 100) / 100);
+  let v = buildCost(key, st.level, year) * 0.25 * Math.max(0.3, (st.condition ?? 100) / 100);
+  // Nie mehr als die Hälfte dessen, was die Stufe im Baujahr gekostet hat (alte Bauten werden kein Geschäft).
+  if (st.builtYear && st.builtYear < year) v = Math.min(v, buildCost(key, st.level, st.builtYear) * 0.5);
   return v >= 100000 ? Math.round(v / 10000) * 10000 : Math.round(v / 1000) * 1000;
 }
 
