@@ -125,11 +125,12 @@ function roofPylon(c: Ctx) {
 // ----------------------------------------------------------------------------- D: Stahlbogen, Putz mit Stufengiebeln
 function facadeD(c: Ctx) {
   const { k, prof } = c, db = prof.depth, zb = prof.height, L = k.len(db), w = 3.4 / L;
-  k.sweep('plaster', rect(db, 0, db + 0.6, zb + 1.1));
-  k.sweep(c.skin ?? 'cladClub', rect(db + 0.6, 0, db + 0.7, Math.min(3, zb * 0.3)));
+  // Entwurf: ganz weißer Baukörper (kein farbiger Sockel)
+  k.sweep('shell', rect(db, 0, db + 0.6, zb + 1.1));
+  k.sweep('concrete', rect(db + 0.55, 0, db + 0.7, 0.4));
   k.sweep('shell', rect(db - 0.1, zb + 0.9, db + 0.8, zb + 1.3));
   k.bays(11, db, (t, i) => {
-    if (i % 2 === 0) for (let q = 0; q < 5; q++) k.sweep(q === 4 ? 'shell' : 'plaster', rect(db, zb + 1.3 + q * 0.7, db + 0.6, zb + 2 + q * 0.7), Math.max(0, t - w * (1 - q / 5)), Math.min(1, t + w * (1 - q / 5)));
+    if (i % 2 === 0) for (let q = 0; q < 5; q++) k.sweep('shell', rect(db, zb + 1.3 + q * 0.7, db + 0.6, zb + 2 + q * 0.7), Math.max(0, t - w * (1 - q / 5)), Math.min(1, t + w * (1 - q / 5)));
     for (const z of zb > 9 ? [zb * 0.45, zb * 0.75] : [zb * 0.6]) for (const o of [-1.9, 0, 1.9]) {
       const a = Math.max(0, t + (o - 0.65) / L), b = Math.min(1, t + (o + 0.65) / L);
       k.sweep('glass', rect(db + 0.6, z, db + 0.64, z + 1.3), a, b);

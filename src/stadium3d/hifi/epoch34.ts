@@ -113,7 +113,7 @@ function facadeE3(c: Ctx) {
   k.glazing(db + 0.3, 0.3, zb + 1.1, 1.8, 3.4);
   // waagerechte Aluminium-Lamellen alle 0,45 m (einfache Stufe: 1,35 m), leicht schräg
   const step = k.hi ? 0.5 : 1;
-  for (let z = 0.6; z < zb + 1.6; z += step) { const fl = (z / (zb + 1.6)) * 0.9; k.sweep('shell', [[db + 0.8 + fl, z], [db + 1.7 + fl, z - 0.1], [db + 1.7 + fl, z - 0.02], [db + 0.8 + fl, z + 0.08]]); }
+  for (let z = 0.6; z < zb + 1.6; z += step) { const fl = (z / (zb + 1.6)) * 0.9; k.sweep('clad', [[db + 0.8 + fl, z], [db + 1.7 + fl, z - 0.1], [db + 1.7 + fl, z - 0.02], [db + 0.8 + fl, z + 0.08]]); }
   k.bays(6, db, (t) => k.sec('steel', t, [db + 1.1, 0], [db + 1.1, zb + 1.5], 0.16));
 }
 
