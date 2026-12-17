@@ -3,6 +3,7 @@
 // game/day.ts (`processDay`); hier: Zeitlauf-Takt, Fensterkette (usePopupQueue +
 // PopupLayer), Kopfleiste (HeaderBar), Routing der Seiten (ScreenRouter).
 // =============================================================================
+import { saveCardOf } from '../game/saveCard';
 import { setMastersScoring } from '../game/indoorMasters';
 import { Fragment, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useLang } from '../i18n/useLang';
@@ -157,6 +158,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
       name: !iron && name && name.trim() ? name.trim() : `${clubLabel} · ${g.season}`,
       managerName: personOf(g).manager.name, clubName: clubLabel, clubId: g.managedClubId,
       season: g.season, gameDate: g.calendar.currentDate, ...(iron ? { ironman: true } : {}),
+      card: natOnly ? undefined : saveCardOf(g),
     }, g).then((ok) => {
       if (ok) setCurrentSlot(useSlot);
       setSaveMsg(ok ? 'Spiel gespeichert' : 'Speichern fehlgeschlagen');
