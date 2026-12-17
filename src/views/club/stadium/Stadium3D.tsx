@@ -1,6 +1,6 @@
 // =============================================================================
 // STADION IN 3D. Zeigt die Blöcke des Spiels und das Umfeld als drehbares Modell
-// (linke Maustaste dreht, Mausrad zoomt) und meldet Klicks auf Blöcke und Plätze.
+// (links ziehen verschiebt, rechts dreht, Mausrad zoomt, W/A/S/D bzw. Pfeiltasten verschieben, Q/E drehen) und meldet Klicks auf Blöcke und Plätze.
 // Hervorgehoben werden Auswahl, ganze Tribüne, geplante Blöcke und Blöcke im Bau.
 // three.js und die Szene (src/stadium3d/) werden erst hier nachgeladen.
 // Beschriftungen liegen als HTML über dem Canvas und folgen der Kamera.

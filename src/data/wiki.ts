@@ -4465,7 +4465,7 @@ Der **Vorstand** meldet sich, wenn er eine gute Gelegenheit sieht: Liegt ein eig
     title: 'Stadion: Blöcke, Ränge und Dächer',
     keywords: ['stadion', 'ausbauen', 'planung', 'entwurf', 'neubau', 'baujahr', 'komfort', 'anspruch', 'bauweise', 'look', 'block', 'tribüne', 'haupttribüne', 'gegengerade', 'kurve', 'ecke', 'nordtribüne', 'südtribüne', 'schüssel', 'rang', 'oberrang', 'sitzplätze', 'stehplätze', 'dach', 'vip', 'logen', 'lounge', 'anzeigetafel', 'videowand', 'umbau', 'all-seater'],
     body: `## 14 Blöcke
-Unter **Verein → Stadion** siehst du dein Stadion als **3D-Modell** mit dem Park und den Gebäuden ringsum. Mit gedrückter **linker Maustaste** drehst du es, mit dem **Mausrad** holst du es näher oder weiter weg. Es besteht aus **14 Blöcken**:
+Unter **Verein → Stadion** siehst du dein Stadion als **3D-Modell** mit dem Park und den Gebäuden ringsum. Mit gedrückter **linker Maustaste** verschiebst du die Ansicht, mit der **rechten Maustaste** drehst du sie, mit dem **Mausrad** holst du das Stadion näher oder weiter weg. Mit der Tastatur geht es auch: **W/A/S/D** oder die **Pfeiltasten** verschieben, **Q/E** drehen, mit gedrückter **Umschalttaste** doppelt so schnell. Es besteht aus **14 Blöcken**:
 - **Haupttribüne** (West) und **Gegengerade** (Ost) mit je drei Blöcken: Nord, Mitte, Süd.
 - **Nord- und Südtribüne** hinter den Toren mit je zwei Blöcken: West und Ost.
 - **Vier Kurven** in den Ecken (Nordwest, Nordost, Südwest, Südost), gebogen um die Eckfahne. Sie schließen das Stadion zur Schüssel.
