@@ -20,7 +20,7 @@ const server = createServer(async (req, res) => {
   } catch { res.writeHead(404).end(); }
 }).listen(0);
 const gpu = process.env.GPU === '1';
-const browser = await chromium.launch(gpu ? { channel: 'chrome', headless: false, args: ['--window-position=-2400,0'] } : { channel: 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch(gpu ? { channel: 'chrome', headless: false, args: ['--window-position=-2400,0'] } : { ...(process.env.CHROME ? { channel: 'chrome' } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
 page.setDefaultTimeout(180000);
 const errors = [];

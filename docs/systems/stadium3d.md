@@ -413,6 +413,23 @@ Pascal: Busse und Straßenbahnen fuhren sichtbar links. Ursache: auf der Südsei
   die Darsteller neu. Ohne Modelle bleiben die einfachen Figuren aus `people.ts`. Tempo der Läufer 1,25 bis 2,15 m/s,
   weil die Aufnahme ein Gehen ist.
 
+## Training mit echten Fußball-Bewegungen (17.12.2026, Pascal: „die Bälle warpen nur herum“, „Animationen krass basic“)
+- Bewegungen: 26 Feldspieler- und 19 Torwart-Aufnahmen der Torszene (Pass, Annahme, Schuss, Kopfball, Paraden, Fangen,
+  Abwurf, Laufen) als Skelett-GLB `images/stadium3d/models/training/moves.glb`/`moves-gk.glb` (ohne Mesh, Hüftweg
+  herausgerechnet). Erzeugen: `scripts/stadium3d/training/` (`build-moves.mjs` → `measure-moves.mjs` → `gen-data.mjs`,
+  Quelle = Torszene `public/match3d/tripo*/player.glb`, `_v2`-Fassungen aus Cascadeur werden bevorzugt). Gemessene Daten
+  (Dauer, Weg, Drehung, Kontaktpunkt/-zeit, Abwurfpunkt, Laufgeschwindigkeit) stehen in `trainingMoves.data.ts`.
+- `trainingMoves.ts` rechnet die Aufnahmen im Browser auf die Finaltag-Figuren um (`addTrainingMoves`, im Betrachter nach
+  `loadCeremonyModels`).
+- `drillPlay.ts` = Drehbuch: Figuren (`Fig`: hold/go/play/touch/close) und Ball (`Ball`: rest/roll/fly/hand/foot) als
+  Schleifen. `touch` stellt die Figur so hin, dass der gemessene Kontaktpunkt der Aufnahme genau zur Kontaktzeit am Ball
+  ist; der Ball bewegt sich nur nach Fuß-/Handkontakt (Rollen gebremst, Flug als Parabel). Was über das Schleifenende
+  hinausgeht, läuft am Anfang weiter.
+- Übungen in `drills.ts`: gemischt (Passpaare, Dribbling durch Stangen, Laufgruppe), Spielform mit Torabschluss,
+  Torschuss nach Zuspiel, Torwarttraining (Schüsse auf vier Höhen, Abwurf), Sprint, Rondo.
+- Test `npm run test:drillplay`: keine Sprünge von Spielern (> 9 m/s) oder Ball (> 32 m/s), jeder Stoß mit Fuß/Hand am Ball.
+  Bilder: `node tests/drill-shots.mjs`, Testseite `window.drillSpots(t)` nennt die Lage der Figuren.
+
 ## Stadien der Epoche ab 2003 (14.12.2026)
 - Zehn Vorschläge `PROPOSALS_03` (Kurzform „Z0“ … „Z9“, Testseite `showProposal('Z', …)`, Bilder `node tests/stadium3d-shots.mjs <ordner> nuller`).
   Pascal wählte 01, 03, 04, 06, 08: Linie A Ziegelbögen mit Glasband, C hohe Masten, D runde weiße Hülle (alle drei wie bisher),

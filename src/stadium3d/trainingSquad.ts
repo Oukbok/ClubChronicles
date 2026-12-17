@@ -11,6 +11,7 @@ import type { ActorState, CastMember } from '../engine/finalCeremony';
 import type { Actor } from './acc';
 import { CeremonyModels, ceremonyAssets } from './ceremonyModels';
 import type { Mat } from './palette';
+import { sampleFig, type FigFrame } from './drillPlay';
 
 /** Leibchen der zweiten Gruppe. */
 const BIB = '#d9e24a';
@@ -40,8 +41,20 @@ export class TrainingSquad {
     this.states = list.map(() => ({ x: 0, y: 0, z: 0.11, heading: 0, moving: 0, pose: 'stand', prev: 'stand', blend: 1, since: 0, visible: true }));
   }
 
+  /** Lage der Figur `i` zur Zeit t laut Drehbuch (null ohne Drehbuch). */
+  frame(i: number, t: number): FigFrame | null { const a = this.list[i]; return a?.play ? sampleFig(a.play, t, a.scale ?? 1) : null; }
+  /** Mitte zwischen den Händen der Figur `i` (Welt), für den Ball in Torwarthänden. */
+  hands(i: number, out: import('three').Vector3) { return this.models.handsOf(i, out); }
+  indexOf(a: Actor) { return this.list.indexOf(a); }
+
   update(t: number) {
     this.list.forEach((a, i) => {
+      if (a.play) {
+        const f = sampleFig(a.play, t, a.scale ?? 1), s = this.states[i];
+        s.x = f.x; s.y = f.z; s.heading = f.h; s.moving = f.moving;
+        s.clips = f.blend >= 1 ? [[f.clip, f.time, 1]] : [[f.clip, f.time, f.blend], [f.prev, f.prevTime, 1 - f.blend]];
+        return;
+      }
       const dx = a.b[0] - a.a[0], dy = a.b[1] - a.a[1], len = Math.hypot(dx, dy) || 1;
       const [u, dir] = sway((t * a.speed) / (2 * len) + a.phase, a.pause ?? 0.04);
       const s = this.states[i];
