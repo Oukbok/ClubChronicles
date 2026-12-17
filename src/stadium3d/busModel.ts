@@ -60,10 +60,10 @@ export function busRig(mats: Record<Mat, MeshStandardMaterial>, tint: Mat): Grou
     }
     // Radkästen und Räder: Vorderachse, Hinterachse
     for (const az of [h - 2.6, -h + 3.4 + 1.2]) {
-      box('dark', 0.04, 0.85, 1.35, x * 1.003, BASE + 0.32, az);
-      const w = add(new CylinderGeometry(0.5, 0.5, 0.32, 14).rotateZ(Math.PI / 2), 'tyre', sx * (W / 2 - 0.15), 0.5, az, false);
+      box('dark', 0.04, 1.12, 1.4, x * 1.003, 0.56, az); // Radkasten, das Rad steht davor
+      const w = add(new CylinderGeometry(0.5, 0.5, 0.32, 14).rotateZ(Math.PI / 2), 'tyre', sx * (W / 2 - 0.1), 0.5, az, false);
       w.castShadow = true;
-      add(new CylinderGeometry(0.28, 0.28, 0.02, 12).rotateZ(Math.PI / 2), 'steel', sx * (W / 2 + 0.02), 0.5, az, false);
+      add(new CylinderGeometry(0.28, 0.28, 0.02, 12).rotateZ(Math.PI / 2), 'steel', sx * (W / 2 + 0.07), 0.5, az, false);
     }
     // Spiegel vorn
     box('dark', 0.08, 0.35, 0.12, sx * (W / 2 + 0.25), WIN1 - 0.1, h - 0.3);
