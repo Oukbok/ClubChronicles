@@ -12,7 +12,7 @@ import type { Mat } from './palette';
 import { hash, tree } from './plants';
 import { buildTransit, TransitDay } from './transit';
 import { ROW_DEPTH } from '../engine/landMap';
-import { buildNeighbourhood, PlotKind, PlotRect, PlotView, quarter } from './neighbourhood';
+import { buildNeighbourhoodSteps, PlotKind, PlotRect, PlotView, quarter } from './neighbourhood';
 
 /** Abstand der Ringstraße von der Grundstücksgrenze (dahinter liegen die Grundstücke bis 42 m). */
 export const RING = 50;
@@ -69,6 +69,14 @@ function lot(acc: Acc, f: Frame, u: number, w: number, v: number, depth: number,
 
 /** Straßen, Häuser und Bäume rund um das Grundstück. `o` = Abstand der Grundstücksgrenze vom Spielfeldrand. */
 export function buildSurroundings(acc: Acc, dim: Dim, o: number, plots?: PlotView[], transit = 0, day: TransitDay = {}, year?: number): PlotRect[] {
+  const it = buildSurroundingsSteps(acc, dim, o, plots, transit, day, year);
+  let r = it.next();
+  while (!r.done) r = it.next();
+  return r.value;
+}
+
+/** Wie `buildSurroundings`, hält nach jeder Seite an (`yield`, Aufbau in Etappen, build.ts). */
+export function* buildSurroundingsSteps(acc: Acc, dim: Dim, o: number, plots?: PlotView[], transit = 0, day: TransitDay = {}, year?: number): Generator<void, PlotRect[], void> {
   const hx = dim.fx + o, hy = dim.fy + o;
   const sides: [Frame, number][] = [
     [{ x: 0, y: hy, nx: 0, ny: 1 }, hx], [{ x: 0, y: -hy, nx: 0, ny: -1 }, hx],
@@ -77,7 +85,9 @@ export function buildSurroundings(acc: Acc, dim: Dim, o: number, plots?: PlotVie
   // Art der Lage aus der Karte: viele Blöcke und Gewerbe = Stadt, viel Wald und Brache = Rand
   const share = (kinds: PlotKind[]) => (plots?.length ? plots.filter((p) => kinds.includes(p.kind)).length / plots.length : 0);
   const urban = share(['wohnblock', 'gewerbe']), green = share(['wald', 'brache', 'garten']);
-  sides.forEach(([f, half], s) => {
+  for (let s = 0; s < sides.length; s++) {
+    if (s) yield;
+    const [f, half] = sides[s];
     const ext = half + RING + ROAD;
     // Zufahrt nur vom Tor zur Ringstraße; innen beginnt am Tor der Parkweg (park.ts outerPark, Wunsch Pascal 17.12.2026:
     // Straße endet sauber, wo der Weg beginnt)
@@ -122,7 +132,7 @@ export function buildSurroundings(acc: Acc, dim: Dim, o: number, plots?: PlotVie
         if (Math.abs(u0) > e0 - 2 && Math.abs(u0) < e0 + 9 && v0 > RING - 2 && v0 < b + 2 * R + 22) continue;
         tree(acc, x, y, 0.8 + hash(k + 2) * 0.8);
       }
-      return;
+      continue;
     }
     // Zwei Häuserreihen mit einer Wohnstraße dazwischen
     const v1 = RING + ROAD + 2.4, depth = 24, v2 = v1 + depth + 7.6;
@@ -143,6 +153,7 @@ export function buildSurroundings(acc: Acc, dim: Dim, o: number, plots?: PlotVie
       const [x, y] = world(f, u, v);
       tree(acc, x, y, 0.8 + hash(k + 2) * 0.8);
     }
-  });
-  return plots ? buildNeighbourhood(acc, sides, RING + ROAD + 1.8, (half) => half + RING + ROAD, plots, year) : [];
+  }
+  yield;
+  return plots ? yield* buildNeighbourhoodSteps(acc, sides, RING + ROAD + 1.8, (half) => half + RING + ROAD, plots, year) : [];
 }
