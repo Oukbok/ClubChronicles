@@ -1617,5 +1617,6 @@
  "{0} / Mon.": "{0} / mois",
  "{0} / Wo.": "{0} / sem.",
  "Landesüblich": "Usage local",
- "Landesüblich: je Sprache wie üblich (Deutsch und Spanisch pro Jahr, Englisch pro Woche, Französisch und Portugiesisch pro Monat). Gilt auch für Eingaben in Verhandlungen.": "Usage local : selon la langue (allemand et espagnol par an, anglais par semaine, français et portugais par mois). S’applique aussi à la saisie dans les négociations."
+ "Landesüblich: je Sprache wie üblich (Deutsch und Spanisch pro Jahr, Englisch pro Woche, Französisch und Portugiesisch pro Monat). Gilt auch für Eingaben in Verhandlungen.": "Usage local : selon la langue (allemand et espagnol par an, anglais par semaine, français et portugais par mois). S’applique aussi à la saisie dans les négociations.",
+ "{0} ist verletzt und steht noch auf dem Platz.": "{0} est blessé et toujours sur le terrain."
 }
