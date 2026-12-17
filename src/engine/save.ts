@@ -351,6 +351,8 @@ export interface AppSettings {
   desk?: string;
   /** Darstellung Hell/Dunkel (ui/theme.ts, styles/35-dark.css; Standard 'hell'). Eigenes Feld – `theme` war früher der Style. */
   colorMode?: 'hell' | 'dunkel';
+  /** Hintergrundfoto-Epoche im hellen Look (ui/backdrop.ts): 'auto' (fehlt) = Jahrzehnt des Spieldatums, sonst '1970' … '2030'. */
+  backdropEra?: 'auto' | '1970' | '1980' | '1990' | '2000' | '2010' | '2020' | '2030';
   /** Grafikstufe der 3D-Ansichten (ui/stadiumQuality.ts; fehlt = automatisch nach Rechner). */
   graphics3d?: 'auto' | 'high' | 'medium' | 'low';
   /** Lichtkegel des Flutlichts in 3D (ui/stadiumQuality.ts). */

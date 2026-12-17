@@ -203,6 +203,9 @@ Jahrzehnt-Teile:
 - 2030: `near-future 2030s stadium: sleek rail seating, dense crowd with scarves and flags, light bands of LED along the stand, phones and small cameras, subtle futuristic architecture, still pure black-and-white.`
 
 ## Offene Bildwünsche aus laufenden Umbauten
+
+### Seitenhintergründe je Bereich und Jahrzehnt (heller Look Saphir-Lack, 17.12.2026) – erledigt
+70 Fotos von Gemini, `images/backdrops/<1970|1980|1990|2000|2010|2020|2030>/<bereich>.webp`, 1456×819, WebP q80. Bereiche: zentrale (Managerbüro mit Blick ins Stadion), aufstellung (Taktikraum), kader (Kabine), training (Trainingsplatz bei Flutlicht), jugend (Jugendplatz/Nachwuchszentrum), transfers (Presseraum), finanzen (Vorstandszimmer), verein (Stadion außen, blaue Stunde), statistiken (Stadion innen bei Flutlicht), privat (Wohnzimmer). Immer Abend/blaue Stunde, Navy-Töne, keine Schrift, keine Logos, Stil des Jahrzehnts. Gezeichneter Ersatz: fehlt ein Bild, bleibt `--desk-base` (Navy) mit Vignette. Logik `ui/backdrop.ts`.
 Werden beim Zusammenführen der Stränge ergänzt (Erstes Training, Trainingslager, Sponsoring, Training, Fanartikel, Kartenverkauf).
 
 | Bereich | Datei | Motiv | Größe | Einsatz |

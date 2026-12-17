@@ -3,6 +3,7 @@
 // game/day.ts (`processDay`); hier: Zeitlauf-Takt, Fensterkette (usePopupQueue +
 // PopupLayer), Kopfleiste (HeaderBar), Routing der Seiten (ScreenRouter).
 // =============================================================================
+import { BackdropPicker } from './BackdropPicker';
 import { saveCardOf } from '../game/saveCard';
 import { setMastersScoring } from '../game/indoorMasters';
 import { Fragment, Suspense, useCallback, useEffect, useRef, useState } from 'react';
@@ -333,8 +334,10 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
       {!isScene && !isHotSeat(g) && <StadiumPreload key={g.managedClubId} g={g} idle={!running && !q.textMatch && !q.liveMatchId && !q.popupHold} />}
       {!isScene && (
         <footer className="dashx-foot">
-          {/* Links/rechts leer (Wunsch Pascal 17.12.2026): kein Spielname, Chronik nur über das Menü (Wettbewerbe). */}
-          <span className="dashx-foot-l" />
+          {/* Links nur das Bildsymbol für den Hintergrund (heller Look, shell/BackdropPicker.tsx); kein Spielname, Chronik nur über das Menü (Wunsch Pascal 17.12.2026). */}
+          <span className="dashx-foot-l">
+            {settings.colorMode !== 'dunkel' && <BackdropPicker settings={settings} onSettings={onUpdateSettings} year={new Date(g.calendar.currentDate).getUTCFullYear()} />}
+          </span>
           <span className="dashx-foot-c">SAISON {g.season}</span>
           <span className="dashx-foot-r" />
         </footer>

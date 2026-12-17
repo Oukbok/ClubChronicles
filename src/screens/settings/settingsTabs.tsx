@@ -2,7 +2,6 @@ import type { AppSettings, DisplayMode } from '../../engine/save';
 import { RESOLUTION_GROUPS } from '../../ui/DisplayFrame';
 import Select from '../../ui/Select';
 import { previewClick } from '../../ui/clickSound';
-import { DESK_DEFAULT, DESK_WOODS, deskThumb } from '../../ui/desk';
 import { THEME_DEFAULT, type Theme } from '../../ui/theme';
 import { pressFreqOf } from '../../game/pressConf/freq';
 import { SetGroup, SetRow, Seg, Slider, Switch } from './settingsParts';
@@ -164,7 +163,7 @@ function DisplayTab({ s, set }: P) {
   return (
     <>
       <SetGroup title="Darstellung">
-        <SetRow title="Hell oder dunkel" note="Dunkel schont abends die Augen: Holz abgedunkelt, Boxen in Graphit.">
+        <SetRow title="Hell oder dunkel" note="Hell: weiße Boxen mit Navy-Lack vor einem Foto je Bereich. Dunkel schont abends die Augen: Rauchglas vor dem Stadion bei Nacht.">
           <Seg value={s.colorMode ?? THEME_DEFAULT} options={[['hell', 'Hell'], ['dunkel', 'Dunkel']] as [Theme, string][]} onChange={(v) => set({ colorMode: v })} />
         </SetRow>
       </SetGroup>
@@ -178,19 +177,6 @@ function DisplayTab({ s, set }: P) {
         <SetRow title="Kleine Animationen" note="Training, Leute auf dem Gelände, Fahrzeuge, Kräne und Fans in der Kurve.">
           <Switch on={s.anim3d !== false} onChange={(v) => set({ anim3d: v })} />
         </SetRow>
-      </SetGroup>
-      <SetGroup title="Tischplatte">
-        <div className="stw-desk">
-          {DESK_WOODS.map((w) => {
-            const on = (s.desk ?? DESK_DEFAULT) === w.id;
-            return (
-              <button key={w.id} type="button" className={`stw-wood${on ? ' on' : ''}`} aria-pressed={on} onClick={() => set({ desk: w.id })}>
-                <img src={deskThumb(w.id)} alt="" draggable={false} />
-                <span>{w.label}</span>
-              </button>
-            );
-          })}
-        </div>
       </SetGroup>
       <SetGroup title="Bildschirm">
         <SetRow title="Auflösung" note="Das Spiel ist für 4K gestaltet und wird 1:1 verkleinert.">
