@@ -255,7 +255,7 @@ Sieben Modelle liegen als kleine GLB-Dateien in `images/stadium3d/models/` (im S
   `available.has(name)` und melden dann ein `Prop` (`acc.props`, Ort, Drehung, Maßstab) statt ihrer gerechneten Fassung; fehlt eine
   Datei oder WebGL, bleibt alles wie bisher. `buildProps` zeichnet je Modell ein `InstancedMesh`.
 - **Herkunft:** mit Tripo3D aus Textvorgaben erzeugt (bezahlter Tarif, Konto Pascal; für Steam als KI-erzeugter Inhalt anzugeben).
-  Rohdateien außerhalb des Repos unter `C:\Legacy FC\stadium-assets\raw\`.
+  Rohdateien außerhalb des Repos unter `C:\Club Chronicles\stadium-assets\raw\`.
 - **Aufbereitung:** `blender -b -P scripts/stadium3d/prep_model.py -- <roh.glb> <ziel.glb> <länge m> [dreiecke] [textur] [farbton]`
   (Dreiecke verringern, **Farbe neu backen**, echte Maße, lange Seite entlang y, Boden auf 0; `farbton` dreht die Farbe – der Zug ist
   damit von Rot auf Türkis gedreht, damit er keiner echten Bahngesellschaft gleicht).

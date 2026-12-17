@@ -1,4 +1,4 @@
-# FINANCES_SPEC — Tiefes Finanzsystem für „1975 – A Football Manager"
+# FINANCES_SPEC — Tiefes Finanzsystem für „Club Chronicles"
 
 > **Finanzniveau (Sammel-Update v11):** Alle Werte unten sind auf das recherchierte Niveau gebracht (`docs/research/finances-research-1975.md`): Erstligist 1975/76 im Median ≈ **4,5 Mio. DM** Umsatz (Spanne ≈ 2,5–9 Mio.), Marktgehalt `1.400 × 2^((Stärke − 72)/11)` DM/Woche (Stammspieler ≈ 73.000, Star ≈ 230.000 DM/Jahr), TV-Topf 4,2 Mio. DM, Bezugsumsatz `AVG_REVENUE_1975 = 4,5 Mio.` Ablösen/Marktwerte folgen unverändert der Rekordkurve. Zuschauer: Grund-Auslastung × Nachfrage der Epoche (`attendanceDemand`), Preise je Besucher × `matchdayPriceScale = revenueScale('matchday') / attendanceDemand`. Alte Spielstände rechnet `game/financeMigration.ts` einmalig um. Gesamtbild und Kalibrierung: Abschnitt 9.
 >

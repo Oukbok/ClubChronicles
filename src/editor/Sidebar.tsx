@@ -25,7 +25,7 @@ interface Props {
 
 /** Im Spiel geöffnet (Hauptmenü › Datensatz-Editor, `screens/EditorFrame.tsx`): Editor läuft in einem Rahmen. */
 const EMBEDDED = typeof window !== 'undefined' && window.parent !== window;
-const closeEditor = () => window.parent.postMessage({ type: 'fm1975-editor-close' }, window.location.origin);
+const closeEditor = () => window.parent.postMessage({ type: 'club-chronicles-editor-close' }, window.location.origin);
 
 export function Sidebar({ sec, onPick, dsName, dsId, dirty, saved, nErr, nWarn, onSave, onCheck, onExport }: Props) {
   const open = groupOf(sec);

@@ -21,9 +21,9 @@ const DIST = app.isPackaged ? path.join(process.resourcesPath, 'dist') : path.jo
 // Benutzerordner „Club Chronicles“ (vorher „Pitchside Legacy“, „Pitchside“, „Legacy FC“, „1975 A Football Manager“): beim ersten Start wird der alte Ordner
 // mit Spielständen, localStorage und IndexedDB kopiert, der alte bleibt als Sicherung liegen (userdir.cjs).
 // Tests (tests/desktop-test.mjs) nutzen einen eigenen Benutzerordner und keine Rückfrage beim Beenden.
-if (process.env.FM1975_USER_DATA) app.setPath('userData', path.resolve(process.env.FM1975_USER_DATA));
+if (process.env.CLUB_CHRONICLES_USER_DATA) app.setPath('userData', path.resolve(process.env.CLUB_CHRONICLES_USER_DATA));
 else app.setPath('userData', prepareUserDir(app.getPath('appData'), (m) => console.log(m)).dir);
-const TEST = process.env.FM1975_TEST === '1';
+const TEST = process.env.CLUB_CHRONICLES_TEST === '1';
 
 // Steam (Erfolge, Workshop): ohne App-ID/Steam-Client bleibt es aus (steam.cjs, docs/steam.md).
 // Vor app.whenReady starten – das Overlay braucht Schalter, die vor dem Fensteraufbau gesetzt sein müssen.

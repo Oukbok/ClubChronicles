@@ -1,4 +1,4 @@
-# Design-Research-Dossier 1975–2030: „1975 – A Football Manager“
+# Design-Research-Dossier 1975–2030: „Club Chronicles“
 *Pascal Franke — September 10, 2026*
 
 Dieses Dokument trennt drei Datenklassen:

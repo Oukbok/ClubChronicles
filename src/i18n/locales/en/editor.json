@@ -406,7 +406,7 @@
 "· {0} Datensätze": "· {0} datasets",
 "Neu (vom Standard)": "New (from default)",
 "Importieren …": "Import …",
-"oder Datei (.chronicle, ältere .fm1975 / .json) hierher ziehen": "or drag a file (.chronicle, older .fm1975 / .json) here",
+"oder Datei (.chronicle oder .json) hierher ziehen": "or drag a file (.chronicle or .json) here",
 "Import nicht möglich": "Import not possible",
 "Werte im Code, nicht änderbar": "Values in the code, cannot be changed",
 "Neu daraus": "New from this",

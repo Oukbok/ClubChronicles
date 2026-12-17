@@ -1,5 +1,5 @@
 {
-  "name": "fm1975-desktop",
+  "name": "club-chronicles-desktop",
   "productName": "Club Chronicles",
   "version": "0.1.0",
   "private": true,
@@ -20,7 +20,7 @@
     "electron-builder": "26.18.0"
   },
   "build": {
-    "appId": "de.fm1975.game",
+    "appId": "de.clubchronicles.game",
     "productName": "Club Chronicles",
     "copyright": "Copyright © 2026 Pascal Franke",
     "artifactName": "ClubChronicles-${version}-${os}-${arch}.${ext}",
@@ -56,6 +56,7 @@
     },
     "nsis": {
       "oneClick": false,
+      "guid": "15e318fc-8a07-5732-bbe5-bd578fc09a68",
       "allowToChangeInstallationDirectory": true,
       "shortcutName": "Club Chronicles",
       "uninstallDisplayName": "Club Chronicles",

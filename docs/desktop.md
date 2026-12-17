@@ -7,16 +7,18 @@ IndexedDB) heißt ebenfalls `Club Chronicles`. Beim ersten Start ohne diesen Ord
 `main.cjs` vor `app.ready`) den jüngsten alten Ordner (`Pitchside Legacy`, `Pitchside`, `Legacy FC`, sonst `1975 A Football Manager`) vollständig in `Club Chronicles.umzug` und benennt ihn dann in
 einem Schritt um (ohne Chromium-Caches und Sperrdateien, mit Hinweisdatei `umgezogen-von.txt`). Der alte Ordner
 bleibt unverändert als Sicherung; scheitert die Kopie, läuft das Spiel mit dem alten Ordner weiter und versucht es
-beim nächsten Start erneut. Test ohne Electron: `npm run test:userdir`. Unverändert bleiben
-`appId` `de.fm1975.game` (Windows-Installer-Kennung/AppUserModelID – ein Wechsel würde neben der alten Fassung
-installieren statt sie zu aktualisieren) und Protokoll `app://fm1975/` (Ursprung von localStorage/IndexedDB).
+beim nächsten Start erneut. Test ohne Electron: `npm run test:userdir`. Die `appId` heißt seit
+17.12.2026 `de.clubchronicles.game` (vorher `de.fm1975.game`); `nsis.guid` hält die alte Installer-Kennung fest, damit
+der Installer eine vorhandene Fassung weiter aktualisiert statt daneben zu installieren. Unverändert bleibt das
+Protokoll `app://fm1975/` (Ursprung von localStorage/IndexedDB – ein Wechsel würde Einstellungen, Datensätze und
+Wappen verlieren).
 Spielstände heißen seit 16.12.2026 `<slot>.chroniclesave`; alte `<slot>.pitchsidesave` bzw. `<slot>.fm1975save` (+ `.bak`) benennt
 `desktop/saves.cjs` beim ersten Zugriff um (Test in `npm run test:desktop`).
 
 | Datei | Aufgabe |
 |---|---|
 | `desktop/main.cjs` | Hauptprozess: Fenster, Protokoll `app://fm1975/`, Tasten, IPC, Inhaltsrichtlinie (CSP), sperrt alle Netz-Anfragen |
-| `desktop/preload.cjs` | Brücke zum Spiel (`window.fm1975Desktop`, Gegenstück `src/engine/saveStore.ts` `DesktopApi`) |
+| `desktop/preload.cjs` | Brücke zum Spiel (`window.clubChroniclesDesktop`, Gegenstück `src/engine/saveStore.ts` `DesktopApi`) |
 | `desktop/saves.cjs` | Spielstände als Dateien (gzip, atomar, Sicherung) |
 | `desktop/userdir.cjs` | Benutzerordner `Club Chronicles`, einmaliger Umzug aus `Pitchside Legacy`, `Pitchside`, `Legacy FC` bzw. `1975 A Football Manager` |
 | `desktop/sync-version.cjs` | übernimmt die Versionsnummer aus `package.json` |
@@ -64,7 +66,7 @@ Desktop-Test (Windows nur als Hinweis), Artefakte:
 
 Artefakte bleiben 14 Tage (Tags 90 Tage). Ein neuer Push bricht den laufenden Build ab.
 
-**Herunterladen (ohne Vorkenntnisse):** github.com/Oukbok/FM1975 öffnen (angemeldet) → oben „Actions“ →
+**Herunterladen (ohne Vorkenntnisse):** github.com/Oukbok/ClubChronicles öffnen (angemeldet) → oben „Actions“ →
 links „Desktop-Build“ → obersten Lauf mit grünem Haken anklicken → ganz unten „Artifacts“ →
 „ClubChronicles-Windows-Installer-…“ anklicken (lädt eine ZIP) → ZIP entpacken → `ClubChronicles-…-Setup.exe` doppelklicken.
 Windows zeigt „Der Computer wurde durch Windows geschützt“ (Programm nicht signiert): „Weitere Informationen“ →

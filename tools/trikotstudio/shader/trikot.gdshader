@@ -1,4 +1,4 @@
-// FM1975 – Trikot-Shader
+// Club Chronicles – Trikot-Shader
 // Setzt ein Trikot aus einer Schnitt-Vorlage zusammen:
 //   shade_tex  Graustufen: Licht, Falten, Stoff (0,5 = neutral, heller = Glanzlicht)
 //   mask_tex   R = Kragen, G = Bündchen, B = Ärmel, A = Umriss

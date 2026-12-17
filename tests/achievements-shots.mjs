@@ -63,7 +63,7 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
 // 3) Editor mit Steam-Ersatz
 const FAKE = () => {
   const calls = (window.__steam = { published: [], subs: [] });
-  window.fm1975Desktop = { steam: {
+  window.clubChroniclesDesktop = { steam: {
     status: async () => ({ available: true, appId: 480, fake: true, user: 'Testspieler' }),
     unlock: async (ids) => ids,
     publish: async (p) => { calls.published.push({ ...p, content: p.content.length, preview: p.preview?.byteLength ?? 0 }); return { itemId: p.itemId || '31337', needsAgreement: false }; },
@@ -96,7 +96,7 @@ const FAKE = () => {
 {
   const pg = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   pg.on('pageerror', (e) => errs.push(e.message));
-  await pg.addInitScript(() => { window.fm1975Desktop = { steam: { status: async () => ({ available: false, reason: 'no-app-id' }) } }; });
+  await pg.addInitScript(() => { window.clubChroniclesDesktop = { steam: { status: async () => ({ available: false, reason: 'no-app-id' }) } }; });
   await pg.goto(base + 'editor/');
   await pg.click('[data-act="datasets"]', { timeout: 20000 });
   await pg.waitForSelector('.ed-ws[data-ws="off"]', { timeout: 20000 });
