@@ -1024,7 +1024,7 @@ Der Werdegang gibt dir **Fähigkeitspunkte** zusätzlich zur Schwierigkeit, in s
     id: 'settings',
     category: 'save',
     title: 'Einstellungen und Sprache',
-    keywords: ['einstellungen', 'optionen', 'sprache', 'english', 'englisch', 'deutsch', 'übersetzung', 'dark mode', 'dunkel', 'nachtholz', 'hell', 'tischplatte', 'holz', 'auflösung', 'skalierung', 'schrift', 'ton', 'klick', 'spieltempo', 'autosave', 'shows'],
+    keywords: ['einstellungen', 'optionen', 'sprache', 'english', 'englisch', 'deutsch', 'übersetzung', 'dark mode', 'dunkel', 'nachtholz', 'obsidian', 'glas', 'hell', 'tischplatte', 'holz', 'auflösung', 'skalierung', 'schrift', 'ton', 'klick', 'spieltempo', 'autosave', 'shows'],
     body: `## Ein Fenster, vier Reiter
 Die **Einstellungen** öffnest du im Hauptmenü oder im Spiel über das Zahnrad. Das Fenster hat vier Reiter. Gespeichert wird erst mit **Speichern**; **Standardwerte** setzt alles zurück. Die Einstellungen gelten für alle Spielstände.
 
@@ -1043,7 +1043,7 @@ Was du hier abschaltest, geht nicht verloren: Eine Nachricht kommt immer, und Sp
 - **Anhalten:** zur Halbzeit (mit Halbzeitansprache), wenn ein Wechsel ansteht (Verletzung, Platzverweis, Erschöpfung oder Vorschlag des Co-Trainers), zur Schlussphase (75. Minute) und bei Rückstand.
 
 ## Anzeige & Ton
-- **Darstellung Hell oder Dunkel:** Hell ist Standard. **Dunkel** („Nachtholz“) schont abends die Augen: dieselbe Tischplatte stark abgedunkelt, Boxen in Graphit, Köpfe und markierte Zeilen in Navy; Papier-Gegenstände wie Kalender, Karriere-Mappe und Zeitungen bleiben Papier, nur gedimmt. Der Datensatz-Editor übernimmt die Wahl.
+- **Darstellung Hell oder Dunkel:** Hell ist Standard. **Dunkel** („Obsidian-Glas“) schont abends die Augen: ein nächtliches Stadion als Hintergrund mit leichtem Schimmer in der Vereinsfarbe, Boxen aus dunklem Rauchglas, der gewählte Menüpunkt und die Hauptknöpfe glänzen in der Vereinsfarbe, das Spielerprofil hat einen festen dunklen Grund; Papier-Gegenstände wie Kalender, Karriere-Mappe und Zeitungen bleiben Papier, nur gedimmt. Der Datensatz-Editor übernimmt die Wahl.
 - **Tischplatte:** sechs Hölzer für den Hintergrund, Standard ist Nussbaum.
 - **Bildschirm:** **Auflösung** (das Spiel ist für 4K gestaltet und wird 1:1 verkleinert), Anzeige-Modus (Fenster, Randlos oder Vollbild), **UI-Skalierung** (größere Elemente, weniger Inhalt je Seite) und **Schrift vergrößern** (für Laptop und Steam Deck; Spalten werden dann enger).
 - **Ton:** Klickgeräusch bei Knöpfen und Reitern mit Lautstärke und Probeklick.

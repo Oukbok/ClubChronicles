@@ -26,7 +26,7 @@ Alles unter `docs/systems/`:
 - Keine Emojis – nur `<Icon>` (`components/iconPaths.ts`), schlichte Linien über `currentColor`.
 - Schriften: Sofia Sans Semi Condensed (`--font-display`), Archivo (`--font-ui`), Roboto Serif (`--np-serif`, Zeitungen); nur lokal aus `fonts/`.
 - Keine echten Vereins-/Marken-/Personennamen (`npm run test:realnames`, `test:names`); Verbände/Wettbewerbe neutral (Weltverband, 1. Liga, Meisterliga …).
-- Alle Farben über Tokens, keine festen hex/rgba. Einziger Akzent = Vereinsfarbe (`ui/clubAccent.ts`), ohne Verein `--accent-fallback`. Holz-Tischplatte ist die einzige Braunfläche. Dark Mode „Nachtholz“ als Option.
+- Alle Farben über Tokens, keine festen hex/rgba. Einziger Akzent = Vereinsfarbe (`ui/clubAccent.ts`), ohne Verein `--accent-fallback`. Holz-Tischplatte ist die einzige Braunfläche. Dark Mode als Option: Grund-Tokens „Nachtholz“ (`35-dark.css`), darüber Look „Obsidian-Glas“ (`37-obsidian.css`, Wahl Pascal 17.12.2026).
 - Währung DM bis 2001, EUR ab 2002. Datum **immer UTC**. Geld: Konto nominal, Preisschilder in 1975-Basis (`fmtPrice`), Gehälter nur über `fmtWage`/`fmtStaffWage` (→ `finance.md`).
 - Jede Unterseite = `<DashPage>` mit `DashBox`en, Seite scrollt nie. Neue Seiten in `MENU_STRUCTURE`, Kopf `PageHead`, drittes Menü `ui/SubTabs.tsx`. Große Popups `modal modal-xl` + `mx-head`/`mx-body`. Szenen-Seiten über `isScene` (`shell/GameShell.tsx`).
 - Fenster/Boxen haben feste Größe (kein `height: auto`, Inhalt scrollt intern), nach einem Klick verschiebt sich nichts.
