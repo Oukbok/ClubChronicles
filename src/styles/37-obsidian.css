@@ -1,0 +1,132 @@
+/* =============================================================================
+   OBSIDIAN-GLAS – der dunkle Look (Wahl Pascal 17.12.2026, Mockup „01e“)
+   -----------------------------------------------------------------------------
+   Ersetzt „Nachtholz“ als Darstellung „Dunkel“ (Einstellungen › Anzeige ›
+   Darstellung, ui/theme.ts setzt data-theme="dark"). Baut auf 35-dark.css auf
+   (alle Grund-Tokens dort) und legt darüber:
+   - Seitengrund: dunkles Stadionfoto mit Schimmer in der Vereinsfarbe
+   - Boxen: Rauchglas (Blur, Glanzkante oben innen, weicher Raumschatten), 14 px Radius
+   - Box-Köpfe: kein Navy-Balken, nur Titel + feine Haarlinie
+   - Hauptmenü: aktiver Punkt als eckig abgerundeter Knopf (Variante E, kein Kreis,
+     kein Unterstrich), Hauptknöpfe/„Weiter“ als Glanzknopf
+   - Spielerprofil: fester dunkler Grund statt Glas (sonst unlesbar)
+   Akzent bleibt die Vereinsfarbe (Mockup zeigte Frankfurt Rot); Lila-Hervorhebung
+   aus Nachtholz weicht der Vereinsfarbe, abgedunkelt für gewählte Zeilen.
+   Nur Tokens oben setzen Farben; die Regeln darunter lesen nur Tokens.
+   ============================================================================= */
+
+:root[data-theme="dark"] {
+  /* ---- Glas & Licht ----------------------------------------------------------- */
+  --ob-base: #090b0f;
+  --ob-glass-1: rgba(34, 40, 54, 0.70);              /* Box oben links */
+  --ob-glass-2: rgba(12, 15, 22, 0.84);              /* Box unten rechts */
+  --ob-edge: rgba(255, 255, 255, 0.09);              /* Glasrand */
+  --ob-sheen: rgba(255, 255, 255, 0.14);             /* Glanzkante innen oben */
+  --ob-hair: rgba(255, 255, 255, 0.08);              /* Haarlinie unter Box-Köpfen */
+  --ob-drop: rgba(0, 0, 0, 0.60);                    /* Raumschatten */
+  --ob-bar-1: rgba(20, 24, 33, 0.82); --ob-bar-2: rgba(8, 10, 14, 0.90);   /* Kopfleiste */
+  --ob-nav: rgba(8, 10, 14, 0.60);                   /* Bereichskopf / zweites Menü */
+  --ob-foot: rgba(0, 0, 0, 0.55);
+  --ob-solid-1: #151922; --ob-solid-2: #0d1016;      /* Spielerprofil: fester Grund */
+  --ob-id-1: rgba(40, 46, 60, 0.90); --ob-id-2: rgba(10, 12, 18, 0.95);
+  --ob-title: #f8fafc; --ob-sub: #94a3b8;
+  --ob-tab-on: rgba(255, 255, 255, 0.92); --ob-tab-on-ink: #0d1017;     /* gewählter Reiter im 2. Menü */
+  --ob-veil-top: rgba(9, 11, 15, 0.72); --ob-veil-bottom: rgba(9, 11, 15, 0.90);
+  --ob-radius: 14px;
+
+  /* ---- Vereinsfarbe als Glanzknopf ------------------------------------------- */
+  --ob-acc-1: var(--accent);
+  --ob-acc-2: color-mix(in srgb, var(--accent) 62%, #000000);
+  --ob-acc-grad: linear-gradient(135deg, var(--ob-acc-1) 0%, var(--ob-acc-2) 100%);
+  --ob-acc-glow: rgba(var(--accent-rgb), 0.40);
+  --ob-acc-shine: rgba(255, 255, 255, 0.28);
+
+  /* ---- Grund-Tokens überschreiben (Nachtholz → Obsidian) ---------------------- */
+  --navy: #0d1017; --navy-2: #07090d; --navy-hover: #1a1f29;
+  --dm-bar: #0d1017;
+  --desk-base: var(--ob-base);
+  --desk-wood: url('assets/prematch/stadium/2025-arena.webp');
+  --dm-wood-veil:
+    radial-gradient(circle at 82% 14%, rgba(var(--accent-rgb), 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 10% 100%, rgba(var(--accent-rgb), 0.18) 0%, transparent 40%),
+    linear-gradient(180deg, var(--ob-veil-top), var(--ob-veil-bottom));
+  --panel-2: rgba(255, 255, 255, 0.04);
+  --thead-bg: rgba(255, 255, 255, 0.03);
+  --row-zebra: rgba(255, 255, 255, 0.02);
+  --border: rgba(255, 255, 255, 0.10); --border-soft: rgba(255, 255, 255, 0.06);
+  --desk-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 var(--ob-sheen);
+  --desk-shadow-dark: var(--desk-shadow);
+  --hl: var(--accent); --hl-hover: var(--accent-dim); --hl-fg: var(--accent-fg); --hl-ink: var(--accent-ink);
+  --navy-mark: var(--accent-fg);
+  /* gewählte Zeilen: Vereinsfarbe gedämpft, damit Nebenschrift lesbar bleibt */
+  --pick-hl-bg: color-mix(in srgb, var(--accent) 52%, #14171d);
+  --pick-hl-hover: color-mix(in srgb, var(--accent) 60%, #14171d);
+  --text-3: #aeb8c8; --text-4: #8f9aab;               /* Kontrast nach Hallmark-Prüfung */
+}
+
+/* ---- Boxen: Rauchglas --------------------------------------------------------------- */
+:root[data-theme="dark"] :is(.card, .dbox, .dz-w, .dz-fn) {
+  background: linear-gradient(160deg, var(--ob-glass-1) 0%, var(--ob-glass-2) 100%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(120%); backdrop-filter: blur(24px) saturate(120%);
+  border: 1px solid var(--ob-edge) !important;
+  border-radius: var(--ob-radius) !important;
+  box-shadow: 0 24px 60px var(--ob-drop), inset 0 1px 0 var(--ob-sheen) !important;
+}
+:root[data-theme="dark"] :is(.dbox > .dxh, .dz-wh, .dz-right .dz-fn-head) {
+  background: transparent !important; border-bottom: 1px solid var(--ob-hair) !important;
+}
+:root[data-theme="dark"] :is(.dbox > .dxh .dxh-title, .dz-wt, .dz-fn-title) { color: var(--ob-title) !important; letter-spacing: 0.06em; }
+:root[data-theme="dark"] :is(.dbox > .dxh .dxh-right, .dz-wr, .dz-wgo, .dz-fn-sub) { color: var(--ob-sub) !important; }
+:root[data-theme="dark"] thead th { background: transparent; }
+
+/* ---- Kopfleiste, Bereichskopf, Footer ---------------------------------------------- */
+:root[data-theme="dark"] :is(.hd-bar, .hd-bar--zentrale) {
+  background: linear-gradient(180deg, var(--ob-bar-1), var(--ob-bar-2)) !important;
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--ob-hair) !important; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+:root[data-theme="dark"] .hd-logo::after { display: none; }
+:root[data-theme="dark"] .top-nav {
+  background: var(--ob-nav) !important; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border-soft) !important;
+}
+:root[data-theme="dark"] :is(.tn-sub-item.active, .tn-sub-item.active:hover) { background: var(--ob-tab-on); color: var(--ob-tab-on-ink); }
+:root[data-theme="dark"] .dashx-foot { background: var(--ob-foot) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+
+/* ---- Hauptmenü: aktiver Punkt = eckig abgerundeter Glanzknopf (Variante E) ---------- */
+:root[data-theme="dark"] .hd-nav-item.active { color: var(--accent-ink); z-index: 0; }
+:root[data-theme="dark"] .hd-nav-item.active::before {
+  content: ''; position: absolute; z-index: -1; left: 2px; right: 2px; top: 20%; bottom: 20%;
+  background: var(--ob-acc-grad); border-radius: 8px;
+  box-shadow: 0 6px 16px var(--ob-acc-glow), inset 0 1px 0 var(--ob-acc-shine);
+}
+:root[data-theme="dark"] .hd-nav-item.active::after { display: none; }
+
+/* ---- Glanzknöpfe: Weiter + Hauptknöpfe --------------------------------------------- */
+:root[data-theme="dark"] .hd-continue {
+  background: var(--ob-acc-grad) !important; border-radius: 12px;
+  box-shadow: 0 10px 28px var(--ob-acc-glow), inset 0 1px 0 var(--ob-acc-shine) !important;
+}
+:root[data-theme="dark"] :is(.b3-primary, .tw-btn-primary) {
+  background: var(--ob-acc-grad) !important; border-color: transparent !important;
+  box-shadow: 0 8px 22px rgba(var(--accent-rgb), 0.35), inset 0 1px 0 var(--ob-acc-shine) !important;
+}
+
+/* ---- Spielerprofil: fester dunkler Grund statt Glas -------------------------------- */
+:root[data-theme="dark"] :is(.pp2-id, .pp2-sgt, .pk-stage.pk-left) {
+  background: linear-gradient(160deg, var(--ob-id-1), var(--ob-id-2)) !important;
+  box-shadow: inset 0 1px 0 var(--ob-sheen);
+}
+:root[data-theme="dark"] .modal-overlay.prof-page { background: rgba(6, 8, 12, 0.55) !important; }
+:root[data-theme="dark"] .modal-overlay.prof-page > .modal.pp2 {
+  background: linear-gradient(180deg, var(--ob-solid-1) 0%, var(--ob-solid-2) 100%) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  border: 1px solid var(--ob-hair) !important;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), inset 0 1px 0 var(--ob-hair) !important;
+}
+/* Glas in festen Fenstern braucht keinen Blur (Leistung) */
+:root[data-theme="dark"] .modal :is(.card, .dbox, .pp2-id, .pp2-sgt) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---- Kontrast (Hallmark-Prüfung der Mockups) --------------------------------------- */
+:root[data-theme="dark"] .md-score small { color: var(--text-2); opacity: 1; }
+:root[data-theme="dark"] .rl-badge.warn { color: var(--yellow); }

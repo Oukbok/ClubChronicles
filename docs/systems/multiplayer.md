@@ -21,3 +21,9 @@ Wunsch Pascal 12/2026: erst Hot Seat (2–4 Personen an einem Rechner), später 
 
 - Unsichtbare Umbauten: `node scripts/run-ts.mjs tests/state-hash.ts 400` auf `main` und auf dem Zweig (auch `AUTO=1`, `YEAR=2005`), die HASH-Zeilen müssen gleich sein (Bündel werden vor dem Hash flach gelegt, Schlüssel sortiert). `GUARD=1` lässt jeden Zugriff auf alte flache Felder werfen.
 - Tests und Skripte werden nicht von `npm run check` geprüft: vor Umbauten an Feldern einmal `tsc` mit `tests/**/*.ts` laufen lassen und mit `main` vergleichen. Dazu `npm run check`, `npm run test:season`.
+
+
+## Aus CLAUDE.md übernommen (17.12.2026)
+Diese Zeilen standen bis 17.12.2026 in CLAUDE.md und gelten weiter.
+
+- Mehrspieler (Hot Seat spielbar über Startmenü › Multiplayer, `game/hotseat.ts`; später Steam): „ist Mensch“ nur über `isHumanClub` (`game/humanData.ts`), Stand und Regeln → `docs/systems/multiplayer.md`

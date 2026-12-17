@@ -45,14 +45,19 @@ const VIEWS: Record<string, View> = {
   // Stehplätze hinter den Toren: von hoch über der Gegengerade, beide Hintertortribünen von der Seite
   ends: { cam: [0, 175, -165], at: [0, -4, 6], fov: 36, field: true },
   vip: { cam: [0, 13, 4], at: [0, 11, 60], fov: 54, field: true },
+  // Ausstattung: Anzeigen von der Südkurve über das Feld zur Nordtribüne, Banden längs der Seitenlinie
+  boards: { cam: [40, 20, 8], at: [-60, 17, 0], fov: 46, field: true },
+  // Tafel und Videowand hinter dem Nordtor, Videoring: näher an die Nordtribüne
+  wall: { cam: [10, 16, 6], at: [-60, 21, 0], fov: 25, field: true },
+  ads: { cam: [12, 2.6, -29], at: [-8, 0.9, -37], fov: 44, field: true },
   seat: { cam: [8, 11, 27], at: [22, 4, 44], fov: 38, field: true },
 };
 
-function render(blocks: StadiumBlock[], view: View, extra: { styles?: Record<string, string>; ads?: string; year?: number } = {}) {
+function render(blocks: StadiumBlock[], view: View, extra: { styles?: Record<string, string>; ads?: string; year?: number; boards?: { kind: string; spots: string[] }[]; track?: boolean } = {}) {
   const cv = document.getElementById('cv') as HTMLCanvasElement;
   viewer ??= new StadiumViewer(cv, { year: 2025, quality: 'high', animate: false });
   viewer.resize();
-  viewer.set({ blocks, primary: '#24407a', styles: extra.styles, equipment: { ads: (extra.ads ?? 'druck') as 'druck', floodlight: 0 } });
+  viewer.set({ blocks, track: extra.track, primary: '#24407a', styles: extra.styles, equipment: { ads: (extra.ads ?? 'druck') as 'druck', floodlight: 0, boards: extra.boards ?? [] } });
   const v = viewer as unknown as { scene: import('three').Scene; camera: import('three').PerspectiveCamera; place: () => void; fog: import('three').Fog; model: { group: import('three').Group }; field?: import('three').Mesh; plaza?: import('three').Mesh };
   // Freigestellt wie die übrigen Planer-Bilder: Park, Umgebung und Himmel weg, Stadion mit Spielfeld und Umlauf bleibt
   v.scene.traverse((o) => { if (o === v.scene) return; if (o.parent === v.scene && o !== v.model.group && o !== v.field && o !== v.plaza && !(o as import('three').Light).isLight) o.visible = false; });
@@ -90,6 +95,17 @@ w.shot = (name: string) => {
     const tier: [SeatType, number, SpaceKind?] = set === 'seat' ? [val as SeatType, 14] : ['schale', 14, val as SpaceKind];
     const b = make({ main: { tiers: [tier], roof: 'none' }, opp: { tiers: [], roof: 'none' }, north: { tiers: [], roof: 'none' }, south: { tiers: [], roof: 'none' }, curve: { tiers: [], roof: 'none' } });
     return render(b, VIEWS.seat, { styles: allStyle(b, STYLE) });
+  }
+  if (set === 'board' || set === 'ads' || set === 'track') {
+    // Ausstattung: rundum zwei Ränge mit vollem Dach (Ring und Dachring brauchen das), Ecken voll
+    const b = setCorners(make({ main: { tiers: SIDE, roof: 'full' }, opp: { tiers: SIDE, roof: 'full' }, north: { tiers: SIDE, roof: 'full' }, south: { tiers: SIDE, roof: 'full' }, curve: { tiers: END, roof: 'full' } }), 'full', 2010);
+    const styles = allStyle(b, 'B2');
+    if (set === 'track') return render(b, VIEWS.overview, { styles, track: val === '1' });
+    if (set === 'ads') return render(b, VIEWS.ads, { styles, ads: val });
+    const spots = ['hand', 'elektro', 'video', 'led'].includes(val) ? ['north'] : ['cube', 'modcube'].includes(val) ? ['center'] : [];
+    // board-none = über dem Spielfeld leer (weiter Blick), board-none-wall = Tafel/Videowand leer (naher Blick)
+    const kind = val.replace('-wall', ''), near = val === 'none-wall' || ['hand', 'elektro', 'video', 'led', 'ring'].includes(kind);
+    return render(b, near ? VIEWS.wall : VIEWS.boards, { styles, boards: kind === 'none' ? [] : [{ kind, spots }] });
   }
   if (set === 'style') {
     // style-<Linie>-<Jahr>: ganzes Stadion in diesem Stil; je Epoche dasselbe Stadion und dieselbe Kamera

@@ -48,3 +48,9 @@ Wunsch Pascal 12/2026: Berater sind eigene Personen mit Charakter, Provision und
 ## Anzeige
 - Spielerprofil › Vertragsstatus: Zeile „Berater“ (`components/player/AgentLine.tsx`, Hover `agentTipText`: Art, Agentur, Charakterwörter, Einfluss, Verhältnis, gemeinsame Abschlüsse; Text `PROFILE_TIP.berater`). Wunsch Pascal: dezent, Eigenschaften beim Hovern, keine eigene Seite.
 - Verhandlungstisch (`screens/contract/ContractPlayer.tsx`): Zeile unter Position/Alter mit Art und Namen, gleicher Hover; Sprecher mit Namen (`agentLabelOf` → Slots `{agent}`/`{Agent}` in `data/contractTalkLines.ts`), Kräfteverhältnis zeigt Charakter und Verhältnis; Transfergespräch nennt Berater und Verhältnis im Verlauf.
+
+
+## Aus CLAUDE.md übernommen (17.12.2026)
+Diese Zeilen standen bis 17.12.2026 in CLAUDE.md und gelten weiter.
+
+- Spielerberater: Personen mit Charakter/Provision/Verhältnis zu dir (je Manager gebündelt), Pool je Epoche bis zu Superberatern, Angebote im Newscenter, Beraterwechsel im Spielergespräch (`game/agents.ts`, `agentOffers.ts`, `agentTalk.ts`) → `docs/systems/agents.md`

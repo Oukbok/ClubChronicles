@@ -17,6 +17,8 @@ const NAMES = [
   'goal-0', 'goal-1', 'goal-2', 'corner-open', 'corner-low', 'corner-full', 'roof-none', 'roof-partial', 'roof-full',
   'vip-none', 'vip-mid', 'vip-all', 'seat-steh', 'seat-bank', 'seat-schale', 'seat-komfort', 'seat-business',
   'space-tight', 'space-normal', 'space-wide',
+  ...['none', 'none-wall', 'hand', 'elektro', 'video', 'led', 'ring', 'cube', 'modcube', 'halo'].map((k) => `board-${k}`),
+  'ads-holz', 'ads-druck', 'ads-prisma', 'ads-led', 'track-0', 'track-1',
   ...YEARS.flatMap((y, e) => (e >= 3 ? 'ABCDEFGH' : 'ABCDE').split('').map((l) => `style-${l}-${y}`)),
 ];
 await mkdir(outDir, { recursive: true });

@@ -230,7 +230,7 @@ export function Stadium3D(p: Props) {
         {sb && <div key="blk" data-at={sb.id} className="s3d-tag strong" style={{ display: 'none' }}>{p.linkName ? p.linkName(sb.id) : `${BLOCK_NAME[sb.id]} · ${blockCapacity(sb).toLocaleString('de-DE')}`}</div>}
       </div>
       {shot && p.compare && <CompareSlider shot={shot} />}
-      {state !== 'ready' && <div className="s3d-note">{state === 'loading' ? '3D-Ansicht wird geladen …' : 'Die 3D-Ansicht lässt sich auf diesem Gerät nicht starten.'}</div>}
+      {state !== 'ready' && <div className={`s3d-note${state === 'loading' ? ' loading' : ''}`}>{state === 'loading' ? '3D-Ansicht wird geladen …' : 'Die 3D-Ansicht lässt sich auf diesem Gerät nicht starten.'}</div>}
     </div>
   );
 }
