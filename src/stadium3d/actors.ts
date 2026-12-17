@@ -17,6 +17,9 @@ import { TrainingSquad } from './trainingSquad';
 import { BALL_R, sampleBall, sampleFig, type V3 } from './drillPlay';
 import { trainingMovesReady } from './trainingMoves';
 
+/** Oberkante des Trainingsrasens (campus.ts: Platz 0,08–0,11 m, Figuren stehen auf 0,11 m). */
+const PITCH_TOP = 0.11;
+
 /** Trainingsball: weiß mit dunklen Fünfecken (klassisches Muster), einmal je Sitzung gezeichnet. */
 let BALL_MAT: StdMat | null = null;
 function ballMaterial(): StdMat {
@@ -135,8 +138,9 @@ export class Actors {
       if (a.ball) {
         const hs = a.ball.holders, sq = this.squad;
         const p = sampleBall(a.ball.track, t, (i) => { const h = hs[i]; return h?.play ? sampleFig(h.play, t, h.scale ?? 1) : null; },
-          (i) => { const h = hs[i], k = h && sq ? sq.indexOf(h) : -1; if (k < 0 || !sq) return null; const v = sq.hands(k, this.v); return v ? [v.x, v.y, v.z] as V3 : null; });
-        mesh.position.set(p[0], p[1], p[2]);
+          (i) => { const h = hs[i], k = h && sq ? sq.indexOf(h) : -1; if (k < 0 || !sq) return null; const v = sq.hands(k, this.v); return v ? [v.x, v.y - PITCH_TOP, v.z] as V3 : null; });
+        // Drehbuch rechnet ab Boden 0, der Trainingsrasen liegt aber auf 0,11 m (campus.ts, Figuren ebenso)
+        mesh.position.set(p[0], p[1] + PITCH_TOP, p[2]);
         // rollen: Drehung aus dem Weg seit dem letzten Bild (Achse quer zur Bewegung)
         if (b.last) { this.v.subVectors(mesh.position, b.last); this.v.y = 0; const d = this.v.length(); if (d > 1e-4 && d < 3) { this.ax.crossVectors(UPV, this.v).normalize(); this.q.setFromAxisAngle(this.ax, d / BALL_R); mesh.quaternion.premultiply(this.q); } }
         (b.last ??= new Vector3()).copy(mesh.position);
