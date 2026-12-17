@@ -12,6 +12,7 @@ import type { StadiumBlock } from '../types';
 import { Dim, Profile, TREAD, frameOf, inTunnelMouth, lengthOf, pointAt, sectionsOf } from './layout';
 import type { Mat } from './palette';
 import { type SeatCtx, seatMatAt } from './seatLook';
+import { balconySeats } from './lounges';
 
 export const SEAT_PITCH = 0.5;
 /** Form der Schale je Sitzart; die Farbe (Material) bestimmt seatLook.ts je Sitz. VIP- und Logenplätze haben die Business-Schale. */
@@ -70,6 +71,14 @@ export function buildSeats(dim: Dim, b: StadiumBlock, prof: Profile, mats: Recor
         }
       }
     }
+  }
+  // Logenbalkon (lounges.ts): breite Ledersessel
+  for (const s of balconySeats(dim, b, prof)) {
+    const p = pointAt(s.f, s.d, s.z);
+    const key = `business|seatVip|${Math.floor(p[0] / CELL)}|${Math.floor(p[1] / CELL)}`;
+    const list = by.get(key) ?? [];
+    by.set(key, list);
+    list.push({ x: p[0], y: p[1], z: p[2], rot: Math.atan2(-s.f.nx, -s.f.ny) });
   }
   const meshes: InstancedMesh[] = [], chunks: SeatChunk[] = [];
   let triangles = 0;

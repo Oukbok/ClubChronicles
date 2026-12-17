@@ -1,23 +1,24 @@
 // =============================================================================
 // STADION IN 3D – LOGEN UND BUSINESS-CLUB (Wunsch Pascal 17.12.2026: VIP-Bereiche
 // deutlich erkennbar, Logen sichtbar). Jede Loge des Blocks (`lounges`) ist ein
-// eigener verglaster Raum im Logenband zwischen Unter- und Mittelrang: helles
-// Glas, warm beleuchtete Rückwand, Trennwände, Theke, davor drei Reihen
-// Logenplätze mit dunklen Polstern und gläsernen Trennwänden. Ein Block mit
-// VIP-Bereich hat in der Mitte den Business-Club (durchgehende Glasfront mit
-// Vereinsfarbe, Tische) und davor den VIP-Sitzbereich mit Glasbrüstung.
-// Tribünen mit nur einem Rang tragen die Logen als Reihe hinter der obersten
-// Stufe (layout.ts `box`). Logenplätze und VIP-Sitze: seatLook.ts.
+// eigener verglaster Raum auf der Logenebene (layout.ts `balcony`, Vorbild
+// Frankfurt): über dem vollständigen Unterrang ein Balkon mit zwei Reihen
+// Ledersesseln hinter einer Glasbrüstung, dahinter die Glasfront der Logen
+// (helles Glas, warm beleuchtete Rückwand, Trennwände, Theke). Ein Block mit
+// VIP-Bereich hat in der Mitte den Business-Club (Glasfront und Handlauf in
+// Vereinsfarbe, Tische). Der Rang darüber beginnt über der Logendecke.
+// Tribünen mit nur einem Rang tragen Balkon und Logen hinter der obersten
+// Stufe (layout.ts `box`). Balkonplätze: balconySeats (seats.ts, crowd.ts).
 // =============================================================================
 import type { StadiumBlock } from '../types';
 import type { Acc, Edge, P } from './acc';
-import { Dim, Profile, SLAB, TREAD, VIP_SPAN, frameOf, lengthOf } from './layout';
+import { Dim, Frame, Profile, VIP_SPAN, frameOf, lengthOf } from './layout';
 import { framesOf } from './styleParts';
 
 /** Logenraum: Breite (höchstens), Tiefe des sichtbaren Raums. */
 const BOX_W = 5, ROOM = 3.6;
-/** Reihen Logenplätze vor jeder Loge. */
-export const BOX_ROWS = 3;
+/** Abstand der Logenplätze auf dem Balkon (breite Ledersessel). */
+const BAL_PITCH = 0.62;
 
 /** Ein Logenraum (oder der Business-Club) als Abschnitt t0–t1 des Blocks. */
 export interface LoungeSlot { t0: number; t1: number; vip?: boolean }
@@ -25,10 +26,8 @@ export interface LoungeSlot { t0: number; t1: number; vip?: boolean }
 export interface LoungeFront { F: number; z0: number; zc: number; row: boolean }
 
 export function loungeFront(prof: Profile): LoungeFront | null {
-  const t = prof.tiers[1];
-  if (t?.lounge) return { F: t.backD, z0: t.backZ, zc: t.z0 - SLAB, row: false };
-  if (prof.box) return { F: prof.box.d0, z0: prof.box.z0, zc: prof.box.z1, row: true };
-  return null;
+  const B = prof.balcony;
+  return B ? { F: B.F, z0: B.zr, zc: B.zc, row: !!prof.box } : null;
 }
 
 /** Lage der Logen und des Business-Clubs im Block (Anteile entlang des Blocks). */
@@ -52,17 +51,26 @@ export function loungeSlots(dim: Dim, b: StadiumBlock, prof: Profile): LoungeSlo
   return out.sort((a, c) => a.t0 - c.t0);
 }
 
-/** Logenplatz: eine der letzten Reihen des untersten Rangs vor einer Loge (nicht vor dem Business-Club). */
-export function boxSeatAt(slots: LoungeSlot[] | undefined, prof: Profile, r: number, rows: number, tt: number): boolean {
-  if (!slots?.length || r < rows - BOX_ROWS || !loungeFront(prof)) return false;
-  return slots.some((s) => !s.vip && tt >= s.t0 && tt <= s.t1);
+/** Plätze auf dem Logenbalkon (Reihe, Abstand, Höhe der Stufe, Stelle t, Rahmen). */
+export interface BalconySeat { r: number; d: number; z: number; tt: number; f: Frame }
+export function balconySeats(dim: Dim, b: StadiumBlock, prof: Profile): BalconySeat[] {
+  const B = prof.balcony, out: BalconySeat[] = [];
+  if (!B) return out;
+  for (let r = 0; r < B.rows; r++) {
+    const d = B.d0 + r * B.tread + 0.5, z = B.z0 + r * B.rise + 0.02;
+    const len = lengthOf(dim, b.id, d), n = Math.floor((len - 1.2) / BAL_PITCH);
+    for (let k = 0; k < n; k++) {
+      const tt = (0.6 + (k + 0.5) * BAL_PITCH) / len;
+      out.push({ r, d, z, tt, f: frameOf(dim, b.id, tt) });
+    }
+  }
+  return out;
 }
 
-export function buildLounges(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, slots: LoungeSlot[]) {
+export function buildLounges(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, slots: LoungeSlot[], high = false) {
   const fr = loungeFront(prof);
   if (!fr) return;
   const { F, z0, zc, row } = fr;
-  const t0 = prof.tiers[0];
   // Reihe mit Logen auf einem einzelnen Rang: Körper mit Vordach, Dachplatte und Rückwand
   if (row && prof.box) {
     const B = prof.box, top = zc + 0.4;
@@ -85,32 +93,50 @@ export function buildLounges(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile,
   for (const s of slots) { gap(t, s.t0); t = Math.max(t, s.t1); }
   gap(t, 1);
   for (const s of slots) room(acc, dim, b, F, z0, zc, s);
-  // Logenplätze: gläserne Trennwände zwischen den Logen über die letzten Reihen
-  if (t0) {
-    const edgesT = new Set<number>();
-    for (const s of slots) if (!s.vip) { edgesT.add(Math.round(s.t0 * 1e4)); edgesT.add(Math.round(s.t1 * 1e4)); }
-    for (const k of edgesT) {
-      const f = frameOf(dim, b.id, k / 1e4);
-      for (let r = t0.rows - BOX_ROWS; r < t0.rows; r++) {
-        if (r < 0) continue;
-        const d = t0.d0 + r * TREAD, z = t0.z0 + r * t0.rise;
-        acc.box('glassClear', f, -0.03, 0.03, d, d + TREAD, z, z + 1.05);
-      }
-    }
+  buildBalcony(acc, dim, b, prof, slots, high);
+}
+
+/** Logenbalkon: Stufe über dem Unterrang, zwei Reihen Ledersessel, Glasbrüstung, Glas zwischen den Logen. */
+function buildBalcony(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, slots: LoungeSlot[], high: boolean) {
+  const B = prof.balcony, t0 = prof.tiers[0];
+  if (!B || !t0) return;
+  const all = framesOf(dim, b.id);
+  const edges: Edge[] = [{ a: [B.d0, t0.z1], b: [B.d0, B.z0], m: 'fascia' }];
+  const poly: P[] = [[B.d0, 0], [B.d0, B.z0]];
+  for (let r = 0; r < B.rows; r++) {
+    const d = B.d0 + (r + 1) * B.tread, z = B.z0 + r * B.rise;
+    edges.push({ a: poly[poly.length - 1], b: [d, z], m: 'deck' }); poly.push([d, z]);
+    edges.push({ a: [d, z], b: [d, z + B.rise], m: 'deck' }); poly.push([d, z + B.rise]);
   }
-  // VIP-Sitzbereich: Glasbrüstung vorn mit Handlauf in Vereinsfarbe, gläserne Seitenwände
-  if (b.vip && t0 && t0.seat !== 'steh') {
-    const r0 = Math.floor(t0.rows * 0.5), d0 = t0.d0 + r0 * TREAD - 0.08, z = t0.z0 + r0 * t0.rise;
-    acc.sweep([{ a: [d0, z], b: [d0, z + 1.0], m: 'glassClear' }, { a: [d0, z + 1.0], b: [d0 + 0.12, z + 1.0], m: 'cladClub' }, { a: [d0 + 0.12, z + 1.0], b: [d0 + 0.12, z + 0.94], m: 'cladClub' }],
-      framesOf(dim, b.id, 0.5 - VIP_SPAN, 0.5 + VIP_SPAN));
-    for (const tt of [0.5 - VIP_SPAN, 0.5 + VIP_SPAN]) {
-      const f = frameOf(dim, b.id, tt);
-      for (let r = r0; r < t0.rows; r++) {
-        const d = t0.d0 + r * TREAD, zz = t0.z0 + r * t0.rise;
-        acc.box('glassClear', f, -0.04, 0.04, d - (r === r0 ? 0.08 : 0), d + TREAD, zz, zz + 1.2);
-        acc.box('cladClub', f, -0.05, 0.05, d, d + TREAD, zz + 1.2, zz + 1.26);
-      }
+  edges.push({ a: poly[poly.length - 1], b: [B.F, B.zr], m: 'deck' }); poly.push([B.F, B.zr], [B.F, 0]);
+  acc.sweep(edges, all, { poly, m: 'facade' });
+  // Decke über dem Balkon bis zum Rang darüber: Blende über der Glasfront
+  const up = prof.tiers[1];
+  if (up?.lounge) acc.sweep([{ a: [B.F, B.zc], b: [B.F, up.z0 - 0.5], m: 'fascia' }], all);
+  // Glasbrüstung vorn, Handlauf (vor dem Business-Club in Vereinsfarbe)
+  const rail = (m: 'steel' | 'cladClub', a: number, c: number) => acc.sweep([
+    { a: [B.d0 + 0.06, B.z0], b: [B.d0 + 0.06, B.z0 + 1.0], m: 'glassClear' },
+    { a: [B.d0 + 0.02, B.z0 + 1.0], b: [B.d0 + 0.14, B.z0 + 1.0], m },
+    { a: [B.d0 + 0.14, B.z0 + 1.0], b: [B.d0 + 0.14, B.z0 + 0.94], m },
+  ], framesOf(dim, b.id, a, c));
+  const vip = slots.find((s) => s.vip);
+  if (vip) { rail('steel', 0, vip.t0); rail('cladClub', vip.t0, vip.t1); rail('steel', vip.t1, 1); } else rail('steel', 0, 1);
+  // Glaswände zwischen den Logen über den Balkon (vor dem Business-Club mit Kante in Vereinsfarbe)
+  const cuts = new Map<number, boolean>();
+  for (const s of slots) { cuts.set(Math.round(s.t0 * 1e4), !!s.vip || cuts.get(Math.round(s.t0 * 1e4)) === true); cuts.set(Math.round(s.t1 * 1e4), !!s.vip || cuts.get(Math.round(s.t1 * 1e4)) === true); }
+  for (const [k, club] of cuts) {
+    const f = frameOf(dim, b.id, k / 1e4);
+    for (let r = 0; r < B.rows; r++) {
+      const d = B.d0 + r * B.tread, z = B.z0 + r * B.rise;
+      acc.box('glassClear', f, -0.03, 0.03, d + (r ? 0 : 0.14), d + B.tread, z, z + 1.2);
+      if (club) acc.box('cladClub', f, -0.05, 0.05, d + (r ? 0 : 0.14), d + B.tread, z + 1.2, z + 1.26);
     }
+    acc.box('glassClear', f, -0.03, 0.03, B.d0 + B.rows * B.tread, B.F, B.zr, B.zr + 1.2);
+  }
+  // niedrige Grafikstufe: Sessel als Polsterband je Reihe
+  if (!high) for (let r = 0; r < B.rows; r++) {
+    const d = B.d0 + r * B.tread, z = B.z0 + r * B.rise + 0.02;
+    acc.sweep([{ a: [d + 0.25, z], b: [d + 0.25, z + 0.48], m: 'seatVip' }, { a: [d + 0.25, z + 0.48], b: [d + 0.75, z + 0.48], m: 'seatVip' }, { a: [d + 0.75, z + 0.48], b: [d + 0.75, z], m: 'seatVip' }], framesOf(dim, b.id, 0.01, 0.99));
   }
 }
 

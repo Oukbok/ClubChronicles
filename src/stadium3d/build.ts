@@ -99,7 +99,7 @@ function buildBlock(acc: Acc, dim: Dim, b: StadiumBlock, prof: Profile, st: Styl
   // Rohbau (st = null): ohne Fassade und Dach
   if (!st) return;
   buildBlockDetails(acc, dim, b, prof);
-  buildLounges(acc, dim, b, prof, ctx.slots[b.id] ?? []);
+  buildLounges(acc, dim, b, prof, ctx.slots[b.id] ?? [], high);
   // unter einer Außenhülle (hull.ts) entfallen Fassade und Dach des Blocks
   if (hull) return;
   // Ring aus einem Guss: Fassade und Dach auf der Höhe der höchsten Tribüne (Stehränge sind flacher als Sitzränge)

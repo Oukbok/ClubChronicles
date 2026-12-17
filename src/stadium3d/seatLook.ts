@@ -11,7 +11,7 @@ import type { BlockSide, StadiumBlock } from '../types';
 import { BLOCK_SIDE } from '../engine/stadiumBlocks';
 import { Dim, Profile, TierProfile, inVipZone } from './layout';
 import { SIDE_SEAT, type Mat, type SeatLook } from './palette';
-import { boxSeatAt, type LoungeSlot } from './lounges';
+import { type LoungeSlot } from './lounges';
 import { cleanText, textRaster } from '../engine/seatFont';
 
 /** Sitzabstand entlang der Reihe (wie seats.ts / crowd.ts). */
@@ -64,7 +64,7 @@ export function seatCtxOf(dim: Dim, blocks: StadiumBlock[], profiles: Record<str
 export function seatMatAt(ctx: SeatCtx, b: StadiumBlock, prof: Profile, ti: number, t: TierProfile, r: number, tt: number, x: number): Mat | null {
   if (t.seat === 'steh') return null;
   if (t.seat === 'bank') return 'bench';
-  if (inVipZone(b, ti, r, t.rows, tt) || (ti === 0 && boxSeatAt(ctx.slots[b.id], prof, r, t.rows, tt))) return 'seatVip';
+  if (inVipZone(b, ti, r, t.rows, tt, prof)) return 'seatVip';
   if (t.seat === 'business') return 'seatBusiness';
   const side: BlockSide = BLOCK_SIDE[b.id];
   const mask = side === 'main' || side === 'opposite' ? ctx.masks[side] : undefined;
