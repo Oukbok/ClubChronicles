@@ -1,5 +1,5 @@
-// Screenshots Sponsoring (Finanzen › Sponsoring: Reiter Hauptsponsor, Namensrechte,
-// Sponsoren-Pyramide, Bandenwerbung; Karteikarte, Kontextmenü, Vorschau auf dem Trikot, Verhandlungstisch) bei
+// Screenshots Sponsoring (Finanzen › Sponsoring: Reiter Übersicht, Trikot, Premium,
+// Nebensponsoren, Lokal, Stadion; Karteikarte, Kontextmenü, Verhandlungstisch) bei
 // 1920×1080 und 1366×768 – zu Spielbeginn 1975 oder aus einem Spielstand.
 //   npm run build && node tests/sponsor-shots.mjs [ausgabeordner] [präfix]
 //   Vorlage 1978:  SAVE=public/saves/test-1980.txt node tests/sponsor-shots.mjs test-output/sponsor y1978
@@ -56,19 +56,12 @@ for (const [W, H] of views) {
   await page.locator('.tn-sub-item:has-text("Sponsoring")').first().click();
   await page.waitForTimeout(500);
 
-  const tabs = [['haupt', 'Hauptsponsor'], ['namen', 'Namensrechte'], ['pyramide', 'Sponsoren-Pyramide'], ['banden', 'Bandenwerbung']];
+  const tabs = [['uebersicht', 'Übersicht'], ['trikot', 'Trikot'], ['premium', 'Premium'], ['neben', 'Nebensponsoren'], ['lokal', 'Lokal'], ['stadion', 'Stadion']];
   for (const [id, label] of tabs) {
     await page.locator(`.sp3-tabs .tab:has-text("${label}")`).click();
     await page.waitForTimeout(400);
     await noScroll(label);
     await shot(`${id}`);
-    // Hauptsponsor: Zeiger auf einem Angebot zeigt das Logo auf dem Trikot.
-    if (id === 'haupt' && await page.locator('.sp3-otable tbody tr').count()) {
-      await page.locator('.sp3-otable tbody tr').first().hover();
-      await page.waitForTimeout(200);
-      await shot('haupt_vorschau');
-      await page.mouse.move(5, 5);
-    }
     if (W !== views[0][0]) continue;
     // Karteikarte des ersten Vertrags/Felds (Rechtsklick › Details; Linksklick auf ein Angebot öffnet den Verhandlungstisch,
     // auf eine Trikotfläche filtert er die Angebote)
@@ -90,7 +83,7 @@ for (const [W, H] of views) {
       await page.waitForTimeout(150);
     }
     const free = page.locator('.sp3-dpage [data-sp^="free:"]').first();
-    if (id === 'pyramide' && await free.count()) {
+    if (id !== 'uebersicht' && await free.count()) {
       await free.click({ button: 'right' });
       await page.locator('.sp3-menu .pcm-item').first().click();
       await page.waitForTimeout(300);
