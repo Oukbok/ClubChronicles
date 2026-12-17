@@ -189,8 +189,6 @@
 .spc-tbl td:first-child { white-space: normal; }
 .spc-tbl td b { color: var(--text); }
 .spc-tbl tr:hover td { background: var(--panel-hover); }
-.spc-tbl tr.on td { background: var(--opt-sel-bg); color: var(--opt-sel-ink); }
-.spc-tbl tr.on td * { color: var(--opt-sel-ink); }
 .spc-tbl tr.spc-free td { background: color-mix(in srgb, var(--neg) 6%, transparent); }
 .spc-tbl tr.spc-locked td { color: var(--text-4); }
 .spc-freelbl { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: var(--neg); }
@@ -304,3 +302,32 @@
 .spo-cat-h b { font-size: var(--fs-l); }
 .spo-cat { grid-template-columns: 200px minmax(0, 1fr); }
 .spo-cards { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+
+/* Einheitliche Kategorie-Tabellen (Wunsch Pascal 17.12.2026): feste Spalten, nichts springt beim
+   Reiterwechsel; Lage immer dasselbe Etikett (gleiche Größe, Navy-Rahmen), klickbar = Ereignis. */
+.spc-tbl { table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.spc-tbl col.c-p { width: 27%; }
+.spc-tbl col.c-f { width: 11%; }
+.spc-tbl col.c-m { width: 19%; }
+.spc-tbl col.c-t { width: 12%; }
+.spc-tbl col.c-v { width: 13%; }
+.spc-tbl col.c-l { width: 18%; }
+.spc-tbl td { overflow: hidden; text-overflow: ellipsis; height: 46px; box-sizing: border-box; }
+.spc-lage {
+  display: inline-flex; align-items: center; justify-content: center; width: 100%; max-width: 190px; height: 32px; box-sizing: border-box;
+  padding: 0 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--panel);
+  font-family: var(--font-ui); font-size: var(--fs-s); font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase;
+  color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+button.spc-lage { cursor: pointer; }
+button.spc-lage:hover { border-color: var(--opt-sel-bg); color: var(--text); }
+.spc-lage.off { color: var(--text-4); border-style: dashed; }
+.spc-tbl tr.on .spc-lage { background: transparent; border-color: var(--pick-on-ink-3); color: var(--pick-on-ink); }
+button.spc-lage { border-color: var(--border); }
+.spc-tbl td, .spc-tbl th { border-left: 0; border-right: 0; }
+.spc-tbl tr.on .spe-mood i u { background: color-mix(in srgb, var(--pick-on-ink) 28%, transparent); }
+.spc-tbl tr.on .spe-mood i u.f { background: var(--pick-on-ink); }
+/* Skalierte Anzeige lässt zwischen gefärbten Zellen feine helle Fugen: Farbe liegt daher auf der ganzen Zeile, nicht je Zelle. */
+.spc-page .spc-tbl tbody tr.on > td { background: var(--pick-hl-bg) !important; box-shadow: 2px 0 0 var(--pick-hl-bg) !important; }
+.spc-page .spc-tbl thead th { box-shadow: 2px 0 0 var(--thead-bg); }
+.spc-page .spc-tbl thead tr > th:last-child, .spc-page .spc-tbl tbody tr.on > td:last-child { box-shadow: none !important; }

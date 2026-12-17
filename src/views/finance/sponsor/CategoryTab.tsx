@@ -17,7 +17,7 @@ import { sponsorEvents, type SponsorEvent } from '../../../game/sponsorEvents';
 import { moodOf } from '../../../game/sponsorMood';
 import { DashBox, DashPage, Empty } from '../../../ui/DashPage';
 import { fmtDM } from '../../../ui/format';
-import { EvTag, MoodMeter, Tag, dayText, eventTitle } from './eventParts';
+import { EvTag, KIND_LABEL, MoodMeter, dayText, eventTitle } from './eventParts';
 import { CATS, dealValue, sumDeals, tilesFor, untilSeason, yearsText, type SpCat, type SpCtx } from './model';
 import { partnerMeta, yearly } from './parts';
 import { SponsorLogo } from './SponsorLogo';
@@ -72,6 +72,7 @@ export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
           {extra.head}
           {cat === 'stadion' && <div className="spc-sec">Banden</div>}
           <table className="spc-tbl">
+            <colgroup><col className="c-p" /><col className="c-f" /><col className="c-m" /><col className="c-t" /><col className="c-v" /><col className="c-l" /></colgroup>
             <thead><tr><th>Partner</th><th>Fläche</th><th>Stimmung</th><th>Laufzeit</th><th className="r">Pro Jahr</th><th>Lage</th></tr></thead>
             <tbody>
               {deals.map((d) => {
@@ -86,8 +87,9 @@ export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
                     <td title={m.why.map((w) => w.t).join(' · ') || undefined}><MoodMeter value={m.mood} /></td>
                     <td>bis {untilSeason(g.season, d.yearsLeft)}</td>
                     <td className="r"><b>{fmtDM(dealValue(ctx, d))}</b></td>
-                    <td>{e ? <button type="button" className="spe-lage" onClick={stop(() => onOpenEvent(e.id))}><EvTag e={e} /></button>
-                      : renew ? <Tag tone="hl">{renew.reopen ? 'Neu verhandelbar' : 'Verlängerung'}</Tag> : d.yearsLeft <= 1 ? <Tag>Endet {nextYear}</Tag> : null}</td>
+                    <td>{e ? <button type="button" className="spc-lage ev" onClick={stop(() => onOpenEvent(e.id))}>{KIND_LABEL[e.kind]}</button>
+                      : renew ? <span className="spc-lage">{renew.reopen ? 'Neu verhandelbar' : 'Verlängerung'}</span>
+                        : d.yearsLeft <= 1 ? <span className="spc-lage">Endet {nextYear}</span> : null}</td>
                   </tr>
                 );
               })}
@@ -98,7 +100,7 @@ export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
                   <tr key={f.key} className={`spc-free ${curKey === f.key ? 'on' : ''}`} {...pick(f.key, ui.bind(t, `${SLOT_BY_ID[f.slot].short}: frei`))}>
                     <td colSpan={4}><span className="spc-freelbl"><i className="sub3-dot" />{SLOT_BY_ID[f.slot].short} – Platz frei</span></td>
                     <td className="r">–</td>
-                    <td>{n ? <Tag tone="hl">{plural(n, 'Angebot', 'Angebote')}</Tag> : <span className="spc-dim">noch kein Angebot</span>}</td>
+                    <td><span className="spc-lage">{n ? plural(n, 'Angebot', 'Angebote') : 'kein Angebot'}</span></td>
                   </tr>
                 );
               })}
@@ -106,7 +108,7 @@ export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
                 <tr key={l.key} className="spc-locked" {...ui.bind({ kind: 'locked', slot: l.slot }, SLOT_BY_ID[l.slot].short)}>
                   <td colSpan={4}>{SLOT_BY_ID[l.slot].short} – noch nicht vermarktbar</td>
                   <td className="r">–</td>
-                  <td>{l.kind === 'locked' ? l.why : ''}</td>
+                  <td><span className="spc-lage off">{l.kind === 'locked' ? l.why : ''}</span></td>
                 </tr>
               ))}
             </tbody>

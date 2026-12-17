@@ -1487,6 +1487,7 @@
 [data-fs] .spo-v { font-size: var(--fs-l); }
 [data-fs] .spo-cat-h span { font-size: 22px; }
 [data-fs] .spo-cat-h b { font-size: var(--fs-l); }
+[data-fs] .spc-lage { font-size: var(--fs-s); }
 
 /* 28-positions.css */
 [data-fs] .psk-hint { font-size: var(--fs-xs); }
