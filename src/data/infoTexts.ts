@@ -1158,7 +1158,7 @@ export const INFO_TEXTS = {
   },
   stadionBauweise: {
     title: 'Stil',
-    text: 'Fünf Stillinien stehen zur Wahl: Backstein & Giebel, Sichtbeton, Stahl, Geschwungene Schale und Glaskasten. Jede Linie sieht je Epoche anders aus und wird mit den Jahrzehnten aufwendiger. Du wählst die Linie frei; als Epoche gibt es die aktuelle und ältere nur, solange noch Teile aus dieser Zeit stehen. Der Stil ist nur Optik, Komfort und Plätze ändern sich nicht. Ein Wechsel des Stils kostet 25 DM je Platz (1975-Basis).',
+    text: 'Fünf Stillinien stehen zur Wahl: Backstein & Giebel, Sichtbeton, Stahl, Geschwungene Schale und Glaskasten. Ab 2022 kommen drei weitere dazu: Holzbau, Faltwerk sowie Raumfachwerk & Glas. Jede Linie sieht je Epoche anders aus und wird mit den Jahrzehnten aufwendiger. Du wählst die Linie frei; als Epoche gibt es die aktuelle und ältere nur, solange noch Teile aus dieser Zeit stehen. Der Stil ist nur Optik, Komfort und Plätze ändern sich nicht. Ein Wechsel des Stils kostet 25 DM je Platz (1975-Basis).',
     wiki: 'stadium-blocks',
   },
   stadionPlatzangebot: {
