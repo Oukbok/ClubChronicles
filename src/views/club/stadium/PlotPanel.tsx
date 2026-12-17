@@ -25,7 +25,9 @@ import Icon from '../../../components/Icon';
 import { BONUS_NAMES, activeBonuses, bonusesAt, type ActiveBonus } from '../../../engine/landBonus';
 
 /** Vorschau im 3D-Modell: Gebäude, Stufe und Parzellen auf diesem Grundstück, dazu die Grundstücke der Partner. */
-export interface PlotPreview { key: string; level: number; parcels: number; partners: string[] }
+export interface PlotPreview { key: string; level: number; parcels: number; partners: string[];
+  /** Beim Ziehen: Grundstück unter dem Zeiger (sonst das gewählte); `kind` für den Bau nach dem Abwurf. */
+  plot?: string; kind?: 'facility' | 'module'; drag?: boolean }
 
 const CAMPUS_KEYS = new Set(['trainingCenter', 'youthAcademy', 'nlz', 'performanceCenter', 'medical', 'rehaCenter']);
 const STATE_TEXT = { foreign: 'Gehört nicht dem Verein', clearing: 'Räumung läuft', wood: 'Eigener Wald, noch nicht gerodet', ready: 'Bauland, frei', built: 'Bebaut', building: 'Mietobjekt im Bau', rental: 'Vermietet' } as const;
@@ -38,9 +40,11 @@ const dayDE = (iso: string) => `${Number(iso.slice(8, 10))}.${Number(iso.slice(5
 /** Was sich auf dem Grundstück bauen oder ausbauen lässt. */
 interface BuildRow { key: string; kind: 'facility' | 'module'; title: string; sub: string; ok: boolean; level: number; parcels: number; bonus: ActiveBonus[]; plot?: boolean; cost: number; star?: boolean }
 
-export function PlotPanel({ g, id, onClose, onChange, onFacility, onBuild, onPreview }: { g: Game; id: string; onClose: () => void; onChange: () => void; onFacility?: (k: FacilityKey) => void;
+export function PlotPanel({ g, id, onClose, onChange, onFacility, onBuild, onPreview, onDragDone }: { g: Game; id: string; onClose: () => void; onChange: () => void; onFacility?: (k: FacilityKey) => void;
   /** Gebäude halb durchsichtig im 3D-Modell zeigen (null = Vorschau aus). */
   onPreview?: (p: PlotPreview | null) => void;
+  /** Ziehen beendet (abgeworfen oder abgebrochen). */
+  onDragDone?: () => void;
   /** Gebäude öffnen, um es auf diesem Grundstück zu bauen oder auszubauen. */
   onBuild?: (kind: 'facility' | 'module', key: string) => void }) {
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
@@ -57,6 +61,7 @@ export function PlotPanel({ g, id, onClose, onChange, onFacility, onBuild, onPre
   const sum = landSummary(club, gr), year = yearOf(today);
   const here = Object.entries(st.sites).filter(([, s]) => s[id] > 0).map(([key, s]) => ({ key, module: GROUNDS_MODULES.some((m) => m.key === key), parcels: s[id], total: Object.values(s).reduce((a, n) => a + n, 0) }));
   const used = here.reduce((a, s) => a + s.parcels, 0);
+  const pv = (r: BuildRow): PlotPreview => ({ key: r.key, level: r.level, parcels: Math.max(1, Math.min(r.parcels, (st.sites[r.key]?.[id] ?? 0) + room)), partners: [...new Set(r.bonus.flatMap((b) => b.plots))], kind: r.kind });
   const hereBonus = activeBonuses(gr).filter((b) => (st.sites[b.def.a]?.[id] ?? 0) > 0 || b.plots.includes(id));
   // Was auf diesem Grundstück Platz hätte (Wunsch Pascal 13.12.2026): je Einrichtung die höchste Stufe, die auf die freien Parzellen passt
   const room = o.plot.size - used;
@@ -191,7 +196,8 @@ export function PlotPanel({ g, id, onClose, onChange, onFacility, onBuild, onPre
           {rows.length === 0 && <div className="bc-opt sv-ev sv-ev-col"><span><small>Im Augenblick gibt es nichts, was hier gebaut werden könnte.</small></span></div>}
           {rows.map((r) => (
             <div key={r.key} className={`bc-opt sv-ev ${r.ok ? '' : 'sv-ev-off'} ${r.star ? 'sv-star' : ''}`}
-              onMouseEnter={() => onPreview?.({ key: r.key, level: r.level, parcels: Math.max(1, Math.min(r.parcels, (st.sites[r.key]?.[id] ?? 0) + room)), partners: [...new Set(r.bonus.flatMap((b) => b.plots))] })} onMouseLeave={() => onPreview?.(null)}>
+              onMouseEnter={() => onPreview?.(pv(r))} onMouseLeave={() => onPreview?.(null)}
+              draggable={r.ok} onDragStart={(e) => { e.dataTransfer.setData('application/x-cc-building', r.key); e.dataTransfer.effectAllowed = 'move'; onPreview?.({ ...pv(r), drag: true, kind: r.kind }); }} onDragEnd={() => onDragDone?.()}>
               <span>
                 <b>{r.star && <Icon name="star" size={15} />}{r.title}</b>
                 <small>{r.sub}</small>

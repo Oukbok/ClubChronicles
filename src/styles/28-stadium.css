@@ -524,3 +524,4 @@ button.sv-tile:hover:not(:disabled) { background: var(--btn-bg-hover); }
 .bc-opt.sv-star b { display: inline-flex; align-items: center; gap: 6px; }
 .bc-opt.sv-star b svg { color: var(--navy-fg); flex: none; }
 .bc-opt .sv-bonus { color: var(--pos); }
+.bc-opt[draggable="true"] { cursor: grab; }

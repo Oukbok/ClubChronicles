@@ -4463,7 +4463,7 @@ Der **Vorstand** meldet sich, wenn er eine gute Gelegenheit sieht: Liegt ein eig
     id: 'club-quarter',
     category: 'environment',
     title: 'Das Vereinsviertel: Gebäude auf eigenen Grundstücken',
-    keywords: ['vereinsviertel', 'viertel', 'planer', 'nachbarn', 'bonus', 'vorschau', 'stern', 'busparkplatz', 'gästefans', 'bolzplatz', 'soccer-court', 'hotel', 'vereinshotel', 'geschäftshaus', 'bürohaus', 'veranstaltungshalle', 'arena', 'halle', 'solar', 'solarpark', 'mobilitätsstation', 'leihräder', 'ladesäulen', 'grundstück'],
+    keywords: ['vereinsviertel', 'viertel', 'planer', 'nachbarn', 'bonus', 'vorschau', 'stern', 'busparkplatz', 'gästefans', 'bolzplatz', 'soccer-court', 'hotel', 'vereinshotel', 'geschäftshaus', 'bürohaus', 'veranstaltungshalle', 'arena', 'halle', 'solar', 'solarpark', 'mobilitätsstation', 'leihräder', 'ladesäulen', 'grundstück', 'megastore', 'fanhaus', 'fanprojekt', 'abriss', 'abreißen', 'erstattung', 'ziehen'],
     body: `## Wozu Grundstücke kaufen?
 Fanshop, Buden, Kassen und Museum gehören auf den Vorplatz des Stadions. Gekaufte Grundstücke in der Nachbarschaft füllst du mit dem **Vereinsviertel**: Gebäude, die es nur dort gibt. Sie stehen unter Verein › Stadion & Gelände › *Gelände* im Bereich **Vereinsviertel** und im Grundstücksfenster unter *Hier bauen*. Ohne eigenes Grundstück mit genug freien Parzellen lassen sie sich nicht bauen.
 
@@ -4490,7 +4490,18 @@ Klickst du ein eigenes Grundstück an, stehen unter *Hier bauen* alle Gebäude, 
 - Bolzplatz neben Jugendakademie oder Nachwuchsleistungszentrum: Talente aus dem Viertel, die Fans sind etwas zufriedener.
 - Mobilitätsstation neben einem Parkplatz: etwas mehr Zuschauer.
 
+- Megastore neben Parkplatz, Busparkplatz oder Mobilitätsstation: Einkaufen vor dem Anpfiff, 12 % mehr Einnahmen.
+- Fanhaus (Fanprojekt mit Fanhaus) neben dem Bolzplatz oder dem Busparkplatz: Die Fanszene wird ruhiger, die Fans sind zufriedener.
+
 Strafen gibt es keine: Ein Gebäude am anderen Ort funktioniert genauso, es bekommt nur keinen Bonus. Die Boni stehen in der Bilanz als eigene Zeilen „Nachbarn: …“ und im Grundstücksfenster unter *Nachbarn helfen sich*.
+
+**Ziehen:** Du kannst ein Gebäude aus der Liste *Hier bauen* mit gedrückter Maustaste auf ein anderes eigenes Grundstück im 3D-Modell ziehen. Unterwegs zeigt das Modell das Gebäude halb durchsichtig dort, wo die Maus gerade ist, mit den passenden Nachbarn in Gelb. Lässt du los, öffnet sich der Bau genau für dieses Grundstück.
+
+## Megastore und Fanhaus
+Der **Megastore am Stadion** (ab Stufe 2) und das **Fanprojekt mit Fanhaus** brauchen Platz. Passen sie nicht mehr auf den Vorplatz oder baust du sie über *Hier bauen* auf einem eigenen Grundstück, stehen sie dort als eigene Häuser: der Megastore als Halle mit Glasfront, Kundenparkplatz und Lieferhof, ab dem Erlebnis-Megastore mit Glaswürfel und Videowand; das Fanhaus als Klinkerhaus mit bemalter Front, überdachtem Treffpunkt, Tischtennisplatte und Fahrradständern.
+
+## Abreißen
+Ein Gebäude lässt sich Stufe für Stufe abreißen. Du bekommst dabei einen Teil des Geldes zurück: ein Viertel der heutigen Baukosten der obersten Stufe, weniger, wenn das Gebäude heruntergekommen ist (bis auf knapp ein Drittel davon). Der Betrag steht auf dem Knopf *Abreißen* und in der Bilanz. Die frei gewordenen Parzellen kannst du sofort neu bebauen.
 
 ## Vorschläge des Vorstands
 Liegt ein eigenes Grundstück frei und reicht das Geld locker für das Doppelte der Baukosten, schlägt der Vorstand ein passendes Gebäude des Vereinsviertels vor, zuerst die zuletzt neu erfundenen. Gebaut wird nur, was du selbst auslöst.

@@ -16,7 +16,7 @@ import {
 } from '../data/groundsCatalog';
 import {
   accessInfo, addGroundsStats, areaUsed, typicalAttendance, buildCost, checkNext, condMult, groundsAttendanceBonus, incidentRisk, landOffer, landPrice, levelDef, levelOf,
-  makeGrounds, monthlyItems, pushLog, renovateCost, typicalLevel, wearMonthly,
+  demolishRefund, makeGrounds, monthlyItems, pushLog, renovateCost, typicalLevel, wearMonthly,
 } from '../engine/grounds';
 import { economyScale, formatMoney, yearOf } from '../engine/economy';
 import { addBrand, ensureBrand, isLeagueClub, lastRevenue } from '../engine/clubEconomy';
@@ -415,15 +415,18 @@ export function renovateGrounds(g: Game, key: GroundsModuleKey): { ok: boolean; 
   return { ok: true, text: `${GROUNDS_BY_KEY[key].name} saniert und modernisiert (${formatMoney(cost, year)}).` };
 }
 
-/** Abriss der obersten Stufe: gibt Fläche frei, keine Erstattung. */
+/** Abriss der obersten Stufe: gibt Fläche frei und bringt einen Teil der Baukosten zurück (`demolishRefund`). */
 export function demolishGrounds(g: Game, key: GroundsModuleKey): { ok: boolean; text: string } {
   const club = g.clubs[g.managedClubId];
-  const gr = ensureClubGrounds(club, g.calendar.currentDate);
+  const today = g.calendar.currentDate, year = yearOf(today);
+  const gr = ensureClubGrounds(club, today);
   const st = gr.modules[key];
   if (!st || st.level < 1 || gr.projects.some((p) => p.module === key)) return { ok: false, text: 'Nichts abzureißen.' };
   const name = levelDef(key, st.level)!.name;
+  const refund = demolishRefund(gr, key, year);
+  if (refund > 0) book(club.finances, today, refund, 'other', `Abriss ${name}: Verwertung`, true);
   st.level -= 1;
   if (st.level <= 0) { delete gr.modules[key]; cleanSites(gr); }
   syncSites(club, gr);
-  return { ok: true, text: `„${name}“ abgerissen. Fläche frei: ${landSummary(club, gr).free} Parzellen.` };
+  return { ok: true, text: `„${name}“ abgerissen${refund > 0 ? `, ${formatMoney(refund, year)} zurück` : ''}. Fläche frei: ${landSummary(club, gr).free} Parzellen.` };
 }
