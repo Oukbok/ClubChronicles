@@ -3,8 +3,8 @@
 // 16.12.2026). Ab 2022: A Terrakotta-Stäbe mit dunklem Ringdach, B gedrehte
 // weiße Lamellen, C Rautengitter mit Lichtband und Kissendach (wie die Probe
 // „moderne Arena“), D gebänderte Hülle mit Membranring, E Aluminium-Lamellen
-// waagerecht. 2030er: A Holzrahmen mit Gründach, B V-Stützen und Gründach als
-// Welle, C Faltdach über Rautengitter, D geschwungene Dachkante, E Medienfassade
+// waagerecht. 2030er: A Holzrahmen mit Glasdach auf Holzrippen, B V-Stützen und
+// Aluminium-Welle, C Faltdach über Rautengitter, D geschwungene Dachkante, E Medienfassade
 // mit Leuchtbändern unter einem Solarring.
 // =============================================================================
 import type { P } from '../acc';
@@ -12,7 +12,6 @@ import { RAINBOW_N, type Mat } from '../palette';
 import { roofBase, type Ctx } from './epoch0';
 import { loft, roofRing, wave } from './epoch2';
 import { rect, type Kit } from './kit';
-import { blob, hash } from '../plants';
 
 /** Stäbe (Lamellen, Terrakotta) senkrecht vor der Fassade in Tiefe d, Abstand `gap`, Querschnitt w × depth; `twist` dreht sie nach unten. */
 function fins(k: Kit, m: Mat, d: number, z0: number, z1: number, gap: number, w: number, depth: number, twist = 0) {
@@ -118,38 +117,35 @@ function facadeE3(c: Ctx) {
 }
 
 // ----------------------------------------------------------------------------- 2030er
-/** Pflanzen in einem Pflanztrog in Tiefe d, Höhe z (Wunsch Pascal 17.12.2026: echte Pflanzen statt grüner Streifen):
- *  belaubte Sträucher aus flora/ (wie im Park), dazwischen Blüten, an der Kante hängen kleinere Büsche über. */
-function plants(k: Kit, d: number, z: number, gap: number, hang: number, seed = 1) {
-  const L = k.len(d), n = Math.max(2, Math.round(L / (k.hi ? gap : gap * 2.5)));
-  const mats: Mat[] = ['hedge', 'treeLight', 'treeDark', 'hedge', 'treeLight', 'flowerWhite', 'hedge', 'flowerViolet'];
-  for (let i = 0; i < n; i++) {
-    const s = seed * 1000 + i * 7, t = (i + hash(s) * 0.7) / n, r = 0.35 + hash(s + 1) * 0.3, m = mats[Math.floor(hash(s + 2) * mats.length)];
-    blob(k.acc, m, k.at(t, d + hash(s + 3) * 0.25, z + r * 0.5), r, r * (0.8 + hash(s + 4) * 0.5), s);
-    if (hang > 0 && hash(s + 5) < 0.4) { const rh = 0.25 + hash(s + 6) * 0.15; blob(k.acc, hash(s + 7) < 0.5 ? 'hedge' : 'treeLight', k.at(t, d + 0.7, z - 0.35), rh, rh * (1.6 + hash(s + 8) * hang * 0.4), s + 9); }
-  }
-}
 function facadeA4(c: Ctx) {
   const { k, prof } = c, db = prof.depth, zb = prof.height;
   k.sweep('dark', rect(db, 0, db + 0.3, zb + 1.1));
   k.glazing(db + 0.3, 0.3, zb + 1.1, 1.5, 3.4, 0, 1, 'bench');
-  // Entwurf: Raster aus Brettschichtholz-Stützen und -Riegeln, Andreaskreuze in jedem dritten Feld, Pflanzen auf jedem Geschossbalkon
+  // Entwurf ohne Grün (Wahl Pascal 18.12.2026): Raster aus Brettschichtholz-Stützen und -Riegeln, Andreaskreuze in jedem
+  // dritten Feld, Geschossbalkone mit Glasbrüstung, oben ein Umgang mit Glasgeländer unter der Holzkante
   k.bays(4.5, db + 1, (t, i, n) => {
     k.sec('bench', t, [db + 1.1, 0], [db + 1.1, zb + 1.3], 0.5);
     if (i % 3 === 1 && i < n) { const t2 = (i + 1) / n; for (let z = 0.2; z < zb - 1; z += 3.4) { const z2 = Math.min(zb + 1.2, z + 3.2); k.beam('bench', k.at(t, db + 1.15, z), k.at(t2, db + 1.15, z2), 0.26); k.beam('bench', k.at(t2, db + 1.15, z), k.at(t, db + 1.15, z2), 0.26); } }
   });
-  let j = 0;
-  for (let z = 3.4; z < zb + 0.5; z += 3.4) { k.sweep('bench', rect(db + 0.8, z - 0.3, db + 1.5, z + 0.1)); k.sweep('earth', rect(db + 0.95, z + 0.1, db + 1.4, z + 0.3)); plants(k, db + 1, z + 0.25, 0.9, 2.6, ++j); }
+  for (let z = 3.4; z < zb + 0.5; z += 3.4) { k.sweep('bench', rect(db + 0.8, z - 0.3, db + 1.5, z + 0.1)); k.sweep('glassClear', rect(db + 1.42, z + 0.1, db + 1.5, z + 1.0)); }
   k.sweep('bench', rect(db + 0.7, zb + 1.2, db + 1.5, zb + 1.8));
-  if (k.hi) plants(k, db + 0.9, zb + 1.8, 1.6, 0, 99);
+  k.sweep('glassClear', rect(db + 1.42, zb + 1.8, db + 1.5, zb + 2.7));
+  if (k.hi) k.sweep('bench', rect(db + 1.38, zb + 2.7, db + 1.54, zb + 2.82));
 }
 function roofTimber(c: Ctx) {
   const { k, prof } = c, { full, dB, zB, dF, standZ } = roofBase(c), zF = zB + (dB - dF) * 0.1, zAt = (d: number) => zB + ((zF - zB) * (dB - d)) / (dB - dF);
-  k.sweep('roofGreen', [[dF + 1.5, zF + 0.35], [dB, zB + 0.35], [dB, zB + 0.55], [dF + 1.5, zAt(dF + 1.5) + 0.55]]);
-  k.sweep('bench', [[dF, zF], [dB, zB], [dB, zB + 0.35], [dF, zF + 0.3]]);
-  k.sweep('glassClear', [[dF, zF + 0.3], [dF + 1.5, zAt(dF + 1.5) + 0.3], [dF + 1.5, zAt(dF + 1.5) + 0.35], [dF, zF + 0.35]]);
-  // Holzrippen unter dem Dach alle 3 m (gekrümmt: zwei Abschnitte), Stahlstützen hinten
-  k.bays(3, dB, (t) => { const dm = (dF + dB) / 2; k.sec('bench', t, [dB, zB - 0.4], [dm, zAt(dm) - 0.9], 0.4); k.sec('bench', t, [dm, zAt(dm) - 0.9], [dF + 0.3, zF - 0.15], 0.34); });
+  // Entwurf: milchige Glasfelder auf gebogenen Holzrippen, Holzpfetten im Raster obendrauf, Holzkante innen und außen
+  k.sweep('membrane', [[dF + 0.6, zAt(dF + 0.6) + 0.3], [dB - 0.6, zAt(dB - 0.6) + 0.3], [dB - 0.6, zAt(dB - 0.6) + 0.36], [dF + 0.6, zAt(dF + 0.6) + 0.36]]);
+  k.sweep('bench', [[dF, zF - 0.2], [dF + 0.7, zAt(dF + 0.7) - 0.2], [dF + 0.7, zAt(dF + 0.7) + 0.55], [dF, zF + 0.5]]);
+  k.sweep('bench', [[dB - 0.7, zAt(dB - 0.7) - 0.2], [dB + 0.2, zB - 0.2], [dB + 0.2, zB + 0.55], [dB - 0.7, zAt(dB - 0.7) + 0.55]]);
+  const rows = k.hi ? 6 : 3;
+  for (let j = 1; j < rows; j++) { const d = dF + ((dB - dF) * j) / rows; k.sweep('bench', rect(d - 0.1, zAt(d) + 0.36, d + 0.1, zAt(d) + 0.5)); }
+  // Holzrippen alle 3 m: oben über dem Glas sichtbar, darunter gekrümmt (zwei Abschnitte); Stützen hinten
+  k.bays(3, dB, (t) => {
+    const dm = (dF + dB) / 2;
+    k.sec('bench', t, [dB - 0.3, zB + 0.45], [dF + 0.3, zF + 0.45], 0.22);
+    k.sec('bench', t, [dB, zB - 0.4], [dm, zAt(dm) - 0.9], 0.4); k.sec('bench', t, [dm, zAt(dm) - 0.9], [dF + 0.3, zF - 0.15], 0.34);
+  });
   k.bays(9, dB, (t) => {
     k.sec('bench', t, [prof.depth - 0.3, prof.height], [prof.depth - 0.3, zB - 0.4], 0.6);
     if (!full) k.sec('bench', t, [dF + 1, standZ(dF + 1)], [dF + 1, zAt(dF + 1) - 0.5], 0.4);
@@ -161,7 +157,6 @@ function facadeB4(c: Ctx) {
   k.glazing(db + 0.4, 0.3, zb - 1.3, 1.5, 3.4);
   k.bays(9, db, (t, i, n) => { if (i === n) return; const tm = t + 0.5 / n; for (const t2 of [t, (i + 1) / n]) k.cyl('shell', k.at(tm, db + 3.2, 0.3), k.at(t2, db + 0.9, zb - 1.2), 0.42, 14); k.cyl('concrete', k.at(tm, db + 3.2, 0), k.at(tm, db + 3.2, 0.4), 0.9, 14); });
   k.sweep('shell', rect(db - 0.2, zb - 1.3, db + 1.2, zb + 1.2));
-  if (k.hi) k.sweep('roofGreen', rect(db + 0.2, zb + 1.2, db + 1.1, zb + 1.5));
 }
 function roofWave4(c: Ctx, amp: number, m: Mat, edge: Mat = 'shell') {
   const { k, prof } = c, { full, dB, zB, dF, standZ } = roofBase(c), rise = (dB - dF) * 0.1;
@@ -174,6 +169,14 @@ function roofWave4(c: Ctx, amp: number, m: Mat, edge: Mat = 'shell') {
     k.truss('steel', t, [[dB, zB + o - 0.05], [dF + 0.3, zB + rise + o - 0.05]], [[dB, zB + o - 2.4], [dF + 0.6, zB + rise + o - 0.7]], 6, 0.22, 0.1);
     if (!full) k.sec('steel', t, [dF + 1, standZ(dF + 1)], [dF + 1, zB + rise + o - 0.6], 0.32);
   });
+}
+/** 2030er B ohne Grün (Wahl Pascal 18.12.2026): glatte Aluminium-Welle mit weißer Kante innen und außen, feine Fugen strahlenförmig. */
+function roofB4(c: Ctx) {
+  const { k } = c, { dB, zB, dF } = roofBase(c), amp = 2.4, rise = (dB - dF) * 0.1;
+  roofWave4(c, amp, 'roof', 'shell');
+  const n = Math.max(10, Math.round(k.len(dB) / (k.hi ? 3 : 8)));
+  loft(k, 'shell', n, (f) => { const o = wave(amp, f); return [[dB - 0.4, zB + o - 0.35], [dB + 0.5, zB + o - 0.35], [dB + 0.5, zB + o + 0.6], [dB - 0.4, zB + o + 0.6]]; });
+  if (k.hi) k.bays(2.4, dB, (t) => { const o = wave(amp, k.f(t)); k.sec('clad', t, [dB - 0.4, zB + o + 0.47], [dF + 0.6, zB + rise + o + 0.32], 0.05); });
 }
 function facadeC4(c: Ctx) {
   const { k, prof } = c, db = prof.depth, zb = prof.height;
@@ -256,7 +259,7 @@ export const EPOCH3: Record<string, { facade: (c: Ctx) => void; roof: (c: Ctx) =
 };
 export const EPOCH4: Record<string, { facade: (c: Ctx) => void; roof: (c: Ctx) => void }> = {
   A: { facade: facadeA4, roof: roofTimber },
-  B: { facade: facadeB4, roof: (c) => roofWave4(c, 4, 'roofGreen', 'concrete') },
+  B: { facade: facadeB4, roof: roofB4 },
   C: { facade: facadeC4, roof: roofFold },
   D: { facade: facadeD4, roof: roofD4 },
   E: { facade: facadeE4, roof: roofE4 },

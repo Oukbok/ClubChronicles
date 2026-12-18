@@ -31,8 +31,8 @@ export const STYLE_EPOCHS = [0, 1988, 2003, 2022, 2030];
 export const EPOCH_NAME = ['bis 1987', 'ab 1988', 'ab 2003', 'ab 2022', '2030er'];
 /** Ausprägung je Linie und Epoche. */
 export const STYLE_TEXT: Record<StyleLine, string[]> = {
-  A: ['Giebeldach auf Stahlbindern, Ziegelwand mit Pfeilern', 'Weißes Raumfachwerk, Ziegelbögen, Glasband', 'Ziegelbögen, Glasband, dunkles Dach auf Rohrfachwerk', 'Terrakotta-Stäbe, dunkles Ringdach', 'Holzrahmen, Gründach mit Glaskante'],
-  B: ['Betonrahmen, Kragdach mit Rippen', 'Schräge Betonklingen, Dach an Zugstäben', 'Wellendach über Aluminium-Lamellen', 'Gedrehte weiße Lamellen, Membrandach', 'V-Stützen, Gründach als Welle'],
+  A: ['Giebeldach auf Stahlbindern, Ziegelwand mit Pfeilern', 'Weißes Raumfachwerk, Ziegelbögen, Glasband', 'Ziegelbögen, Glasband, dunkles Dach auf Rohrfachwerk', 'Terrakotta-Stäbe, dunkles Ringdach', 'Holzrahmen, Glasdach auf Holzrippen'],
+  B: ['Betonrahmen, Kragdach mit Rippen', 'Schräge Betonklingen, Dach an Zugstäben', 'Wellendach über Aluminium-Lamellen', 'Gedrehte weiße Lamellen, Membrandach', 'V-Stützen, Aluminium-Welle'],
   C: ['Stahlfachwerk über dem Dach, Blechwände in Vereinsfarbe', 'Pylonen mit Seilen, Blechwände in Vereinsfarbe', 'Hohe Masten mit Seilfächern, Glasfassade', 'Rautengitter mit Lichtband, Kissendach', 'Faltdach über Stahl-Rautengitter'],
   D: ['Erdwall mit Treppen, Ziegeldach auf Holz', 'Stahlbogen über Putzfassade mit Stufengiebeln', 'Runde weiße Hülle, Membranring', 'Weiße Bänder um Glas, Membranring mit Speichen', 'Geschwungene Hülle und Dachkante'],
   E: ['Tonnendach aus Blech, Sandwichwände in Vereinsfarbe', 'Runde Treppentürme, Trägerrost über dem Dach', 'Weiße Stahlbögen über Glasfassade', 'Waagerechte Aluminium-Lamellen', 'Medienfassade mit Leuchtbändern, Solarring'],
