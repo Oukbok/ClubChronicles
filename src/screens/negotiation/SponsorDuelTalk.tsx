@@ -31,7 +31,7 @@ import { SponsorLogo } from '../../views/finance/sponsor/SponsorLogo';
 import { NegCard, NegFrame } from './NegFrame';
 import { Amount, Balance, type LeverItem, Row, TalkLog } from './NegParts';
 import { Outcome, type OutcomeData } from './Outcome';
-import { DuelChance, DuelMood, shortName } from './SponsorDuelParts';
+import { DuelChance, DuelMood, DuelOverview, shortName } from './SponsorDuelParts';
 import { BONUS_DEFAULT, BONUS_DESC, BONUS_HINT, BONUS_LABEL, CLAUSE_HINT, clauseShort, EXTRA_DESC, EXTRA_LABEL } from './SponsorTalk';
 import { type TermRow, TermsTable } from './TermsTable';
 
@@ -48,6 +48,8 @@ export function SponsorDuelTalk({ g, id, onClose, onChange }: { g: Game; id: str
   const views = useMemo(() => duelView(g, id), [g, id, tick, s]);
   const [dem, setDem] = useState<DuelDemand | null>(() => (s ? duelStart(s) : null));
   const [notice, setNotice] = useState<string | null>(null);
+  // Abwerbeangebot: welche Firma der Tisch gerade zeigt (Wunsch Pascal 19.12.2026: oben beide, umschalten, aktive hervorgehoben).
+  const [pick, setPick] = useState<DuelFirm['side']>(() => s?.firms.find((f) => !f.out)?.side ?? 'old');
   const today = g.calendar.currentDate;
   const year = yearOf(today);
   const unit = economyScale(year);
@@ -72,7 +74,8 @@ export function SponsorDuelTalk({ g, id, onClose, onChange }: { g: Game; id: str
   const ended = s.status === 'agreed' ? 'agreed' : s.status === 'failed' || !open ? 'failed' : null;
   const slotDef = SLOT_BY_ID[e.slot];
   const two = firms.length > 1;
-  const head = (f: DuelFirm) => `${shortName(f.partner)} ${f.side === 'old' ? (two ? '(bisher)' : 'bietet') : '(neu)'}`;
+  const head = (f: DuelFirm) => `${shortName(f.partner)} bietet`;
+  const sel = firms.find((f) => f.side === pick) ?? firms[0];
   const set = (x: Partial<DuelDemand>) => setDem({ ...dem, ...x });
   const bump = () => { setTick((t) => t + 1); onChange(); };
 
@@ -85,7 +88,7 @@ export function SponsorDuelTalk({ g, id, onClose, onChange }: { g: Game; id: str
       const yes = firms.filter((f) => f.agreed && !f.out);
       setNotice(yes.length > 1 ? 'Beide würden so unterschreiben – nimm ein Angebot an oder fordere mehr.'
         : yes.length ? `${shortName(yes[0].partner)} würde so unterschreiben – nimm das Angebot an oder fordere mehr.`
-          : two ? 'Keine Zusage – die Gegenvorschläge stehen in den Spalten „bietet“.' : 'Keine Zusage – der Gegenvorschlag steht in der Spalte „bietet“.');
+          : two ? 'Keine Zusage – die Gegenvorschläge stehen oben in der Übersicht.' : 'Keine Zusage – der Gegenvorschlag steht in der Spalte „bietet“.');
     }
     bump();
   };
@@ -93,11 +96,13 @@ export function SponsorDuelTalk({ g, id, onClose, onChange }: { g: Game; id: str
 
   // ----- Zeilen: eine Forderung, je Firma eine Spalte „bietet“ -----
   const rows: TermRow[] = [];
-  const [fa, fb] = firms;
+  // Bei zwei Firmen zeigt die Tabelle das Angebot der gewählten Firma; die Forderung geht trotzdem an beide.
+  const [fa, fb] = two ? [sel, undefined] : firms;
+  const cmp = two ? [sel].filter((f) => !f.out) : live;
   const cell = (f: DuelFirm | undefined, show: (t: SponsorTerms, f: DuelFirm) => string) => (!f ? undefined : f.out ? 'ausgestiegen' : show(f.ask, f));
-  const metAll = (ok: (t: SponsorTerms, f: DuelFirm) => boolean) => live.every((f) => ok(f.ask, f));
+  const metAll = (ok: (t: SponsorTerms, f: DuelFirm) => boolean) => cmp.every((f) => ok(f.ask, f));
   const statusOf = (ok: (t: SponsorTerms, f: DuelFirm) => boolean): TermRow['status'] => (metAll(ok) ? 'met' : 'open');
-  const titleOf = (st: TermRow['status']) => (st === 'met' ? (two ? 'Beide Angebote decken deine Forderung in diesem Punkt' : 'Sein Angebot deckt deine Forderung in diesem Punkt') : 'Hier forderst du mehr, als angeboten wird');
+  const titleOf = (st: TermRow['status']) => (st === 'met' ? 'Sein Angebot deckt deine Forderung in diesem Punkt' : 'Hier forderst du mehr, als angeboten wird');
   const pointRow = (key: string, ok: (t: SponsorTerms, f: DuelFirm) => boolean, weight: number) => {
     const st = statusOf(ok);
     return { key, status: st, statusTitle: titleOf(st), weight, known: true };
@@ -157,7 +162,7 @@ export function SponsorDuelTalk({ g, id, onClose, onChange }: { g: Game; id: str
         ask: cell(fa, show), onAdopt: adopt(fa), ask2: cell(fb, show), onAdopt2: adopt(fb),
         control: fixed ? <span className="vt-ctl-note">bleibt im Vertrag</span>
           : <Seg<number> size="s" value={mine ? 1 : 0} onChange={(x) => toggle(x === 1)} options={[{ v: 0, label: 'bleibt' }, { v: 1, label: 'streichen' }]} aria-label={clauseLabel(sample)} />,
-        status: fixed ? 'their' : !mine || live.every((f) => has(f) < 0 || theirDrop(f.ask, f)) ? 'met' : 'open',
+        status: fixed ? 'their' : !mine || cmp.every((f) => has(f) < 0 || theirDrop(f.ask, f)) ? 'met' : 'open',
         statusTitle: fixed ? 'Kern des Vertrags – die Firma streicht ihn nie' : undefined,
         hint: <><b>{clauseLabel(sample)}</b> – {CLAUSE_HINT[kind]}</>,
       });
@@ -275,8 +280,10 @@ export function SponsorDuelTalk({ g, id, onClose, onChange }: { g: Game; id: str
       <div className="vt-mid">
         {outcome ? <Outcome o={outcome} /> : (
           <>
-            <NegCard title="Chance auf Zusage" info="v2_position" className="vt-poscard vt-duelcard" right={`Runde ${s.round} von ${SPONSOR_MAX_ROUNDS}`}>
-              <DuelChance views={views} dem={dem} money={money} lo={lo} hi={hi} onValue={(v) => set({ value: v })} ended={!!ended} />
+            <NegCard title={two ? 'Die Angebote – Klick zeigt die Firma im Tisch' : 'Chance auf Zusage'} info="v2_position" className={`vt-poscard vt-duelcard${two ? ' two' : ''}`} right={`Runde ${s.round} von ${SPONSOR_MAX_ROUNDS}`}>
+              {two ? <DuelOverview views={views} dem={dem} money={money} lo={lo} hi={hi} active={sel.side} onPick={setPick}
+                logo={(f) => <SponsorLogo name={f.partner} industry={f.industry} year={year} className="vt-duelov-logo" />} />
+                : <DuelChance views={views} dem={dem} money={money} lo={lo} hi={hi} ended={!!ended} />}
             </NegCard>
             <NegCard title="Vertragspunkte" className="vt-tablecard">
               <TermsTable rows={rows} askHead={fa ? head(fa) : 'bietet'} ask2Head={fb ? head(fb) : undefined} mineHead="Deine Forderung"
