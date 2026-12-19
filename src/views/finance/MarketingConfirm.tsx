@@ -1,6 +1,6 @@
 // =============================================================================
 // Bestätigungsfenster beim Ausbauen eines Werbekanals (Wunsch Pascal 19.12.2026):
-// zeigt noch einmal die Kosten, den späteren Nutzen je Werbeziel (volle Wirkung) und die
+// zeigt noch einmal die Kosten, den späteren Nutzen je Werbeziel in Worten (data/marketing.ts `gainWord`) und die
 // Ausbaudauer (Anlauf bis zur Hälfte und bis fast voller Wirkung, game/marketingGame.ts
 // `marketingRampMonths`); erst „Ausbauen auf Stufe N“ setzt die Stufe. Kleines Fenster mit
 // fester Größe (`modal modal-xl mkc-win`), CSS 28-marketing-cards.css.
@@ -8,13 +8,12 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { modalHost } from '../../ui/modalHost';
-import { GOAL_LABEL, MARKETING_GOALS, areaMonthlyCostBase, channelGoals, type MarketingArea, type MarketingGoal } from '../../data/marketing';
+import { GOAL_LABEL, MARKETING_GOALS, gainWord, areaMonthlyCostBase, channelGoals, type MarketingArea, type MarketingGoal } from '../../data/marketing';
 import { marketingPreview, marketingRampMonths } from '../../game/marketingGame';
 import type { Game } from '../../game/state';
 import { fmtDM } from '../../ui/format';
-import { t as tt, decSep } from '../../i18n';
+import { t as tt } from '../../i18n';
 
-const brandGoal = (k: MarketingGoal) => k === 'reg' || k === 'nat' || k === 'intl';
 
 export function MarketingConfirm({ g, area, units, budgets, price, scale, onOk, onClose }: {
   g: Game; area: MarketingArea; units: number; budgets: Record<string, number>; price: number; scale: number;
@@ -39,9 +38,7 @@ export function MarketingConfirm({ g, area, units, budgets, price, scale, onOk, 
   const gains = goals.map((k) => {
     const r0 = base.rows.find((r) => r.goal === k), r1 = nx.rows.find((r) => r.goal === k);
     if (!r0 || !r1) return null;
-    const v = brandGoal(k)
-      ? `+${(r1.target - r0.target).toFixed(1).replace('.', decSep())} ${tt('Punkte')}`
-      : `+${fmtDM(Math.max(0, r1.perYear - r0.perYear))}/${tt('Jahr')}`;
+    const v = tt(gainWord(k, r1.target - r0.target));
     return { k, label: GOAL_LABEL[k].replace(/\s*\(.*\)$/, ''), v };
   }).filter((x): x is { k: MarketingGoal; label: string; v: string } => !!x);
   const half = Math.max(...goals.map((k) => marketingRampMonths(k, 0.5)), 1);
