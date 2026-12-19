@@ -1490,8 +1490,11 @@
 [data-fs] .spd-li small { font-size: var(--fs-s); }
 [data-fs] .spd-kvs > div .sp-clauses,
 [data-fs] .spd-kvs > div .sp-none { font-size: inherit; }
-[data-fs] .lgm-row b { font-size: var(--fs-l); }
-[data-fs] .lgm-row small { font-size: var(--fs-s); }
+[data-fs] .lgm-name b { font-size: var(--fs-xl); }
+[data-fs] .lgm-who small { font-size: var(--fs-s); }
+[data-fs] .lgm-cup { font-size: var(--fs-s); }
+[data-fs] .lgm-none { font-size: var(--fs-s); }
+[data-fs] .lgm-free { font-size: var(--fs-m); }
 
 /* 28-positions.css */
 [data-fs] .psk-hint { font-size: var(--fs-xs); }
@@ -3933,5 +3936,7 @@
 [data-fs] .dz-news .ev-choices.ev-row .ev-choice-h { font-size: 17.6px; }
 [data-fs] .dz-news .b3.dz-rbtn { font-size: 17.6px; }
 [data-fs] .dz-rtl-d { font-size: 17.6px; }
-[data-fs] .dz-rtl-t > b { font-size: 17.6px; }
-[data-fs] .dz-rtl-t > span { font-size: 17.6px; }
+[data-fs] .dz-rtl-h > b { font-size: 17.6px; }
+[data-fs] .dz-rtl-fx { font-size: 17.6px; }
+[data-fs] .dz-rtl-fx > b { font-size: 17.6px; }
+[data-fs] .dz-rtl-t > span:not(.dz-rtl-h) { font-size: 17.6px; }

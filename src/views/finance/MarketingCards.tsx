@@ -5,7 +5,7 @@
 // „Ausbauen auf Stufe N“. Zurück geht es mit „−“. Vorher Fotokarte mit Text direkt auf dem Foto
 // (schlecht lesbar). CSS: styles/28-marketing-cards.css
 // =============================================================================
-import { GOAL_LABEL, MARKETING_GOALS, areaMonthlyCostBase, channelGoals, type MarketingArea, type MarketingGoal } from '../../data/marketing';
+import { GOAL_LABEL, MARKETING_GOALS, gainWord, areaMonthlyCostBase, channelGoals, type MarketingArea, type MarketingGoal } from '../../data/marketing';
 import { marketingPreview } from '../../game/marketingGame';
 import type { Game } from '../../game/state';
 import { useState } from 'react';
@@ -15,7 +15,7 @@ import type { ClubMotif } from '../../data/clubPhotos';
 import type { NewsKind } from '../../data/newsPhotos';
 import type { PressMotif } from '../../data/pressPhotos';
 import { fmtDM } from '../../ui/format';
-import { t as tt, decSep } from '../../i18n';
+import { t as tt } from '../../i18n';
 
 const PHOTO: Record<string, { press?: PressMotif[]; news?: NewsKind[]; club?: ClubMotif[] }> = {
   stadionwerbung: { news: ['marketing'], press: ['stadion'] },
@@ -30,7 +30,6 @@ const PHOTO: Record<string, { press?: PressMotif[]; news?: NewsKind[]; club?: Cl
 };
 
 const label = (k: MarketingGoal) => GOAL_LABEL[k].replace(/\s*\(.*\)$/, '');
-const brandGoal = (k: MarketingGoal) => k === 'reg' || k === 'nat' || k === 'intl';
 
 export function MarketingCards({ g, areas, budgets, price, scale, year, setUnits }: {
   g: Game; areas: MarketingArea[]; budgets: Record<string, number>; price: number; scale: number; year: number;
@@ -57,9 +56,7 @@ export function MarketingCards({ g, areas, budgets, price, scale, year, setUnits
           const r0 = base.rows.find((r) => r.goal === top), r1 = nx.rows.find((r) => r.goal === top);
           if (top && r0 && r1) {
             effL = label(top);
-            effV = brandGoal(top)
-              ? `+${(r1.target - r0.target).toFixed(1).replace('.', decSep())} ${tt('Punkte')}`
-              : `+${fmtDM(Math.max(0, r1.perYear - r0.perYear))}/${tt('Jahr')}`;
+            effV = tt(gainWord(top, r1.target - r0.target));
           }
         }
         const src = photoFor(year, PHOTO[a.id] ?? { news: ['marketing'] }, `mkt-${a.id}`);

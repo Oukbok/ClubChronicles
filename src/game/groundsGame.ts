@@ -8,7 +8,7 @@
 import { playerLevel } from './state';
 import { checkBudget, noteBudgetSpend } from './budgetPlan';
 import { Game } from './state';
-import { Club } from '../types';
+import { Club, MsgImpact } from '../types';
 import { museumPullOf } from '../engine/museumPull';
 import { ClubGrounds, GroundsModuleKey, GroundsProject } from '../types/grounds';
 import {
@@ -45,8 +45,8 @@ const tierOf = (g: Game) => playerLevel(g);
 const manualBuild = (g: Game) => !(g as any).simAutoManage || !!(g as { simManualBuild?: boolean }).simManualBuild;
 const isMine = (g: Game, c: Club) => c.id === g.managedClubId && manualBuild(g);
 
-function msg(g: Game, date: string, from: string, subject: string, body: string, short?: string) {
-  pushMessage(personOf(g).messages, makeMessage({ date, category: 'board', from, subject, shortText: short ?? body.split('\n')[0].slice(0, 120), bodyText: body }));
+function msg(g: Game, date: string, from: string, subject: string, body: string, short?: string, impact?: MsgImpact[]) {
+  pushMessage(personOf(g).messages, makeMessage({ date, category: 'board', from, subject, shortText: short ?? body.split('\n')[0].slice(0, 120), bodyText: body, impact }));
 }
 
 // -----------------------------------------------------------------------------
@@ -187,10 +187,13 @@ function reportLog(g: Game, gr: ClubGrounds, today: string): void {
     const k = kind as keyof typeof titles;
     const hint = k === 'chaos' ? '\n\nMehr Parkplätze oder eine bessere ÖPNV-Anbindung entlasten die Anreise (Verein → Vereinsgelände).'
       : k === 'incident' ? '\n\nOrdnungsdienst, Fanprojekt und Fanräume senken das Risiko (Verein → Vereinsgelände).' : '';
-    if (list.length === 1) { msg(g, list[0].date, from[k], titles[k], list[0].text + hint, list[0].text); continue; }
+    // Kosten auf einen Blick (Wunsch Pascal 19.12.2026): Strafen und Polizeigebühren vorn in der Zeile.
+    const cost = k === 'incident' || k === 'police' || k === 'license' ? list.reduce((s, e) => s + (e.amount ?? 0), 0) : 0;
+    const impact: MsgImpact[] | undefined = cost > 0 ? [{ label: 'Kosten', value: `−${formatMoney(cost, yearOf(list[0].date))}`, tone: 'neg' }] : undefined;
+    if (list.length === 1) { msg(g, list[0].date, from[k], titles[k], list[0].text + hint, list[0].text, impact); continue; }
     // Mehrere gleiche Meldungen: eine Sammelmeldung statt vieler identischer Betreffzeilen.
     const lines = [...list].reverse().map((e) => `• ${e.date.slice(8, 10)}.${e.date.slice(5, 7)}.: ${e.text}`).join('\n');
-    msg(g, today, from[k], `${titles[k]} (${list.length}×)`, lines + hint, `${list.length} Vorfälle in den letzten Tagen`);
+    msg(g, today, from[k], `${titles[k]} (${list.length}×)`, lines + hint, `${list.length} Vorfälle in den letzten Tagen`, impact);
   }
 }
 

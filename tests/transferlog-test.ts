@@ -105,7 +105,10 @@ delete old.transferLog;
 migrateTransferLog(old);
 const wv = windowsForView(old);
 expect(wv.length >= 1 && wv.every((w) => w.rec), 'Migration baut keine Fenster nach');
-expect(old.transferLog!.shown === '1978S', `Migration: gezeigt = ${old.transferLog!.shown}`);
+// Zuletzt geschlossenes Fenster vor dem Spielstand-Datum gilt als gezeigt (Vorlage steht je nach Erzeugung anders).
+const curKey = windowKeyOf(old.calendar.currentDate);
+const lastKey = curKey.endsWith('W') ? `${Number(curKey.slice(0, 4)) - 1}S` : `${curKey.slice(0, 4)}W`;
+expect(old.transferLog!.shown === lastKey, `Migration: gezeigt = ${old.transferLog!.shown} (erwartet ${lastKey})`);
 const snap = JSON.stringify(old.transferLog);
 migrateTransferLog(old);
 expect(JSON.stringify(old.transferLog) === snap, 'Migration nicht idempotent');

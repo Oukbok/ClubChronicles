@@ -70,6 +70,8 @@
  "Sterne = Einschätzung unserer Redaktion (Spanne).": "Stelle = valutazione della nostra redazione (forbice).",
  "Pressekonferenz: {0}": "Conferenza stampa: {0}",
  "Die Presse berichtet über deine Pressekonferenz.": "La stampa parla della tua conferenza stampa.",
+ "Frage von {0} ({1}): „{2}“": "Domanda di {0} ({1}): «{2}»",
+ "{0}: „{1}“": "{0}: «{1}»",
  "Worte aus der Pressekonferenz": "Parole dalla conferenza stampa",
  "voll aufgegangen": "riuscita in pieno",
  "knapp daneben": "andata quasi a segno",

@@ -27,6 +27,7 @@ import { GROUP_OF } from '../engine/aiManager';
 import { natAt } from '../data/nationEras';
 import { numberWorldPool, worldClubs, WP_FIELD as W, type WP } from './worldPool';
 import { addWorldYouth, youthQuality } from './worldYouth';
+import { freezeWorldGone } from './formerPlayers';
 import { ageOn, defPotential, legendStrengthAt, makeLegendPro, makeLegendYouth, originFor, seededRng, youthTargetOf } from './legendFactory';
 import { joinName, legendShownName } from '../engine/nickname';
 
@@ -135,7 +136,8 @@ function dropWeakestWorld(g: Game, clubId: string, pos: Position, keep: Set<stri
     if (w[W.club] !== clubId || w[W.youth] || keep.has(w[W.id]) || GROUP_OF[w[W.pos]] !== GROUP_OF[pos]) return;
     if (worst < 0 || w[W.ov] < pool.p[worst][W.ov]) worst = i;
   });
-  if (worst >= 0) pool.p.splice(worst, 1);
+  // Geehrte (Auszeichnungen, Elf der Saison …) behalten ihr Profil (game/formerPlayers.ts).
+  if (worst >= 0) freezeWorldGone(g, pool.p.splice(worst, 1), Number(g.calendar.currentDate.slice(0, 4)));
 }
 
 // Leistung 12/2026 (echte Kader aller ersten Ligen Europas, ≈ 40 000 Kaderspieler): beim Spielstart durchsuchte jeder

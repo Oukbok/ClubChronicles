@@ -93,7 +93,8 @@ export function dropGuestClubs(g: Game): void {
  */
 export function adoptWorldSquad(g: Game, club: Club, year: number): number {
   const pros = prosOf(g, club.id);
-  if (!playable(pros)) return 0;
+  // Ohne Torwart im Weltkader trotzdem übernehmen: die Torhüter kommen dann aus dem erzeugten Kader (unten).
+  if (pros.length < 14) return 0;
   const gen = club.playerIds.map((id) => g.players[id]).filter(Boolean).sort((a, b) => b.overall - a.overall);
   const size = Math.max(gen.length, 16);
   // Auswahl: zwei Torhüter sicher, sonst die Stärksten.
@@ -117,6 +118,7 @@ export function adoptWorldSquad(g: Game, club: Club, year: number): number {
   for (const p of next) p.contract.weeklyWage = Math.max(1, Math.round(p.contract.weeklyWage * f));
   // Auffüllen aus dem erzeugten Kader (schwächste zuerst), alle übrigen erzeugten Spieler entfallen.
   const keep = gen.slice(gen.length - Math.max(0, size - next.length));
+  for (const p of gen) if (p.naturalPosition === 'TW' && !keep.includes(p) && [...next, ...keep].filter((x) => x.naturalPosition === 'TW').length < 2) keep.push(p);
   for (const p of gen) if (!keep.includes(p)) delete g.players[p.id];
   for (const p of next) g.players[p.id] = p;
   club.playerIds = [...next, ...keep].map((p) => p.id);
