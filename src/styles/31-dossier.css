@@ -249,7 +249,7 @@ body { background: var(--paper-page); }
 }
 .dbox { overflow: hidden; }
 .dbox > .dxh {
-  margin: -7px -15px 10px; padding: 0 15px;
+  margin: -7px calc(-1 * var(--box-px)) 10px; padding: 0 var(--box-px);
   background: var(--navy); border-bottom: none;
   /* Feste Kopfhöhe (Wunsch Pascal): Köpfe mit Knöpfen sind nicht höher als andere –
      Knöpfe und Auswahllisten im Kopf füllen die Höhe bis auf einen schmalen Rand. */

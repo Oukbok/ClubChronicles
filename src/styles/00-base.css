@@ -24,6 +24,12 @@
   --page-bar-gap: 16px;      /* Leiste bis zur ersten Box */
   --page-top: calc(var(--page-bar-top) + var(--page-bar-h) + var(--page-bar-gap)); /* 72 px ab .app-main-Inhalt */
   --page-bottom: 34px;       /* letzte Box bis Unterkante .app-main-Inhalt */
+  /* --- Einrückung (Wunsch Pascal 19.12.2026): Text in einer Box steht nie weiter außen als der Text im
+     Kopfband darüber – links und rechts. Box-Kopf und Zeilen nutzen dasselbe Maß; Prüfung BANDS=1
+     node tests/content-area.mjs. --box-px = große Box-Köpfe (.dbox > .dxh), --band-px = kleine
+     Kopfbänder auf dem Papier (Spieler-/Vereinsprofil, Gruppenköpfe). */
+  --box-px: 15px;
+  --band-px: 10px;
   --page-side: 2.5%;         /* seitlicher Rand = Spaltenabstand (innerhalb .app-main) */
   /* derselbe Rand auf einer Fläche über die volle Fensterbreite (Profil-Seite, Kopfleisten) */
   --page-edge: calc(var(--content-pad) + (100% - 2 * var(--content-pad)) * 0.025);

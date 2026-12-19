@@ -21,7 +21,7 @@
 
 .dbox {
   display: flex; flex-direction: column; min-width: 0; min-height: 0;
-  padding: 7px 15px 12px;
+  padding: 7px var(--box-px) 12px;
   background:
     radial-gradient(120% 80% at 50% -10%, rgba(var(--ink-rgb), 0.035), transparent 60%),
     linear-gradient(180deg, rgba(var(--panel-rgb), calc(0.88 * var(--glass))), rgba(var(--bg-rgb), calc(0.92 * var(--glass))));
@@ -30,7 +30,13 @@
 .dbox.clickable { cursor: pointer; }
 .dbox .dxh-right { text-transform: none; }
 .dbox-body { flex: 1 1 auto; min-height: 0; overflow: auto; font-size: 17px; color: var(--text); }
-.dbox-body.flush { margin: 0 -15px -12px; }
+.dbox-body.flush { margin: 0 calc(-1 * var(--box-px)) -12px; --rl-px: var(--box-px); }
+/* Randlose Tabellen in einer Box: erste/letzte Spalte so weit eingerückt wie der Text im Box-Kopf */
+.dbox > .dbox-body.flush table tr > :is(th, td):first-child { padding-left: var(--box-px); }
+.dbox > .dbox-body.flush table tr > :is(th, td):last-child { padding-right: var(--box-px); }
+/* … ebenso Listenzeilen und Zwischentitel in randlosen Boxen (Zeilen bleiben randlos, nur der Text rückt ein) */
+.dbox > .dbox-body.flush :is(.rl-row, .dkv, .dlist-row, .dmeter) { padding-left: var(--box-px); padding-right: var(--box-px); }
+.dbox > .dbox-body.flush :is(.dsec, .dnote, p):not(.rl-row *, td *, .dkv *) { margin-left: var(--box-px); margin-right: var(--box-px); }
 /* Box ohne Kopfbalken (DashBox `bare`): randloser Inhalt beginnt an der Oberkante */
 .dbox-bare > .dbox-body.flush { margin-top: -7px; }
 .dbox-link { margin-top: auto; padding-top: 10px; font-size: var(--fs-m); color: var(--accent-fg); font-weight: 700; }
