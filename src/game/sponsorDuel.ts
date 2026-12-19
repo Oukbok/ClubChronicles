@@ -70,7 +70,7 @@ export interface SponsorDuelState {
   /** Abschluss: mit wem, zu welchen Bedingungen. */
   deal?: { side: DuelFirm['side']; terms: SponsorTerms };
   /** Laufender Vertrag beim Öffnen (Jahresbetrag, Restlaufzeit) – für den Vergleich nach dem Abschluss. */
-  prev?: { value: number; yearsLeft: number };
+  prev?: { value: number; yearsLeft: number; bonuses?: SponsorBonuses };
 }
 
 const pick = (list: string[], seed: string) => list[Math.floor(hash01(seed) * list.length) % list.length];
@@ -118,7 +118,7 @@ export function openDuel(g: Game, id: string): SponsorDuelState | null {
     const newBase = baseFromOffer(ch, ch.interest, false);
     firms.push({ side: 'new', partner: ch.partner, industry: ch.industry, country: ch.country, base: newBase, ask: openTerms(newBase), patience: patienceFor(ch.interest), start: patienceFor(ch.interest) });
   }
-  const s: SponsorDuelState = { round: 0, firms, log: [], status: 'open', prev: { value: d.annualValue, yearsLeft: d.yearsLeft } };
+  const s: SponsorDuelState = { round: 0, firms, log: [], status: 'open', prev: { value: d.annualValue, yearsLeft: d.yearsLeft, bonuses: { ...d.bonuses } } };
   const unit = economyScale(yearOf(today));
   for (const f of firms) {
     say(s, today, f.side, pick(f.side === 'old' ? SPONSOR_OPEN.renewal : SPONSOR_OPEN.fresh, `${e.id}|${f.side}|o`));

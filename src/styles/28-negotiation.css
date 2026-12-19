@@ -116,12 +116,12 @@
 .vt-chance-tip b { color: var(--text); font-weight: 600; white-space: nowrap; }
 
 /* --- Sponsor-Ereignis am Tisch (SponsorDuelTalk, Wunsch Pascal 19.12.2026): Chance je Firma --- */
-.vt-mid:has(.vt-duelov) { grid-template-rows: 320px minmax(0, 1fr); }
+.vt-mid:has(.vt-duelov) { grid-template-rows: 298px minmax(0, 1fr); }
 .vt-duelov-bon { font-size: var(--fs-m); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
 /* Abwerbung: beide Angebote oben, Klick wählt die Firma im Tisch, aktive Karte lila (Wunsch Pascal 19.12.2026) */
 .vt-duelcard.two > .vt-card-b { padding: 12px 14px; }
 .vt-duelov { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; height: 100%; }
-.vt-duelov-card { display: grid; grid-template-rows: 44px 26px 26px 22px 26px 30px minmax(22px, 1fr); row-gap: 3px; padding: 10px 16px; border: 1px solid var(--border); border-radius: var(--r-l); background: var(--panel); cursor: pointer; min-width: 0; min-height: 0; overflow: hidden; }
+.vt-duelov-card { display: grid; grid-template-rows: 44px 26px 26px 22px 26px 34px; row-gap: 3px; padding: 10px 16px; border: 1px solid var(--border); border-radius: var(--r-l); background: var(--panel); cursor: pointer; min-width: 0; min-height: 0; overflow: hidden; }
 .vt-duelov-card:hover { background: rgba(var(--ink-rgb), 0.035); }
 .vt-duelov-card:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
 .vt-duelov-card.on { border-color: var(--hl); box-shadow: inset 0 0 0 2px var(--hl); background: var(--hl-soft); }
@@ -136,11 +136,10 @@
 .vt-duelov-kv span { white-space: nowrap; }
 .vt-duelov-kv b { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .vt-duelov-kv b.big { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 700; }
-.vt-duelov-ch { display: grid; grid-template-columns: 120px 200px; align-items: center; gap: 14px; }
-.vt-duelov-word { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 700; color: var(--hl-fg, var(--hl)); white-space: nowrap; }
+.vt-duelov-ch { display: grid; grid-template-columns: auto 200px minmax(0, 1fr); align-items: center; gap: 16px; border-top: 1px solid var(--border-soft); padding-top: 6px; }
+.vt-duelov-chl { font-size: var(--fs-l); color: var(--text-2); white-space: nowrap; }
+.vt-duelov-word { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 700; color: var(--hl-fg, var(--hl)); white-space: nowrap; text-align: right; }
 .vt-duelov-ch .vt-chance-segs { grid-column: auto; grid-row: auto; }
-.vt-duelov-tip { font-size: var(--fs-m); line-height: 1.3; color: var(--text-2); overflow: hidden; }
-.vt-duelov-tip b { color: var(--text); font-weight: 600; white-space: nowrap; }
 .vt-duelcard > .vt-card-b { padding: 10px 22px; }
 .vt-duelch { display: grid; grid-auto-rows: minmax(0, 1fr); row-gap: 10px; height: 100%; }
 .vt-duelch-row { display: grid; grid-template-columns: 190px 150px 220px minmax(0, 1fr); column-gap: 22px; align-items: center; min-height: 0; }
@@ -150,8 +149,6 @@
 .vt-duelch-word { font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 700; color: var(--hl-fg, var(--hl)); white-space: nowrap; }
 .vt-duelch-row.out .vt-duelch-word { color: var(--text-3); font-size: var(--fs-2xl); }
 .vt-duelch-row .vt-chance-segs { grid-column: auto; grid-row: auto; }
-.vt-duelch-tip { font-size: var(--fs-l); line-height: 1.35; color: var(--text-2); max-height: 64px; overflow: hidden; }
-.vt-duelch-tip b { color: var(--text); font-weight: 600; white-space: nowrap; }
 .vt-duelmood { display: grid; gap: 6px; }
 .vt-duelmood-w { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; min-width: 150px; text-align: right; }
 .vt-duelmood-w.good { color: var(--green); }
@@ -300,6 +297,17 @@ button.vt-val-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-
 .vt-meter span { display: block; height: 100%; border-radius: inherit; background: var(--bar-fill); transition: width 0.35s ease; }
 .vt-meter span.bad { background: var(--red); }
 .vt-impact > .vt-card-b { padding-top: 10px; }
+/* Sponsor-Ereignis: Vergleich laufender Vertrag ↔ Forderung (Wunsch Pascal 19.12.2026) */
+.vt-cmp { display: grid; gap: 0; margin-bottom: 8px; }
+.vt-cmp-row { display: grid; grid-template-columns: minmax(0, 1fr) 102px 108px 70px; align-items: baseline; column-gap: 10px; min-height: 32px; padding: 4px 0; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-l); color: var(--text-2); }
+.vt-cmp-row > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+.vt-cmp-row > :first-child { text-align: left; }
+.vt-cmp-row.head { min-height: 26px; font-size: var(--fs-s); font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-3); }
+.vt-cmp-row b { font-weight: 700; color: var(--text); }
+.vt-cmp-row em { font-style: normal; font-weight: 700; color: var(--text-2); }
+.vt-cmp-row em.pos { color: var(--green); }
+.vt-cmp-row em.neg { color: var(--red); }
+.vt-cmp-note { font-size: var(--fs-s); color: var(--text-3); padding-top: 6px; }
 .vt-effect { font-size: var(--fs-l); color: var(--text-2); line-height: 1.3; max-height: 62px; overflow: hidden; margin-bottom: 4px; }
 
 /* --- Fuß --- */

@@ -479,5 +479,17 @@
  "Keine Zusage – die Gegenvorschläge stehen oben in der Übersicht.": "Nessun accordo: le controproposte sono nel riepilogo in alto.",
  "Die Angebote – Klick zeigt die Firma im Tisch": "Le offerte: clic per mostrare l'azienda al tavolo",
  "Prämien zusammen": "Premi in totale",
- "bis {0}": "fino a {0}"
+ "bis {0}": "fino a {0}",
+ "kaum mehr": "appena di più",
+ "etwas mehr": "un po' di più",
+ "spürbar mehr": "sensibilmente di più",
+ "deutlich mehr": "nettamente di più",
+ "viel mehr": "molto di più",
+ "Prämien je Saison": "Premi a stagione",
+ "Zusammen je Saison": "Totale a stagione",
+ "Bisher = laufender Vertrag, Prämien nach deiner Erfolgsaussicht geschätzt.": "Attuale = contratto in corso, premi stimati in base alle tue prospettive di successo.",
+ "Je Saison. Bisher = laufender Vertrag; Prämien nach deiner Erfolgsaussicht geschätzt.": "A stagione. Attuale = contratto in corso; premi stimati in base alle tue prospettive di successo.",
+ "Grundsumme": "Importo base",
+ "Zusammen": "Totale",
+ "Je Saison, neue Beträge ab der nächsten Saison. Prämien nach deiner Erfolgsaussicht geschätzt.": "A stagione, nuovi importi dalla prossima stagione. Premi stimati in base alle tue prospettive di successo."
 }

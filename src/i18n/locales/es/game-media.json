@@ -70,6 +70,8 @@
  "Sterne = Einschätzung unserer Redaktion (Spanne).": "Estrellas = valoración de nuestra redacción (horquilla).",
  "Pressekonferenz: {0}": "Rueda de prensa: {0}",
  "Die Presse berichtet über deine Pressekonferenz.": "La prensa informa sobre tu rueda de prensa.",
+ "Frage von {0} ({1}): „{2}“": "Pregunta de {0} ({1}): «{2}»",
+ "{0}: „{1}“": "{0}: «{1}»",
  "Worte aus der Pressekonferenz": "Palabras de la rueda de prensa",
  "voll aufgegangen": "salió redondo",
  "knapp daneben": "se quedó cerca",

@@ -518,5 +518,17 @@
  "Keine Zusage – die Gegenvorschläge stehen oben in der Übersicht.": "Sem acordo – as contrapropostas estão no resumo acima.",
  "Die Angebote – Klick zeigt die Firma im Tisch": "As ofertas – clica para ver a empresa na mesa",
  "Prämien zusammen": "Prémios no total",
- "bis {0}": "até {0}"
+ "bis {0}": "até {0}",
+ "kaum mehr": "quase nada a mais",
+ "etwas mehr": "um pouco mais",
+ "spürbar mehr": "visivelmente mais",
+ "deutlich mehr": "claramente mais",
+ "viel mehr": "muito mais",
+ "Prämien je Saison": "Prémios por época",
+ "Zusammen je Saison": "Total por época",
+ "Bisher = laufender Vertrag, Prämien nach deiner Erfolgsaussicht geschätzt.": "Atual = contrato em vigor, prémios estimados segundo as tuas hipóteses de sucesso.",
+ "Je Saison. Bisher = laufender Vertrag; Prämien nach deiner Erfolgsaussicht geschätzt.": "Por época. Atual = contrato em vigor; prémios estimados segundo as tuas hipóteses de sucesso.",
+ "Grundsumme": "Valor base",
+ "Zusammen": "Total",
+ "Je Saison, neue Beträge ab der nächsten Saison. Prämien nach deiner Erfolgsaussicht geschätzt.": "Por época, novos valores a partir da próxima época. Prémios estimados segundo as tuas hipóteses de sucesso."
 }

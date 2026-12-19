@@ -132,7 +132,7 @@ ok(spendPoint(g, 'abwehr') && s2.lv.abwehr === 7 && s2.bank.length === 1 && s2.b
 s2.bank = [{ rank: 'gold', src: 'a', date: d00 }, { rank: 'gold', src: 'b', date: d00 }, { rank: 'xp', src: 'xp', date: d00 }, { rank: 'xp', src: 'xp', date: d00 }];
 ok(reachLevel(s2, 'abwehr') === 9, `Erreichbar mit 2 Gold + 2 Erfahrung: Stufe 9 (${reachLevel(s2, 'abwehr')})`);
 // Erfahrung wird teurer (200 + 250 je Punkt).
-ok(xpNeed({ xpPts: 0 }) === 200 && xpNeed({ xpPts: 1 }) === 450 && xpNeed({ xpPts: 10 }) === 700, 'Erfahrungsbalken wird je Punkt um 250 länger, höchstens 700 (seit Verfall 15.12.2026)');
+ok(xpNeed({ xpPts: 0 }) === 200 && xpNeed({ xpPts: 1 }) === 450 && xpNeed({ xpPts: 10 }) === 1400, 'Erfahrungsbalken wird je Punkt um 250 länger, höchstens 1400 (seit 19.12.2026)');
 
 // --- Punkte einsetzen: zwei Münzen je Aktion, Kombination = Stärke (Wunsch Pascal 14.12.2026) ---------
 {
@@ -192,6 +192,14 @@ migrateManagerSkills(g);
 const m1 = JSON.stringify(mgrSkillsPeek(g));
 migrateManagerSkills(g);
 ok(!!mgrSkillsPeek(g) && JSON.stringify(mgrSkillsPeek(g)) === m1, 'migrateManagerSkills legt an und ist idempotent');
+{
+  // Übervoller Erfahrungsbalken alter Stände: kappen statt auf einen Schlag auszahlen (Pascal 19.12.2026 „4 neue Fähigkeitspunkte“).
+  const sx = mgrSkillsPeek(g)!;
+  const bank0 = sx.bank.length;
+  sx.xp = 5000;
+  migrateManagerSkills(g);
+  ok(sx.bank.length === bank0 && sx.xp === xpNeed(sx) - 1, `Übervoller Balken wird gekappt, keine Punkte (${sx.bank.length - bank0} neu, xp ${sx.xp})`);
+}
 ok(MGR_SKILLS.length === 8, 'Acht Fähigkeiten');
 
 // --- Fenster „Neue Fähigkeitspunkte“ zählt nur Punkte, die noch auf dem Konto liegen (Fehler 14.12.2026: „59 neue“) ---
@@ -215,10 +223,12 @@ ok(MGR_SKILLS.length === 8, 'Acht Fähigkeiten');
   st.bank = []; delete st.news; delete st.wear; delete st.peak; delete st.decaySeason;
   for (const k of MGR_SKILLS) st.lv[k] = 4;
   st.lv.taktik = 9; st.lv.jugend = 5;
-  // Saisonbilanz: Meister mit Ziel 4 → Bronze (Ziel) + Silber (klar übertroffen) + Gold (Meisterschaft).
+  // Saisonbilanz (seit 19.12.2026): Meister mit Ziel 4 → Bronze (Ziel) + Silber (klar übertroffen) + Gold (Meisterschaft) + Silber (Pokal).
   const sp = seasonPoints({ pos: 1, exp: 4, tier: 1, titles: ['Meisterschaft', 'Pokalsieg'] });
-  ok(sp.bronze === 2 && sp.silver === 3 && sp.gold === 1, `Saisonbilanz Double mit Ziel 4: ${JSON.stringify(sp)}`);
-  ok(seasonPoints({ pos: 5, exp: 6, tier: 1, titles: [], euro: true }).bronze === 3, 'Ziel erreicht + Europapokal gespielt: drei Bronzepunkte');
+  ok(sp.bronze === 1 && sp.silver === 2 && sp.gold === 1, `Saisonbilanz Double mit Ziel 4: ${JSON.stringify(sp)}`);
+  ok(seasonPoints({ pos: 5, exp: 6, tier: 1, titles: [], euro: true }).bronze === 1, 'Ziel erreicht: ein Bronzepunkt, Europapokal gespielt allein bringt nichts (seit 19.12.2026)');
+  const ec = seasonPoints({ pos: 3, exp: 3, tier: 1, titles: ['Europapokal'] });
+  ok(ec.gold === 1 && ec.silver === 1, `Europapokalsieg: Gold + Silber (${JSON.stringify(ec)})`);
   const sp0 = seasonPoints({ pos: 12, exp: 9, tier: 1, titles: [] });
   ok(sp0.bronze + sp0.silver + sp0.gold === 0, 'Ziel verfehlt: keine Saisonpunkte');
   // Verfall: Stufe 9 veraltet schneller als Stufe 5, Stufe 4 nie.
@@ -247,9 +257,9 @@ ok(MGR_SKILLS.length === 8, 'Acht Fähigkeiten');
   mgrSkillsSeasonEnd(g);
   const after = st.bank.length;
   mgrSkillsSeasonEnd(g);
-  ok(after >= 5 && st.bank.length === after, `Saisonwechsel: Ziel (2) + übertroffen + Spitzenplatz + Pokal = mindestens 5 Punkte, nur einmal je Saison (${after}/${st.bank.length})`);
+  ok(after >= 3 && st.bank.length === after, `Saisonwechsel: Ziel (1) + übertroffen + Pokal = mindestens 3 Punkte, nur einmal je Saison (${after}/${st.bank.length})`);
   ok(personOf(g).messages.filter((m) => m.subject.startsWith('Saisonbilanz')).length === 1, 'Eine Nachricht „Saisonbilanz“');
-  ok((pendingSkillNews(g) ?? []).some((n) => n.src === 'season-s' && n.n === 3), `Fenster zeigt die Saisonbilanz (${JSON.stringify(st.news)})`);
+  ok((pendingSkillNews(g) ?? []).some((n) => n.src === 'season-s' && n.n === 2), `Fenster zeigt die Saisonbilanz (${JSON.stringify(st.news)})`);
   stint.seasons.pop();
 }
 

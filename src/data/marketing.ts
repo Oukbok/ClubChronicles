@@ -113,6 +113,14 @@ export const GOAL_LABEL: Record<MarketingGoal, string> = {
  * und Fanartikel als Anteil (0,06 = +6 %), Marke in Punkten über dem, was der Ruf allein hergibt.
  */
 export const GOAL_CAP: Record<MarketingGoal, number> = { att: 0.05, members: 0.12, merch: 0.12, reg: 8, nat: 10, intl: 12 };
+/** Wie stark eine Stufe wirkt, in Worten statt Geld (Wahl Pascal 19.12.2026, Mockup „Nutzen in Worten“ 01):
+ *  Anteil des Zuwachses an der Höchstwirkung `GOAL_CAP` des Ziels → kaum (< 4 %), etwas (< 10 %), spürbar (< 20 %),
+ *  deutlich (< 35 %), viel mehr. Fenster „… ausbauen“ und Karten unter Finanzen › Marketing. */
+export const GAIN_WORDS = ['kaum mehr', 'etwas mehr', 'spürbar mehr', 'deutlich mehr', 'viel mehr'] as const;
+export function gainWord(goal: MarketingGoal, diff: number): string {
+  const s = diff / GOAL_CAP[goal];
+  return GAIN_WORDS[s < 0.04 ? 0 : s < 0.1 ? 1 : s < 0.2 ? 2 : s < 0.35 ? 3 : 4];
+}
 /** Worauf ein Kanal einzahlt (Gewichte). Kanäle eigener Datensätze ohne Eintrag: `DEFAULT_GOALS`. */
 export const CHANNEL_GOALS: Record<string, Partial<Record<MarketingGoal, number>>> = {
   stadionwerbung: { att: 3, merch: 1, members: 1 },

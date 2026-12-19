@@ -11,6 +11,7 @@ import { applyDecay, DECAY_RATE, seasonPoints } from '../src/game/managerSkills/
 import { blankLevels, planFor, type MgrPoint, type MgrSkillState } from '../src/game/managerSkills/state';
 import { MGR_MAX, MGR_SKILLS } from '../src/game/managerSkills/skills';
 import type { Game } from '../src/game/state';
+import { XP_NEED_CAP } from '../src/game/managerSkills/apply';
 
 let seed = 1975;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -56,7 +57,7 @@ for (const p of PROFILES) {
   let xpAcc = 0;
   for (let s = 1; s <= 40; s++) {
     const add = (rank: MgrPoint['rank'], n = 1) => { for (let i = 0; i < n; i++) st.bank.push({ rank, src: 'x', date: d }); };
-    xpAcc += p.xp;
+    xpAcc += p.xp * 700 / XP_NEED_CAP; // Profile gemessen mit Balken 700
     while (xpAcc >= 1) { add('xp'); xpAcc--; }
     if (s <= 20) { const n = Math.round(p.ms / 20 + (rnd() - 0.5)); for (let i = 0; i < n; i++) add(rnd() < 0.5 ? 'gold' : rnd() < 0.6 ? 'silver' : 'bronze'); }
     const meister = rnd() < p.meister;

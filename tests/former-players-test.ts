@@ -12,7 +12,7 @@ import { findOwnMatchDue, quickSimOwnMatch } from '../src/game/ownMatch';
 import { startNextSeason } from '../src/game/season';
 import { CalendarEngine } from '../src/engine/calendar';
 import type { Game } from '../src/game/state';
-import { formerState, honourIndex } from '../src/game/formerPlayers';
+import { currentPlayerId, formerState, honourIndex, MAX_WORLD } from '../src/game/formerPlayers';
 import { isRetired, profileOf } from '../src/game/formerProfile';
 
 let seed = 1975;
@@ -42,6 +42,8 @@ const ids0 = honoured();
 const res0 = new Set(resolved(ids0));
 // Europapokal-Gegner (`w_…`) haben nur für das Duell einen vollen Kader – sie zählen nicht.
 const full0 = new Set(full(ids0).filter((id) => !id.startsWith('w_')));
+// Eingefrorene Weltspieler (Pool verlassen) sind auf MAX_WORLD begrenzt: ist die Liste voll, gehen die ältesten.
+const world0 = new Set(Object.keys(formerState(g)?.w ?? {}));
 console.log(`Start ${g.calendar.currentDate}: ${ids0.length} Geehrte, ${res0.size} mit Profil/Eckdaten, ${full0.size} mit vollem Profil`);
 ok(res0.size === ids0.length, `Alle Geehrten klickbar (Profil oder Eckdaten): ${res0.size}/${ids0.length}`);
 
@@ -58,7 +60,8 @@ console.log(`Eingefroren: ${nFull} volle Profile, ${nWorld} Weltspieler, ${nAlia
 ok(nFull > 0, 'Karriereenden des Saisonwechsels eingefroren');
 
 // Wer vorher ein volles Profil hatte, behält es (aktiv, neue Kennung oder eingefroren)
-const lost = [...full0].filter((id) => !profileOf(g, id)?.p);
+const worldFull = Object.keys(formerState(g)?.w ?? {}).length >= MAX_WORLD;
+const lost = [...full0].filter((id) => !profileOf(g, id)?.p && !(worldFull && (world0.has(id) || world0.has(currentPlayerId(g, id)))));
 ok(lost.length === 0, `Volle Profile der Geehrten bleiben erhalten (${full0.size - lost.length}/${full0.size})${lost.length ? ' – fehlt: ' + lost.slice(0, 5).join(', ') : ''}`);
 const ids1 = honoured();
 const res1 = resolved(ids1);

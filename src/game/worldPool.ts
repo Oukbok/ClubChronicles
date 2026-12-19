@@ -512,6 +512,15 @@ export function worldPoolSeason(g: Game): void {
     const club = clubs.get(cid)!;
     for (let i = 0; i < n; i++) pool.p.push(makeWP(g, pool, club, SLOTS[Math.floor(r() * SLOTS.length)], club.strength - 4 - r() * 8, 19 + Math.floor(r() * 10), year, false, r));
   }
+  // Jeder Verein behält mindestens zwei Torhüter: Abgänge und Kürzungen achten nicht auf Positionen, und ein
+  // Weltkader ohne Torwart war beim Aufstieg in die Spielerliga nicht spielbar (dann neu erzeugter Kader).
+  const gk = new Map<string, number>();
+  for (const w of pool.p) if (!w[W.youth] && w[W.pos] === 'TW' && !surplus.has(w[W.id])) gk.set(w[W.club], (gk.get(w[W.club]) ?? 0) + 1);
+  for (const cid of byClub.keys()) {
+    const club = clubs.get(cid);
+    if (!club) continue;
+    for (let i = gk.get(cid) ?? 0; i < 2; i++) pool.p.push(makeWP(g, pool, club, 'TW', club.strength - 4 - r() * 8, 19 + Math.floor(r() * 10), year, false, r));
+  }
   if (surplus.size) pool.p = pool.p.filter((w) => !surplus.has(w[W.id]));
   noteGone(g, left);
   ensureWorldPool(g);

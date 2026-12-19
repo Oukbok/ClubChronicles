@@ -5,7 +5,7 @@
 // Jede Nachricht ist eine kleine E-Mail (Absender, Betreff, Datum, Fließtext)
 // mit Gelesen/Ungelesen-Status. Wird in App.tsx bei Spiel-Events befüllt.
 // =============================================================================
-import { InboxMessage, MessageCategory } from '../types';
+import { InboxMessage, MessageCategory, MsgImpact } from '../types';
 import { seqId } from './idSeq';
 
 /** Erzeugt eine eindeutige, serialisierbare Nachrichten-ID (laufende Nummer des Spielstands, engine/idSeq.ts). */
@@ -23,6 +23,7 @@ export interface MessageInput {
   bodyText: string;
   actionRequired?: boolean;
   relatedId?: string;
+  impact?: MsgImpact[];
 }
 
 /** Baut ein vollständiges {@link InboxMessage}-Objekt (ungelesen). */
@@ -38,6 +39,7 @@ export function makeMessage(input: MessageInput): InboxMessage {
     read: false,
     actionRequired: input.actionRequired ?? false,
     relatedId: input.relatedId,
+    ...(input.impact?.length ? { impact: input.impact } : {}),
   };
 }
 

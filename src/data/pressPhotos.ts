@@ -29,14 +29,16 @@ export const hashStr = (s: string) => { let h = 0; for (let i = 0; i < s.length;
 
 /** Pfad eines Fotos aus einem Verzeichnis-Zweig (press, news, topics): jüngste Epoche ≤ Jahr, die eines
  *  der gewünschten Motive hat; Motiv und Fassung fest aus `seed` (gleiche Nachricht = gleiches Bild). */
-export function pickPhoto(kind: 'press' | 'news' | 'topics', folder: string, year: number, wanted: string[], seed: string): string | null {
+export function pickPhoto(kind: 'press' | 'news' | 'topics', folder: string, year: number, wanted: string[], seed: string,
+  skip?: (file: string, v: number) => boolean): string | null {
   const idx = PHOTO_INDEX[kind];
   const eras = Object.keys(idx).map(Number).filter((e) => e <= year).sort((a, b) => b - a);
+  const ok = (era: number, w: string) => (idx[era]?.[w] ?? []).filter((v) => !skip?.(w, v));
   for (const era of eras) {
-    const have = wanted.filter((w) => idx[era]?.[w]?.length);
+    const have = wanted.filter((w) => ok(era, w).length);
     if (!have.length) continue;
     const file = have[hashStr(seed) % have.length];
-    const vs = idx[era][file];
+    const vs = ok(era, file);
     const v = vs[hashStr(`v|${seed}`) % vs.length];
     return `assets/${folder}/${era}/${file}${v ? `_${String(v).padStart(2, '0')}` : ''}.webp`;
   }
