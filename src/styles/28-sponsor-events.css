@@ -148,8 +148,8 @@
 .spe-tl .lane .bx.new { background: var(--hl); color: var(--hl-ink); }
 .spe-tl .lane .bx.gone { background: var(--border-soft); color: var(--text-3); }
 .spe-tl .lane .lbl { position: absolute; left: -200px; top: 20px; width: 186px; font-size: var(--fs-m); color: var(--text-3); font-weight: 600; text-align: right; }
-.spe-tl .today { position: absolute; top: 18px; height: 14px; width: 2px; background: var(--hl); }
-.spe-tl .today span { position: absolute; top: -22px; left: -24px; font-size: var(--fs-s); font-weight: 800; text-transform: uppercase; color: var(--hl-fg); }
+.spe-tl .today { position: absolute; top: 18px; height: 14px; width: 2px; background: var(--now); }
+.spe-tl .today span { position: absolute; top: -22px; left: -24px; font-size: var(--fs-s); font-weight: 800; text-transform: uppercase; color: var(--now-fg); }
 
 /* Gleiche Knopfhöhe wie auf der Seite (Wunsch Pascal 17.12.2026): überall .b3-xl (56 px). Fenster sind mit
    zoom 1.3 vergrößert (22-pages.css), deshalb dort Höhe und Schrift durch 1,3 – sichtbar genau wie auf der Seite. */

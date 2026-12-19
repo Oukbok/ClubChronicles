@@ -63,13 +63,13 @@
 .cpd-busy { background: rgba(var(--ink-rgb), 0.07); color: var(--text-3); }
 .cpd-match { background: var(--cal-tile); border-color: var(--cal-tile); color: var(--cal-tile-ink); }
 .cpd-match.cpd-off { background: var(--cal-tile-past); border-color: var(--cal-tile-past); }
-/* Heute (Wahl Pascal 8.12.2026, Mockup 2): voll sichtbar, Rahmen in Vereinsfarbe, Etikett auf der Kante wie `.co-today-frame` */
+/* Heute (Wahl Pascal 8.12.2026, Mockup 2; seit 19.12.2026 Lila statt Vereinsfarbe): voll sichtbar, Rahmen lila, Etikett auf der Kante wie `.co-today-frame` */
 .cpd-grid { padding-top: 10px; }
-.cpd-c.cpd-today { opacity: 1; overflow: visible; border-color: var(--accent); }
+.cpd-c.cpd-today { opacity: 1; overflow: visible; border-color: var(--now); }
 .cpd-today:not(.cpd-match) { background: var(--paper-sheet); }
 .cpd-now {
   position: absolute; left: 50%; top: -13px; transform: translateX(-50%); z-index: 2; pointer-events: none;
-  padding: 0 7px; background: var(--accent); color: var(--accent-ink); border-radius: var(--r-s);
+  padding: 0 7px; background: var(--now); color: var(--now-ink); border-radius: var(--r-s);
   font-family: var(--font-display); font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; line-height: 16px; white-space: nowrap;
 }
 .cpd-sel { background: rgba(var(--accent-rgb), 0.18); border-color: var(--accent); }

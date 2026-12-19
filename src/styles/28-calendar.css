@@ -57,12 +57,12 @@
 .co-card.is-past { opacity: 0.55; }
 .co-today-frame {
   position: absolute; left: -4px; top: 12px; bottom: 12px; width: calc(var(--co-w) + 8px); z-index: 2;
-  border: 1px solid var(--accent); border-radius: var(--r-l);
+  border: 1px solid var(--now); border-radius: var(--r-l); background: var(--now-soft);
   pointer-events: none;
 }
 .co-today-frame span {
   position: absolute; left: 50%; top: -9px; transform: translateX(-50%);
-  padding: 0 8px; background: var(--accent); color: var(--accent-ink); border-radius: var(--r-m);
+  padding: 0 8px; background: var(--now); color: var(--now-ink); border-radius: var(--r-m);
   font-family: var(--font-display); font-size: var(--fs-xs); letter-spacing: 1.2px; text-transform: uppercase; line-height: 18px;
 }
 
@@ -70,7 +70,7 @@
 .co-wd { font-family: var(--font-display); font-size: var(--fs-s); letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-3); }
 .co-day { font-family: var(--font-display); font-weight: 500; font-size: 34px; color: var(--text); }
 .co-mon { font-size: var(--fs-xs); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
-.co-card.is-today .co-day { color: var(--accent-fg); }
+.co-card.is-today .co-day { color: var(--now-fg); }
 
 .co-body { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; padding-top: 8px; border-top: 1px solid var(--border-soft); margin-top: 10px; }
 .co-match, .co-ev { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; width: 100%; }

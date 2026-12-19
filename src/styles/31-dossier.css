@@ -22,6 +22,9 @@
   --pick-hl-bg: var(--hl); --pick-hl-hover: var(--hl-hover);   /* gewählte Zeilen/Auswahl-Boxen */
   --hl-soft: color-mix(in srgb, var(--hl) 12%, transparent);   /* Ablagefläche beim Ziehen (Fähigkeitspunkte) */
   --navy-mark: var(--hl);   /* Balken, Punkte, Marken ohne Schrift */
+  /* Aktuelles (Heute, laufender Tag): immer Lila, auch wenn ein Look --hl umstellt (Wunsch Pascal 19.12.2026) */
+  --now: #6f42a8; --now-fg: #6f42a8; --now-ink: #ffffff;
+  --now-soft: color-mix(in srgb, var(--now) 10%, transparent); --now-line: color-mix(in srgb, var(--now) 55%, transparent);
   --navy-on: var(--navy);     /* gewählte kleine Knöpfe/Reiter mit heller Schrift */
   /* Taktik-Symbole je Stufe (Wahl Pascal 12.12.2026, Mockup D): links Hellblau, rechts Lila, Feld grau */
   --tsym-from: oklch(0.66 0.13 232);

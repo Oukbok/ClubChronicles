@@ -98,7 +98,7 @@
 .cp-day.range.hint { background-image: linear-gradient(225deg, var(--yellow) 0 9px, transparent 9px); }
 .cp-day.preview { background: color-mix(in srgb, var(--cp-range) 9%, var(--panel)); border-color: color-mix(in srgb, var(--cp-range) 40%, transparent); }
 .cp-day.preview-start { border-color: var(--cp-range); }
-.cp-day.today { outline: 2px solid var(--text-2); outline-offset: -2px; }
+.cp-day.today { outline: 2px solid var(--now); outline-offset: -2px; }
 
 .cp-legend { gap: 6px 16px; }
 .cp-legend .sw.range { background: color-mix(in srgb, var(--cp-range) 30%, var(--panel)); }

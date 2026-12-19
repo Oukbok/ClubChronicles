@@ -20,6 +20,8 @@
   --navy-fg: #a9bde0;                                   /* Navy als Schrift/Linie/Symbol auf Graphit */
   --hl: #8a63cc; --hl-hover: #9873d6; --hl-fg: #b99cef; --hl-ink: #ffffff;
   --hl-soft: color-mix(in srgb, var(--hl) 20%, transparent);
+  --now: #8a63cc; --now-fg: #b99cef; --now-ink: #ffffff;   /* Aktuelles bleibt Lila, auch in Obsidian-Glas */
+  --now-soft: color-mix(in srgb, var(--now) 18%, transparent); --now-line: color-mix(in srgb, var(--now) 70%, transparent);
   --navy-mark: var(--hl);                               /* Balken, Punkte, Marken (lila) */
   /* Markierte Zeilen/Auswahl: dunkleres Lila als die Marken, sonst Nebenschrift < 3:1 (Klicktest Nachtholz 14.12.2026). */
   --pick-hl-bg: #5e3c9c; --pick-hl-hover: #6a47aa;
