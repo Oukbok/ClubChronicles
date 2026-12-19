@@ -9,7 +9,7 @@ import { CLAUSE_BY_KEY, ClauseKey, OPTION_CLUB_FROM, OPTION_PLAYER_FROM } from '
 import { kindFactor, type ContractTerms, type NegCtx, type NegDemand, type OptionKind } from '../../engine/contractNegotiation';
 import { PROSPECT_MAX_AGE, ROLE_DEF, roleIdx, roleNeed, type RoleKey, ROLE_ORDER, shareRange } from '../../engine/squadRoles';
 import { PROMISES, PromiseType } from '../../engine/transferMarket';
-import { fmtPriceAuto, fmtWage, wageUnit } from '../../ui/format';
+import { fmtPriceAuto, fmtWage, pricePerUnit, wagePerUnit, wageUnit } from '../../ui/format';
 import Seg from '../../ui/Seg';
 import { Amount, Dots } from '../negotiation/NegParts';
 import type { TermRow } from '../negotiation/TermsTable';
@@ -51,7 +51,20 @@ export function short(key: ClauseKey, o: ContractTerms, a: ContractTerms): boole
 
 export const CLAUSE_ORDER: ClauseKey[] = ['kind', 'wage', 'years', 'role', 'signing', 'agent', 'appearance', 'goal', 'cleanSheet', 'title', 'stay', 'raise', 'success', 'loyalty', 'relegation', 'fixedFee', 'release', 'option', 'promises'];
 
-/** Zeilen der Vertragstabelle. */
+/** Punkte, die erst über „Vertragspunkt hinzufügen“ auf den Tisch kommen (es sei denn, er verlangt sie). */
+const OPTIONAL_GROUP: Partial<Record<ClauseKey, string>> = {
+  appearance: 'Prämien', goal: 'Prämien', cleanSheet: 'Prämien', title: 'Prämien', stay: 'Prämien', loyalty: 'Prämien',
+  raise: 'Laufzeit und Optionen', success: 'Laufzeit und Optionen', relegation: 'Laufzeit und Optionen', option: 'Laufzeit und Optionen',
+  release: 'Klauseln', fixedFee: 'Klauseln', promises: 'Zusagen',
+};
+/** Ist der Punkt in diesem Vertragsstand belegt (nicht „keine“)? */
+function isSet(key: ClauseKey, t: ContractTerms): boolean {
+  if (key === 'option') return t.option !== 'none';
+  if (key === 'promises') return t.promises.length > 0;
+  return !!(t[key] as number);
+}
+const EMPTY: Partial<ContractTerms> = { option: 'none', promises: [] };
+
 /** Rollen, die man ihm anbieten kann (Perspektivspieler nur bis 21). */
 function roleChoices(age: number): RoleKey[] {
   return ROLE_ORDER.filter((r) => r !== 'prospect' || age <= PROSPECT_MAX_AGE);
@@ -81,7 +94,7 @@ export function playerRows({ d, ctx, ask, offer, setOffer, year, known, promiseO
   const r100 = (x: number) => Math.max(100, Math.round(x / 100) * 100);
   const r5k = (x: number) => Math.max(5000, Math.round(x / 5000) * 5000);
   const amount = (key: ClauseKey, label: string, min: number, max: number, step: number): ReactNode => (
-    <Amount label={label} value={offer[key] as number} min={min} max={max} step={step} disabled={disabled}
+    <Amount label={label} value={offer[key] as number} min={min} max={max} step={step} disabled={disabled} perUnit={key === 'wage' ? wagePerUnit() : pricePerUnit()}
       onChange={(v) => set(key as keyof ContractTerms, v as never)} text={fmtClause(key, offer)} miss={short(key, offer, ask)} />
   );
   const control = (key: ClauseKey): ReactNode => {
@@ -145,7 +158,12 @@ export function playerRows({ d, ctx, ask, offer, setOffer, year, known, promiseO
     const miss = short(key, offer, ask);
     const locked = locks.includes(key);
     const moved = !!last && fmtClause(key, last) !== fmtClause(key, ask);
+    const group = OPTIONAL_GROUP[key];
     return {
+      optional: group ? {
+        group, desc: c.short, asked: isSet(key, ask), used: isSet(key, offer),
+        onRemove: () => setOffer({ ...offer, [key]: key in EMPTY ? EMPTY[key as keyof ContractTerms] : 0 } as ContractTerms),
+      } : undefined,
       key, info: c.info, label: key === 'wage' ? `Grundgehalt / ${wageUnit()}` : c.label,
       ask: fmtClause(key, ask),
       onAdopt: () => setOffer(key === 'kind' ? switchKind(offer, ask.kind ?? 'pro', ctx) : { ...offer, [key]: key === 'promises' ? [...ask.promises] : ask[key] } as ContractTerms),

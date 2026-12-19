@@ -23,13 +23,14 @@ import { loanCount, loanRulesNow, seasonEndOf } from '../../game/loanLife';
 import { cancelLoanTalk, draftTerms, lenderMust, loanCtx, loanLevers, loanOffer, loanOfferValue, type LoanTalk as Talk } from '../../game/loanTalks';
 import type { Game } from '../../game/state';
 import { inTransferWindow } from '../../game/transferTalks';
-import { fmtPrice, fmtWage } from '../../ui/format';
+import { fmtPrice, fmtWage, pricePerUnit } from '../../ui/format';
 import Seg from '../../ui/Seg';
 import { NegCard, NegFrame, type NegStep } from './NegFrame';
 import { Amount, Balance, Mood, Row, TalkLog, ValueStack } from './NegParts';
 import { Outcome, type OutcomeData } from './Outcome';
-import { PositionBar } from './PositionBar';
-import { type TermRow, TermsTable } from './TermsTable';
+import { PositionBar, fitAmount } from './PositionBar';
+import { BudgetFix } from './BudgetFix';
+import { type OptionalPoint, type TermRow, TermsTable } from './TermsTable';
 import { valueSpan, wageSpan } from '../../game/knownMoney';
 import { EstMoney } from '../../components/EstMoney';
 import { personOf } from '../../game/person';
@@ -104,7 +105,7 @@ export function LoanTalk({ g, talkId, onClose, onChange }: { g: Game; talkId: st
     },
     {
       key: 'fee', label: 'Leihgebühr', ask: cnt ? (cnt.fee ? fmtPrice(cnt.fee) : 'keine') : '–', status: status(!cnt || tm.fee >= cnt.fee), weight: st.weights.fee, onAdopt: cnt ? () => set({ fee: cnt.fee }) : undefined,
-      control: <Amount label="Leihgebühr" value={tm.fee} min={0} max={Math.max(50000, r5k(mv * 0.3))} step={5000} onChange={(v) => set({ fee: v })} text={tm.fee ? fmtPrice(tm.fee) : 'keine'} miss={!!cnt && tm.fee < cnt.fee} />,
+      control: <Amount label="Leihgebühr" value={tm.fee} min={0} max={Math.max(50000, r5k(mv * 0.3))} step={5000} perUnit={pricePerUnit()} onChange={(v) => set({ fee: v })} text={tm.fee ? fmtPrice(tm.fee) : 'keine'} miss={!!cnt && tm.fee < cnt.fee} />,
       hint: <><b>Leihgebühr</b> – einmalig beim Wechsel. {rules.feeCommon ? 'Seit den 90ern üblich.' : 'In dieser Zeit noch unüblich – meist reicht die Gehaltsübernahme.'}</>,
     },
     {
@@ -115,7 +116,7 @@ export function LoanTalk({ g, talkId, onClose, onChange }: { g: Game; talkId: st
     },
     ...(tm.optionFee ? [{
       key: 'optionFee', label: 'Preis der Kaufoption', ask: '–', status: 'na' as const,
-      control: <Amount label="Preis der Kaufoption" value={tm.optionFee} min={r5k(mv * 0.5)} max={r5k(mv * 2.5)} step={5000} onChange={(v) => set({ optionFee: v })} text={fmtPrice(tm.optionFee)} />,
+      control: <Amount label="Preis der Kaufoption" value={tm.optionFee} min={r5k(mv * 0.5)} max={r5k(mv * 2.5)} step={5000} perUnit={pricePerUnit()} onChange={(v) => set({ optionFee: v })} text={fmtPrice(tm.optionFee)} />,
       hint: <><b>Preis der Kaufoption</b> – Marktwert heute {fmtPrice(mv)}.</>,
     }] : []),
     {
@@ -126,7 +127,7 @@ export function LoanTalk({ g, talkId, onClose, onChange }: { g: Game; talkId: st
     },
     ...(tm.obligation ? [{
       key: 'oblFee', label: 'Preis bei Kaufpflicht', ask: '–', status: 'na' as const,
-      control: <Amount label="Preis bei Kaufpflicht" value={tm.obligation.fee} min={r5k(mv * 0.5)} max={r5k(mv * 2.5)} step={5000} onChange={(v) => set({ obligation: { ...tm.obligation!, fee: v } })} text={fmtPrice(tm.obligation.fee)} />,
+      control: <Amount label="Preis bei Kaufpflicht" value={tm.obligation.fee} min={r5k(mv * 0.5)} max={r5k(mv * 2.5)} step={5000} perUnit={pricePerUnit()} onChange={(v) => set({ obligation: { ...tm.obligation!, fee: v } })} text={fmtPrice(tm.obligation.fee)} />,
       hint: <><b>Preis bei Kaufpflicht</b> – Marktwert heute {fmtPrice(mv)}.</>,
     }] : []),
     {
@@ -140,7 +141,7 @@ export function LoanTalk({ g, talkId, onClose, onChange }: { g: Game; talkId: st
     ...(tm.minApps ? [{
       key: 'penalty', label: 'Strafzahlung', ask: must.penalty ? fmtPrice(must.penalty) : '–', status: status(!must.penalty || (tm.penalty ?? 0) >= must.penalty, !!must.penalty),
       onAdopt: must.penalty ? () => set({ penalty: must.penalty }) : undefined,
-      control: <Amount label="Strafzahlung" value={tm.penalty ?? 0} min={5000} max={Math.max(50000, r5k(mv * 0.3))} step={5000} onChange={(v) => set({ penalty: v })} text={fmtPrice(tm.penalty ?? 0)} />,
+      control: <Amount label="Strafzahlung" value={tm.penalty ?? 0} min={5000} max={Math.max(50000, r5k(mv * 0.3))} step={5000} perUnit={pricePerUnit()} onChange={(v) => set({ penalty: v })} text={fmtPrice(tm.penalty ?? 0)} />,
       hint: <><b>Strafzahlung</b> – fällig am Leihende, wenn die zugesagten Einsätze fehlen.</>,
     }] : []),
     {
@@ -161,6 +162,16 @@ export function LoanTalk({ g, talkId, onClose, onChange }: { g: Game; talkId: st
       hint: <><b>Weiterverleihung</b> – Darfst du ihn an einen dritten Verein weiterverleihen? Seit 2022 verbietet der Weltverband das grundsätzlich.</>,
     },
   ];
+  // „Vertragspunkt hinzufügen“: Klauseln kommen erst auf den Tisch, wenn du oder der Stammverein sie wollt.
+  const optSpec: Record<string, OptionalPoint> = {
+    option: { group: 'Kauf nach der Leihe', desc: 'Du darfst ihn am Ende fest verpflichten', asked: !!cnt?.optionFee, used: !!tm.optionFee, onRemove: () => set({ optionFee: undefined }), onAdd: () => set({ optionFee: r5k(mv * 1.1), obligation: undefined }) },
+    obligation: { group: 'Kauf nach der Leihe', desc: 'Du musst ihn bei erfüllter Bedingung kaufen', asked: !!cnt?.obligation, used: !!tm.obligation, onRemove: () => set({ obligation: undefined }), onAdd: () => set({ obligation: { fee: r5k(mv), cond: 'apps', apps: 20 }, optionFee: undefined }) },
+    minApps: { group: 'Einsatz', desc: 'Zugesagte Pflichtspiele, sonst Strafzahlung', asked: !!(must.minApps || cnt?.minApps), used: !!tm.minApps, onRemove: () => set({ minApps: undefined, penalty: undefined }), onAdd: () => set({ minApps: 15, penalty: tm.penalty ?? r5k(Math.max(10000, mv * 0.06)) }) },
+    noParent: { group: 'Einsatz', desc: 'Kein Einsatz gegen den Stammverein', asked: !!must.noParent || rules.parentPlay === 'banned', used: !!tm.noParent, onRemove: () => set({ noParent: undefined }), onAdd: () => set({ noParent: true }) },
+    recall: { group: 'Rechte des Stammvereins', desc: 'Er darf ihn im Januar zurückholen', asked: false, used: !!tm.recall, onRemove: () => set({ recall: undefined }), onAdd: () => set({ recall: true }) },
+    noSublet: { group: 'Rechte des Stammvereins', desc: 'Du darfst ihn nicht weiterverleihen', asked: !!must.noSublet || rules.sublet === 'banned', used: !!tm.noSublet, onRemove: () => set({ noSublet: undefined }), onAdd: () => set({ noSublet: true }) },
+  };
+  for (const r of allRows) if (optSpec[r.key]) r.optional = optSpec[r.key];
   const rows = allRows.filter((r) => {
     // Klauseln, die es in der Epoche noch nicht gibt, stehen nicht auf dem Tisch (Hinweis im Fuß der Tabelle).
     if (r.key === 'option' || r.key === 'optionFee') return rules.clauses.option;
@@ -204,7 +215,7 @@ export function LoanTalk({ g, talkId, onClose, onChange }: { g: Game; talkId: st
       context={<>Leihe · {p.fullName} · {lender.name}</>}
       foot={<>
         <div className={`vt-notice${notice?.bad || (open && over) ? ' bad' : ''}`} aria-live="polite">
-          {outcome ? '' : notice?.text ?? (over ? `Über deinem Transferbudget (${fmtPrice(own.finances.transferBudget)}).` : 'Stelle die Bedingungen der Leihe zusammen. Zu knappe Angebote kosten Geduld.')}
+          {outcome ? '' : notice?.text ?? (over ? `Über deinem Transferbudget (${fmtPrice(own.finances.transferBudget)}) – schichte rechts unter „Auswirkung“ um oder frag den Vorstand.` : 'Stelle die Bedingungen der Leihe zusammen. Zu knappe Angebote kosten Geduld.')}
         </div>
         <div className="vt-actions">
           {open && <button type="button" className="b3 b3-l vt-cancel" onClick={cancel}>Verhandlung abbrechen</button>}
@@ -249,8 +260,11 @@ export function LoanTalk({ g, talkId, onClose, onChange }: { g: Game; talkId: st
             <NegCard title="Verhandlungsposition" info="v2_position" className="vt-poscard" right={t.round ? `Runde ${t.round}` : 'noch kein Angebot'}>
               <PositionBar p={{
                 offer: worth, ask: curAsk, open: t.ask0 * k, zone: [st.walkaway * k * 0.95, st.ask * k], hist: t.hist, fmt: (v) => fmtPrice(r5k(v)),
-                offerLabel: 'Dein Paket', askLabel: 'Forderung', askUnknown: 'offen', zoneLabel: 'Sportdirektor schätzt: hier wird man sich einig',
-                unit: 'Wert der Leihe für den Stammverein – übernommenes Gehalt, Gebühr und Klauseln',
+                adviser: 'Dein Sportdirektor', field: 'Leihgebühr',
+                fit: (target) => {
+                  const x = fitAmount((fee) => loanOfferValue(g, t, { ...tm, fee }), 0, Math.max(50000, r5k(mv * 0.3)), 5000, target, false);
+                  return x == null ? null : { text: x ? fmtPrice(x) : 'keine', apply: () => set({ fee: x }) };
+                },
               }} />
             </NegCard>
             <NegCard title="Die Leihe" className="vt-tablecard">
@@ -272,6 +286,7 @@ export function LoanTalk({ g, talkId, onClose, onChange }: { g: Game; talkId: st
         <NegCard title="Auswirkung" info="leihgrenze" className="vt-impact">
           <Row k="Transferbudget">{fmtPrice(Math.max(0, own.finances.transferBudget))}</Row>
           <Row k="Leihgebühr jetzt" tone={over ? 'neg' : undefined} strong>{tm.fee ? fmtPrice(tm.fee) : 'keine'}</Row>
+          {open && <BudgetFix g={g} upfront={tm.fee} what={`die Leihe von ${p.fullName}`} onChange={() => { setNotice(null); setTick((x) => x + 1); onChange(); }} />}
           <Row k="Dein Gehaltsanteil">{fmtWage(p.contract.weeklyWage * tm.share)}</Row>
           <Row k="Leihspieler (Grenze)">{rules.maxLoans != null ? `${lc.in + lc.out} von ${rules.maxLoans}` : `${lc.in + lc.out} · keine Grenze`}</Row>
           <Row k="Transferfenster">{inTransferWindow(today) ? 'offen' : 'geschlossen'}</Row>
