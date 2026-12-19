@@ -249,7 +249,8 @@ function runWinter(g: Game, season: string, beforeEachDay?: (d: string) => void)
   own.commerce = { ...(own.commerce ?? { cateringMode: 'verpachtung' as any }), campObligations: [{ destId: 'tegernsee', season: g.season, window: 'summer' }] };
   expect(campObligation(g, own, 'summer') === 'tegernsee' && !campObligation(g, own, 'winter'), 'Pflicht nicht erkannt');
   const e = quoteCamp(g, 'sportschule', 'summer', '1975-07-20', 6).error ?? '';
-  expect(e.includes('Sponsor'), `anderes Ziel trotz Pflicht buchbar (${e})`);
+  // Pflicht sperrt nichts (Wunsch Pascal 13.12.2026): anderes Ziel buchbar, die Vertragsstrafe folgt nach dem Fenster.
+  expect(!e, `anderes Ziel trotz Pflicht gesperrt (${e})`);
   expect(!destinationsFor('summer', 1975, own.reputation, 'tegernsee').some((x) => x.d.id !== 'tegernsee' && x.status.ok), 'Liste nicht gesperrt');
   const err = bookCamp(g, 'tegernsee', 'summer', '1975-07-20', 6, 1, { lodgingId: 'seehotel', focus: 'teamgeist' });
   expect(!err, `Pflichtziel nicht buchbar: ${err}`);

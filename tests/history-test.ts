@@ -10,6 +10,8 @@ import { startNextSeason } from '../src/game/season';
 import { CalendarEngine } from '../src/engine/calendar';
 import { allEuroClubs } from '../src/data/europe';
 import { initWorld } from '../src/engine/world';
+import { ccOfCountry, clubName } from '../src/data/clubNames/index';
+import { countryWorld } from '../src/data/world/index';
 import { curveAt, FOREIGN_CURVES, GERMAN_CURVES, historicFade } from '../src/data/historicStrength';
 import {
   historicMoney, historicSeasonClose, historicSimClubs, historicWorld, historyModeOf, migrateHistoryMode, targetReputation,
@@ -48,10 +50,18 @@ ok(`Kurven: ${Object.keys(GERMAN_CURVES).length} deutsche, ${Object.keys(FOREIGN
 const g0 = fresh();
 const germanIds = new Set([...Object.keys(g0.clubs), ...Object.values(g0.simClubs).flatMap((s) => [s.id, s.canonicalId ?? s.id])]);
 for (const id of Object.keys(GERMAN_CURVES)) if (!germanIds.has(id)) fail(`deutscher Verein ${id} fehlt im Spiel`);
-const euro = allEuroClubs();
-const w0 = initWorld(euro, 1975);
-const foreignKeys = new Set(Object.keys(w0.meta).map((id) => `${euro[id].country}|${euro[id].name}`));
-for (const k of Object.keys(FOREIGN_CURVES)) if (!foreignKeys.has(k)) fail(`Auslandsverein ${k} fehlt in der Welt`);
+// Auslandsvereine wie im Spiel: Weltvereine des Spielstands (g.euroClubs + g.world, nicht nur der Datensatz 1975).
+const euro = g0.euroClubs ?? allEuroClubs();
+const w0 = g0.world ?? initWorld(euro, 1975);
+const foreignKeys = new Set(Object.keys(w0.meta).filter((id) => euro[id]).map((id) => `${euro[id].country}|${euro[id].name}`));
+// Vereine tragen im Spiel den Namen in Landessprache (data/clubNames): Kurve gilt über beide Schlüssel (foreignFactor).
+const missing = Object.keys(FOREIGN_CURVES).filter((k) => {
+  const [country, name] = k.split('|');
+  // Erst später erstklassige Vereine (Parma, Gent …) stehen 1975 noch nicht in der Welt, aber in den Weltdaten.
+  const later = (countryWorld(ccOfCountry(country))?.clubs ?? []).some((c) => c.name === name);
+  return !later && !foreignKeys.has(k) && !foreignKeys.has(`${country}|${clubName(ccOfCountry(country), name)}`);
+});
+if (missing.length) fail(`Auslandsvereine fehlen in der Welt: ${missing.join(', ')}`);
 ok('alle Kurven-Vereine vorhanden (West, DDR, Pool, Ausland)');
 
 // 3) Option am Spielstand; alte Spielstände = Aus
@@ -110,7 +120,8 @@ ok('Stark: Ruf/Geld der KI gelenkt, eigener Verein unberührt, nach Wechsel wied
   // Ein Auslandsverein mit historischer Kurve, der 2015 deutlich stärker sein soll (früher fest „Paris“ –
   // der steht nicht in jeder Startwelt).
   const id = Object.keys(w.meta).find((k) => gs.euroClubs![k]?.name === 'Paris' && gs.euroClubs![k]?.country === 'Frankreich')
-    ?? Object.keys(w.meta).find((k) => { const c = gs.euroClubs![k]; return !!c && (foreignFactor(c.country, c.name, 2015) ?? 0) >= 1.2; })!;
+    // sonst ein Verein, dessen Kurvenziel (0,5 + (Faktor − 1) × 1,2, game/historicSteer.ts) deutlich über seiner Größe liegt
+    ?? Object.keys(w.meta).find((k) => { const c = gs.euroClubs![k]; const f = c ? foreignFactor(c.country, c.name, 2015) ?? 0 : 0; return f >= 1.1 && 0.5 + (f - 1) * 1.2 > w.meta[k].home + 0.15; })!;
   if (!id) fail('Kein Auslandsverein mit historischer Kurve in der Startwelt');
   const s0 = w.meta[id].home;
   for (let i = 0; i < 5; i++) historicWorld(gs, w, gs.euroClubs!, 2015);

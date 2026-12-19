@@ -55,10 +55,11 @@ function runUntilPending(label: string): number {
   }
   return days;
 }
-function runSeason(label: string) {
+function runSeason(label: string, onDay?: () => void) {
   let guard = 0;
   while (!CalendarEngine.isSeasonOver(g.calendar)) {
     processDay(g, HEADLESS_UI);
+    onDay?.();
     expect(!pendingSeasonPromises(g), `${label}: Popup erneut fällig am ${g.calendar.currentDate}`);
     if (++guard > 1000) fail('Saison endet nicht');
   }
@@ -84,9 +85,11 @@ expect(jolted > 0, 'Keine sofortige Moral-Reaktion');
 expect(Object.keys(rec.react ?? {}).length === ls.length, 'Reaktionen nicht gespeichert');
 console.log(`Versprochen: ${rec.picks.map((p) => p.id).join(', ')} – ${jolted} Spieler mit Moral-Sprung`);
 
-runSeason('1975/76');
+// Der Posteingang hält nur die letzten 80 Nachrichten: die Zwischenstand-Nachricht im Lauf suchen.
+let midSeen = false;
+runSeason('1975/76', () => { midSeen ||= personOf(g).messages.some((m) => m.subject === 'Halbzeit: deine Versprechen'); });
 expect(rec.mid, 'Kein Zwischenstand am 2. Januar');
-expect(personOf(g).messages.some((m) => m.subject === 'Halbzeit: deine Versprechen'), 'Zwischenstand-Nachricht fehlt');
+expect(midSeen, 'Zwischenstand-Nachricht fehlt');
 for (const p of rec.picks) { const st = promiseStatus(g, rec, p); expect(st.text !== undefined, `Kein Stand für ${p.id}`); }
 startNextSeason(g);
 expect(rec.done && rec.picks.every((p) => p.r), 'Nicht alle Versprechen ausgewertet');

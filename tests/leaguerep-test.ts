@@ -149,7 +149,8 @@ function probe(mode: LeagueRepMode, off: number): { before: number; after: numbe
 function rng(seed: number) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 /** Vereinfachter Europapokal: K.-o. mit Hin- und Rückspiel als Wahrscheinlichkeit aus der Stärke. */
-function knockout(ids: string[], str: (id: string) => number, r: () => number): any {
+// Schlanker K.-o.-Pokal in der Form von CupState (Saison, Runden mit Paarungen und Ergebnis – die Wertung zählt Spiele).
+function knockout(ids: string[], str: (id: string) => number, r: () => number, season: string): any {
   let field = [...ids].sort(() => r() - 0.5);
   const rounds: any[] = [];
   while (field.length > 1) {
@@ -159,11 +160,11 @@ function knockout(ids: string[], str: (id: string) => number, r: () => number): 
       if (!b) { next.push(a); continue; }
       const p = 1 / (1 + Math.exp(-(str(a) - str(b)) / 4));
       const win = r() < p ? a : b;
-      ties.push({ winnerClubId: win }); next.push(win);
+      ties.push({ homeClubId: a, awayClubId: b, played: true, homeGoals: win === a ? 1 : 0, awayGoals: win === a ? 0 : 1, winnerClubId: win }); next.push(win);
     }
-    rounds.push({ ties }); field = next;
+    rounds.push({ name: `Runde ${rounds.length + 1}`, ties }); field = next;
   }
-  return { participantIds: ids, rounds, winnerClubId: field[0] };
+  return { season, participantIds: ids, rounds, winnerClubId: field[0] };
 }
 
 interface Snap { y: number; rep: Record<string, number>; coef: [string, number][]; level: Record<string, number>; str: Record<string, number> }
@@ -191,7 +192,7 @@ function run(mode: LeagueRepMode, seed: number): Snap[] {
       const mine = deIds.slice(k, k + n); k += n;
       const field = [...(w.participants?.[comp] ?? []), ...mine];
       const cap = euroFormat(comp, y)?.field;
-      if (field.length >= 2 && cap !== 0) cups[comp] = knockout(field, str, r);
+      if (field.length >= 2 && cap !== 0) cups[comp] = knockout(field, str, r, season);
     }
     advanceWorldSeason(w, euro, season, y + 1, y >= 1995 ? 3 : 2, cups, (id) => id.startsWith('de_'), undefined,
       (endYear) => seasonLeagueRep(w, endYear, mode, 'Deutschland'));

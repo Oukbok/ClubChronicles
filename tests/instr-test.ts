@@ -159,8 +159,9 @@ console.log(`\n${me.name} ${YEAR}, Formation ${base.formation}, ${N} Spiele je V
   check(per(lo, 'offs') < per(n, 'offs') && per(n, 'offs') < per(hi, 'offs') && per(hi, 'energy') < per(n, 'energy') && per(n, 'energy') < per(lo, 'energy'), `Läufe in die Tiefe (${ms.position}): Abseits je Spiel selten ${f2(per(lo, 'offs'))} < normal ${f2(per(n, 'offs'))} < oft ${f2(per(hi, 'offs'))}; Energie am Ende ${per(lo, 'energy').toFixed(1)} / ${per(n, 'energy').toFixed(1)} / ${per(hi, 'energy').toFixed(1)}`);
 }
 {
+  // Ballgewinne nur Halten gegen Frei: der Abstand zu „normal“ liegt bei etwa 2 % und damit im Zufall von 500 Spielen.
   const lo = run(withI(zm.id, { po: -1 }), zm.id), hi = run(withI(zm.id, { po: 1 }), zm.id), n = b(zm);
-  check(per(lo, 'shots') < per(n, 'shots') && per(n, 'shots') < per(hi, 'shots') && per(lo, 'tackles') > per(n, 'tackles') && per(n, 'tackles') > per(hi, 'tackles') && hi.counterAgainst > lo.counterAgainst, `Position (${zm.position}): Schüsse halten ${f2(per(lo, 'shots'))} < normal ${f2(per(n, 'shots'))} < frei ${f2(per(hi, 'shots'))}; Ballgewinne ${f2(per(lo, 'tackles'))} > ${f2(per(n, 'tackles'))} > ${f2(per(hi, 'tackles'))}; Konter des Gegners ${f2(lo.counterAgainst / N)} / ${f2(n.counterAgainst / N)} / ${f2(hi.counterAgainst / N)}`);
+  check(per(lo, 'shots') < per(n, 'shots') && per(n, 'shots') < per(hi, 'shots') && per(lo, 'tackles') > per(hi, 'tackles') && hi.counterAgainst > lo.counterAgainst, `Position (${zm.position}): Schüsse halten ${f2(per(lo, 'shots'))} < normal ${f2(per(n, 'shots'))} < frei ${f2(per(hi, 'shots'))}; Ballgewinne ${f2(per(lo, 'tackles'))} > ${f2(per(n, 'tackles'))} > ${f2(per(hi, 'tackles'))}; Konter des Gegners ${f2(lo.counterAgainst / N)} / ${f2(n.counterAgainst / N)} / ${f2(hi.counterAgainst / N)}`);
 }
 {
   const lo = run(withI(zm.id, { pr: -1 }), zm.id), hi = run(withI(zm.id, { pr: 1 }), zm.id), n = b(zm);
