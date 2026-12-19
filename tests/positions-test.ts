@@ -142,8 +142,11 @@ addPositionMinutes(p3, target, 90, dateOf(monthDay + 3));
 ok(skillOf(p3, target) > last, 'Rückkehr auf die Position ohne Wirkung');
 
 // 6) KI-Positionstraining
+// Starspieler können schon ab Spielstart umlernen (Laufbahn); ihre Vereine plant die KI nicht zusätzlich.
+const isTrainer = (p: Player) => !!p.positionSkill?.train && p.clubId !== g.managedClubId;
+const trainBefore = new Set(all.filter(isTrainer).map((p) => p.id));
 const n = aiPositionPlans(g, '1975-07-01');
-const trainers = all.filter((p) => p.positionSkill?.train && p.clubId !== g.managedClubId);
+const trainers = all.filter((p) => isTrainer(p) && !trainBefore.has(p.id));
 console.log(`KI: ${n} Vereine planen Positionstraining`);
 ok(n > 5 && trainers.length === n, 'KI nutzt Positionstraining nicht');
 const tp = trainers[0]; const tpos = tp.positionSkill!.train!; const tpv = skillOf(tp, tpos);
@@ -201,7 +204,8 @@ ok(normalizePosition('VS') === 'IV' && normalizePosition('AV', { foot: 'left' })
 for (const pt of PITCH_GRID) ok(sideOf(pt.position) === 'C' || (sideOf(pt.position) === 'L') === (pt.x < 50), `Rasterpunkt ${pt.id} auf falscher Seite`);
 for (const f of FORMATIONS) for (const sl of f.slots) ok(sideOf(sl.position) === 'C' || (sideOf(sl.position) === 'L') === (sl.x < 50), `${f.id} ${sl.id} auf falscher Seite`);
 // Erzeugung: Außenbahn-Spieler meist mit dem passenden Fuß, Gegenseite deutlich schwächer
-const pros = Object.values(g.players);
+// Nur erzeugte Spieler: echte Kaderspieler/Starspieler (`<verein>_r<jahr>_…`) bringen ihren Fuß aus den Daten mit.
+const pros = Object.values(g.players).filter((p) => !/_r\d{4}_/.test(p.id));
 const share = (pos: Position, foot: string) => { const xs = pros.filter((p) => p.naturalPosition === pos); return xs.filter((p) => p.preferredFoot === foot).length / Math.max(1, xs.length); };
 console.log(`Fuß: LV links ${(share('LV', 'left') * 100).toFixed(0)} %, RV rechts ${(share('RV', 'right') * 100).toFixed(0)} %, LA links ${(share('LA', 'left') * 100).toFixed(0)} %`);
 ok(share('LV', 'left') >= 0.55 && share('RV', 'right') >= 0.75 && share('LA', 'left') >= 0.55, 'Fuß passt selten zur Seite');

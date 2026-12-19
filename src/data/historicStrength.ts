@@ -18,7 +18,9 @@
 //   London Nord = Arsenal/Tottenham (beide Nord-London); Chelsea fehlt (kein West-London-Verein)
 //   Leipzig (DDR, Lok) = bis 1991 Lok Leipzig, ab 2009 RB Leipzig (gleiche Stadt)
 //   Winterslag = KRC Genk (1988 aus Waterschei und Winterslag entstanden)
-//   Rom = AS Rom, Rom Rot = Lazio; Birmingham = Aston Villa; Nottingham = Forest
+//   Rom Rot-Gelb = AS Rom, Rom Himmelblau = Lazio; Birmingham Weinrot = Aston Villa; Nottingham = Forest
+//   Sevilla Weiß-Rot = FC Sevilla, Verona Gelb-Blau = Hellas, Genua Blau-Weiß = Sampdoria, Porto Schwarz-Weiß = Boavista
+//   (Schlüssel = Name in data/world/clubs, im Spiel in Landessprache – foreignFactor kennt beide)
 //   Hoffenheim, RB Salzburg u. a. fehlen im Spiel und bekommen keine Kurve.
 //
 // Quellen (abgerufen 11/2026):
@@ -115,7 +117,7 @@ export const FOREIGN_CURVES: Record<string, Curve> = {
   'England|Leeds': [[1975, 1.15], [1980, 0.95], [1990, 1.1], [2000, 1.12], [2004, 0.85], [2020, 0.98]],
   // Nottingham Forest: Meister 1978, Landesmeister 1979/80. Aston Villa: Meister 1981, Landesmeister 1982.
   'England|Nottingham': [[1975, 1.0], [1977, 1.2], [1981, 1.05], [1993, 0.9]],
-  'England|Birmingham': [[1975, 1.0], [1980, 1.12], [1983, 1.0]],
+  'England|Birmingham Weinrot': [[1975, 1.0], [1980, 1.12], [1983, 1.0]],
   // Everton Meister 1985/87; Derby Meister 1975; Ipswich UEFA-Pokal 1981.
   'England|Liverpool Blau': [[1975, 1.0], [1984, 1.15], [1988, 1.0], [2000, 0.98]],
   'England|Derby': [[1975, 1.1], [1980, 0.9]],
@@ -131,7 +133,7 @@ export const FOREIGN_CURVES: Record<string, Curve> = {
   'Spanien|Bilbao': [[1975, 1.0], [1980, 1.1], [1985, 1.0]],
   'Spanien|San Sebastián': [[1975, 1.0], [1979, 1.12], [1985, 1.0]],
   'Spanien|Valencia': [[1975, 1.0], [1999, 1.18], [2005, 1.1], [2015, 0.95]],
-  'Spanien|Sevilla': [[1975, 1.0], [2005, 1.12]],
+  'Spanien|Sevilla Weiß-Rot': [[1975, 1.0], [2005, 1.12]],
   // Hércules Alicante: nie Meister, meist 2. Liga (Realismus-Prüfung 12/2026: im Spiel bis 18 Titel).
   'Spanien|Alicante': [[1975, 0.88]],
   'Spanien|La Coruña': [[1975, 0.95], [1992, 1.08], [1999, 1.15], [2004, 1.0], [2011, 0.85]],
@@ -141,11 +143,11 @@ export const FOREIGN_CURVES: Record<string, Curve> = {
   'Italien|Mailand Rot-Schwarz': [[1975, 1.1], [1980, 0.92], [1986, 1.32], [1996, 1.25], [2007, 1.25], [2012, 1.05], [2018, 1.08], [2021, 1.15]],
   'Italien|Mailand Blau-Schwarz': [[1975, 1.15], [1995, 1.2], [2004, 1.3], [2011, 1.12], [2019, 1.25]],
   'Italien|Neapel': [[1975, 1.0], [1984, 1.2], [1991, 1.0], [1998, 0.88], [2004, 0.85], [2008, 1.0], [2010, 1.12], [2022, 1.18]],
-  'Italien|Rom': [[1975, 1.0], [1980, 1.12], [1985, 1.05], [1999, 1.15], [2010, 1.1]],
-  'Italien|Rom Rot': [[1975, 0.95], [1998, 1.12], [2003, 1.0]],
+  'Italien|Rom Rot-Gelb': [[1975, 1.0], [1980, 1.12], [1985, 1.05], [1999, 1.15], [2010, 1.1]],
+  'Italien|Rom Himmelblau': [[1975, 0.95], [1998, 1.12], [2003, 1.0]],
   'Italien|Turin Granat': [[1975, 1.12], [1980, 0.98]],
-  'Italien|Verona': [[1975, 1.0], [1984, 1.05], [1987, 0.95]],
-  'Italien|Sampdoria-Genua': [[1975, 0.95], [1985, 1.08], [1990, 1.12], [1995, 0.95]],
+  'Italien|Verona Gelb-Blau': [[1975, 1.0], [1984, 1.05], [1987, 0.95]],
+  'Italien|Genua Blau-Weiß': [[1975, 0.95], [1985, 1.08], [1990, 1.12], [1995, 0.95]],
   // Cesena: nie Meister (Realismus-Prüfung 12/2026: im Spiel bis 12 Titel).
   'Italien|Cesena': [[1975, 0.88]],
   'Italien|Parma': [[1975, 0.95], [1992, 1.1], [2003, 0.95]],
@@ -173,7 +175,7 @@ export const FOREIGN_CURVES: Record<string, Curve> = {
   'Portugal|Lissabon Rot': [[1975, 1.32], [1995, 1.15], [2004, 1.25], [2013, 1.32]],
   'Portugal|Porto': [[1975, 1.1], [1984, 1.3], [1995, 1.38], [2015, 1.25]],
   'Portugal|Lissabon Grün': [[1975, 1.12], [1985, 1.05], [1999, 1.15], [2005, 1.08], [2020, 1.2]],
-  'Portugal|Boavista-Porto': [[1975, 1.0], [1998, 1.1], [2003, 0.9]],
+  'Portugal|Porto Schwarz-Weiß': [[1975, 1.0], [1998, 1.1], [2003, 0.9]],
   // Estoril: nie Meister (Realismus-Prüfung 12/2026: im Modus Historisch 14 Titel in 50 Jahren).
   'Portugal|Estoril': [[1975, 0.88]],
   'Portugal|Braga': [[1975, 0.95], [2008, 1.1], [2015, 1.12]],

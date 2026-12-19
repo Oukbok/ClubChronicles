@@ -121,7 +121,8 @@ ycOpts.prune = true;
 {
   const st = youthCompsOf(g)!;
   const one = JSON.stringify(st.comps.length ? (archiveSeason(g, st), st.archive[st.archive.length - 1]) : {}).length;
-  check(one < 18000, `Archiv je Saison klein (${one} Zeichen)`);
+  // 20.000: mehr Weltvereine mit Jugend seit den Amateurebenen (PR #591), 12/2026 rund 19.000
+  check(one < 20000, `Archiv je Saison klein (${one} Zeichen)`);
   for (let i = 0; i < MAX_SEASONS + 8; i++) { st.season = `x${i}`; archiveSeason(g, st); }
   check(st.archive.length === MAX_SEASONS, `Archiv begrenzt auf ${MAX_SEASONS} (ist ${st.archive.length})`);
   console.log(`Archiv: ${one} Zeichen je Saison, max. ${MAX_SEASONS} Saisons`);

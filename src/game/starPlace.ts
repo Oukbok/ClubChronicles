@@ -27,7 +27,7 @@ import { GROUP_OF } from '../engine/aiManager';
 import { natAt } from '../data/nationEras';
 import { numberWorldPool, worldClubs, WP_FIELD as W, type WP } from './worldPool';
 import { addWorldYouth, youthQuality } from './worldYouth';
-import { ageOn, defPotential, legendStrengthAt, makeLegendPro, makeLegendYouth, originFor, youthTargetOf } from './legendFactory';
+import { ageOn, defPotential, legendStrengthAt, makeLegendPro, makeLegendYouth, originFor, seededRng, youthTargetOf } from './legendFactory';
 import { joinName, legendShownName } from '../engine/nickname';
 
 export interface StarCand {
@@ -166,6 +166,9 @@ export function endStartPlacement(): void {
 export function placePro(g: Game, def: LegendDef, c: StarCand, date: string, salt: string, noise: number, start: boolean, stars: Set<string>): { id: string; p?: Player } {
   if (c.full) {
     const p = makeLegendPro(def, { clubId: c.id, date, salt }, noise);
+    // Startkader: Laufzeiten wie bei den übrigen Spielern 1–4 Jahre (sonst läuft bei Vereinen mit echtem Kader
+    // in der ersten Saison kein Vertrag aus). Wechsel unterschreiben weiter 2–4 Jahre (legendFactory.ts).
+    if (start) p.contract.expiryDate = `${Number(date.slice(0, 4)) + 1 + Math.floor(seededRng(`${p.id}|vertrag`)() * 4)}-06-30`;
     g.players[p.id] = p;
     g.clubs[c.id].playerIds.push(p.id);
     return { id: p.id, p };

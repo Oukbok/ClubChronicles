@@ -51,7 +51,8 @@ const low = [...clubs.values()].find((c) => c.level >= 3);
 if (low) ok(worldYouthOf(g, low.id).every((e) => year - e.born >= 17), `${low.name} (Ebene ${low.level}): nur U19`);
 const size0 = kb(ys);
 console.log(`  Jugendspieler ${count(g)}, worldYouth ${size0} KB JSON, worldPool ${kb(g.worldPool)} KB`);
-ok(size0 < 400, 'Jugend 1975 < 400 KB');
+// Grenze 900 KB: seit den Amateurebenen aller Top-Ligen (PR #591) gibt es deutlich mehr Weltvereine mit Jugend (1975 ≈ 790 KB).
+ok(size0 < 900, 'Jugend 1975 < 900 KB');
 const top = [...clubs.values()].sort((a, b) => b.strength - a.strength)[0];
 // Ältester Jahrgang (U19): rückt bald auf; jüngere können vorher gehen (5 % je Jahr, je nach Zufallsfolge).
 const tw = worldYouthOf(g, top.id).filter((e) => year - e.born >= 18).sort((a, b) => b.pot - a.pot)[0];
@@ -90,7 +91,7 @@ const youngPros = g.worldPool!.p.filter((w) => 1987 - w[W.born] <= 21).length;
 ok(youngPros > 3000, `junge Profis aus der Jugend (${youngPros} ≤ 21 Jahre)`);
 const size12 = kb(g.worldYouth);
 console.log(`  nach 12 Saisons: worldYouth ${size12} KB`);
-ok(size12 < 450, 'Speicher nach 12 Saisons < 450 KB');
+ok(size12 < 950, 'Speicher nach 12 Saisons < 950 KB (wächst kaum über den Start hinaus)');
 // Potenzial der Jugend: Spitze je Land plausibel
 const best = Object.entries(g.worldYouth!.c).flatMap(([cid, a]) => worldYouthOf(g, cid)).sort((a, b) => b.pot - a.pot);
 const n85 = best.filter((e) => e.pot >= 85).length;

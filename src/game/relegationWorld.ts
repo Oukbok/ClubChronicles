@@ -108,6 +108,9 @@ export function applyWorldRelegation(w: WorldState, rel: Record<string, RelRecor
 
 /** Relegation eines Landes in einer Saison (laufend oder Historie). */
 export function worldRelOf(g: Game, key: string, season: string): RelRecord[] {
-  if (g.world?.live?.season === season) return g.world.live.rel?.[key] ?? [];
+  // Nach dem Saisonwechsel trägt `calendarCarry` die Kalenderjahr-Ligen mit alter Saison weiter (ohne `rel`):
+  // dann stehen die Ergebnisse schon in der Historie.
+  const live = g.world?.live;
+  if (live?.season === season && live.rel?.[key]) return live.rel[key];
   return g.world?.history.find((r) => r.season === season)?.rel?.[key] ?? [];
 }

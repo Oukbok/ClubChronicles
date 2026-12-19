@@ -33,7 +33,8 @@ setEraYear(1995);
 
 // 1) Duell-Kurve
 const p = duelP(85, 60);
-check(p > 0.7 && p < 0.85, `Duell 85 gegen 60: ${(p * 100).toFixed(1)} % (deutlich, aber mit Zufall)`);
+check(p > 0.65 && p < 0.85, // DUEL_K 30 (abgeflacht, docs/systems/engine.md): ≈ 70 %
+   `Duell 85 gegen 60: ${(p * 100).toFixed(1)} % (deutlich, aber mit Zufall)`);
 check(Math.abs(duelP(70, 70) - 0.5) < 1e-9, 'gleich stark = 50 %');
 
 // 2) Torschnitt und Torarten

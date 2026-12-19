@@ -16,6 +16,7 @@ import type { Game } from './state';
 import { REAL_SQUAD_CLUBS, REAL_SQUAD_ERA_IDS, REAL_SQUAD_FROM, REAL_SQUAD_MIN, REAL_SQUAD_TO } from '../data/legends/squads/realClubs';
 import { EUROPE_SQUAD_CLUBS, EUROPE_SQUAD_FROM } from '../data/legends/squads/europeClubs';
 import { WP_FIELD as W } from './worldPool';
+import { autoFillLineup } from '../engine/lineupAI';
 
 /** Mindestzahl je Mannschaftsteil, die notfalls mit erzeugten Spielern gehalten wird. */
 const MIN_GROUP: Record<PosGroup, number> = { TW: 2, IV: 3, RV: 1, LV: 1, ZM: 4, RF: 1, LF: 1, ST: 2 };
@@ -66,6 +67,8 @@ export function pruneRealSquads(g: Game, year: number, real: Set<string>): numbe
       if (!drop.size) continue;
       club.playerIds = club.playerIds.filter((pid) => !drop.has(pid));
       for (const pid of drop) delete g.players[pid];
+      // Aufstellung neu besetzen, sonst zeigt die Taktik gelöschte Spieler (Elf vor dem Kaderabgleich gebaut).
+      if (club.tactics) club.tactics = autoFillLineup(club, g.players, club.tactics);
       n += drop.size;
       continue;
     }

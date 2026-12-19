@@ -200,13 +200,14 @@ if (topQ <= lowQ) fail('große Vereine haben kein besseres Trainerteam');
   if (pushChance(90, 60, 20) <= 0.2 || pushChance(90, 60, 30) !== 0 || pushChance(70, 68, 20) !== 0 || dragChance(60, 80, 25) <= 0.1 || dragChance(60, 80, 20) !== 0) fail('Schub/Abzug falsch');
   if (assistantsNeeded(88, 1975) !== 2 || assistantsNeeded(60, 1975) !== 1 || assistantsNeeded(88, 2010) !== 3 || assistantsNeeded(50, 2010) !== 1) fail('Bedarf an Co-Trainern falsch');
   // Besetzung: ohne Cheftrainer und mit zu wenigen Co-Trainern sinkt die Trainingsqualität deutlich
+  // (ohne Chef = bester Co-Trainer − 8; ist der Co-Trainer stark, liegt das nur gut 5 unter dem vollen Team)
   const t0 = fresh();
   const full = ownCoaching(t0);
   const staff = ensureStaff(t0);
   const head = staff.find((m) => m.roleId === 'cheftrainer')!;
   const noHead = coachingTeam(staff.filter((m) => m !== head), 24, 1975, t0.clubs.mgl.reputation ?? 60);
   const none = coachingTeam(staff.filter((m) => m.roleId !== 'cheftrainer' && m.roleId !== 'cotrainer'), 24, 1975, t0.clubs.mgl.reputation ?? 60);
-  if (!(noHead.extra < full.extra - 0.12 && noHead.level < full.level - 8 && none.extra < noHead.extra - 0.05 && none.level <= 35)) fail(`fehlende Trainer wirken zu schwach: voll ${full.extra}/${full.level.toFixed(0)}, ohne Chef ${noHead.extra}/${noHead.level.toFixed(0)}, ohne alle ${none.extra}/${none.level.toFixed(0)}`);
+  if (!(noHead.extra < full.extra - 0.12 && noHead.level < full.level - 5 && none.extra < noHead.extra - 0.05 && none.level <= 35)) fail(`fehlende Trainer wirken zu schwach: voll ${full.extra}/${full.level.toFixed(0)}, ohne Chef ${noHead.extra}/${noHead.level.toFixed(0)}, ohne alle ${none.extra}/${none.level.toFixed(0)}`);
   // Spitzentrainer: etwas besser als ein gewöhnliches Team
   const top = staff.map((m) => (m.roleId === 'cheftrainer' || m.roleId === 'cotrainer' ? { ...m, skills: Object.fromEntries(COACH_SKILLS.map((k) => [k, 96.5])), quality: 96.5 } : m));
   const topT = coachingTeam(top, 24, 1975, 88);

@@ -170,7 +170,13 @@ const a = fit.find((p) => p.naturalPosition !== 'TW')!;
   for (const id of ids) callUpYouth(gA, id, 'w4');
   const t = own(gA).tactics;
   t.substitutes = [...ids.slice(0, 3), ...t.substitutes].slice(0, Math.max(7, t.substitutes.length));
-  until(gA, '1975-09-30'); until(gB, '1975-09-30');
+  // Überforderte Wochen mitzählen (die Abstellung endet vor der Messung, `youthCall.hard` ist dann weg).
+  const hardSeen = new Map<string, number>();
+  for (let n = 0; gA.calendar.currentDate < '1975-09-30' && n < 400; n++) {
+    tick(gA);
+    for (const id of ids) { const h = (gA.players[id] ?? gA.youthPlayers[id])?.youthCall?.hard; if (h) hardSeen.set(id, h); }
+  }
+  until(gB, '1975-09-30');
   const pA = ids.map((id) => gA.youthPlayers[id] ?? gA.players[id]), pB = ids.map((id) => gB.youthPlayers[id] ?? gB.players[id]);
   const avg = (xs: Player[], f: (p: Player) => number) => xs.reduce((s, p) => s + f(p), 0) / xs.length;
   const aA = avg(pA, (p) => attrSum(p) - before.get(p.id)!.a), aB = avg(pB, (p) => attrSum(p) - before.get(p.id)!.a);
@@ -181,8 +187,10 @@ const a = fit.find((p) => p.naturalPosition !== 'TW')!;
   if (process.env.DBG) for (let i = 0; i < 2; i++) { const x = pA[i], y = pB[i]; console.log(x.lastName, Object.keys(x.attributes).filter((k) => (x.attributes as any)[k] !== (y.attributes as any)[k]).map((k) => `${k} ${(y.attributes as any)[k]}→${(x.attributes as any)[k]}`).join(', '), x.development.ovrProgress, y.development.ovrProgress); }
   ok(aA >= aB, 'bei den Profis mindestens so viel Entwicklung wie in der Jugend');
   ok(aA <= aB * 2 + 3, 'Zuschlag nicht übertrieben');
-  const playedDp = pA.filter((p) => p.careerStats.minutesPlayed > 0).map((p) => p.development.devPoints ?? 0);
-  ok(!playedDp.length || Math.max(...playedDp) > 0, `Spielpraxis als devPoints (${playedDp.map((v) => v.toFixed(2)).join(', ')})`);
+  // Überforderte Wochen kosten je −0,05 (game/youthCall.ts): Spielpraxis zählt, wenn mehr übrig bleibt als dieser Abzug.
+  const played = pA.filter((p) => p.careerStats.minutesPlayed > 0);
+  const playedDp = played.map((p) => (p.development.devPoints ?? 0) + 0.05 * (hardSeen.get(p.id) ?? 0));
+  ok(!playedDp.length || Math.max(...playedDp) > 0, `Spielpraxis als devPoints (${playedDp.map((v) => v.toFixed(2)).join(', ')}; überfordert ${played.map((p) => hardSeen.get(p.id) ?? 0).join(', ')})`);
   ok(Math.abs(dA - dB) < 0.5, 'devPoints-Wirkung klein (für später als Profi)');
   ok(oA >= oB - 0.5, 'Stärke nicht schlechter als in der Jugend');
   ok(calledUpYouth(gA).length === 0 && inBoth(gA).length === 0, 'nach 4 Wochen alle zurück');
@@ -265,16 +273,20 @@ const a = fit.find((p) => p.naturalPosition !== 'TW')!;
   const a0 = new Map(ids.map((id) => [id, attrSum(gA.youthPlayers[id])]));
   // Junge Profis (≤ 24): ihre Punkte kommen fast nur aus dem Training (bei Älteren mischt sich der Abbau hinein).
   const proIds = own(gA).playerIds.filter((id) => (gA.players[id]?.age ?? 99) <= 24);
+  // Entwicklung 2.0: Training zahlt wöchentlich auf die Werte und auf Konten je Wert (`tAcc`) – beides zählt.
+  const prog = (p?: Player) => p ? attrSum(p) + Object.values(p.development.tAcc ?? {}).reduce((x: number, v) => x + (v ?? 0), 0) : 0;
+  const p0 = new Map(proIds.map((id) => [id, prog(gA.players[id])]));
   for (const id of ids) startProTraining(gA, id);
   until(gA, '1975-10-27'); until(gB, '1975-10-27');
   const pl = (g4: Game, id: string) => g4.youthPlayers[id] ?? g4.players[id];
   const gain = (g4: Game) => ids.reduce((s2, id) => s2 + attrSum(pl(g4, id)) - a0.get(id)!, 0) / ids.length;
-  const dp = (g4: Game) => proIds.reduce((s2, id) => s2 + (g4.players[id]?.development.devPoints ?? 0), 0) / proIds.length;
+  const dp = (g4: Game) => proIds.reduce((s2, id) => s2 + prog(g4.players[id]) - p0.get(id)!, 0) / proIds.length;
   const gA1 = gain(gA), gB1 = gain(gB), dA = dp(gA), dB = dp(gB);
-  console.log(`  Messung 8 Wochen (n = ${ids.length} Talente 15–18): Attributpunkte Ø mittrainiert ${gA1.toFixed(1)} / nur Jugend ${gB1.toFixed(1)} (+${((gA1 / Math.max(0.1, gB1) - 1) * 100).toFixed(0)} %); devPoints Profis ≤ 24 Ø ${dA.toFixed(3)} / ${dB.toFixed(3)} (${((dA / dB - 1) * 100).toFixed(1)} %)`);
+  console.log(`  Messung 8 Wochen (n = ${ids.length} Talente 15–18): Attributpunkte Ø mittrainiert ${gA1.toFixed(1)} / nur Jugend ${gB1.toFixed(1)} (+${((gA1 / Math.max(0.1, gB1) - 1) * 100).toFixed(0)} %); Fortschritt Profis ≤ 24 Ø ${dA.toFixed(3)} / ${dB.toFixed(3)} (${((dA / dB - 1) * 100).toFixed(1)} %)`);
   ok(gA1 > gB1, 'Talente profitieren vom Mittraining');
   ok(gA1 <= gB1 * 1.3 + 1, 'Zuschlag klein (höchstens etwa +30 %)');
-  ok(dA < dB && dA > dB * 0.85, 'Profis: kleiner Abzug bei 8 Mittrainierenden');
+  // Abzug −8 % auf das Lernen (youthCrowdFactor); auf den Nettofortschritt (Lernen minus Abbau) wirkt er stärker.
+  ok(dA < dB && dA > dB * 0.75, 'Profis: kleiner Abzug bei 8 Mittrainierenden');
 }
 
 // 9) KI-Vereine: Aushilfen bei Personalnot, Mittrainierende, Grenzen ------------------

@@ -233,7 +233,8 @@ export function staffAiChecks(): string[] {
   if (old2.staffWorld!.ai !== 1 || aiStaffSummary(old2).some((r) => r.filled < 4)) fail('Laden: alter Stand ohne KI-Stäbe nicht nachgerüstet');
   // Größe: KI-Stäbe kosten wenig Platz.
   const size = JSON.stringify(gs.staffWorld).length;
-  if (size > 400_000) fail(`Arbeitsmarkt zu groß (${size} Zeichen)`);
+  // 450 KB: enthält auch die Cheftrainer aller Weltvereine (heads, ≈ 105 KB), seit den Amateurebenen mehr Vereine.
+  if (size > 450_000) fail(`Arbeitsmarkt zu groß (${size} Zeichen)`);
   out.push(`Speichern/Laden ok, Migration ${thin} → ${full} Stellen, Arbeitsmarkt ${Math.round(size / 1024)} KB`);
   // Kurzer Langlauf des Arbeitsmarkts: Stäbe bleiben voll, Pool versiegt nicht.
   staffSeasons(gs, 6);

@@ -7,10 +7,11 @@ import { readFileSync } from 'node:fs';
 import { decompressFromUTF16 } from 'lz-string';
 import { prepareLoadedGame } from '../src/game/loadMigrations';
 import { roomOf } from '../src/game/dressingRoomGame';
+import { boostNow } from '../src/engine/dressingRoom';
 import {
   crisisReason, holdMeeting, meetingHintDaily, meetingOccasion, meetingTopics, type MeetingTopic,
 } from '../src/game/teamMeeting';
-import { createOwnMatchSim, findOwnMatchDue } from '../src/game/ownMatch';
+import { createOwnMatchSim, findOwnMatchDue, quickSimOwnMatch } from '../src/game/ownMatch';
 import { processDay, type DayUi } from '../src/game/day';
 import type { Game } from '../src/game/state';
 import { personOf } from '../src/game/person';
@@ -31,8 +32,11 @@ function load(file = 'public/saves/test-1990.txt'): Game {
   (g as any).simAutoManage = true;
   return g;
 }
-const moodNow = (g: Game) => { const dr = roomOf(g.clubs[g.managedClubId]); return (dr.boosts ?? []).filter((b) => b.pid === '*').reduce((s, b) => s + b.value, 0); };
+// Wirksamer Stand (mit Abklingen): alte, schon abgeklungene Einträge räumt die Versammlung weg.
+const moodNow = (g: Game) => { const dr = roomOf(g.clubs[g.managedClubId]); return (dr.boosts ?? []).filter((b) => b.pid === '*').reduce((s, b) => s + boostNow(b, g.calendar.currentDate), 0); };
 const rngOf = (v: number) => () => v;
+// Tag weiter; ein fälliges eigenes Spiel wird schnell simuliert (sonst hält der Tageslauf an).
+const step = (g: Game) => { if (!processDay(g, ui)) { const due = findOwnMatchDue(g); if (due) { quickSimOwnMatch(g, due); processDay(g, ui); } } };
 
 // 1) Krise: Form künstlich auf vier Niederlagen
 {
@@ -40,6 +44,7 @@ const rngOf = (v: number) => () => v;
   const club = g.clubs[g.managedClubId];
   const row = g.table.rows.find((r) => r.clubId === club.id)!;
   row.form = ['W', 'L', 'L', 'L', 'L'];
+  roomOf(club).meetings = []; // die Vorlage hat Versammlungen des Autopiloten kurz vor dem Stichtag (sonst „zu viel“)
   ok(!!crisisReason(g, club), `Krise erkannt: ${crisisReason(g, club)}`);
   const occ = meetingOccasion(g);
   ok(occ.kind === 'krise' || occ.kind === 'spiel', `Anlass: ${occ.kind} – ${occ.title}`);
@@ -98,13 +103,13 @@ const rngOf = (v: number) => () => v;
           ok(Math.abs(c1 / c0 - keep!.f) < 0.002, `Engine: Fokus wirkt im Spiel (${(c1 / c0).toFixed(3)} ≈ ${keep!.f})`);
           break;
         }
-        processDay(g, ui);
+        step(g);
       }
       // nach dem Spiel räumt der Tageslauf den Fokus weg
-      for (let k = 0; k < 5; k++) { processDay(g, ui); meetingHintDaily(g, g.calendar.currentDate); }
+      for (let k = 0; k < 5; k++) { step(g); meetingHintDaily(g, g.calendar.currentDate); }
       ok(!roomOf(g.clubs[g.managedClubId]).focus || roomOf(g.clubs[g.managedClubId]).focus!.date >= g.calendar.currentDate, 'Fokus nach dem Spiel aufgeräumt');
     }
-    if (!found) processDay(g, ui);
+    if (!found) step(g);
   }
   ok(found, 'Innerhalb von 300 Tagen ein großes Spiel gefunden');
 }
