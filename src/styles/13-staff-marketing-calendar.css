@@ -137,8 +137,8 @@
 .cal-jumpable, .cal-selectable { cursor: pointer; }
 .cal-jumpable:hover, .cal-selectable:hover { border-color: var(--accent); background: var(--accent-soft); }
 .cal-blocked { background: rgba(var(--red-rgb), 0.08); border-color: rgba(var(--red-rgb), 0.25); }
-.cal-today { box-shadow: inset 0 0 0 2px var(--accent); }
-.cal-today .cal-dom { color: var(--accent-fg); }
+.cal-today { box-shadow: inset 0 0 0 2px var(--now); background: var(--now-soft); }
+.cal-today .cal-dom { color: var(--now-fg); }
 .cal-preview { border-color: var(--green); background: rgba(var(--green-rgb), 0.16); cursor: pointer; }
 .cal-preview-bad { border-color: var(--red); background: rgba(var(--red-rgb), 0.16); }
 
@@ -176,7 +176,7 @@
 .lg { width: 12px; height: 12px; border-radius: var(--r-s); display: inline-block; border: 1px solid var(--border); }
 .lg-free { background: var(--panel-2); border-color: var(--green); }
 .lg-block { background: rgba(var(--red-rgb), 0.25); border-color: rgba(var(--red-rgb), 0.5); }
-.lg-today { background: transparent; box-shadow: inset 0 0 0 2px var(--accent); border-color: var(--accent); }
+.lg-today { background: var(--now-soft); box-shadow: inset 0 0 0 2px var(--now); border-color: var(--now); }
 .lg-prev { background: rgba(var(--green-rgb), 0.4); border-color: var(--green); }
 
 .cal-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
