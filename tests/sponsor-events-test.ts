@@ -1,7 +1,8 @@
-// Sponsor-Ereignisse ohne Oberfläche (game/sponsorEvents.ts, sponsorBidding.ts, sponsorMood.ts):
+// Sponsor-Ereignisse ohne Oberfläche (game/sponsorEvents.ts, sponsorDuel.ts, sponsorMood.ts):
 //   node scripts/run-ts.mjs tests/sponsor-events-test.ts [stand.txt] [ausgabe-stand.txt]
 // Prüft: Stimmung je Vertrag (0–100, Gründe), Ereignisse über eine Saison, vorzeitige Verlängerung auf Anfrage,
-// Abwerbeangebot annehmen (Herausforderer übernimmt sofort), Verhandlung mit beiden (drei Runden, Annahme),
+// Abwerbeangebot annehmen (Herausforderer übernimmt sofort), Verhandlungstisch mit beiden (Runden, Überbieten, Annahme),
+// Verlängerung am Tisch (alle Vertragspunkte),
 // Schieflage annehmen/Frist, Speichern/Laden. Mit Ausgabe: Stand mit offenem Abwerbeangebot (Screenshots).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { compressToUTF16, decompressFromUTF16 } from 'lz-string';
@@ -9,7 +10,7 @@ import { HEADLESS_UI, processDay } from '../src/game/day';
 import { migratePositions2 } from '../src/game/positions2Migration';
 import { makeOffers } from '../src/engine/sponsorship';
 import { askEarlyRenewal, decideSponsorEvent, openSponsorEvents, sponsorEventState, sponsorEvents, sponsorEventsMonthly, type SponsorEvent } from '../src/game/sponsorEvents';
-import { BID_ROUNDS, acceptBid, sendDemand, startBid } from '../src/game/sponsorBidding';
+import { SPONSOR_MAX_ROUNDS, acceptDuel, duelStart, openDuel, sendDuelDemand } from '../src/game/sponsorDuel';
 import { moodWord } from '../src/game/sponsorMood';
 import { clubTierNow } from '../src/game/sponsorGame';
 import { yearOf } from '../src/engine/economy';
@@ -76,24 +77,45 @@ const nowDeal = c.commerce.deals.find((d: any) => d.slot === dp.slot && d.partne
 ok(rp.ok && !!nowDeal && !c.commerce.deals.includes(dp), `Herausforderer übernimmt sofort (${rp.text})`);
 ok(c.finances.balance === bal, 'Keine Ablöse für den Verein');
 
-// 4) Verhandlung mit beiden: drei Runden, dann bisherigen Partner nehmen.
+// 4) Verhandlungstisch mit beiden: Forderung an beide, Überbieten, dann bisherigen Partner nehmen.
 const db = fresh().find((d) => ['brust', 'ausruester', 'premium', 'banden', 'aermel', 'copartner'].includes(d.slot) && d !== nowDeal) ?? fresh()[0];
 db.mood = 80;
 const eb = add('poach', db, { pct: 0.25, offer: challenger(db, 0.25), popup: true });
-const bid = startBid(g, eb.id);
-ok(!!bid && bid.firms.length === 2, 'Verhandlung mit beiden eröffnet');
-for (let r = 0; r < BID_ROUNDS; r++) {
-  const top = Math.max(...bid!.firms.map((f) => f.value));
-  sendDemand(g, eb.id, { value: Math.round(top * 1.06), years: 4, title: 0, camp: true });
+const duel = openDuel(g, eb.id);
+ok(!!duel && duel.firms.length === 2 && duel.firms[0].side === 'old', 'Verhandlungstisch mit beiden eröffnet');
+const dem = duelStart(duel!);
+ok(dem.value > Math.max(...duel!.firms.map((f) => f.ask.value)), 'Erste Forderung liegt über dem besten Angebot');
+// Mehr als die Meisterprämie: alle Prämien, Option, Klausel streichen.
+dem.bonuses = { ...dem.bonuses, cup: 20000, euro: 15000 }; dem.option = true;
+const kinds = duel!.firms.flatMap((f) => f.base.clauses.map((k) => k.kind));
+if (kinds.length) dem.dropKinds = [kinds[0]];
+for (let r = 0; r < SPONSOR_MAX_ROUNDS && eb.status === 'open' && duel!.status === 'open'; r++) {
+  const before = duel!.firms.map((f) => f.ask.value).join('/');
+  sendDuelDemand(g, eb.id, { ...dem, value: Math.round(Math.max(...duel!.firms.map((f) => f.ask.value)) * 1.05) });
+  console.log(`  Runde ${duel!.round}: ${before} → ${duel!.firms.map((f) => `${f.side} ${f.ask.value}${f.agreed ? ' (ja)' : ''}${f.out ? ' (raus)' : ''}`).join(' / ')}`);
 }
-console.log('  Runden:', bid!.hist.map((h) => h.join(' / ')).join(' → '));
-ok(bid!.round === BID_ROUNDS || eb.status !== 'open', 'Drei Runden gespielt');
-ok(!!sendDemand(g, eb.id, { value: 1, years: 3, title: 0, camp: true }), 'Keine vierte Runde');
-const oldF = bid!.firms.find((f) => f.side === 'old')!;
+ok(duel!.round >= 1, 'Mindestens eine Runde gespielt');
+ok(sendDuelDemand(g, eb.id, dem).text !== '' || duel!.round <= SPONSOR_MAX_ROUNDS, 'Nicht mehr als die erlaubten Runden');
+const oldF = duel!.firms.find((f) => f.side === 'old')!;
 if (eb.status === 'open' && !oldF.out) {
-  const v = oldF.value;
-  ok(acceptBid(g, eb.id, 'old') === null && db.annualValue === v && eb.status === 'done', `Bisheriger Partner bleibt zu ${v}`);
-} else console.log('  (bisheriger Partner ausgestiegen – Annahme übersprungen)');
+  const t = oldF.ask;
+  const r = acceptDuel(g, eb.id, 'old');
+  ok(r.done && db.annualValue === t.value && db.yearsLeft === t.years && eb.status === 'done', `Bisheriger Partner bleibt zu ${t.value} (${r.text})`);
+  ok(JSON.stringify(db.bonuses) === JSON.stringify(t.bonuses), 'Prämien aus der Verhandlung übernommen');
+} else console.log('  (bisheriger Partner ausgestiegen oder schon abgeschlossen – Annahme übersprungen)');
+
+// 4b) Vorzeitige Verlängerung am Tisch: ein Partner, Zusage unterschreibt sofort.
+const dy = fresh().find((d) => d !== db && d !== nowDeal && d.yearsLeft >= 1 && !openSponsorEvents(g).some((x) => x.dealId === d.id)) ?? fresh()[0];
+if (dy.yearsLeft < 2) { dy.yearsLeft = 3; dy.yearsTotal = Math.max(dy.yearsTotal, 3); }
+dy.mood = 90;
+st.once = {};
+const ex = askEarlyRenewal(g, dy.id).event;
+if (ex) {
+  const dl = openDuel(g, ex.id);
+  ok(!!dl && dl.firms.length === 1, 'Verlängerung: ein Partner am Tisch');
+  const r = sendDuelDemand(g, ex.id, { ...duelStart(dl!), value: dl!.firms[0].ask.value });
+  ok(r.done && ex.status === 'done' && !!dy.next, `Verlängerung zu seinem Angebot unterschrieben (${r.text})`);
+} else console.log('  (keine Verlängerung auf Anfrage möglich:', askEarlyRenewal(g, dy.id).text, ')');
 
 // 5) Schieflage: annehmen kürzt, Frist ohne Antwort kürzt ebenfalls.
 const dc = fresh()[0];

@@ -34,7 +34,7 @@
   gap: 7px;
   min-height: 210px;
 }
-.planner-day.is-today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-glow); }
+.planner-day.is-today { border-color: var(--now); box-shadow: 0 0 0 1px var(--now-line); }
 .planner-day.is-matchday { background: linear-gradient(160deg, var(--bg-2), var(--panel)); border-color: color-mix(in srgb, var(--red) 45%, var(--border)); }
 .pd-head {
   display: flex; align-items: center; justify-content: space-between;
@@ -44,7 +44,7 @@
 .pd-full { color: var(--text-3); font-weight: 500; font-size: var(--fs-xs); }
 .pd-today-badge {
   font-size: 9px; text-transform: uppercase; letter-spacing: .5px;
-  background: var(--accent); color: var(--accent-ink); padding: 2px 6px; border-radius: var(--r-m); font-weight: 800;
+  background: var(--now); color: var(--now-ink); padding: 2px 6px; border-radius: var(--r-m); font-weight: 800;
 }
 .pd-slot { display: flex; flex-direction: column; gap: 3px; }
 .pd-slot.is-extra { border-top: 1px dashed var(--panel-2); padding-top: 6px; }

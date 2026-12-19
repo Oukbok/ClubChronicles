@@ -5,6 +5,8 @@
 // `data-drop="sk:<Fähigkeit>"`) oder anklicken und Feld anklicken. Erst wenn alle Felder belegt sind,
 // wird der Knopf „Level N“ frei (spendSkillCoins in game/managerSkills/uses.ts). Gelegte Münze per
 // Klick zurück ins Konto. Feste Größe: die Felder ändern nur ihren Inhalt.
+// Passt eine Münze nicht (Bronze auf ein Goldfeld, Wunsch Pascal 19.12.2026), erscheint unter den Feldern
+// kurz ein dezenter Hinweis „Hier muss ein Goldpunkt rein“ (showSlotHint, schwebt über der Seite, verschiebt nichts).
 // CSS styles/28-mgrskills.css (.scs-*).
 // =============================================================================
 import type { MgrSkill } from '../../game/managerSkills/skills';
@@ -18,6 +20,42 @@ const T = {
   slot: (c: string) => `${c} hierher ziehen`,
   back: (c: string) => `${c} zurück ins Konto`,
 };
+
+/** Hinweis je verlangter Sorte (ganze Sätze, damit die Sprachschicht sie als Ganzes übersetzt). */
+const NEED_HINT: Record<'silver' | 'gold', string> = {
+  gold: 'Hier muss ein Goldpunkt rein',
+  silver: 'Hier muss ein Silber- oder Goldpunkt rein',
+};
+
+let hintEl: HTMLElement | null = null;
+let hintTimer = 0;
+/** Dezenter Hinweis unter den Feldern einer Kachel (`data-scs`), blendet nach gut 2 s aus. Hängt am body
+ *  (Kacheln schneiden ab), verschiebt also nichts. */
+function showSlotHint(key: string, text: string) {
+  const all = document.querySelectorAll<HTMLElement>(`[data-scs="${key}"]`);
+  const a = all[all.length - 1];
+  if (!a) return;
+  window.clearTimeout(hintTimer);
+  hintEl?.remove();
+  const el = document.createElement('div');
+  el.className = 'scs-hint';
+  el.setAttribute('role', 'status');
+  const r = a.getBoundingClientRect();
+  // Schrift nach der gezeigten Feldgröße (Fenster und Seite sind unterschiedlich skaliert), mindestens 12 px.
+  el.style.fontSize = `${Math.max(12, Math.round(r.height * 0.52))}px`;
+  el.textContent = text;
+  document.body.appendChild(el);
+  hintEl = el;
+  const w = el.offsetWidth;
+  const left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w));
+  el.style.left = `${left}px`;
+  el.style.top = `${r.bottom + 8}px`;
+  el.style.setProperty('--scs-hint-x', `${Math.round(r.left + r.width / 2 - left)}px`);
+  hintTimer = window.setTimeout(() => {
+    el.classList.add('out');
+    hintTimer = window.setTimeout(() => { el.remove(); if (hintEl === el) hintEl = null; }, 250);
+  }, 2400);
+}
 
 export const skillKey = (k: MgrSkill) => `sk:${k}`;
 
@@ -40,10 +78,17 @@ export function useSkillSlots(g: Game, st: MgrSkillState, k: MgrSkill, cs: CoinS
   const placed = slots.map((_, i) => cs.stage[key]?.[i] ?? null);
   const full = slots.length > 0 && placed.every(Boolean);
   const fits = (c: CoinRank, i: number) => skillCoinFits(c, slots[i], startFree(st, cs));
+  /** Hinweis, welche Münze in Feld `i` gehört (nur Schlüsselfelder Silber/Gold). */
+  const hint = (i: number) => {
+    const need = slots[i];
+    if (need === 'silver' || need === 'gold') showSlotHint(key, NEED_HINT[need]);
+  };
   const put = (c: CoinRank | null, at?: number) => {
     if (!c || coinCounts(st, cs.stage)[c] <= 0) return;
     const i = at ?? placed.findIndex((p, ix) => !p && fits(c, ix));
-    if (i < 0 || placed[i] || !fits(c, i)) return;
+    if (i >= 0 && !placed[i] && !fits(c, i)) { hint(i); return; }
+    if (i < 0) { hint(placed.findIndex((p, ix) => !p && !fits(c, ix))); return; }
+    if (placed[i]) return;
     const next = [...placed];
     next[i] = c;
     cs.setStage({ ...cs.stage, [key]: next });
@@ -72,7 +117,7 @@ export type SkillSlotsState = ReturnType<typeof useSkillSlots>;
 /** Die Felder: graue Vorschau der verlangten Münze, gelegte Münze in Farbe; beim Ziehen leuchten passende Felder. */
 export function SkillCoinSlots({ s, cs, size = 24 }: { s: SkillSlotsState; cs: CoinStageState; size?: number }) {
   return (
-    <span className="scs" style={{ ['--scs-size' as string]: `${size + 4}px` }}>
+    <span className="scs" data-scs={s.key} style={{ ['--scs-size' as string]: `${size + 4}px` }}>
       {s.slots.map((need, i) => {
         const c = s.placed[i];
         const label = COIN_LABEL[need];

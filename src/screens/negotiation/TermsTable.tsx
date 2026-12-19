@@ -22,6 +22,9 @@ export interface TermRow {
   ask: ReactNode;
   /** Forderung für diesen Punkt übernehmen (Klick auf die Forderung). */
   onAdopt?: () => void;
+  /** Zweites Gegenüber am selben Tisch (Abwerbeangebot: bisheriger Partner und Herausforderer). */
+  ask2?: ReactNode;
+  onAdopt2?: () => void;
   /** Bedienelement für dein Angebot. */
   control: ReactNode;
   status: TermStatus;
@@ -56,8 +59,10 @@ export interface OptionalPoint {
   onAdd?: () => void;
 }
 
-export function TermsTable({ rows, disabled, askHead = 'Forderung', mineHead = 'Dein Angebot', defaultHint, roomy = true, extra }: {
+export function TermsTable({ rows, disabled, askHead = 'Forderung', ask2Head, mineHead = 'Dein Angebot', defaultHint, roomy = true, extra }: {
   rows: TermRow[]; disabled?: boolean; askHead?: string; mineHead?: string; defaultHint?: ReactNode;
+  /** Kopf der zweiten Angebotsspalte; gesetzt = zwei Gegenüber am Tisch. */
+  ask2Head?: string;
   /** Hohe Zeilen (Standard seit 19.12.2026, Wunsch Pascal: überall wie am Sponsortisch). */
   roomy?: boolean;
   /** Fester Streifen zwischen Liste und Hinweis (z. B. die Aufschlüsselung des Paketwerts). */
@@ -76,9 +81,9 @@ export function TermsTable({ rows, disabled, askHead = 'Forderung', mineHead = '
   const addKey = (k: string) => { rows.find((r) => r.key === k)?.optional?.onAdd?.(); setAdded((a) => [...a, k]); setHover(k); };
   const addPick = () => { if (pick) addKey(pick); setPicking(false); setPick(null); };
   return (
-    <div className={`vt-table${disabled ? ' off' : ''}${roomy ? ' roomy' : ''}${extra ? ' with-extra' : ''}`}>
+    <div className={`vt-table${disabled ? ' off' : ''}${roomy ? ' roomy' : ''}${extra ? ' with-extra' : ''}${ask2Head ? ' two' : ''}`}>
       <div className="vt-thead">
-        <span>Punkt</span><span>{askHead}</span><span>{mineHead}</span><span className="c">Stand</span><span className="c">Wichtig</span><span className="c" title="Nicht verhandelbar">Fest</span>
+        <span>Punkt</span><span>{askHead}</span>{ask2Head && <span>{ask2Head}</span>}<span>{mineHead}</span><span className="c">Stand</span><span className="c">Wichtig</span><span className="c" title="Nicht verhandelbar">Fest</span>
       </div>
       <div className="vt-rows">
         {shown.map((r) => (
@@ -88,6 +93,9 @@ export function TermsTable({ rows, disabled, askHead = 'Forderung', mineHead = '
             {r.onAdopt && !disabled
               ? <button type="button" className="vt-ask adopt" onClick={r.onAdopt} title="Forderung für diesen Punkt übernehmen">{r.ask}</button>
               : <span className="vt-ask">{r.ask}</span>}
+            {ask2Head && (r.onAdopt2 && !disabled
+              ? <button type="button" className="vt-ask adopt" onClick={r.onAdopt2} title="Angebot für diesen Punkt übernehmen">{r.ask2}</button>
+              : <span className="vt-ask">{r.ask2 ?? '–'}</span>)}
             <span className="vt-ctl">{r.control}</span>
             <span className="vt-st"><StatusPill status={r.status} title={r.statusTitle} /></span>
             <span className="vt-w">{r.weight != null && <Dots n={r.weight} known={r.known ?? true} />}</span>

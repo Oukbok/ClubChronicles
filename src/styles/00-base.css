@@ -824,13 +824,13 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -0.2px; }
 }
 .cal-sheet-ev-txt.dim { color: var(--text-3); opacity: 0.5; }
 
-/* Heute — Akzent */
+/* Heute — Lila (Aktuelles) */
 .cal-sheet.today {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent), 0 3px 12px rgba(var(--accent-rgb), 0.28);
+  border-color: var(--now);
+  box-shadow: 0 0 0 1px var(--now), 0 3px 12px var(--now-line);
   transform: translateY(-1px);
 }
-.cal-sheet.today .cal-sheet-head { background: var(--accent); color: var(--accent-ink); }
+.cal-sheet.today .cal-sheet-head { background: var(--now); color: var(--now-ink); }
 .cal-sheet.today .cal-sheet-day { color: var(--text-hi); }
 
 /* Vergangenes — gedimmt */

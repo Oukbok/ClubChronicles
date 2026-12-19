@@ -47,6 +47,8 @@ export interface SponsorBase {
   /** Interesse des Sponsors 0–1 (aus dem Angebot). */
   interest: number;
   renewal?: boolean;
+  /** Spielraum über dem Üblichen (× Obergrenze), z. B. bisheriger Partner beim Abwerbeangebot (game/sponsorDuel.ts). */
+  stretch?: number;
 }
 
 /** Deine Forderung bzw. sein Gegenvorschlag. */
@@ -120,7 +122,7 @@ export function buildSponsorDemand(b: SponsorBase, c: SponsorNegCtx): SponsorDem
   const margin = 0.04 + 0.22 * clamp(b.interest, 0, 1) + 0.06 * (h - 0.5) + (b.renewal ? 0.03 : 0);
   const weights: Record<string, number> = { value: 3, years: 1, title: 1, cup: 1, euro: 1, survive: 1, option: 1 };
   b.clauses.forEach((k, i) => { weights[`c${i}`] = clauseWeight(k); });
-  return { limit: sponsorCost(openTerms(b), b, c) * (1 + margin), weights };
+  return { limit: sponsorCost(openTerms(b), b, c) * (1 + margin) * (b.stretch ?? 1), weights };
 }
 
 export type SponsorAnswerKind = 'accept' | 'close' | 'gap' | 'far' | 'insult';

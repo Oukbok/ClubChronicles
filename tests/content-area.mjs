@@ -132,6 +132,33 @@ const bandMeasure = () => {
   }
   return out;
 };
+/** HEADS=1: Kopfbänder im hellen Look, die nicht den Saphir-Kopf (Navy-Verlauf --sa-head-1/2) tragen. */
+const HEADS = !!process.env.HEADS;
+const headMeasure = () => {
+  const probe = document.createElement('div'); probe.style.color = 'var(--sa-head-1)'; document.body.appendChild(probe);
+  const h1 = getComputedStyle(probe).color; probe.remove();
+  const roots = [...document.querySelectorAll('.modal-overlay > .modal, .app-main')].filter((e) => e.getBoundingClientRect().width > 0);
+  const sc = (document.querySelector('.app-main')?.getBoundingClientRect().width || 1) / (document.querySelector('.app-main')?.offsetWidth || 1);
+  const lum = (c) => { const m = c.match(/[\d.]+/g); if (!m) return 1; const [r, g, bl, al = 1] = m.map(Number); return al < 0.5 ? 1 : (0.299 * r + 0.587 * g + 0.114 * bl) / 255; };
+  const out = [];
+  for (const root of roots) for (const b of root.querySelectorAll('*')) {
+    const cs = getComputedStyle(b);
+    const grad = cs.backgroundImage !== 'none' && !cs.backgroundImage.startsWith('url(');
+    if (!(lum(cs.backgroundColor) < 0.35 || grad)) continue;
+    if (grad && cs.backgroundImage.includes(h1)) continue;
+    if (b.matches('button, a, input, [role=tab], .tab, tr, td, th, .sel, .me, .mine, .on, .active, .pick, li, svg *') || b.closest('button, tr, [role=tablist], .sub3-tabs, .seg, canvas')) continue;
+    const br = b.getBoundingClientRect(); if (br.height < 14 * sc || br.height > 70 * sc || br.width < 160 * sc) continue;
+    if (b.parentElement && br.width < 0.6 * b.parentElement.getBoundingClientRect().width) continue;
+    if (cs.position === 'absolute' || cs.position === 'fixed') continue;
+    if (b.previousElementSibling && !/head|dxh|sgt|hd\b|title/i.test(b.className?.toString() || '')) continue;
+    const t = [...b.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) ? b : b.querySelector('*');
+    if (!b.innerText?.trim() || lum(getComputedStyle(t || b).color) < 0.7) continue;
+    out.push({ head: (b.className?.toString() || b.tagName).slice(0, 50), text: b.innerText.trim().split('\n')[0].slice(0, 24), bg: (grad ? cs.backgroundImage : cs.backgroundColor).slice(0, 70) });
+  }
+  return out;
+};
+const headRows = [];
+const headCheck = async (label) => { if (HEADS) for (const f of await page.evaluate(headMeasure)) headRows.push({ label, ...f }); };
 const bandRows = [];
 const bandCheck = async (label) => { if (BANDS) for (const f of await page.evaluate(bandMeasure)) bandRows.push({ label, ...f }); };
 const rows = [];
@@ -148,7 +175,7 @@ for (let m = 0; m < mains; m++) {
     const shot = async (name) => { if (SHOTS) { await mkdir(SHOTS, { recursive: true }); await page.screenshot({ path: `${SHOTS}/${name}.png`, scale: 'css' }).catch(() => {}); } };
     const base = `${m}${String(s).padStart(2, '0')}`;
     rows.push({ label, ...(await page.evaluate(measure)) });
-    await bandCheck(label);
+    await bandCheck(label); await headCheck(label);
     await shot(base);
     // jeder Reiter des dritten Menüs
     const tabs = await page.locator('.app-main .sub3-tabs .tab').count();
@@ -158,7 +185,7 @@ for (let m = 0; m < mains; m++) {
       if (await tab.isDisabled().catch(() => true)) continue;
       await tab.click().catch(() => {}); await settle(); await close();
       rows.push({ label: `${label} › ${tl}`, ...(await page.evaluate(measure)) });
-      await bandCheck(`${label} › ${tl}`);
+      await bandCheck(`${label} › ${tl}`); await headCheck(`${label} › ${tl}`);
       await shot(`${base}_${t}`);
     }
     if (tabs > 1) { await page.locator('.app-main .sub3-tabs .tab').first().click().catch(() => {}); await settle(); }
@@ -184,11 +211,11 @@ for (const [label, main, sub, sel] of [
   await page.waitForSelector('.modal-overlay.prof-page', { timeout: 6000 }).catch(() => {});
   await settle();
   rows.push({ label, ...(await page.evaluate(profMeasure)) });
-  await bandCheck(label);
+  await bandCheck(label); await headCheck(label);
   // Reiter des Profils
   const ptabs = page.locator('.modal-overlay.prof-page :is(.pp-tabs, .cmx-tabs) .tab');
   const np = await ptabs.count();
-  for (let t = 1; t < np; t++) { await ptabs.nth(t).click().catch(() => {}); await settle(); await bandCheck(`${label} › ${(await ptabs.nth(t).innerText().catch(() => '?')).trim()}`); }
+  for (let t = 1; t < np; t++) { await ptabs.nth(t).click().catch(() => {}); await settle(); await headCheck(`${label} › tab${t}`); await bandCheck(`${label} › ${(await ptabs.nth(t).innerText().catch(() => '?')).trim()}`); }
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/prof_${label}.png`, scale: 'css' }).catch(() => {});
   await page.keyboard.press('Escape'); await page.waitForTimeout(400); await close();
 }
@@ -213,6 +240,14 @@ if (BANDS) {
   await mkdir('test-output', { recursive: true });
   await writeFile('test-output/band-inset.json', JSON.stringify(bandRows, null, 1));
   if (bandRows.length) bad++;
+}
+if (HEADS) {
+  const seen = new Map();
+  for (const f of headRows) { const k = `${f.head}|${f.bg}`; if (seen.has(k)) seen.get(k).n++; else seen.set(k, { ...f, n: 1 }); }
+  console.log(`\nKöpfe ohne Saphir-Verlauf (${seen.size} Arten):`);
+  for (const f of seen.values()) console.log(`  ${f.label.padEnd(40)} ${f.text.padEnd(24)} [${f.head}] ${f.bg} ×${f.n}`);
+  await mkdir('test-output', { recursive: true });
+  await writeFile('test-output/head-bg.json', JSON.stringify(headRows, null, 1));
 }
 console.log(`\nRaster: oben ${grid.top}, unten ${grid.bottom}, links ${grid.left}, rechts ${grid.right} · ${bad} Seiten weichen ab`);
 await mkdir('test-output', { recursive: true });

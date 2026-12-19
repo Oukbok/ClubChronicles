@@ -6,14 +6,14 @@
 //                                Zeile mit rotem Punkt, gesperrte Flächen gedimmt.
 //                                Stadion (ohne Flächen): nur Stadionname und Tribünennamen,
 //                                darunter die gewählte Kachel (StadiumDetail) statt der Partner-Box.
-//   rechts oben                  Angebote für diese Kategorie (Unterschreiben / Verhandeln)
+//   rechts oben                  Angebote für diese Kategorie (Verhandeln / Ablehnen; Abschluss am Verhandlungstisch)
 //   rechts unten                 Ereignisse dieser Kategorie (offen zuerst)
 // Linksklick auf eine Zeile = Karteikarte, Rechtsklick = Aktionen (useSponsorUi).
 // =============================================================================
 import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { CategoryDetail, type DetailSel } from './CategoryDetail';
 import { SLOT_BY_ID } from '../../../data/sponsorCatalog';
-import { signSponsorOffer } from '../../../game/sponsorGame';
+import { rejectSponsorOffer } from '../../../game/sponsorGame';
 import { sponsorEvents, type SponsorEvent } from '../../../game/sponsorEvents';
 import { moodOf } from '../../../game/sponsorMood';
 import { DashBox, DashPage, Empty } from '../../../ui/DashPage';
@@ -139,8 +139,8 @@ export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
                 <span className="spc-on"><b>{o.partner}</b><span>{SLOT_BY_ID[o.slot].short}{o.reopen ? ' · Neuverhandlung' : o.renewal ? ' · Verlängerung' : ''} · {yearsText(o.years)}</span></span>
                 <b className="spc-val">{fmtDM(per)}<small>pro Jahr</small></b>
                 <span className="spc-acts" onContextMenu={(e) => e.stopPropagation()}>
-                  <button type="button" className="b3 b3-xl b3-primary" onClick={stop(() => ui.act(signSponsorOffer(g, o.id)))}>{o.reopen ? 'Annehmen' : o.renewal ? 'Verlängern' : 'Unterschreiben'}</button>
-                  <button type="button" className="b3 b3-xl" onClick={stop(() => ui.talk(o.id))}>Verhandeln</button>
+                  <button type="button" className="b3 b3-xl b3-primary" onClick={stop(() => ui.talk(o.id))}>Verhandeln</button>
+                  <button type="button" className="b3 b3-xl" onClick={stop(() => { rejectSponsorOffer(g, o.id); ui.act(null); })}>Ablehnen</button>
                 </span>
               </div>
             );

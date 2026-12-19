@@ -1,4 +1,6 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
+import { MAX_LEGENDS } from '../../game/standNames';
+import { LegendsModal } from '../club/legacy/LegendsModal';
 import { ClubLink } from '../../components/club/ClubLink';
 import { Game } from '../../game/state';
 import { ClubByName } from '../../ui/LinkedText';
@@ -33,6 +35,9 @@ function Row({ a, value, sub }: { a: ArchivedPlayer; value: React.ReactNode; sub
 }
 
 export function HallOfFameView({ g }: { g: Game }) {
+  const [legOpen, setLegOpen] = useState(false);
+  const [, tick] = useState(0);
+  const legends = g.clubs[g.managedClubId]?.clubLegends ?? [];
   const all = g.archive ?? [];
   const byPeak = [...all].sort((a, b) => b.peak - a.peak || b.apps - a.apps).slice(0, 60);
   const mine = all.filter((a) => a.lastClubId === g.managedClubId).sort((a, b) => b.apps - a.apps || b.peak - a.peak);
@@ -66,9 +71,19 @@ export function HallOfFameView({ g }: { g: Game }) {
         ) : <Empty icon="trophy">Noch hat keine bemerkenswerte Karriere geendet. Nach jedem Saisonwechsel kommen Spieler hinzu.</Empty>}
       </DashBox>
 
-      <DashBox title="Vereinslegenden" icon="dashVerein" right={`${mine.length}`}>
-        {mine.length ? mine.slice(0, 8).map((a) => <Row key={a.id} a={a} value={`${a.apps} Sp.`} />)
-          : <Empty icon="dashVerein">Bei dir hat noch niemand seine Karriere beendet.</Empty>}
+      <DashBox title="Vereinslegenden" icon="dashVerein" right={`${legends.length} von ${MAX_LEGENDS} ernannt`}>
+        <div className="hof-leg">
+          <div className="hof-leg-list sb-out">
+            {legends.map((l) => (
+              <div key={l.id} className="dlist-row"><span className="grow"><PlayerLink id={l.id}>{l.name}</PlayerLink><span className="muted"> · ernannt {l.since.slice(0, 4)}</span></span><span className="val">{l.apps} Sp.</span></div>
+            ))}
+            {!legends.length && <p className="dnote">Noch keine Vereinslegende ernannt.</p>}
+            {mine.length > 0 && <div className="dsec">Karriere bei uns beendet</div>}
+            {mine.slice(0, 8).map((a) => <Row key={a.id} a={a} value={`${a.apps} Sp.`} />)}
+          </div>
+          <button type="button" className="b3 b3-xl" onClick={() => setLegOpen(true)}>Vereinslegenden ernennen</button>
+        </div>
+        {legOpen && <LegendsModal g={g} onClose={() => setLegOpen(false)} onChange={() => tick((x) => x + 1)} />}
       </DashBox>
 
       <DashBox title="Rekorde & Weltklasse" icon="chronicle">

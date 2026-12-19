@@ -284,5 +284,7 @@
 "Münzen aus dem Konto in die Felder oben ziehen": "Drag coins from your account into the slots above",
 "Münzen aus dem Konto in die Felder ziehen": "Drag coins from your account into the slots",
 "{0} hierher ziehen": "Drag {0} here",
-"**Stufe setzen:** An jeder Fähigkeit stehen die Kosten der nächsten Stufe als graue Münzfelder. Ziehe die passenden Münzen aus dem Konto hinein (oder klicke erst die Münze, dann das Feld). Sind alle Felder belegt, wird der Knopf **Level** frei und die Stufe steigt. Eine gelegte Münze geht per Klick zurück ins Konto.": "**Raising a level:** Each skill shows the cost of the next level as grey coin slots. Drag the matching coins from your account into them (or click the coin first, then the slot). Once every slot is filled, the **Level** button unlocks and the skill goes up. Click a placed coin to send it back to your account."
+"**Stufe setzen:** An jeder Fähigkeit stehen die Kosten der nächsten Stufe als graue Münzfelder. Ziehe die passenden Münzen aus dem Konto hinein (oder klicke erst die Münze, dann das Feld). Sind alle Felder belegt, wird der Knopf **Level** frei und die Stufe steigt. Eine gelegte Münze geht per Klick zurück ins Konto.": "**Raising a level:** Each skill shows the cost of the next level as grey coin slots. Drag the matching coins from your account into them (or click the coin first, then the slot). Once every slot is filled, the **Level** button unlocks and the skill goes up. Click a placed coin to send it back to your account.",
+"Hier muss ein Goldpunkt rein": "A gold point goes here",
+"Hier muss ein Silber- oder Goldpunkt rein": "A silver or gold point goes here"
 }

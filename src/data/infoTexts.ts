@@ -1735,7 +1735,7 @@ export const INFO_TEXTS = {
   },
   sponsorEreignisse: {
     title: 'Sponsor-Ereignisse',
-    text: 'Partner und Konkurrenten melden sich im Lauf der Saison: vorzeitige Verlängerung, Abwerbeangebote (der Herausforderer zahlt mehr und übernimmt die Ablöse), Schieflage in Wirtschaftskrisen, Kürzungswünsche, Aufstockungen und Skandale. Annehmen ist sicher, Verhandeln bringt vielleicht mehr: Beim Abwerbeangebot sitzen beide Firmen am Tisch und können sich überbieten. Jede Entscheidung hat eine Frist, danach entscheidet der Partner selbst. Wie oft etwas passiert, hängt von der Epoche ab.',
+    text: 'Partner und Konkurrenten melden sich im Lauf der Saison: vorzeitige Verlängerung, Abwerbeangebote (der Herausforderer zahlt mehr und übernimmt die Ablöse), Schieflage in Wirtschaftskrisen, Kürzungswünsche, Aufstockungen und Skandale. Annehmen ist sicher, Verhandeln am Verhandlungstisch bringt vielleicht mehr: Beim Abwerbeangebot sitzen beide Firmen dort und können sich überbieten. Jede Entscheidung hat eine Frist, danach entscheidet der Partner selbst. Wie oft etwas passiert, hängt von der Epoche ab.',
     wiki: 'sponsor-events',
   },
   sponsorVerhandlung: {

@@ -19,7 +19,7 @@
 :root:not([data-theme="dark"]) .rgb-st.offen { color: var(--navy); background: transparent; border-color: var(--navy); }
 .rgb-st.fehler { color: var(--red); border-color: var(--red); }
 .rgb-st.gemeldet { color: var(--green); border-color: var(--green); }
-.rgb-dl { font-size: var(--fs-s); color: var(--text-2); font-weight: 700; text-align: right; white-space: nowrap; }
+.rgb-dl { font-size: var(--fs-s); color: var(--text-2); font-weight: 700; text-align: center; /* mittig in der festen Spalte: gleicher Abstand zu Schild und Knopf (Wunsch Pascal 19.12.2026) */ white-space: nowrap; }
 .rgb-rule { font-size: var(--fs-m); line-height: 1.4; color: var(--text-2); padding: 2px 2px 0; }
 .rgb-rule b { color: var(--text-3); text-transform: uppercase; font-size: var(--fs-s); letter-spacing: 0.4px; margin-right: 6px; }
 .rgb-avail { margin-top: auto; border-top: 1px solid var(--border-soft); padding-top: 8px; display: flex; flex-direction: column; gap: 5px; }

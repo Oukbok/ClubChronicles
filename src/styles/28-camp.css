@@ -137,7 +137,7 @@
 .cp-day.range.bad { background: color-mix(in srgb, var(--orange) 18%, var(--panel)); border-color: var(--orange); }
 .cp-day.start, .cp-day.end { background: var(--accent); color: var(--accent-ink); font-weight: 700; border-color: var(--accent); }
 .cp-day.range.bad.start, .cp-day.range.bad.end { background: var(--orange); border-color: var(--orange); }
-.cp-day.today { outline: 1px solid var(--text-3); outline-offset: -3px; }
+.cp-day.today { outline: 1px solid var(--now); outline-offset: -3px; }
 .cp-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: var(--fs-s); color: var(--text-3); }
 .cp-legend .sw { display: inline-block; width: 14px; height: 10px; border-radius: var(--r-s); margin-right: 6px; vertical-align: -1px; background: var(--panel); }
 .cp-legend .sw.range { background: var(--accent); }
