@@ -284,5 +284,7 @@
 "Münzen aus dem Konto in die Felder oben ziehen": "Arrastra monedas de tu cuenta a las casillas de arriba",
 "Münzen aus dem Konto in die Felder ziehen": "Arrastra monedas de tu cuenta a las casillas",
 "{0} hierher ziehen": "Arrastra aquí un {0}",
-"**Stufe setzen:** An jeder Fähigkeit stehen die Kosten der nächsten Stufe als graue Münzfelder. Ziehe die passenden Münzen aus dem Konto hinein (oder klicke erst die Münze, dann das Feld). Sind alle Felder belegt, wird der Knopf **Level** frei und die Stufe steigt. Eine gelegte Münze geht per Klick zurück ins Konto.": "**Subir de nivel:** Cada habilidad muestra el coste del siguiente nivel como casillas grises de monedas. Arrastra a ellas las monedas adecuadas de tu cuenta (o pulsa primero la moneda y luego la casilla). Cuando todas las casillas estén ocupadas, se activa el botón **Nivel** y la habilidad sube. Pulsa una moneda colocada para devolverla a la cuenta."
+"**Stufe setzen:** An jeder Fähigkeit stehen die Kosten der nächsten Stufe als graue Münzfelder. Ziehe die passenden Münzen aus dem Konto hinein (oder klicke erst die Münze, dann das Feld). Sind alle Felder belegt, wird der Knopf **Level** frei und die Stufe steigt. Eine gelegte Münze geht per Klick zurück ins Konto.": "**Subir de nivel:** Cada habilidad muestra el coste del siguiente nivel como casillas grises de monedas. Arrastra a ellas las monedas adecuadas de tu cuenta (o pulsa primero la moneda y luego la casilla). Cuando todas las casillas estén ocupadas, se activa el botón **Nivel** y la habilidad sube. Pulsa una moneda colocada para devolverla a la cuenta.",
+"Hier muss ein Goldpunkt rein": "Aquí va un punto de oro",
+"Hier muss ein Silber- oder Goldpunkt rein": "Aquí va un punto de plata o de oro"
 }
