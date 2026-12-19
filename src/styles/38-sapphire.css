@@ -6,8 +6,8 @@
    - Seitengrund: statt Holz ein Foto je Hauptbereich und Jahrzehnt (ui/backdrop.ts;
      Bilder images/backdrops/<epoche>/<bereich>.webp, von Gemini erzeugt) unter einer
      Navy-Vignette
-   - Boxen Hochglanz-Weiß mit tiefem Schatten, Box-Köpfe und Kopfleiste als polierter
-     Navy-Lack mit Lichtkante oben
+   - Boxen Hochglanz-Weiß mit tiefem Schatten, Box-Köpfe als Navy-Verlauf (links → rechts),
+     Kopfleiste als polierter Navy-Lack mit Lichtkante oben
    - aktiver Hauptmenüpunkt = eckig abgerundeter Glanzknopf in der Vereinsfarbe (wie Dunkel)
    - gewählte Zeilen bleiben Lila
    Farben nur als --sa-*-Tokens oben; die Regeln darunter lesen nur Tokens.
@@ -24,6 +24,8 @@
   --sa-bar-hi: #2a3e62; --sa-bar-lo: #101a2b;    /* Kopfleiste */
   --sa-nav-1: #16233a; --sa-nav-2: #111b2d;      /* Bereichskopf */
   --sa-foot: #0d1524;
+  --sa-head-1: #16233b; --sa-head-2: #2c4a7c;    /* Box-Köpfe: Navy-Verlauf links → rechts */
+  --sa-head-line: rgba(255, 255, 255, 0.12);
   --sa-shine: rgba(255, 255, 255, 0.45);         /* Lichtkante im Lack */
   --sa-shine-soft: rgba(255, 255, 255, 0.18);
   --sa-deep: rgba(0, 0, 0, 0.40);
@@ -69,10 +71,10 @@
   border-radius: var(--sa-radius) !important;
   box-shadow: 0 16px 40px var(--sa-box-drop), inset 0 1px 0 var(--sa-box-1) !important;
 }
-/* Box-Köpfe: polierter Navy-Lack mit Lichtband */
+/* Box-Köpfe: Navy-Verlauf von links nach rechts (Wahl Pascal 19.12.2026, Mockup 42) */
 :root:not([data-theme="dark"]) :is(.dbox > .dxh, .dz-wh, .dz-right .dz-fn-head) {
-  background: linear-gradient(180deg, var(--sa-lack-hi) 0%, var(--sa-lack-1) 48%, var(--sa-lack-2) 52%, var(--sa-lack-3) 100%) !important;
-  box-shadow: inset 0 1px 0 var(--sa-shine), inset 0 -1px 0 var(--sa-deep) !important;
+  background: linear-gradient(90deg, var(--sa-head-1) 0%, var(--sa-head-2) 100%) !important;
+  box-shadow: inset 0 1px 0 var(--sa-head-line) !important;
 }
 
 /* ---- Kopfleiste, Bereichskopf, Footer ------------------------------------------------- */
