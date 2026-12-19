@@ -43,6 +43,13 @@ const UP = 0.3, DOWN = 0.18;
 const BRAND_UP = 0.2, BRAND_DOWN = 0.05;
 const BRAND_KEY: Partial<Record<MarketingGoal, keyof ClubBrand>> = { reg: 'regional', nat: 'national', intl: 'international' };
 
+/** Monate, bis eine neue Zielwirkung zum Anteil `share` (0–1) erreicht ist – Aufbau je Monat wie in
+ *  `marketingMonthly` (Marke langsamer). Für das Bestätigungsfenster beim Ausbauen (views/finance/MarketingConfirm.tsx). */
+export function marketingRampMonths(goal: MarketingGoal, share: number): number {
+  const rate = BRAND_KEY[goal] ? BRAND_UP : UP;
+  return Math.max(1, Math.ceil(Math.log(1 - share) / Math.log(1 - rate)));
+}
+
 export interface MarketingPull { factor: number; word: string; why: string }
 /** Zugkraft des eigenen Vereins: wie stark Werbung gerade zündet (1 = normal). */
 export function marketingPull(g: Game): MarketingPull {
