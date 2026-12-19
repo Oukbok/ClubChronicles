@@ -1468,6 +1468,7 @@
 [data-fs] .spc-on b { font-size: var(--fs-l); }
 [data-fs] .spc-on > span:not(.spe-tag) { font-size: var(--fs-s); }
 [data-fs] .spc-val { font-size: var(--fs-l); }
+[data-fs] .spc-val small { font-size: var(--fs-s); }
 [data-fs] .spo-kpi span { font-size: var(--fs-m); }
 [data-fs] .spo-kpi b { font-size: 38px; }
 [data-fs] .spo-kpi em { font-size: var(--fs-m); }
@@ -1492,6 +1493,8 @@
 [data-fs] .spc-stadium .spc-kv b { font-size: 1.5em; }
 [data-fs] .spc-stadium .spc-stand b { font-size: var(--fs-xl, var(--fs-l)); }
 [data-fs] .spc-stadium .spc-stand small { font-size: var(--fs-m); }
+[data-fs] .spd-li b { font-size: var(--fs-l); }
+[data-fs] .spd-li small { font-size: var(--fs-s); }
 
 /* 28-positions.css */
 [data-fs] .psk-hint { font-size: var(--fs-xs); }
