@@ -518,5 +518,12 @@
  "Keine Zusage – die Gegenvorschläge stehen oben in der Übersicht.": "Pas d'accord – les contre-propositions figurent dans l'aperçu ci-dessus.",
  "Die Angebote – Klick zeigt die Firma im Tisch": "Les offres – clic pour afficher l'entreprise à la table",
  "Prämien zusammen": "Primes au total",
- "bis {0}": "jusqu'à {0}"
+ "bis {0}": "jusqu'à {0}",
+ "Prämien je Saison": "Primes par saison",
+ "Zusammen je Saison": "Total par saison",
+ "Bisher = laufender Vertrag, Prämien nach deiner Erfolgsaussicht geschätzt.": "Actuel = contrat en cours, primes estimées selon tes chances de succès.",
+ "Je Saison. Bisher = laufender Vertrag; Prämien nach deiner Erfolgsaussicht geschätzt.": "Par saison. Actuel = contrat en cours ; primes estimées selon tes chances de succès.",
+ "Grundsumme": "Montant de base",
+ "Zusammen": "Total",
+ "Je Saison, neue Beträge ab der nächsten Saison. Prämien nach deiner Erfolgsaussicht geschätzt.": "Par saison, nouveaux montants dès la saison prochaine. Primes estimées selon tes chances de succès."
 }

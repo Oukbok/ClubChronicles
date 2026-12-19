@@ -435,5 +435,12 @@
  "Keine Zusage – die Gegenvorschläge stehen oben in der Übersicht.": "No agreement – the counter-proposals are shown in the overview above.",
  "Die Angebote – Klick zeigt die Firma im Tisch": "The offers – click to show the company at the table",
  "Prämien zusammen": "Bonuses combined",
- "bis {0}": "up to {0}"
+ "bis {0}": "up to {0}",
+ "Prämien je Saison": "Bonuses per season",
+ "Zusammen je Saison": "Total per season",
+ "Bisher = laufender Vertrag, Prämien nach deiner Erfolgsaussicht geschätzt.": "Current = running contract, bonuses estimated from your prospects of success.",
+ "Je Saison. Bisher = laufender Vertrag; Prämien nach deiner Erfolgsaussicht geschätzt.": "Per season. Current = running contract; bonuses estimated from your prospects of success.",
+ "Grundsumme": "Base amount",
+ "Zusammen": "Total",
+ "Je Saison, neue Beträge ab der nächsten Saison. Prämien nach deiner Erfolgsaussicht geschätzt.": "Per season, new amounts from next season. Bonuses estimated from your prospects of success."
 }

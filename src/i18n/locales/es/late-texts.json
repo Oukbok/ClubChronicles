@@ -519,5 +519,12 @@
  "Keine Zusage – die Gegenvorschläge stehen oben in der Übersicht.": "Sin acuerdo: las contrapropuestas aparecen arriba en el resumen.",
  "Die Angebote – Klick zeigt die Firma im Tisch": "Las ofertas: haz clic para ver la empresa en la mesa",
  "Prämien zusammen": "Primas en total",
- "bis {0}": "hasta {0}"
+ "bis {0}": "hasta {0}",
+ "Prämien je Saison": "Primas por temporada",
+ "Zusammen je Saison": "Total por temporada",
+ "Bisher = laufender Vertrag, Prämien nach deiner Erfolgsaussicht geschätzt.": "Actual = contrato vigente; primas estimadas según tus opciones de éxito.",
+ "Je Saison. Bisher = laufender Vertrag; Prämien nach deiner Erfolgsaussicht geschätzt.": "Por temporada. Actual = contrato vigente; primas estimadas según tus opciones de éxito.",
+ "Grundsumme": "Importe base",
+ "Zusammen": "Total",
+ "Je Saison, neue Beträge ab der nächsten Saison. Prämien nach deiner Erfolgsaussicht geschätzt.": "Por temporada; nuevos importes desde la próxima temporada. Primas estimadas según tus opciones de éxito."
 }

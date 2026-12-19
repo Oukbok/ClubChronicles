@@ -3501,13 +3501,12 @@
 [data-fs] .vt-duelov-tag { font-size: var(--fs-m); }
 [data-fs] .vt-duelov-kv { font-size: var(--fs-l); }
 [data-fs] .vt-duelov-kv b.big { font-size: var(--fs-2xl); }
+[data-fs] .vt-duelov-chl { font-size: var(--fs-l); }
 [data-fs] .vt-duelov-word { font-size: var(--fs-2xl); }
-[data-fs] .vt-duelov-tip { font-size: var(--fs-m); }
 [data-fs] .vt-duelch-name { font-size: var(--fs-2xl); }
 [data-fs] .vt-duelch-name small { font-size: var(--fs-m); }
 [data-fs] .vt-duelch-word { font-size: var(--fs-3xl); }
 [data-fs] .vt-duelch-row.out .vt-duelch-word { font-size: var(--fs-2xl); }
-[data-fs] .vt-duelch-tip { font-size: var(--fs-l); }
 [data-fs] .vt-duelmood-w { font-size: var(--fs-xl); }
 [data-fs] .vt-who-duel .vt-who-name { font-size: var(--fs-2xl); }
 [data-fs] .vt-thead { font-size: var(--fs-m); }
@@ -3545,6 +3544,9 @@
 [data-fs] .vt-say { font-size: var(--fs-l); }
 [data-fs] .vt-say-who { font-size: var(--fs-s); }
 [data-fs] .vt-say.who-info { font-size: 17.6px; }
+[data-fs] .vt-cmp-row { font-size: var(--fs-l); }
+[data-fs] .vt-cmp-row.head { font-size: var(--fs-s); }
+[data-fs] .vt-cmp-note { font-size: var(--fs-s); }
 [data-fs] .vt-effect { font-size: var(--fs-l); }
 [data-fs] .vt-notice { font-size: var(--fs-xl); }
 [data-fs] .vt-out-kicker { font-size: 17.6px; }
