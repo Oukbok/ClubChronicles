@@ -47,3 +47,8 @@
 .mkc-win-list li b { font: 700 18px var(--font-display); color: var(--text-hi); white-space: nowrap; }
 .mkc-win-foot { flex: none; display: flex; justify-content: flex-end; gap: 12px; padding: 14px 28px 18px; border-top: 1px solid var(--border-soft); }
 .mkc-win-foot .b3-xl { width: 300px; }
+
+/* Ohne weiße Box dahinter (Wunsch Pascal 19.12.2026): die Karten stehen einzeln mit Abstand auf dem Seitenfoto. */
+:root .dbox.pk-box.mkc-box { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.mkc-box .mkc-cards { gap: 16px; }
+.mkc-box .mkc-card { box-shadow: var(--pk-shadow); }

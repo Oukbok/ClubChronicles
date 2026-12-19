@@ -62,7 +62,7 @@ export function MarketingView({ g, onChange }: { g: Game; onChange: () => void }
 
   return (
     <DashPage>
-      <DashBox title="Werbekanäle" bare span={3} className="pk-box">
+      <DashBox title="Werbekanäle" bare span={3} className="pk-box mkc-box">
         <MarketingCards g={g} areas={areas} budgets={budgets} price={price} scale={scale} year={curYear} setUnits={setUnits} />
       </DashBox>
 
