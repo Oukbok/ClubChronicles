@@ -345,8 +345,7 @@ button.spc-lage { border-color: var(--border); }
 .spd-li .b3 { flex: 0 0 auto; width: 220px; }
 .spd-col .spd-acts { margin-top: auto; padding-top: 16px; }
 /* Angebotszeilen: Knöpfe fest breit, damit die Rückfrage (Ja/Nein) nichts verschiebt */
-.spc-acts > .b3:first-child { flex: 0 0 auto; width: 181px; }
-.spc-acts > .b3:last-child { flex: 0 0 auto; width: 139px; }
+.spc-acts > .b3 { flex: 0 0 auto; width: 150px; }
 /* Tribünen-Box: Raster füllt die Höhe, Legendenliste scrollt intern */
 .spd-grid:has(> .spd-col) { grid-template-rows: minmax(0, 1fr); overflow: hidden; }
 .spd-col .spd-scroll { flex: 1 1 auto; overflow: auto; }
@@ -356,3 +355,17 @@ button.spc-lage { border-color: var(--border); }
 .spc-tbl .spe-name { min-width: 0; }
 .spc-tbl .spe-name > span { min-width: 0; overflow: hidden; }
 .spc-tbl .spe-name > span > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Fenster Vereinslegenden (views/club/legacy/LegendsModal.tsx), feste Größe */
+.modal.modal-xl.lgm-modal { width: 980px; height: 640px; max-width: 92%; max-height: 86%; }
+.lgm-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 28px; overflow: hidden; }
+.lgm-col { display: flex; flex-direction: column; min-height: 0; }
+.lgm-list { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.lgm-row { display: flex; align-items: center; gap: 12px; padding: 8px 2px; border-bottom: 1px solid var(--border-soft); }
+.lgm-row > span { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lgm-row b { font-size: var(--fs-l); color: var(--text); }
+.lgm-row small { font-size: var(--fs-s); color: var(--text-3); }
+.lgm-row .b3 { flex: 0 0 auto; width: 220px; }
+/* Verein › Erfolge › Ruhmeshalle: Box Vereinslegenden mit Knopf zum Fenster */
+.hof-leg { display: flex; flex-direction: column; gap: 12px; height: 100%; min-height: 0; }
+.hof-leg-list { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.hof-leg > .b3 { flex: 0 0 auto; width: 100%; }

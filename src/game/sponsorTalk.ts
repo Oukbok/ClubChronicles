@@ -295,6 +295,17 @@ function applyDeal(g: Game, src: SponsorSource, t: SponsorTerms, b: SponsorBase)
   return err;
 }
 
+/** Angebot für den Stadionnamen ablehnen: Die Firma meldet sich ein Jahr lang nicht mehr (Sperre wie nach einem Abbruch). */
+export function rejectNamingOffer(g: Game, sponsor: string): string | null {
+  const st = openSponsorTalk(g, `naming:${sponsor}`);
+  if (typeof st === 'string') return st;
+  st.status = 'failed';
+  st.blockedUntil = CalendarEngine.addDays(g.calendar.currentDate, 365);
+  st.endNote = 'Du hast das Angebot abgelehnt.';
+  say(st, g.calendar.currentDate, 'info', st.endNote);
+  return null;
+}
+
 /** Gespräch von dir aus beenden. */
 export function cancelSponsorTalk(g: Game, key: string): void {
   const st = personOf(g).sponsorTalks?.[key];
