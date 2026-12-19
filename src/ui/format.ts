@@ -202,3 +202,35 @@ export function fmtPriceFullRange(lo: number, hi: number): string {
 export function fmtWageFullRange(loWeekly: number, hiWeekly: number): string {
   return `${fullJoin(nice3(wageToDisplay(loWeekly)), nice3(wageToDisplay(hiWeekly)), unitNow())} / ${wageUnit()}`;
 }
+
+// -----------------------------------------------------------------------------
+// EINGABE VON BETRÄGEN (Verhandlungstisch, Wunsch Pascal 19.12.2026): Wie viele angezeigte
+// Währungseinheiten ein interner Wert ausmacht – für Felder, in die man einen Betrag tippt.
+// -----------------------------------------------------------------------------
+/** Nominalbetrag (DM-Rechnung, z. B. Sponsorbeträge) → angezeigte Währung je Einheit. */
+export const nominalPerUnit = () => currencyAt(_displayYear).perDM;
+/** Preisschild in 1975-Basis (`fmtPrice`) → angezeigte Währung je Einheit. */
+export const pricePerUnit = () => economyScale(_displayYear) * currencyAt(_displayYear).perDM;
+/** Wochengehalt in 1975-Basis (`fmtWage`) → angezeigter Betrag je Einheit im gewählten Zeitraum. */
+export const wagePerUnit = () => wageToDisplay(1);
+/** Mitarbeitergehalt nominal pro Monat (`fmtStaffWage`) → angezeigter Betrag je Einheit im gewählten Zeitraum. */
+export const staffWagePerUnit = () => staffFactor() / currencyDiv();
+
+/** Getippten Betrag lesen: „1.500.000“, „1,5 Mio“, „450 Tsd“, „450k“ → Zahl (null bei Unsinn). */
+export function parseAmount(raw: string): number | null {
+  const s = raw.trim().toLowerCase().replace(/\s+/g, ' ');
+  const m = s.match(/^([0-9.,' ]+)\s*(mio\.?|mill?\.?|m|tsd\.?|k|t)?\b/);
+  if (!m) return null;
+  let num = m[1].replace(/[ ']/g, '');
+  // Tausenderpunkte (de) bzw. -kommas (en) entfernen, Dezimaltrennzeichen vereinheitlichen
+  const lastSep = Math.max(num.lastIndexOf(','), num.lastIndexOf('.'));
+  if (lastSep >= 0) {
+    const tail = num.slice(lastSep + 1);
+    const dec = tail.length !== 3 || /[.,].*[.,]/.test(num) && num[lastSep] !== num.replace(/[^.,]/g, '')[0];
+    num = dec ? num.slice(0, lastSep).replace(/[.,]/g, '') + '.' + tail : num.replace(/[.,]/g, '');
+  }
+  const n = Number(num);
+  if (!Number.isFinite(n)) return null;
+  const u = m[2] ?? '';
+  return u.startsWith('m') ? n * 1e6 : u ? n * 1e3 : n;
+}

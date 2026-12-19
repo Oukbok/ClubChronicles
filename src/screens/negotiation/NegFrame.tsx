@@ -29,7 +29,8 @@ export function NegFrame({ context, steps, info, onClose, children, foot, kind }
 }) {
   useEffect(() => {
     // Profil aus dem Tisch heraus offen (ui/profilePage.ts): Esc schließt erst das Profil.
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !profilePageOpen()) { e.preventDefault(); e.stopPropagation(); onClose(); } };
+    // Betrag im Eingabefeld bzw. offene Punkt-Auswahl: Esc bricht dort ab, nicht den Tisch.
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !profilePageOpen() && !(e.target as HTMLElement | null)?.closest?.('.vt-val-in, .vt-addpanel')) { e.preventDefault(); e.stopPropagation(); onClose(); } };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
   }, [onClose]);

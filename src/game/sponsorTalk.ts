@@ -18,7 +18,7 @@ import { CalendarEngine } from '../engine/calendar';
 import { namingAnnualNominal } from '../engine/clubBusiness';
 import { economyScale, yearOf } from '../engine/economy';
 import {
-  BONUS_KEYS, buildSponsorDemand, openTerms, SPONSOR_MAX_ROUNDS, sponsorAnswer, SponsorBase, sponsorCost, SponsorDemand, SponsorNegCtx,
+  BONUS_KEYS, SPONSOR_EXTRAS, extraOpen, buildSponsorDemand, openTerms, SPONSOR_MAX_ROUNDS, sponsorAnswer, SponsorBase, sponsorCost, SponsorDemand, SponsorNegCtx,
   SponsorPoint, SponsorTerms, termsClauses,
 } from '../engine/sponsorNegotiation';
 import { slotMarketValue, sponsorPull } from '../engine/sponsorship';
@@ -210,11 +210,12 @@ export interface SponsorTalkResult { ok: boolean; done: boolean; text: string }
 
 function clean(t: SponsorTerms, b: SponsorBase): SponsorTerms {
   const bonuses: SponsorTerms['bonuses'] = {};
-  for (const k of BONUS_KEYS) { const v = Math.max(0, Math.round((t.bonuses[k] ?? 0) / 500) * 500); if (v > 0 && (b.bonuses[k] ?? 0) > 0) bonuses[k] = v; }
+  for (const k of BONUS_KEYS) { const v = Math.max(0, Math.round((t.bonuses[k] ?? 0) / 500) * 500); if (v > 0) bonuses[k] = v; } // auch neu hinzugefügte Prämien (Vertragspunkt hinzufügen)
   return {
     value: Math.max(500, Math.round(t.value / 500) * 500), years: clamp(Math.round(t.years), b.range[0], b.range[1]), bonuses,
     drop: [...new Set(t.drop)].filter((i) => b.clauses[i] && b.clauses[i].kind !== 'image' && b.clauses[i].kind !== 'youth').sort((x, y) => x - y),
     option: b.optionOk && !!t.option,
+    add: (() => { const a = SPONSOR_EXTRAS.filter((k) => t.add?.includes(k) && extraOpen(b, k)); return a.length ? a : undefined; })(),
   };
 }
 

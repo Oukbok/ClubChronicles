@@ -20,13 +20,13 @@ import { type CoachSkill, fitWord, roleName, roleQuality, ROLE_SKILLS, SKILL_LAB
 import { ensureStaff } from '../../game/staffGame';
 import { cancelStaffTalk, staffTalkView, type StaffTalkView, submitStaffOffer } from '../../game/staffTalk';
 import type { Game } from '../../game/state';
-import { fmtDM, fmtStaffWageShort } from '../../ui/format';
+import { fmtDM, fmtStaffWageShort, nominalPerUnit, staffWagePerUnit } from '../../ui/format';
 import Seg from '../../ui/Seg';
 import { fitLevel, growthWord, Level, LevelBar, originText } from '../../views/staff/staffUi';
 import { NegCard, NegFrame } from './NegFrame';
 import { Amount, Balance, Mood, Row, TalkLog } from './NegParts';
 import { Outcome, type OutcomeData } from './Outcome';
-import { PositionBar } from './PositionBar';
+import { PositionBar, fitAmount } from './PositionBar';
 import { type TermRow, TermsTable } from './TermsTable';
 import { personOf } from '../../game/person';
 
@@ -96,7 +96,7 @@ export function StaffTalk({ g, req, onClose, onChange }: { g: Game; req: StaffRe
     });
     rows.push({
       ...base('wage', offer.factor >= a.factor), label: 'Gehalt', ask: wageText(a.factor), onAdopt: () => set({ factor: a.factor }),
-      control: <Amount label="Gehalt" value={Math.round(offer.factor * 100)} min={Math.round(a.factor * 55)} max={Math.round(a.factor * 140)} step={1} onChange={(x) => set({ factor: x / 100 })} text={wageText(offer.factor)} miss={offer.factor < a.factor} />,
+      control: <Amount label="Gehalt" value={Math.round(offer.factor * 100)} min={Math.round(a.factor * 55)} max={Math.round(a.factor * 140)} step={1} perUnit={staffWagePerUnit() * v.unit / 100} onChange={(x) => set({ factor: x / 100 })} text={wageText(offer.factor)} miss={offer.factor < a.factor} />,
       hint: <><b>Gehalt</b> – das Gehalt für diese Stelle. Seine Forderung richtet sich nach der Eignung für die Stelle; wer anderswo unter Vertrag steht, verlangt mehr.</>,
     });
     rows.push({
@@ -105,13 +105,15 @@ export function StaffTalk({ g, req, onClose, onChange }: { g: Game; req: StaffRe
       hint: <><b>Laufzeit</b> – Wunsch: {d.range[0] === d.range[1] ? `${d.range[0]} Jahre` : `${d.range[0]}–${d.range[1]} Jahre`}. Ältere suchen Sicherheit, begehrte junge Trainer binden sich ungern lange. Eine lange Laufzeit macht eine Entlassung teurer.</>,
     });
     rows.push({
+      optional: { group: 'Zahlungen', desc: 'Einmalig bei der Unterschrift', asked: a.signing > 0, used: offer.signing > 0, onRemove: () => set({ signing: 0 }), onAdd: () => set({ signing: 1 }) },
       ...base('signing', offer.signing >= a.signing), label: 'Handgeld', ask: a.signing ? `${money(a.factor * a.signing)}` : 'keins', onAdopt: () => set({ signing: a.signing }),
-      control: <Amount label="Handgeld" value={offer.signing} min={0} max={6} step={1} onChange={(x) => set({ signing: x })} text={offer.signing ? money(offer.factor * offer.signing) : 'keins'} miss={offer.signing < a.signing} />,
+      control: <Amount label="Handgeld" value={offer.signing} min={0} max={6} step={1} perUnit={v.unit * offer.factor * nominalPerUnit()} onChange={(x) => set({ signing: x })} text={offer.signing ? money(offer.factor * offer.signing) : 'keins'} miss={offer.signing < a.signing} />,
       hint: <><b>Handgeld</b> – einmalig bei der Unterschrift, in Monatsgehältern. Gut, um jemanden aus einem laufenden Vertrag zu locken, ohne das Gehalt dauerhaft zu erhöhen.</>,
     });
     rows.push({
+      optional: { group: 'Zahlungen', desc: 'Fällig, wenn du das Saisonziel erreichst', asked: a.bonus > 0, used: offer.bonus > 0, onRemove: () => set({ bonus: 0 }), onAdd: () => set({ bonus: 1 }) },
       ...base('bonus', offer.bonus >= a.bonus), label: 'Erfolgsprämie', ask: a.bonus ? money(a.factor * a.bonus) : 'keine', onAdopt: () => set({ bonus: a.bonus }),
-      control: <Amount label="Erfolgsprämie" value={offer.bonus} min={0} max={6} step={1} onChange={(x) => set({ bonus: x })} text={offer.bonus ? money(offer.factor * offer.bonus) : 'keine'} miss={offer.bonus < a.bonus} />,
+      control: <Amount label="Erfolgsprämie" value={offer.bonus} min={0} max={6} step={1} perUnit={v.unit * offer.factor * nominalPerUnit()} onChange={(x) => set({ bonus: x })} text={offer.bonus ? money(offer.factor * offer.bonus) : 'keine'} miss={offer.bonus < a.bonus} />,
       hint: <><b>Erfolgsprämie</b> – fällig am Saisonende, wenn du das Saisonziel des Vorstands erreichst. Kostet nur bei Erfolg; Trainer rechnen sie höher an als andere.</>,
     });
     rows.push({
@@ -120,11 +122,13 @@ export function StaffTalk({ g, req, onClose, onChange }: { g: Game; req: StaffRe
       hint: <><b>Abfindung</b> – was du zahlst, wenn du ihn vor Vertragsende entlässt. „Höchstens 3 Monate“ hält dich beweglich, kostet aber Gehalt; „volle Restlaufzeit“ gibt ihm Sicherheit und macht ihn günstiger.</>,
     });
     rows.push({
+      optional: { group: 'Zusagen', desc: 'Er wechselt während des Vertrags nicht', asked: !!a.protect, used: !!offer.protect, onRemove: () => set({ protect: false }), onAdd: () => set({ protect: true }) },
       ...base('protect', !offer.protect || a.protect), label: 'Abwerbeschutz', ask: a.protect ? 'einverstanden' : 'lieber nicht', onAdopt: () => set({ protect: a.protect }),
       control: <Seg<number> size="s" value={offer.protect ? 1 : 0} onChange={(x) => set({ protect: x === 1 })} options={[{ v: 0, label: 'keiner' }, { v: 1, label: 'vereinbaren' }]} aria-label="Abwerbeschutz" />,
       hint: <><b>Abwerbeschutz</b> – Solange der Vertrag läuft, wechselt er zu keinem anderen Verein. Wertvoll bei Spitzenkräften; ehrgeizige Leute lassen ihn sich bezahlen.</>,
     });
     if (v.ctx?.canCourse) rows.push({
+      optional: { group: 'Zusagen', desc: 'Lehrgang gleich nach der Unterschrift', asked: !!a.course, used: !!offer.course, onRemove: () => set({ course: false }), onAdd: () => set({ course: true }) },
       ...base('course', offer.course || !a.course), label: 'Fortbildung', ask: a.course ? 'gewünscht' : 'nicht nötig', onAdopt: () => set({ course: a.course }),
       control: <><Seg<number> size="s" value={offer.course ? 1 : 0} onChange={(x) => set({ course: x === 1 })} options={[{ v: 0, label: 'keine' }, { v: 1, label: 'zusagen' }]} aria-label="Fortbildung" />
         <span className="vt-ctl-note">kostet {money(offer.factor * 3)}</span></>,
@@ -207,9 +211,12 @@ export function StaffTalk({ g, req, onClose, onChange }: { g: Game; req: StaffRe
             <NegCard title="Verhandlungsposition" info="v2_position" className="vt-poscard" right={`Runde ${st?.round ?? 0} von ${STAFF_MAX_ROUNDS}`}>
               <PositionBar p={{
                 offer: v.worth!(offer), ask: v.askWorth, open: 1, zone: v.zone, hist: v.hist, fmt: pctText,
-                offerLabel: 'Dein Paket', askLabel: st?.round ? 'Forderung' : 'Forderung (Eröffnung)',
-                zoneLabel: 'Dein Stab schätzt: ab hier sagt er zu', unit: 'Wert für ihn, gemessen an seiner ersten Forderung (= 100 %)',
-                gapFmt: (x) => `Differenz ${Math.round(x * 100)} %`,
+                adviser: 'Dein Stab', field: 'Gehalt',
+                fit: (target) => {
+                  const a = v.ask!;
+                  const x = fitAmount((pc) => v.worth!({ ...offer, factor: pc / 100 }), Math.round(a.factor * 55), Math.round(a.factor * 140), 1, target, false);
+                  return x == null ? null : { text: wageText(x / 100), apply: () => set({ factor: x / 100 }) };
+                },
               }} />
             </NegCard>
             <NegCard title="Vertragspunkte" className="vt-tablecard" right={locks.length ? `${locks.length} nicht verhandelbar` : undefined}>

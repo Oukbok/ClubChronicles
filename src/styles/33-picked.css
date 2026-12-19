@@ -9,7 +9,7 @@
   .pl8-pick.on, .pl8-opp.on, .pl8-goal.on, .pl8-dc.on, .pl8-plan > .on,
   .club-pick.sel, .pp-posbtn.on, .pp-preset.on, .cp-focus-b.on,
   .pv-choice.on, .pv-skill.on, .ptk-topic.on, .tp-tile.sel, .tr3-tpl.on,
-  .lp-reform.on, button.lp-reform.on, .sp3-scard.on, .sp3-tile.on, .sp3-orow.on, .tr4-pick.on, .mv-topics > .mv-topic.on
+  .lp-reform.on, button.lp-reform.on, .sp3-scard.on, .sp3-tile.on, .sp3-orow.on, .tr4-pick.on, .mv-topics > .mv-topic.on, .vt-additem.on
 ) {
   background: var(--pick-hl-bg) !important;
   border-color: var(--pick-hl-bg) !important;
