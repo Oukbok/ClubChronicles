@@ -122,6 +122,7 @@
 .vt-table { display: grid; grid-template-rows: 42px minmax(0, 1fr) 72px; height: 100%; min-height: 0; }
 .vt-table.with-extra { grid-template-rows: 42px minmax(0, 1fr) 118px 72px; }
 .vt-table.roomy .vt-row { height: 64px; }
+.vt-table.roomy .vt-row.tall { height: 108px; }
 .vt-table.off .vt-ctl { opacity: 0.45; pointer-events: none; }
 .vt-thead, .vt-row { display: grid; grid-template-columns: 262px 196px minmax(0, 1fr) 128px 76px 52px; align-items: center; column-gap: 14px; padding: 0 20px; }
 .vt-thead { border-bottom: 1px solid var(--border); color: var(--text-3); font-size: var(--fs-m); font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; background: var(--panel-2); }
