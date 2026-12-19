@@ -136,7 +136,7 @@ export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
               <div key={o.id} className={`spc-offer ${ui.isOpen({ kind: 'offer', id: o.id }) ? 'on' : ''}`} {...b}>
                 <SponsorLogo name={o.partner} industry={o.industry} year={year} variant="mark" className="spc-logo" />
                 <span className="spc-on"><b>{o.partner}</b><span>{SLOT_BY_ID[o.slot].short}{o.reopen ? ' · Neuverhandlung' : o.renewal ? ' · Verlängerung' : ''} · {yearsText(o.years)}</span></span>
-                <b className="spc-val">{fmtDM(per)}</b>
+                <b className="spc-val">{fmtDM(per)}<small>pro Jahr</small></b>
                 <span className="spc-acts" onContextMenu={(e) => e.stopPropagation()}>
                   <button type="button" className="b3 b3-xl b3-primary" onClick={stop(() => ui.act(signSponsorOffer(g, o.id)))}>{o.reopen ? 'Annehmen' : o.renewal ? 'Verlängern' : 'Unterschreiben'}</button>
                   <button type="button" className="b3 b3-xl" onClick={stop(() => ui.talk(o.id))}>Verhandeln</button>

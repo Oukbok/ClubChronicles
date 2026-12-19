@@ -43,6 +43,8 @@ export interface SponsorUi {
   talk: (offerId: string) => void;
   /** Karteikarte eines Ziels öffnen (z. B. Stadionname mit Rückfrage vor dem Verkauf). */
   open: (t: SpTarget) => void;
+  /** Zu einer anderen Seite springen (z. B. Kartenverkauf). */
+  goto: (s: Screen) => void;
 }
 
 export const targetKey = (t: SpTarget) =>
@@ -182,5 +184,5 @@ export function useSponsorUi(g: Game, onChange: () => void, onGoto: (s: Screen) 
       )}
     </>
   );
-  return { bind, isOpen: (t) => !!card && targetKey(card) === targetKey(t), note, layer, act, talk: setTalk, open: setCard };
+  return { bind, isOpen: (t) => !!card && targetKey(card) === targetKey(t), note, layer, act, talk: setTalk, open: setCard, goto: onGoto };
 }
