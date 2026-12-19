@@ -1675,6 +1675,22 @@
 [data-fs] .mv-topic i { font-size: 17.6px; }
 [data-fs] .mv-occ-mini { font-size: 17.6px; }
 
+/* 28-result-stage.css */
+[data-fs] .modal.rs-modal .rs-sub { font-size: 17.6px; }
+[data-fs] .modal.rs-modal .rs-left h2 { font-size: 54px; }
+[data-fs] .modal.rs-modal .rs-grade { font-size: 20px; }
+[data-fs] .modal.rs-modal .rs-text { font-size: 18px; }
+[data-fs] .modal.rs-modal .rs-kpi i { font-size: 17.6px; }
+[data-fs] .modal.rs-modal .rs-kpi b { font-size: 28px; }
+[data-fs] .modal.rs-modal .rs-kpi b.word { font-size: 17.6px; }
+[data-fs] .modal.rs-modal .rs-h { font-size: 17.6px; }
+[data-fs] .modal.rs-modal .rs-row b { font-size: 17.6px; }
+[data-fs] .modal.rs-modal .rs-row > div > span { font-size: 17.6px; }
+[data-fs] .modal.rs-modal .rs-row em { font-size: 17.6px; }
+[data-fs] .modal.rs-modal .rs-quotes p { font-size: 17.6px; }
+[data-fs] .modal.rs-modal .rs-quotes p i { font-size: 17.6px; }
+[data-fs] .modal.rs-modal .rs-sat > span { font-size: 17.6px; }
+
 /* 28-halftime-talk.css */
 [data-fs] .ht-steps > * { font-size: 17.6px; }
 [data-fs] .ht-lead { font-size: 17.6px; }

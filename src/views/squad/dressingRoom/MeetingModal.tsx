@@ -1,7 +1,7 @@
 // =============================================================================
 // Kabine › Mannschaftsversammlung (Wunsch Pascal 8.12.2026): Anlass (Krise, wichtiges
 // Spiel oder keiner), Themen passend zum Anlass, danach „So kam es an“ mit der Körpersprache
-// der Spieler – ohne Zahlen. Rahmen und Bausteine wie die Kalender-Popups (28-calplan.css),
+// der Spieler – ohne Zahlen (Ergebnis im Look „Foto-Glas“, calendar/plans/ResultStage.tsx). Rahmen und Bausteine wie die Kalender-Popups (28-calplan.css),
 // eigenes CSS in 28-meeting.css. Logik: game/teamMeeting.ts.
 // =============================================================================
 import { useEffect, useMemo, useState } from 'react';
@@ -16,6 +16,7 @@ import { holdMeeting, meetingOccasion, meetingTopics, type MeetingResult, type M
 import { modalHost } from '../../../ui/modalHost';
 import { fmtPrice } from '../../../ui/format';
 import { H4, Hero, Kv } from '../../office/calendar/plans/planParts';
+import { ResultStage } from '../../office/calendar/plans/ResultStage';
 
 const KIND_LABEL = { krise: 'Krise', spiel: 'Wichtiges Spiel', ruhe: 'Ohne Anlass' } as const;
 const moodWord = (m: number) => (m >= 75 ? 'sehr gut' : m >= 60 ? 'gut' : m >= 45 ? 'durchwachsen' : m >= 30 ? 'gedrückt' : 'im Keller');
@@ -37,9 +38,29 @@ export function MeetingModal({ g, onClose }: { g: Game; onClose: () => void }) {
   }, [onClose]);
   const opp = occ.game ? g.clubs[occ.game.opp] : undefined;
   const cur = topics.find((t) => t.id === pick)!;
-  const blocked = !!st.nextOn && !res;
+  const blocked = !!st.nextOn;
   const noMoney = !!cur.cost && club.finances.balance < cur.cost;
   const hold = () => setRes(holdMeeting(g, pick));
+
+  // Ergebnis im Look „Foto-Glas“ wie die Kalender-Termine (Wahl Pascal 19.12.2026).
+  if (res) return createPortal(
+    <div className="modal-overlay cpl-overlay">
+      <ResultStage
+        className="mv-modal mv-result"
+        photo={photo} sub={`Mannschaftsversammlung · ${KIND_LABEL[occ.kind]}`} title={cur.label}
+        grade={res.verdict} tone={res.tone ?? ''}
+        text={`${res.text}${res.focusOn ? ` Das wirkt im Spiel am ${fmtDay(res.focusOn)}.` : ''}`}
+        kpis={[['Anlass', KIND_LABEL[occ.kind]], ['Teamstimmung', moodWord(club.dressingRoom?.mood ?? 58)]]}
+        listTitle="So kam es an"
+        rows={(res.reactions ?? []).map((r) => {
+          const p = g.players[r.pid];
+          return { key: r.pid, face: p ? <FaceThumb p={p} size={52} /> : null, name: p?.fullName ?? '–', sub: r.text, delta: <span className={`mv-dot ${r.tone}`} aria-hidden />, tone: r.tone };
+        })}
+        foot="Versammlung beendet" footSub="Nächste Versammlung frühestens in 14 Tagen." onClose={onClose}
+      />
+    </div>,
+    modalHost(),
+  );
 
   return createPortal(
     <div className="modal-overlay cpl-overlay">
@@ -63,52 +84,26 @@ export function MeetingModal({ g, onClose }: { g: Game; onClose: () => void }) {
             ]} />
           </section>
           <section className="cpl-right sb-keep">
-            {!res ? (
-              <>
-                <H4 t="Worüber sprichst du?" sub={occ.kind === 'ruhe' ? 'ohne Anlass wirkt es schwächer' : undefined} />
-                <div className="pl8-list mv-topics">
-                  {topics.map((t) => (
-                    <button key={t.id} type="button" className={`mv-topic ${pick === t.id ? 'on' : ''}`} aria-pressed={pick === t.id} onClick={() => setPick(t.id)}>
-                      <span className={`rad ${pick === t.id ? 'on' : ''}`}>{t.label}</span>
-                      <i>{t.hint}</i>
-                      {t.costBase ? <em>{fmtPrice(t.costBase)}</em> : null}
-                    </button>
-                  ))}
-                </div>
-                <div className="pl8-adv"><Icon name="talk" size={22} /><p>{advice(occ.kind)}<i>Co-Trainer</i></p></div>
-              </>
-            ) : (
-              <>
-                <div className="pl8-verdict">
-                  {res.verdict && <span className={`pl8-grade ${res.tone ?? ''}`}>{res.verdict}</span>}
-                  <p>{res.text}{res.focusOn ? ` Das wirkt im Spiel am ${fmtDay(res.focusOn)}.` : ''}</p>
-                </div>
-                <H4 t="So kam es an" />
-                <div className="pl8-list">
-                  {(res.reactions ?? []).map((r) => {
-                    const p = g.players[r.pid];
-                    return (
-                      <div key={r.pid} className="pl8-pr">
-                        {p ? <FaceThumb p={p} size={40} className="pl8-face" /> : <span className="pl8-face" />}
-                        <span><b>{p?.fullName ?? '–'}</b><i>{r.text}</i></span>
-                        <span className={`mv-dot ${r.tone}`} aria-hidden />
-                      </div>
-                    );
-                  })}
-                </div>
-              </>
-            )}
+            <H4 t="Worüber sprichst du?" sub={occ.kind === 'ruhe' ? 'ohne Anlass wirkt es schwächer' : undefined} />
+            <div className="pl8-list mv-topics">
+              {topics.map((t) => (
+                <button key={t.id} type="button" className={`mv-topic ${pick === t.id ? 'on' : ''}`} aria-pressed={pick === t.id} onClick={() => setPick(t.id)}>
+                  <span className={`rad ${pick === t.id ? 'on' : ''}`}>{t.label}</span>
+                  <i>{t.hint}</i>
+                  {t.costBase ? <em>{fmtPrice(t.costBase)}</em> : null}
+                </button>
+              ))}
+            </div>
+            <div className="pl8-adv"><Icon name="talk" size={22} /><p>{advice(occ.kind)}<i>Co-Trainer</i></p></div>
           </section>
         </div>
         <div className="mx-foot cpl-foot">
           <span className="cpl-sum">
-            {res ? <><b>Versammlung beendet</b><i>Nächste Versammlung frühestens in 14 Tagen.</i></>
-              : blocked ? <><b>Gerade erst versammelt</b><i className="neg">Wieder möglich ab {fmtDay(st.nextOn!)}.</i></>
-                : noMoney ? <><b>{cur.label}</b><i className="neg">Für die Prämie ist kein Geld da.</i></>
-                  : <><b>{cur.label}</b><i>{cur.hint}</i></>}
+            {blocked ? <><b>Gerade erst versammelt</b><i className="neg">Wieder möglich ab {fmtDay(st.nextOn!)}.</i></>
+              : noMoney ? <><b>{cur.label}</b><i className="neg">Für die Prämie ist kein Geld da.</i></>
+                : <><b>{cur.label}</b><i>{cur.hint}</i></>}
           </span>
-          {res ? <button className="b3 b3-primary" onClick={onClose}>Fertig</button>
-            : <button className="b3 b3-primary" disabled={blocked || noMoney} onClick={hold}><Icon name="talk" size={20} /> Versammlung abhalten</button>}
+          <button className="b3 b3-primary" disabled={blocked || noMoney} onClick={hold}><Icon name="talk" size={20} /> Versammlung abhalten</button>
         </div>
       </div>
     </div>,

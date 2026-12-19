@@ -1,0 +1,55 @@
+/* =============================================================================
+   Ergebnis-Fenster „Foto-Glas“ (views/office/calendar/plans/ResultStage.tsx) – Wahl Pascal 19.12.2026.
+   Foto über das ganze Fenster, Inhalt auf dunkler Navy-Abschattung und Glasflächen. Hell und dunkel
+   gleich (das Foto bestimmt den Grund), daher eigene Schrift-Tokens --rs-*. Nur Tokens.
+   ============================================================================= */
+.modal.modal-xl.rs-modal {
+  --rs-ink: var(--navy-ink); --rs-ink-2: var(--navy-ink-2); --rs-line: var(--navy-line);
+  --rs-pos: color-mix(in srgb, var(--pos) 78%, var(--navy-ink)); --rs-neg: color-mix(in srgb, var(--neg) 78%, var(--navy-ink));
+  --rs-glass: rgba(var(--st-shade-rgb), 0.62);
+  position: relative; display: flex; flex-direction: column; overflow: hidden; padding: 0; background: var(--navy-2); color: var(--rs-ink);
+}
+.modal.rs-modal .rs-photo { position: absolute; inset: 0; background: var(--navy-2) center / cover no-repeat; }
+.modal.rs-modal .rs-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgba(var(--st-shade-rgb), 0.9) 0%, rgba(var(--st-shade-rgb), 0.55) 45%, rgba(var(--st-shade-rgb), 0.8) 100%); }
+.modal.rs-modal > .modal-close { position: absolute; top: 18px; right: 18px; z-index: 3; background: var(--rs-glass); border-color: var(--rs-line); color: var(--rs-ink); }
+.modal.rs-modal .rs-body { position: relative; z-index: 1; flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); gap: 40px; padding: 72px 40px 24px; }
+
+/* Links: Titel, Urteil, Text, Kennzahlen */
+.modal.rs-modal .rs-left { min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 18px; }
+.modal.rs-modal .rs-sub { font-size: 14px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--rs-ink-2); }
+.modal.rs-modal .rs-left h2 { margin: 0; font: 800 54px/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.4px; color: var(--rs-ink); overflow-wrap: anywhere; }
+.modal.rs-modal .rs-grade { align-self: flex-start; padding: 8px 16px; border-radius: var(--r-s); border: 1px solid var(--rs-line); background: rgba(var(--st-shade-rgb), 0.72); font: 800 20px var(--font-display); letter-spacing: 1px; text-transform: uppercase; color: var(--rs-ink); }
+.modal.rs-modal .rs-grade.pos { color: var(--rs-pos); } .modal.rs-modal .rs-grade.neg { color: var(--rs-neg); }
+.modal.rs-modal .rs-text { margin: 0; max-width: 600px; font-size: 18px; line-height: 1.5; color: var(--rs-ink); }
+.modal.rs-modal .rs-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 640px; }
+.modal.rs-modal .rs-kpi { min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--rs-line); background: rgba(var(--st-shade-rgb), 0.55); backdrop-filter: blur(14px); }
+.modal.rs-modal .rs-kpi i { font-style: normal; font-size: 12.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--rs-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.modal.rs-modal .rs-kpi b { font: 800 28px/1.05 var(--font-display); color: var(--rs-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.modal.rs-modal .rs-kpi b.word { font: 700 17px/1.3 var(--font-ui); white-space: normal; }
+.modal.rs-modal .rs-kpi b.pos { color: var(--rs-pos); } .modal.rs-modal .rs-kpi b.neg { color: var(--rs-neg); }
+
+/* Rechts: Glasfläche mit Reaktionen */
+.modal.rs-modal .rs-glass { min-width: 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 20px 22px; border-radius: 12px; border: 1px solid var(--rs-line); background: var(--rs-glass); backdrop-filter: blur(18px); }
+.modal.rs-modal .rs-h { margin: 0 0 8px; font-size: 13px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--rs-ink-2); }
+.modal.rs-modal .rs-h:not(:first-child) { margin-top: 18px; }
+.modal.rs-modal .rs-list { display: flex; flex-direction: column; flex: 0 0 auto; }
+.modal.rs-modal .rs-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--rs-line); }
+.modal.rs-modal .rs-row:last-child { border-bottom: 0; }
+.modal.rs-modal .rs-row > .rs-face { width: 52px; height: 52px; padding: 0; border-radius: 50%; overflow: hidden; background: rgba(var(--st-shade-rgb), 0.5); display: flex; align-items: flex-start; justify-content: center; }
+.modal.rs-modal .rs-row b { display: block; font-size: 16px; font-weight: 700; color: var(--rs-ink); }
+.modal.rs-modal .rs-row > div > span { display: block; font-size: 14px; line-height: 1.35; color: var(--rs-ink-2); }
+.modal.rs-modal .rs-row > .rs-face > * { display: block; }
+.modal.rs-modal .rs-row em { display: inline-flex; align-items: center; min-height: 30px; font: 800 17px var(--font-display); white-space: nowrap; padding: 5px 10px; border-radius: 5px; background: rgba(var(--st-shade-rgb), 0.5); color: var(--rs-ink); }
+.modal.rs-modal .rs-row em.pos { color: var(--rs-pos); } .modal.rs-modal .rs-row em.neg { color: var(--rs-neg); }
+.modal.rs-modal .rs-quotes { display: flex; flex-direction: column; gap: 10px; }
+.modal.rs-modal .rs-quotes p { margin: 0; font-size: 16px; font-style: italic; line-height: 1.4; color: var(--rs-ink); }
+.modal.rs-modal .rs-quotes p.pos { color: var(--rs-pos); } .modal.rs-modal .rs-quotes p.neg { color: var(--rs-neg); }
+.modal.rs-modal .rs-quotes p i { display: block; margin-top: 2px; font-size: 13px; font-style: normal; color: var(--rs-ink-2); }
+.modal.rs-modal .rs-sat { display: flex; gap: 8px; margin-top: 14px; }
+.modal.rs-modal .rs-sat > span { flex: 0 0 96px; padding: 6px 10px; border-radius: var(--r-s); border: 1px solid var(--rs-line); background: rgba(var(--st-shade-rgb), 0.5); font: 800 16px var(--font-display); color: var(--rs-ink); text-align: center; }
+.modal.rs-modal .rs-sat > span.full { color: var(--rs-neg); text-transform: uppercase; }
+
+/* Fuß */
+.modal.rs-modal .rs-foot { position: relative; z-index: 1; border-top: 1px solid var(--rs-line); background: rgba(var(--st-shade-rgb), 0.85); padding: 16px 40px; }
+.modal.rs-modal .rs-foot .cpl-sum b { color: var(--rs-ink); } .modal.rs-modal .rs-foot .cpl-sum i { color: var(--rs-ink-2); }
+.modal.rs-modal .rs-done { width: 220px; justify-content: center; }
