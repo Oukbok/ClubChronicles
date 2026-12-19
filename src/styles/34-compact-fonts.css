@@ -1433,19 +1433,12 @@
 [data-fs] .spe-opt span { font-size: var(--fs-m); }
 [data-fs] .spe-side-hd b { font-size: 30px; }
 [data-fs] .spe-side-hd span { font-size: var(--fs-m); }
-[data-fs] .spe-side-hd .spe-quote { font-size: var(--fs-l); }
 [data-fs] .spe-kv { font-size: var(--fs-l); }
 [data-fs] .spe-note { font-size: var(--fs-m); }
 [data-fs] .spe-logos .arrow { font-size: 40px; }
 [data-fs] .spe-delta { font-size: 62px; }
 [data-fs] .spe-delta.sm { font-size: 40px; }
 [data-fs] .spe-delta small { font-size: var(--fs-m); }
-[data-fs] .spe-reply { font-size: var(--fs-l); }
-[data-fs] .spe-step span { font-size: var(--fs-l); }
-[data-fs] .spe-step .b3 { font-size: 24px; }
-[data-fs] .spe-step b { font-size: 26px; }
-[data-fs] .spe-hist { font-size: var(--fs-l); }
-[data-fs] .spe-hist th { font-size: 17.6px; }
 [data-fs] .spe-photo .pk-title { font-size: 46px; }
 [data-fs] .spe-cols p { font-size: var(--fs-xl); }
 [data-fs] .spe-cmp small { font-size: var(--fs-s); }
@@ -3500,6 +3493,13 @@
 [data-fs] .vt-chance-h span { font-size: var(--fs-l); }
 [data-fs] .vt-chance-h b { font-size: var(--fs-3xl); }
 [data-fs] .vt-chance-tip { font-size: var(--fs-xl); }
+[data-fs] .vt-duelch-name { font-size: var(--fs-2xl); }
+[data-fs] .vt-duelch-name small { font-size: var(--fs-m); }
+[data-fs] .vt-duelch-word { font-size: var(--fs-3xl); }
+[data-fs] .vt-duelch-row.out .vt-duelch-word { font-size: var(--fs-2xl); }
+[data-fs] .vt-duelch-tip { font-size: var(--fs-l); }
+[data-fs] .vt-duelmood-w { font-size: var(--fs-xl); }
+[data-fs] .vt-who-duel .vt-who-name { font-size: var(--fs-2xl); }
 [data-fs] .vt-thead { font-size: var(--fs-m); }
 [data-fs] .vt-lab { font-size: var(--fs-xl); }
 [data-fs] .vt-ask { font-size: 20px; }

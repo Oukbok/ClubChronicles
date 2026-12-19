@@ -31,18 +31,18 @@ import { type TermRow, TermsTable } from './TermsTable';
 import { personOf } from '../../game/person';
 
 import { decSep } from '../../i18n';
-export interface SponsorReq { kind: 'sponsor'; offerId?: string; naming?: string }
+export interface SponsorReq { kind: 'sponsor'; offerId?: string; naming?: string; /** Sponsor-Ereignis (vorzeitige Verlängerung, Abwerbeangebot) – game/sponsorDuel.ts. */ event?: string }
 
-const BONUS_LABEL: Record<BonusKey, string> = { title: 'Meisterprämie', cup: 'Pokalprämie', euro: 'Europapokal-Prämie', survive: 'Klassenerhalt-Prämie' };
-const BONUS_HINT: Record<BonusKey, string> = {
+export const BONUS_LABEL: Record<BonusKey, string> = { title: 'Meisterprämie', cup: 'Pokalprämie', euro: 'Europapokal-Prämie', survive: 'Klassenerhalt-Prämie' };
+export const BONUS_HINT: Record<BonusKey, string> = {
   title: 'einmalig, wenn du Meister wirst.', cup: 'einmalig für den Pokalsieg.',
   euro: 'halbe Prämie für die Teilnahme am Europapokal, doppelte für den Titel.', survive: 'wenn du in der 1. Liga die Klasse hältst.',
 };
 /** Vorschlag für eine neu hinzugefügte Prämie (Anteil am Jahreswert). */
-const BONUS_DEFAULT: Record<BonusKey, number> = { title: 0.25, cup: 0.12, euro: 0.15, survive: 0.08 };
-const BONUS_DESC: Record<BonusKey, string> = { title: 'Einmalig, wenn du Meister wirst', cup: 'Einmalig für den Pokalsieg', euro: 'Für Teilnahme und Titel im Europapokal', survive: 'Wenn du in der 1. Liga die Klasse hältst' };
-const EXTRA_LABEL: Record<SponsorExtra, string> = { friendly: 'Freundschaftsspiel', exclusive: 'Branchen-Exklusivität' };
-const EXTRA_DESC: Record<SponsorExtra, string> = { friendly: 'Ein Spiel bei ihm, einmal je Saison', exclusive: 'Kein zweiter Partner seiner Branche' };
+export const BONUS_DEFAULT: Record<BonusKey, number> = { title: 0.25, cup: 0.12, euro: 0.15, survive: 0.08 };
+export const BONUS_DESC: Record<BonusKey, string> = { title: 'Einmalig, wenn du Meister wirst', cup: 'Einmalig für den Pokalsieg', euro: 'Für Teilnahme und Titel im Europapokal', survive: 'Wenn du in der 1. Liga die Klasse hältst' };
+export const EXTRA_LABEL: Record<SponsorExtra, string> = { friendly: 'Freundschaftsspiel', exclusive: 'Branchen-Exklusivität' };
+export const EXTRA_DESC: Record<SponsorExtra, string> = { friendly: 'Ein Spiel bei ihm, einmal je Saison', exclusive: 'Kein zweiter Partner seiner Branche' };
 const IMAGE_WORD = ['unbedenklich', 'leicht umstritten', 'umstritten', 'hoch umstritten'];
 const pctText = (v: number) => `${Math.round(v * 100)} %`;
 const yearsWord = (y: number) => `${y} ${y === 1 ? 'Jahr' : 'Jahre'}`;
@@ -303,7 +303,7 @@ export function SponsorTalk({ g, req, onClose, onChange }: { g: Game; req: Spons
 }
 
 /** Kurzname einer Klausel für die Tabellenzeile (voller Text im Hinweisstreifen). */
-function clauseShort(k: SponsorClause): string {
+export function clauseShort(k: SponsorClause): string {
   switch (k.kind) {
     case 'camp': return `Pflichtreise ${campDestination(k.destId)?.place ?? ''}`.trim();
     case 'friendly': return 'Freundschaftsspiel';
@@ -317,7 +317,7 @@ function clauseShort(k: SponsorClause): string {
   }
 }
 
-const CLAUSE_HINT: Record<string, string> = {
+export const CLAUSE_HINT: Record<string, string> = {
   camp: 'Das Trainingslager bzw. die Sommerreise findet im Herkunftsland des Sponsors statt; verpasst du es, wird eine Vertragsstrafe von einem Viertel des Jahreswerts fällig. Dem Sponsor ist das viel wert (+12 %).',
   friendly: 'Einmal im Winter spielt die Mannschaft beim Sponsor: etwas Einnahmen, die Spieler werden müde. Für ihn eine Nebensache (+4 %).',
   relegationExit: 'Steigst du ab, endet der Vertrag sofort. Wer das streicht, kostet den Sponsor rund 6 %.',
