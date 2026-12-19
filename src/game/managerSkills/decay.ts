@@ -69,10 +69,10 @@ export interface SeasonPoints { bronze: number; silver: number; gold: number; wh
 
 /** Saisonbilanz (Wunsch Pascal 15.12.2026: wer gut abschneidet, hält seine Fähigkeiten hoch und hat Punkte übrig). */
 export const SEASON_RULES = {
-  goal: 2,          // Saisonziel erreicht: Bronze
+  // 19.12.2026 (Pascal: „insgesamt zu viele Punkte“) etwa halbiert: Ziel 2→1 Bronze, Spitzenplatz (Silber) und
+  // Europapokal gespielt (Bronze) gestrichen, Meisterschaft nur noch Gold (ohne Silber).
+  goal: 1,          // Saisonziel erreicht: Bronze
   beat: 1,          // drei Plätze besser als gefordert oder Meister, ohne dass es gefordert war: Silber
-  top3: 1,          // Platz 2 oder 3 in der 1. Liga: Silber
-  euro: 1,          // im Europapokal gespielt (ohne Titel): Bronze
 } as const;
 
 /** Saisonbilanz-Punkte aus dem Ergebnis der Saison (Platz, Erwartung, Titel). */
@@ -81,10 +81,9 @@ export function seasonPoints(r: { pos: number; exp: number; tier: number; titles
   const add = (t: string, rank: 'bronze' | 'silver' | 'gold', n: number) => { out[rank] += n; out.why.push({ t, r: rank, n }); };
   if (r.pos <= r.exp) add('Saisonziel erreicht', 'bronze', SEASON_RULES.goal);
   if (r.pos <= r.exp - 3 || (r.pos === 1 && r.exp > 1)) add('Saisonziel klar übertroffen', 'silver', SEASON_RULES.beat);
-  if (r.tier === 1 && r.pos >= 2 && r.pos <= 3) add('Spitzenplatz in der 1. Liga', 'silver', SEASON_RULES.top3);
-  if (r.euro && !r.titles.includes('Europapokal')) add('Im Europapokal gespielt', 'bronze', SEASON_RULES.euro);
   for (const t of r.titles) {
-    if (t === 'Meisterschaft' || t === 'Europapokal') { add(t, 'gold', 1); add(t, 'silver', 1); }
+    if (t === 'Europapokal') { add(t, 'gold', 1); add(t, 'silver', 1); }
+    else if (t === 'Meisterschaft') add(t, 'gold', 1);
     else if (t === 'Pokalsieg' || t === 'Aufstieg') add(t, 'silver', 1);
   }
   return out;
