@@ -25,7 +25,7 @@ import { hasTransferBan, lastRevenue } from '../engine/clubEconomy';
 import { fmtPrice } from '../ui/format';
 import { isAiClub, monthsLeftOf, squadOf } from './aiClubs';
 import { noteSquad } from './aiSquadLog';
-import { CHOICE_HANDLERS } from './eventsGame';
+import { CHOICE_HANDLERS } from './choiceHandlers';
 import { repairSquadLists } from './squads';
 import { loanCount, loanLimitBlocker, loanRulesNow, makeLoan } from './loanLife';
 import { lendToWorld, pickDest, worldLoanCtx, worldLoanMatchday, worldLoanName, worldLoansSeasonEnd, worldLoanTaker, type LoanDest } from './aiLoansWorld';

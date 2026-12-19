@@ -17,7 +17,7 @@ import { changeTreatment, dueRecurrence, recurWord, rollInjury, trainingRisk, tr
 import { makeMessage, pushMessage } from '../engine/messages';
 import type { Injury, Player } from '../types';
 import { fmtDay } from '../ui/format';
-import { CHOICE_HANDLERS } from './eventsGame';
+import { CHOICE_HANDLERS } from './choiceHandlers';
 import { aiInjuryReductions } from './staffGame';
 import type { Game } from './state';
 import { personOf } from './person';

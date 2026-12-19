@@ -15,7 +15,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
 await page.goto(`http://127.0.0.1:${server.address().port}/`); await page.waitForTimeout(500);
 await page.click('text=Spiel laden'); await page.waitForTimeout(800);
-await page.locator('.card.hoverable button:has-text("Laden")').first().click(); await page.waitForTimeout(12000);
+await page.locator('.svb-row button:has-text("Laden")').first().click(); await page.waitForTimeout(12000);
 const inGame = await page.locator('text=AKTUELLE LIGATABELLE').count() > 0;
 if (hits < 2) { console.error(`FEHLER Stück nicht frisch geholt (${hits}×)`); process.exitCode = 1; } else console.log('OK   vergiftetes Stück frisch geholt');
 if (!inGame) { console.error('FEHLER Spielstand nicht geladen'); process.exitCode = 1; } else console.log('OK   Spielstand danach geladen');

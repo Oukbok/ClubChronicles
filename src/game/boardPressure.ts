@@ -24,7 +24,7 @@ import { expectedPosition } from '../engine/environment';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { fmtDM } from '../ui/format';
 import { ensureCareer, BoardPressureState } from './careerState';
-import { CHOICE_HANDLERS } from './eventsGame';
+import { CHOICE_HANDLERS } from './choiceHandlers';
 import { headCoachNow, openCoachEntry } from './headCoaches';
 import { dismiss, severanceOf } from './trainerTeam';
 import type { Game } from './state';

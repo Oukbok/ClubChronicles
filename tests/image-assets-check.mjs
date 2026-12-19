@@ -33,6 +33,8 @@ const list = pre.slice(pre.indexOf('UI_TEXTURES'), pre.indexOf('];', pre.indexOf
 const textures = new Set([...list.matchAll(/'(assets\/[^']+)'/g)].map((m) => m[1]));
 for (const t of textures) if (!existsSync(toFile(t))) errors.push(`UI_TEXTURES: ${t} – Datei fehlt`);
 for (const [u, f] of cssUrls) {
+  // Newscenter-Rahmen gibt es je Jahrzehnt; gezeigt wird nur einer, ihn lädt die Zentrale selbst (alle fünf vorzuladen kostet ~70 MB).
+  if (u.startsWith('assets/dossier/frames/')) continue;
   if (f === '31-dossier.css' && !textures.has(u)) errors.push(`31-dossier.css: ${u} fehlt in UI_TEXTURES (src/ui/imagePreload.ts)`);
 }
 

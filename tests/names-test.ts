@@ -17,6 +17,7 @@ import { fanDeviceFor } from '../src/data/fanDevice';
 import { CAMP_LODGINGS } from '../src/data/campLodgings';
 import { CLUB_SEEDS } from '../src/data/generate';
 import { migrateSponsorNames } from '../src/game/sponsorRenameMigration';
+import { personOf } from '../src/game/person';
 import { sponsorLogoSlug, SPONSOR_LOGOS } from '../src/data/sponsorLogos';
 
 let fails = 0;
@@ -179,9 +180,10 @@ const g = {
     },
     b: { stadium: { name: 'Hanse-Stadion' }, commerce: { deals: [{ partner: 'Hanse Logistik' }] } },
   },
-  messages: [{ subject: 'Fans kritisieren den neuen Partner Uralgas Export', bodyText: 'Philtron und Telefunk-Werke' }],
   indoor: { current: { tournaments: [{ hall: 'Erdgas Arena' }] } },
 } as unknown as Parameters<typeof migrateSponsorNames>[0];
+// Posteingang gehört seit Mehrspieler 2a dem Menschen (game/person.ts)
+personOf(g).messages = [{ subject: 'Fans kritisieren den neuen Partner Uralgas Export', bodyText: 'Philtron und Telefunk-Werke' }] as never;
 migrateSponsorNames(g);
 const once = JSON.stringify(g);
 migrateSponsorNames(g);

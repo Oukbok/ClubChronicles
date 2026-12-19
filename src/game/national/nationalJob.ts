@@ -25,7 +25,7 @@ import { campaignField } from './qualification';
 import { addDaysISO } from '../../engine/trainingPlan';
 import { hashStr } from '../../engine/leagues';
 import { makeMessage, pushMessage } from '../../engine/messages';
-import { CHOICE_HANDLERS } from '../eventsGame';
+import { CHOICE_HANDLERS } from '../choiceHandlers';
 import { createPick, ownCampaignStrength } from './nationalPick';
 import type { NjPick } from './nationalPick';
 import { natTournamentName } from '../../data/competitions/overrides';

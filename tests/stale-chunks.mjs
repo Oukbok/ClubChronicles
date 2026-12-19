@@ -18,7 +18,7 @@ page.on('console', (m) => { if (m.type() === 'error') errs.push('console ' + m.t
 await page.goto(`http://127.0.0.1:${server.address().port}/?nopreload`); await page.waitForTimeout(300);
 stale = true;
 await page.click('text=Spiel laden'); await page.waitForTimeout(800);
-await page.locator('.card.hoverable button:has-text("Laden")').first().click(); await page.waitForTimeout(10000);
+await page.locator('.svb-row button:has-text("Laden")').first().click(); await page.waitForTimeout(10000);
 const inGame = await page.locator('text=AKTUELLE LIGATABELLE').count() > 0;
 const js = errs.filter((e) => e.startsWith('JS'));
 if (reloads !== 1) { console.error(`FEHLER Neuladen: ${reloads}×`); process.exitCode = 1; } else console.log('OK   Seite einmal neu geladen');

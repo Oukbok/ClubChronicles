@@ -23,7 +23,7 @@ import type { Club, Kit } from '../types';
 import { clubMgmt } from './clubMgmt';
 import { humanData, humanDataPeek } from './humanData';
 import { personOf } from './person';
-import { CHOICE_HANDLERS } from './eventsGame';
+import { CHOICE_HANDLERS } from './choiceHandlers';
 import { ensureMerchShop } from './merchGame';
 import { checkWish, makerHonours, pickWish, wishDef, wishDesign, wishEffect, wishReaction, type KitWishId } from './kitWishes';
 import type { Game } from './state';

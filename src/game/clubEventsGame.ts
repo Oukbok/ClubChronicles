@@ -23,7 +23,7 @@ import { Club, InboxMessage, MessageChoice, Player } from '../types';
 import { fmtFullDM } from '../ui/format';
 import { isRivalOfMine } from './rivalryGame';
 import { ensureEnvironment } from './environmentGame';
-import { CHOICE_HANDLERS } from './eventsGame';
+import { CHOICE_HANDLERS } from './choiceHandlers';
 import { Game } from './state';
 import { simAiOnly } from './simHuman';
 import { personOf } from './person';

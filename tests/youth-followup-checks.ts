@@ -38,8 +38,10 @@ export function runYouthFollowUpChecks(): void {
   const old = { ...note!, id: 'alt', bodyText: 'x am Verhandlungstisch an (Knöpfe unten oder Rechtsklick › „Profivertrag anbieten“).', actionRequired: true,
     choices: [{ id: `renew:${last[0].id}`, label: 'Vertrag anbieten' }, { id: 'later', label: 'Später entscheiden' }],
     eventRef: { type: FOLLOW_NOTE, deadline: '1976-06-29', defaultChoice: 'later' } };
-  const mg = { messages: [old] } as unknown as Game;
-  migrateYouthFollowNotes(mg); migrateYouthFollowNotes(mg);
+  // Postfach gehört seit Mehrspieler 2a der Person (personOf(g).messages)
+  personOf(g).messages.push(old as any);
+  migrateYouthFollowNotes(g); migrateYouthFollowNotes(g);
+  personOf(g).messages = personOf(g).messages.filter((m) => m !== old);
   ok(!old.choices && !old.eventRef && !old.actionRequired && old.bodyText.endsWith('an: Rechtsklick auf den Namen › „Profivertrag anbieten“.'), 'alte Entscheidung wird beim Laden zum Hinweis');
   const exp = last.map((p) => offerChance(p) * 18);
   console.log(`erwartete Angebote je Saison (Rückrunde, 18 Montage): ${exp.reduce((a, b) => a + b, 0).toFixed(2)} für ${last.length} Spieler (bester ${exp[0].toFixed(2)})`);

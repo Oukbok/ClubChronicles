@@ -321,7 +321,7 @@ export const LEGEND_COUNTRIES: Record<string, string> = {
   GUI: 'Guinea', KOS: 'Kosovo', VEN: 'Venezuela', GAM: 'Gambia', EQG: 'Äquatorialguinea',
   DOM: 'Dominikanische Republik', LUX: 'Luxemburg', ANG: 'Angola', IDN: 'Indonesien', CGO: 'Kongo',
   GNB: 'Guinea-Bissau', MAD: 'Madagaskar', BFA: 'Burkina Faso', NZL: 'Neuseeland', ZIM: 'Simbabwe',
-  CTA: 'Zentralafrika', CPV: 'Kap Verde', HAI: 'Haiti', SUR: 'Suriname', PHI: 'Philippinen', CRC: 'Costa Rica',
+  CTA: 'Zentralafrikanische Republik', CPV: 'Kap Verde', HAI: 'Haiti', SUR: 'Suriname', PHI: 'Philippinen', CRC: 'Costa Rica',
   CUW: 'Curaçao', SYR: 'Syrien', MLT: 'Malta', ARM: 'Armenien', KAZ: 'Kasachstan', IRQ: 'Irak', LTU: 'Litauen',
   UZB: 'Usbekistan', SIN: 'Singapur', UGA: 'Uganda', LBY: 'Libyen', COM: 'Komoren', CUB: 'Kuba', LBN: 'Libanon',
   BLR: 'Belarus', RWA: 'Ruanda', MTN: 'Mauretanien', THA: 'Thailand', TAN: 'Tansania', GIB: 'Gibraltar',

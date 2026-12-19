@@ -29,7 +29,7 @@ import { rollInjury } from '../engine/injuries';
 import { addBrand, ensureBrand } from '../engine/clubEconomy';
 import { Player } from '../types';
 import { addTitleRecord } from './clubRecords';
-import { CHOICE_HANDLERS } from './eventsGame';
+import { CHOICE_HANDLERS } from './choiceHandlers';
 import { BreakCache, indoorHoliday } from './indoorWindow';
 import { reconcileIndoor } from './indoorReconcile';
 import { MODERN_RULES, decideRevival, indoorPhaseFor, modernIndoor, nationalTournamentDay, syncIndoorMode, updateRevival } from './indoorMode';

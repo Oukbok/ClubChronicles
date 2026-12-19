@@ -19,7 +19,7 @@ import { economyScale, yearOf } from '../../engine/economy';
 import { book } from '../../engine/finances';
 import { makeMessage, pushMessage } from '../../engine/messages';
 import { generateYouthPlayer } from '../../engine/youth';
-import { CHOICE_HANDLERS } from '../eventsGame';
+import { CHOICE_HANDLERS } from '../choiceHandlers';
 import { careerLog, ensureCareer } from '../careerState';
 import { ownFixtures } from '../trainingWeek';
 import { inWinterBreak, summerWindow } from '../winterShared';

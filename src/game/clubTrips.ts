@@ -36,7 +36,7 @@ import type { Club, Player } from '../types';
 import { fmtDM, fmtDay } from '../ui/format';
 import type { PlanMeta, PlanResult, Tone } from './calendarPlans';
 import { addBoost, logRoom, roomOf } from './dressingRoomGame';
-import { CHOICE_HANDLERS } from './eventsGame';
+import { CHOICE_HANDLERS } from './choiceHandlers';
 import { humanData } from './humanData';
 import { seasonOfDate } from './managerLog';
 import { moraleJolt } from './moraleJolt';

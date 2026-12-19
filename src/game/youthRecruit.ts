@@ -21,7 +21,7 @@ import { YOUTH_RECRUIT_EVENTS, YouthRecruitEvent } from '../data/youthRecruitEve
 import { ATTRIBUTE_LABELS_DE as ATTRIBUTE_LABEL, Player } from '../types';
 import { tx } from '../i18n';
 import { fmtPrice } from '../ui/format';
-import { CHOICE_HANDLERS } from './eventsGame';
+import { CHOICE_HANDLERS } from './choiceHandlers';
 import { Game } from './state';
 import { simAiOnly } from './simHuman';
 import { personOf } from './person';

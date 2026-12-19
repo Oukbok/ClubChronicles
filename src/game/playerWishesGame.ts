@@ -23,7 +23,7 @@ import { CalendarEngine } from '../engine/calendar';
 import { recordTransfer } from '../engine/history';
 import { Club, Player } from '../types';
 import { fmtPrice, fmtWage } from '../ui/format';
-import { CHOICE_HANDLERS } from './eventsGame';
+import { CHOICE_HANDLERS } from './choiceHandlers';
 import { repairSquadLists } from './squads';
 import { Game } from './state';
 import { agentFor, agentTerms, relOf } from './agents';

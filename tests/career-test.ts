@@ -168,13 +168,15 @@ const loaned = Object.values(g6.players).filter((p) => p.loan);
 if (!loans || loaned.length !== loans) fail(`Leihen: ${loans} gemeldet, ${loaned.length} markiert`);
 for (const p of loaned) {
   const from = g6.clubs[p.loan!.fromClubId], to = g6.clubs[p.clubId];
+  // Leihen an Weltvereine (game/aiLoansWorld.ts, seit #394): Ziel steht nicht in g.clubs, nur der Abgang zählt
+  if (!to) { if (from?.playerIds.includes(p.id)) fail('Leihspieler an Weltverein steht noch im Kader'); continue; }
   if (!to.playerIds.includes(p.id) || from.playerIds.includes(p.id)) fail('Leihspieler doppelt/falsch zugeordnet');
   if ((to.reputation ?? 0) > (from.reputation ?? 0) - 4) fail('Leihe an einen größeren Verein');
   if (p.age > 22) fail('Leihspieler zu alt');
 }
 // Kaufoption: Stammspieler mit guten Noten meist ja, Bankdrücker fast nie, leere Kasse nie.
 {
-  const p = loaned[0], holder = g6.clubs[p.clubId];
+  const p = loaned.find((x) => g6.clubs[x.clubId])!, holder = g6.clubs[p.clubId];
   p.loan!.optionFee = 50000;
   // Kasse sicher gefüllt – geprüft wird die Leistungsregel; „ohne Geld“ unten setzt sie auf 0.
   holder.finances.balance = Math.max(holder.finances.balance, 50_000_000);

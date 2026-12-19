@@ -22,7 +22,7 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { fmtPrice } from '../ui/format';
 import { aiTransferBudget } from './aiClubs';
 import { noteSquad } from './aiSquadLog';
-import { CHOICE_HANDLERS } from './eventsGame';
+import { CHOICE_HANDLERS } from './choiceHandlers';
 import {
   CareerState, careerLog, clubNameOf, currentStint, ensureCareer, goalFor, isCareerMode, isJobClub, JobOffer, jobLevel,
   managerWageFor, playerTier, tierOf,
