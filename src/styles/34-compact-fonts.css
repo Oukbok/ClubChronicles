@@ -1495,6 +1495,8 @@
 [data-fs] .spc-stadium .spc-stand small { font-size: var(--fs-m); }
 [data-fs] .spd-li b { font-size: var(--fs-l); }
 [data-fs] .spd-li small { font-size: var(--fs-s); }
+[data-fs] .spd-kvs > div .sp-clauses,
+[data-fs] .spd-kvs > div .sp-none { font-size: inherit; }
 
 /* 28-positions.css */
 [data-fs] .psk-hint { font-size: var(--fs-xs); }
