@@ -60,6 +60,8 @@ export interface BudgetPlan {
   spent: { infra: number; youth: number; youthBuild?: number };
   /** Sonderbudget des Vorstands für Bauvorhaben (game/budgetSpecial.ts): freigegeben, Anträge, letzte Ablehnung. */
   special?: { granted: number; asked: number; refusedOn?: string };
+  /** Nachverhandeltes Transferbudget (game/transferBudgetAsk.ts): freigegeben (nominal), Anträge, letzte Ablehnung. */
+  transferAsk?: { granted: number; asked: number; refusedOn?: string };
   /** Saisonbilanz (beim Saisonwechsel geschrieben). */
   result?: { income: IncomeSplit; spent: BudgetSplit; balanceEnd: number; boardDelta: number };
 }

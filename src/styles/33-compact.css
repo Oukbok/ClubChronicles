@@ -96,9 +96,6 @@
 [data-ui] .vt-thead, [data-ui] .vt-row { grid-template-columns: 210px 154px minmax(0, 1fr) 96px 82px 44px; column-gap: 10px; padding: 0 12px; }
 [data-ui="narrow"] .vt-thead, [data-ui="narrow"] .vt-row { grid-template-columns: 196px 146px minmax(0, 1fr) 84px 82px 44px; column-gap: 8px; padding: 0 10px; }
 [data-fs] .vt-thead { letter-spacing: 0; }
-[data-fs] .vt-pos-num > span { white-space: normal; line-height: 1.1; letter-spacing: 0; }
-[data-fs] .vt-pos-num.gap { padding: 6px 8px; }
-[data-fs] .vt-pos-nums { gap: 8px; }
 /* Budget: Kurzform unter den Säulen (ui/Short.tsx), ohne Sperrung */
 [data-fs] .bud-colf-name { letter-spacing: 0; padding: 1px 0; }
 [data-fs] .bud-cols-foot { gap: 6px; }

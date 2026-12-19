@@ -57,7 +57,17 @@ export interface SponsorTerms {
   /** Indizes der gestrichenen Klauseln (in base.clauses). */
   drop: number[];
   option: boolean;
+  /** Gegenleistungen, die du zusätzlich anbietest (Wunsch Pascal 19.12.2026: „Vertragspunkt hinzufügen“). */
+  add?: SponsorExtra[];
 }
+
+/** Klauseln, die du dem Sponsor von dir aus anbieten kannst – er zahlt dafür mehr (Wert wie clausePremium). */
+export type SponsorExtra = 'friendly' | 'exclusive';
+export const SPONSOR_EXTRAS: SponsorExtra[] = ['friendly', 'exclusive'];
+/** Was eine angebotene Gegenleistung dem Sponsor wert ist (Anteil am Jahreswert). */
+export const extraPremium = (k: SponsorExtra) => clausePremium({ kind: k } as SponsorClause);
+/** Kann diese Gegenleistung angeboten werden (steht noch nicht im Angebot)? */
+export const extraOpen = (b: SponsorBase, k: SponsorExtra) => !b.clauses.some((c) => c.kind === k);
 
 export interface SponsorNegCtx {
   /** Chance je Saison: Meister, Pokalsieg, Europapokal-Teilnahme, Klassenerhalt. */
@@ -100,6 +110,7 @@ export function sponsorCost(t: SponsorTerms, b: SponsorBase, c: SponsorNegCtx): 
   v += bonusCost(t.bonuses, c);
   for (const i of t.drop) { const k = b.clauses[i]; if (k && !clauseFixed(k)) v += clausePremium(k) * b.value; }
   if (t.option && !b.option) v += OPTION_PREMIUM * b.value;
+  for (const k of t.add ?? []) if (extraOpen(b, k)) v -= extraPremium(k) * b.value;
   if (!t.option && b.option) v -= OPTION_PREMIUM * b.value;
   return v;
 }
@@ -151,6 +162,8 @@ export function sponsorCounter(t: SponsorTerms, cur: SponsorTerms, b: SponsorBas
   const d = buildSponsorDemand(b, c);
   const locked = new Set<string>(locks);
   const x: SponsorTerms = { ...cur, bonuses: { ...cur.bonuses }, drop: [...cur.drop] };
+  // Angebotene Gegenleistungen nimmt er gern mit.
+  x.add = t.add?.length ? [...t.add] : undefined;
   x.years = clamp(t.years, b.range[0], b.range[1]);
   for (const k of BONUS_KEYS) {
     const want = t.bonuses[k] ?? 0, have = cur.bonuses[k] ?? 0;
@@ -194,5 +207,6 @@ export function sponsorTotal(t: SponsorTerms, c: SponsorNegCtx): { year: number;
 export function termsClauses(t: SponsorTerms, b: SponsorBase): SponsorClause[] {
   const out = b.clauses.filter((k, i) => clauseFixed(k) || !t.drop.includes(i)).map((k) => ({ ...k }));
   if (t.option) out.push({ ...OPTION_CLAUSE });
+  for (const k of t.add ?? []) if (extraOpen(b, k)) out.push({ kind: k } as SponsorClause);
   return out;
 }

@@ -29,7 +29,7 @@ import { CLAUSE_ORDER, fmtClause, playerRows } from '../contract/ContractTable';
 import { NegCard, NegFrame, type NegStep } from './NegFrame';
 import { Mood, Row, TalkLog } from './NegParts';
 import { Outcome, type OutcomeData } from './Outcome';
-import { PositionBar } from './PositionBar';
+import { PositionBar, fitAmount } from './PositionBar';
 import { TermsTable } from './TermsTable';
 import { personOf } from '../../game/person';
 
@@ -175,9 +175,12 @@ export function PlayerTalk({ g, req, onClose, onChange, steps }: { g: Game; req:
             <NegCard title="Verhandlungsposition" info="v2_position" className="vt-poscard" right={`Runde ${v.round} von ${v.maxRounds}`}>
               <PositionBar p={{
                 offer: v.worth!(offer!), ask: v.askWorth, open: 1, zone: v.zone, hist: v.hist, fmt: pctText,
-                offerLabel: 'Dein Paket', askLabel: v.round ? 'Seine Forderung' : 'Seine Forderung (Eröffnung)',
-                zoneLabel: 'Dein Stab schätzt: ab hier unterschreibt er', unit: 'Wert für ihn, gemessen an seiner ersten Forderung (= 100 %)',
-                gapFmt: (x) => `Differenz ${Math.round(x * 100)} %`,
+                adviser: 'Dein Stab', field: 'Gehalt',
+                fit: (target) => {
+                  const ref = v.ask!.wage;
+                  const x = fitAmount((wage) => v.worth!({ ...offer!, wage }), Math.max(10, Math.round(ref * 0.5 / 10) * 10), ref * 1.4, 10, target, false);
+                  return x == null ? null : { text: fmtWage(x), apply: () => setOffer({ ...offer!, wage: x }) };
+                },
               }} />
             </NegCard>
             <NegCard title="Vertragspunkte" className="vt-tablecard" right={locks.length ? `${locks.length} nicht verhandelbar` : undefined}>

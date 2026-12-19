@@ -1720,7 +1720,7 @@ export const INFO_TEXTS = {
   },
   v2_position: {
     title: 'Verhandlungsposition',
-    text: 'Die Leiste zeigt, wo beide Seiten stehen: dein Paket (rund) und die Forderung (Raute) auf derselben Skala, gemessen am Wert für dein Gegenüber. Dein Marker wandert beim Einstellen sofort mit. Die schraffierte Zone ist eine Schätzung deines Stabs, wo eine Einigung liegt – je besser dein Stab, desto genauer. Rechts siehst du, wie ihr euch von Runde zu Runde annähert.',
+    text: 'Wie wahrscheinlich dein Gegenüber zusagt, in Worten und fünf Stufen – sie wandert beim Einstellen sofort mit. Daneben rät dein Stab, wie hoch der Hauptbetrag für eine gute Chance sein müsste; der Knopf setzt ihn direkt, die übrigen Punkte bleiben. Je besser dein Stab und je mehr Runden gelaufen sind, desto genauer der Rat.',
     wiki: 'negotiation-table',
   },
   v2_fest: {

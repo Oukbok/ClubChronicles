@@ -23,15 +23,16 @@ import type { Game } from '../../game/state';
 import {
   cancelTalk, clubOffer, inTransferWindow, scoutKnowledge, sellerLevers, sellerOf, sellerStance, swapValueFor, type TransferTalk,
 } from '../../game/transferTalks';
-import { fmtPrice, fmtPriceRange } from '../../ui/format';
+import { fmtPrice, fmtPriceRange, pricePerUnit } from '../../ui/format';
 import Seg from '../../ui/Seg';
 import Select from '../../ui/Select';
 import { NegCard, NegFrame, type NegStep } from './NegFrame';
 import { Amount, Balance, Mood, Row, TalkLog, ValueStack } from './NegParts';
 import { Outcome, type OutcomeData } from './Outcome';
-import { PositionBar } from './PositionBar';
+import { PositionBar, fitAmount } from './PositionBar';
 import { PermitRow } from './PermitRow';
-import { type TermRow, TermsTable } from './TermsTable';
+import { BudgetFix } from './BudgetFix';
+import { type OptionalPoint, type TermRow, TermsTable } from './TermsTable';
 import { valueSpan } from '../../game/knownMoney';
 import { priceSpanText } from '../../components/EstMoney';
 import { StarRating } from '../../components/StarRating';
@@ -126,17 +127,18 @@ export function ClubTalk({ g, talk: t, onClose, onChange, onNext, steps }: {
     key, status: status(key), weight: st?.weights[key], known, lockable, locked: locks.includes(key), onLock: () => toggleLock(key), changed: !!t.asks?.includes(key),
   });
   const rows: TermRow[] = [];
+  const opt = (group: string, desc: string, asked: boolean, used: boolean, onRemove: () => void, onAdd?: () => void): OptionalPoint => ({ group, desc, asked, used, onRemove, onAdd });
   // Leihen laufen über einen eigenen Tisch (screens/negotiation/LoanTalk.tsx, „Leihe anfragen“); alte Gespräche mit Leihpaket zeigen Gebühr/Option weiter.
   rows.push({
     ...base('fee'), label: pk.loan ? 'Leihgebühr' : 'Ablöse',
     ask: c ? fmtPrice(c.fee) : t.round ? fmtPrice(t.currentAsk) : 'noch offen',
     onAdopt: c ? () => set({ fee: c.fee }) : undefined,
-    control: <Amount label={pk.loan ? 'Leihgebühr' : 'Ablöse'} value={pk.fee} min={pk.loan ? 5000 : lo} max={hi} step={5000} onChange={(v) => set({ fee: v })} text={fmtPrice(pk.fee)} miss={!!c && pk.fee < c.fee} />,
+    control: <Amount label={pk.loan ? 'Leihgebühr' : 'Ablöse'} value={pk.fee} min={pk.loan ? 5000 : lo} max={hi} step={5000} perUnit={pricePerUnit()} onChange={(v) => set({ fee: v })} text={fmtPrice(pk.fee)} miss={!!c && pk.fee < c.fee} />,
     hint: <><b>{pk.loan ? 'Leihgebühr' : 'Ablöse'}</b> – der feste Betrag. Alles andere im Paket rechnet der Verkäufer mit Abschlag an – wie stark, hängt von seiner Lage ab.</>,
   });
   if (pk.loan) rows.push({
     ...base('option'), label: 'Kaufoption', info: 'leihe', ask: askOf('option', (x) => fmtPrice(x.optionFee ?? 0)), onAdopt: c ? () => set({ optionFee: c.optionFee }) : undefined,
-    control: <Amount label="Kaufoption" value={pk.optionFee ?? 0} min={lo} max={hi * 1.3} step={5000} onChange={(v) => set({ optionFee: v })} text={fmtPrice(pk.optionFee ?? 0)} />,
+    control: <Amount label="Kaufoption" value={pk.optionFee ?? 0} min={lo} max={hi * 1.3} step={5000} perUnit={pricePerUnit()} onChange={(v) => set({ optionFee: v })} text={fmtPrice(pk.optionFee ?? 0)} />,
     hint: <><b>Kaufoption</b> – Zu diesem Preis darfst du ihn am Ende der Leihe fest verpflichten. Für den Verkäufer zählt sie zu 60 %.</>,
   });
   if (!pk.loan) {
@@ -149,27 +151,32 @@ export function ClubTalk({ g, talk: t, onClose, onChange, onNext, steps }: {
       hint: <><b>Zahlung</b> – Raten schonen dein Transferbudget: Heute zählt nur die erste Rate, der Rest wird jährlich fällig. Wer Geld braucht, rechnet spätere Raten deutlich schlechter an.</>,
     });
     rows.push({
+      optional: opt('Nachschläge', 'Fällig nach 20 Pflichtspielen für dich', !!c?.bonus, pk.bonus > 0, () => set({ bonus: 0 }), () => set({ bonus: r5k(pk.fee * 0.1) })),
       ...base('bonus'), label: 'Nachschlag nach Einsätzen', ask: askOf('bonus', (x) => (x.bonus ? fmtPrice(x.bonus) : 'keiner')), onAdopt: c ? () => set({ bonus: c.bonus }) : undefined,
-      control: <Amount label="Nachschlag nach Einsätzen" value={pk.bonus} min={0} max={Math.max(50000, r5k(pk.fee * 0.5))} step={5000} onChange={(v) => set({ bonus: v })} text={pk.bonus ? fmtPrice(pk.bonus) : 'keiner'} miss={!!c && pk.bonus < c.bonus} />,
+      control: <Amount label="Nachschlag nach Einsätzen" value={pk.bonus} min={0} max={Math.max(50000, r5k(pk.fee * 0.5))} step={5000} perUnit={pricePerUnit()} onChange={(v) => set({ bonus: v })} text={pk.bonus ? fmtPrice(pk.bonus) : 'keiner'} miss={!!c && pk.bonus < c.bonus} />,
       hint: <><b>Nachschlag nach Einsätzen</b> – fällig am Saisonende, wenn er mindestens 20 Pflichtspiele für dich gemacht hat. Der Verkäufer rechnet ihn umso höher an, je sicherer der Spieler bei dir spielt.</>,
     });
     rows.push({
+      optional: opt('Nachschläge', 'Fällig, wenn du Europapokal erreichst', !!c?.euroBonus, (pk.euroBonus ?? 0) > 0, () => set({ euroBonus: 0 }), () => set({ euroBonus: r5k(pk.fee * 0.1) })),
       ...base('euro'), label: 'Nachschlag bei Europapokal', ask: askOf('euro', (x) => (x.euroBonus ? fmtPrice(x.euroBonus) : 'keiner')), onAdopt: c ? () => set({ euroBonus: c.euroBonus }) : undefined,
-      control: <Amount label="Nachschlag bei Europapokal" value={pk.euroBonus ?? 0} min={0} max={Math.max(50000, r5k(pk.fee * 0.3))} step={5000} onChange={(v) => set({ euroBonus: v })} text={pk.euroBonus ? fmtPrice(pk.euroBonus) : 'keiner'} miss={!!c && (pk.euroBonus ?? 0) < (c.euroBonus ?? 0)} />,
+      control: <Amount label="Nachschlag bei Europapokal" value={pk.euroBonus ?? 0} min={0} max={Math.max(50000, r5k(pk.fee * 0.3))} step={5000} perUnit={pricePerUnit()} onChange={(v) => set({ euroBonus: v })} text={pk.euroBonus ? fmtPrice(pk.euroBonus) : 'keiner'} miss={!!c && (pk.euroBonus ?? 0) < (c.euroBonus ?? 0)} />,
       hint: <><b>Nachschlag bei Europapokal</b> – fällig, wenn du am Saisonende auf einem Europapokal-Platz stehst und er noch bei dir spielt. Zahlt sich für dich aus, wenn der Erfolg ausbleibt.</>,
     });
     rows.push({
+      optional: opt('Beteiligungen', 'Anteil an einem späteren Weiterverkauf', !!c?.sellOn, pk.sellOn > 0, () => set({ sellOn: 0 }), () => set({ sellOn: 0.1 })),
       ...base('sellOn'), label: 'Weiterverkaufsbeteiligung', ask: askOf('sellOn', (x) => (x.sellOn ? pct(x.sellOn) : 'keine')), onAdopt: c ? () => set({ sellOn: c.sellOn }) : undefined,
       control: <Seg<number> size="s" value={pk.sellOn} onChange={(v) => set({ sellOn: v })} options={[0, 0.1, 0.15, 0.2, 0.3].map((v) => ({ v, label: v ? pct(v) : 'keine' }))} aria-label="Weiterverkaufsbeteiligung" />,
       hint: <><b>Weiterverkaufsbeteiligung</b> – Verkaufst du ihn später weiter, bekommt der alte Verein diesen Anteil der Ablöse. Bei jungen Spielern mit Zukunft ist das dem Verkäufer viel wert.</>,
     });
     if (st && st.friendlyValue > 0) rows.push({
+      optional: opt('Gegenleistungen', 'Freundschaftsspiel beim Verkäufer', !!c?.friendly, !!pk.friendly, () => set({ friendly: false }), () => set({ friendly: true })),
       ...base('friendly'), label: 'Ablösespiel', ask: c ? (c.friendly ? 'gewünscht' : 'nicht nötig') : '–', onAdopt: c ? () => set({ friendly: !!c.friendly }) : undefined,
       control: <><Seg<number> size="s" value={pk.friendly ? 1 : 0} onChange={(v) => set({ friendly: v === 1 })} options={[{ v: 0, label: 'keins' }, { v: 1, label: 'vereinbaren' }]} aria-label="Ablösespiel" />
         <span className="vt-ctl-note">Einnahmen rund {fmtPrice(st.friendlyValue)} für {seller.shortName ?? seller.name}</span></>,
       hint: <><b>Ablösespiel</b> – Du trittst zu einem Freundschaftsspiel beim Verkäufer an, die Einnahmen des Abends gehören ihm. Kostet dich kein Geld, aber deine Mannschaft etwas Frische. Bis in die 1990er ein üblicher Teil der Ablöse.</>,
     });
     rows.push({
+      optional: opt('Gegenleistungen', 'Einer deiner Spieler geht im Tausch', false, !!pk.swapPlayerId, () => set({ swapPlayerId: undefined })),
       ...base('swap', false), label: 'Tauschspieler', ask: '–', status: 'na',
       control: <><Select className="vt-select" value={pk.swapPlayerId ?? ''} onChange={(v) => set({ swapPlayerId: v || undefined })} aria-label="Tauschspieler">
         <option value="">kein Tausch</option>
@@ -178,6 +185,7 @@ export function ClubTalk({ g, talk: t, onClose, onChange, onNext, steps }: {
       hint: <><b>Tauschspieler</b> – Der Verkäufer rechnet einen deiner Spieler nach seinem eigenen Bedarf an – und nur, wenn der Spieler selbst dorthin wechseln will.</>,
     });
     if (year >= CLAUSE_FROM.buyBack) rows.push({
+      optional: opt('Beteiligungen', 'Er darf ihn zwei Jahre lang zurückholen', !!c?.buyBack, !!pk.buyBack, () => set({ buyBack: 0 }), () => set({ buyBack: r5k(pk.fee * 1.5) })),
       ...base('buyBack'), label: 'Rückkaufoption', ask: c ? (c.buyBack ? fmtPrice(c.buyBack) : 'keine') : '–',
       control: <Seg<number> size="s" value={pk.buyBack ? 1 : 0} onChange={(v) => set({ buyBack: v ? r5k(pk.fee * 1.5) : 0 })} options={[{ v: 0, label: 'keine' }, { v: 1, label: fmtPrice(r5k(pk.fee * 1.5)) }]} aria-label="Rückkaufoption" />,
       hint: <><b>Rückkaufoption</b> – Der Verkäufer darf ihn zwei Jahre lang zu diesem Preis zurückholen. Macht ihm den Abschied leichter.</>,
@@ -217,7 +225,7 @@ export function ClubTalk({ g, talk: t, onClose, onChange, onNext, steps }: {
       context={<>Transfer · {p.fullName} · {seller.name}</>}
       foot={<>
         <div className={`vt-notice${notice?.bad || (open && over) ? ' bad' : ''}`} aria-live="polite">
-          {outcome ? '' : notice?.text ?? (over ? `Über deinem Transferbudget (${fmtPrice(own.finances.transferBudget)}) – der Vorstand gibt das nicht frei.` : 'Stelle dein Paket zusammen. Zu niedrige Angebote kosten Geduld.')}
+          {outcome ? '' : notice?.text ?? (over ? `Über deinem Transferbudget (${fmtPrice(own.finances.transferBudget)}) – schichte rechts unter „Auswirkung“ um oder frag den Vorstand.` : 'Stelle dein Paket zusammen. Zu niedrige Angebote kosten Geduld.')}
         </div>
         <div className="vt-actions">
           {open && <button type="button" className="b3 b3-l vt-cancel" onClick={cancel}>Verhandlung abbrechen</button>}
@@ -266,9 +274,11 @@ export function ClubTalk({ g, talk: t, onClose, onChange, onNext, steps }: {
             <NegCard title="Verhandlungsposition" info="v2_position" className="vt-poscard" right={t.round ? `Runde ${t.round}` : 'noch kein Angebot'}>
               <PositionBar p={{
                 offer: worth, ask: t.round ? t.currentAsk : null, open: t.round ? Math.max(firstAsk, t.currentAsk) : t.estimate[1], zone, hist: t.hist ?? [], fmt: (v) => fmtPrice(r5k(v)),
-                offerLabel: 'Dein Paket', askLabel: 'Forderung', askUnknown: 'offen',
-                zoneLabel: t.round ? 'Sportdirektor schätzt: Schmerzgrenze des Verkäufers' : 'Sportdirektor schätzt: so viel wird er fordern',
-                unit: 'Wert des Pakets für den Verkäufer – Raten, Nachschläge und Beteiligungen zählen mit Abschlag',
+                adviser: 'Dein Sportdirektor', field: pk.loan ? 'Leihgebühr' : 'Ablöse',
+                fit: (target) => {
+                  const x = fitAmount((fee) => packageValue({ ...draft, fee }, st ?? undefined), pk.loan ? 5000 : lo, hi, 5000, target, false);
+                  return x == null ? null : { text: fmtPrice(x), apply: () => set({ fee: x }) };
+                },
               }} />
             </NegCard>
             <NegCard title="Das Paket" className="vt-tablecard" right={locks.length ? `${locks.length} nicht verhandelbar` : undefined}>
@@ -291,6 +301,7 @@ export function ClubTalk({ g, talk: t, onClose, onChange, onNext, steps }: {
           <Row k="Transferbudget">{fmtPrice(Math.max(0, own.finances.transferBudget))}</Row>
           <Row k={pk.loan ? 'Leihgebühr jetzt' : 'Sofort fällig'} tone={over ? 'neg' : undefined} strong>{fmtPrice(upfront)}</Row>
           <div className="vt-meter"><span className={over ? 'bad' : ''} style={{ width: `${Math.min(100, (upfront / Math.max(1, own.finances.transferBudget)) * 100)}%` }} /></div>
+          {open && <BudgetFix g={g} upfront={upfront} what={`den Wechsel von ${p.fullName}`} onChange={() => { setNotice(null); setTick((x) => x + 1); onChange(); }} />}
           <Row k="Spätere Raten">{later > 0 ? fmtPrice(later) : '–'}</Row>
           <Row k="Nur bei Erfolg">{pk.bonus + (pk.euroBonus ?? 0) > 0 ? fmtPrice(pk.bonus + (pk.euroBonus ?? 0)) : '–'}</Row>
           <Row k="Höchstens insgesamt">{fmtPrice(pk.fee + pk.bonus + (pk.euroBonus ?? 0) + (pk.loan ? pk.optionFee ?? 0 : 0))}</Row>

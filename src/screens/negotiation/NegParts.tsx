@@ -3,7 +3,8 @@
 // Position stärkt oder schwächt), Stimmung mit Geduld und Runden, Gespräch als
 // Wortwechsel, Stand je Punkt, „nicht verhandelbar“, Regler mit Feinschritten.
 // =============================================================================
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { parseAmount } from '../../ui/format';
 import Icon from '../../components/Icon';
 import { LevelBoxes, SignBoxes } from '../../ui/StepBoxes';
 
@@ -125,19 +126,39 @@ export function Dots({ n, known = true }: { n: number; known?: boolean }) {
 }
 
 // ---------------------------------------------------------------- Regler
-/** Schieberegler mit Feinschritten (− / +) und dem Wert rechts. */
-export function Amount({ value, min, max, step, onChange, label, text, miss, disabled }: {
+/** Schieberegler mit Feinschritten (− / +) und dem Wert rechts. Mit `perUnit` (angezeigte
+ *  Währungseinheiten je Wert) lässt sich der Betrag anklicken und eintippen (Wunsch Pascal 19.12.2026). */
+export function Amount({ value, min, max, step, onChange, label, text, miss, disabled, perUnit }: {
   value: number; min: number; max: number; step: number; onChange: (v: number) => void; label: string; text: ReactNode; miss?: boolean; disabled?: boolean;
+  perUnit?: number;
 }) {
   const hi = Math.max(min + step, Math.ceil(max / step) * step);
   const v = Math.min(hi, Math.max(min, value));
   const set = (x: number) => onChange(Math.min(hi, Math.max(min, Math.round(x / step) * step)));
+  const [edit, setEdit] = useState<string | null>(null);
+  const [bad, setBad] = useState(false);
+  const canEdit = !!perUnit && perUnit > 0 && !disabled;
+  const begin = () => { if (canEdit) { setBad(false); setEdit(String(Math.round(v * perUnit!))); } };
+  const commit = () => {
+    if (edit == null) return;
+    const n = parseAmount(edit);
+    if (n == null) { setBad(true); return; }
+    set(n / perUnit!);
+    setEdit(null);
+  };
+  const cls = `vt-val${miss ? ' miss' : ''}${min === 0 && v <= 0 ? ' zero' : ''}`;
   return (
     <span className="vt-amount">
       <button type="button" className="vt-nudge" onClick={() => set(v - step)} disabled={disabled || v <= min} aria-label={`${label} verringern`}>−</button>
       <input className="vt-range" type="range" min={min} max={hi} step={step} value={v} aria-label={label} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))} />
       <button type="button" className="vt-nudge" onClick={() => set(v + step)} disabled={disabled || v >= hi} aria-label={`${label} erhöhen`}>+</button>
-      <b className={`vt-val${miss ? ' miss' : ''}${min === 0 && v <= 0 ? ' zero' : ''}`}>{text}</b>
+      {edit != null
+        ? <input className={`vt-val-in${bad ? ' bad' : ''}`} autoFocus value={edit} aria-label={`${label} eingeben`} inputMode="decimal"
+            onChange={(e) => { setBad(false); setEdit(e.target.value); }} onBlur={commit} onFocus={(e) => e.target.select()}
+            onKeyDown={(e) => { if (e.key === 'Enter') commit(); else if (e.key === 'Escape') { e.stopPropagation(); setEdit(null); } }} />
+        : canEdit
+          ? <button type="button" className={`${cls} vt-val-btn`} onClick={begin} aria-label={`${label}: Betrag eintippen`}>{text}</button>
+          : <b className={cls}>{text}</b>}
     </span>
   );
 }

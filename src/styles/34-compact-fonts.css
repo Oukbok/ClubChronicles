@@ -3497,13 +3497,9 @@
 [data-fs] .vt-bal-word { font-size: var(--fs-l); }
 [data-fs] .vt-levers li { font-size: var(--fs-l); }
 [data-fs] .vt-lever-sign { font-size: 20px; }
-[data-fs] .vt-pos-num > span { font-size: var(--fs-m); }
-[data-fs] .vt-pos-num > b { font-size: var(--fs-4xl); }
-[data-fs] .vt-pos-num.gap > b { font-size: var(--fs-2xl); }
-[data-fs] .vt-pos-legend { font-size: var(--fs-m); }
-[data-fs] .vt-pos-chart-h { font-size: var(--fs-l); }
-[data-fs] .vt-pos-chart-h span { font-size: var(--fs-m); }
-[data-fs] .vt-tick { font-size: var(--fs-s); }
+[data-fs] .vt-chance-h span { font-size: var(--fs-l); }
+[data-fs] .vt-chance-h b { font-size: var(--fs-3xl); }
+[data-fs] .vt-chance-tip { font-size: var(--fs-xl); }
 [data-fs] .vt-thead { font-size: var(--fs-m); }
 [data-fs] .vt-lab { font-size: var(--fs-xl); }
 [data-fs] .vt-ask { font-size: 20px; }
@@ -3511,12 +3507,21 @@
 [data-fs] .vt-ctl-note { font-size: var(--fs-m); }
 [data-fs] .vt-nudge { font-size: 20px; }
 [data-fs] .vt-val { font-size: 20px; }
+[data-fs] .vt-val-in { font-size: 20px; }
 [data-fs] .vt-rstep { font-size: var(--fs-2xl); }
 [data-fs] .vt-rname { font-size: 19px; }
 [data-fs] .vt-rname em { font-size: var(--fs-m); }
 [data-fs] .vt-roleyouth { font-size: 17.6px; }
 [data-fs] .vt-chip { font-size: var(--fs-l); }
 [data-fs] .vt-pill { font-size: var(--fs-m); }
+[data-fs] .vt-rmbtn { font-size: 20px; }
+[data-fs] .vt-addplus { font-size: 24px; }
+[data-fs] .vt-addnote { font-size: var(--fs-l); }
+[data-fs] .vt-addhead b { font-size: var(--fs-xl); }
+[data-fs] .vt-addhead span { font-size: var(--fs-m); }
+[data-fs] .vt-addcol h5 { font-size: var(--fs-m); }
+[data-fs] .vt-additem b { font-size: var(--fs-l); }
+[data-fs] .vt-additem small { font-size: var(--fs-m); }
 [data-fs] .vt-hint { font-size: var(--fs-l); }
 [data-fs] .vt-src { font-size: var(--fs-m); }
 [data-fs] .vt-stack-h { font-size: var(--fs-m); }
@@ -3549,6 +3554,7 @@
 [data-fs] .vt-med-stamp span { font-size: 50px; }
 [data-fs] .vt-med-file li { font-size: var(--fs-l); }
 [data-fs] .vt-med-empty { font-size: var(--fs-l); }
+[data-fs] .vt-bfix-note { font-size: var(--fs-l); }
 
 /* 28-loans.css */
 [data-fs] .ln-cond { font-size: 17.6px; }
