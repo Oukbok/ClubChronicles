@@ -26,7 +26,8 @@ import { personOf } from '../person';
  */
 // Seit 15.12.2026 (Verfall, decay.ts) wächst der Balken nur noch bis zum dritten Punkt: Erfahrung bleibt eine
 // laufende Quelle (Spitzenverein ≈ ein Punkt je Saison), sonst trüge sie gegen den Verfall nichts mehr bei.
-export const XP_NEED_CAP = 700;
+// 19.12.2026 (Pascal: „insgesamt zu viele Punkte“) 700 → 1400: Spitzenverein ≈ ein Punkt alle zwei Spielzeiten.
+export const XP_NEED_CAP = 1400;
 export function xpNeed(st: Pick<MgrSkillState, 'xpPts'>): number {
   return Math.min(XP_NEED_CAP, 200 + 250 * st.xpPts);
 }
@@ -143,8 +144,9 @@ export function migrateManagerSkills(g: Game): void {
   // Platin gibt es seit 14.12.2026 nicht mehr (Pascal): alte Platinpunkte werden Goldpunkte (idempotent).
   const old = mgrSkillsPeek(g);
   if (old) for (const p of old.bank) if (p.rank === 'platinum') p.rank = 'gold';
-  // Seit 15.12.2026 ist der Erfahrungsbalken gedeckelt (XP_NEED_CAP): schon volle Balken alter Stände auszahlen.
-  if (old && old.xp >= xpNeed(old)) addXp(g, old, 0, g.calendar.currentDate);
+  // Übervolle Balken alter Stände (vor dem Deckel XP_NEED_CAP) nicht mehr auf einen Schlag auszahlen
+  // (Pascal 19.12.2026: „4 neue Fähigkeitspunkte“ beim Laden), sondern knapp unter den nächsten Punkt kappen.
+  if (old && old.xp >= xpNeed(old)) old.xp = xpNeed(old) - 1;
   if (personOf(g).nationalOnly || old) return;
   const st = ensureMgrSkills(g);
   st.tier = playerLevel(g);
