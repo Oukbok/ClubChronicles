@@ -10,7 +10,7 @@ import { HEADLESS_UI, processDay } from '../src/game/day';
 import { migratePositions2 } from '../src/game/positions2Migration';
 import { makeOffers } from '../src/engine/sponsorship';
 import { askEarlyRenewal, decideSponsorEvent, openSponsorEvents, sponsorEventState, sponsorEvents, sponsorEventsMonthly, type SponsorEvent } from '../src/game/sponsorEvents';
-import { SPONSOR_MAX_ROUNDS, acceptDuel, duelStart, openDuel, sendDuelDemand } from '../src/game/sponsorDuel';
+import { SPONSOR_MAX_ROUNDS, acceptDuel, duelModeOpen, duelStart, duelStartFor, openDuel, sendDuelDemand, setDuelMode } from '../src/game/sponsorDuel';
 import { moodWord } from '../src/game/sponsorMood';
 import { clubTierNow } from '../src/game/sponsorGame';
 import { yearOf } from '../src/engine/economy';
@@ -103,6 +103,41 @@ if (eb.status === 'open' && !oldF.out) {
   ok(r.done && db.annualValue === t.value && db.yearsLeft === t.years && eb.status === 'done', `Bisheriger Partner bleibt zu ${t.value} (${r.text})`);
   ok(JSON.stringify(db.bonuses) === JSON.stringify(t.bonuses), 'Prämien aus der Verhandlung übernommen');
 } else console.log('  (bisheriger Partner ausgestiegen oder schon abgeschlossen – Annahme übersprungen)');
+
+// 4a) Getrennte Angebote (Wunsch Pascal 19.12.2026): je Firma eigene Forderung und Runden, niemand legt nach.
+{
+  const ds = fresh().find((d) => d !== db && d !== nowDeal && !openSponsorEvents(g).some((x) => x.dealId === d.id)) ?? fresh()[0];
+  ds.mood = 80;
+  const es = add('poach', ds, { pct: 0.25, offer: challenger(ds, 0.25), popup: true });
+  const sd = openDuel(g, es.id)!;
+  ok(duelModeOpen(sd) && setDuelMode(g, es.id, 'separate') && sd.mode === 'separate', 'Getrennte Angebote gewählt');
+  const newF = sd.firms.find((f) => f.side === 'new')!, oldS = sd.firms.find((f) => f.side === 'old')!;
+  const oldAsk = oldS.ask.value;
+  sendDuelDemand(g, es.id, { ...duelStartFor(newF), value: Math.round(newF.ask.value * 1.4) }, 'new');
+  ok(newF.rounds === 1 && !oldS.rounds && oldS.ask.value === oldAsk, 'Nur der Herausforderer antwortet, der bisherige Partner legt nicht nach');
+  ok(!duelModeOpen(sd) && !setDuelMode(g, es.id, 'joint'), 'Art nach der ersten Forderung fest');
+  ok(sendDuelDemand(g, es.id, duelStartFor(oldS)).text !== '' && !oldS.rounds, 'Ohne Firma keine Forderung');
+}
+// 4c) Gemeinsam: Forderung gegen die Vorlieben kostet mehr Geduld als dieselbe Forderung getrennt.
+{
+  const cost = (mode: 'joint' | 'separate') => {
+    const dj = fresh().find((d) => d !== db && d !== nowDeal && !openSponsorEvents(g).some((x) => x.dealId === d.id)) ?? fresh()[0];
+    dj.mood = 80;
+    const ej = add('poach', dj, { pct: 0.25, offer: challenger(dj, 0.25), popup: true });
+    const sj = openDuel(g, ej.id)!;
+    setDuelMode(g, ej.id, mode);
+    const f = sj.firms.find((x) => x.side === 'new')!;
+    const p0 = f.patience;
+    const kinds = f.base.clauses.map((k) => k.kind);
+    const dm = { ...duelStartFor(f), value: Math.round(f.ask.value * 1.3), years: f.base.range[1], dropKinds: kinds, bonuses: { title: 50000, cup: 50000, euro: 50000, survive: 50000 } };
+    sendDuelDemand(g, ej.id, dm, mode === 'separate' ? 'new' : undefined);
+    const lost = p0 - f.patience;
+    ej.status = 'done';
+    return lost;
+  };
+  const lj = cost('joint'), ls = cost('separate');
+  ok(lj > ls, `Gemeinsam kostet mehr Geduld (${lj} gegenüber ${ls})`);
+}
 
 // 4b) Vorzeitige Verlängerung am Tisch: ein Partner, Zusage unterschreibt sofort.
 const dy = fresh().find((d) => d !== db && d !== nowDeal && d.yearsLeft >= 1 && !openSponsorEvents(g).some((x) => x.dealId === d.id)) ?? fresh()[0];

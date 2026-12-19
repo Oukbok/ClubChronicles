@@ -491,5 +491,22 @@
  "Je Saison. Bisher = laufender Vertrag; Prämien nach deiner Erfolgsaussicht geschätzt.": "A stagione. Attuale = contratto in corso; premi stimati in base alle tue prospettive di successo.",
  "Grundsumme": "Importo base",
  "Zusammen": "Totale",
- "Je Saison, neue Beträge ab der nächsten Saison. Prämien nach deiner Erfolgsaussicht geschätzt.": "A stagione, nuovi importi dalla prossima stagione. Premi stimati in base alle tue prospettive di successo."
+ "Je Saison, neue Beträge ab der nächsten Saison. Prämien nach deiner Erfolgsaussicht geschätzt.": "A stagione, nuovi importi dalla prossima stagione. Premi stimati in base alle tue prospettive di successo.",
+ "Keine Zusage – {0}s Gegenvorschlag steht in der Spalte „bietet“.": "Nessun accordo – la controproposta di {0} è nella colonna «offre».",
+ "Forderung an {0}": "Richiesta a {0}",
+ "Verhandlungsart": "Modalità di trattativa",
+ "Mit beiden zugleich": "Con entrambi insieme",
+ "Getrennte Angebote": "Offerte separate",
+ "Eine Forderung an beide: Sie überbieten sich eher. Aber jede Firma hat eigene Vorlieben – passt die Forderung nicht dazu, schwindet ihre Geduld schneller.": "Una richiesta a entrambi: è più probabile che si superino. Ma ogni azienda ha le sue preferenze – se la richiesta non le va bene, la pazienza finisce prima.",
+ "Jede Firma bekommt ihre eigene Forderung und hat eigene Runden. Niemand legt von selbst nach, dafür nimmst du auf jede Rücksicht.": "Ogni azienda riceve la sua richiesta e ha i suoi turni. Nessuno rilancia da solo, ma tieni conto di ciascuna.",
+ "Wählbar bis zur ersten Forderung.": "Selezionabile fino alla prima richiesta.",
+ "{0}: Runde {1} von {2}": "{0}: turno {1} di {2}",
+ "Deine Forderung an {0}": "La tua richiesta a {0}",
+ "Oben wählst du, mit welcher Firma du gerade sprichst.": "In alto scegli con quale azienda stai parlando.",
+ "„Die Laufzeit passt uns so nicht – und mit der Konkurrenz am Tisch kommen wir Ihnen da nicht entgegen.“": "«Questa durata non ci va bene – e con la concorrenza al tavolo non vi veniamo incontro.»",
+ "„Diese Prämie wollen wir nicht. Dass Sie uns dieselbe Forderung stellen wie der Konkurrenz, gefällt uns nicht.“": "«Questo premio non lo vogliamo. Non ci piace ricevere la stessa richiesta della concorrenza.»",
+ "„Diese Klausel ist uns wichtig. Eine Forderung für alle zugleich nimmt darauf keine Rücksicht.“": "«Questa clausola per noi è importante. Una richiesta uguale per tutti non ne tiene conto.»",
+ "Wähle oben die Firma, an die die Forderung geht.": "Scegli in alto l’azienda a cui va la richiesta.",
+ "Mit {0} sind alle Runden gespielt – nimm ein Angebot an oder entscheide später.": "Con {0} tutti i turni sono stati giocati – accetta un’offerta o decidi più tardi.",
+ "Forderung an {0}: {1}.": "Richiesta a {0}: {1}."
 }

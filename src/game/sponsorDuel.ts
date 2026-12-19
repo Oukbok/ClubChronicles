@@ -12,6 +12,11 @@
 // Höchstens SPONSOR_MAX_ROUNDS Runden; leere Geduld = die Firma steigt aus. Nach der letzten
 // Runde liegen die Angebote bis zur Frist des Ereignisses. Zustand: `SponsorEvent.duel`.
 // Ersetzt die frühere Bieterrunde im Fenster (sponsorBidding.ts / BiddingPanel).
+// Abwerbung (Wunsch Pascal 19.12.2026): vor der ersten Runde wählbar, ob du mit beiden
+// gleichzeitig verhandelst (`mode` 'joint': eine Forderung an beide, sie überbieten sich –
+// aber jede Firma hat eigene Vorlieben (`firmPrio`), passt die gemeinsame Forderung nicht
+// dazu, kostet das zusätzlich Geduld) oder dir getrennte Angebote geben lässt ('separate':
+// je Firma eigene Forderung und eigene Runden, niemand legt von selbst nach).
 // Bildschirm: screens/negotiation/SponsorDuelTalk.tsx.
 // =============================================================================
 import { SPONSOR_OPEN, SPONSOR_REPLY } from '../data/sponsorTalkLines';
@@ -48,7 +53,12 @@ export interface DuelFirm {
   /** Hat deine letzte Forderung angenommen (würde so unterschreiben). */
   agreed?: boolean;
   out?: boolean;
+  /** Getrennte Verhandlung: gespielte Runden mit dieser Firma. */
+  rounds?: number;
 }
+
+/** Wie verhandelt wird (nur Abwerbung): gemeinsam mit beiden oder getrennte Angebote. Fehlt = gemeinsam. */
+export type DuelMode = 'joint' | 'separate';
 
 /** Deine Forderung an alle Firmen am Tisch: Klauseln werden je Art gestrichen. */
 export interface DuelDemand {
@@ -66,6 +76,7 @@ export interface SponsorDuelState {
   firms: DuelFirm[];
   log: SponsorTalkLog[];
   status: 'open' | 'agreed' | 'failed';
+  mode?: DuelMode;
   endNote?: string;
   /** Abschluss: mit wem, zu welchen Bedingungen. */
   deal?: { side: DuelFirm['side']; terms: SponsorTerms };
@@ -129,6 +140,49 @@ export function openDuel(g: Game, id: string): SponsorDuelState | null {
   return s;
 }
 
+export const duelMode = (s: SponsorDuelState): DuelMode => s.mode ?? 'joint';
+/** Gespielte Runden einer Firma (getrennt) bzw. am ganzen Tisch (gemeinsam). */
+export const firmRounds = (s: SponsorDuelState, f: DuelFirm): number => (duelMode(s) === 'separate' ? f.rounds ?? 0 : s.round);
+/** Die Art lässt sich nur vor der ersten Forderung wählen. */
+export const duelModeOpen = (s: SponsorDuelState): boolean => s.status === 'open' && s.firms.length > 1 && s.round === 0 && s.firms.every((f) => !f.rounds);
+
+export function setDuelMode(g: Game, id: string, mode: DuelMode): boolean {
+  const s = sponsorEventById(g, id)?.duel;
+  if (!s || !duelModeOpen(s)) return false;
+  s.mode = mode;
+  return true;
+}
+
+/** Was einer Firma besonders wichtig ist (fest je Ereignis und Firma): Laufzeit, eine ungeliebte Prämie, eine Klausel. */
+export interface FirmPrio { years: number; hate: (typeof BONUS_KEYS)[number]; keep?: string }
+export function firmPrio(e: SponsorEvent, f: DuelFirm): FirmPrio {
+  const h = (k: string) => hash01(`duel|${e.id}|${f.side}|prio|${k}`);
+  const [lo, hi] = f.base.range;
+  const years = clamp(f.base.years + (h('y') < 0.5 ? -1 : 1) * Math.round(h('y2') * 2), lo, hi);
+  const hate = BONUS_KEYS[Math.floor(h('b') * BONUS_KEYS.length) % BONUS_KEYS.length];
+  const free = f.base.clauses.filter((k) => !clauseFixed(k));
+  return { years, hate, keep: free.length ? free[Math.floor(h('k') * free.length) % free.length].kind : undefined };
+}
+
+/** Wie weit eine Forderung an den Vorlieben einer Firma vorbeigeht (0 … 1) und woran es hakt. */
+function prioMiss(e: SponsorEvent, f: DuelFirm, dem: DuelDemand): { miss: number; why?: 'years' | 'bonus' | 'clause' } {
+  const p = firmPrio(e, f);
+  const parts: [number, 'years' | 'bonus' | 'clause'][] = [
+    [Math.min(1, Math.abs(dem.years - p.years) * 0.3), 'years'],
+    [(dem.bonuses[p.hate] ?? 0) > (f.ask.bonuses[p.hate] ?? 0) ? 0.45 : 0, 'bonus'],
+    [p.keep && dem.dropKinds.includes(p.keep) ? 0.5 : 0, 'clause'],
+  ];
+  const miss = Math.min(1, parts.reduce((a, [v]) => a + v, 0));
+  const top = parts.reduce((a, b) => (b[0] > a[0] ? b : a));
+  return { miss, why: top[0] > 0 ? top[1] : undefined };
+}
+
+const MISS_LINE: Record<'years' | 'bonus' | 'clause', string> = {
+  years: '„Die Laufzeit passt uns so nicht – und mit der Konkurrenz am Tisch kommen wir Ihnen da nicht entgegen.“',
+  bonus: '„Diese Prämie wollen wir nicht. Dass Sie uns dieselbe Forderung stellen wie der Konkurrenz, gefällt uns nicht.“',
+  clause: '„Diese Klausel ist uns wichtig. Eine Forderung für alle zugleich nimmt darauf keine Rücksicht.“',
+};
+
 /** Deine gemeinsame Forderung in die Bedingungen einer Firma übersetzen. */
 export function termsFor(f: DuelFirm, dem: DuelDemand): SponsorTerms {
   const b = f.base;
@@ -154,23 +208,29 @@ function maxValue(g: Game, e: SponsorEvent, f: DuelFirm, t: SponsorTerms): numbe
 
 export interface DuelResult { done: boolean; text: string }
 
-/** Eine Runde: Forderung an alle Firmen am Tisch. */
-export function sendDuelDemand(g: Game, id: string, dem: DuelDemand): DuelResult {
+/** Eine Runde: Forderung an alle Firmen am Tisch (gemeinsam) bzw. an die Firma `side` (getrennt). */
+export function sendDuelDemand(g: Game, id: string, dem: DuelDemand, side?: DuelFirm['side']): DuelResult {
   const e = sponsorEventById(g, id);
   const s = e?.duel;
   const c = e && g.clubs[e.clubId];
   if (!e || !s || !c || s.status !== 'open' || e.status !== 'open') return { done: true, text: 'Keine Verhandlung offen.' };
-  if (s.round >= SPONSOR_MAX_ROUNDS) return { done: false, text: 'Alle Runden sind gespielt – nimm ein Angebot an oder entscheide später.' };
+  const sep = duelMode(s) === 'separate' && s.firms.length > 1;
+  const target = sep ? s.firms.find((f) => f.side === side && !f.out) : undefined;
+  if (sep && !target) return { done: false, text: 'Wähle oben die Firma, an die die Forderung geht.' };
+  if (target ? (target.rounds ?? 0) >= SPONSOR_MAX_ROUNDS : s.round >= SPONSOR_MAX_ROUNDS) {
+    return { done: false, text: target ? `Mit ${target.partner} sind alle Runden gespielt – nimm ein Angebot an oder entscheide später.` : 'Alle Runden sind gespielt – nimm ein Angebot an oder entscheide später.' };
+  }
   const today = g.calendar.currentDate;
   const unit = economyScale(yearOf(today));
-  s.round += 1;
-  const live = s.firms.filter((f) => !f.out);
+  if (target) { target.rounds = (target.rounds ?? 0) + 1; s.round = Math.max(...s.firms.map((f) => f.rounds ?? 0)); } else s.round += 1;
+  const live = target ? [target] : s.firms.filter((f) => !f.out);
   const line = sponsorTermsLine(termsFor(live[0], dem), live[0].base, unit);
-  say(s, today, 'du', live.length > 1 ? `Forderung an beide: ${line}.` : `Forderung: ${line}.`);
+  say(s, today, 'du', target ? `Forderung an ${target.partner.split(' ')[0]}: ${line}.` : live.length > 1 ? `Forderung an beide: ${line}.` : `Forderung: ${line}.`);
+  const joint = !target && live.length > 1;
   for (const f of live) {
     const t = termsFor(f, dem);
     const ctx = ctxOf(g, e, f);
-    const ans = sponsorAnswer(t, f.base, ctx, f.ask, s.round);
+    const ans = sponsorAnswer(t, f.base, ctx, f.ask, target ? target.rounds! : s.round);
     const seed = `${e.id}|${f.side}|${s.round}`;
     f.agreed = false;
     if (ans.accepted) {
@@ -179,13 +239,19 @@ export function sendDuelDemand(g: Game, id: string, dem: DuelDemand): DuelResult
       continue;
     }
     f.patience -= ans.patienceLoss;
+    // Gemeinsam: eine Forderung für beide trifft nicht jede Vorliebe – das kostet zusätzlich Geduld.
+    if (joint) {
+      const pm = prioMiss(e, f, dem);
+      if (pm.miss > 0) f.patience -= Math.round(4 + 14 * pm.miss);
+      if (pm.why && pm.miss >= 0.3 && f.patience > 0) say(s, today, f.side, MISS_LINE[pm.why]);
+    }
     if (f.patience <= 0) { f.out = true; say(s, today, f.side, pick(SPONSOR_REPLY.breakoff, seed)); continue; }
     if (ans.counter) f.ask = ans.counter;
     say(s, today, f.side, pick(SPONSOR_REPLY[ans.kind], seed));
   }
   // Wer überboten wird, legt nach – bis zu seiner Grenze.
   const still = s.firms.filter((f) => !f.out);
-  if (still.length > 1) {
+  if (joint && still.length > 1) {
     for (const f of still) {
       if (f.agreed) continue;
       const best = Math.max(...still.filter((x) => x !== f).map((x) => x.ask.value));
@@ -194,7 +260,7 @@ export function sendDuelDemand(g: Game, id: string, dem: DuelDemand): DuelResult
       if (v > f.ask.value) { f.ask = { ...f.ask, value: v }; say(s, today, f.side, `„Wir legen nach: ${fmtDM(Math.round(v * unit))} pro Jahr.“`); }
     }
   }
-  for (const f of still) if (!f.agreed) say(s, today, f.side, `„Unser Vorschlag: ${sponsorTermsLine(f.ask, f.base, unit)}.“`);
+  for (const f of live) if (!f.out && !f.agreed) say(s, today, f.side, `„Unser Vorschlag: ${sponsorTermsLine(f.ask, f.base, unit)}.“`);
   if (!still.length) {
     s.status = 'failed';
     s.endNote = e.kind === 'poach' ? 'Beide sind ausgestiegen – es bleibt beim bisherigen Vertrag.' : `${e.partner} lässt die Verlängerung fallen. Der Vertrag läuft wie bisher.`;
@@ -297,6 +363,13 @@ export function duelStart(s: SponsorDuelState): DuelDemand {
   const bonuses: SponsorBonuses = {};
   for (const k of BONUS_KEYS) { const v = Math.max(0, ...live.map((f) => f.ask.bonuses[k] ?? 0)); if (v > 0) bonuses[k] = v; }
   return { value: Math.round(top.ask.value * 1.15 / 500) * 500, years: top.ask.years, bonuses, dropKinds: [], option: live.some((f) => f.ask.option) };
+}
+
+/** Erste Forderung an eine einzelne Firma (getrennte Verhandlung): ihr Angebot, Jahresbetrag etwas darüber. */
+export function duelStartFor(f: DuelFirm): DuelDemand {
+  const bonuses: SponsorBonuses = {};
+  for (const k of BONUS_KEYS) { const v = f.ask.bonuses[k] ?? 0; if (v > 0) bonuses[k] = v; }
+  return { value: Math.round(f.ask.value * 1.15 / 500) * 500, years: f.ask.years, bonuses, dropKinds: [], option: f.ask.option };
 }
 
 export { SPONSOR_MAX_ROUNDS };

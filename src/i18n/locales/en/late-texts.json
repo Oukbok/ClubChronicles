@@ -447,5 +447,22 @@
  "Je Saison. Bisher = laufender Vertrag; Prämien nach deiner Erfolgsaussicht geschätzt.": "Per season. Current = running contract; bonuses estimated from your prospects of success.",
  "Grundsumme": "Base amount",
  "Zusammen": "Total",
- "Je Saison, neue Beträge ab der nächsten Saison. Prämien nach deiner Erfolgsaussicht geschätzt.": "Per season, new amounts from next season. Bonuses estimated from your prospects of success."
+ "Je Saison, neue Beträge ab der nächsten Saison. Prämien nach deiner Erfolgsaussicht geschätzt.": "Per season, new amounts from next season. Bonuses estimated from your prospects of success.",
+ "Keine Zusage – {0}s Gegenvorschlag steht in der Spalte „bietet“.": "No agreement – {0}'s counter-proposal is in the “offers” column.",
+ "Forderung an {0}": "Demand to {0}",
+ "Verhandlungsart": "Negotiation mode",
+ "Mit beiden zugleich": "With both at once",
+ "Getrennte Angebote": "Separate offers",
+ "Eine Forderung an beide: Sie überbieten sich eher. Aber jede Firma hat eigene Vorlieben – passt die Forderung nicht dazu, schwindet ihre Geduld schneller.": "One demand to both: they are more likely to outbid each other. But each firm has its own preferences – if the demand doesn’t suit them, their patience runs out faster.",
+ "Jede Firma bekommt ihre eigene Forderung und hat eigene Runden. Niemand legt von selbst nach, dafür nimmst du auf jede Rücksicht.": "Each firm gets its own demand and its own rounds. Nobody raises on their own, but you can cater to each one.",
+ "Wählbar bis zur ersten Forderung.": "Can be chosen until the first demand.",
+ "{0}: Runde {1} von {2}": "{0}: round {1} of {2}",
+ "Deine Forderung an {0}": "Your demand to {0}",
+ "Oben wählst du, mit welcher Firma du gerade sprichst.": "Above you choose which firm you are talking to.",
+ "„Die Laufzeit passt uns so nicht – und mit der Konkurrenz am Tisch kommen wir Ihnen da nicht entgegen.“": "“That term doesn’t suit us – and with the competition at the table we won’t meet you there.”",
+ "„Diese Prämie wollen wir nicht. Dass Sie uns dieselbe Forderung stellen wie der Konkurrenz, gefällt uns nicht.“": "“We don’t want that bonus. And we don’t like getting the same demand as the competition.”",
+ "„Diese Klausel ist uns wichtig. Eine Forderung für alle zugleich nimmt darauf keine Rücksicht.“": "“That clause matters to us. One demand for everyone at once takes no account of that.”",
+ "Wähle oben die Firma, an die die Forderung geht.": "Choose above which firm the demand goes to.",
+ "Mit {0} sind alle Runden gespielt – nimm ein Angebot an oder entscheide später.": "All rounds with {0} are played – accept an offer or decide later.",
+ "Forderung an {0}: {1}.": "Demand to {0}: {1}."
 }

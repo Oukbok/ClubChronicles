@@ -3,8 +3,10 @@
 // normal aussehen, nicht solch ein Popup, sondern wie bei Spielern – und wir brauchen mehr
 // Möglichkeiten als nur eine Meisterprämie“; Mockups 05–07).
 //   • Vorzeitige Verlängerung: der bisherige Partner allein am Tisch.
-//   • Abwerbeangebot: bisheriger Partner und Herausforderer zugleich – zwei Spalten
-//     „bietet“, eine Forderung an beide, wer überboten wird, legt nach.
+//   • Abwerbeangebot: bisheriger Partner und Herausforderer zugleich. Vor der ersten Runde
+//     wählbar (Wunsch Pascal 19.12.2026): mit beiden zugleich (eine Forderung an beide, wer
+//     überboten wird, legt nach – aber unterschiedliche Vorlieben kosten Geduld) oder
+//     getrennte Angebote (je Firma eigene Forderung und Runden, die Firma oben im Blick).
 // Alle Vertragspunkte wie am Sponsortisch: Jahresbetrag, Laufzeit, alle Prämien, Klauseln
 // streichen, Verlängerungsoption, Gegenleistungen (über „Vertragspunkt hinzufügen“).
 // Links die Firma(en) und das Kräfteverhältnis, Mitte Chance je Firma und die Punkte,
@@ -18,7 +20,7 @@ import { CalendarEngine } from '../../engine/calendar';
 import { economyScale, yearOf } from '../../engine/economy';
 import { BONUS_KEYS, clauseWeight, extraOpen, extraPremium, SPONSOR_EXTRAS, SPONSOR_MAX_ROUNDS, type SponsorTerms, sponsorTotal, termsClauses } from '../../engine/sponsorNegotiation';
 import { clauseFixed, clauseLabel } from '../../engine/sponsorship';
-import { acceptDuel, type DuelDemand, type DuelFirm, duelStart, duelView, sendDuelDemand, termsFor } from '../../game/sponsorDuel';
+import { acceptDuel, type DuelDemand, type DuelFirm, type DuelMode, duelMode, duelModeOpen, duelStart, duelStartFor, duelView, firmRounds, sendDuelDemand, setDuelMode, termsFor } from '../../game/sponsorDuel';
 import { dealOf, sponsorEventById } from '../../game/sponsorEvents';
 import { moodOf, moodWord as partnerMood } from '../../game/sponsorMood';
 import { industryName } from '../../game/sponsorTalk';
@@ -46,7 +48,13 @@ export function SponsorDuelTalk({ g, id, onClose, onChange }: { g: Game; id: str
   const s = e?.duel;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const views = useMemo(() => duelView(g, id), [g, id, tick, s]);
-  const [dem, setDem] = useState<DuelDemand | null>(() => (s ? duelStart(s) : null));
+  // Forderungen: eine gemeinsame (mit beiden zugleich) und je Firma eine (getrennte Angebote).
+  const [dems, setDems] = useState<Partial<Record<'joint' | DuelFirm['side'], DuelDemand>>>(() => {
+    if (!s) return {};
+    const r: Partial<Record<'joint' | DuelFirm['side'], DuelDemand>> = { joint: duelStart(s) };
+    for (const f of s.firms) r[f.side] = duelStartFor(f);
+    return r;
+  });
   const [notice, setNotice] = useState<string | null>(null);
   // Abwerbeangebot: welche Firma der Tisch gerade zeigt (Wunsch Pascal 19.12.2026: oben beide, umschalten, aktive hervorgehoben).
   const [pick, setPick] = useState<DuelFirm['side']>(() => s?.firms.find((f) => !f.out)?.side ?? 'old');
@@ -58,6 +66,12 @@ export function SponsorDuelTalk({ g, id, onClose, onChange }: { g: Game; id: str
   const deal = e ? dealOf(g, e) : undefined;
   // Laufender Vertrag beim Öffnen (nach dem Abschluss ist der Vertrag schon neu).
   const prev = e?.duel?.prev ?? (deal ? { value: deal.annualValue, yearsLeft: deal.yearsLeft, bonuses: deal.bonuses } : null);
+
+  const sep = !!s && s.firms.length > 1 && duelMode(s) === 'separate';
+  const pickedSide = s?.firms.find((f) => f.side === pick)?.side ?? 'old';
+  const demKey: 'joint' | DuelFirm['side'] = sep ? pickedSide : 'joint';
+  const dem = dems[demKey] ?? dems.joint;
+  const demOf = (f: DuelFirm): DuelDemand => (sep ? dems[f.side] : undefined) ?? dems.joint!;
 
   if (!e || !s || !dem) {
     return (
@@ -76,19 +90,24 @@ export function SponsorDuelTalk({ g, id, onClose, onChange }: { g: Game; id: str
   const two = firms.length > 1;
   const head = (f: DuelFirm) => `${shortName(f.partner)} bietet`;
   const sel = firms.find((f) => f.side === pick) ?? firms[0];
-  const set = (x: Partial<DuelDemand>) => setDem({ ...dem, ...x });
+  const set = (x: Partial<DuelDemand>) => setDems({ ...dems, [demKey]: { ...dem, ...x } });
+  const mode: DuelMode = duelMode(s);
+  const modeOpen = duelModeOpen(s);
+  const changeMode = (m: DuelMode) => { if (setDuelMode(g, id, m)) { setNotice(null); bump(); } };
+  const roundNow = two ? firmRounds(s, sel) : s.round;
   const bump = () => { setTick((t) => t + 1); onChange(); };
 
   const send = () => {
     if (!open) return;
-    const r = sendDuelDemand(g, id, dem);
+    const r = sendDuelDemand(g, id, dem, sep ? sel.side : undefined);
     if (r.done) setNotice(null);
     else if (r.text) setNotice(r.text);
     else {
       const yes = firms.filter((f) => f.agreed && !f.out);
       setNotice(yes.length > 1 ? 'Beide würden so unterschreiben – nimm ein Angebot an oder fordere mehr.'
         : yes.length ? `${shortName(yes[0].partner)} würde so unterschreiben – nimm das Angebot an oder fordere mehr.`
-          : two ? 'Keine Zusage – die Gegenvorschläge stehen oben in der Übersicht.' : 'Keine Zusage – der Gegenvorschlag steht in der Spalte „bietet“.');
+          : sep ? `Keine Zusage – ${shortName(sel.partner)}s Gegenvorschlag steht in der Spalte „bietet“.`
+            : two ? 'Keine Zusage – die Gegenvorschläge stehen oben in der Übersicht.' : 'Keine Zusage – der Gegenvorschlag steht in der Spalte „bietet“.');
     }
     bump();
   };
@@ -117,7 +136,7 @@ export function SponsorDuelTalk({ g, id, onClose, onChange }: { g: Game; id: str
       ask2: cell(fb, (t) => money(t.value)), onAdopt2: fb && !fb.out ? () => set({ value: fb.ask.value }) : undefined,
       control: <Amount label="Jahresbetrag" value={dem.value} min={lo} max={hi} step={r500(maxBase / 100)} perUnit={unit * nominalPerUnit()} onChange={(x) => set({ value: x })}
         text={money(dem.value)} miss={!metAll((t) => dem.value <= t.value)} />,
-      hint: <><b>Jahresbetrag</b> – was die Firma pro Saison zahlt, in Monatsraten. {deal && prev ? <>Heute zahlt {shortName(deal.partner)} {money(prev.value)} pro Jahr.</> : null}{two ? ' Wer überboten wird, legt nach – bis zu seiner Grenze.' : ''}</>,
+      hint: <><b>Jahresbetrag</b> – was die Firma pro Saison zahlt, in Monatsraten. {deal && prev ? <>Heute zahlt {shortName(deal.partner)} {money(prev.value)} pro Jahr.</> : null}{two && !sep ? ' Wer überboten wird, legt nach – bis zu seiner Grenze.' : ''}</>,
     });
     const yMin = Math.min(...firms.map((f) => f.base.range[0])), yMax = Math.max(...firms.map((f) => f.base.range[1]));
     const yOpts = Array.from({ length: yMax - yMin + 1 }, (_, i) => yMin + i);
@@ -239,20 +258,21 @@ export function SponsorDuelTalk({ g, id, onClose, onChange }: { g: Game; id: str
   if (CalendarEngine.addDays(today, 14) >= e.until) levers.push({ text: 'Das Angebot läuft bald aus', side: -1, w: 1 });
   const names: Record<string, string> = { du: 'Du', sponsor: shortName(e.partner) };
   for (const f of firms) names[f.side] = shortName(f.partner);
-  const firmsHere = two ? 'beiden Firmen' : 'der Firma';
+  const firmsHere = two && !sep ? 'beiden Firmen' : 'der Firma';
+  const sendTo = sep ? shortName(sel.partner) : two ? 'beide' : shortName(e.partner);
 
   return (
     <NegFrame kind="sponsor" info="sponsorVerhandlung" onClose={onClose}
       context={<>{poach ? 'Abwerbeangebot' : 'Vorzeitige Verlängerung'} · {poach ? `${shortName(firms[0].partner)} gegen ${shortName(firms[1]?.partner ?? '')}` : e.partner} · {slotDef?.name ?? ''}</>}
       steps={[{ label: 'Verhandlung', state: ended === 'agreed' ? 'done' : ended ? 'fail' : 'now' }, { label: 'Abschluss', state: ended === 'agreed' ? 'done' : 'todo' }]}
       foot={<>
-        <div className="vt-notice" aria-live="polite">{ended ? '' : notice ?? `Stelle deine Forderung ein – sie geht an ${two ? 'beide' : shortName(e.partner)}. Ein Klick auf ein Angebot übernimmt es für diesen Punkt.`}</div>
+        <div className="vt-notice" aria-live="polite">{ended ? '' : notice ?? `Stelle deine Forderung ein – sie geht an ${sendTo}. Ein Klick auf ein Angebot übernimmt es für diesen Punkt.`}</div>
         <div className="vt-actions">
           {open && <button type="button" className="b3 b3-l vt-cancel" onClick={onClose}>Später entscheiden</button>}
           {open && firms.map((f) => (
             <button key={f.side} type="button" className="b3 b3-l" disabled={f.out} onClick={() => accept(f.side)}>{two ? `${shortName(f.partner)} annehmen` : 'Angebot annehmen'}</button>
           ))}
-          {open ? <button type="button" className="b3 b3-l b3-primary vt-send" onClick={send}><Icon name="contracts" size={22} /><span>{live.length > 1 ? 'Forderung an beide' : 'Forderung stellen'}</span></button>
+          {open ? <button type="button" className="b3 b3-l b3-primary vt-send" onClick={send}><Icon name="contracts" size={22} /><span>{sep ? `Forderung an ${shortName(sel.partner)}` : live.length > 1 ? 'Forderung an beide' : 'Forderung stellen'}</span></button>
             : <button type="button" className="b3 b3-l b3-primary vt-send" onClick={onClose}><span>{ended ? 'Fertig' : 'Schließen'}</span></button>}
         </div>
       </>}>
@@ -275,26 +295,35 @@ export function SponsorDuelTalk({ g, id, onClose, onChange }: { g: Game; id: str
           <Row k="Angebot gültig bis">{CalendarEngine.formatDate(e.until)}</Row>
           <h4 className="vt-h">Kräfteverhältnis</h4>
           <Balance levers={levers} me="Du" them={two ? 'Firmen' : shortName(e.partner)} max={5} />
+          {two && <>
+            <h4 className="vt-h">Verhandlungsart</h4>
+            <Seg<DuelMode> size="m" fill value={mode} onChange={changeMode} aria-label="Verhandlungsart"
+              options={[{ v: 'joint', label: 'Mit beiden zugleich', disabled: !modeOpen && mode !== 'joint' }, { v: 'separate', label: 'Getrennte Angebote', disabled: !modeOpen && mode !== 'separate' }]} />
+            <p className="vt-mode-note">{mode === 'joint'
+              ? 'Eine Forderung an beide: Sie überbieten sich eher. Aber jede Firma hat eigene Vorlieben – passt die Forderung nicht dazu, schwindet ihre Geduld schneller.'
+              : 'Jede Firma bekommt ihre eigene Forderung und hat eigene Runden. Niemand legt von selbst nach, dafür nimmst du auf jede Rücksicht.'}
+              {modeOpen ? ' Wählbar bis zur ersten Forderung.' : ''}</p>
+          </>}
         </NegCard>
       </aside>
       <div className="vt-mid">
         {outcome ? <Outcome o={outcome} /> : (
           <>
-            <NegCard title={two ? 'Die Angebote – Klick zeigt die Firma im Tisch' : 'Chance auf Zusage'} info="v2_position" className={`vt-poscard vt-duelcard${two ? ' two' : ''}`} right={`Runde ${s.round} von ${SPONSOR_MAX_ROUNDS}`}>
-              {two ? <DuelOverview views={views} dem={dem} money={money} lo={lo} hi={hi} active={sel.side} onPick={setPick}
+            <NegCard title={two ? 'Die Angebote – Klick zeigt die Firma im Tisch' : 'Chance auf Zusage'} info="v2_position" className={`vt-poscard vt-duelcard${two ? ' two' : ''}`} right={sep ? `${shortName(sel.partner)}: Runde ${roundNow} von ${SPONSOR_MAX_ROUNDS}` : `Runde ${s.round} von ${SPONSOR_MAX_ROUNDS}`}>
+              {two ? <DuelOverview views={views} demOf={demOf} money={money} lo={lo} hi={hi} active={sel.side} onPick={setPick}
                 logo={(f) => <SponsorLogo name={f.partner} industry={f.industry} year={year} className="vt-duelov-logo" />} />
                 : <DuelChance views={views} dem={dem} money={money} lo={lo} hi={hi} ended={!!ended} />}
             </NegCard>
             <NegCard title="Vertragspunkte" className="vt-tablecard">
               <TermsTable rows={rows} askHead={fa ? head(fa) : 'bietet'} ask2Head={fb ? head(fb) : undefined} mineHead="Deine Forderung"
-                defaultHint={<><b>Eine Forderung an {firmsHere}</b> – Jede Firma rechnet alles in Kosten pro Jahr: Eine gestrichene Klausel oder höhere Prämien kosten sie so viel wie ein höherer Betrag.{two ? ' Wer überboten wird, legt nach, solange es seine Grenze erlaubt.' : ''}</>} />
+                defaultHint={<><b>{sep ? `Deine Forderung an ${shortName(sel.partner)}` : `Eine Forderung an ${firmsHere}`}</b> – Jede Firma rechnet alles in Kosten pro Jahr: Eine gestrichene Klausel oder höhere Prämien kosten sie so viel wie ein höherer Betrag.{two && !sep ? ' Wer überboten wird, legt nach, solange es seine Grenze erlaubt.' : sep ? ' Oben wählst du, mit welcher Firma du gerade sprichst.' : ''}</>} />
             </NegCard>
           </>
         )}
       </div>
       <div className="vt-side">
         <NegCard title="Stimmung" className="vt-moodcard">
-          <DuelMood views={views} round={s.round} maxRounds={SPONSOR_MAX_ROUNDS} />
+          <DuelMood views={views} round={roundNow} maxRounds={SPONSOR_MAX_ROUNDS} />
         </NegCard>
         <NegCard title="Gespräch" className="vt-logcard">
           <TalkLog lines={s.log.map((l) => ({ who: l.who, text: l.text }))} names={names} />
