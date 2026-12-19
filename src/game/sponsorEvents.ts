@@ -8,7 +8,7 @@
 //   Auslöser aus Stimmung (game/sponsorMood.ts), Abschneiden und bestehenden
 //   Ereignissen (Krise macht Abwerben wahrscheinlicher, Treue macht Partner großzügiger).
 // Entscheidungen: Annehmen / Verhandeln / Ablehnen / Später entscheiden (Frist; danach
-// entscheidet der Partner). Verhandlung mit beiden Firmen: game/sponsorBidding.ts.
+// entscheidet der Partner). „Verhandeln“ bei Verlängerung/Abwerbung: Verhandlungstisch, game/sponsorDuel.ts.
 // Ablage je Manager: `humans[…].sponsorEvents` (game/humanData.ts). Nur eigener Verein.
 // =============================================================================
 import { POACH_SLOTS, crisisFor, sponsorEra } from '../data/sponsorEventEras';
@@ -24,7 +24,6 @@ import { clubMgmt } from './clubMgmt';
 import { humanData, humanDataPeek } from './humanData';
 import { log, msg, signDirect, syncLegacy, clubTierNow } from './sponsorGame';
 import { moodOf, nudgeMood, updateSponsorMoods } from './sponsorMood';
-import type { BidState } from './sponsorBidding';
 import type { Game } from './state';
 
 export type SpEvKind = 'extend' | 'poach' | 'crisis' | 'downward' | 'topup' | 'scandal' | 'bonus' | 'sales' | 'protest' | 'takeover';
@@ -57,8 +56,10 @@ export interface SponsorEvent {
   popup?: boolean;
   /** Fenster schon gezeigt („Später entscheiden“). */
   seen?: boolean;
-  /** Laufende Verhandlung mit beiden (game/sponsorBidding.ts). */
-  bid?: BidState;
+  /** Alte Bieterrunde aus dem früheren Fenster (nur noch in alten Spielständen, wird nicht mehr genutzt). */
+  bid?: unknown;
+  /** Verhandlung am Verhandlungstisch (game/sponsorDuel.ts). */
+  duel?: import('./sponsorDuel').SponsorDuelState;
 }
 
 export interface SponsorEventState {
@@ -169,7 +170,7 @@ function expireEvents(g: Game, c: Club, today: string): void {
     else if (e.kind === 'downward') { endAtSeason(d); e.status = 'done'; e.outcome = `Keine Antwort – ${d.partner} steigt zum Saisonende aus.`; nudgeMood(d, -6); }
     else if (e.kind === 'scandal') { e.status = 'done'; e.outcome = 'Der Verein hat nichts gesagt, der Vertrag läuft weiter.'; }
     else { e.status = 'gone'; e.outcome = e.kind === 'poach' ? `${e.offer?.partner ?? 'Der Herausforderer'} hat das Angebot zurückgezogen.` : 'Das Angebot ist verfallen.'; }
-    e.bid = undefined;
+    e.bid = undefined; e.duel = undefined;
     log(c, today, `${e.partner}: ${e.outcome}`);
   }
 }
@@ -330,7 +331,7 @@ export function replaceDeal(g: Game, c: Club, d: SponsorDeal, offer: SponsorDeal
 
 /**
  * Entscheidung zu einem Ereignis. „counter“ (Verhandeln) bei Abwerbeangebot und Verlängerung öffnet die
- * Verhandlung mit beiden (game/sponsorBidding.ts) und ist hier nicht zuständig. Liefert eine Meldung oder Fehler.
+ * Verhandlung am Tisch (game/sponsorDuel.ts) und ist hier nicht zuständig. Liefert eine Meldung oder Fehler.
  */
 export function decideSponsorEvent(g: Game, id: string, choice: SpChoice): { ok: boolean; text: string } {
   const e = sponsorEventById(g, id);

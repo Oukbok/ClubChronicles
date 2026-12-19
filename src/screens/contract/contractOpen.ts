@@ -12,8 +12,8 @@ export type ContractOpenReq =
   | { kind: 'loan'; talkId: string }
   /** Mitarbeiter: Person vom Arbeitsmarkt für eine Stelle (`role`) oder ein eigener Mitarbeiter (Verlängerung). */
   | { kind: 'staff'; id: string; role?: string; replaceId?: string }
-  /** Sponsor: Angebot aus Sponsoring 2.0 (`offerId`) oder Namensrechte am Stadion (`naming` = Firma). */
-  | { kind: 'sponsor'; offerId?: string; naming?: string };
+  /** Sponsor: Angebot aus Sponsoring 2.0 (`offerId`), Namensrechte am Stadion (`naming` = Firma) oder Sponsor-Ereignis (`event`). */
+  | { kind: 'sponsor'; offerId?: string; naming?: string; event?: string };
 
 export const CONTRACT_SCREEN_EVENT = 'fm:contract-screen';
 

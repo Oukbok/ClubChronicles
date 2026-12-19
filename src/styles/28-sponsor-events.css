@@ -1,6 +1,6 @@
 /* =============================================================================
    Sponsor-Ereignisse (Wahl Pascal 15.12.2026, Mockups 02–07):
-   views/finance/sponsor/{PartnersTab,MarketBox,SponsorEventModal,BiddingPanel,eventParts}.tsx
+   views/finance/sponsor/{PartnersTab,MarketBox,SponsorEventModal,eventParts}.tsx
    Stimmung nur in Worten + fünf lila Segmente; Knöpfe groß (b3-l/b3-xl); keine Ränder
    in Farbe links/oben, Hervorhebung lila (--hl), Knöpfe Navy.
    ========================================================================== */
@@ -106,18 +106,13 @@
 .spe-opt .b3 { width: 100%; }
 .spe-opt span { font-size: var(--fs-m); color: var(--text-2); line-height: 1.4; min-height: 52px; }
 
-/* 04 Duell + 07 Bieterrunde */
+/* 04 Duell */
 .spe-duel { display: grid; grid-template-columns: 1fr 460px 1fr; gap: 28px; flex: 1; min-height: 0; }
-.spe-bid { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 28px; flex: 1; min-height: 0; }
-.spe-bid.one { grid-template-columns: 1fr 1.15fr; }
 .spe-side { border: 1px solid var(--border-soft); border-radius: 6px; padding: 22px; display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow: auto; }
 .spe-side.new { border-color: var(--hl); box-shadow: 0 0 0 1px var(--hl); }
-.spe-side.demand { border-color: var(--navy); }
-.spe-side.out { opacity: 0.55; }
 .spe-side-hd { display: flex; gap: 16px; align-items: center; margin: 4px 0 12px; }
 .spe-side-hd b { display: block; font-family: var(--font-display); font-size: 30px; font-weight: 600; color: var(--text); line-height: 1.1; }
 .spe-side-hd span { font-size: var(--fs-m); color: var(--text-3); }
-.spe-side-hd .spe-quote { display: block; margin-top: 6px; font-size: var(--fs-l); font-style: italic; color: var(--text-2); line-height: 1.35; min-height: 44px; }
 .spe-kv { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-l); color: var(--text-2); }
 .spe-kv b { color: var(--text); font-weight: 600; text-align: right; }
 .spe-kv b.up { color: var(--pos); }
@@ -129,17 +124,6 @@
 .spe-delta { font-family: var(--font-display); font-size: 62px; font-weight: 600; color: var(--text); line-height: 1; text-align: center; }
 .spe-delta.sm { font-size: 40px; }
 .spe-delta small { display: block; font-family: var(--font-ui); font-size: var(--fs-m); color: var(--text-3); font-weight: 600; margin-top: 6px; }
-.spe-reply { margin-top: 14px; padding: 14px 16px; background: var(--thead-bg); border-radius: 6px; font-size: var(--fs-l); line-height: 1.45; color: var(--text-2); font-style: italic; min-height: 76px; }
-.spe-take { margin-top: auto; width: 100%; }
-.spe-side .spe-take { margin-top: 18px; }
-.spe-step { display: grid; grid-template-columns: 128px 48px minmax(0, 1fr) 48px; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border-soft); }
-.spe-step span { font-size: var(--fs-l); color: var(--text-2); }
-.spe-step .b3 { height: var(--btn-h-l); min-height: var(--btn-h-l); font-size: 24px; padding: 0; }
-.spe-step b { font-family: var(--font-display); font-size: 26px; font-weight: 600; color: var(--text); text-align: center; white-space: nowrap; }
-.spe-hist { width: 100%; border-collapse: collapse; font-size: var(--fs-l); margin-top: 6px; }
-.spe-hist th { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.3px; color: var(--text-3); text-align: left; padding: 8px 10px; background: var(--thead-bg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
-.spe-hist td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); color: var(--text); }
-.spe-hist td.best { font-weight: 700; }
 
 /* 05 Fotokopf */
 .spe-photo { position: relative; height: 420px; flex: 0 0 auto; }

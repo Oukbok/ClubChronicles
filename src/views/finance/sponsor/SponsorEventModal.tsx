@@ -3,22 +3,23 @@
 //   04 Abwerbeangebot als Duell bisher | Unterschied | Herausforderer
 //   05 übrige Ereignisse mit Fotokopf (Schieflage, Skandal, Aufstockung …)
 //   06 vorzeitige Verlängerung mit Zeitstrahl alter / neuer Vertrag
-//   07 „Verhandeln“: beide Firmen am Tisch (BiddingPanel)
+//   „Verhandeln“ öffnet den Verhandlungstisch (Wunsch Pascal 19.12.2026: wie bei Spielern,
+//   alle Vertragspunkte; Abwerbung mit beiden Firmen) – screens/negotiation/SponsorDuelTalk.tsx.
 // Unten immer vier große Knöpfe: Annehmen (sicher) / Verhandeln (vielleicht mehr) /
 // Ablehnen / Später entscheiden. Feste Fenstergröße, Inhalt scrollt intern.
-// Logik: game/sponsorEvents.ts, game/sponsorBidding.ts.
+// Logik: game/sponsorEvents.ts, game/sponsorDuel.ts.
 // =============================================================================
 import { useState, type ReactNode } from 'react';
 import { SLOT_BY_ID } from '../../../data/sponsorCatalog';
 import { economyScale, yearOf } from '../../../engine/economy';
-import { startBid } from '../../../game/sponsorBidding';
+import { openDuel } from '../../../game/sponsorDuel';
+import { openContractScreen } from '../../../screens/contract/contractOpen';
 import { dealOf, decideSponsorEvent, deferSponsorEvent, sponsorEventById, type SpChoice, type SponsorEvent } from '../../../game/sponsorEvents';
 import { moodOf } from '../../../game/sponsorMood';
 import type { Game } from '../../../game/state';
 import type { SponsorDeal, SponsorDealOffer } from '../../../types/sponsor';
 import { PhotoStage, photoFor } from '../../../ui/photo/PhotoKit';
 import { fmtDM } from '../../../ui/format';
-import { BiddingPanel } from './BiddingPanel';
 import { MoodMeter, eventTitle, dayText, Tag } from './eventParts';
 import { untilSeason } from './model';
 import { bonusText, partnerMeta } from './parts';
@@ -33,21 +34,25 @@ export function SponsorEventModal({ g, id, onClose, onChange }: { g: Game; id: s
   const refresh = () => { force((x) => x + 1); onChange(); };
   const later = () => { deferSponsorEvent(g, e.id); onChange(); onClose(); };
   const choose = (ch: SpChoice) => {
-    if (ch === 'counter' && (e.kind === 'poach' || e.kind === 'extend')) { startBid(g, e.id); refresh(); return; }
+    if (ch === 'counter' && (e.kind === 'poach' || e.kind === 'extend')) {
+      if (!openDuel(g, e.id)) { setNote('Gerade ist keine Verhandlung möglich.'); return; }
+      later();
+      openContractScreen({ kind: 'sponsor', event: e.id });
+      return;
+    }
     const r = decideSponsorEvent(g, e.id, ch);
     setNote(r.ok ? null : r.text);
     refresh();
   };
   const close = () => { if (e.status === 'open') deferSponsorEvent(g, e.id); onChange(); onClose(); };
-  const kind = e.bid ? 'bid' : e.kind === 'poach' ? 'poach' : e.kind === 'extend' ? 'extend' : 'photo';
+  const kind = e.kind === 'poach' ? 'poach' : e.kind === 'extend' ? 'extend' : 'photo';
   return (
     <div className="modal-overlay" onClick={close}>
       <div className={`modal modal-xl spe-modal spe-k-${kind}`} onClick={(ev) => ev.stopPropagation()}>
-        {e.bid ? <BiddingPanel g={g} e={e} onChange={refresh} onLater={later} onClose={close} />
-          : kind === 'poach' ? <PoachView g={g} e={e} onClose={close} />
-            : kind === 'extend' ? <ExtendView g={g} e={e} onClose={close} />
-              : <PhotoView g={g} e={e} onClose={close} />}
-        {!e.bid && <Footer e={e} note={note} onChoose={choose} onLater={later} onClose={close} />}
+        {kind === 'poach' ? <PoachView g={g} e={e} onClose={close} />
+          : kind === 'extend' ? <ExtendView g={g} e={e} onClose={close} />
+            : <PhotoView g={g} e={e} onClose={close} />}
+        <Footer e={e} note={note} onChoose={choose} onLater={later} onClose={close} />
       </div>
     </div>
   );
@@ -222,8 +227,8 @@ function optText(e: SponsorEvent, ch: SpChoice | 'later', o?: SponsorDealOffer):
   const p = `${Math.round((e.pct ?? 0) * 100)} %`;
   if (ch === 'later') return 'Das Fenster schließt. Die Entscheidung wartet unter Partner & Ereignisse bis zur Frist.';
   const T: Record<string, [string, string, string]> = {
-    poach: [`Sicher: ${o?.partner ?? 'der Herausforderer'} übernimmt sofort und zahlt die Ablöse. ${e.partner} geht verärgert.`, 'Beide an einen Tisch: Sie können sich überbieten, du stellst beiden Forderungen. Vielleicht mehr, aber einer kann aussteigen.', `Du hältst zu ${e.partner}. Der Partner ist dankbar und wird großzügiger.`],
-    extend: ['Sicher: die neuen Bedingungen gelten ab der nächsten Saison.', 'Vielleicht mehr Geld, Laufzeit oder bessere Klauseln. Begeisterte Partner geben eher nach.', 'Das Angebot verfällt. Im letzten Vertragsjahr kommt das normale Verlängerungsangebot.'],
+    poach: [`Sicher: ${o?.partner ?? 'der Herausforderer'} übernimmt sofort und zahlt die Ablöse. ${e.partner} geht verärgert.`, 'Beide an den Verhandlungstisch: eine Forderung an beide, sie überbieten sich. Alle Vertragspunkte sind verhandelbar, einer kann aussteigen.', `Du hältst zu ${e.partner}. Der Partner ist dankbar und wird großzügiger.`],
+    extend: ['Sicher: die neuen Bedingungen gelten ab der nächsten Saison.', 'Am Verhandlungstisch: Betrag, Laufzeit, Prämien, Klauseln. Vielleicht mehr – begeisterte Partner geben eher nach.', 'Das Angebot verfällt. Im letzten Vertragsjahr kommt das normale Verlängerungsangebot.'],
     crisis: [`Sicher: ${p} weniger bis Vertragsende. Der Partner wird treu.`, 'Du bietest die halbe Kürzung an. Vielleicht klappt es, sonst bleibt es bei der Bitte.', 'Vertrag ohne Ablöse auflösen, die Fläche wird frei. Andere Partner halten den Verein für hart.'],
     downward: [`Sicher: ${p} weniger, der Partner bleibt.`, 'Du bietest die halbe Kürzung an. Klappt es nicht, steigt der Partner aus.', 'Der Vertrag endet zum Saisonende.'],
     topup: [`Sicher: +${p} pro Jahr, dafür ein Freundschaftsspiel beim Partner je Saison.`, 'Mehr Geld ohne Freundschaftsspiel? Vielleicht – oder der Partner zieht zurück.', 'Alles bleibt, wie es ist.'],
@@ -248,7 +253,7 @@ function Footer({ e, note, onChoose, onLater, onClose }: {
     <div className="spe-foot">
       {note && <div className="spe-warn">{note}</div>}
       <div className="spe-opt"><button className="b3 b3-xl b3-primary" onClick={() => onChoose('accept')}>Annehmen</button><span>{optText(e, 'accept', e.offer)}</span></div>
-      <div className="spe-opt"><button className="b3 b3-xl" onClick={() => onChoose('counter')}>Verhandeln</button><span>{optText(e, 'counter')}</span></div>
+      <div className="spe-opt"><button className="b3 b3-xl" onClick={() => onChoose('counter')}>{e.duel ? 'Weiter verhandeln' : 'Verhandeln'}</button><span>{optText(e, 'counter')}</span></div>
       <div className="spe-opt"><button className="b3 b3-xl" onClick={() => onChoose('reject')}>Ablehnen</button><span>{optText(e, 'reject')}</span></div>
       <div className="spe-opt"><button className="b3 b3-xl" onClick={onLater}>Später entscheiden</button><span>{optText(e, 'later')}</span></div>
     </div>

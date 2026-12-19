@@ -2965,17 +2965,19 @@ Die **Teuerung** insgesamt folgt dem Umsatz der deutschen 1. Liga (2010 1,8 Mrd.
     id: 'sponsor-events',
     category: 'finance',
     title: 'Sponsoren: Stimmung, vorzeitige Verlängerung und Ereignisse',
-    keywords: ['sponsor', 'stimmung', 'verlängern', 'vorzeitig', 'abwerben', 'abwerbeangebot', 'herausforderer', 'schieflage', 'krise', 'aufstockung', 'skandal', 'sonderprämie', 'ereignis', 'partner', 'bieterrunde', 'überbieten'],
+    keywords: ['sponsor', 'stimmung', 'verlängern', 'vorzeitig', 'abwerben', 'abwerbeangebot', 'herausforderer', 'schieflage', 'krise', 'aufstockung', 'skandal', 'sonderprämie', 'ereignis', 'partner', 'verhandlungstisch', 'überbieten'],
     body: `## Stimmung der Partner
 Jeder Sponsor des eigenen Vereins hat eine **Stimmung**: verärgert, enttäuscht, abwartend, zufrieden oder begeistert (fünf lila Segmente, nie als Zahl). Sie ändert sich jeden Monat ein Stück und folgt dem Abschneiden gegen die Erwartung, der Stimmung im Umfeld, der Fernsehpräsenz, erfüllten oder verpassten Pflichtreisen, Fan-Kritik an umstrittenen Partnern, verfehlten Mindestplatzierungen und deinem **Ruf bei Sponsoren**. Was sie gerade bewegt, zeigt der Zeiger über der Stimmung in der Kategorie des Partners (Finanzen › Sponsoring).
 
 ## Vorzeitig verlängern
 Begeisterte Partner bieten von sich aus an, schon vor dem letzten Vertragsjahr zu verlängern – mit mehr Geld ab der nächsten Saison. Du darfst auch selbst fragen: einmal je Saison und Partner („Vorzeitig verlängern anfragen“). Zufriedene Partner machen ein Angebot, alle anderen wollen abwarten. Im letzten Vertragsjahr kommt wie bisher im Januar das normale Verlängerungsangebot.
 
+**Verhandeln** öffnet den Verhandlungstisch wie bei jedem Sponsor: mehr Geld, eine andere Laufzeit, weitere Prämien, Klauseln streichen oder eine Verlängerungsoption. Begeisterte Partner geben eher nach; sagt der Partner zu, ist die Verlängerung unterschrieben.
+
 ## Abwerbeangebot
 Ist der Verein mehr wert geworden, als ein Vertrag zahlt, wirkt ein Partner unzufrieden oder steckt er in der Krise, meldet sich ein **Herausforderer**: Er bietet einen Aufschlag (je nach Epoche bis etwa 60 %) und übernimmt die Ablöse an den bisherigen Partner. Das Fenster zeigt beide nebeneinander.
 - **Annehmen** ist sicher: Der neue Vertrag gilt sofort, der alte Partner geht verärgert.
-- **Verhandeln** setzt beide an einen Tisch. Du stellst beiden dieselbe Forderung (pro Jahr, Laufzeit, Prämie Meister, Pflichtreise), sie können sich überbieten. Höchstens drei Runden; zu hohe Forderungen kosten Geduld, bei leerer Geduld steigt eine Firma aus. Danach nimmst du ein Gebot an oder brichst ab.
+- **Verhandeln** öffnet den Verhandlungstisch mit beiden Firmen: zwei Spalten mit ihren Angeboten, eine Forderung an beide. Verhandelbar sind alle Vertragspunkte – Jahresbetrag, Laufzeit, alle Prämien, Klauseln streichen, Verlängerungsoption und Gegenleistungen. Wer überboten wird, legt nach, solange seine Grenze es erlaubt; der bisherige Partner hat dabei mehr Spielraum, je zufriedener er ist. Zu hohe Forderungen kosten Geduld, bei leerer Geduld steigt eine Firma aus. Du nimmst jederzeit ein Angebot an oder entscheidest später.
 - **Ablehnen**: Du hältst zum bisherigen Partner. Er ist dankbar, dein Ruf bei Sponsoren steigt.
 - **Später entscheiden**: Das Fenster schließt, die Entscheidung wartet bis zur Frist.
 
