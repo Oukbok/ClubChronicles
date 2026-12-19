@@ -11,6 +11,7 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { EventContext, resolveEvent, rollMonthlyEvents } from '../engine/randomEvents';
 import { agentFor, noteAgentOf } from './agents';
 import { personOf } from './person';
+import { CHOICE_HANDLERS } from './choiceHandlers';
 
 function ctxFor(g: Game, date: string): EventContext | null {
   const club = g.clubs[g.managedClubId];
@@ -51,7 +52,7 @@ export function monthlyEvents(g: Game, today: string): void {
  * Weitere Entscheidungs-Nachrichten (KI-Angebote, Vereinsereignisse …) melden
  * hier ihren Typ an; sonst gilt der Katalog aus engine/randomEvents.ts.
  */
-export const CHOICE_HANDLERS: Record<string, (g: Game, ref: MessageEventRef, choice: string) => { text: string; money?: { amount: number; text: string } }> = {};
+export { CHOICE_HANDLERS };
 
 export function chooseEventOption(g: Game, msg: InboxMessage, choiceId: string, auto = false): string {
   if (!msg.eventRef || msg.eventRef.resolved) return msg.resultText ?? '';

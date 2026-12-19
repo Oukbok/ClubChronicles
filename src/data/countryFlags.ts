@@ -253,9 +253,13 @@ export function countryInfo(name: string): CountryInfo {
  *  („DEN“); null = unbekannt. Damit findet jede Stelle die Flagge, auch wenn sie den angezeigten
  *  Namen statt des Schlüssels übergibt (Fehler 12/2026: Dänemark im Editor ohne Flagge). */
 let byDisplay: Record<string, string> | null = null;
+/** Ältere Ländernamen aus Spielständen (Starspieler vor 12/2026). */
+const OLD_NAMES: Record<string, string> = { Zentralafrika: 'Zentralafrikanische Republik' };
+
 export function flagKeyOf(name: string): string | null {
   if (!name) return null;
   if (COUNTRY_INFO[name]) return name;
+  if (OLD_NAMES[name]) return OLD_NAMES[name];
   if (!byDisplay) {
     byDisplay = {};
     for (const [k, v] of Object.entries(COUNTRY_INFO)) if (!byDisplay[v.name]) byDisplay[v.name] = k;

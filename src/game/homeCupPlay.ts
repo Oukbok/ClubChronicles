@@ -10,7 +10,7 @@ import { mulberry32, simMatchGoals } from '../engine/leagues';
 import type { CupState, CupTie, Match, MatchResult } from '../types';
 import { clubStrength } from './cupDraw';
 import { hashSeed, type Game } from './state';
-import { withOwnReserveCup } from './reserveCup';
+import { ownAmrId, withOwnReserveCup } from './reserveCup';
 import { ensureGuestClub } from './worldSquad';
 
 export interface CupGame {
@@ -41,7 +41,9 @@ export function guestOwnCupOpponents(g: Game, cup: CupState | null | undefined):
  */
 export function playCupGame(g: Game, cup: CupState, tie: CupTie, home: string, away: string, date: string, id: string, ko: KoRule | null): CupGame {
   const mid = g.managedClubId;
-  if (home === mid || away === mid) for (const x of [home, away]) if (!g.clubs[x]) ensureGuestClub(g, x);
+  // Eigene Profis und eigene Amateure spielen mit echtem Spielbericht: Sim-Gegner als Gast anlegen.
+  const amr = ownAmrId(g);
+  if (home === mid || away === mid || home === amr || away === amr) for (const x of [home, away]) if (!g.clubs[x]) ensureGuestClub(g, x);
   const mk = (result: MatchResult, events: Match['events']): Match => ({
     id, matchday: tie.round + 1, date, homeClubId: home, awayClubId: away, status: 'finished',
     result, events, involvesPlayerClub: tie.involvesPlayerClub,

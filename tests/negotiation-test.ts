@@ -276,14 +276,15 @@ const pickTarget = (g: Game, n = 2) => {
   ok(r2.ok && st.status === 'agreed' && !!deal && deal.annualValue === st.deal!.value && deal.yearsTotal === st.deal!.years && !own.commerce!.dealOffers!.some((x) => x.id === o.id), `Einigung: ${r2.text}`);
   ok(typeof openSponsorTalk(g, o.id) === 'string' && sponsorTalkView(g, o.id)!.status === 'agreed', 'Abgeschlossenes Gespräch bleibt abgeschlossen');
   // Dreiste Forderungen → Rückzug des Angebots.
-  const o2 = own.commerce!.dealOffers!.find((x) => x.slot !== 'brust' && !x.renewal)!;
+  // Zum Spielstart sind alle Angebote Verlängerungen (Startphase der Sponsoren); dann eine davon.
+  const o2 = own.commerce!.dealOffers!.find((x) => x.slot !== 'brust' && !x.renewal) ?? own.commerce!.dealOffers!.find((x) => x.slot !== 'brust')!;
   const v2 = sponsorTalkView(g, o2.id)!;
   let n = 0;
   while (personOf(g).sponsorTalks![o2.id].status === 'open' && n++ < 6) submitSponsorDemand(g, o2.id, { ...v2.ask!, value: v2.ask!.value * 3 });
   const s2 = personOf(g).sponsorTalks![o2.id];
   ok(s2.status === 'failed' && n <= 3 && !own.commerce!.dealOffers!.some((x) => x.id === o2.id) && typeof openSponsorTalk(g, o2.id) === 'string', `Dreiste Forderungen: Abbruch nach ${n} Runden, Angebot zurückgezogen (${o2.partner})`);
   // Abbrechen von dir aus: Angebot bleibt.
-  const o3 = own.commerce!.dealOffers!.find((x) => !x.renewal);
+  const o3 = own.commerce!.dealOffers!.find((x) => !x.renewal) ?? own.commerce!.dealOffers!.find((x) => x.id !== o2.id && x.id !== o.id);
   if (o3) { sponsorTalkView(g, o3.id); cancelSponsorTalk(g, o3.id); ok(personOf(g).sponsorTalks![o3.id].status === 'failed' && own.commerce!.dealOffers!.some((x) => x.id === o3.id), 'Von dir beendet: Angebot bleibt bestehen'); }
   // Namensrechte (ab 2000): Einigung über acceptNaming, Abbruch sperrt die Firma.
   g.calendar.currentDate = '2003-08-01'; g.season = '2003/04';

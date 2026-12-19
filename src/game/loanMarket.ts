@@ -23,7 +23,7 @@ import { isAiClub, squadOf } from './aiClubs';
 import { aiForeignRoom } from './aiForeign';
 import { borrowedBy, loanCandidates, maxBorrowed } from './aiLoans';
 import { noteSquad } from './aiSquadLog';
-import { CHOICE_HANDLERS } from './eventsGame';
+import { CHOICE_HANDLERS } from './choiceHandlers';
 import { inTransferWindow, sellerOf } from './transferTalks';
 import { loanLimitBlocker, loanRulesNow, makeLoan, seasonEndOf } from './loanLife';
 import { repairSquadLists } from './squads';

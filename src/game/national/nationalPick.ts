@@ -17,7 +17,8 @@ import { candidatesByNation, nationStrength, pickSquad, realDepth, startingXI, t
 import { available, natName } from './nationalGame';
 import { activeJob, nextCycleDef, tKey, fmtDay, type NationalJob } from './nationalJob';
 import { makeMessage, pushMessage } from '../../engine/messages';
-import { CHOICE_HANDLERS, chooseEventOption } from '../eventsGame';
+import { chooseEventOption } from '../eventsGame';
+import { CHOICE_HANDLERS } from '../choiceHandlers';
 import { moraleJolt } from '../moraleJolt';
 import { personOf } from '../person';
 

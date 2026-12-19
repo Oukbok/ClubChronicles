@@ -17,7 +17,7 @@ import { economyScale, formatMoney, yearOf } from '../engine/economy';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { personaOf } from '../engine/persona';
 import { MessageChoice, MessageEventRef, Player } from '../types';
-import { CHOICE_HANDLERS } from './eventsGame';
+import { CHOICE_HANDLERS } from './choiceHandlers';
 import { addBoost, addBoostJolt, logRoom, roomAnalysis, roomInputs, roomOf, setFlag, squadOf, teamEvent, eventState } from './dressingRoomGame';
 import { Game } from './state';
 import { personOf } from './person';

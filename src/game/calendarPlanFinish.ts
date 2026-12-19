@@ -21,7 +21,7 @@ import {
 } from './calendarPlans';
 import { addBoost, logRoom, roomAnalysis, roomOf } from './dressingRoomGame';
 import { finishTour, finishXmas } from './clubTrips';
-import { CHOICE_HANDLERS } from './eventsGame';
+import { CHOICE_HANDLERS } from './choiceHandlers';
 import { harmonyTeamEvent } from './harmonyGame';
 import { moraleJolt } from './moraleJolt';
 import { yearsAtClub } from './playerWishesGame';

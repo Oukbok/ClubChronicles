@@ -32,7 +32,7 @@ import { isForeignId } from '../engine/world';
 import { Club, MessageEventRef, Player } from '../types';
 import { fmtPrice } from '../ui/format';
 import { transferPlayer } from './contracts';
-import { CHOICE_HANDLERS } from './eventsGame';
+import { CHOICE_HANDLERS } from './choiceHandlers';
 import { repairSquadLists } from './squads';
 import { needBidders } from './aiClubs';
 import { Game } from './state';

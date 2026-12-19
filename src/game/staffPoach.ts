@@ -24,7 +24,7 @@ import { honourFx } from '../engine/honourEffects';
 import { memberMonthlySalary, StaffMember } from '../engine/staffPeople';
 import { demandFactor, hasTrait, roleFit, roleName } from '../engine/staffSkills';
 import { fmtDM } from '../ui/format';
-import { CHOICE_HANDLERS } from './eventsGame';
+import { CHOICE_HANDLERS } from './choiceHandlers';
 import { closeHeadCoach, syncHeadCoach } from './headCoaches';
 import { anyClubName, anyClubRep, leanClubs } from './staffLean';
 import { staffMovedTo } from './staffWorld';

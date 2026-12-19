@@ -37,7 +37,7 @@ import { promoteYouth } from '../engine/youth';
 import { moveYouth, youthCompensation } from '../engine/youthScouting';
 import { YOUTH_GRADUATE_AGE, type InboxMessage, type Player } from '../types';
 import { fmtPrice, fmtWage } from '../ui/format';
-import { CHOICE_HANDLERS } from './eventsGame';
+import { CHOICE_HANDLERS } from './choiceHandlers';
 import { knowledgeView, potentialText } from './knowledge';
 import type { Game } from './state';
 import { clubMgmt } from './clubMgmt';

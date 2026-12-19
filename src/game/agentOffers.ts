@@ -27,7 +27,7 @@ import { hash01 } from '../engine/transferMarket';
 import type { Player } from '../types';
 import { fmtPrice, fmtWage } from '../ui/format';
 import { Agent, agentFor, agentKindLabel, agentPower, dealsWith, deskOf, noteAgent, relOf } from './agents';
-import { CHOICE_HANDLERS } from './eventsGame';
+import { CHOICE_HANDLERS } from './choiceHandlers';
 import { wishesFor } from './playerWishesGame';
 import type { Game } from './state';
 import { windowKeyOf } from './transferLog';

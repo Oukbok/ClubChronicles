@@ -122,7 +122,9 @@ if (process.env.PRICES) {
 
   // Camp in Ghana bauen
   const gha = CAMP_SITE_BY_ID.gha;
-  const cost = buildCost(gha, 1, 0, 2025);
+  const cost = buildCost(gha, 1, 0, Number(g.calendar.currentDate.slice(0, 4)));
+  // Die Test-Vorlage 2020 hat inzwischen eigene Camps (Autopilot); für den Bau-Test frei machen
+  campsOf(g).camps = [];
   const b1 = bal(g);
   const err = buildCamp(g, 'gha', 1);
   expect(!err, `Camp-Bau scheitert: ${err}`);
@@ -153,12 +155,13 @@ if (process.env.PRICES) {
   // Camp fertig + Betrieb + Talente
   const camp = campAt(g, 'gha')!;
   camp.building!.done = g.calendar.currentDate;
-  processDay(g, HEADLESS_UI);
+  // processDay hält an einem ungeplanten eigenen Spieltag an, daher den Tagesschritt direkt
+  youthCampsDaily(g, g.calendar.currentDate);
   expect(camp.level === 1 && !camp.building, 'Camp nicht fertig');
   const bm = bal(g);
   const d1 = `${g.calendar.currentDate.slice(0, 4)}-${g.calendar.currentDate.slice(5, 7)}-01`;
   youthCampsDaily(g, d1);
-  expect(bm - bal(g) >= monthlyCost(gha, 1, 2026).nominal - 1, 'Betriebskosten fehlen');
+  expect(bm - bal(g) >= monthlyCost(gha, 1, Number(d1.slice(0, 4))).nominal - 1, 'Betriebskosten fehlen');
   youthCampsDaily(g, '2026-07-01');
   expect(camp.kids.length === 1, `Jahrgang Stufe 1 ≠ 1 Talent: ${camp.kids.length}`);
   const kid = camp.kids[0];
@@ -166,7 +169,8 @@ if (process.env.PRICES) {
   expect(surnames.has(kid.last), `Name passt nicht zu Ghana: ${kid.name}`);
   expect(!kidReady(g, gha, kid), 'Minderjähriger sofort wechselbar');
   expect(takeKid(g, 'gha', kid.id), 'FIFA-Regel greift nicht');
-  kid.born -= 4; // jetzt 18
+  // jetzt 18 – bezogen auf das Spieldatum (die Vorlage steht vor dem Intake-Jahr 2026)
+  kid.born = Number(g.calendar.currentDate.slice(0, 4)) - 19;
   const before = Object.keys(g.youthPlayers).length;
   expect(!takeKid(g, 'gha', kid.id), 'Übernahme scheitert');
   const yp = Object.values(g.youthPlayers).find((p) => p.fullName === kid.name)!;

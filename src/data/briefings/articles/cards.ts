@@ -466,6 +466,31 @@ export const CARD_TEXTS: Record<string, BodyPara[]> = {
     ['Planung über Jahre', 'Lange Verträge mit hohen Gehältern binden den Verein über Jahre. Wer bei Neuverpflichtungen mit Leistungsprämien statt festen Summen arbeitet, bleibt flexibler.'],
     ['Die Folgen für den Markt', 'Wenn die Gehälter gedeckelt sind, werden Ablösen und Prämien wichtiger. Vereine mit hohen Einnahmen behalten ihren Vorteil, doch wer mit wenig Geld klug wirtschaftet, kann den Abstand verringern.'],
   ],
+  // --- Regeländerungen der Chronik (data/timeline.ts) ohne eigenen Saisontext ------------------
+  'Einheitliche Wechselfenster': [
+    'Bis dahin konnten Vereine in vielen Ländern fast das ganze Jahr über Spieler kaufen und verkaufen. Die Europäische Kommission sah darin, zusammen mit den hohen Ablösen für Spieler ohne Vertrag, einen Verstoß gegen die Freizügigkeit der Arbeitnehmer. Der Kompromiss: feste Fenster, dafür bleibt das Transfersystem im Kern bestehen.',
+    'Für dich heißt das: Planung wird wichtiger. Wer im Sommer den Kader nicht vollständig hat, muss bis zum Winter warten. Und wer eigene Talente ausbildet, verdient mit, wenn sie später für viel Geld weiterziehen.',
+  ],
+  'Freistoßspray': [
+    'Erfunden wurde der Schaum in Südamerika, wo ihn die Schiedsrichter schon einige Jahre benutzten. Er besteht vor allem aus Wasser und Treibgas und verschwindet nach etwa einer Minute spurlos. Mit dem Spray endet ein altes Ärgernis: die Mauer, die Schritt für Schritt nach vorn schleicht.',
+    'Im Spiel bekommen deine Freistoßschützen damit etwas bessere Chancen. Ein Spezialist für ruhende Bälle ist von nun an noch ein wenig mehr wert.',
+  ],
+  'Regelreform: keine Dreifachbestrafung mehr': [
+    'Jahrelang wurde ein Foul im Strafraum dreifach bestraft: Elfmeter, Platzverweis und Sperre. Viele hielten das für überzogen, weil ein ehrlicher Zweikampf ein Spiel praktisch entschied. Nun unterscheidet die Regel: Wer den Ball spielen wollte, sieht Gelb, wer hält, zieht oder gar nicht zum Ball geht, weiterhin Rot.',
+    'Für deine Verteidiger heißt das: weniger Platzverweise und weniger Sperren nach Strafraumszenen. Der Anstoß nach hinten wirkt klein, verändert aber den Spielbeginn – kein Stürmer muss mehr allein im Mittelkreis stehen.',
+  ],
+  'Kopfverletzungs-Wechsel wird Pflicht': [
+    'Über Jahre stieg das Wissen über die Spätfolgen von Kopfverletzungen. Ärzte warnten davor, benommene Spieler weiterspielen zu lassen, nur weil das Wechselkontingent erschöpft war. Nach mehreren Testjahren mit zusätzlichen Wechseln wird der Schutz der Spieler zur Pflicht.',
+    'Im Spiel verlierst du nach einem Zusammenprall keinen deiner regulären Wechsel mehr. Ein breiter Kader zahlt sich trotzdem aus, denn der verletzte Spieler fehlt meist auch in den folgenden Partien.',
+  ],
+  'Blaue Karte: Zeitstrafe': [
+    'Im Handball und im Eishockey sind Zeitstrafen seit Jahrzehnten üblich, im Fußball galten sie lange als Fremdkörper. Den Ausschlag geben die Erfahrungen aus dem Amateurbereich: Seit es dort zehn Minuten Pause für Meckern gibt, reden die Spieler deutlich weniger auf den Schiedsrichter ein.',
+    'Für dich als Trainer wird Disziplin wichtiger: Zehn Minuten in Unterzahl können ein enges Spiel kippen. Hitzköpfe im Kader sind ein größeres Risiko als früher, ruhige Führungsspieler mehr wert.',
+  ],
+  'Einkick statt Einwurf': [
+    'Der Einwurf ist eine der ältesten Regeln des Spiels und galt lange als unantastbar. In den Jugendligen zeigte sich aber, dass der Einkick das Spiel schneller macht und weniger Unterbrechungen bringt. Nach einigen Testjahren übernehmen die Regelhüter die Neuerung für alle.',
+    'Mannschaften mit guten Flankengebern und kopfballstarken Stürmern profitieren am meisten. Ein Spieler mit präzisem Schuss aus dem Halbfeld wird für dich wertvoller.',
+  ],
 };
 
 /** Familien von Karten, deren Titel je Jahr wechseln (erster Treffer gewinnt; geprüft wird „Titel Kartentext“). */
@@ -507,6 +532,7 @@ export const CARD_PATTERNS: [RegExp, BodyPara[]][] = [
   [/Andalusien|Marbella|Jerez/, [
     'Die Costa del Sol bietet milde Winter, gute Hotels und gepflegte Plätze. Andalusien wird in den Achtzigern zu einem beliebten Ziel.',
     'Gegner für Testspiele aus ganz Europa trainieren in der Nähe – eine gute Gelegenheit für Vergleiche.',
+    'Die Anreise ist kurz, die Sonne zuverlässig, und am Abend bleibt Zeit für einen Spaziergang am Meer. Die Spieler kommen erholt und mit guter Stimmung zurück, was in der Rückrunde den Unterschied machen kann.',
   ]],
   [/Mallorca|Palma/, [
     'Die Baleareninsel ist nicht nur bei Urlaubern beliebt. Im Winter finden Fußballmannschaften ruhige Hotels und gute Plätze.',
@@ -551,6 +577,35 @@ export const CARD_PATTERNS: [RegExp, BodyPara[]][] = [
     'Wer die Reise macht, sollte Erholung und Belastung genau planen. Die ersten Saisonspiele nach einer Asienreise sind für viele Mannschaften ein Härtetest.',
   ]],
   // --- Lizenzauflagen und Ausbaustufen des Vereinsgeländes -----------------------------
+  // --- Vereinsviertel (eigene Grundstücke, data/groundsCatalog.ts Kategorie „viertel“) -----------
+  [/Busparkplatz|Busterminal/, [
+    'Seit den späten Siebzigern reisen immer mehr Anhänger in gecharterten Bussen zu den Auswärtsspielen. Wo die Busse halten, gibt es oft Streit: In engen Wohnstraßen parken Dutzende Reisebusse, Gästefans laufen quer durch das Viertel zum Stadion.',
+    'Ein eigener Busparkplatz mit kurzem, abgetrenntem Weg zum Gästeblock entspannt die Lage. Die Polizei hat es leichter, die Nachbarn beschweren sich weniger, und die Gästefans kommen lieber wieder. Später entstehen Terminals mit Schleusen, in denen Ordner die Anreisenden schon beim Aussteigen in Empfang nehmen.',
+  ]],
+  [/Bolzplatz|Soccer-Court/, [
+    'Auf dem Bolzplatz hinter dem Stadion haben viele Profis angefangen: ohne Trainer, ohne Schiedsrichter, mit Jacken als Torpfosten. Wenn der Verein so einen Platz für die Kinder aus dem Viertel baut und pflegt, ist das mehr als eine nette Geste.',
+    'Aus dem Sandplatz wird mit den Jahren ein Kunstrasen mit Flutlicht, später ein eingezäunter Soccer-Court mit Streetball-Korb. Die Nachbarschaft dankt es dem Verein mit Zuneigung, und mancher Jugendtrainer entdeckt dort ein Talent, das sonst nie zu einem Probetraining gekommen wäre.',
+  ]],
+  [/Vereinshotel/, [
+    'Ab den Neunzigern denken Vereine über das Stadion hinaus. Ein eigenes Hotel direkt am Gelände bringt Übernachtungsgäste an Spieltagen, Tagungen unter der Woche und Gästemannschaften, die nicht mehr in die Stadt ausweichen müssen.',
+    'Das Hotel trägt die Farben des Vereins und bringt das ganze Jahr Einnahmen. Mit einem Tagungsbereich kommen Firmen dazu, die ihre Feiern gern mit einer Stadionführung verbinden. Ein Selbstläufer ist es aber nicht: Zimmer, Personal und Küche kosten auch dann Geld, wenn die Mannschaft schlecht spielt.',
+  ]],
+  [/Geschäftshaus|Bürohaus/, [
+    'Grundstücke am Stadion sind wertvoll. Statt sie brachliegen zu lassen, bauen Vereine Geschäftshäuser und vermieten Läden, Praxen und Büros. Die Miete kommt jeden Monat, ganz gleich, ob die Mannschaft gewinnt oder verliert.',
+    'Später ziehen Sponsoren selbst ein: Eine Partneretage im Bürohaus macht aus dem Geldgeber einen Nachbarn. Das stärkt die Bindung und macht Verlängerungen leichter. Wie jedes Mietshaus rechnet sich ein Geschäftshaus aber erst über viele Jahre.',
+  ]],
+  [/Veranstaltungshalle|Mehrzweckhalle/, [
+    'Ein Stadion steht die meiste Zeit leer. Eine Halle daneben füllt die Woche: Konzerte, Messen, Basketball und Handball, im Winter Hallenturniere. Ab dem Jahr 2000 bauen immer mehr Vereine solche Mehrzweckhallen auf ihr Gelände.',
+    'Die Halle bringt Einnahmen an spielfreien Tagen und macht den Namen des Vereins auch bei Menschen bekannt, die nie ins Stadion gehen. Laut ist sie allerdings: Nachbarn, die schon das Stadion ertragen, freuen sich nicht über Konzerte bis in die Nacht.',
+  ]],
+  [/Solarpark|Solarfeld/, [
+    'Mit dem Gesetz zur Förderung erneuerbarer Energien lohnt sich Strom vom eigenen Dach und vom eigenen Feld. Vereine bedecken Brachflächen und Parkplätze mit Solarmodulen und verkaufen den Strom, den das Stadion nicht selbst braucht.',
+    'Ein Solarpark ist leise, braucht kaum Personal und bringt Jahr für Jahr ein verlässliches Zubrot. Mit einem Speicher läuft das Flutlicht am Abend mit dem Strom vom Nachmittag. Die Fans und die Stadt sehen gern, dass der Verein mit der Zeit geht.',
+  ]],
+  [/Mobilitätsstation/, [
+    'In den Zwanzigerjahren kommen die Fans nicht mehr nur mit Auto, Bus und Bahn. Leihräder, Elektroroller und Ladesäulen für Elektroautos brauchen ihren Platz. Eine Mobilitätsstation bündelt alles an einer Stelle zwischen Haltestelle und Stadion.',
+    'Wer bequem und ohne Stau anreist, kommt öfter. Die Station verkürzt die Wege nach dem Abpfiff, entlastet die Straßen im Viertel und passt zu einem Verein, der auf seinen Ruf in der Stadt achtet.',
+  ]],
   [/^Lizenz:/, [
     'Die Lizenzierungsordnung schreibt Mindeststandards für Stadien vor. Wer sie nicht erfüllt, zahlt jede Saison eine Geldstrafe – und riskiert im schlimmsten Fall die Lizenz.',
     'Prüfe unter Vereinsgelände, ob deine Anlagen den Anforderungen entsprechen. Eine rechtzeitige Investition ist meist günstiger als die Strafe.',
