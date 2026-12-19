@@ -2,8 +2,8 @@
 // VERHANDLUNGSPOSITION — Chance auf Zusage (Wunsch Pascal 19.12.2026, Mockup 14a)
 // Flache Leiste über den Vertragspunkten: links die Chance in Worten und fünf lila
 // Segmenten, in der Mitte der Rat deines Stabs (bis wohin es gut aussieht, ab wo es
-// knapp wird), rechts ein großer Knopf, der den Hauptbetrag (Jahresbetrag, Gehalt,
-// Ablöse …) so setzt, dass die Chance gut ist – alle übrigen Punkte bleiben, wie sie sind.
+// knapp wird). Pascal 19.12.2026: kein Knopf, der Beträge setzt – alles geschieht von Hand
+// (Beträge per Klick eintippen); `fit` liefert nur noch den Betrag für den Rat.
 // Grundlage ist die Schätzung deines Stabs (`zone`): je besser der Stab, desto genauer.
 // Die frühere Leiste mit Markern und das Diagramm „Annäherung“ sind entfallen.
 // Rein darstellend – alle Werte in derselben Einheit wie `offer`.
@@ -29,7 +29,7 @@ export interface PositionData {
    * die ihn ins Angebot übernimmt (null = mit dem Hauptbetrag allein nicht erreichbar).
    */
   fit?: (target: number) => { text: string; apply: () => void } | null;
-  /** Name des Hauptbetrags im Knopf („Jahresbetrag“, „Gehalt“, „Ablöse“ …). */
+  /** Name des Hauptbetrags im Rat („Jahresbetrag“, „Gehalt“, „Ablöse“ …). */
   field?: string;
 }
 
@@ -65,15 +65,11 @@ export function PositionBar({ p, ended }: { p: PositionData; ended?: 'agreed' | 
   else if (lvl === 4) tip = <>{who}: So sollte es reichen. {rev ? 'Du könntest sogar etwas mehr versuchen.' : 'Weniger wäre riskant.'}</>;
   else if (fitSafe) tip = <>{who} rät: {field} {rev ? 'höchstens' : 'mindestens'} <b>{fitSafe.text}</b> für eine gute Chance{fitMid ? <>, um <b>{fitMid.text}</b> wird es knapp</> : null}. Die übrigen Punkte bleiben, wie sie sind.</>;
   else tip = <>{who} rät: {rev ? 'Fordere insgesamt weniger' : 'Biete insgesamt mehr'} – mit {field.toLowerCase().startsWith('jahres') ? 'dem Jahresbetrag' : `dem Punkt ${field}`} allein ist eine gute Chance nicht zu erreichen.</>;
-  const showBtn = !ended && lvl < 4 && !!fitSafe;
   return (
     <div className={`vt-chance lvl-${lvl}`}>
       <div className="vt-chance-h"><span>Chance auf Zusage</span><b>{word}</b></div>
       <div className="vt-chance-segs" role="img" aria-label={`Chance auf Zusage: ${word}`}>{[1, 2, 3, 4, 5].map((i) => <i key={i} className={i <= lvl ? 'on' : ''} />)}</div>
       <div className="vt-chance-tip">{tip}</div>
-      <div className="vt-chance-act">
-        {showBtn && <button type="button" className="b3 b3-xl vt-chance-btn" onClick={fitSafe!.apply}>{field} auf {fitSafe!.text} setzen</button>}
-      </div>
     </div>
   );
 }
