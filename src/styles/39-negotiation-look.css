@@ -1,0 +1,107 @@
+/* =============================================================================
+   VERHANDLUNGSTISCH IM HAUPTDESIGN – Look „Saphir-Tisch“ (Wahl Pascal 19.12.2026, Mockup 01)
+   -----------------------------------------------------------------------------
+   Legt sich über 28-negotiation.css (Aufbau, Größen) und übernimmt den Look der Spielseiten:
+   - hell = Saphir-Lack (38-sapphire.css): Bereichsfoto unter Navy-Vignette, Boxen in
+     Hochglanz-Weiß mit Navy-Verlaufskopf, Kopf- und Fußleiste als Navy-Lack
+   - dunkel = Obsidian-Glas (37-obsidian.css): Stadionfoto, Rauchglas-Boxen mit Haarlinie,
+     Glasleisten
+   Schritte oben als Kapseln (aktiver Schritt Glanzknopf in der Vereinsfarbe), größere
+   Umschalter in der Tabelle. Nur Tokens oben setzen Farben; Größen bleiben fest.
+   ============================================================================= */
+
+:root {
+  --vt-glass-ink: rgba(255, 255, 255, 0.78);       /* Hinweistext auf den Lackleisten */
+  --vt-step-bg: rgba(255, 255, 255, 0.06);         /* Schritt-Kapsel */
+  --vt-step-edge: rgba(255, 255, 255, 0.10);
+  --vt-step-num: rgba(255, 255, 255, 0.12);
+  --vt-step-line: rgba(255, 255, 255, 0.18);
+  --vt-step-num-on: rgba(255, 255, 255, 0.95);
+  --vt-bar-btn: rgba(255, 255, 255, 0.08);         /* Nebenknöpfe auf der Fußleiste */
+  --vt-bar-btn-hover: rgba(255, 255, 255, 0.14);
+  --vt-bar-btn-edge: rgba(255, 255, 255, 0.22);
+  --vt-bar-btn-ink: #ffffff;
+  --vt-say-drop: rgba(10, 16, 27, 0.06);
+  --vt-card-on-drop: rgba(109, 63, 192, 0.18);
+  --vt-card-drop: rgba(10, 16, 27, 0.10);
+}
+
+/* ---- Grund: Foto des Bereichs wie hinter den Seiten ---------------------------------- */
+.vt-root { isolation: isolate; }
+:root:not([data-theme="dark"]) .vt-root { background: var(--sa-base); }
+:root:not([data-theme="dark"]) .vt-root::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 35%, var(--sa-veil-in) 0%, var(--sa-veil-out) 90%), var(--desk-wood) center / cover no-repeat;
+}
+:root[data-theme="dark"] .vt-root { background: var(--ob-base); }
+:root[data-theme="dark"] .vt-root::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--dm-wood-veil), var(--desk-wood) center / cover no-repeat;
+}
+
+/* ---- Kopfleiste und Fuß: Lack (hell) / Glas (dunkel) --------------------------------- */
+:root:not([data-theme="dark"]) .vt-top {
+  background: linear-gradient(180deg, var(--sa-bar-hi) 0%, var(--sa-lack-3) 40%, var(--sa-bar-lo) 100%);
+  box-shadow: inset 0 1px 0 var(--sa-shine-soft), 0 8px 26px var(--sa-box-drop); border-bottom: 1px solid var(--vt-step-num);
+}
+:root:not([data-theme="dark"]) .vt-foot { background: var(--sa-foot); border-top: 1px solid var(--vt-step-num); }
+:root[data-theme="dark"] .vt-top {
+  background: linear-gradient(180deg, var(--ob-bar-1), var(--ob-bar-2)); border-bottom: 1px solid var(--ob-hair); box-shadow: 0 10px 40px var(--ob-drop);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+}
+:root[data-theme="dark"] .vt-foot {
+  background: var(--ob-foot); border-top: 1px solid var(--ob-hair);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+.vt-foot .vt-notice { color: var(--vt-glass-ink); }
+.vt-foot .vt-notice.bad { color: var(--red); }
+.vt-foot .b3:not(.b3-primary) { background: var(--vt-bar-btn); color: var(--vt-bar-btn-ink); border-color: var(--vt-bar-btn-edge); }
+.vt-foot .b3:not(.b3-primary):hover:not(:disabled) { background: var(--vt-bar-btn-hover); }
+:root:not([data-theme="dark"]) .vt-root .b3-primary {
+  background: var(--sa-acc-grad); border-color: transparent; box-shadow: 0 8px 20px var(--sa-acc-glow), inset 0 1px 0 var(--sa-shine);
+}
+:root[data-theme="dark"] .vt-root .b3-primary {
+  background: var(--ob-acc-grad); border-color: transparent; box-shadow: 0 8px 22px var(--ob-acc-glow), inset 0 1px 0 var(--ob-acc-shine);
+}
+
+/* ---- Schritte: Kapseln, aktiver Schritt als Glanzknopf -------------------------------- */
+.vt-step { padding: 6px 16px 6px 8px; border-radius: 999px; background: var(--vt-step-bg); border: 1px solid var(--vt-step-edge); }
+.vt-step + .vt-step::before { width: 22px; margin: 0 8px; background: var(--vt-step-line); }
+.vt-step-n { width: 30px; height: 30px; border-width: 0; background: var(--vt-step-num); }
+.vt-step.now { background: var(--sa-acc-grad); border-color: transparent; color: var(--accent-ink); box-shadow: 0 6px 16px var(--sa-acc-glow), inset 0 1px 0 var(--sa-shine); }
+:root[data-theme="dark"] .vt-step.now { background: var(--ob-acc-grad); box-shadow: 0 6px 16px var(--ob-acc-glow), inset 0 1px 0 var(--ob-acc-shine); }
+.vt-step.now .vt-step-n { background: var(--vt-step-num-on); color: var(--accent); border-color: transparent; }
+
+/* ---- Boxen wie auf den Seiten -------------------------------------------------------- */
+:root:not([data-theme="dark"]) .vt-card {
+  background: linear-gradient(180deg, var(--sa-box-1), var(--sa-box-2)); border: 1px solid var(--sa-box-edge);
+  border-radius: var(--sa-radius); box-shadow: 0 16px 40px var(--sa-box-drop), inset 0 1px 0 var(--sa-box-1);
+}
+:root:not([data-theme="dark"]) .vt-card-h { background: linear-gradient(90deg, var(--sa-head-1), var(--sa-head-2)); box-shadow: inset 0 1px 0 var(--sa-head-line); }
+:root:not([data-theme="dark"]) .vt-thead { background: linear-gradient(180deg, var(--sa-thead-1), var(--sa-thead-2)); }
+:root:not([data-theme="dark"]) .vt-row:hover { background: var(--sa-row-hover); }
+:root[data-theme="dark"] .vt-card {
+  background: linear-gradient(160deg, var(--ob-glass-1), var(--ob-glass-2)); border: 1px solid var(--ob-edge);
+  border-radius: var(--ob-radius); box-shadow: 0 24px 60px var(--ob-drop), inset 0 1px 0 var(--ob-sheen);
+  -webkit-backdrop-filter: blur(24px) saturate(120%); backdrop-filter: blur(24px) saturate(120%);
+}
+:root[data-theme="dark"] .vt-card-h { background: transparent; border-bottom: 1px solid var(--ob-hair); color: var(--ob-title); }
+:root[data-theme="dark"] .vt-card-r { color: var(--ob-sub); }
+:root[data-theme="dark"] :is(.vt-thead, .vt-hint) { background: transparent; }
+
+/* Übersicht der Angebote (Sponsor-Abwerbung) */
+:root:not([data-theme="dark"]) .vt-duelov-card { border-radius: 10px; background: linear-gradient(180deg, var(--sa-box-1), var(--sa-box-2)); box-shadow: 0 4px 14px var(--vt-card-drop); }
+:root:not([data-theme="dark"]) .vt-duelov-card.on { background: var(--hl-soft); box-shadow: inset 0 0 0 2px var(--hl), 0 6px 18px var(--vt-card-on-drop); }
+:root[data-theme="dark"] .vt-duelov-card { border-radius: 12px; background: var(--panel-2); border-color: var(--ob-edge); }
+:root[data-theme="dark"] .vt-duelov-card.on { background: var(--hl-soft); border-color: var(--hl); box-shadow: inset 0 0 0 2px var(--hl); }
+
+/* ---- Bedienelemente im Tisch: größer, rund wie auf den Seiten ------------------------- */
+.vt-row .seg3 { border-radius: 10px; overflow: hidden; }
+.vt-row .seg3 > button { min-height: 40px; min-width: 70px; font-size: var(--fs-l); }
+.vt-nudge { width: 36px; height: 36px; border-radius: 10px; }
+.vt-pill { height: 30px; border-radius: 999px; padding: 0 12px; }
+.vt-say { border-radius: 14px; box-shadow: 0 2px 8px var(--vt-say-drop); }
+.vt-say.who-du { border-top-right-radius: 4px; }
+.vt-say.who-info { box-shadow: none; }
+.vt-row { transition: background 0.12s; }
+:is(.vt-segs, .vt-chance-segs) i { border-radius: 999px; }

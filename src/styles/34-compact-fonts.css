@@ -3910,6 +3910,9 @@
 [data-fs] .pp2-tabs.many .tab { font-size: 17.6px; }
 [data-fs] .seg3-s > button { font-size: var(--btn-font); }
 
+/* 39-negotiation-look.css */
+[data-fs] .vt-row .seg3 > button { font-size: var(--fs-l); }
+
 /* 36-newscenter.css */
 [data-fs] .dz-news .dz-ntable td { font-size: 17.6px; }
 [data-fs] .dz-news .dz-ntable td.dz-ncol-cat { font-size: 17.6px; }

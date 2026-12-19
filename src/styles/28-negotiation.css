@@ -1,7 +1,7 @@
 /* =============================================================================
    VERHANDLUNGSTISCH (screens/negotiation/, screens/contract/) – Vollbild über allem.
-   Ein Tisch für alle Gespräche: Spieler, Vereine, Mitarbeiter. Look „Akte“:
-   Papier, dunkelblaue Köpfe, Vereinsfarbe nur für dein Angebot und den Hauptknopf.
+   Ein Tisch für alle Gespräche: Spieler, Vereine, Mitarbeiter. Grund-Look hier,
+   Look der Spielseiten (Saphir-Lack / Obsidian-Glas) darüber in 39-negotiation-look.css.
    Feste Größen: Spalten und Zeilen fest, Listen scrollen intern, nichts wächst.
    Aufbau: Kopf (Titel, Anlass, Schritte) | links Gegenüber · Mitte Position +
    Punkte · rechts Stimmung, Gespräch, Auswirkung | Fuß (Hinweis, Knöpfe).
