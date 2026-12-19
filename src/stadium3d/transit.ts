@@ -178,6 +178,23 @@ export function buildTransit(acc: Acc, f: Frame, ext: number, v0: number, level:
     }
     for (let u = -L + 10; u < L; u += 32) if (Math.abs(u) > c + 4) { acc.box('steel', f, u - 0.1, u + 0.1, mid - 0.1, mid + 0.1, 0, 6.4); acc.box('steel', f, u - 0.06, u + 0.06, mid - 2.6, mid + 2.6, 6.2, 6.3); }
     for (const w of [w1, w2]) band(acc, 'dark', w, 0.025, 5.72);
+    // Kurven zum Zubringer: Querverspannung (Wunsch Pascal 19.12.2026: der Fahrdraht schwebte über den Kurven frei und
+    // wirkte von schräg oben wie eine Linie neben den Gleisen). Masten an den Gehwegecken, Spanndrähte zu den Kurvenpunkten.
+    for (const s of [-1, 1]) {
+      const poles: P[] = [[s * (c + 4.2), road0 - 0.5], [s * (c - 4.2), road0 - 0.5], [s * (c + 9), road1 + 1], [s * (c - 3), road1 + 1]];
+      for (const [u, v] of poles) { acc.box('steel', f, u - 0.11, u + 0.11, v - 0.11, v + 0.11, 0, 7); acc.box('steel', f, u - 0.16, u + 0.16, v - 0.16, v + 0.16, 6.9, 7.05); }
+      for (const way of [way1, way2]) {
+        const bend = way.filter((p, i) => i > 0 && i < way.length - 1 && Math.abs(p[0] - s * c) < 12 && p[1] > road0 && p[1] < road1 && (() => {
+          const a = way[i - 1], b = way[i + 1], t1 = Math.atan2(p[1] - a[1], p[0] - a[0]), t2 = Math.atan2(b[1] - p[1], b[0] - p[0]);
+          return Math.abs(Math.atan2(Math.sin(t2 - t1), Math.cos(t2 - t1))) > 0.02;
+        })());
+        for (let i = 0; i < bend.length; i += 2) {
+          const q = bend[i], near = poles.reduce((m, p) => Math.hypot(p[0] - q[0], p[1] - q[1]) < Math.hypot(m[0] - q[0], m[1] - q[1]) ? p : m);
+          const A = W(near[0], near[1]), B = W(q[0], q[1]), l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, nx = ((B[1] - A[1]) / l) * 0.025, ny = (-(B[0] - A[0]) / l) * 0.025;
+          acc.quad('dark', [A[0] + nx, A[1] + ny, 6.8], [B[0] + nx, B[1] + ny, 5.74], [B[0] - nx, B[1] - ny, 5.74], [A[0] - nx, A[1] - ny, 6.8]); // Spanndraht, leicht fallend
+        }
+      }
+    }
     // Bahnsteig-Dach über dem Halt: zweite Wartehalle auf dem Kap
     acc.box('roofDark', f, STOP_U - 15, STOP_U - 8, ring - 3.1, ring - 0.9, 2.7, 2.84);
     for (const u of [STOP_U - 14.6, STOP_U - 8.4]) acc.box('steel', f, u - 0.06, u + 0.06, ring - 2.8, ring - 2.68, 0.3, 2.7);
@@ -244,7 +261,7 @@ export function buildTransit(acc: Acc, f: Frame, ext: number, v0: number, level:
     acc.box('roofDark', f, -21, -7, b0 - 2.4, b0, 3.1, 3.3);
     for (const u of [-20.6, -7.4]) acc.box('steel', f, u - 0.08, u + 0.08, b0 - 2.2, b0 - 2.04, 0, 3.1);
     for (const [a, b] of [[-31, -21], [-7, 1]] as const) {
-      for (let u = a + 0.4; u < b - 1; u += 2.2) { acc.box('glass', f, u, u + 1.5, b0 - 0.05, b0, 3.7, 5.4); acc.box('glass', f, u, u + 1.5, b0 - 0.05, b0, 0.9, 2.6); }
+      for (let u = a + 0.4; u < b - 1; u += 2.2) { acc.box('glass', f, u, u + 1.5, b0 - 0.05, b0, 3.7, 5.4); if (u + 1.5 < -6.6 || u > -4.5) acc.box('glass', f, u, u + 1.5, b0 - 0.05, b0, 0.9, 2.6); } // unten nicht über der Seitentür
     }
     acc.box('dark', f, -6.4, -4.6, b0 - 0.06, b0, 0, 2.4); // Seitentür
     acc.box('adBlue', f, -19.5, -8.5, b0 - 0.12, b0 - 0.02, H - 1.25, H - 0.45);
