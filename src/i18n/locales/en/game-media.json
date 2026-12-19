@@ -70,6 +70,8 @@
 "Sterne = Einschätzung unserer Redaktion (Spanne).": "Stars = our editors' assessment (range).",
 "Pressekonferenz: {0}": "Press conference: {0}",
 "Die Presse berichtet über deine Pressekonferenz.": "The press reports on your press conference.",
+"Frage von {0} ({1}): „{2}“": "Question from {0} ({1}): “{2}”",
+"{0}: „{1}“": "{0}: “{1}”",
 "Worte aus der Pressekonferenz": "Words from the press conference",
 "voll aufgegangen": "came off perfectly",
 "knapp daneben": "just missed",

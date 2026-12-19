@@ -102,7 +102,11 @@ export function finishConference(g: Game, c: PressConference, picks: (number | n
   if (skipped) { st.skipped = (st.skipped ?? 0) + 1; applySkip(g); return; }
   st.answered = (st.answered ?? 0) + 1;
   const h = headlineOf(c, picks);
-  const quotes = c.questions.map((q, i) => (picks[i] != null ? `„${q.answers[picks[i]!].text}“` : '')).filter(Boolean);
+  // Frage und Antwort zusammen (Wunsch Pascal 19.12.2026: Zitate allein versteht man ohne Kontext nicht).
+  const coach = (personOf(g).manager?.name ?? '').trim().split(/\s+/).pop() || 'Trainer';
+  const quotes = c.questions.map((q, i) => (picks[i] != null
+    ? `Frage von ${q.reporter.name} (${q.reporter.outlet}): „${q.text}“\n${coach}: „${q.answers[picks[i]!].text}“`
+    : '')).filter(Boolean);
   const subject = h ? h.head : `Pressekonferenz: ${c.title}`;
   const msg = makeMessage({
     date: g.calendar.currentDate, category: 'media', from: h?.outlet ?? 'Presse',

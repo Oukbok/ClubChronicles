@@ -70,6 +70,8 @@
  "Sterne = Einschätzung unserer Redaktion (Spanne).": "Étoiles = évaluation de notre rédaction (fourchette).",
  "Pressekonferenz: {0}": "Conférence de presse : {0}",
  "Die Presse berichtet über deine Pressekonferenz.": "La presse rend compte de votre conférence de presse.",
+ "Frage von {0} ({1}): „{2}“": "Question de {0} ({1}) : « {2} »",
+ "{0}: „{1}“": "{0} : « {1} »",
  "Worte aus der Pressekonferenz": "Propos tenus en conférence de presse",
  "voll aufgegangen": "pari réussi",
  "knapp daneben": "manqué de peu",
