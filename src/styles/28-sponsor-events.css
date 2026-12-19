@@ -307,12 +307,13 @@
 /* Einheitliche Kategorie-Tabellen (Wunsch Pascal 17.12.2026): feste Spalten, nichts springt beim
    Reiterwechsel; Lage immer dasselbe Etikett (gleiche Größe, Navy-Rahmen), klickbar = Ereignis. */
 .spc-tbl { table-layout: fixed; border-collapse: separate; border-spacing: 0; }
-.spc-tbl col.c-p { width: 27%; }
-.spc-tbl col.c-f { width: 11%; }
-.spc-tbl col.c-m { width: 19%; }
-.spc-tbl col.c-t { width: 12%; }
-.spc-tbl col.c-v { width: 13%; }
-.spc-tbl col.c-l { width: 18%; }
+.spc-tbl col.c-p { width: 24%; }
+.spc-tbl col.c-f { width: 9%; }
+.spc-tbl col.c-m { width: 17%; }
+.spc-tbl col.c-t { width: 10%; }
+.spc-tbl col.c-v { width: 12%; }
+.spc-tbl col.c-b { width: 12%; }
+.spc-tbl col.c-l { width: 16%; }
 .spc-tbl td { overflow: hidden; text-overflow: ellipsis; height: 46px; box-sizing: border-box; }
 .spc-lage {
   display: inline-flex; align-items: center; justify-content: center; width: 100%; max-width: 190px; height: 32px; box-sizing: border-box;
@@ -365,3 +366,9 @@ button.spc-lage { border-color: var(--border); }
 /* Tribünen-Box: Raster füllt die Höhe, Legendenliste scrollt intern */
 .spd-grid:has(> .spd-col) { grid-template-rows: minmax(0, 1fr); overflow: hidden; }
 .spd-col .spd-scroll { flex: 1 1 auto; overflow: auto; }
+/* Klauseln in der Detailbox wie die übrigen Werte (Wunsch Pascal 19.12.2026: gleiche Schrift und Größe) */
+.spd-kvs > div .sp-clauses, .spd-kvs > div .sp-none { font-size: inherit; font-weight: bold; color: var(--text); justify-content: flex-end; text-align: right; max-height: none; }
+/* Partnerzeile immer einzeilig (gleiche Zeilenhöhe in allen Reitern) */
+.spc-tbl .spe-name { min-width: 0; }
+.spc-tbl .spe-name > span { min-width: 0; overflow: hidden; }
+.spc-tbl .spe-name > span > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
