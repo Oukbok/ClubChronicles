@@ -1,26 +1,49 @@
-/* Werbekanäle als Fotokarten (views/finance/MarketingCards.tsx, Wahl Pascal 13.12.2026 Mockup 04) */
-.mkc-cards { grid-auto-rows: minmax(0, 1fr); }
-.mkc-desc { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-/* Nicht geschaltet: Foto grau über einen Filter nur auf dem Schleier – Knöpfe bleiben farbig (Hover grün) */
-.mkc-card.dim { filter: none; }
-.mkc-card.dim::after { backdrop-filter: grayscale(.85) brightness(.85); }
-.mkc-card .pk-card-t { gap: 2px; }
-.mkc-card .pk-card-t b { font-size: 23px; }
-.mkc-steps { display: grid !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; height: 20px; margin-top: 10px; }
-.mkc-steps i { border: 1px solid var(--pk-line); border-radius: 2px; background: var(--pk-btn-2); }
-.mkc-steps i.on { background: var(--pk-ink); border-color: var(--pk-ink); }
-.pk-card-t > span.mkc-prev { margin-top: 8px; font: 500 14px/1.3 var(--font-ui); color: var(--pk-ink); height: 2.6em; overflow: hidden; }
-.pk-card-t .mkc-prev b { display: inline; font: 600 14px var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--pk-next); }
-.mkc-row { display: flex !important; gap: 8px; margin-top: 10px; }
-.mkc-grow, .mkc-down { height: 46px; border: 1px solid var(--pk-line); border-radius: 5px; color: var(--pk-ink); cursor: pointer; }
-.mkc-grow { flex: 1; min-width: 0; background: var(--pk-btn); font: 600 17px var(--font-display); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Werbekanäle (views/finance/MarketingCards.tsx): Wahl Pascal 19.12.2026, Mockup Marketing-Karten 01 „Navy-Fläche“.
+   Foto nur oben (Titel + Stufe darauf), Text auf fester Navy-Fläche, Stufenleiste lila, Knöpfe Navy.
+   Farben nur über Tokens (--pk-* in 00-base.css, --hl Hervorhebung). */
+.mkc-cards { display: grid; gap: 12px; height: 100%; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
+.mkc-card { position: relative; display: grid; grid-template-rows: 48% minmax(0, 1fr); min-height: 0; border-radius: var(--r-l, 6px); overflow: hidden; background: var(--navy-2); color: var(--pk-ink); }
+.mkc-photo { position: relative; background-size: cover; background-position: center; background-color: var(--navy); }
+.mkc-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, color-mix(in srgb, var(--navy-2) 92%, transparent) 100%); pointer-events: none; }
+.mkc-card.off .mkc-photo { filter: grayscale(.85); }
+.mkc-tag { position: absolute; top: 10px; right: 10px; z-index: 1; padding: 4px 9px; border-radius: 3px; background: var(--pk-tag); color: var(--pk-ink); font: 700 14px var(--font-ui); }
+.mkc-title { position: absolute; left: 16px; right: 16px; bottom: 8px; z-index: 1; font: 700 24px/1.05 var(--font-display); text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--pk-ink); }
+.mkc-body { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px 14px; min-height: 0; }
+.mkc-desc { font: 500 15px/1.35 var(--font-ui); color: var(--pk-ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mkc-now { font: 600 15px var(--font-ui); color: var(--pk-ink); }
+.mkc-steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; height: 14px; margin-top: 4px; }
+.mkc-steps i { border-radius: 2px; background: var(--pk-bar-bg); }
+.mkc-steps i.on { background: var(--hl); }
+.mkc-eff { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; margin-top: auto; }
+.mkc-eff em { font: 600 15px var(--font-ui); font-style: normal; color: var(--pk-ink-2); }
+.mkc-eff b { font: 700 22px var(--font-display); color: var(--pk-ink); white-space: nowrap; }
+.mkc-cost { font: 500 15px var(--font-ui); color: var(--pk-ink-2); }
+.mkc-row { display: flex; gap: 8px; margin-top: 8px; }
+.mkc-grow, .mkc-down { height: 44px; border: 1px solid var(--pk-line); border-radius: 5px; background: var(--navy); color: var(--pk-ink); cursor: pointer; }
+.mkc-grow { flex: 1; min-width: 0; font: 600 17px var(--font-display); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mkc-grow:not(:disabled):hover { background: var(--go-hover-2); border-color: var(--go-hover-2); color: var(--pk-ink); }
-.mkc-grow:disabled { opacity: .55; cursor: default; }
-.mkc-down { width: 46px; flex: none; background: var(--pk-btn-2); font: 600 22px var(--font-ui); }
-.mkc-down:hover { border-color: var(--pk-ink); }
-/* Ab 7 Kanälen (2020er) zwei Reihen: Beschreibung weg, Knöpfe etwas flacher */
-.mkc-cards.two .mkc-desc { display: none; }
+.mkc-grow:disabled { opacity: .5; cursor: default; }
+.mkc-down { width: 64px; flex: none; font: 600 22px var(--font-ui); }
+.mkc-down:hover { background: var(--navy); border-color: var(--pk-ink); color: var(--pk-ink); }
+/* zwei Reihen (ab 7 Kanäle): Beschreibung und laufende Kosten weg, Rest kleiner */
+.mkc-cards.two .mkc-card { grid-template-rows: 40% minmax(0, 1fr); }
+.mkc-cards.two .mkc-body { padding: 8px 14px 10px; gap: 2px; }
+.mkc-cards.two .mkc-desc, .mkc-cards.two .mkc-now { display: none; }
+.mkc-cards.two .mkc-title { font-size: 21px; }
+.mkc-cards.two .mkc-steps { height: 10px; }
+.mkc-cards.two .mkc-row { margin-top: 6px; }
 .mkc-cards.two .mkc-grow, .mkc-cards.two .mkc-down { height: 38px; font-size: 15px; }
-.mkc-cards.two .mkc-steps { height: 14px; margin-top: 6px; }
-.mkc-cards.two .pk-card-t { padding: 10px 12px; }
-.mkc-cards.two .pk-card-t b { font-size: 20px; }
+
+/* Bestätigungsfenster beim Ausbauen (views/finance/MarketingConfirm.tsx): feste Größe, drei Spalten */
+.modal.modal-xl.mkc-win { width: 54%; height: 40%; }
+.mkc-win-body { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 22px 28px; overflow: hidden; }
+.mkc-win-sec { display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 16px 18px; border: 1px solid var(--border-soft); border-radius: var(--r-m); overflow: hidden; }
+.mkc-win-sec h3 { margin: 0; font: 700 14px var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.mkc-win-sec p { margin: auto 0 0; font: 500 15px/1.4 var(--font-ui); color: var(--text-2); }
+.mkc-win-big { font: 700 34px/1.1 var(--font-display); color: var(--text-hi); white-space: nowrap; }
+.mkc-win-big small { font: 600 17px var(--font-ui); color: var(--text-2); }
+.mkc-win-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.mkc-win-list li { display: flex; justify-content: space-between; gap: 10px; font: 500 16px var(--font-ui); color: var(--text-2); }
+.mkc-win-list li b { font: 700 18px var(--font-display); color: var(--text-hi); white-space: nowrap; }
+.mkc-win-foot { flex: none; display: flex; justify-content: flex-end; gap: 12px; padding: 14px 28px 18px; border-top: 1px solid var(--border-soft); }
+.mkc-win-foot .b3-xl { width: 300px; }
