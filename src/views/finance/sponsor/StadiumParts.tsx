@@ -1,12 +1,13 @@
 // =============================================================================
 // Sponsoring › Stadion: Stadionname und Tribünennamen (Banden haben einen eigenen Reiter)
 // und die Angebote für den Stadionnamen (Wahl Pascal 17.12.2026, Mockup runde2 04).
-// Unterschreiben öffnet die Karteikarte mit Rückfrage (Fans verlieren Stimmung).
+// Angebote: Verhandeln (am Verhandlungstisch unterschreiben) oder Ablehnen.
 // =============================================================================
-import { useState, type KeyboardEvent, type MouseEvent } from 'react';
+import type { KeyboardEvent, MouseEvent } from 'react';
 import { STANDS } from '../../../data/seatingCatalog';
 import { NAMING_RIGHTS_YEAR, namingAnnualNominal } from '../../../engine/clubBusiness';
-import { acceptNaming, currentNamingOffers } from '../../../game/clubBusiness';
+import { currentNamingOffers } from '../../../game/clubBusiness';
+import { rejectNamingOffer } from '../../../game/sponsorTalk';
 import { STAND_SPONSOR_YEAR, standAnnualNominal, standLabel } from '../../../game/standNames';
 import { fmtDM } from '../../../ui/format';
 import type { CatExtra } from './CategoryTab';
@@ -60,10 +61,9 @@ export function stadiumExtra(ctx: SpCtx, ui: SponsorUi, sel: StadiumSel, setSel:
     : 'Für den Stadionnamen liegt gerade kein Angebot vor. Angebote für Tribünennamen stehen in der Box der gewählten Tribüne.', detail: <StadiumDetail ctx={ctx} ui={ui} sel={sel} /> };
 }
 
-/** Angebote für den Stadionnamen: Unterschreiben mit Rückfrage direkt in der Zeile (kein Fenster), Verhandeln am Tisch. */
+/** Angebote für den Stadionnamen: Verhandeln (Verhandlungstisch, dort wird auch unterschrieben) oder Ablehnen. */
 function NamingOffers({ ctx, ui, free }: { ctx: SpCtx; ui: SponsorUi; free: boolean }) {
   const { g, club, year } = ctx;
-  const [ask, setAsk] = useState<number | null>(null);
   const offers = currentNamingOffers(g);
   return (
     <>
@@ -71,20 +71,14 @@ function NamingOffers({ ctx, ui, free }: { ctx: SpCtx; ui: SponsorUi; free: bool
       {offers.map((o, i) => {
         const t = { kind: 'namingOffer' as const, idx: i };
         const b = ui.bind(t, o.sponsor);
-        const renewal = club.namingRights?.sponsor === o.sponsor;
         return (
-          <div key={o.sponsor + i} className={`spc-offer ${ask === i ? 'on' : ''}`} {...b}>
+          <div key={o.sponsor + i} className="spc-offer" {...b}>
             <SponsorLogo name={o.sponsor} industry={namingIndustry(o.sponsor)} year={year} variant="mark" className="spc-logo" />
-            <span className="spc-on"><b>{o.sponsor}</b><span>{ask === i ? (renewal ? 'Wirklich verlängern?' : 'Wirklich unterschreiben?') : `„${o.arenaName}“ · bis ${o.untilYear}`}</span></span>
+            <span className="spc-on"><b>{o.sponsor}</b><span>„{o.arenaName}“ · bis {o.untilYear}</span></span>
             <b className="spc-val">{fmtDM(namingAnnualNominal(o, club, year))}<small>pro Jahr</small></b>
             <span className="spc-acts" onContextMenu={(e) => e.stopPropagation()}>
-              {ask === i ? <>
-                <button type="button" className="b3 b3-xl b3-primary" onClick={stop(() => { setAsk(null); ui.act(acceptNaming(g, o)); })}>Ja</button>
-                <button type="button" className="b3 b3-xl" onClick={stop(() => setAsk(null))}>Nein</button>
-              </> : <>
-                <button type="button" className="b3 b3-xl b3-primary" onClick={stop(() => setAsk(i))}>{renewal ? 'Verlängern' : 'Unterschreiben'}</button>
-                <button type="button" className="b3 b3-xl" onClick={(e) => b.onClick(e)}>Verhandeln</button>
-              </>}
+              <button type="button" className="b3 b3-xl b3-primary" onClick={(e) => b.onClick(e)}>Verhandeln</button>
+              <button type="button" className="b3 b3-xl" onClick={stop(() => ui.act(rejectNamingOffer(g, o.sponsor)))}>Ablehnen</button>
             </span>
           </div>
         );

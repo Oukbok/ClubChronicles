@@ -86,7 +86,7 @@ export function appointLegend(g: Game, id: string): string | null {
   pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'board', from: 'Vorstand', subject: `${c.name} ist Vereinslegende`,
     shortText: `${c.name} (${c.apps} Spiele, ${c.goals} Tore) wird zur Vereinslegende ernannt.`,
-    bodyText: `Der Verein ehrt ${c.name} für ${c.apps} Pflichtspiele und ${c.goals} Tore. Die Fans feiern die Ernennung. Eine Tribüne nach ihm zu benennen, geht unter Finanzen › Sponsoring › Namensrechte.`,
+    bodyText: `Der Verein ehrt ${c.name} für ${c.apps} Pflichtspiele und ${c.goals} Tore. Die Fans feiern die Ernennung. Eine Tribüne nach ihm zu benennen, geht unter Finanzen › Sponsoring › Stadion.`,
   }));
   return null;
 }
@@ -190,7 +190,7 @@ export function standNamesMonthly(g: Game, today: string): void {
     if (n?.kind !== 'sponsor') continue;
     if (today >= `${n.untilYear}-07-01`) {
       delete club.standNames[s.id];
-      pushMessage(personOf(g).messages, makeMessage({ date: today, category: 'board', from: 'Vermarktung', subject: `${s.name}: Namensvertrag ausgelaufen`, shortText: `Die Tribüne heißt wieder ${s.name}.`, bodyText: `Der Vertrag mit ${n.sponsor} ist ausgelaufen. Neue Angebote oder eine Vereinslegende findest du unter Finanzen › Sponsoring › Namensrechte.` }));
+      pushMessage(personOf(g).messages, makeMessage({ date: today, category: 'board', from: 'Vermarktung', subject: `${s.name}: Namensvertrag ausgelaufen`, shortText: `Die Tribüne heißt wieder ${s.name}.`, bodyText: `Der Vertrag mit ${n.sponsor} ist ausgelaufen. Neue Angebote oder eine Vereinslegende findest du unter Finanzen › Sponsoring › Stadion.` }));
       continue;
     }
     const m = Math.round(standAnnualNominal(n, club, year) / 12);

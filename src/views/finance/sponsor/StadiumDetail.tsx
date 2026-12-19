@@ -4,8 +4,8 @@
 // kein Fenster nötig, erst zum Verhandeln geht es an den Tisch):
 //   Stadionname  Wert, Laufzeit, Angebote (Unterschreiben mit Rückfrage in der
 //                Angebote-Box rechts, StadiumParts › NamingOffers)
-//   Tribüne      links Vereinslegende wählen + benennen, Legenden und Kandidaten
-//                (ernennen); rechts Wert/Plätze, Sponsorangebote annehmen,
+//   Tribüne      links Vereinslegende wählen + benennen, ernannte Legenden, Knopf
+//                „Vereinslegenden ernennen“ (Fenster LegendsModal); rechts Wert/Plätze, Sponsorangebote annehmen,
 //                Namen zurücksetzen, zum Kartenverkauf
 // =============================================================================
 import { useState } from 'react';
@@ -14,7 +14,7 @@ import { NAMING_RIGHTS_YEAR, namingAnnualNominal } from '../../../engine/clubBus
 import { rawStandCaps } from '../../../engine/seating';
 import { currentNamingOffers } from '../../../game/clubBusiness';
 import {
-  MAX_LEGENDS, STAND_SPONSOR_YEAR, acceptStandOffer, appointLegend, legendCandidates, nameStandAfterLegend,
+  MAX_LEGENDS, STAND_SPONSOR_YEAR, acceptStandOffer, legendCandidates, nameStandAfterLegend,
   resetStandName, standAnnualNominal, standLabel, standOffers,
 } from '../../../game/standNames';
 import type { StandId } from '../../../types';
@@ -23,6 +23,7 @@ import { fmtDM } from '../../../ui/format';
 import Select from '../../../ui/Select';
 import { namingIndustry, type SpCtx } from './model';
 import { SponsorLogo } from './SponsorLogo';
+import { LegendsModal } from '../../club/legacy/LegendsModal';
 import type { SponsorUi } from './useSponsorUi';
 
 export type StadiumSel = 'naming' | StandId;
@@ -73,7 +74,8 @@ function StandDetail({ ctx, ui, id }: { ctx: SpCtx; ui: SponsorUi; id: StandId }
   const offers = standOffers(g, id);
   const legends = club.clubLegends ?? [];
   const usedLegend = new Set(Object.values(club.standNames ?? {}).filter((n) => n?.kind === 'legend').map((n) => (n as { legendId: string }).legendId));
-  const cands = legends.length < MAX_LEGENDS ? legendCandidates(g).slice(0, 8) : [];
+  const nCands = legends.length < MAX_LEGENDS ? legendCandidates(g).length : 0;
+  const [legOpen, setLegOpen] = useState(false);
   const act = (e: string | null) => { setPick(''); ui.act(e); };
   return (
     <DashBox title={st.name} span={2} right={<span className="sp3-hint">{st.sub}{places ? ` · ${places.toLocaleString('de-DE')} Plätze` : ''}</span>}>
@@ -92,18 +94,15 @@ function StandDetail({ ctx, ui, id }: { ctx: SpCtx; ui: SponsorUi; id: StandId }
                 options={legends.map((l) => ({ value: l.id, label: `${l.name} · ${l.apps} Spiele`, disabled: usedLegend.has(l.id) }))} />
               <button type="button" className="b3 b3-xl b3-primary" disabled={!pick} onClick={() => act(nameStandAfterLegend(g, id, pick))}>Benennen</button>
             </div>
-          ) : <p className="dnote">Noch keine Vereinslegende ernannt – Kandidaten stehen darunter.</p>}
+          ) : <p className="dnote">Noch keine Vereinslegende ernannt – das geht über „Vereinslegenden ernennen“.</p>}
           <p className="dnote">Bringt kein Geld, aber die Fans sind stolz darauf: Die Stimmung steigt sofort und bleibt dauerhaft etwas höher.</p>
           <div className="spc-sec">Vereinslegenden {legends.length}/{MAX_LEGENDS}</div>
           <div className="spd-list spd-scroll sb-out">
             {legends.map((l) => <div key={l.id} className="spd-li"><span><b>{l.name}</b><small>{l.apps} Spiele · {l.goals} Tore · ernannt {fmtD(l.since)}</small></span></div>)}
-            {cands.map((c) => (
-              <div key={c.id} className="spd-li">
-                <span><b>{c.name}</b><small>Kandidat · {c.apps} Spiele · {c.goals} Tore{c.active ? ' · im Kader' : ''}</small></span>
-                <button type="button" className="b3 b3-xl" onClick={() => act(appointLegend(g, c.id))}>Zur Legende ernennen</button>
-              </div>
-            ))}
-            {!legends.length && !cands.length && <p className="dnote">Noch hat niemand 120 Pflichtspiele für den Verein bestritten.</p>}
+            {!legends.length && <p className="dnote">{nCands ? `${nCands} Spieler erfüllen die Voraussetzung (mindestens 120 Pflichtspiele).` : 'Noch hat niemand 120 Pflichtspiele für den Verein bestritten.'}</p>}
+          </div>
+          <div className="spd-acts">
+            <button type="button" className="b3 b3-xl" onClick={() => setLegOpen(true)}>Vereinslegenden ernennen</button>
           </div>
         </div>
         <div className="spd-col">
@@ -125,6 +124,7 @@ function StandDetail({ ctx, ui, id }: { ctx: SpCtx; ui: SponsorUi; id: StandId }
           </div>
         </div>
       </div>
+      {legOpen && <LegendsModal g={g} onClose={() => setLegOpen(false)} onChange={() => ui.act(null)} />}
     </DashBox>
   );
 }

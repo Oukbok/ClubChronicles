@@ -1490,6 +1490,8 @@
 [data-fs] .spd-li small { font-size: var(--fs-s); }
 [data-fs] .spd-kvs > div .sp-clauses,
 [data-fs] .spd-kvs > div .sp-none { font-size: inherit; }
+[data-fs] .lgm-row b { font-size: var(--fs-l); }
+[data-fs] .lgm-row small { font-size: var(--fs-s); }
 
 /* 28-positions.css */
 [data-fs] .psk-hint { font-size: var(--fs-xs); }
