@@ -34,7 +34,7 @@ export interface FormerState {
 type G = Game & { former?: FormerState; seasonAwards?: unknown; goldenBall?: unknown; extraAwards?: unknown; leagueArchive?: { seasons: { people?: Record<string, unknown> }[] } };
 
 const MAX_FULL = 3000;
-const MAX_WORLD = 6000;
+export const MAX_WORLD = 6000;
 
 export const formerState = (g: Game): FormerState | undefined => (g as G).former;
 const ensure = (g: Game): FormerState => ((g as G).former ??= { v: 1, p: {}, w: {}, a: {} });
@@ -116,6 +116,15 @@ export function isHonoured(g: Game, id: string): boolean {
   return typeof r === 'number' && !!m.wnum?.has(r);
 }
 
+/** Geehrt unter dieser oder einer früheren Kennung (Kennungswechsel, z. B. Camp-Kind → Weltspieler). */
+function honouredAny(g: Game, id: string): boolean {
+  if (isHonoured(g, id)) return true;
+  const a = formerState(g)?.a;
+  if (!a) return false;
+  for (const from in a) if (a[from] === id && isHonoured(g, from)) return true;
+  return false;
+}
+
 // -----------------------------------------------------------------------------
 // Einfrieren
 // -----------------------------------------------------------------------------
@@ -123,7 +132,7 @@ export function isHonoured(g: Game, id: string): boolean {
 /** Wie die Archiv-Regel (game/archive.ts) – plus jeder Geehrte. */
 function notable(g: Game, p: Player): boolean {
   const peak = Math.max(p.overall, ...(p.development?.abilityHistory ?? []).map((h) => h.ability));
-  return peak >= 78 || (p.careerStats?.appearances ?? 0) >= 250 || p.clubId === g.managedClubId || isHonoured(g, p.id);
+  return peak >= 78 || (p.careerStats?.appearances ?? 0) >= 250 || p.clubId === g.managedClubId || honouredAny(g, p.id);
 }
 
 /**
@@ -157,7 +166,7 @@ export function freezeWorldGone(g: Game, gone: WP[], year: number): void {
   let st: FormerState | undefined;
   for (const w of gone) {
     const id = w[0];
-    if (g.players[id] || !isHonoured(g, id)) continue;
+    if (g.players[id] || !honouredAny(g, id)) continue;
     st ??= ensure(g);
     st.w[id] = [[...w] as WP, year];
   }

@@ -174,7 +174,8 @@ console.log('Eigenes Europapokalspiel gegen einen Bundesligisten');
       const pm = buildPrematch(g, due);
       if (pm && g.clubs[west]?.guest) preview++;
       const sq = g.clubs[west]?.playerIds.map((id) => g.players[id]) ?? [];
-      if (sq.length < 14 || !sq.every((p) => p && before.has(p.fullName) && p.clubId === west)) sameNames = false;
+      const nowPool = poolNames(); // Weltvereine kaufen auch während der Saison (Transferfenster der Welt)
+      if (sq.length < 14 || !sq.every((p) => p && nowPool.has(p.fullName) && p.clubId === west)) sameNames = false;
       if (createOwnMatchSim(g, due, true)) text++;
       const out = quickSimOwnMatch(g, due);
       processDay(g, ui);
@@ -187,7 +188,7 @@ console.log('Eigenes Europapokalspiel gegen einen Bundesligisten');
   ok(preview === played && text === played, 'Vorschau und Textmodus lassen sich vorbereiten (Gastverein angelegt)');
   ok(engine === played && scorersKnown, 'beide Spiele über die Match-Engine gespielt (Spielbericht mit Ereignissen)');
   ok(sameNames, 'Kader des Gegners = seine Weltspieler (gleiche Namen wie im Spielerpool)');
-  ok(poolNames().size === before.size && !!g.simClubs[west] && worldClubs(g).has(west), 'Weltspieler und Sim-Verein bleiben bestehen');
+  ok(poolNames().size >= 20 && !!g.simClubs[west] && worldClubs(g).has(west), 'Weltspieler und Sim-Verein bleiben bestehen');
   ok(!isDdrClub(g, west) && !!ddrTransferBlocker(g, west, g.calendar.currentDate), 'Gastverein zählt nicht als DDR-Verein (Transfersperre bleibt)');
   // Profis des Gegners (seine Weltjugend steht seit „Jugend der Weltvereine“ ebenfalls im Spielerpool, `youth`).
   const rows = poolRows(g).rows.filter((r) => r.clubId === west && !r.youth);

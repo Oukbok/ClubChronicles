@@ -146,7 +146,7 @@ for (const auto of [true, false]) {
   const rows = talkReactions(sim, 'home', out);
   check(rows.length === onPitch(sim.home).length && rows.every((r) => r.text && !/\d/.test(r.text) && !/\d/.test(r.heard)), 'Körpersprache je Spieler, ohne Zahlen');
   const mood = talkMood(rows, true);
-  check(['Aufbruch', 'Zustimmung', 'Gemischt', 'Unruhe'].includes(mood.word) && !/\d/.test(mood.text), `Stimmung in der Kabine: ${mood.word}`);
+  check(['Aufbruch', 'Zustimmung', 'Abwartend', 'Gemischt', 'Unruhe'].includes(mood.word) && !/\d/.test(mood.text), `Stimmung in der Kabine: ${mood.word}`);
   check(unitTalk(sim, 'home', 'def', 'loben', () => 5).constructor === Object && Object.keys(unitTalk(sim, 'home', 'def', 'loben', () => 5)).length === 0, 'Teil-Ansprache nur einmal je Halbzeit');
   const ev = sim.events.filter((e) => e.kind === 'talk');
   check(ev.some((e) => String(e.value).startsWith('unit:def')) && ev.some((e) => e.value === 'mut'), 'Ticker-Ereignisse für Teil und alle');

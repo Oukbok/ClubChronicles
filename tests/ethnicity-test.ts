@@ -42,9 +42,11 @@ for (const cc of COUNTRIES) {
       if (p.face !== o.face) div++;
       if (!isLocalFace(o, p.face)) {
         dev++;
-        const groups = lastNameGroups(p.lastName);
-        ok(groups.has(p.face as never), `${id}: Nachname ${p.lastName} passt nicht zu ${p.face}`);
-        ok(faceForName(p.lastName, p.nationality, p.face) === null, `${id}: Migration würde ${p.fullName} (${p.face}) umstellen`);
+        // Spitzname (Spanien/Portugal/Brasilien, #478): Rufname ist oft der Vorname – maßgeblich ist der Familienname.
+        const sur = p.birthName ? p.birthName.split(' ').slice(-1)[0] : p.lastName;
+        const groups = lastNameGroups(sur);
+        ok(groups.has(p.face as never), `${id}: Nachname ${sur} passt nicht zu ${p.face}`);
+        ok(faceForName(sur, p.nationality, p.face) === null, `${id}: Migration würde ${p.fullName} (${p.face}) umstellen`);
         if (shown < 2 && (y === 1985 || y === 2005 || y === 2025)) { shown++; examples.push(`${cc} ${y}: ${p.fullName} (${p.face})`); }
       } else if (p.face !== o.face && shown < 1 && y === 2025) { shown++; examples.push(`${cc} ${y}: ${p.fullName} (${p.face}, einheimisch)`); }
     }
@@ -68,7 +70,9 @@ for (const cc of ['ger', 'eng', 'fra', 'bra']) {
     const b = makeName(o, r2, 1990);
     ok(r1() === r2(), `${id}: Zufallsfolge verschoben`);
     ok(a.face === faceFor(o, 1990, id), `${id}: Ethnie anders als faceFor`);
-    if (isLocalFace(o, a.face)) ok(a.firstName === b.firstName && a.lastName === b.lastName, `${id}: Name geändert ohne abweichende Ethnie`);
+    // Spitzname (#478): bürgerlicher Name in `civil`, der muss gleich bleiben.
+    const civ = (a as { civil?: { firstName: string; lastName: string } }).civil ?? a;
+    if (isLocalFace(o, a.face)) ok(civ.firstName === b.firstName && civ.lastName === b.lastName, `${id}: Name geändert ohne abweichende Ethnie`);
     else ok(!!heritageName(o, a.face, 1990, id), `${id}: kein Herkunftsname`);
   }
 }
