@@ -86,6 +86,54 @@ const measure = () => {
   };
 };
 
+/** BANDS=1: Text unter einem dunkelblauen Kopfband (Box-Kopf, Gruppenkopf) darf links/rechts nicht weiter außen
+ *  stehen als der Text im Band selbst (Wunsch Pascal 19.12.2026: „Text überlappt die Header links und rechts“). */
+const BANDS = !!process.env.BANDS;
+const bandMeasure = () => {
+  const probe = document.createElement('div'); probe.style.background = 'var(--navy)'; document.body.appendChild(probe);
+  const navy = getComputedStyle(probe).backgroundColor; probe.remove();
+  const roots = [...document.querySelectorAll('.modal-overlay.prof-page > .modal, .app-main')].filter((e) => e.getBoundingClientRect().width > 0);
+  const root = roots[0]; if (!root) return [];
+  const sc = (document.querySelector('.app-main')?.getBoundingClientRect().width || 1) / (document.querySelector('.app-main')?.offsetWidth || 1);
+  const out = [];
+  const textRects = (el, skip) => {
+    const rs = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (!n.textContent.trim() || (skip && skip.contains(n))) continue;
+      const pe = n.parentElement; const cs = getComputedStyle(pe);
+      if (cs.visibility === 'hidden' || cs.opacity === '0') continue;
+      const r = document.createRange(); r.selectNodeContents(n); const q = r.getBoundingClientRect();
+      if (q.width > 0 && q.height > 0) rs.push({ q, el: pe });
+    }
+    return rs;
+  };
+  for (const b of root.querySelectorAll('*')) {
+    const cs = getComputedStyle(b);
+    // Kopfband = dunkle Fläche (Farbe oder Verlauf) mit heller Schrift – in jedem Look (Navy, Saphir, Obsidian)
+    const lum = (c) => { const m = c.match(/[\d.]+/g); if (!m) return 1; const [r, g, bl, al = 1] = m.map(Number); return al < 0.5 ? 1 : (0.299 * r + 0.587 * g + 0.114 * bl) / 255; };
+    const darkBg = cs.backgroundColor === navy || lum(cs.backgroundColor) < 0.35 || (cs.backgroundImage !== 'none' && !cs.backgroundImage.startsWith('url('));
+    if (!darkBg) continue;
+    // nur Köpfe: keine Reiter, Knöpfe, markierten Zeilen oder Kacheln
+    if (b.matches('button, a, [role=tab], [role=tablist] *, .tab, tr, td, th, .sel, .me, .mine, .on, .active, .club, .pick, li') || b.closest('button, tr, [role=tablist]')) continue;
+    const br = b.getBoundingClientRect(); if (br.height < 14 * sc || br.height > 70 * sc || br.width < 120 * sc) continue;
+    if (b.parentElement && br.width < 0.5 * b.parentElement.getBoundingClientRect().width) continue; // Etiketten/Pillen, keine Köpfe
+    if (cs.position === 'absolute' || cs.position === 'fixed') continue; // Etiketten auf Bildern
+    if (b.previousElementSibling && !b.matches('.dxh, [class*="sgt"]')) continue; // Köpfe stehen zuerst in ihrem Block
+    const bt = textRects(b); if (!bt.length || lum(getComputedStyle(bt[0].el).color) < 0.7) continue;
+    const tl = Math.min(...bt.map((t) => t.q.left)); const tr = br.right - parseFloat(cs.paddingRight) * sc;
+    let box = b.parentElement;
+    for (let k = 0; k < 3 && box && textRects(box, b).filter((t) => t.q.top >= br.bottom - 1).length === 0; k++) box = box.parentElement;
+    if (!box) continue;
+    const below = textRects(box, b).filter((t) => t.q.top >= br.bottom - 1 && t.q.top < br.bottom + 500 * sc && t.q.right > br.left && t.q.left < br.right);
+    if (!below.length) continue;
+    const l = below.reduce((a, t) => (t.q.left < a.q.left ? t : a)); const r = below.reduce((a, t) => (t.q.right > a.q.right ? t : a));
+    const dl = Math.round((l.q.left - tl) / sc); const dr = Math.round((tr - r.q.right) / sc);
+    if (dl < -2 || dr < -2) out.push({ band: (b.className?.toString() || b.tagName).slice(0, 40), text: b.innerText.trim().split('\n')[0].slice(0, 24), dl, dr, row: (l.el.className?.toString() || l.el.tagName).slice(0, 40) });
+  }
+  return out;
+};
+const bandRows = [];
+const bandCheck = async (label) => { if (BANDS) for (const f of await page.evaluate(bandMeasure)) bandRows.push({ label, ...f }); };
 const rows = [];
 const mains = await page.locator('.hd-nav-item').count();
 for (let m = 0; m < mains; m++) {
@@ -100,6 +148,7 @@ for (let m = 0; m < mains; m++) {
     const shot = async (name) => { if (SHOTS) { await mkdir(SHOTS, { recursive: true }); await page.screenshot({ path: `${SHOTS}/${name}.png`, scale: 'css' }).catch(() => {}); } };
     const base = `${m}${String(s).padStart(2, '0')}`;
     rows.push({ label, ...(await page.evaluate(measure)) });
+    await bandCheck(label);
     await shot(base);
     // jeder Reiter des dritten Menüs
     const tabs = await page.locator('.app-main .sub3-tabs .tab').count();
@@ -109,6 +158,7 @@ for (let m = 0; m < mains; m++) {
       if (await tab.isDisabled().catch(() => true)) continue;
       await tab.click().catch(() => {}); await settle(); await close();
       rows.push({ label: `${label} › ${tl}`, ...(await page.evaluate(measure)) });
+      await bandCheck(`${label} › ${tl}`);
       await shot(`${base}_${t}`);
     }
     if (tabs > 1) { await page.locator('.app-main .sub3-tabs .tab').first().click().catch(() => {}); await settle(); }
@@ -134,6 +184,11 @@ for (const [label, main, sub, sel] of [
   await page.waitForSelector('.modal-overlay.prof-page', { timeout: 6000 }).catch(() => {});
   await settle();
   rows.push({ label, ...(await page.evaluate(profMeasure)) });
+  await bandCheck(label);
+  // Reiter des Profils
+  const ptabs = page.locator('.modal-overlay.prof-page :is(.pp-tabs, .cmx-tabs) .tab');
+  const np = await ptabs.count();
+  for (let t = 1; t < np; t++) { await ptabs.nth(t).click().catch(() => {}); await settle(); await bandCheck(`${label} › ${(await ptabs.nth(t).innerText().catch(() => '?')).trim()}`); }
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/prof_${label}.png`, scale: 'css' }).catch(() => {});
   await page.keyboard.press('Escape'); await page.waitForTimeout(400); await close();
 }
@@ -149,6 +204,15 @@ for (const r of rows) {
   const off = ['top', 'bottom', 'left', 'right'].filter((k) => Math.abs(r[k] - grid[k]) > TOL && !(r.sidesFree && (k === 'left' || k === 'right') && r[k] > grid[k] && Math.abs(r.left - r.right) <= TOL));
   if (off.length) bad++;
   console.log(`${off.length ? 'ABW  ' : 'ok   '}  ${r.label.padEnd(44)} oben ${r.top} unten ${r.bottom} links ${r.left} rechts ${r.right}${r.tabTop != null ? ` (Leiste ${r.tabTop})` : ''}  ${off.length ? '[' + r.first + ']' : ''}`);
+}
+if (BANDS) {
+  console.log(`\nKopfbänder mit Text weiter außen (${bandRows.length}):`);
+  const seen = new Map();
+  for (const f of bandRows) { const k = `${f.band}|${f.text}|${f.dl}|${f.dr}`; if (seen.has(k)) seen.get(k).n++; else seen.set(k, { ...f, n: 1 }); }
+  for (const f of seen.values()) console.log(`  ${f.label.padEnd(44)} ${f.text.padEnd(26)} links ${f.dl} rechts ${f.dr}  [${f.band}] Zeile [${f.row}]${f.n > 1 ? ` ×${f.n}` : ''}`);
+  await mkdir('test-output', { recursive: true });
+  await writeFile('test-output/band-inset.json', JSON.stringify(bandRows, null, 1));
+  if (bandRows.length) bad++;
 }
 console.log(`\nRaster: oben ${grid.top}, unten ${grid.bottom}, links ${grid.left}, rechts ${grid.right} · ${bad} Seiten weichen ab`);
 await mkdir('test-output', { recursive: true });

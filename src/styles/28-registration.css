@@ -15,6 +15,8 @@
 .rgb-sub { font-size: var(--fs-s); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rgb-st { font-size: var(--fs-s); font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; padding: 3px 7px; border-radius: var(--r-s); white-space: nowrap; color: var(--text-2); background: var(--panel); border: 1px solid var(--border-soft); }
 .rgb-st.offen { color: var(--warn-ink); background: var(--warn); border-color: transparent; }
+/* Heller Look: „offen“ als ruhiger Navy-Rahmen statt Ocker (Wahl Pascal 19.12.2026, Mockup 53) */
+:root:not([data-theme="dark"]) .rgb-st.offen { color: var(--navy); background: transparent; border-color: var(--navy); }
 .rgb-st.fehler { color: var(--red); border-color: var(--red); }
 .rgb-st.gemeldet { color: var(--green); border-color: var(--green); }
 .rgb-dl { font-size: var(--fs-s); color: var(--text-2); font-weight: 700; text-align: right; white-space: nowrap; }

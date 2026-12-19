@@ -221,6 +221,7 @@
 .spc-on b { font-weight: 600; font-size: var(--fs-l); color: var(--text); }
 .spc-on > span:not(.spe-tag) { font-size: var(--fs-s); color: var(--text-3); }
 .spc-val { flex: 0 0 auto; font-size: var(--fs-l); color: var(--text); text-align: right; }
+.spc-val small { display: block; font-size: var(--fs-s); font-weight: 500; color: var(--text-3); }
 .spc-acts { display: flex; gap: 10px; flex: 0 0 auto; }
 .spc-ev { cursor: default; }
 .spc-ev.done { opacity: 0.85; }
@@ -306,12 +307,13 @@
 /* Einheitliche Kategorie-Tabellen (Wunsch Pascal 17.12.2026): feste Spalten, nichts springt beim
    Reiterwechsel; Lage immer dasselbe Etikett (gleiche Größe, Navy-Rahmen), klickbar = Ereignis. */
 .spc-tbl { table-layout: fixed; border-collapse: separate; border-spacing: 0; }
-.spc-tbl col.c-p { width: 27%; }
-.spc-tbl col.c-f { width: 11%; }
-.spc-tbl col.c-m { width: 19%; }
-.spc-tbl col.c-t { width: 12%; }
-.spc-tbl col.c-v { width: 13%; }
-.spc-tbl col.c-l { width: 18%; }
+.spc-tbl col.c-p { width: 24%; }
+.spc-tbl col.c-f { width: 9%; }
+.spc-tbl col.c-m { width: 17%; }
+.spc-tbl col.c-t { width: 10%; }
+.spc-tbl col.c-v { width: 12%; }
+.spc-tbl col.c-b { width: 12%; }
+.spc-tbl col.c-l { width: 16%; }
 .spc-tbl td { overflow: hidden; text-overflow: ellipsis; height: 46px; box-sizing: border-box; }
 .spc-lage {
   display: inline-flex; align-items: center; justify-content: center; width: 100%; max-width: 190px; height: 32px; box-sizing: border-box;
@@ -346,3 +348,27 @@ button.spc-lage { border-color: var(--border); }
 .spc-page .spc-kv.on, .spc-page .spc-stand.on { background: var(--pick-hl-bg); border-color: var(--pick-hl-bg); color: var(--pick-on-ink); }
 .spc-page .spc-kv.on *, .spc-page .spc-stand.on * { color: var(--pick-on-ink); }
 .spc-page .spc-kv.on .sub3-dot { background: var(--pick-on-ink); }
+/* Stadion › gewählte Tribüne: Aktionen direkt in der Box (kein Fenster) */
+.spd-col { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.spd-col > .spc-sec { margin: 14px 0 8px; }
+.spd-full { grid-column: 1 / -1; margin-top: 8px; }
+.spd-pick { display: flex; gap: 12px; align-items: center; }
+.spd-list { display: flex; flex-direction: column; min-height: 0; }
+.spd-li { display: flex; align-items: center; gap: 12px; padding: 8px 2px; border-bottom: 1px solid var(--border-soft); }
+.spd-li > span:not(.spc-logo) { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.spd-li b { color: var(--text); font-size: var(--fs-l); }
+.spd-li small { color: var(--text-3); font-size: var(--fs-s); }
+.spd-li .b3 { flex: 0 0 auto; width: 220px; }
+.spd-col .spd-acts { margin-top: auto; padding-top: 16px; }
+/* Angebotszeilen: Knöpfe fest breit, damit die Rückfrage (Ja/Nein) nichts verschiebt */
+.spc-acts > .b3:first-child { flex: 0 0 auto; width: 181px; }
+.spc-acts > .b3:last-child { flex: 0 0 auto; width: 139px; }
+/* Tribünen-Box: Raster füllt die Höhe, Legendenliste scrollt intern */
+.spd-grid:has(> .spd-col) { grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+.spd-col .spd-scroll { flex: 1 1 auto; overflow: auto; }
+/* Klauseln in der Detailbox wie die übrigen Werte (Wunsch Pascal 19.12.2026: gleiche Schrift und Größe) */
+.spd-kvs > div .sp-clauses, .spd-kvs > div .sp-none { font-size: inherit; font-weight: bold; color: var(--text); justify-content: flex-end; text-align: right; max-height: none; }
+/* Partnerzeile immer einzeilig (gleiche Zeilenhöhe in allen Reitern) */
+.spc-tbl .spe-name { min-width: 0; }
+.spc-tbl .spe-name > span { min-width: 0; overflow: hidden; }
+.spc-tbl .spe-name > span > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

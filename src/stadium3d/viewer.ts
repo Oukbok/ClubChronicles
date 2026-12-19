@@ -17,6 +17,7 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { StadiumInput, StadiumModel, buildStadiumSteps, detailLod, type PartialBuild } from './build';
 import { Dim, PITCH_X, PITCH_Y } from './layout';
 import { GROUND, LIGHT, Mat, SKY } from './palette';
@@ -832,6 +833,10 @@ if (ao) {
       this.bloom.enabled = false;
       composer.addPass(this.bloom);
       composer.addPass(new OutputPass());
+      // Kantenglättung nach allem anderen (Wunsch Pascal 19.12.2026: weiße Ränder flackern beim Bewegen der Kamera):
+      // die 4-fache Mehrfachabtastung glättet nur das Szenenbild, Verdeckung und Lichtschein danach rauen dünne
+      // helle Kanten (Stützen, Dachkanten) wieder auf; SMAA glättet das fertige Bild
+      composer.addPass(new SMAAPass());
       this.composer = composer;
     } catch { this.composer = null; /* ohne Nachbearbeitung weiter */ }
   }

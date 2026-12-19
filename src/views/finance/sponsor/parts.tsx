@@ -33,6 +33,13 @@ export function ClauseList({ clauses, compact }: { clauses: SponsorClause[]; com
   );
 }
 
+/** Höchstmögliche Erfolgsprämien einer Saison, nominal (Meister + Pokal + Europapokal-Sieg doppelt + Klassenerhalt;
+ *  wie die Auszahlung in game/sponsorGame.ts › sponsorSeasonClose). */
+export function bonusMax(b: SponsorBonuses | undefined, year: number): number {
+  if (!b) return 0;
+  return Math.round(((b.title ?? 0) + (b.cup ?? 0) + (b.euro ?? 0) * 2 + (b.survive ?? 0)) * economyScale(year));
+}
+
 /** Erfolgsprämien kurz (1975-Basis → nominal). */
 export function bonusText(b: SponsorBonuses, year: number): string {
   const s = economyScale(year);

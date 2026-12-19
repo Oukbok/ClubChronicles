@@ -20,7 +20,7 @@ import { DashBox, DashPage, Empty } from '../../../ui/DashPage';
 import { fmtDM } from '../../../ui/format';
 import { EvTag, KIND_LABEL, MoodMeter, dayText, eventTitle } from './eventParts';
 import { CATS, dealValue, sumDeals, tilesFor, untilSeason, yearsText, type SpCat, type SpCtx } from './model';
-import { partnerMeta, yearly } from './parts';
+import { bonusMax, partnerMeta, yearly } from './parts';
 import { SponsorLogo } from './SponsorLogo';
 import type { SponsorUi } from './useSponsorUi';
 
@@ -79,8 +79,8 @@ export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
         <div className={`spc-left sb-keep ${noSlots ? 'spc-stadium' : ''}`}>
           {extra.head}
           {!noSlots && <table className="spc-tbl">
-            <colgroup><col className="c-p" /><col className="c-f" /><col className="c-m" /><col className="c-t" /><col className="c-v" /><col className="c-l" /></colgroup>
-            <thead><tr><th>Partner</th><th>Fläche</th><th>Stimmung</th><th>Laufzeit</th><th className="r">Pro Jahr</th><th>Lage</th></tr></thead>
+            <colgroup><col className="c-p" /><col className="c-f" /><col className="c-m" /><col className="c-t" /><col className="c-v" /><col className="c-b" /><col className="c-l" /></colgroup>
+            <thead><tr><th>Partner</th><th>Fläche</th><th>Stimmung</th><th>Laufzeit</th><th className="r">Pro Jahr</th><th className="r" title="Höchstmögliche Erfolgsprämien einer Saison: Meisterschaft, Pokal, Europapokal-Sieg und Klassenerhalt">Prämien max.</th><th>Lage</th></tr></thead>
             <tbody>
               {deals.map((d) => {
                 const t = { kind: 'deal' as const, id: d.id };
@@ -94,6 +94,7 @@ export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
                     <td title={m.why.map((w) => w.t).join(' · ') || undefined}><MoodMeter value={m.mood} /></td>
                     <td>bis {untilSeason(g.season, d.yearsLeft)}</td>
                     <td className="r"><b>{fmtDM(dealValue(ctx, d))}</b></td>
+                    <td className="r">{bonusMax(d.bonuses, year) ? fmtDM(bonusMax(d.bonuses, year)) : '–'}</td>
                     <td>{e ? <button type="button" className="spc-lage ev" onClick={stop(() => onOpenEvent(e.id))}>{KIND_LABEL[e.kind]}</button>
                       : renew ? <span className="spc-lage">{renew.reopen ? 'Neu verhandelbar' : 'Verlängerung'}</span>
                         : d.yearsLeft <= 1 ? <span className="spc-lage">Endet {nextYear}</span> : null}</td>
@@ -106,7 +107,7 @@ export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
                 return (
                   <tr key={f.key} className={`spc-free ${curKey === f.key ? 'on' : ''}`} {...pick(f.key, ui.bind(t, `${SLOT_BY_ID[f.slot].short}: frei`))}>
                     <td colSpan={4}><span className="spc-freelbl"><i className="sub3-dot" />{SLOT_BY_ID[f.slot].short} – Platz frei</span></td>
-                    <td className="r">–</td>
+                    <td className="r">–</td><td className="r">–</td>
                     <td><span className="spc-lage">{n ? plural(n, 'Angebot', 'Angebote') : 'kein Angebot'}</span></td>
                   </tr>
                 );
@@ -114,7 +115,7 @@ export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
               {locked.map((l) => (
                 <tr key={l.key} className="spc-locked" {...ui.bind({ kind: 'locked', slot: l.slot }, SLOT_BY_ID[l.slot].short)}>
                   <td colSpan={4}>{SLOT_BY_ID[l.slot].short} – noch nicht vermarktbar</td>
-                  <td className="r">–</td>
+                  <td className="r">–</td><td className="r">–</td>
                   <td><span className="spc-lage off">{l.kind === 'locked' ? l.why : ''}</span></td>
                 </tr>
               ))}
@@ -136,7 +137,7 @@ export function CategoryTab({ ctx, ui, cat, onOpenEvent, extra = {} }: {
               <div key={o.id} className={`spc-offer ${ui.isOpen({ kind: 'offer', id: o.id }) ? 'on' : ''}`} {...b}>
                 <SponsorLogo name={o.partner} industry={o.industry} year={year} variant="mark" className="spc-logo" />
                 <span className="spc-on"><b>{o.partner}</b><span>{SLOT_BY_ID[o.slot].short}{o.reopen ? ' · Neuverhandlung' : o.renewal ? ' · Verlängerung' : ''} · {yearsText(o.years)}</span></span>
-                <b className="spc-val">{fmtDM(per)}</b>
+                <b className="spc-val">{fmtDM(per)}<small>pro Jahr</small></b>
                 <span className="spc-acts" onContextMenu={(e) => e.stopPropagation()}>
                   <button type="button" className="b3 b3-xl b3-primary" onClick={stop(() => ui.act(signSponsorOffer(g, o.id)))}>{o.reopen ? 'Annehmen' : o.renewal ? 'Verlängern' : 'Unterschreiben'}</button>
                   <button type="button" className="b3 b3-xl" onClick={stop(() => ui.talk(o.id))}>Verhandeln</button>
