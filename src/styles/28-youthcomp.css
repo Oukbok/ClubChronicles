@@ -22,5 +22,5 @@
 .yc-fest-host { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--text-3); }
 .yc-fest-state { text-align: right; color: var(--text-3); font-size: var(--fs-s); }
 /* Jugendmannschaften mit Liga + Platz (Jugend › Jugend) */
-.yc-team-strip { padding: 8px 12px; border-bottom: 1px solid var(--border-soft); color: var(--text-2); font-size: var(--fs-m); }
+.yc-team-strip { padding: 8px var(--box-px); border-bottom: 1px solid var(--border-soft); color: var(--text-2); font-size: var(--fs-m); }
 .yc-main .dxh-title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

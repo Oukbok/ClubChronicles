@@ -207,11 +207,11 @@
 .pp2-sgt {
   display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
   font-family: var(--font-display); font-size: var(--fs-m); font-weight: 500; color: var(--navy-ink); text-transform: uppercase; letter-spacing: 1px;
-  background: var(--navy); border-radius: var(--r-s); padding: 3px 8px; margin: 0 0 2px;
+  background: var(--navy); border-radius: var(--r-s); padding: 3px var(--band-px); margin: 0 0 2px;
 }
 .pp2-srow {
   display: grid; grid-template-columns: minmax(0, 1fr) 38px 30px; align-items: center; gap: 6px;
-  padding: var(--sk-pad, 1px) 0; border-bottom: 1px solid var(--border-soft);
+  padding: var(--sk-pad, 1px) var(--band-px); border-bottom: 1px solid var(--border-soft); /* eingerückt wie der Gruppenkopf */
 }
 .pp2-srow:last-child { border-bottom: none; }
 .pp2-srow .pp-attr-lbl { font-size: 14px; line-height: var(--sk-lh, 18px); }

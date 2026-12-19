@@ -16,6 +16,8 @@ import { computeMonthly, expectedAttendance } from '../../../engine/finances';
 import { economyScale } from '../../../engine/economy';
 import { DashBox, KV, Meter } from '../../../ui/DashPage';
 import { fmtDM, fmtDMfull } from '../../../ui/format';
+import KitImage, { crestSrcOf } from '../../../components/kit/KitImage';
+import { kitBuild } from '../../../data/kitEra';
 import { MerchImage, Signed, Stepper, money, n0, unitPrice, type MerchTab } from './parts';
 
 import { decSep } from '../../../i18n';
@@ -133,7 +135,10 @@ function ItemBox({ g, club, shop, year, sel, onChange }: Props & { sel: MerchIte
   return (
     <DashBox title={d.name} info="merchArtikel" icon="merch" right={avail ? `${n0(wk)} Stück/Woche` : 'ausgelaufen'}>
       <div className="mc-item-head">
-        <MerchImage name={d.img} year={year} alt={d.name} />
+        {/* Trikot-Replika zeigt das aktuelle Heimtrikot des Vereins (nur Oberteil, Wunsch Pascal 19.12.2026) */}
+        {d.id === 'trikot'
+          ? <div className="mc-img mc-img-kit"><KitImage kit={kitBuild(club, 'home', year).kit} crest={crestSrcOf(club)} size={92} title="Aktuelles Heimtrikot" /></div>
+          : <MerchImage name={d.img} year={year} alt={d.name} />}
         <div className="mc-item-desc">
           <div>{d.desc}</div>
           <div className="dnote">Richtpreis {unitPrice(d, d.price, year)} · Einkauf {unitPrice(d, d.cost, year)}{d.model ? ` · neues Modell ${year >= 1990 ? 'jede Saison' : 'alle zwei Jahre'}` : ''}</div>

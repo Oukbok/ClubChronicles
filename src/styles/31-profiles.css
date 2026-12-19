@@ -54,7 +54,7 @@
   backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0;
 }
 .cmx-modal > .cmx-body .dbox > .dxh {
-  height: auto; min-height: 28px; margin: 0 0 6px; padding: 3px 8px; gap: 8px;
+  height: auto; min-height: 28px; margin: 0 0 6px; padding: 3px var(--band-px); gap: 8px;
   border-radius: var(--r-s);
 }
 .cmx-modal > .cmx-body .dbox > .dxh .dxh-title {
@@ -65,6 +65,12 @@
 .cmx-modal > .cmx-body .dbox > .dxh :is(button, .b3, .dchip):not(.itip):not(.info-tip) { height: 24px; font-size: var(--fs-s); }
 .cmx-modal > .cmx-body .dbox-body { font-size: 15px; }
 .cmx-modal > .cmx-body .dbox-body.flush { margin: 0; }
+/* Inhalt unter dem Kopfband beginnt dort, wo der Kopftext beginnt (Seitenraster-Regel --band-px) */
+.cmx-modal > .cmx-body .dbox > .dbox-body { padding-left: var(--band-px); padding-right: var(--band-px); --rl-px: 0px; }
+.cmx-modal > .cmx-body .dbox > .dbox-body.flush table tr > :is(th, td):first-child { padding-left: 0; }
+.cmx-modal > .cmx-body .dbox > .dbox-body.flush table tr > :is(th, td):last-child { padding-right: 0; }
+.cmx-modal > .cmx-body .dbox > .dbox-body.flush :is(.rl-row, .dkv, .dlist-row, .dmeter) { padding-left: 2px; padding-right: 2px; }
+.cmx-modal > .cmx-body .dbox > .dbox-body.flush :is(.dsec, .dnote, p):not(.rl-row *, td *, .dkv *) { margin-left: 0; margin-right: 0; }
 .cmx-modal .dkv { padding: 5px 2px; font-size: 15px; align-items: center; }
 .cmx-modal .dkv-v { font-weight: 600; }
 .cmx-modal .dmeter { padding: 4px 0; font-size: 15px; grid-template-columns: 150px minmax(0, 1fr) minmax(56px, max-content); }
