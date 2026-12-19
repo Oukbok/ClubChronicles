@@ -63,6 +63,7 @@ import './28-calendar.css';
 import './28-calpage.css'; // Kalenderseite (Zentrale › Kalender): Heute, Kürzel, ruhige Flächen
 import './28-calplan.css'; // Kalender › Planungs-Popup (calendar/PlanModal.tsx)
 import './28-meeting.css'; // Kabine › Mannschaftsversammlung (squad/dressingRoom/MeetingModal.tsx)
+import './28-result-stage.css'; // Ergebnis-Fenster „Foto-Glas“ (calendar/plans/ResultStage.tsx)
 import './28-halftime-talk.css'; // Textmodus › Halbzeit: Kabinenansprache (match/changes/HalftimeTalkPage.tsx)
 import './28-dressing-room.css';
 import './28-training.css';
