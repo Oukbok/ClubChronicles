@@ -362,19 +362,25 @@ button.spc-lage { border-color: var(--border); }
 .lgm-body { zoom: 0.76923; flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; overflow: hidden; padding: 14px 20px 20px; }
 .lgm-col { display: flex; flex-direction: column; min-height: 0; gap: 8px; }
 .lgm-wall, .lgm-list { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
-.lgm-card { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; height: 118px; box-sizing: border-box; padding: 0 14px 0 10px;
-  background: var(--bg-2); border: 1px solid var(--border-soft); border-radius: 8px; }
-.lgm-face { flex: 0 0 auto; width: 64px; height: 84px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden;
-  border-radius: 6px; background: var(--face-bg-1); }
+/* Zeilen im Stil der Spiellisten (.dlist-row): ohne Fläche, feine Linie + leichter Zebrastreifen
+   (Wunsch Pascal 19.12.2026: Kartenhintergrund weg, Köpfe mittig). */
+.lgm-wall, .lgm-list { gap: 0; }
+.lgm-card { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; height: 104px; box-sizing: border-box; padding: 0 10px;
+  border-bottom: 1px solid var(--border-soft); }
+.lgm-card:nth-child(even) { background: var(--row-zebra); }
+/* Freigestellter Kopf frei stehend, waagerecht mittig, unten bündig (wie Auszeichnungen) */
+.lgm-face { flex: 0 0 auto; width: 76px; height: 96px; align-self: flex-end; display: flex; align-items: flex-end; justify-content: center; }
+.lgm-face > .fthumb { filter: drop-shadow(0 4px 8px rgba(var(--shade-rgb), 0.35)); }
 .lgm-who { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .lgm-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .lgm-name b { font-family: var(--font-display); font-size: var(--fs-xl); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lgm-who small { font-size: var(--fs-s); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lgm-cups { display: flex; flex-wrap: wrap; gap: 4px 6px; overflow: hidden; max-height: 50px; align-content: flex-start; }
-.lgm-cup { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 11px;
-  font-size: var(--fs-s); font-weight: 600; color: var(--text); background: var(--bg); border: 1px solid var(--border-soft); white-space: nowrap; }
+.lgm-cups { display: flex; flex-wrap: wrap; gap: 2px 14px; overflow: hidden; max-height: 44px; align-content: flex-start; }
+.lgm-cup { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; height: 20px;
+  font-size: var(--fs-s); font-weight: 700; color: var(--text); white-space: nowrap; }
+.lgm-cup > svg { color: var(--text-2); }
 .lgm-none { font-size: var(--fs-s); color: var(--text-3); }
-.lgm-free { justify-content: center; gap: 10px; color: var(--text-3); background: transparent; border-style: dashed; font-size: var(--fs-m); height: 56px; }
+.lgm-free { justify-content: flex-start; gap: 10px; color: var(--text-3); font-size: var(--fs-m); height: 52px; padding-left: 34px; }
 .lgm-row .b3 { flex: 0 0 auto; width: 140px; }
 /* Verein › Erfolge › Ruhmeshalle: Box Vereinslegenden mit Knopf zum Fenster */
 .hof-leg { display: flex; flex-direction: column; gap: 12px; height: 100%; min-height: 0; }
