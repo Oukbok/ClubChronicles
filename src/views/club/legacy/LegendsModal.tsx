@@ -32,7 +32,7 @@ function Cups({ info }: { info: LegendInfo }) {
 function Who({ id, name, info, meta }: { id: string; name: string; info: LegendInfo; meta: string }) {
   return (
     <>
-      <span className="lgm-face"><FaceThumb p={info.p} size={56} /></span>
+      <span className="lgm-face"><FaceThumb p={info.p} size={76} /></span>
       <span className="lgm-who">
         <span className="lgm-name">{info.pos && <PosTag pos={info.pos} compact />}<b><PlayerLink id={id}>{name}</PlayerLink></b></span>
         <small>{meta}</small>
