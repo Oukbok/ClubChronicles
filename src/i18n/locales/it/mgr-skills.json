@@ -257,5 +257,7 @@
 "Münzen aus dem Konto in die Felder oben ziehen": "Trascina le monete dal conto nelle caselle qui sopra",
 "Münzen aus dem Konto in die Felder ziehen": "Trascina le monete dal conto nelle caselle",
 "{0} hierher ziehen": "Trascina qui un {0}",
-"**Stufe setzen:** An jeder Fähigkeit stehen die Kosten der nächsten Stufe als graue Münzfelder. Ziehe die passenden Münzen aus dem Konto hinein (oder klicke erst die Münze, dann das Feld). Sind alle Felder belegt, wird der Knopf **Level** frei und die Stufe steigt. Eine gelegte Münze geht per Klick zurück ins Konto.": "**Salire di livello:** ogni abilità mostra il costo del livello successivo come caselle grigie per le monete. Trascina dentro le monete giuste dal conto (oppure clicca prima la moneta, poi la casella). Quando tutte le caselle sono piene, il pulsante **Livello** si sblocca e l’abilità sale. Clicca una moneta posata per rimandarla nel conto."
+"**Stufe setzen:** An jeder Fähigkeit stehen die Kosten der nächsten Stufe als graue Münzfelder. Ziehe die passenden Münzen aus dem Konto hinein (oder klicke erst die Münze, dann das Feld). Sind alle Felder belegt, wird der Knopf **Level** frei und die Stufe steigt. Eine gelegte Münze geht per Klick zurück ins Konto.": "**Salire di livello:** ogni abilità mostra il costo del livello successivo come caselle grigie per le monete. Trascina dentro le monete giuste dal conto (oppure clicca prima la moneta, poi la casella). Quando tutte le caselle sono piene, il pulsante **Livello** si sblocca e l’abilità sale. Clicca una moneta posata per rimandarla nel conto.",
+"Hier muss ein Goldpunkt rein": "Qui va un punto d’oro",
+"Hier muss ein Silber- oder Goldpunkt rein": "Qui va un punto d’argento o d’oro"
 }
