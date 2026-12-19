@@ -221,8 +221,10 @@ if (!skipHome) {
   while (g.calendar.currentDate < end && guard++ < 400) { if (!processDay(g, HEADLESS_UI)) { const due = findOwnMatchDue(g); if (due) { quickSimOwnMatch(g, due); processDay(g, HEADLESS_UI); } } }
   startNextSeason(g);
   for (let i = 0; i < 30; i++) processDay(g, HEADLESS_UI);
-  check(sizes('Frankreich') === '18+18', `alter Stand → ${g.season}: Frankreich ${sizes('Frankreich')} statt 18+18`);
-  check(sizes('Portugal') === '16+16+16', `alter Stand → ${g.season}: Portugal ${sizes('Portugal')} statt 16+16+16`);
+  // Soll aus den Weltdaten der erreichten Saison (die Vorlage wird je Erzeugung neu datiert: 1985/86 → 18+18 / 16+16+16).
+  const want = (cc: string) => (worldStructureFor(cc, Number(g.season.slice(0, 4)))?.groups ?? []).join('+');
+  check(sizes('Frankreich') === want('fra'), `alter Stand → ${g.season}: Frankreich ${sizes('Frankreich')} statt ${want('fra')}`);
+  check(sizes('Portugal') === want('por'), `alter Stand → ${g.season}: Portugal ${sizes('Portugal')} statt ${want('por')}`);
   for (const k of ['Frankreich', 'Portugal']) {
     const c = g.world.countries[k]; const all = [...c.tiers[0], ...c.tiers[1], ...(c.pool ?? [])];
     check(new Set(all).size === all.length, `alter Stand → ${g.season}: ${k} doppelte Vereine`);

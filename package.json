@@ -117,7 +117,7 @@
     "test:continents": "node scripts/run-ts.mjs tests/continents-test.ts",
     "test:engine": "node scripts/run-ts.mjs tests/engine-test.ts",
     "test:tactics": "node scripts/run-ts.mjs tests/tactics-test.ts",
-    "test:tacticwizard": "SAVE=public/saves/test-1990.txt node tests/tactic-wizard.mjs",
+    "test:tacticwizard": "TEMPLATE=\"Test 1990\" node tests/tactic-wizard.mjs",
     "test:instr": "node scripts/run-ts.mjs tests/instr-test.ts",
     "test:harmony": "node scripts/run-ts.mjs tests/harmony-test.ts",
     "test:sideline": "node scripts/run-ts.mjs tests/sideline-test.ts",
