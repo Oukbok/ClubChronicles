@@ -68,15 +68,15 @@ const BONUS_SHORT: Record<string, string> = { title: 'Meister', cup: 'Pokal', eu
  * Prämien, Laufzeit und Chance. Ein Klick wählt die Firma, deren Angebot der Tisch darunter zeigt;
  * die gewählte (aktive) Verhandlung ist lila hervorgehoben.
  */
-export function DuelOverview({ views, dem, money, lo, hi, active, onPick, logo }: {
-  views: DuelFirmView[]; dem: DuelDemand; money: (v: number) => string; lo: number; hi: number;
+export function DuelOverview({ views, demOf, money, lo, hi, active, onPick, logo }: {
+  views: DuelFirmView[]; demOf: (f: DuelFirmView['f']) => DuelDemand; money: (v: number) => string; lo: number; hi: number;
   active: 'old' | 'new'; onPick: (side: 'old' | 'new') => void; logo: (f: DuelFirmView['f']) => ReactNode;
 }) {
   return (
     <div className="vt-duelov">
       {views.map((v) => {
         const f = v.f;
-        const p = { reverse: true, offer: v.worth(dem), ask: v.askWorth, open: 1, zone: v.zone, hist: [], fmt: String };
+        const p = { reverse: true, offer: v.worth(demOf(f)), ask: v.askWorth, open: 1, zone: v.zone, hist: [], fmt: String };
         const lvl = f.out ? 0 : chanceLevel(p);
         const word = f.out ? 'ausgestiegen' : f.agreed && lvl === 5 ? 'sagt zu' : WORD[lvl];
         const keys = (['title', 'cup', 'euro', 'survive'] as const).filter((k) => (f.ask.bonuses[k] ?? 0) > 0);

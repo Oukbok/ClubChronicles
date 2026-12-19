@@ -530,5 +530,22 @@
  "Je Saison. Bisher = laufender Vertrag; Prämien nach deiner Erfolgsaussicht geschätzt.": "Por época. Atual = contrato em vigor; prémios estimados segundo as tuas hipóteses de sucesso.",
  "Grundsumme": "Valor base",
  "Zusammen": "Total",
- "Je Saison, neue Beträge ab der nächsten Saison. Prämien nach deiner Erfolgsaussicht geschätzt.": "Por época, novos valores a partir da próxima época. Prémios estimados segundo as tuas hipóteses de sucesso."
+ "Je Saison, neue Beträge ab der nächsten Saison. Prämien nach deiner Erfolgsaussicht geschätzt.": "Por época, novos valores a partir da próxima época. Prémios estimados segundo as tuas hipóteses de sucesso.",
+ "Keine Zusage – {0}s Gegenvorschlag steht in der Spalte „bietet“.": "Sem acordo – a contraproposta de {0} está na coluna «oferece».",
+ "Forderung an {0}": "Exigência a {0}",
+ "Verhandlungsart": "Tipo de negociação",
+ "Mit beiden zugleich": "Com ambos ao mesmo tempo",
+ "Getrennte Angebote": "Ofertas separadas",
+ "Eine Forderung an beide: Sie überbieten sich eher. Aber jede Firma hat eigene Vorlieben – passt die Forderung nicht dazu, schwindet ihre Geduld schneller.": "Uma exigência a ambos: é mais provável que se superem. Mas cada empresa tem as suas preferências – se a exigência não lhes agrada, a paciência esgota-se mais depressa.",
+ "Jede Firma bekommt ihre eigene Forderung und hat eigene Runden. Niemand legt von selbst nach, dafür nimmst du auf jede Rücksicht.": "Cada empresa recebe a sua própria exigência e tem as suas rondas. Ninguém sobe por si, mas tens em conta cada uma.",
+ "Wählbar bis zur ersten Forderung.": "Pode ser escolhido até à primeira exigência.",
+ "{0}: Runde {1} von {2}": "{0}: ronda {1} de {2}",
+ "Deine Forderung an {0}": "A tua exigência a {0}",
+ "Oben wählst du, mit welcher Firma du gerade sprichst.": "Em cima escolhes com que empresa estás a falar.",
+ "„Die Laufzeit passt uns so nicht – und mit der Konkurrenz am Tisch kommen wir Ihnen da nicht entgegen.“": "«Essa duração não nos serve – e com a concorrência à mesa não vamos ceder aí.»",
+ "„Diese Prämie wollen wir nicht. Dass Sie uns dieselbe Forderung stellen wie der Konkurrenz, gefällt uns nicht.“": "«Não queremos esse prémio. Não gostamos de receber a mesma exigência que a concorrência.»",
+ "„Diese Klausel ist uns wichtig. Eine Forderung für alle zugleich nimmt darauf keine Rücksicht.“": "«Essa cláusula é importante para nós. Uma exigência para todos ao mesmo tempo não tem isso em conta.»",
+ "Wähle oben die Firma, an die die Forderung geht.": "Escolhe em cima a empresa que recebe a exigência.",
+ "Mit {0} sind alle Runden gespielt – nimm ein Angebot an oder entscheide später.": "Com {0} já se jogaram todas as rondas – aceita uma oferta ou decide mais tarde.",
+ "Forderung an {0}: {1}.": "Exigência a {0}: {1}."
 }

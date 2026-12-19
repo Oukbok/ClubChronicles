@@ -3498,6 +3498,7 @@
 [data-fs] .vt-chance-h span { font-size: var(--fs-l); }
 [data-fs] .vt-chance-h b { font-size: var(--fs-3xl); }
 [data-fs] .vt-chance-tip { font-size: var(--fs-xl); }
+[data-fs] .vt-mode-note { font-size: var(--fs-l); }
 [data-fs] .vt-duelov-bon { font-size: var(--fs-m); }
 [data-fs] .vt-duelov-name { font-size: var(--fs-2xl); }
 [data-fs] .vt-duelov-name small { font-size: var(--fs-m); }

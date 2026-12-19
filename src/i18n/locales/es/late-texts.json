@@ -531,5 +531,22 @@
  "Je Saison. Bisher = laufender Vertrag; Prämien nach deiner Erfolgsaussicht geschätzt.": "Por temporada. Actual = contrato vigente; primas estimadas según tus opciones de éxito.",
  "Grundsumme": "Importe base",
  "Zusammen": "Total",
- "Je Saison, neue Beträge ab der nächsten Saison. Prämien nach deiner Erfolgsaussicht geschätzt.": "Por temporada; nuevos importes desde la próxima temporada. Primas estimadas según tus opciones de éxito."
+ "Je Saison, neue Beträge ab der nächsten Saison. Prämien nach deiner Erfolgsaussicht geschätzt.": "Por temporada; nuevos importes desde la próxima temporada. Primas estimadas según tus opciones de éxito.",
+ "Keine Zusage – {0}s Gegenvorschlag steht in der Spalte „bietet“.": "Sin acuerdo: la contrapropuesta de {0} está en la columna «ofrece».",
+ "Forderung an {0}": "Exigencia a {0}",
+ "Verhandlungsart": "Tipo de negociación",
+ "Mit beiden zugleich": "Con ambos a la vez",
+ "Getrennte Angebote": "Ofertas separadas",
+ "Eine Forderung an beide: Sie überbieten sich eher. Aber jede Firma hat eigene Vorlieben – passt die Forderung nicht dazu, schwindet ihre Geduld schneller.": "Una exigencia a ambos: es más probable que se superen. Pero cada empresa tiene sus preferencias; si la exigencia no encaja, su paciencia se agota antes.",
+ "Jede Firma bekommt ihre eigene Forderung und hat eigene Runden. Niemand legt von selbst nach, dafür nimmst du auf jede Rücksicht.": "Cada empresa recibe su propia exigencia y tiene sus propias rondas. Nadie sube por sí solo, pero atiendes a cada una.",
+ "Wählbar bis zur ersten Forderung.": "Se puede elegir hasta la primera exigencia.",
+ "{0}: Runde {1} von {2}": "{0}: ronda {1} de {2}",
+ "Deine Forderung an {0}": "Tu exigencia a {0}",
+ "Oben wählst du, mit welcher Firma du gerade sprichst.": "Arriba eliges con qué empresa hablas.",
+ "„Die Laufzeit passt uns so nicht – und mit der Konkurrenz am Tisch kommen wir Ihnen da nicht entgegen.“": "«Esa duración no nos conviene, y con la competencia en la mesa no vamos a ceder ahí.»",
+ "„Diese Prämie wollen wir nicht. Dass Sie uns dieselbe Forderung stellen wie der Konkurrenz, gefällt uns nicht.“": "«No queremos esa prima. No nos gusta que nos plantee la misma exigencia que a la competencia.»",
+ "„Diese Klausel ist uns wichtig. Eine Forderung für alle zugleich nimmt darauf keine Rücksicht.“": "«Esa cláusula es importante para nosotros. Una exigencia para todos a la vez no lo tiene en cuenta.»",
+ "Wähle oben die Firma, an die die Forderung geht.": "Elige arriba a qué empresa va la exigencia.",
+ "Mit {0} sind alle Runden gespielt – nimm ein Angebot an oder entscheide später.": "Con {0} se han jugado todas las rondas: acepta una oferta o decide más tarde.",
+ "Forderung an {0}: {1}.": "Exigencia a {0}: {1}."
 }

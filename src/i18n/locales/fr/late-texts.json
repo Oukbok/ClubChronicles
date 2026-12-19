@@ -530,5 +530,22 @@
  "Je Saison. Bisher = laufender Vertrag; Prämien nach deiner Erfolgsaussicht geschätzt.": "Par saison. Actuel = contrat en cours ; primes estimées selon tes chances de succès.",
  "Grundsumme": "Montant de base",
  "Zusammen": "Total",
- "Je Saison, neue Beträge ab der nächsten Saison. Prämien nach deiner Erfolgsaussicht geschätzt.": "Par saison, nouveaux montants dès la saison prochaine. Primes estimées selon tes chances de succès."
+ "Je Saison, neue Beträge ab der nächsten Saison. Prämien nach deiner Erfolgsaussicht geschätzt.": "Par saison, nouveaux montants dès la saison prochaine. Primes estimées selon tes chances de succès.",
+ "Keine Zusage – {0}s Gegenvorschlag steht in der Spalte „bietet“.": "Pas d’accord – la contre-proposition de {0} figure dans la colonne « propose ».",
+ "Forderung an {0}": "Demande à {0}",
+ "Verhandlungsart": "Mode de négociation",
+ "Mit beiden zugleich": "Avec les deux à la fois",
+ "Getrennte Angebote": "Offres séparées",
+ "Eine Forderung an beide: Sie überbieten sich eher. Aber jede Firma hat eigene Vorlieben – passt die Forderung nicht dazu, schwindet ihre Geduld schneller.": "Une demande aux deux : ils surenchérissent plus volontiers. Mais chaque entreprise a ses préférences – si la demande ne lui convient pas, sa patience s’épuise plus vite.",
+ "Jede Firma bekommt ihre eigene Forderung und hat eigene Runden. Niemand legt von selbst nach, dafür nimmst du auf jede Rücksicht.": "Chaque entreprise reçoit sa propre demande et a ses propres tours. Personne ne relance de lui-même, mais tu tiens compte de chacune.",
+ "Wählbar bis zur ersten Forderung.": "Au choix jusqu’à la première demande.",
+ "{0}: Runde {1} von {2}": "{0} : tour {1} sur {2}",
+ "Deine Forderung an {0}": "Ta demande à {0}",
+ "Oben wählst du, mit welcher Firma du gerade sprichst.": "En haut, tu choisis avec quelle entreprise tu parles.",
+ "„Die Laufzeit passt uns so nicht – und mit der Konkurrenz am Tisch kommen wir Ihnen da nicht entgegen.“": "« Cette durée ne nous convient pas – et avec la concurrence à la table, nous ne céderons pas là-dessus. »",
+ "„Diese Prämie wollen wir nicht. Dass Sie uns dieselbe Forderung stellen wie der Konkurrenz, gefällt uns nicht.“": "« Nous ne voulons pas de cette prime. Recevoir la même demande que la concurrence ne nous plaît pas. »",
+ "„Diese Klausel ist uns wichtig. Eine Forderung für alle zugleich nimmt darauf keine Rücksicht.“": "« Cette clause compte pour nous. Une demande pour tous à la fois n’en tient pas compte. »",
+ "Wähle oben die Firma, an die die Forderung geht.": "Choisis en haut l’entreprise qui reçoit la demande.",
+ "Mit {0} sind alle Runden gespielt – nimm ein Angebot an oder entscheide später.": "Tous les tours avec {0} sont joués – accepte une offre ou décide plus tard.",
+ "Forderung an {0}: {1}.": "Demande à {0} : {1}."
 }

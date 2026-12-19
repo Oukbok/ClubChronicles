@@ -117,6 +117,8 @@
 
 /* --- Sponsor-Ereignis am Tisch (SponsorDuelTalk, Wunsch Pascal 19.12.2026): Chance je Firma --- */
 .vt-mid:has(.vt-duelov) { grid-template-rows: 298px minmax(0, 1fr); }
+/* Abwerbung: Verhandlungsart wählen (Wunsch Pascal 19.12.2026) – Text mit fester Höhe, nichts verschiebt sich */
+.vt-mode-note { margin: 10px 0 0; height: 88px; overflow: hidden; font-size: var(--fs-l); line-height: 1.35; color: var(--text-2); }
 .vt-duelov-bon { font-size: var(--fs-m); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
 /* Abwerbung: beide Angebote oben, Klick wählt die Firma im Tisch, aktive Karte lila (Wunsch Pascal 19.12.2026) */
 .vt-duelcard.two > .vt-card-b { padding: 12px 14px; }
