@@ -57,7 +57,7 @@ export function SponsorDuelTalk({ g, id, onClose, onChange }: { g: Game; id: str
   const club = g.clubs[g.managedClubId];
   const deal = e ? dealOf(g, e) : undefined;
   // Laufender Vertrag beim Öffnen (nach dem Abschluss ist der Vertrag schon neu).
-  const prev = e?.duel?.prev ?? (deal ? { value: deal.annualValue, yearsLeft: deal.yearsLeft } : null);
+  const prev = e?.duel?.prev ?? (deal ? { value: deal.annualValue, yearsLeft: deal.yearsLeft, bonuses: deal.bonuses } : null);
 
   if (!e || !s || !dem) {
     return (
@@ -300,12 +300,28 @@ export function SponsorDuelTalk({ g, id, onClose, onChange }: { g: Game; id: str
           <TalkLog lines={s.log.map((l) => ({ who: l.who, text: l.text }))} names={names} />
         </NegCard>
         <NegCard title="Was der Vertrag bringt" className="vt-impact">
-          <Row k="Pro Jahr" strong>{money(dem.value)}</Row>
-          <Row k={`Gesamt über ${yearsWord(dem.years)}`}>{money(dem.value * dem.years)}</Row>
-          <Row k="Prämien (erwartet je Saison)">{tot.bonus > 0 ? money(tot.bonus) : 'keine'}</Row>
-          {prev && <Row k="Bisher pro Jahr">{money(prev.value)}</Row>}
-          {prev && <Row k="Gegenüber heute" tone={dem.value >= prev.value ? 'pos' : 'neg'}>{`${dem.value >= prev.value ? '+' : '−'}${pctText(Math.abs(dem.value / Math.max(1, prev.value) - 1))}`}</Row>}
-          {best && <Row k="Bestes Angebot">{`${money(best.ask.value)} · ${shortName(best.partner)}`}</Row>}
+          {prev ? (() => {
+            const ctx0 = views.find((v) => v.f === f0)?.ctx ?? views[0].ctx;
+            const prevBonus = sponsorTotal({ value: prev.value, years: 1, bonuses: prev.bonuses ?? {}, drop: [], option: false }, ctx0).bonus;
+            const pct = (a: number, b: number) => (b <= 0 ? (a > 0 ? 'neu' : '±0 %') : `${a >= b ? '+' : '−'}${pctText(Math.abs(a / b - 1))}`);
+            const tone = (a: number, b: number) => (a > b ? ' pos' : a < b ? ' neg' : '');
+            const line = (k: string, a: number, b: number, fmt: (x: number) => string, diff: string) => (
+              <div className="vt-cmp-row" key={k}><span>{k}</span><span>{fmt(b)}</span><b>{fmt(a)}</b><em className={tone(a, b)}>{diff}</em></div>
+            );
+            return (
+              <div className="vt-cmp">
+                <div className="vt-cmp-row head"><span /><span>Bisher</span><span>Forderung</span><span>+/−</span></div>
+                {line('Grundsumme', dem.value, prev.value, money, pct(dem.value, prev.value))}
+                {line('Prämien', tot.bonus, prevBonus, (x) => (x > 0 ? money(x) : 'keine'), pct(tot.bonus, prevBonus))}
+                {line('Zusammen', dem.value + tot.bonus, prev.value + prevBonus, money, pct(dem.value + tot.bonus, prev.value + prevBonus))}
+                {poach ? line('Laufzeit', dem.years, prev.yearsLeft, (x) => yearsWord(x), `${dem.years >= prev.yearsLeft ? '+' : '−'}${Math.abs(dem.years - prev.yearsLeft)} J.`)
+                  : line('Restlaufzeit', prev.yearsLeft + dem.years, prev.yearsLeft, (x) => yearsWord(x), `+${dem.years} J.`)}
+                <div className="vt-cmp-note">{poach ? 'Je Saison. Bisher = laufender Vertrag; Prämien nach deiner Erfolgsaussicht geschätzt.' : 'Je Saison, neue Beträge ab der nächsten Saison. Prämien nach deiner Erfolgsaussicht geschätzt.'}</div>
+              </div>
+            );
+          })() : <Row k="Pro Jahr" strong>{money(dem.value)}</Row>}
+          <Row k={`Gesamt über ${yearsWord(dem.years)}`}>{money((dem.value + tot.bonus) * dem.years)}</Row>
+          {best && two && <Row k="Bestes Angebot">{`${money(best.ask.value)} · ${shortName(best.partner)}`}</Row>}
         </NegCard>
       </div>
     </NegFrame>

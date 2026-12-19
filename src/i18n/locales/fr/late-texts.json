@@ -523,5 +523,12 @@
  "etwas mehr": "un peu plus",
  "spürbar mehr": "sensiblement plus",
  "deutlich mehr": "nettement plus",
- "viel mehr": "beaucoup plus"
+ "viel mehr": "beaucoup plus",
+ "Prämien je Saison": "Primes par saison",
+ "Zusammen je Saison": "Total par saison",
+ "Bisher = laufender Vertrag, Prämien nach deiner Erfolgsaussicht geschätzt.": "Actuel = contrat en cours, primes estimées selon tes chances de succès.",
+ "Je Saison. Bisher = laufender Vertrag; Prämien nach deiner Erfolgsaussicht geschätzt.": "Par saison. Actuel = contrat en cours ; primes estimées selon tes chances de succès.",
+ "Grundsumme": "Montant de base",
+ "Zusammen": "Total",
+ "Je Saison, neue Beträge ab der nächsten Saison. Prämien nach deiner Erfolgsaussicht geschätzt.": "Par saison, nouveaux montants dès la saison prochaine. Primes estimées selon tes chances de succès."
 }
