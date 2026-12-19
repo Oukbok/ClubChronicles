@@ -25,6 +25,7 @@ import { flowOf, resultOf } from './flow';
 import { everydayChance, markHeld } from './build';
 import { pressFreq } from './freq';
 import type { PcAnswer, PcBet, PcEffect, PcOccasion, PressConference } from './types';
+import type { MsgImpact } from '../../types';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -211,6 +212,7 @@ function settleBets(g: Game, info: OwnMatchInfo, gf: number, ga: number, o: Matc
   const opp = g.clubs[info.side === 'home' ? info.awayId : info.homeId]?.name ?? 'den Gegner';
   const lines: string[] = [];
   let total = 0;
+  const sum = { team: 0, fans: 0, board: 0, media: 0 };
   for (const b of due) {
     let perf = perf0;
     if (b.fx.claim === 'win' && gf <= ga) perf = Math.min(perf, -0.4);
@@ -233,6 +235,7 @@ function settleBets(g: Game, info: OwnMatchInfo, gf: number, ga: number, o: Matc
       media: perf < 0 ? -4 * perf * k : -2 * perf * k,
     };
     exec(g, fx, 1, b.playerId, 'Worte aus der Pressekonferenz');
+    sum.team += Math.round(fx.team ?? 0); sum.fans += fx.fans ?? 0; sum.board += fx.board ?? 0; sum.media += fx.media ?? 0;
     total += perf;
     lines.push(`„${b.quote}“ (${b.occasion}) – ${perf > 0.25 ? 'voll aufgegangen' : perf > 0 ? 'aufgegangen' : perf > -0.25 ? 'knapp daneben' : 'nach hinten losgegangen'}.`);
   }
@@ -241,5 +244,17 @@ function settleBets(g: Game, info: OwnMatchInfo, gf: number, ga: number, o: Matc
   const lead = good
     ? `Nach dem ${gf}:${ga} gegen ${opp} feiern Fans und Mannschaft deine mutigen Worte aus der Pressekonferenz.`
     : `Nach dem ${gf}:${ga} gegen ${opp} holt die Zeitung deine Worte aus der Pressekonferenz wieder hervor. Fans und Vorstand sind verstimmt, der Mediendruck steigt.`;
-  pushMessage(personOf(g).messages, makeMessage({ date: info.date, category: 'media', from: 'Presse', subject, shortText: lead.split('. ')[0].replace(/\.$/, '') + '.', bodyText: `${lead}\n\n${lines.join('\n')}` }));
+  pushMessage(personOf(g).messages, makeMessage({ date: info.date, category: 'media', from: 'Presse', subject, shortText: lead.split('. ')[0].replace(/\.$/, '') + '.', bodyText: `${lead}\n\n${lines.join('\n')}`, impact: pcImpact(sum) }));
+}
+
+/** Auswirkung der Worte auf einen Blick (Wunsch Pascal 19.12.2026): Moral, Fans, Vorstand, Mediendruck. */
+function pcImpact(sum: { team: number; fans: number; board: number; media: number }): MsgImpact[] {
+  const out: MsgImpact[] = [];
+  const add = (label: string, v: number, goodUp = true) => {
+    const r = Math.round(v);
+    if (!r) return;
+    out.push({ label, value: `${r > 0 ? '+' : '−'}${Math.abs(r)}`, tone: (r > 0) === goodUp ? 'pos' : 'neg' });
+  };
+  add('Moral', sum.team); add('Fans', sum.fans); add('Vorstand', sum.board); add('Mediendruck', sum.media, false);
+  return out;
 }

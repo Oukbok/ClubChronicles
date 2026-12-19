@@ -16,7 +16,7 @@ import type { InboxMessage } from '../../../types';
 import { msgGroup, msgPlayer, msgPlayers, ownGames, type MsgGroup } from './data';
 import { InboxFilterBar, matchesFilter, type InboxFilter } from '../inboxFilter';
 import { hashStr, messagePoses, pressPhotoFor } from '../../../data/pressPhotos';
-import { newsPhotoFor } from '../../../data/newsPhotos';
+import { isBadNews, newsPhotoFor } from '../../../data/newsPhotos';
 import { messagePlayerPhoto } from '../../../game/playerPhotos';
 import { personOf } from '../../../game/person';
 import { buildNewsRows, shortDay, type NewsRow } from './newsRows';
@@ -222,13 +222,16 @@ export function readerPhoto(g: Game, m: InboxMessage, game?: ReturnType<typeof o
   // Spielgeschehen, Verletzungen und Wechsel zeigen Pressefotos; alles andere das Bild des Absenders
   // (Geschäftsstelle, Arzt, Scouting … – Gerät und Büro je Jahrzehnt), sonst Pressefoto, sonst Posteingang.
   // Vorstand: Pressefoto und Vorstandszimmer wechseln sich ab.
+  // Schlechte Nachrichten (Strafe, Ausschreitungen …) nie mit Vorstands-Pressefotos (Handschlag, Spatenstich),
+  // sondern mit dem Bild des Absenders (Wunsch Pascal 19.12.2026).
+  const bad = isBadNews(m) && m.category === 'board';
   const pressFirst = ['match', 'cup', 'injury', 'transfer', 'contract'].includes(m.category)
-    || (m.category === 'board' && hashStr(m.id) % 2 === 0);
+    || (m.category === 'board' && !bad && hashStr(m.id) % 2 === 0);
   // Trikots passend zum eigenen Verein (Wunsch Pascal 14.12.2026: kein lila Trikot bei Frankfurt Rot).
   const colors = g.clubs[g.managedClubId]?.colors;
   const photo = pressFirst
     ? pressPhotoFor(m, { won, colors }) ?? newsPhotoFor(m)
-    : newsPhotoFor(m) ?? pressPhotoFor(m, { won, colors }) ?? newsPhotoFor(m, { fallbackInbox: true });
+    : newsPhotoFor(m) ?? (bad ? null : pressPhotoFor(m, { won, colors })) ?? newsPhotoFor(m, { fallbackInbox: true });
   return { own, photo };
 }
 

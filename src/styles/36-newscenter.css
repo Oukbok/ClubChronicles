@@ -89,10 +89,10 @@
 
 /* Stapel als Zeitleiste; ein Klick öffnet die Meldung */
 .dz-rtl { display: flex; flex-direction: column; margin: 2px 0 8px; }
-.dz-rtl-i { position: relative; display: grid; grid-template-columns: 74px 22px minmax(0, 1fr); align-items: center; min-height: 52px; padding: 4px 6px 4px 0;
+.dz-rtl-i { position: relative; display: grid; grid-template-columns: 80px 22px minmax(0, 1fr); align-items: center; min-height: 52px; padding: 4px 6px 4px 0;
   background: none; border: none; border-radius: 6px; text-align: left; font: inherit; color: var(--text); cursor: pointer; }
 .dz-rtl-i:hover { background: var(--rl-hover); }
-.dz-rtl-i::before { content: ''; position: absolute; left: 84px; top: 0; bottom: 0; width: 2px; background: var(--border-soft); }
+.dz-rtl-i::before { content: ''; position: absolute; left: 90px; top: 0; bottom: 0; width: 2px; background: var(--border-soft); }
 .dz-rtl-i:first-child::before { top: 50%; }
 .dz-rtl-i:last-child::before { bottom: 50%; }
 .dz-rtl-i:only-child::before { display: none; }
@@ -100,6 +100,12 @@
 .dz-rtl-p { position: relative; z-index: 1; justify-self: center; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--text-4); background: var(--nc-screen, var(--panel)); }
 .dz-rtl-i.new .dz-rtl-p, .dz-rtl-i.unread .dz-rtl-p { border-color: var(--hl); background: var(--hl); }
 .dz-rtl-t { display: flex; flex-direction: column; min-width: 0; padding-left: 8px; }
-.dz-rtl-t > b { font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dz-rtl-t > span { font-size: 13px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dz-rtl-i.unread .dz-rtl-t > b { font-weight: 600; }
+.dz-rtl-h { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.dz-rtl-h > b { flex: 1 1 auto; min-width: 0; font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Auswirkung (Kosten, Moral, Fans …) vorn in der Zeile, schrumpft nie. */
+.dz-rtl-fx { flex: none; display: inline-flex; align-items: baseline; gap: 5px; font-size: 13px; color: var(--text-3); white-space: nowrap; }
+.dz-rtl-fx > b { font-size: 15px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.dz-rtl-fx > b.pos { color: var(--pos); }
+.dz-rtl-fx > b.neg { color: var(--neg); }
+.dz-rtl-t > span:not(.dz-rtl-h) { font-size: 13px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dz-rtl-i.unread .dz-rtl-h > b { font-weight: 600; }

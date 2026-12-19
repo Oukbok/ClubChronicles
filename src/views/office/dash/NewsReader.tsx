@@ -21,7 +21,7 @@ import { presetSubTab } from '../../../ui/SubTabs';
 import { useClubProfile } from '../../../components/club/ClubLink';
 import { msgPlayers, ownGames } from './data';
 import PosBadge from '../../../components/PosBadge';
-import { bodyWithoutLead, shortDay, stackEntry, type NewsRow } from './newsRows';
+import { bodyWithoutLead, impactOf, shortDay, stackEntry, type NewsRow } from './newsRows';
 import { READER_FACES, readerPhoto } from './Newscenter';
 
 
@@ -75,12 +75,22 @@ export function NewsReader({ g, row, m, stackOpen, onGoto, onWatch, onChange, op
           <div className="dz-rtl">
             {row.msgs.map((x, i) => {
               const e = stackEntry(x, same);
+              const fx = impactOf(x);
               return (
                 <button key={x.id} type="button" className={`dz-rtl-i${i === 0 ? ' new' : ''}${x.read ? '' : ' unread'}`} onClick={() => onPick(x.id)}
                   title="Meldung öffnen">
-                  <span className="dz-rtl-d">{shortDay(x.date, g.calendar.currentDate)}</span>
+                  <span className="dz-rtl-d">{shortDay(x.date, g.calendar.currentDate, true)}</span>
                   <i className="dz-rtl-p" />
-                  <span className="dz-rtl-t"><b><LinkedText g={g} text={e.title} /></b>{e.sub && <span><LinkedText g={g} text={e.sub} /></span>}</span>
+                  <span className="dz-rtl-t">
+                    {/* Auswirkung vorn, nie abgeschnitten (Wunsch Pascal 19.12.2026); der Text darf danach kürzen. */}
+                    <span className="dz-rtl-h">
+                      {fx.map((f) => (
+                        <span key={f.label} className="dz-rtl-fx"><span>{f.label}</span><b className={f.tone ?? ''}>{f.value}</b></span>
+                      ))}
+                      <b><LinkedText g={g} text={e.title} /></b>
+                    </span>
+                    {e.sub && <span><LinkedText g={g} text={e.sub} /></span>}
+                  </span>
                 </button>
               );
             })}
