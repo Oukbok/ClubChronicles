@@ -38,7 +38,7 @@ page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.|Failed to load
 await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
 const photo = await readFile('images/press/1975/contract.webp');
 const photo2 = await readFile('images/press/1975/training.webp');
-const step = async (name, fn) => { try { await fn(); } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); } };
+const step = async (name, fn) => { try { await fn(); } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); try { await game.screenshot({ path: `${outDir}/FAIL_${name.replace(/\W+/g, '_')}.png` }); } catch {} } };
 
 // --- 1) Editor: Startseite, Neu -------------------------------------------------------------
 await page.goto(base + 'editor/');
@@ -208,6 +208,8 @@ await step('Spielstand laden', async () => {
     if (await x.isVisible().catch(() => false)) await x.click().catch(() => {}); else break;
     await game.waitForTimeout(300);
   }
+  // Steht ein Spiel an, öffnet sich die Vorschau (Szene, kein Modal) – schließen.
+  for (let k = 0; k < 3 && await game.locator('.pmw-close').count(); k++) { await game.locator('.pmw-close').first().click().catch(() => {}); await game.waitForTimeout(400); }
 });
 await step('Kader + Spielerprofil', async () => {
   await game.locator('.hd-nav-item:has-text("Kader")').first().click();
