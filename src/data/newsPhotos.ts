@@ -22,6 +22,7 @@ const SENDERS: [RegExp, NewsKind][] = [
   [/Bau|Platzwart|Stadionbetrieb/i, 'construction'],
   [/Vermarktung|Marketing|Sponsor|Fanshop|Medienabteilung/i, 'marketing'],
   [/Verband|Kommission|Weltverband|Ligaverband|Polizei|Sportgericht/i, 'federation'],
+  [/Sicherheit|Ordnungsdienst/i, 'federation'],
   [/Fan/i, 'fan-relations'],
   [/Chronik|Briefing/i, 'chronicle'],
   [/Privat/i, 'private'],
@@ -34,11 +35,22 @@ export function newsKindOf(m: InboxMessage): NewsKind {
   return 'inbox';
 }
 
+/**
+ * Schlechte Nachricht (Strafe, Ausschreitungen, Rechnung, Krise …)? Dann keine fröhlichen Bilder
+ * (Wunsch Pascal 19.12.2026: „glückliches Bild passt nicht zum Event“ – Handschlag bei Ausschreitungen).
+ */
+const BAD_NEWS = /Ausschreitung|Krawall|Randale|Pyrotechnik|Platzsturm|Schlägerei|Strafe|Geldbuße|Polizei|Rechnung|Gebühr|Sportgericht|Punktabzug|Lizenz(auflage|entzug)|verweigert|Insolvenz|Schulden|Mahnung|Entlass|Rücktritt|Krise|Protest|Pfiffe|Beschwerde|Ärger|Streit|Chaos|abgelehnt|lehnt ab|geplatzt|Abstieg|nichts dahinter|verstimmt|Diebstahl|Einbruch|Unfall|Schaden|Rückfall|Karriereende|Verletz/i;
+export const isBadNews = (m: InboxMessage) => BAD_NEWS.test(`${m.subject} ${m.shortText}`);
+
+/** Fröhliche Fassungen der Nachrichtenbilder (in allen Epochen gleich nummeriert): Anstoßen, Handschlag. */
+const CHEERFUL: Partial<Record<NewsKind, number[]>> = { 'board-room': [6, 10], 'fan-relations': [3, 10] };
+
 /** Nachrichtenbild zur Absender-Kategorie, sonst null (dann ggf. „inbox“ als allgemeines Bild). */
 export function newsPhotoFor(m: InboxMessage, opts?: { fallbackInbox?: boolean }): string | null {
   const year = +m.date.slice(0, 4);
   const kind = newsKindOf(m);
   if (kind === 'inbox' && !opts?.fallbackInbox) return null;
-  return pickPhoto('news', 'news', year, [kind], `${m.id}|${m.date}`)
-    ?? (opts?.fallbackInbox ? pickPhoto('news', 'news', year, ['inbox'], `${m.id}|${m.date}`) : null);
+  const skip = isBadNews(m) ? (file: string, v: number) => !!CHEERFUL[file as NewsKind]?.includes(v) : undefined;
+  return pickPhoto('news', 'news', year, [kind], `${m.id}|${m.date}`, skip)
+    ?? (opts?.fallbackInbox ? pickPhoto('news', 'news', year, ['inbox'], `${m.id}|${m.date}`, skip) : null);
 }

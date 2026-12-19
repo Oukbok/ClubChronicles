@@ -2211,7 +2211,12 @@ export interface InboxMessage {
   resultText?: string;
   /** Moral-Reaktion der beteiligten Spieler auf die Entscheidung (game/messagePlayers.ts). */
   moraleFx?: { pid: string; d: number; w: string }[];
+  /** Auswirkung auf einen Blick (Geld, Moral, Fans …), steht in gesammelten Meldungen vorn in der Zeile (Wunsch Pascal 19.12.2026). */
+  impact?: MsgImpact[];
 }
+
+/** Eine Auswirkung einer Meldung: Bezeichnung („Moral“, „Kosten“) + Wert („+2“, „−12.000 €“). */
+export interface MsgImpact { label: string; value: string; tone?: 'pos' | 'neg' }
 
 export interface MessageChoice { id: string; label: string; hint?: string }
 

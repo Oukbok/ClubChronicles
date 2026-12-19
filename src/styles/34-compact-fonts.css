@@ -3931,5 +3931,7 @@
 [data-fs] .dz-news .ev-choices.ev-row .ev-choice-h { font-size: 17.6px; }
 [data-fs] .dz-news .b3.dz-rbtn { font-size: 17.6px; }
 [data-fs] .dz-rtl-d { font-size: 17.6px; }
-[data-fs] .dz-rtl-t > b { font-size: 17.6px; }
-[data-fs] .dz-rtl-t > span { font-size: 17.6px; }
+[data-fs] .dz-rtl-h > b { font-size: 17.6px; }
+[data-fs] .dz-rtl-fx { font-size: 17.6px; }
+[data-fs] .dz-rtl-fx > b { font-size: 17.6px; }
+[data-fs] .dz-rtl-t > span:not(.dz-rtl-h) { font-size: 17.6px; }
